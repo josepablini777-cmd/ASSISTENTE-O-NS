@@ -1,8 +1,33 @@
-# c00lgui v7.3 – panel lanzador con skins de asistentes
+<h1 align="center">c00lgui v7.3</h1>
+<p align="center"><b>panel lanzador con skins de asistentes</b></p>
 
-![el piso es laburo](imagenes/el_piso_es_laburo.png)
+<p align="center">
+  <img src="imagenes/el_piso_es_laburo.png" width="460" alt="el piso es laburo">
+</p>
 
-Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.
+<p align="center">
+Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
+Cada skin es un personaje con su escena, su música, su intro y sus manías.
+</p>
+
+<h3 align="center">✦ lo nuevo de la v7.3 ✦</h3>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="imagenes/triple_baka.gif" width="320" alt="Triple Baka bailando"></td>
+    <td align="center"><img src="imagenes/triple_baka_senala.gif" width="320" alt="Triple Baka te señala"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>TRIPLE BAKA!</b> · Neru, Miku y Teto (LamazeP)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="imagenes/gran_intro.gif" width="320" alt="intro de Gran"></td>
+    <td align="center"><img src="imagenes/gran.gif" width="320" alt="Gran te da la mano"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>GRAN</b> · farmacéutico de ANTIHUMAN Inc. (ivycomb)</td>
+  </tr>
+</table>
 
 ---
 
