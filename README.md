@@ -27,6 +27,12 @@ Cada skin es un personaje con su escena, su música, su intro y sus manías.
   <tr>
     <td align="center" colspan="2"><b>GRAN</b> · farmacéutico de ANTIHUMAN Inc. (ivycomb)</td>
   </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="imagenes/tetra_pandacord.png" width="660" alt="Tetra en Pandacord"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>TETRA</b> · en llamada contigo en Pandacord (YonKaGor)</td>
+  </tr>
 </table>
 
 ---
