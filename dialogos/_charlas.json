@@ -1284,6 +1284,38 @@
       ["Kasane Teto", "¡El cuatro de corazones!"],
       ["Artful", "*Saca un pájaro de la chistera.* ¿Es este tu cuatro de corazones?"],
       ["Kasane Teto", "...¡No! ¡Pero me encanta!"]
+    ],
+    [
+      ["Static Miku", "¡Bzzt! ¡Hola, otra Miku!"],
+      ["Triple Baka", "Miku: ¡Hola, Miku de la tele! ¿Quieres ser la cuarta baka?"],
+      ["Static Miku", "¡Sí! ¡Bzzt! ¿Qué tengo que hacer?"],
+      ["Triple Baka", "Neru: decir «baka». ya está. hasta tú puedes."],
+      ["Static Miku", "¡BAKA! ¡Bzzt! ¡Me encanta!"]
+    ],
+    [
+      ["Kasane Teto", "¡Hiii~! ¡Eh, eres yo!"],
+      ["Triple Baka", "Teto: ¡No, TÚ eres yo! ¿31 años?"],
+      ["Kasane Teto", "¡31 años! ¿Quimera?"],
+      ["Triple Baka", "Teto: ¡Quimera! ...¿Baguette o pájaros?"],
+      ["Kasane Teto", "¡Las dos cosas! ¡Somos la misma! ¡Baka!"]
+    ],
+    [
+      ["Kennyoung", "¿Os gusta la música pop-punk?"],
+      ["Triple Baka", "Miku: ¡Nos gusta TODA la música! ¿Hacemos un trío?"],
+      ["Kennyoung", "Somos cuatro..."],
+      ["Triple Baka", "Neru: entonces es un cuarteto. baka."]
+    ],
+    [
+      ["c00lgui", "triple baka. os he hackeado la canción."],
+      ["Triple Baka", "Neru: ...¿y qué suena ahora?"],
+      ["c00lgui", "«team c00lkidd, team c00lkidd, team c00lkidd»"],
+      ["Triple Baka", "Miku, Teto y Neru: ¡BAKA, BAKA, BAKA!"]
+    ],
+    [
+      ["Token", "¡¡BREAKCORE!!"],
+      ["Triple Baka", "Teto: ¡Ponle breakcore a «Triple Baka»!"],
+      ["Token", "BA-BA-BA-BAKA-KA-KA"],
+      ["Triple Baka", "Neru: ...vale. eso es arte. no se lo digas a nadie."]
     ]
   ]
 }

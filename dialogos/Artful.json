@@ -119,7 +119,8 @@
     "Malkuth": ["Una bibliotecaria muy entusiasta. Me ha dado un libro sobre la historia del ilusionismo. No salgo. Escándalo."],
     "Valencina": ["Una espadachina con mucho carácter. Ha dicho que mi espectáculo es «para morralla». Morralla, dice."],
     "Lei Heng": ["Un hombre con una espada que explota. Eso es pirotecnia, señor. Y sin permiso."],
-    "Kalo": ["Un señor de rango que exige reverencias. ¡Yo soy el que recibe las reverencias! ...Bueno, le hice una. Por si acaso."]
+    "Kalo": ["Un señor de rango que exige reverencias. ¡Yo soy el que recibe las reverencias! ...Bueno, le hice una. Por si acaso."],
+    "Triple Baka": ["Tres artistas jóvenes con un número muy pegadizo. Les he ofrecido contrato. La del móvil ha dicho «no»."]
   },
   "AlVenirDe": {
     "Pursuer": "El cazador se ha ido. Ha dejado arañazos en el escenario. ¡El escenario!",
@@ -127,6 +128,7 @@
     "Shedletsky": "Se ha ido el del pollo. Ha dejado huesos en la primera fila.",
     "Static Miku": "Se ha apagado la tele. Justo cuando iba a hacer el número del dúo.",
     "Kasane Teto": "Se fue la de los pájaros. Hay plumas en mi chistera. ...Bueno, eso ayuda al truco.",
-    "Malkuth": "Se ha ido la bibliotecaria. Me ha dejado una vela con forma de patata. La usaré en un número."
+    "Malkuth": "Se ha ido la bibliotecaria. Me ha dejado una vela con forma de patata. La usaré en un número.",
+    "Triple Baka": "Se ha ido el Triple Baka. Tienen talento. Mucho más que el público de mi incidente."
   }
 }

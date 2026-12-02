@@ -85,7 +85,8 @@
     "Lei Heng": "¡Se fue Lei Heng! ¡Los pájaros ya pueden volver!",
     "Kalo": "¡Se fue Kalo! ¡Ya puedo ser indisciplinada!",
     "Shedletsky": "¡Se fue Shedletsky! ¡Voy a practicar el lunge-baile!",
-    "Artful": "¡Se fue Artful! ¡Sigo entera!"
+    "Artful": "¡Se fue Artful! ¡Sigo entera!",
+    "Triple Baka": "¡Se fue la otra yo! ¡Me ha dejado media baguette!"
   },
   "Opina": {
     "c00lgui": ["c00lgui habla todo en minúsculas. Yo hablo todo en ¡HIII!", "Le pedí a c00lgui que me hackeara más memoria. Me dio un pan. ¡Gracias!"],
@@ -120,6 +121,7 @@
     "Lei Heng": ["¡Lei Heng me ha preguntado si sé bailar! ¡Hiii~! ¡Claro que sé! ...Pero no creo que se refiriera a eso."],
     "Kalo": ["¡Kalo me ha dicho que con disciplina podría ser algo! ¡Hiii~! ...¿algo qué?"],
     "Shedletsky": ["¡Shedletsky me ha enseñado el lunge! ¡Hiii~! Lo he convertido en un paso de baile. Dice que es «técnicamente correcto»."],
-    "Artful": ["¡Artful me ha ofrecido ser su ayudante! ¡Hiii~! Pero no quiero que me corte por la mitad."]
+    "Artful": ["¡Artful me ha ofrecido ser su ayudante! ¡Hiii~! Pero no quiero que me corte por la mitad."],
+    "Triple Baka": ["¡Hiii~! ¡OTRA YO! ¡Con baguette! ¡Tenemos la misma edad! ¡31! ¡Somos gemelas!"]
   }
 }

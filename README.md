@@ -1,6 +1,49 @@
-# c00lgui v7.2 – panel lanzador con skins de asistentes
+# c00lgui v7.3 – panel lanzador con skins de asistentes
+
+![el piso es laburo](imagenes/el_piso_es_laburo.png)
 
 Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.
+
+---
+
+## Notas del parche – v7.3
+
+**Skin nueva: Triple Baka** (*LamazeP ft. Akita Neru, Hatsune Miku y Kasane Teto*, en el grupo **YouTube**)
+- Las tres juntas, con la canción de fondo y **trozos del videoclip oficial**, siempre en el orden del vídeo: Neru, Miku y Teto.
+- **Cada app:** una de las tres te llama **BAKA!** y sale su plano: Neru con el móvil, Miku enfadada o Teto diciendo «君はバカだなぁ» («eres tonto»).
+- **TRIPLE BAKA:** cuando te lo han dicho las tres, te señalan (el final del vídeo) y bailan sincronizadas con la canción.
+- **Clic en el vídeo:** reaccionan (palmaditas, Miku sonrojada o asustada). Abajo, sus caras con un contador de bakas.
+- **Intro:** franjas de colores, el baile del vídeo en un marco, una ficha para cada una con su sello **BAKA!** y el título.
+- Todas las skins opinan de ellas y hay 5 charlas nuevas.
+
+**Animación nueva: ¿por qué no había update?** (sale después del logo de JOSEPABLINI CORPORATION)
+- La torre de Arasaka, el contador de «DÍAS SIN ACTUALIZACIÓN», cámaras de los escenarios de los asistentes (vacíos, con un esqueleto corriendo en una), Mathew en la oficina de Lobotomy jugando al Fortnite... **¡ME HA SALIDO EL TOKEEEEN!**, un aluvión de notificaciones pidiendo actualización, Angela entrando con toda la calma y una fila de candidatos (Malt, Adam Smasher...). Se puede saltar.
+
+**Tetra rehecha: llamada de Pandacord**
+- El panel es ahora el escritorio de **JOSEPABLINI OS *nightcore edition*** y Tetra está en llamada contigo en **Pandacord** (con logo de panda rojo).
+- **Tú sales con tu usuario de Windows y tu foto** (o una genérica), y Tetra **te llama por tu nombre**.
+- **Intro:** el arranque del ordenador (BIOS, logo con bandera que ondea, «bienvenido») y el cursor abriendo Pandacord para aceptar su llamada.
+- Sus mensajes salen como chat; siguen los «neems», el No molestar, el baile y su canción.
+
+**Gran: intro y música nuevas**
+- Su música es ahora **el instrumental de THE ANTIHUMAN**.
+- **Intro:** la torre del Ringmaster, «ANTIHUMAN Inc. ¿busca una cura?», planos rápidos de lo que hizo Gran al ritmo del golpe de la música, «Tranquilo. Solo tienes que firmar aquí.» y Gran dándote la mano.
+
+**Roaring Knight: minijuego mejorado**
+- **Curarte con el TP** (Z, Espacio, Enter o el botón CURAR al 50 %).
+- Dos ataques nuevos: **lluvia de espadas** con un hueco y el **tajo final** que corta media caja.
+- **Niveles:** cada victoria sube uno (hasta LV 6) y todo va más rápido.
+- Barra de tiempo, números de daño y cura, texto letra a letra y pantalla final con tus datos.
+
+**Menú de skins**
+- Grupo nuevo **Project Moon:** Angela, Malkuth, Kalo, Valencina y Lei Heng.
+- **Videojuegos** ordenado por juego.
+
+**Arreglos**
+- El botón **FIGHT** del Roaring Knight volvía a no hacer nada. También estaban rotos el monitor de **Angela**, los capullos de **Velvet** y el paraguas de **Weathergirl**: ya funcionan los cuatro.
+- El minijuego del Knight: el «DOWN» salía torcido, las espadas se quedaban congeladas y el Knight se salía de la pantalla.
+- Algunos efectos que se cerraban con error al desvanecerse.
+- **Icono nuevo** para el panel y los accesos directos (`icono.ico`).
 
 ---
 

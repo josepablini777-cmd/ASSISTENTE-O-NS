@@ -87,7 +87,8 @@
     "Lei Heng": "¡Se fue el de la espada! ¡Volteretas libres otra vez!",
     "Kalo": "¡Se fue el viejo! ¡Vuelven las bromas!",
     "Shedletsky": "¡Se fue el del pollo! ¡Me ha dejado un hueso!",
-    "Artful": "¡Se fue el mago! ¡La varita sabía a nada!"
+    "Artful": "¡Se fue el mago! ¡La varita sabía a nada!",
+    "Triple Baka": "¡Se fueron las bakas! ¡Echo de menos el puerro!"
   },
   "Opina": {
     "c00lgui": ["c00lgui quiere hackear el panel. Yo ya lo he poseído. Ñe-he-he.", "Mucho código rojo, muchas amenazas. Y ni un cuerpo que probarme. Qué aburrido."],
@@ -122,7 +123,8 @@
     "Lei Heng": ["¡Lei Heng me ha cortado en plena voltereta! ¡Trampa! ...Le he lamido el puro. Venganza."],
     "Kalo": ["¡He gastado una broma a Kalo! Me ha mirado tres segundos. Ya no gasto bromas."],
     "Shedletsky": ["¡Shedletsky dice que mis volteretas son hacks! ¡Le he lamido el pollo! Venganza cumplida."],
-    "Artful": ["¡El mago me ha intentado contratar! ¡Yo no trabajo para nadie! ...Le he lamido la varita."]
+    "Artful": ["¡El mago me ha intentado contratar! ¡Yo no trabajo para nadie! ...Le he lamido la varita."],
+    "Triple Baka": ["¡Tres chicas que me llaman baka! ¡Les he lamido el puerro! ¡Baka yo!"]
   },
   "Esquiva": [
     "*Voltereta hacia atrás.* ¡No me tocas! ¡No me tocas! Ñe-he-he.",

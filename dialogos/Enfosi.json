@@ -89,7 +89,8 @@
     "Lei Heng": "Se fue Lei Heng. Hay que reponer Glaggles.",
     "Kalo": "Se fue Kalo. Boris ha pisado un Glaggle.",
     "Shedletsky": "Se fue Shedletsky. Los Glaggles siguen en su sitio.",
-    "Artful": "Se fue el mago. Los Glaggles siguen nerviosos."
+    "Artful": "Se fue el mago. Los Glaggles siguen nerviosos.",
+    "Triple Baka": "Se fue el Triple Baka. Los Glaggles se han quedado diciendo «baka»."
   },
   "Opina": {
     "c00lgui": ["c00lgui parpadea en rojo. En Enfosi, un color raro es una imperfección. Golpéalo.", "c00lgui no tiene cara. Le falta la cara. Eso es de manual: es un falso."],
@@ -124,6 +125,7 @@
     "Lei Heng": ["Lei Heng ha cortado a un Glaggle falso... y a dos de verdad. «Por si acaso», ha dicho."],
     "Kalo": ["Kalo dice que en el Pulgar buscan al impostor cada día. Le he enseñado a los Glaggles. No le han impresionado."],
     "Shedletsky": ["¡Shedletsky! ¡El admin! Le he preguntado si los Glaggles son un exploit. Ha dicho que «técnicamente no»."],
-    "Artful": ["¡Artful ha sacado un Glaggle de la chistera! ...Era un Enphosian disfrazado. Truco fallido."]
+    "Artful": ["¡Artful ha sacado un Glaggle de la chistera! ...Era un Enphosian disfrazado. Truco fallido."],
+    "Triple Baka": ["¡Tres Glaggles nuevas que gritan «baka»! ...Ah, no, son vocaloids."]
   }
 }

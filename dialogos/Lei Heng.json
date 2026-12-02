@@ -158,7 +158,8 @@
     "Valencina": ["¡Valencina! La Sottocapo de los tres días. ¡Ja, ja, ja! Perdona, perdona... no, en serio, ¡tres días!", "Buena espada, eso sí. El Estilo Palermitano es cosa seria. Lástima de cabeza."],
     "Kalo": ["¡Señor Kalo! Ea, ea, aquí me tiene, todo modales. ¿Ve? Sé comportarme. ...Un ratito."],
     "Shedletsky": ["¡Ea! ¡El chaval de la espada y el pollo! Le he propuesto un bailecito. Ha dicho que en sus Alturas. ¡Ja, ja! ¡Hecho!"],
-    "Artful": ["¡Ea! ¡Un mago! Le he pedido que me haga desaparecer el puro. Lo ha hecho. ¡Y no me lo ha devuelto!"]
+    "Artful": ["¡Ea! ¡Un mago! Le he pedido que me haga desaparecer el puro. Lo ha hecho. ¡Y no me lo ha devuelto!"],
+    "Triple Baka": ["¡Ea! ¡Tres chavalas que me llaman baka! ¡Ja, ja! ¡Me caen bien!"]
   },
   "AlVenirDe": {
     "c00lgui": "¿Se ha ido el crío del rojo? Ea, ahora se oye uno pensar.",
@@ -188,6 +189,7 @@
     "Valencina": "¡Se ha ido la de los tres días! ¡Ja, ja! ...Lucio se ha dejado el vaso.",
     "Kalo": "Se fue el señor Kalo. ¡Ufff! Ya puedo volver a hablar normal, chaval.",
     "Shedletsky": "Se fue el del pollo. Me debe un baile en sus Alturas.",
-    "Artful": "Se fue el mago. Me debe un puro, chaval."
+    "Artful": "Se fue el mago. Me debe un puro, chaval.",
+    "Triple Baka": "Se fueron las bakas. Les he dado un puro. A la del móvil no le ha hecho gracia."
   }
 }

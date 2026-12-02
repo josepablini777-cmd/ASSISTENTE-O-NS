@@ -22,7 +22,7 @@
 | Pursuer | ⏳ Sin revisar | |
 | Kasane Teto | ⏳ Sin revisar | |
 | Token | ⏳ Sin revisar | |
-| Tetra | ⏳ Sin revisar | Escena rehecha (acuario, lámina de fanart, intro del videoclip); frases sin revisar |
+| Tetra | ⏳ Sin revisar | Rehecha como llamada de Pandacord en el escritorio de JOSEPABLINI OS (intro: arranque del ordenador); te llama por tu usuario de Windows; frases sin revisar |
 | Kevin | ⏳ Sin revisar | |
 | Kennyoung | ✅ Bien | Rehecha: vive en escenas de sus videoclips; su ánimo (energía, compañía, agobio) cambia la escena y la canción; tú le acompañas, animas o dejas descansar |
 | Enfosi | ⏳ Sin revisar | |
@@ -41,5 +41,6 @@
 | Kalo | ✅ Bien | Nuevo (Library of Ruina, con Boris y Katriel); ficha, frases de los tres, combate en dos actos, opiniones cruzadas y 5 charlas escritas desde la ficha |
 | Shedletsky | ✅ Bien | Nuevo (Roblox, SFOTH y FORSAKEN); ficha, frases, duelos, 1x1x1x1, pollo, opiniones cruzadas y 5 charlas escritas desde la ficha |
 | Artful | ✅ Bien | Nuevo (Die of Death); ficha, frases, trucos con sus GIF oficiales, opiniones cruzadas y 5 charlas escritas desde la ficha |
+| Triple Baka | ✅ Bien | Nuevo (LamazeP, YouTube); las tres hablan con su nombre delante; escenas del videoclip oficial y la canción de fondo; baka-ómetro y TRIPLE BAKA; opiniones cruzadas y 5 charlas |
 | Mathew | ⏳ Sin revisar | Self insert de joselitoo79 (grupo Amigos). Frases genéricas de momento, sin mecánica, sin charlas ni opiniones |
 | Silix y Pendeja | ⏳ Sin revisar | OC de Fox Fandubs (grupo Amigos). Base SIN diálogos a propósito, a la espera de su personalidad: sin frases, sin charlas y nadie opina de ellas |

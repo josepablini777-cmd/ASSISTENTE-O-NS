@@ -104,7 +104,8 @@
     "Lei Heng": "* Lei Heng se ha ido.\n* El aire todavía huele a pólvora.",
     "Kalo": "* Kalo se ha ido.\n* La sala queda en silencio.",
     "Shedletsky": "* Shedletsky se ha ido.\n* El aire huele a pollo frito.",
-    "Artful": "* Artful se ha ido.\n* Hay confeti en la caja de combate."
+    "Artful": "* Artful se ha ido.\n* Hay confeti en la caja de combate.",
+    "Triple Baka": "* El Triple Baka se ha ido.\n* El silencio es ensordecedor."
   },
   "Opina": {
     "c00lgui": ["* c00lgui hackea servidores. * El Knight crea mundos enteros.", "* c00lkidd quiso un panel de admin para el Knight. * El Knight ya es el admin de los Mundos Oscuros."],
@@ -139,6 +140,7 @@
     "Lei Heng": ["* Lei Heng te invita a bailar.\n* El Roaring Knight levanta la espada. Acepta."],
     "Kalo": ["* Kalo golpea el suelo con el bastón.\n* Boris y Katriel se colocan delante."],
     "Shedletsky": ["* Shedletsky te reta a un duelo en las Alturas.\n* El Roaring Knight levanta la espada."],
-    "Artful": ["* Artful hace una reverencia.\n* El Roaring Knight no aplaude."]
+    "Artful": ["* Artful hace una reverencia.\n* El Roaring Knight no aplaude."],
+    "Triple Baka": ["* El Triple Baka te llama baka.\n* Es muy eficaz."]
   }
 }

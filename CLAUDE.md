@@ -130,14 +130,15 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 - Intro `Transicion-Dybbuk` (tiempos en `$DyIntro`, `Dy-Asoma` para cuando se asoma detrás de las lápidas); música `skins\dybbuk\intro.mp3` = 18 s de "Them Kitty Bones" (desde el segundo 5).
 
 
-## Tetra (YonKaGor) · arreglada
+## Tetra (YonKaGor) · Pandacord (rehecha otra vez)
 
-- Sigue con Estilo `pop` y sus mecánicas de siempre (`Tetra-Mensaje`, `Tetra-Clic`, No molestar), pero la escena es ahora un acuario dibujado en `Fondo-Escena` (agua, rayos de luz, plantas, grava, burbujeador) y el logo "Failure" va en la barra de arriba.
-- `Tetra-Tick`: bancos de tetras neón que nadan en las dos direcciones (`Tetra-Pez-Nuevo`, `Dibujar-Tetra-Pez` con escala negativa = mira a la izquierda), burbujas (`$script:burbujas`) y el baile (`$script:popBaila`, activa `Baila` del actor un rato).
-- Los peces se recortan al acuario y Tetra se vuelve a pintar encima (nadan por detrás de ella).
-- Dibujo del panel: `skins\tetra\lamina.png` = fanart de Lovavavavania (X: @Lovavavavania), horneado como lámina inclinada con marco blanco y halo neón (el fondo del dibujo está pintado: ni remove.bg ni Canva gratis lo recortan). Como invitada sigue usando la ficha oficial recortada (`Gif` = `tetra.png`).
-- Intro (`Transicion-Pop`): el principio del videoclip oficial (YouTube `IYCPzZtDj98`, segundos 3,8 a 24, sin el aviso de epilepsia) en `intro.gif` (480 px, 15 fps) + su audio en `intro.mp3`. Va como la de Gran pero el reloj es la posición del audio (`Tetra-Intro-Ms`). Al acabar o con SALTAR, `Tetra-Intro-Terminar` calla el audio y arranca la instrumental por el mismo punto.
-- Música: `skins\tetra\cancion.mp3` = "You're Just Like Pop Music" (instrumental oficial de YonKaGor), `Tetra-Musica-On($desdeMs)/Off`. La instrumental va `$TetraDesfase` = 4805 ms por detrás del vídeo (medido correlando las dos pistas). Los primeros 3 s `Tetra-Tick` la recoloca si el mp3 arrancó tarde. Durante la intro no la arranca.
+- Sigue con Estilo `pop` y sus mecánicas (`Tetra-Mensaje`, `Tetra-Clic`, No molestar cada 4 clics, el baile `$script:popBaila`, la instrumental con `Tetra-Musica-On/Off`), pero ahora el panel es **el escritorio de un ordenador "nightcore"**: JOSEPABLINI OS, de JOSEPABLINI CORPORATION. Fondo de escritorio `skins\tetra\escritorio.jpg` (el dibujo que pasó el usuario, sin la marca de agua).
+- Tetra está **en llamada contigo en Pandacord** (app inventada; logo `pandacord.png` = cabeza de panda rojo de Mathew en blanco sobre círculo rosa, dibujada con Python). Ventana en `$PcVentana` (406,56,348,260): su recuadro con su "cámara" (`camara.jpg`, recorte del fanart de Lovavavavania) en 414,104,218,96 (actor invisible 'E' = `clic.png` para los clics), el tuyo al lado, botones de llamada, y el chat abajo: el bocadillo es su mensaje (`Pintar-Burbuja` dibuja su foto `avatar.png`, su nombre, la hora y "escribiendo...").
+- **Tú** sales con tu usuario de Windows: `Pc-Usuario` (`$env:USERNAME`) y `Pc-Foto-Usuario` (la foto de la cuenta: primero `%APPDATA%\Microsoft\Windows\AccountPictures\*.accountpicture-ms`, que lleva un JPG dentro; luego `C:\Users\Public\AccountPictures\<SID>`; si no, la genérica de Windows). En cualquier frase de cualquier skin, `{usuario}` se cambia por el nombre (en `Decir`).
+- Funciones `Pc-Img, Pc-Usuario, Pc-Foto-Usuario, Pc-Circulo, Pc-Ventana` (lo fijo, va en el fondo guardado), `Pc-Pintar` (lo que se mueve: su cámara que bota al bailar, anillo verde al hablar, estado No molestar, tiempo de llamada, notificación de "neems", contador de mensajes en la barra), `Tetra-Tick` (música y repintado de la ventana).
+- Intro `Transicion-Pop` (`$PcIntro`, ~14,4 s, por el reloj): BIOS de JOSEPABLINI CORPORATION (`$PcBios`) → logo "JOSEPABLINI OS nightcore edition" con bandera de 4 colores que ondea (`Pc-Bandera`, parodia de los Windows antiguos) y barra de carga → "bienvenido" con tu foto y nombre → escritorio con iconos (`Pc-Icono`) y cursor (`Pc-Cursor`) que abre Pandacord con doble clic → pantalla de carga → llamada entrante de Tetra → el cursor acepta y empieza la canción (`Tetra-Intro-Terminar`). Sonidos sintetizados: `bios, inicio, clic, tono, unirse`.
+- OJO: la bandera de "intro en marcha" se llama `$script:pcArranca`; `$script:pcIntro` sería la misma variable que la tabla `$PcIntro` (PowerShell no distingue mayúsculas) y dejaba la intro en negro.
+- Ya no se usan (se pueden borrar): `intro.gif`, `intro.mp3`, `fondo.jpg`, `failure.png` y `lamina.png` (de `lamina.png` sale `camara.jpg`).
 
 ## Velvet (Gunsaw) · rehecha
 
@@ -195,7 +196,7 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 
 ## Malkuth (Library of Ruina)
 
-- Estilo `historia`, grupo **Videojuegos**. Ficha en `lore\personajes\Malkuth.md`. Estado en `$script:mk` (`Libros, Mesa, Estantes, Nivel, Puntos, Animo, Toques, Hundida, Respira, Fx, EgoT`), funciones `Mk-Reset, Mk-Musica-On/Off, Mk-Base, Mk-Cara, Mk-Animo, Mk-App, Mk-Realizacion, Mk-Fallo, Mk-Clic, Mk-Tick, Mk-Pintar-Mesa`; números en `$MkTiempos`. Actor 'M' con sus 6 caras del juego (`main, feliz, respira, decidida, enfado, sombria`) y 3 sprites de combate (`tropiezo, herida, combate`).
+- Estilo `historia`, grupo **Project Moon**. Ficha en `lore\personajes\Malkuth.md`. Estado en `$script:mk` (`Libros, Mesa, Estantes, Nivel, Puntos, Animo, Toques, Hundida, Respira, Fx, EgoT`), funciones `Mk-Reset, Mk-Musica-On/Off, Mk-Base, Mk-Cara, Mk-Animo, Mk-App, Mk-Realizacion, Mk-Fallo, Mk-Clic, Mk-Tick, Mk-Pintar-Mesa`; números en `$MkTiempos`. Actor 'M' con sus 6 caras del juego (`main, feliz, respira, decidida, enfado, sombria`) y 3 sprites de combate (`tropiezo, herida, combate`).
 - **Música de fondo** como Gran, pero cambia con el NIVEL DE EMOCIÓN (`$MkMusica`): Malkuth Story → Battle 1 → Battle 2 → Battle 3 (bajados de YouTube con yt-dlp, mono 96 kbps). La intro (`Transicion-Malkuth`, tiempos en `$MkIntro`) arranca la música y sigue sonando después.
 - Mecánica: cada app = un libro (6 en la mesa → estantería); cada 3 libros sube la emoción; a 5, Realización (carta `ego.jpg`). ÁNIMO: baja con fallos, clics seguidos y prisas; por debajo de 30 se hunde y con un clic hacéis el ejercicio de respiración.
 - Herramientas que se instalaron para esto: `%USERPROFILE%\herramientas\yt-dlp\yt-dlp.exe` y `%USERPROFILE%\herramientas\ffmpeg\ffmpeg-9.0.2-essentials_build\bin\ffmpeg.exe`.
@@ -208,7 +209,7 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 
 ## Valencina (Limbus Company)
 
-- Estilo `ojo`, grupo **Videojuegos** ('Limbus Company'). Ficha en `lore\personajes\Valencina.md` (datos de la Cogitopedia, https://projectmoon.miraheze.org, una wiki sin Cloudflare: su API se lee con curl).
+- Estilo `ojo`, grupo **Project Moon** ('Limbus Company'). Ficha en `lore\personajes\Valencina.md` (datos de la Cogitopedia, https://projectmoon.miraheze.org, una wiki sin Cloudflare: su API se lee con curl).
 - Actores: 'V' = sprite de combate (`valencina.png`) y 'G' = su vaso de Old Parr (`vaso_lleno.png`, pose `vacio`). Intro con el sprite normal (`intro.png`).
 - Estado en `$script:vl` (`Ojo, Acel, Calor, Golpes, Aturdida, Apps, Presa, Vaso, RellenoT, Copas, Ev, Tajo, Disp, Mira`), números en `$VlTiempos`, sitio del ojo tapado en `$VlOjo` y de la espada en `$VlEspada`. Funciones: `Vl-Reset, Vl-Actores, Vl-Liberar, Vl-Ojo, Vl-Calor, Vl-Clic, Vl-Beber, Vl-App, Vl-Caza, Vl-Disposal, Vl-Tick, Vl-Pintar, Vl-Efectos-Boton, Vl-Invalidar`.
 - Mecánica (copiada de su combate): 30 cargas del OJO DE LA PRECOGNICIÓN; clic = ataque sin oposición → esquiva y contraataca (−1); ráfaga de 3 clics → puede fallar (−3); cada app = choque → FUTURO ACELERADO (máx. ojo/3; si no puede ganar, −1). A 0: SOBRECALENTADO 25 s (los clics le dan; 5 golpes → ATURDIDA y se levanta con Shin). Cada 8 apps marca una presa (mira roja en el botón, `Vl-Efectos-Boton`); si la abres, Disposal. El vaso: +4 al ojo (o −8 s de calor); Lucio lo rellena a los 18 s.
@@ -222,7 +223,7 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 
 ## Lei Heng (Limbus Company)
 
-- Estilo `tigre`, grupo **Videojuegos** ('Limbus Company'). Ficha en `lore\personajes\Lei Heng.md`. Actor 'L' = sprite de combate (`leiheng.png`, pose `herido` = el mismo con sangre, desde la fase 2). Comparte con Valencina el bocadillo y los botones (`{ $_ -in @('ojo', 'tigre') }`).
+- Estilo `tigre`, grupo **Project Moon** ('Limbus Company'). Ficha en `lore\personajes\Lei Heng.md`. Actor 'L' = sprite de combate (`leiheng.png`, pose `herido` = el mismo con sangre, desde la fase 2). Comparte con Valencina el bocadillo y los botones (`{ $_ -in @('ojo', 'tigre') }`).
 - Estado en `$script:lh` (`HP, Fase, Balas, MaxBalas, Patron, Skill, SkillFin, Cortes, Explos, Calor, Caido, Recarga, Fx`), números en `$LhTiempos`, skills en `$LhSkills` (nombre, kanji, icono, monedas, potencia, cortes, balas). Funciones `Lh-Reset, Lh-Actores, Lh-Siguiente, Lh-Usar, Lh-Tajo, Lh-Fases, Lh-Clic, Lh-App, Lh-Tick, Lh-Pintar-Efectos, Lh-Efectos-Boton, Lh-Pintar`.
 - Mecánica: cada app lanza su siguiente skill contra ese botón (carta + monedas; cara = tajo con explosión 爆). Clic = le pegas (30 % contraataca). Fases por vida (pasivas del juego): 80 % Fuerza Interior (cada 3.ª skill Tanglecleaver), 60 % Estrella Tiantui (18 balas, herido), 40 % **SHIN** (anillo de Mang, 心, Savage Tigerslayer's Perfected Flurry of Blades). Tras un ataque fuerte, la espada se sobrecalienta 9 s. A 0 cae y vuelve a los 7 s con la vida llena. Sin balas: Reloading Tiantui Star's Blade.
 - Intro `Transicion-LeiHeng` (`$LhIntro`, ~13,8 s): CG lejano (`cg_lejos.jpg`, zoom hacia él) → CG cercano (`cg_cerca.jpg`) → Proelium Fatale → ficha de jefe. Idea del usuario.
@@ -234,6 +235,39 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 - Estado en `$script:ar` (`Trucos, Turno, Aplauso, Show, Muros, Cajas, Carta, Platanos, Banner, Confeti`), trucos en `$ArTrucos`. Funciones `Ar-Reset, Ar-Musica-On/Off, Ar-Base, Ar-Aplaudir, Ar-App, Ar-Clic, Ar-Tick, Ar-Efectos-Boton, Ar-Pintar`; intro `Transicion-Artful` (`$ArIntro`, `Ar-Telon`).
 - Mecánica: cada app = un truco (Swing, Implement → muro sobre un botón, Copywrite → caja de música en un botón, Marionetas, Repurpose); aplausómetro → SHOWTIME 30 s (música `showtime.mp3`, focos, confeti). Clic = truco de cartas; 22 % plátano.
 - Música: `tema.mp3` (Est-ce ta Carte V2) y `showtime.mp3`. Recursos bajados de la wiki de Die of Death **con el navegador del usuario** (Claude in Chrome desde Edge): la wiki bloquea curl con Cloudflare. Desde la página de la wiki, `fetch(url + '?format=original')` + enlace de descarga funciona (hay que permitir "descargas automáticas" al sitio).
+
+## Animación de la inactividad (después del logo de JOSEPABLINI CORPORATION)
+
+- `Logo-Inicio` termina con `$script:iDespues = { Transicion-Inactividad }` y esta, al acabar, libera sus imágenes (`In-Liberar`) y llama a `Efecto-Entrada`. Solo sale con las intros activadas y sin modo seguro (como el logo). De momento sale **cada vez** que se abre el panel.
+- Tiempos en `$InIntro` (~40 s, por el reloj): torre de Arasaka (`torre.jpg` sin logo + `arasaka.png` aparte) → glitch en tiras (`In-Tira`) → logo JOSEPABLINI CORPORATION (`In-Logo-JC`, se dibuja una vez en un bitmap) → comunicado "DÍAS SIN ACTUALIZACIÓN" y sello → cámaras de seguridad (`$InCamaras`, cada una con su `Ms`; en la del bosque pasa corriendo el esqueleto del meme, `skins\inactividad\esqueleto\01..22.png`, ida y vuelta en espejo) → oficina de Lobotomy (`oficina.jpg` + `oficina_mesa.png` delante de Mathew) → pantalla del Fortnite con el token pirata (`token.jpg`) y Mathew en la esquina → notificaciones "QUEREMOS ACTUALIZACIÓN" (`$InNotis`, con la imagen de cada skin) → Angela entra (`a_angela.png`, música `neutral1.mp3`) y aparecen los aspirantes (`$InFila`: Malt, Adam Smasher, Soldier, Suction Cup Man y uno de Roblox, recortados) → grito de Mathew.
+- Funciones `In-Img` (carga y guarda en `$script:inImgs`), `In-Liberar`, `In-Sonar` (MediaPlayer, va a `$script:reproductores` para que SALTAR lo corte), `In-Torre`, `In-Camara`, `In-Oficina`, `In-En-Oficina` (dibuja en coordenadas de la foto de la oficina, 792×445), `In-Pantalla`. Sonidos sintetizados en `skins\inactividad\*.wav`.
+- OJO: `FntP` recibe UNA lista: `FntP('Arial', 12, $estilo)`, no `FntP 'Arial' 12`.
+
+## Triple Baka (LamazeP ft. Miku, Teto y Neru) · rehecha
+
+- Estilo `baka`, grupo **YouTube** ('LamazeP'). Ficha en `lore\personajes\Triple Baka.md`. Las tres hablan con su nombre delante en el JSON (listas propias `BakaMiku`, `BakaTeto`, `BakaNeru`, `Triple`).
+- **Orden siempre el del videoclip: Neru (amarillo), Miku (cian), Teto (rosa)**: `$TbChicas`, las caras de abajo, las franjas de la cabecera, los colores de los botones por fila y las letras de TRIPLE BAKA.
+- La escena son **trozos del videoclip oficial** (`~\Downloads\LamazeP - Triple Baka ft. Hatsune Miku (HQ).publer.com.mp4`) en carpetas de JPG a 10 fps, 352×220 (`skins\triplebaka\<escena>\NNN.jpg`; número de fotos en `$TbEscenas`). Se sacan con `scratchpad\tb2\extraer.py` (tiempos de cada plano dentro). Cada plano tiene sentido:
+  - reposo (rotan, `$TbReposo`): `trio` (el baile del principio, 1–17 s), `cuadros` y `verde` (las tres juntas);
+  - el BAKA de cada una enseña SU plano: `neru` (Neru con el móvil, dos planos), `miku` (Miku de cerca, enfadada), `teto` (Teto con "君はバカだなぁ" = "eres tonto");
+  - TRIPLE BAKA: primero `senala` (el final del vídeo: las tres te señalan, 2,8 s) y luego la canción vuelve a 0 y `trio` va sincronizado con ella 16 s (`BaileEn`);
+  - clic en la escena, por turnos (`$TbReacciones`): `palmadita` (Teto acaricia a Miku), `sonrojo` (Miku se sonroja y se ríe), `susto`.
+- Caras de abajo (`cara_neru/miku/teto.png`) recortadas de primeros planos del vídeo.
+- Estado en `$script:tb` (`Escena, T0, Fin, Ronda, Bakas, Triples, Pop, Triple, Reposo, Reaccion, BaileEn`). Funciones `Tb-Reset, Tb-Volumen, Tb-Musica-On/Off, Tb-Liberar, Tb-Ms, Tb-Escena, Tb-Foto, Tb-Invalidar, Tb-App, Tb-Clic, Tb-Tick, Tb-Pintar`. El actor 'B' es una imagen transparente (`clic.png`) que solo recoge los clics.
+- Música: `cancion.mp3` (la canción entera, en bucle). Intro `Transicion-Baka` (`$TbIntro`, `$TbFichas`, ~14,6 s, con la canción desde 0): tres franjas de color barren la pantalla → el baile del vídeo en un marco a la izquierda (sincronizado) → a la derecha las fichas de Neru, Miku y Teto (cara, nombre y apodo) → un sello BAKA! de su color en cada ficha → te señalan (plano `senala`) y el título TRIPLE / BAKA! letra a letra con los créditos.
+- OJO: una transparencia calculada como `255 * (1 - q) * 3` se vuelve negativa al final y `FromArgb` falla: poner siempre `[Math]::Max(0.0, ...)`.
+
+## Gran (ivycomb, ANTIHUMAN) · intro y música nuevas
+
+- Estilo `gran`. Música de fondo: **el instrumental de THE ANTIHUMAN** (`skins\gran\cancion.mp3`, sacado de `~\Downloads\THE ANTIHUMAN (Instrumental).mp4`; antes era "Are You Sure He's a Pharmacist?"). Va tranquila hasta el segundo 14,9, donde entra fuerte (~72 BPM, medio pulso = 418 ms).
+- Intro `Transicion-Gran` (`$GrIntro`, `$GrRotulos`, `Gran-Intro-Foto`; ~19 s, por el reloj o por la posición de la música): arranca el instrumental en su segundo 8 (`Gran-Musica-On $true 8000`) para que el golpe caiga en los planos rápidos. Fotos en `skins\gran\intro\NNN.jpg` (una cada 80 ms, 760×320) y `skins\gran\mano\NNN.jpg` (400×225, una cada 83 ms), montadas con `scratchpad\gr\montar.py` (de `THE RINGMASTER.mp4`, `THE ANTIHUMAN (Official Lyric Video).mp4` y `intro.gif`; recorta la franja de la letra de abajo):
+  1. la torre del Ringmaster (0–4 s) y su glitch;
+  2. el cartel amarillo "ANTIHUMAN Inc. busca una cura." → "¿busca una cura?" (dibujado, en español, como el del vídeo);
+  3. con el golpe (6,88 s), 10 planos rápidos de lo que hizo Gran (el paciente le pide su dosis, se vuelve verde, metamorfosis…) con rótulos verdes en los pares;
+  4. la sonrisa verde con "Tranquilo. Solo tienes que firmar aquí.";
+  5. Gran dando la mano (su intro del vídeo) sobre el remolino, con "GRAN · farmacéutico · ANTIHUMAN Inc." a la izquierda.
+- Al acabar, `iDespues` suelta la foto y dice el saludo (`$script:iFinal`). `intro.gif` ya no se usa en el panel (solo como origen de `mano`).
+- El sprite (`gran.gif`) no se ha cambiado: recortarlo con rembg se comía el brazo verde y dejaba manchas.
 
 ## Mathew (self insert de joselitoo79)
 
@@ -251,7 +285,7 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 
 ## Kalo (Library of Ruina) con Boris y Katriel
 
-- Estilo `capo`, grupo **Videojuegos** ('Library of Ruina'). Ficha en `lore\personajes\Kalo.md`. Actores 'B' (Boris), 'K' (Katriel) y 'C' (Kalo); `Kc-Actores` decide quién se ve según el acto.
+- Estilo `capo`, grupo **Project Moon** ('Library of Ruina'). Ficha en `lore\personajes\Kalo.md`. Actores 'B' (Boris), 'K' (Katriel) y 'C' (Kalo); `Kc-Actores` decide quién se ve según el acto.
 - Estado en `$script:kc` (`Acto, HP{B,K,C}, Muere, Libros, Suelo, Banner, Ataque, Choques, Escena, Pendiente`), datos de cada uno en `$KcEnemigos`. Funciones `Kc-Reset, Kc-Actores, Kc-Vivos, Kc-Danar, Kc-Cae, Kc-Clic, Kc-App, Kc-Entra-Kalo, Kc-Reiniciar, Kc-Tick, Kc-Victoria, Kc-Pintar` y para dibujar `Kc-Icono-Libro, Kc-Neon, Kc-Adornos`.
 - Mecánica: clic = choque de dados (tu dado 2-8 contra el suyo; si pierdes, te ataca). App = página sin oposición. Acto 1 con Protección (−1). Al caer cada uno: "Libro de X obtenido" y su libro en el suelo. Acto 1 acabado → `Kc-Victoria 1` y, con `$script:iDespues`, `Kc-Entra-Kalo`. Kalo caído → `Kc-Victoria 2` y `Kc-Reiniciar`.
 - Las pantallas de VICTORY usan `Intro-Overlay` (así tapan también los botones); se copiaron de las capturas del juego que pasó el usuario.
@@ -271,8 +305,13 @@ PowerShell no basta para recortar fondos o editar imágenes. Lo que ha funcionad
 ## Roaring Knight (Deltarune) y su minijuego
 
 - Estilo `knight`: estado en `$script:kn` (`Kn-Reset, Kn-App, Kn-Clic, Kn-Tick`), botón FIGHT dibujado (`Kn-Fight-Rect`, `Kn-Fight-En-Raton`, enganchado en `$mDown` y `$mMove`), intro `Transicion-Knight` (`$KnIntro`).
+- OJO: el clic de FIGHT (y los del monitor de Angela, los capullos de Velvet y el paraguas de Weathergirl) va en `$mDown`, en el bloque "cosas de la escena que se pueden pulsar". En la v6.66 se borró sin querer y esos cuatro botones dejaron de ir aunque el cursor seguía saliendo de mano; si tocas `$mDown`, comprueba que siguen ahí.
 - Actores de pixel art: poner `Pixel = $true` en el actor y se dibuja sin suavizar (`Pintar-Actores`).
 - Minijuego: `Kn-Combate` crea un Panel encima del formulario (no usa Intro-Overlay) con su propio timer `$kgTimer` (20 ms). Estado en `$script:kg`; lógica en `Kg-Tick`, dibujo en `Kg-Pintar`, salida en `Kg-Salir`. Tiempos y dificultad en `$KgTiempos`, caja en `$KgCaja`.
+- Fases (ms en `$KgTiempos`): espadas que persiguen → estrellas que explotan → lluvia de espadas (`Filas`: 7 columnas con un hueco de 2 que se mueve poco) → espadas rápidas → tajo final (`Tf`: media caja en rojo 1 s y luego la corta) → victoria a los 28,4 s. Barra amarilla encima de la caja = lo que falta.
+- TP: sube rozando ataques (el alma sale con borde blanco). Con 50 % (`CosteCura`), Z / Espacio / Enter o el botón CURAR (`Kg-Curar`) cura 64 HP. Números de daño y cura en `Nums` (`Kg-Numero`).
+- Nivel: `KnightVictorias` + 1 (máx. LV 6); cada nivel acorta un 6 % los tiempos de las espadas y acelera la lluvia. Pantalla final centrada con golpes, curas, HP y el nivel siguiente (o cuánto aguantaste).
+- El texto de arriba sale letra a letra (`Txt`/`TxtT0`, se reinicia al pintarse un texto nuevo; en las pruebas fuera de pantalla sale vacío porque no se pinta entre fotos).
 - Teclado: se lee con `GetAsyncKeyState` (tipo `C00l.Teclas`, se compila la primera vez con `Kg-Teclas`) y solo si el panel es la ventana activa; las flechas no llegan a KeyDown porque los botones se las quedan.
 - Las victorias se guardan en `ajustes.txt` (`KnightVictorias`).
 - OJO: en PowerShell `$T` y `$t` son la misma variable; en el minijuego los tiempos van en `$KT`.

@@ -136,7 +136,8 @@
     "Lei Heng": "Lei Heng se ha ido. Mi telaraña sigue cortada. Grrr.",
     "Kalo": "Se fue Kalo. Qué señor tan educado. Me ha dado miedo.",
     "Shedletsky": "Se fue Shedletsky. El pollo estaba bueno.",
-    "Artful": "Se fue Artful. Se llevó un poco de mi seda. Ladrón."
+    "Artful": "Se fue Artful. Se llevó un poco de mi seda. Ladrón.",
+    "Triple Baka": "Se fueron las tres. Qué pena. Tres capullos."
   },
   "Opina": {
     "c00lgui": ["c00lkidd es como una mosca: hace ruido y acaba en mi telaraña.", "¿Un hacker? Qué mono. Lo guardaré para la cena."],
@@ -171,6 +172,7 @@
     "Lei Heng": ["Lei Heng me ha cortado la telaraña sin mirar. Ni un abracito. Qué grosero, cielo."],
     "Kalo": ["Kalo dice que tengo buenos modales para ser araña. ¿Eso es un cumplido, cielo?"],
     "Shedletsky": ["Shedletsky me ha cortado la telaraña con su espada. Luego me ha dado pollo. No sé si enfadarme, cielo."],
-    "Artful": ["Ese mago tiene marionetas con hilos. ¡Hilos! Hemos hablado de técnica, cielo. Le he dejado un abracito."]
+    "Artful": ["Ese mago tiene marionetas con hilos. ¡Hilos! Hemos hablado de técnica, cielo. Le he dejado un abracito."],
+    "Triple Baka": ["Tres chicas que bailan. Les he ofrecido un abracito triple, cielo. Han huido."]
   }
 }

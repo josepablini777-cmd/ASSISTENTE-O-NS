@@ -3,7 +3,9 @@
     "Hey. Soy Tetra. Pilla una silla, que esto va para largo.",
     "*Se quita un auricular.* ¿Eh? Ah, hola. Estaba escuchando algo de 2020.",
     "Hola. Traigo fideos instantáneos. ¿Quieres? Los míos no, ¿eh?",
-    "*Desactiva el No molestar.* Vale. Ya puedes hablarme."
+    "*Desactiva el No molestar.* Vale. Ya puedes hablarme.",
+    "Hey, {usuario}. ¿Me oyes? Te oigo un poco robótico. Como en 2020.",
+    "*Se une a la llamada.* Buenas, {usuario}. Pilla algo de beber, que esto va para largo."
   ],
   "Yo": [
     "Ese botón soy yo. Elígeme. Sin prisa.",
@@ -26,13 +28,18 @@
     "Hay peces nadando por el fondo. Son tetras, como yo. Bueno, como mi nombre.",
     "Algunos amigos de internet vienen y van. Como las canciones de la radio.",
     "*Juega a algo sencillo en el móvil. Pierde. Vuelve a empezar.*",
-    "Haz clic en mí. O no. Tranqui."
+    "Haz clic en mí. O no. Tranqui.",
+    "¿{usuario}? ¿Sigues ahí o te has quedado AFK?",
+    "*Se oye su ventilador por el micro.* Perdona, {usuario}, mi ordenador es de 2020.",
+    "Oye, {usuario}, ¿te pongo algo de pop? ...ya está sonando, ¿verdad?"
   ],
   "Clic": [
     "¿Mm?",
     "Hey.",
     "*Se quita un auricular.* ¿Decías?",
-    "*Saluda con la pata.*"
+    "*Saluda con la pata.*",
+    "¿Qué pasa, {usuario}? Me has dado un toque.",
+    "*Te ve en la cámara.* Hola, {usuario}."
   ],
   "PorApp": {
     "Access": ["Uf. Esto es muy serio. Te miro desde aquí."],

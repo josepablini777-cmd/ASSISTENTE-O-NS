@@ -87,7 +87,8 @@
     "Lei Heng": "El sujeto de la espada se ha marchado. Mis notas siguen incompletas.",
     "Kalo": "El Sottocapo se ha marchado. Mis notas, sin la mano dorada. Lamentable.",
     "Shedletsky": "El sujeto Shedletsky se ha marchado. Mis datos sobre el pollo, incompletos.",
-    "Artful": "El sujeto Artful se ha marchado. Sin revelar ni un truco."
+    "Artful": "El sujeto Artful se ha marchado. Sin revelar ni un truco.",
+    "Triple Baka": "Las tres sujetos se han marchado. Nivel de «baka» en el laboratorio: alarmante."
   },
   "Opina": {
     "c00lgui": ["c00lgui no tiene cuerpo. No hay ADN que reescribir. Inútil.", "Un hacker. Cree que controla los sistemas. El sistema soy yo."],
@@ -122,6 +123,7 @@
     "Lei Heng": ["Sujeto: Lei Heng. Shin y un anillo de Mang. Fascinante. Ha rechazado la toma de muestras. Con una amenaza muy gráfica."],
     "Kalo": ["Sujeto: Kalo. Prótesis dorada en la mano derecha. Solicito examinarla. Me ha mirado. He retirado la solicitud."],
     "Shedletsky": ["Sujeto: John Shedletsky. Antiguo admin. Consumo de pollo frito: alarmante. Solicito análisis de sangre. Ha dicho «Blame John» y se ha ido."],
-    "Artful": ["Sujeto: Artful. Afirma hacer magia. Solicito ver el truco por dentro. Respuesta: «un mago nunca revela sus trucos». Inaceptable."]
+    "Artful": ["Sujeto: Artful. Afirma hacer magia. Solicito ver el truco por dentro. Respuesta: «un mago nunca revela sus trucos». Inaceptable."],
+    "Triple Baka": ["Sujetos: tres unidades vocaloid. Patrón de conducta: insultos cariñosos repetitivos. Fascinante. Y molesto."]
   }
 }

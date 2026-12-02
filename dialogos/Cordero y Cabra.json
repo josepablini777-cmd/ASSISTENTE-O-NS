@@ -91,7 +91,8 @@
     "Lei Heng": "*Beee.* (Se ha ido. La Cabra ha recogido las colillas.)",
     "Kalo": "*Beee.* (Se ha ido el Sottocapo. Ha dejado propina.)",
     "Shedletsky": "*Beee.* (Se ha ido. Ha dejado huesos de pollo en el altar.)",
-    "Artful": "*Beee.* (Se ha ido el mago. Ha hecho desaparecer una vela.)"
+    "Artful": "*Beee.* (Se ha ido el mago. Ha hecho desaparecer una vela.)",
+    "Triple Baka": "*Beee.* (Se fueron las bakas. El Cordero sigue diciéndolo.)"
   },
   "Opina": {
     "c00lgui": ["Cabra: c00lkidd tiene su propio culto. \"Team c00lkidd\". Aficionado.", "Cordero: *Bendice el panel rojo. Sigue haciendo glitch. Qué raro.*"],
@@ -126,6 +127,7 @@
     "Lei Heng": ["*Bee.* (El Cordero quería invitar a Lei Heng al culto. Él ha contestado que ya tiene jefe y que es peor que cualquier dios.)"],
     "Kalo": ["*Bee.* (El Cordero ha invitado a Kalo al culto. Kalo ha preguntado qué rango tendría. La Cabra sigue pensando la respuesta.)"],
     "Shedletsky": ["*Bee.* (El Cordero quiere que Shedletsky se una al culto. La Cabra dice que ya tiene uno: el del pollo frito.)"],
-    "Artful": ["*Bee.* (El Cordero quiere contratar a Artful para los rituales. La Cabra dice que cobra demasiado.)"]
+    "Artful": ["*Bee.* (El Cordero quiere contratar a Artful para los rituales. La Cabra dice que cobra demasiado.)"],
+    "Triple Baka": ["*Bee.* (El Cordero ha aprendido a decir «baka». La Cabra no está contenta.)"]
   }
 }

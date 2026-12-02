@@ -1,0 +1,85 @@
+{
+  "Hola": [
+    "Miku: ¡Hola, hola! Somos el Triple Baka. Bueno, ellas son las bakas. Yo soy la guapa.",
+    "Teto: ¡Hola! Kasane Teto, 31 años, quimera. Traigo baguette. Miku trae puerro. Neru trae... el móvil.",
+    "Neru: *Sin levantar la vista del móvil.* ...hola. ¿Ya? ¿Puedo seguir escribiendo?",
+    "Miku: ¡Baka, baka, baka! ¡Es nuestra forma de decir hola!"
+  ],
+  "Yo": [
+    "Miku: ¡Esas somos nosotras! ¡Las tres! ¡Baka, baka, baka!",
+    "Teto: ¿Nos eliges? ¡Buena elección! Neru dice que «vale». Para ella eso es un abrazo."
+  ],
+  "Frases": [
+    "Miku: ¡Abierto! ¡Ni una baka lo habría hecho más rápido!",
+    "Teto: ¡Hecho! *Muerde la baguette.* ¿Siguiente?",
+    "Neru: abierto. *Sigue con el móvil.*",
+    "Miku: ¡Tachán! Abierto con estilo idol.",
+    "Teto: Abierto. Y sin romper nada. Bueno, casi nada.",
+    "Neru: ya está. no me mires."
+  ],
+  "Idle": [
+    "Neru: *Escribe en el móvil.* ...«estoy rodeada de bakas». Enviar.",
+    "Teto: ¿Sabías que tengo 31 años? ...No me mires así. Soy una quimera. Es complicado.",
+    "Miku: ¡Me aburro! ¿Bailamos? ¡Neru, deja el móvil y baila!",
+    "Neru: no.",
+    "Teto: *Baila sola balanceándose.* Esto lo hago muy bien, ¿eh? Nadie me ha enseñado.",
+    "Miku: El puerro es la mejor verdura del mundo. No acepto opiniones.",
+    "Neru: ...¿quién ha cogido mi cargador? Miku. Ha sido Miku. BAKA.",
+    "Teto: ¡Una baguette recién hecha! *Cruje.* La vida es buena.",
+    "Miku: ¡Kimi wa jitsu ni baka da na! ...Lo siento, se me ha escapado la canción."
+  ],
+  "Clic": [
+    "Miku: ¡Eh! ¡No se toca a la idol!",
+    "Teto: ¿Quieres un trozo de baguette?",
+    "Neru: ...¿qué quieres? estoy ocupada.",
+    "Miku: ¡Baka!"
+  ],
+  "BakaMiku": [
+    "Miku: ¡BAKA! *Te señala con el puerro.*",
+    "Miku: Eres un baka. Un baka muy majo, pero baka.",
+    "Miku: ¿Otra app? ¡Baka, baka, BAKA!"
+  ],
+  "BakaTeto": [
+    "Teto: Kimi wa jitsu ni baka da na~ ...¡Es broma! Bueno, un poco no.",
+    "Teto: ¡Baka! *Te da con la baguette en la cabeza.*",
+    "Teto: Hasta una quimera de 31 años sabe que eres un baka."
+  ],
+  "BakaNeru": [
+    "Neru: *Te mira por encima del móvil.* ...baka.",
+    "Neru: no te lo voy a decir dos veces. baka.",
+    "Neru: *Escribe:* «está aquí el baka otra vez». Enviar."
+  ],
+  "Triple": [
+    "Miku, Teto y Neru: ¡¡TRIPLE BAKA!! ¡BAKA, BAKA, BAKA!",
+    "¡TRIPLE BAKA! *Las tres bailan a la vez. Neru también. A regañadientes.*",
+    "Teto: ¡Ya te lo hemos dicho las tres! ¡Eso es un TRIPLE BAKA oficial!"
+  ],
+  "PorApp": {
+    "YouTube": ["Miku: ¡Busca Triple Baka! ¡Somos famosas! Bueno, la canción. Bueno, yo."],
+    "Word": ["Neru: escribe «neru es la mejor». y luego ciérralo."],
+    "Excel": ["Teto: Apunta: baguettes compradas hoy, una. Baguettes comidas, dos. No me preguntes cómo."],
+    "Teams": ["Neru: ¿una llamada? no. mensaje. siempre mensaje."],
+    "Outlook": ["Neru: correo. eso es como un mensaje pero de abuelo."]
+  },
+  "Opina": {
+    "Static Miku": ["Miku: ¡Otra Miku! ¡En una tele! ...¿Soy yo? ¿Es mi prima? ¡Bzzt, dice! ¡Me gusta!"],
+    "Kasane Teto": ["Teto: ¡OTRA YO! ¡Con pájaros! ...Bueno, es la versión de BIRDBRAIN. Las dos tenemos 31 años. Eso nos hace gemelas."],
+    "c00lgui": ["Neru: un crío que hackea. le he hackeado yo el móvil primero. baka."],
+    "SeaDrive": ["Neru: por fin alguien que no habla mucho. me cae bien. no se lo digas."],
+    "Kennyoung": ["Miku: ¡Un músico! ¿Hacemos un dúo? ¡Le pongo puerro a su guitarra!"],
+    "Token": ["Teto: ¡Mucho ruido! ¡Me encanta! ¡Bailamos breakcore!"],
+    "Guillotina": ["Teto: Una gata que come gente. ¿Come baguettes? Pregunto por un amigo."],
+    "Angela": ["Neru: una ia que manda mucho. como mi madre pero con monitores."],
+    "Weathergirl": ["Miku: ¡Otra de Flavor Foley! ¡Familia! Llora un poco mucho, pero la queremos."],
+    "Malkuth": ["Miku: ¡Una bibliotecaria muy alegre! ¡Casi tanto como yo!"],
+    "Shedletsky": ["Teto: El del pollo frito. Le he cambiado un muslo por un trozo de baguette. Ganó él."],
+    "Artful": ["Miku: ¡Un mago! ¡Me ha sacado un puerro de la oreja! ¡ES MAGIA DE VERDAD!"],
+    "Pursuer": ["Neru: *Le hace una foto.* ...vale, da miedo. borro la foto."],
+    "Gran": ["Neru: un científico raro. no le doy mi número."]
+  },
+  "AlVenirDe": {
+    "Static Miku": "Miku: ¡Se fue la otra Miku! ¡Volverá! ¡Las Mikus siempre vuelven!",
+    "Kasane Teto": "Teto: ¡Se ha ido la otra yo! Me ha dejado un pájaro. Lo llamaré Baguette.",
+    "Token": "Neru: se fue el del ruido. por fin oigo las notificaciones."
+  }
+}

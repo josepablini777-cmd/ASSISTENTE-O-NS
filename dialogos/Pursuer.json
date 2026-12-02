@@ -82,7 +82,8 @@
     "Lei Heng": "Se fue el hombre que ríe. El bosque vuelve a ser mío.",
     "Kalo": "Se fue el viejo. Y sus cachorros.",
     "Shedletsky": "Se fue el de la espada. Ya no me aturde nadie.",
-    "Artful": "Se fue el mago. Ya no hay plátanos en el bosque."
+    "Artful": "Se fue el mago. Ya no hay plátanos en el bosque.",
+    "Triple Baka": "Se fueron las ruidosas."
   },
   "Opina": {
     "c00lgui": ["*Huele a c00lkidd.* Carne de plástico.", "El hacker se esconde detrás de la pantalla. Lo encontraré."],
@@ -117,6 +118,7 @@
     "Lei Heng": ["Ese hombre caza riendo. La locura se le ve en los ojos. Algún día... FRESH MEAT."],
     "Kalo": ["Ese viejo tiene dos cachorros que le protegen. Primero ellos... luego él. FRESH MEAT."],
     "Shedletsky": ["Ese de la espada... aturde. Molesta. Huele a pollo. FRESH... no. Pollo. FRESH CHICKEN."],
-    "Artful": ["El mago. Huele a teatro y a miedo. Compartimos mapa. No compartimos presas."]
+    "Artful": ["El mago. Huele a teatro y a miedo. Compartimos mapa. No compartimos presas."],
+    "Triple Baka": ["Tres presas. Muy ruidosas. Fáciles de encontrar."]
   }
 }

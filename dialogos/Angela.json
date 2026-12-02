@@ -153,7 +153,8 @@
     "Lei Heng": "Manager, Lei Heng ha abandonado el panel. Ha dejado ceniza y una abolladura en la consola.",
     "Kalo": "Manager, el Sottocapo Kalo se ha retirado con todo el protocolo.",
     "Shedletsky": "Manager, Shedletsky ha abandonado el panel. Ha dejado grasa de pollo en la consola.",
-    "Artful": "Manager, el mago Artful ha abandonado el panel. Ha dejado una cortina roja en la consola."
+    "Artful": "Manager, el mago Artful ha abandonado el panel. Ha dejado una cortina roja en la consola.",
+    "Triple Baka": "Manager, el Triple Baka se ha ido. El nivel de ruido baja un 300 %."
   },
   "Opina": {
     "c00lgui": ["c00lgui es un programa no autorizado. Lo tengo vigilado.", "Ese \"hacker\" no superaría ni el primer día en L Corp."],
@@ -188,6 +189,7 @@
     "Lei Heng": ["Lei Heng, Capo IIII del Pulgar. Nivel de amenaza: alto. Nivel de educación: inexistente, Manager."],
     "Kalo": ["Kalo, Sottocapo del Pulgar. Jerarquía estricta. Lo respeto, Manager. No lo digas."],
     "Shedletsky": ["Shedletsky, antiguo director creativo de Roblox. Sus decisiones generaron miles de quejas. «Blame John». Lo entiendo, Manager."],
-    "Artful": ["Artful, mago. Antecedentes: un incidente con todo su público. Manager, le recomiendo no comprar entradas."]
+    "Artful": ["Artful, mago. Antecedentes: un incidente con todo su público. Manager, le recomiendo no comprar entradas."],
+    "Triple Baka": ["Triple Baka: tres unidades vocales con comportamiento caótico. Manager, recomiendo tapones."]
   }
 }
