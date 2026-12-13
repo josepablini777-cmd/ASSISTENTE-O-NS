@@ -102,7 +102,7 @@ namespace Exe
             }
             TopMost = App.Aj.Encima;
             twTimer.Start(); actTimer.Start(); idleTimer.Start();
-            Shown += (s, e) => Seguro(() => Es.Llegar(null));
+            Shown += (s, e) => MostrarAviso();   // siempre sale antes el aviso de epilepsia; al cerrarlo sigue Arranque
         }
 
         // cualquier error de un timer o un clic se apunta y el panel sigue (en c00lgui: el glitch de "error interceptado")

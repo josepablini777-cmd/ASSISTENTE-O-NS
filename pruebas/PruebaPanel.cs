@@ -35,6 +35,7 @@ namespace Exe.Pruebas
                     try
                     {
                         p.Location = new Point(-5000, 100);
+                        if (p.AvisoAbierto) { p.CerrarAviso(); return; }   // el aviso de epilepsia sale al abrir: se cierra solo
                         int ahora = Environment.TickCount;
                         if (ahora - t0 < 1500 || ahora < espera || p.Ocupado) return;
                         if (fase == 0)

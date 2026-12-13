@@ -14,8 +14,8 @@ Este proyecto pasa el panel c00lgui (PowerShell, en `C:\Users\josea\repos\ASSIST
 
 ## Compilar y probar
 ```powershell
-powershell -NoProfile -File compilar.ps1                      # -> EXE.exe
-powershell -NoProfile -File compilar.ps1 -Salida pruebas\bin\X.exe -Extra pruebas\X.cs -Main Exe.Pruebas.X
+powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1                      # -> EXE.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas\bin\X.exe -Extra pruebas\X.cs -Main Exe.Pruebas.X
 ```
 - Compilador: `csc.dll` de Unity 2021.3.38f1 (Roslyn 3.9, **C# 9 como máximo**). Se ejecuta con su propio `dotnet.exe`.
 - Las referencias son de **.NET Framework 4.7.1** y el programa corre en el 4.8.1 de Windows, así que no hay que instalar nada.
