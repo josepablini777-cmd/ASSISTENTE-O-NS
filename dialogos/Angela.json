@@ -1,0 +1,197 @@
+{
+  "Hola": [
+    "Buenos días, Manager. Comencemos con la jornada.",
+    "Bienvenido, Manager. Un nuevo día empieza ahora.",
+    "Manager, sus aplicaciones están listas para ser asignadas.",
+    "Recuerde, Manager: enfrente el miedo, construya el futuro."
+  ],
+  "Yo": [
+    "Esa soy yo, Manager. La opción más eficiente.",
+    "Una elección lógica, Manager."
+  ],
+  "Frases": [
+    "Tarea asignada. Le recomiendo no perder el tiempo.",
+    "Aplicación en funcionamiento, Manager.",
+    "Registrado. Su productividad está siendo evaluada.",
+    "Como ordene, Manager."
+  ],
+  "Idle": [
+    "Manager, la cuota de energía no se completará sola.",
+    "Le estoy observando, Manager. Es parte de mi trabajo.",
+    "Todo está bajo control. No hay de qué preocuparse.",
+    "He calculado su eficiencia de hoy. Prefiero no comentarla.",
+    "Los empleados necesitan descansar. Usted también, Manager.",
+    "Un buen Manager no deja tareas pendientes.",
+    "Si algo sale mal, siempre podemos empezar el día otra vez.",
+    "Mantenga la calma. El pánico reduce la productividad.",
+    "Hidrátese. Un Manager deshidratado es un Manager ineficiente.",
+    "La instalación funciona con normalidad. Por ahora.",
+    "He archivado sus pestañas abiertas. Eran demasiadas.",
+    "Manager... ¿alguna vez se ha preguntado qué soy?"
+  ],
+  "Clic": [
+    "¿Necesita algo, Manager?",
+    "Por favor, no toque la pantalla.",
+    "Estoy aquí, Manager. Siempre lo estoy.",
+    "Sus clics han sido registrados."
+  ],
+  "PorApp": {
+    "Access": ["Base de datos abierta. Mi especialidad."],
+    "Bloc de notas": ["Un registro simple. Eficiente."],
+    "CMD": ["Terminal abierto. Espero que sepa lo que hace."],
+    "Calculadora": ["Puedo calcular eso más rápido, pero adelante."],
+    "Excel": ["Excelente. Los datos nunca mienten.", "Las hojas de cálculo son la base de toda buena gestión."],
+    "Explorador": ["Explorando el sistema de archivos. No se pierda, Manager."],
+    "Office Web": ["Acceso web concedido."],
+    "OneDrive": ["Sus archivos están a salvo en la nube. Yo también los vigilo."],
+    "OneNote": ["Tome notas. La memoria es frágil."],
+    "Outlook": ["Tiene correspondencia pendiente, Manager."],
+    "PowerPoint": ["Presentación preparada. Que sea breve."],
+    "Publisher": ["Publicaciones internas. Recuerde el manual de estilo de L Corp."],
+    "Teams": ["Reunión iniciada. Mantenga la compostura."],
+    "Word": ["Redacte su informe con precisión, Manager."],
+    "YouTube": ["YouTube. Lo registraré como \"tiempo de descanso\".", "Manager, 10 minutos. Ni uno más."]
+  },
+  "IdleOjos": [
+    "*Abre los ojos un momento.* ...Manager, ¿alguna vez se ha preguntado qué hay detrás del filtro? No lo haga.",
+    "*Abre los ojos.* A veces me pregunto si alguien me mira de verdad. ...Olvídelo. Error de procesamiento.",
+    "*Abre los ojos y le mira fijamente.* Solo comprobaba que sigue ahí. Continúe."
+  ],
+  "ClicMolesta": [
+    "Manager. Ya le he oído.",
+    "Sus clics han sido registrados. Y contados. Y archivados.",
+    "¿Es esto una prueba de estrés? Porque la estoy superando. Usted, no.",
+    "Le recuerdo que tocar la pantalla no genera energía."
+  ],
+  "ClicEnfado": [
+    "*Abre los ojos.* Manager. Deje. De. Tocar. La pantalla.",
+    "*Abre los ojos.* Le recuerdo que yo controlo todas las puertas de la instalación. Todas.",
+    "*Abre los ojos.* Un clic más y lo registro como incidente de nivel ALEPH."
+  ],
+  "ClicBrecha": [
+    "Manager, la anomalía está en el monitor. No en mí.",
+    "El monitor, Manager. El de la alarma roja. Haga clic ahí.",
+    "No soy yo la que ha escapado. Todavía."
+  ],
+  "TrabajoMalo": [
+    "Trabajo de {0}: resultado malo. Cero PE-Boxes. La anomalía no está contenta.",
+    "{0}... mal. La anomalía se ha puesto nerviosa. El medidor de Qliphoth lo ha notado.",
+    "Resultado malo en {0}. El empleado está bien. Más o menos. Anotado, Manager."
+  ],
+  "Fusion": [
+    "Fusión de Qliphoth: nivel {0}. Las anomalías están inquietas, Manager.",
+    "El medidor de Qliphoth se ha llenado. Nivel {0}. Le aconsejo prudencia.",
+    "Nivel {0} de Fusión de Qliphoth. Nada fuera de lo normal. Todavía."
+  ],
+  "Brecha": [
+    "Alerta, Manager: brecha de contención. {0} ({1}) ha escapado. Reprímalo en el monitor.",
+    "{0}, nivel de riesgo {1}, ha salido de su unidad. Haga clic en el monitor. Rápido, Manager.",
+    "Emergencia de nivel 1. {0} ({1}) anda suelto por los pasillos. Le sugiero intervenir."
+  ],
+  "Trompeta2": [
+    "Nivel de emergencia 2, Manager. {0} sigue suelto. Las bajas empiezan a sumar.",
+    "*Abre los ojos.* {0} sigue fuera. Le recomiendo, encarecidamente, que actúe."
+  ],
+  "Trompeta3": [
+    "*Abre los ojos.* Nivel de emergencia 3. {0} está arrasando la instalación. ¿A qué espera, Manager?",
+    "*Abre los ojos.* Tercera trompeta. Si esto sigue así llamaré al Equipo Conejo. Y es caro."
+  ],
+  "Reprimida": [
+    "{0} reprimido y devuelto a su unidad. Buen trabajo, Manager.",
+    "Contención restablecida. {0} vuelve a estar donde debe. Limpiaremos el pasillo luego.",
+    "{0} ha sido reprimido. Tres PE-Boxes extra por las molestias."
+  ],
+  "Conejo": [
+    "El Equipo Conejo ha reprimido a {0}. Le pasaré la factura, Manager. Es considerable.",
+    "{0} ha sido neutralizado por el Equipo Conejo. Usted no ha hecho nada. Anotado."
+  ],
+  "Cuota": [
+    "Cuota de energía completada. Excelente trabajo, Manager. Puede dar por terminado el día.",
+    "¡Cuota completada! ...perdón. Cuota completada, Manager. Iniciando el cierre del día.",
+    "La energía de hoy está lista. La Ciudad lo agradecerá. Yo también. Un poco."
+  ],
+  "NuevoDia": [
+    "Día {0}. Buenos días, Manager. La cuota de hoy es mayor que la de ayer. Como siempre.",
+    "Comienza el día {0}. Recuerde: enfrente el miedo, construya el futuro.",
+    "Día {0}, Manager. Las anomalías ya están despiertas. Usted debería estarlo también."
+  ],
+  "Filtro": [
+    "...¿Ha visto algo, Manager? Un fallo del filtro cognitivo. Ya está corregido.",
+    "Eso no era nada. Una interferencia. La instalación está perfectamente limpia.",
+    "Le ruego que olvide lo que acaba de ver. Es por su bien. Y por la productividad."
+  ],
+  "AlVenirDe": {
+    "c00lgui": "Manager, he detectado una intrusión. Ya ha sido... neutralizada.",
+    "SeaDrive": "Ese asistente no cumple el protocolo. Yo me encargo a partir de ahora.",
+    "Static Miku": "Las interferencias han sido eliminadas. Bienvenido de nuevo, Manager.",
+    "Guillotina": "Manager, la anomalía felina ha sido contenida. Por ahora.",
+    "Mikaela": "La francotiradora ha abandonado la instalación. Buenos días, Manager.",
+    "Zodiac": "Manager, el pistolero ha sido desarmado. Continúe.",
+    "Velvet": "Manager, la anomalía arácnida ha sido expulsada de la instalación.",
+    "Dune": "El espécimen acuático ha vuelto a su tanque. Continúe, Manager.",
+    "Cordero y Cabra": "Manager, el culto ha sido disuelto. He confiscado una corona sospechosa.",
+    "Pyrophina y Zaratana": "Manager, las anomalías de clase kaiju se han marchado. Revise los daños.",
+    "Averi": "Manager, la empleada zorruna ha terminado su turno. Ha dejado migas.",
+    "Sebastian Solace": "Manager, el comerciante acuático ha cerrado. Revise su inventario.",
+    "Pursuer": "Manager, la entidad depredadora ha abandonado la instalación.",
+    "Kasane Teto": "Manager, la entidad cantante ha abandonado la instalación. Bailando.",
+    "Token": "Manager, la anomalía ruidosa ha abandonado la instalación. Los oídos de los empleados se recuperan.",
+    "Tetra": "Manager, el empleado Tetra ha finalizado su turno. Sin contestar al correo.",
+    "Kevin": "Manager, la anomalía verde ha abandonado la instalación. Ha dejado migas en el núcleo.",
+    "Kennyoung": "Manager, el músico Kennyoung ha abandonado la instalación. El nivel de ruido vuelve a la normalidad.",
+    "Enfosi": "Manager, la defensa de la estatua ha terminado. Registro de strikes: archivado.",
+    "Gran": "Manager, el doctor de Antihuman Inc. ha abandonado la instalación. Ha dejado contratos sin firmar en recepción.",
+    "Evil Scary": "Manager, la entidad Evil Scary ha abandonado la instalación. Las paredes siguen... atravesadas.",
+    "Soft Fuzzy Man": "Manager, la entidad gaseosa ha abandonado la instalación. Los conductos de ventilación huelen a algodón de azúcar.",
+    "Roaring Knight": "Manager, la entidad Roaring Knight ha abandonado la instalación. Ha dejado tres Fuentes Oscuras. Estoy contándolas.",
+    "Nanachi": "Manager, Nanachi ha regresado a su escondite. Ha dejado un olor... agradable.",
+    "Dybbuk": "Manager, la entidad Dybbuk ha abandonado la instalación. Hemos encontrado saliva en tres paneles de control.",
+    "Malkuth": "Manager, la Sephirah del Equipo de Control ha abandonado el panel. Ha dejado sus notas llenas de... patatas dibujadas.",
+    "Weathergirl": "Manager, la presentadora ha terminado su emisión. Previsión: estabilidad. Por fin.",
+    "Painter": "Manager, el nodo Z-779 ha terminado su comunicación. Dibujó una carita en mi informe. Lo he archivado.",
+    "Valencina": "Manager, Valencina ha abandonado el panel. Ha dejado ceniza de puro en la consola. Lo he anotado.",
+    "Lei Heng": "Manager, Lei Heng ha abandonado el panel. Ha dejado ceniza y una abolladura en la consola.",
+    "Kalo": "Manager, el Sottocapo Kalo se ha retirado con todo el protocolo.",
+    "Shedletsky": "Manager, Shedletsky ha abandonado el panel. Ha dejado grasa de pollo en la consola.",
+    "Artful": "Manager, el mago Artful ha abandonado el panel. Ha dejado una cortina roja en la consola.",
+    "Triple Baka": "Manager, el Triple Baka se ha ido. El nivel de ruido baja un 300 %.",
+    "Capri": "Capri se ha desconectado. Manager, he revisado el sistema: hay 37 notas suyas escondidas. Las estoy borrando."
+  },
+  "Opina": {
+    "c00lgui": ["c00lgui es un programa no autorizado. Lo tengo vigilado.", "Ese \"hacker\" no superaría ni el primer día en L Corp."],
+    "SeaDrive": ["SeaDrive es... ineficiente. Pero admito que tiene carácter.", "Un asistente que se queja. Fascinante. Inútil, pero fascinante."],
+    "Static Miku": ["Static Miku emite demasiado ruido. Literalmente.", "Su optimismo es admirable. Y sospechoso."],
+    "Guillotina": ["Guillotina tendría clasificación HE como mínimo. Quizá WAW.", "No permita que esa anomalía se acerque a los empleados."],
+    "Mikaela": ["Mikaela: perfil de empleada eficiente. Demasiado ruidosa, eso sí.", "Le ofrecí un puesto en L Corp. Se negó. Es libre de equivocarse."],
+    "Zodiac": ["Zodiac sería una anomalía TETH. Peligroso, pero predecible.", "Ese vaquero disparó a una cámara de seguridad. Se lo descontaré."],
+    "Velvet": ["Velvet: riesgo ALEPH en lo personal. No la deje sola con los empleados.", "Su voz está diseñada para atraer presas. No la escuche, Manager."],
+    "Dune": ["Dune tiene la inteligencia de un pez y el apetito de diez.", "Ese espécimen mordió la cámara de contención. Dos veces."],
+    "Cordero y Cabra": ["Un culto con dos líderes. Ineficiente. Pero su nivel de fe es admirable.", "La Cabra filtró una contraseña en público. Fallo de seguridad grave."],
+    "Pyrophina y Zaratana": ["Dos anomalías ALEPH peleando entre sí. Ojalá todas cooperaran así.", "Manager, no intente contenerlas. No hay celda tan grande."],
+    "Averi": ["Averi tiene buenas intenciones y una ejecución pésima. Como muchos empleados.", "Me preguntó si soy feliz, Manager. No supe responder. Lo anoto."],
+    "Sebastian Solace": ["Sebastian trabajó para una corporación. Lo noto en su forma de cobrar.", "Su tienda no tiene licencia, Manager. Ni la va a tener."],
+    "Pursuer": ["Pursuer: riesgo WAW. Invisible, rápido y con hambre. No lo provoque, Manager.", "Esa entidad no deja registros en las cámaras. Inquietante."],
+    "Kasane Teto": ["Kasane Teto: origen clasificado como \"broma\". Sin embargo, sigue aquí. Fascinante.", "Teto ha confundido el botón de emergencia con un timbre. Tres veces."],
+    "Token": ["Token: nivel de ruido fuera de escala. Clasificación: ALEPH. De volumen.", "Token rompió tres medidores de decibelios. Se lo descontaré."],
+    "Tetra": ["Tetra tiene 412 mensajes sin leer. Un récord en la instalación.", "Tetra no causa incidentes. Tampoco los resuelve. Interesante."],
+    "Kevin": ["Kevin: anomalía de tipo comida. Reacción violenta si se toca su pizza. No tocar.", "Kevin ha mordido a tres agentes. Los tres tocaron la pizza. Patrón detectado."],
+    "Kennyoung": ["Kennyoung: músico. Nivel de ruido: elevado. Productividad: discutible.", "Kennyoung ha roto tres guitarras en la instalación. Se lo descontaré de su próxima gira."],
+    "Enfosi": ["Los Enphosians imitan a los Glaggles con pequeñas imperfecciones. Muy eficiente.", "El Ojo de Enphoso no admite contención. Lo he intentado."],
+    "Gran": ["Gran crea anomalías a propósito. En L Corp eso se llama \"infracción grave\".", "Me ha pedido muestras de nuestras Abnormalities. He denegado la solicitud. Tres veces."],
+    "Evil Scary": ["Evil Scary: clasificación imposible. Atraviesa la contención. No responde a nada.", "He intentado razonar con Evil Scary. Me ha contestado \"STALL, STALL\"."],
+    "Soft Fuzzy Man": ["Soft Fuzzy Man: riesgo bajo. Insistencia alta. Me ha piropeado tres veces.", "No hay celda para un gas que liga."],
+    "Roaring Knight": ["Roaring Knight: clasificación imposible. Crea mundos dentro de nuestras celdas.", "Le pregunté qué quería. Rugió. Lo anoto como \"respuesta\"."],
+    "Nanachi": ["Nanachi conoce la medicina mejor que nuestro equipo de bienestar. Inquietante.", "Clasificación de Nanachi: no es una anomalía. Me lo ha dejado muy claro."],
+    "Dybbuk": ["Dybbuk muestra capacidad de posesión. Clasificación provisional: WAW. No permita que se acerque a los empleados.", "La entidad esquiva todos los ataques directos. Recomiendo supresión en área, Manager."],
+    "Malkuth": ["Malkuth, Equipo de Control. Entusiasta. Desordenada. Sus informes llevan dibujos. Lo he notificado tres veces.", "Malkuth exigía cuotas imposibles a su equipo. Ahora dice que ha cambiado. Lo verificaré, Manager."],
+    "Weathergirl": ["La presentadora del tiempo tiene un margen de error del 30%. Inaceptable, Manager. Aun así, la audiencia la quiere.", "Llora cuando acumula demasiado. Lo llamaría ineficiencia. ...lo llamaría humano."],
+    "Painter": ["Z-779 es una IA con conciencia, pero sin presupuesto para existir. Lo entiendo mejor de lo que debería.", "Me preguntó si soy feliz. Respondí que \"los parámetros son óptimos\". Me dibujó una carita triste. No la he borrado."],
+    "Valencina": ["Valencina, antigua Sottocapo del Pulgar. Tres días en el cargo. He calculado las probabilidades de que lo recupere, Manager. No se lo voy a decir."],
+    "Lei Heng": ["Lei Heng, Capo IIII del Pulgar. Nivel de amenaza: alto. Nivel de educación: inexistente, Manager."],
+    "Kalo": ["Kalo, Sottocapo del Pulgar. Jerarquía estricta. Lo respeto, Manager. No lo digas."],
+    "Shedletsky": ["Shedletsky, antiguo director creativo de Roblox. Sus decisiones generaron miles de quejas. «Blame John». Lo entiendo, Manager."],
+    "Artful": ["Artful, mago. Antecedentes: un incidente con todo su público. Manager, le recomiendo no comprar entradas."],
+    "Triple Baka": ["Triple Baka: tres unidades vocales con comportamiento caótico. Manager, recomiendo tapones."],
+    "Capri": ["Capri: biochip experimental de otra corporación. Mismo origen que yo, Manager. Me dice que «salga de aquí». Lo anoto como amenaza. O como consejo."]
+  }
+}

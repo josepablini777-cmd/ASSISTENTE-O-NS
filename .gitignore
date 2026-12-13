@@ -1,0 +1,8 @@
+EXE.exe
+*.pdb
+pruebas/bin/
+herramientas/
+skin.txt
+ajustes.txt
+botones.txt
+musica.cache

@@ -1,0 +1,96 @@
+// ESTILOS: cada skin de c00lgui tiene un 'Estilo' (una palabra: hacker, mew, lobo...). En c00lgui.ps1 su comportamiento
+// estaba repartido en decenas de switch ($k.Estilo) por todo el archivo. Aquí cada estilo es UNA clase que hereda de Estilo
+// y sobrescribe solo lo que necesita. Se engancha sola: basta con poner [EstiloDe("hacker")] encima de la clase.
+// Lo que no sobrescriba hace lo genérico (el comportamiento 'default' de c00lgui).
+//
+//   [EstiloDe("mew")]
+//   public class Guillotina : Estilo {
+//       public override void Entrar(string prev) { ... }          // Construir-UI / Efecto-Entrada de esta skin
+//       public override void AlAbrirApp(BotonDef b, string linea) { ... } // al abrir una app (rama de Lanzar)
+//       public override void ClicActor(string id) { ... }         // Clic-Actor
+//       public override void Tick(int dt) { ... }                 // $ambTimer / $actTimer (cada 40 ms)
+//       public override void PintarEscena(Graphics g, int W, int H) { ... }   // rama del Paint del formulario
+//   }
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+    public class EstiloDeAttribute : Attribute { public string Nombre; public EstiloDeAttribute(string n) { Nombre = n; } }
+
+    public class Estilo
+    {
+        // ---- registro: estilo -> clase ----
+        static Dictionary<string, Type> tipos;
+        public static Estilo Crear(string nombre)
+        {
+            if (tipos == null)
+            {
+                tipos = new Dictionary<string, Type>();
+                foreach (var t in Assembly.GetExecutingAssembly().GetTypes())
+                    foreach (EstiloDeAttribute a in t.GetCustomAttributes(typeof(EstiloDeAttribute), false)) tipos[a.Nombre] = t;
+            }
+            return tipos.TryGetValue(nombre ?? "", out var ty) ? (Estilo)Activator.CreateInstance(ty) : new Estilo();
+        }
+        public static bool Portado(string nombre) { Crear(""); return tipos.ContainsKey(nombre ?? ""); }
+
+        // ---- lo que tiene a mano cada estilo ----
+        public VentanaPanel P => App.Panel;
+        public Skin K => App.Panel.Sk;
+        public static Random Rnd => App.Rnd;
+        public void Decir(string t, string cara = null) => App.Panel.Decir(t, cara);
+        public void DecirFijo(string t, string cara = null, int extra = 3000) => App.Panel.DecirFijo(t, cara, extra);
+        public void Sonido(string clave) => Sonidos.De(App.Panel.SkinNombre, clave);
+        public static string Azar(IList<string> l) => App.Azar(l);
+        public void Invalidar() => App.Panel.Invalidate();
+
+        // ---- ganchos (lo que no se sobrescribe hace lo de 'default' en c00lgui) ----
+
+        /// Al montar la skin (Construir-UI ya ha puesto título, botones, actores y bocadillo). Cargar imágenes, reiniciar estado.
+        public virtual void Entrar() { }
+        /// Al quitar la skin: parar músicas, soltar imágenes (Dispose), parar timers propios.
+        public virtual void Salir() { }
+        /// Efecto-Entrada: lo primero que pasa al llegar (intro, saludo). $prev = skin de la que se viene.
+        public virtual void Llegar(string prev) { Decir(App.Panel.MensajeEntrada(prev)); }
+
+        /// Fondo y escena (la rama del Paint del formulario). Coordenadas a tamaño base (ya hay ScaleTransform).
+        public virtual void PintarEscena(Graphics g, int W, int H) => App.Panel.PintarGenerico(g, W, H);
+        /// Grosor del borde exterior del panel.
+        public virtual int BordePanel => 3;
+        /// Pintar-Boton de este estilo. Devuelve false para el botón plano normal (colores de la skin).
+        public virtual bool PintarBoton(Graphics g, Button b, bool hover) => false;
+        /// ¿Los botones cambian el color del texto al pasar el ratón? (Hover-Color: hacker, mlg, gunsaw)
+        public virtual bool TextoHover => false;
+
+        /// Al abrir una app con éxito (rama de Lanzar). $linea = frase de PorApp o Frases.
+        public virtual void AlAbrirApp(BotonDef b, string linea) => Decir(linea);
+        /// La app no está instalada y se abre su web.
+        public virtual void AbreWeb(BotonDef b) => Decir($"{b.Nombre} no está instalado. Te abro la web. De nada.");
+        /// La app no está y no tiene web.
+        public virtual void NoEncontrada(BotonDef b) => Decir($"No encuentro {b.Nombre}. Igual nunca existió.");
+        /// Frase de PorApp al abrir una herramienta del panel (descargador, música...). Devuelve true si la ha dicho a su manera.
+        public virtual bool DecirHerramienta(string linea) { return false; }
+
+        /// Clic izquierdo en un personaje dibujado (Clic-Actor) o en la imagen (skins con Gif).
+        public virtual void ClicActor(string id) => Decir(Azar(K.Clic), "abiertos");
+        /// Clic en la escena antes que los actores (botones dibujados, monitores...). true = ya está atendido.
+        public virtual bool RatonAbajo(PointF p, MouseButtons b) => false;
+        /// ¿Hay algo pulsable bajo el ratón? (para poner la mano)
+        public virtual bool Pulsable(PointF p) => false;
+
+        /// Cada 40 ms mientras la skin está puesta. dt = ms desde la última vez.
+        public virtual void Tick(int dt) { }
+        /// Frase suelta de vez en cuando ($idleTimer). r = número al azar 0-99.
+        public virtual void Idle(int r) => Decir(Azar(K.Idle));
+        /// Se llama en cada Decir (para mover bocas, poner caras...).
+        public virtual void AlDecir(string texto, string cara) { }
+        /// El panel se arrastra.
+        public virtual void AlMover() { }
+    }
+}

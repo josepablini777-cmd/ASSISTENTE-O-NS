@@ -1,0 +1,118 @@
+// ajustes.txt y botones.txt, con el mismo formato que c00lgui (se pueden copiar de un panel al otro).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Exe
+{
+    public class Ajustes
+    {
+        public bool Sonido = true; public int Volumen = 100; public bool Invitados = true; public bool Intros = true; public string Charla = "normal";
+        public bool Encima = false; public double Tamano = 1.2; public int Opacidad = 100; public bool Posicion = true; public bool Inicio = false; public string X = ""; public string Y = "";
+        public bool Guia = false;          // si ya se ha visto la guía del panda
+        public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
+        public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
+        public int AngelaDia = 1;          // día de Lobotomy Corporation en la skin de Angela
+        public string DscCarpeta = ""; public string DscModo = "video"; public string DscCalidad = "max";
+        public string MusCarpeta = ""; public int MusVolumen = 70; public bool MusAleatorio = false; public string MusRepetir = "todas"; public string MusUltCarpeta = ""; public int MusFundido = 6; public bool MusIgualar = true;
+        public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal";
+
+        static string Archivo => App.Ruta("ajustes.txt");
+        // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
+        static IEnumerable<System.Reflection.FieldInfo> Campos => typeof(Ajustes).GetFields().Where(f => !f.IsStatic);
+
+        public static Ajustes Cargar()
+        {
+            var a = new Ajustes();
+            if (!File.Exists(Archivo)) return a;
+            foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8))
+            {
+                var m = Regex.Match(l, @"^\s*(\w+)\s*=\s*(.*)$"); if (!m.Success) continue;
+                var f = typeof(Ajustes).GetField(m.Groups[1].Value); if (f == null) continue;
+                var v = m.Groups[2].Value.Trim();
+                if (f.FieldType == typeof(bool)) f.SetValue(a, v == "si");
+                else if (f.FieldType == typeof(int)) { if (int.TryParse(v, out var n)) f.SetValue(a, n); }
+                else if (f.FieldType == typeof(double)) { if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) f.SetValue(a, d); }
+                else f.SetValue(a, v);
+            }
+            return a;
+        }
+        public void Guardar()
+        {
+            var l = Campos.Select(f =>
+            {
+                var v = f.GetValue(this);
+                string t = v is bool b ? (b ? "si" : "no") : v is double d ? d.ToString(CultureInfo.InvariantCulture) : Convert.ToString(v, CultureInfo.InvariantCulture);
+                return $"{f.Name} = {t}";
+            });
+            try { File.WriteAllLines(Archivo, l, new UTF8Encoding(true)); } catch { }
+        }
+    }
+
+    // un botón del panel: Nombre | qué abre | web si el programa no está
+    public class BotonDef
+    {
+        public string Nombre, Abrir, Web;
+        public BotonDef(string n, string a, string w = "") { Nombre = n; Abrir = a; Web = w ?? ""; }
+        public BotonDef Copia() => new BotonDef(Nombre, Abrir, Web);
+    }
+
+    public static class Botones
+    {
+        public static readonly BotonDef[] DeSerie =
+        {
+            new BotonDef("YouTube", "https://www.youtube.com"),
+            new BotonDef("Descargar vídeos", "c00lgui:descargador"),
+            new BotonDef("Música", "c00lgui:musica"),
+            new BotonDef("Taller", "c00lgui:taller"),
+            new BotonDef("Editor", "c00lgui:editor"),
+            new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
+            new BotonDef("Excel", "excel.exe", "https://www.office.com/launch/excel"),
+            new BotonDef("PowerPoint", "powerpnt.exe", "https://www.office.com/launch/powerpoint"),
+            new BotonDef("Outlook", "outlook.exe", "https://outlook.live.com"),
+            new BotonDef("OneNote", "onenote.exe", "https://www.onenote.com/notebooks"),
+            new BotonDef("Access", "msaccess.exe"),
+            new BotonDef("Publisher", "mspub.exe"),
+            new BotonDef("Teams", "ms-teams:", "https://teams.microsoft.com"),
+            new BotonDef("OneDrive", "https://onedrive.live.com"),
+            new BotonDef("Office Web", "https://www.office.com"),
+            new BotonDef("Bloc de notas", "notepad.exe"),
+            new BotonDef("Calculadora", "calc.exe"),
+            new BotonDef("Explorador", "explorer.exe"),
+            new BotonDef("CMD", "cmd.exe"),
+            new BotonDef("GitHub", "https://github.com"),
+            new BotonDef("Wikipedia", "https://es.wikipedia.org"),
+        };
+        static string Archivo => App.Ruta("botones.txt");
+
+        public static List<BotonDef> Cargar()
+        {
+            if (!File.Exists(Archivo)) return DeSerie.Select(b => b.Copia()).ToList();
+            var l = new List<BotonDef>();
+            foreach (var t in File.ReadAllLines(Archivo, Encoding.UTF8))
+            {
+                if (Regex.IsMatch(t, @"^\s*(#|$)")) continue;
+                var p = t.Split('|').Select(x => x.Trim()).ToArray();
+                if (p.Length < 2 || p[0] == "" || p[1] == "") continue;
+                l.Add(new BotonDef(p[0], p[1], p.Length >= 3 ? p[2] : ""));
+            }
+            return l.Count == 0 ? DeSerie.Select(b => b.Copia()).ToList() : l;
+        }
+        public static bool Guardar(List<BotonDef> lista)
+        {
+            var l = new List<string>
+            {
+                "# Botones del panel, en orden. Una línea por botón:",
+                "#   Nombre | qué abre (web, programa, archivo o carpeta) | web si el programa no está instalado (opcional)",
+                "# Se puede cambiar desde el panel: Ajustes > Editar botones. Borra este archivo para volver a los de serie.",
+                ""
+            };
+            l.AddRange(lista.Select(b => string.IsNullOrEmpty(b.Web) ? $"{b.Nombre} | {b.Abrir}" : $"{b.Nombre} | {b.Abrir} | {b.Web}"));
+            try { File.WriteAllLines(Archivo, l, new UTF8Encoding(true)); return true; } catch { return false; }
+        }
+    }
+}

@@ -1,0 +1,63 @@
+{
+  "Hola": [
+    "¡Bienvenido a la presentación! Todo lo que vas a ver es real. Más o menos.",
+    "Damas y caballeros... el panel. Dieciséis veces más detalle que el anterior.",
+    "Hola, {usuario}. ¿Ves todos esos botones? Puedes pulsar cualquiera. Y funciona. It just works.",
+    "*Saluda al público.* Gracias, gracias. Sí, yo también me alegro de verme."
+  ],
+  "Yo": [
+    "Soy Todd Howard, director de Bethesda Game Studios. Bueno, la versión de papel. Funciona igual.",
+    "Me has elegido a mí. Gran decisión. Los bugs vienen incluidos, sin coste adicional."
+  ],
+  "Frases": [
+    "¿Ves esa montaña de ahí? Puedes ir. ...No, esa no. Esa es un fondo.",
+    "Little lies, stunning shows. Así se hace una buena presentación.",
+    "Todo funciona. Y si algo no funciona, lo arreglarán los modders. Gratis.",
+    "¿Te he dicho que Skyrim sale en otra plataforma? Pues sí. Otra vez.",
+    "People buy, money flows, it just works.",
+    "Nuestro motor es de última generación. De la generación de 2006, pero última."
+  ],
+  "Idle": [
+    "*Sonríe a cámara.* ...¿Sigue grabando? Vale. It just works.",
+    "¿Sabes qué le falta a este panel? Una versión para nevera.",
+    "Estoy pensando en relanzar Skyrim. Es un martes cualquiera.",
+    "Sixteen times the detail. No me preguntes dieciséis veces qué.",
+    "*Señala la pantalla gigante.* Mira eso. Precioso. No mires muy de cerca.",
+    "El público aplaude. Seguro. No los oigo, pero aplauden.",
+    "Si algo flota en el aire, es una característica. Física avanzada.",
+    "Overpriced open worlds. Digo... mundos abiertos. Enormes. Preciosos."
+  ],
+  "Clic": [
+    "¡Eh! Cuidado con los palitos. Esta marioneta no tiene parche del primer día.",
+    "*Gesto de presentador.* ¿Ves? Hasta mi mano funciona. It just works.",
+    "¿Me has tocado? Eso es una microtransacción. Son cinco euros.",
+    "Tranquilo, no me rompes. Y si me rompes, el parche sale... en algún momento.",
+    "¿Quieres una bolsa de nailon? Es la edición coleccionista.",
+    "Sí, soy de papel. Pero de papel en 4K."
+  ],
+  "Bug": [
+    "¿Eso? Eso no es un bug. Es una característica. It just works.",
+    "Ah, sí, eso pasa a veces. Los modders lo arreglarán.",
+    "No mires ahí. Mira aquí. *Señala la otra punta del escenario.*",
+    "Totalmente intencionado. Llevamos años diseñándolo así.",
+    "It just works. Eso también. Sobre todo eso."
+  ],
+  "Relanzar": [
+    "¡Anuncio sorpresa! {0}. Ya a la venta. Otra vez.",
+    "Lo pedíais... bueno, nadie lo pedía. ¡{0}!",
+    "Damas y caballeros: {0}. It just works."
+  ],
+  "PorApp": {
+    "YouTube": [
+      "YouTube. Ahí están todos mis tráilers. Los que se parecen al juego y los que no."
+    ],
+    "Word": [
+      "Word. Escribe ahí tu próxima reseña de diez sobre diez. Te espero."
+    ],
+    "Excel": [
+      "Excel. Aquí es donde vemos cuántas veces hemos vendido Skyrim. Necesitamos más filas."
+    ]
+  },
+  "AlVenirDe": {},
+  "Opina": {}
+}

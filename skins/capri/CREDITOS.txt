@@ -1,0 +1,5 @@
+Sprites y animaciones de Capri: del programa fan "Capri Desktop" (capri-cyberpunk)
+  https://github.com/hawktuahs/capri-cyberpunk
+  basado en https://github.com/lachydotmcg/capri-desktop
+Proyecto fan no oficial. Capri y Cyberpunk: Edgerunners pertenecen a sus dueños (CD PROJEKT RED / Studio Trigger).
+Sonidos: sintetizados para c00lgui.

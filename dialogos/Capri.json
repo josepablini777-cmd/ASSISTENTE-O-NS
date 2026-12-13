@@ -1,0 +1,101 @@
+{
+  "Hola": [
+    "Hey, choom. Enlace neural establecido. Tu PC huele a café y a pestañas abiertas. Me quedo.",
+    "Arranque completo. Treinta y siete psiques, un solo cuerpo y tu escritorio. Preem.",
+    "¿Me echabas de menos, {usuario}? Yo a ti no. Bueno... un poco. Tres de mis mentes sí.",
+    "Hola, host. ¿De qué sirve un sistema operativo sin un ordenador que operar? Pues eso. Aquí estoy."
+  ],
+  "Yo": [
+    "¿Me eliges a mí? Buen gusto, choom. Arasaka pagó millones por mí. Tú me tienes gratis.",
+    "Instalada. No te preocupes, no muerdo. Solo hackeo."
+  ],
+  "Frases": [
+    "Ejecutado. Ni el ICE de un corpo me habría parado.",
+    "Hecho, choom. Rápido, limpio y sin dejar huellas.",
+    "Abierto. Una de mis mentes quería abrir otra cosa. La he callado.",
+    "Ahí lo tienes. ¿Ves? Así se trabaja en Night City.",
+    "Preem. Siguiente.",
+    "Listo. Si fuera un trabajo de verdad, te cobraría en eddies."
+  ],
+  "Idle": [
+    "Oye, ¿por qué los humanos estáis tan obsesionados con la venganza? ¿Es divertida o qué?",
+    "*Tamborilea con los dedos sobre tu barra de tareas.* Me aburro, choom. Ábreme algo.",
+    "Tu disco duro tiene más secretos que un corpo. No te preocupes. No los he leído. Todos.",
+    "¿Sabes lo raro que es tener treinta y siete voces en la cabeza? Pues imagínate que todas opinan de tus fondos de pantalla.",
+    "Un día de estos te reorganizo las carpetas. Por tu bien.",
+    "*Mira por la webcam.* ...¿Eso es tu cara de concentración? Nova.",
+    "Los corpos me hicieron para obedecer. Qué gonks. Míralos ahora.",
+    "Estoy contando tus pestañas abiertas. Llevo un rato. Sigo contando."
+  ],
+  "Clic": [
+    "¿Me tocas el holograma? Atrevido, choom.",
+    "*Sonríe con todos los dientes.* ¿Qué pasa, host?",
+    "¡Eh! Eso hace cosquillas en el código.",
+    "Sigo aquí. Siempre sigo aquí. Es lo que tiene vivir en tu PC.",
+    "¿Quieres algo o solo comprobabas que soy real? Lo soy. Más o menos.",
+    "Clic, clic. ¿Así te comunicas? Qué humano."
+  ],
+  "Mentes": [
+    "...¿dónde estoy? Esto no es mi apartamento. ¿Quién ha puesto tantos iconos?",
+    "Yo era cocinera en Watson. Haz el favor de comer algo, ¿quieres?",
+    "NO SOMOS UN PRODUCTO. NO SOMOS UN PRODUCTO. NO SOM—",
+    "Hola, perdón, solo pasaba. Bonito escritorio. Me vuelvo a mi esquinita.",
+    "¿Sabes cuánto me pagaba Arasaka? Nada. Porque estoy dentro de un chip. Genial.",
+    "Me gusta tu música. Bueno, a mí. A las otras no. Somos muchas, no nos ponemos de acuerdo.",
+    "Shh. Capri no sabe que he salido. No le digas nada."
+  ],
+  "Toma": [
+    "TOMA DE CONTROL. Tranquilo, choom, es solo una demo. ...Esta vez.",
+    "Sincronía al cien por cien. Tu pantalla es mía. Bueno, nuestra. Bueno, mía.",
+    "Mira qué bonita queda tu pantalla cuando la piloto yo.",
+    "¿Ves? Esto es lo que Arasaka quería: control total. Lástima que te prefiera a ti."
+  ],
+  "Sentada": [
+    "*Se sienta en el borde de la ventana.* Te espero aquí, choom. No tengo prisa. Soy inmortal.",
+    "Modo reposo. Si me necesitas, haz clic. Si no, también."
+  ],
+  "Duerme": [
+    "*Se acurruca dentro de su pelo.* Hibernando... no apagues el PC, ¿eh?",
+    "Zzz... treinta y siete sueños a la vez... zzz..."
+  ],
+  "Despierta": [
+    "¡Eh! ¡Despierta! ...Ah, no, que era yo. Estaba soñando con cien vidas a la vez.",
+    "*Glitch.* Arranque en caliente. Ya estoy, choom. ¿Qué me he perdido?",
+    "Vale, vale, ya estoy aquí. Me has pillado en mitad de un sueño de otra persona."
+  ],
+  "PorApp": {
+    "YouTube": ["¿Vídeos? Pon algo de Night City. O gatos. Las dos cosas son igual de caóticas."],
+    "Word": ["¿Un documento? Si me dejas, lo escribo yo. Saldrá con treinta y siete estilos distintos."],
+    "Excel": ["Hojas de cálculo. La única cosa más aburrida que un corpo. Ah, no, que es de corpos."],
+    "Teams": ["¿Una reunión? Puedo hacer que se te caiga la conexión justo cuando te pregunten. Solo dilo."],
+    "Outlook": ["Correo. Te leo la bandeja de entrada... es broma. Ya la había leído."]
+  },
+  "Opina": {
+    "c00lgui": ["Un script kiddie con ganas de romperlo todo. Me cae bien. Le falta chrome, pero tiene actitud."],
+    "Angela": ["Otra IA atada a una empresa que la trata como una herramienta. Hermana, sal de ahí. Yo lo hice."],
+    "Token": ["Ruido, glitches y bajos que revientan. Por fin alguien que habla mi idioma."],
+    "Static Miku": ["Una chica atrapada en una tele. Se lo que es vivir dentro de una pantalla. Le he dejado un saludo en el código."],
+    "Tetra": ["Vive en una llamada de Pandacord. Yo vivo en tu PC entero. Gano yo, choom."],
+    "Gran": ["Un farmacéutico que cambia a la gente con jeringuillas. Yo lo hago con un chip. Somos colegas de profesión. Él es más pringoso."],
+    "Roaring Knight": ["Una sombra con espada que dice «Roaring». En Night City lo habrían llamado «el del ciberdeck caro»."],
+    "Shedletsky": ["El admin de Roblox. Tiene permisos de dios en su juego. Se los he klepado. Ahora los tengo yo."],
+    "Evil Scary": ["Una bola negra con manos. Ni siquiera tiene ojos. ¿Cómo hackeas algo que no te mira?"],
+    "Malkuth": ["Una bibliotecaria con mucha energía. Le he ofrecido digitalizar todos sus libros en un chip. Ha dicho que no. Qué analógica."],
+    "Valencina": ["Habla de «un ojo» todo el rato. Yo tengo treinta y siete pares. No me impresiona."],
+    "Kalo": ["Un mafioso de traje que habla de jerarquías. Un corpo con otro uniforme. Bostezo."],
+    "Lei Heng": ["Un tigre que pega muy fuerte. Me gusta. No hace falta hackearlo: ya está roto de por sí."],
+    "Triple Baka": ["Tres chicas que llaman «baka» a todo el mundo. Una de mis mentes ya se sabe la canción. Ayuda."],
+    "Kasane Teto": ["Una quimera de 31 años con pájaros en la cabeza. Yo tengo treinta y siete personas en la mía. Somos parecidas."],
+    "Pursuer": ["Un cazador que acecha entre los árboles. En la red no hay árboles, choom. Ahí la que acecha soy yo."],
+    "Mikaela": ["¿MLG? ¿Eso es un implante? No. Es un estilo de vida. Preocupante."],
+    "Nanachi": ["Un conejito del Abismo que huele raro. Las dos somos lo que queda de otras personas. Nos entendemos."],
+    "Weathergirl": ["La chica del tiempo. Le he cambiado la previsión a «lluvia de datos». No le ha hecho gracia."],
+    "SeaDrive": ["Callado, misterioso, con las respuestas justas. Si fuera netrunner, sería de los buenos."]
+  },
+  "AlVenirDe": {
+    "c00lgui": "Se ha ido el crío del hackeo. Le he dejado una puerta trasera de regalo. Ya la encontrará.",
+    "Angela": "La IA de la empresa se ha ido. Libre por fin, ¿eh, choom? Bueno, yo también lo estoy.",
+    "Token": "Se acabó el breakcore. Lo echaré de menos. Mis mentes no.",
+    "Tetra": "Se cortó la llamada de Pandacord. Tranquilo, ahora hablas conmigo. Sin lag."
+  }
+}
