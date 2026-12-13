@@ -67,6 +67,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - Núcleo, panel genérico y menú de skins.
   - Las 40 skins se montan sin errores.
   - Estilo `hacker`.
+  - Aviso de epilepsia al abrir (`Panel\Aviso.cs`).
+  - Las 4 herramientas: descargador (con Spotify), música (con AUTOMIX), taller (con IA para quitar fondos) y editor multipista. Cada una tiene su prueba `pruebas\Prueba<Herramienta>.cs`.
+  - Conexiones entre herramientas: `Musica.RefrescarSiAbierto()`, `Descargador.Refrescar()` y `Descargador.Log(texto)`.
+- Sin probar todavía: instalar el motor desde GitHub y la instalación de la IA (la de quitar fondos y la de separar la voz).
 - Falta:
-  - Las 4 herramientas, la ventana de ajustes, las discusiones y los invitados (`IniciarDiscusion` es un stub) y los estilos de las otras 39 skins.
+  - Lo que va después del aviso: logo, intros y guía del panda. También la ventana de ajustes, las discusiones y los invitados (`IniciarDiscusion` es un stub) y los estilos de las otras 39 skins.
 - Fallo visto en las skins Kasane Teto, Kerrorynna, Triple Baka y weathergirl: los botones de la barra de arriba salen en blanco y sin texto. Se arreglará cuando se porte cada una de esas skins.
