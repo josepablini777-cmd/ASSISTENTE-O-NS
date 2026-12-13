@@ -1,0 +1,301 @@
+// Lo que comparten las cuatro herramientas del panel (descargador, música, taller, editor):
+//   Tema      = el color del personaje (TC/TCL de c00lgui) y el nombre de arriba de las ventanas
+//   HBoton    = los botones planos de las herramientas (Dsc-Boton / Dsc-Marcar)
+//   Motor     = dónde están yt-dlp, ffmpeg, ffprobe y deno (Dsc-Motor)
+//   Util      = Dsc-Num, Dsc-Tam, Dsc-Reloj, Dsc-Arg, Dsc-Carpeta
+//   Gratis    = el personaje celebra algo gratis (Gratis-Avisar)
+//   Medio     = qué es un archivo según ffprobe (Medio-Info)
+//   Herramientas = abrir/cerrar/recolorear las ventanas (cada una vive en su archivo: Descargador.cs, Musica.cs, Taller.cs, Editor.cs)
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    public static class Herramientas
+    {
+        // las ventanas abiertas de las herramientas (para cambiarles el color al cambiar de skin)
+        public static readonly List<Form> Ventanas = new List<Form>();
+        public static void Registrar(Form f) { if (!Ventanas.Contains(f)) Ventanas.Add(f); f.Disposed += (s, e) => Ventanas.Remove(f); }
+
+        // botón "c00lgui:xxx" del panel: abre la herramienta y devuelve la frase normal para el bocadillo
+        public static string Abrir(string que, string ruta)
+        {
+            switch (que)
+            {
+                case "descargador": Descargador.Mostrar(); return "Descargador de vídeos abierto. Pega un enlace y dale a DESCARGAR.";
+                case "musica": Musica.Mostrar(); return Musica.Sonando ? "Ahí tienes el reproductor. Sigue sonando lo tuyo." : "Reproductor de música abierto. Elige una carpeta y dale al ▶.";
+                case "editor": Editor.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
+                default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
+            }
+        }
+        // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
+        public static void CerrarTodo()
+        {
+            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo })
+                try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
+        }
+    }
+
+    // ================= COLOR SEGÚN EL PERSONAJE =================
+    // TC(n) = el acento a n/255 de brillo (TC(255) = acento puro; TC(8) = casi negro). Con c00lgui es el rojo de siempre.
+    // TCL(n) = el acento aclarado hacia blanco. Tema.Txt = letra encima del acento (negra o blanca).
+    // Colores nuevos en las herramientas: usa TC/TCL, nunca un rojo fijo. Al cambiar de skin, Recolorear pasa cada tono usado al nuevo.
+    public static class Tema
+    {
+        static Color? a;
+        public static Color Txt = Color.Black;
+        static readonly HashSet<int> usa = new HashSet<int>(), usaL = new HashSet<int>();
+
+        public static Color Acento()
+        {
+            Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
+            Color? mejor = null; double pm = 0.25;
+            if (k != null)
+            {
+                var pesos = new (string, double)[] { ("Acento", 1.3), ("Borde", 1.2), ("BtnBorde", 1.1), ("Barra2", 1.0), ("BtnPress", 1.0), ("BtnHover", 1.0), ("BarraBtnTexto", 1.0), ("Barra1", 0.9), ("BtnFondo", 0.9), ("Fondo", 0.9) };
+                foreach (var (n, peso) in pesos)
+                {
+                    if (!D.EsCol(k[n])) continue;
+                    var c = k.Col(n);
+                    int mx = Math.Max(c.R, Math.Max(c.G, c.B)), mn = Math.Min(c.R, Math.Min(c.G, c.B));
+                    double p = (mx - mn) / 255.0 * peso;
+                    if (mx >= 60 && p > pm) { pm = p; mejor = c; }
+                }
+                if (D.EsCol(k["Tema"])) mejor = k.Col("Tema");   // una skin puede elegir su color
+            }
+            if (mejor == null) return Color.FromArgb(255, 0, 0);
+            var m = mejor.Value; double f = 255.0 / Math.Max(m.R, Math.Max(m.G, m.B));
+            return Color.FromArgb((int)Math.Min(255, m.R * f), (int)Math.Min(255, m.G * f), (int)Math.Min(255, m.B * f));
+        }
+        static Color Tono(Color x, int n) => Color.FromArgb(x.R * n / 255, x.G * n / 255, x.B * n / 255);
+        static Color Claro(Color x, int n) => Color.FromArgb(x.R + (255 - x.R) * n / 255, x.G + (255 - x.G) * n / 255, x.B + (255 - x.B) * n / 255);
+        public static Color TC(int n) { if (a == null) Calcular(); usa.Add(n); return Tono(a.Value, n); }
+        public static Color TCL(int n) { if (a == null) Calcular(); usaL.Add(n); return Claro(a.Value, n); }
+        static void Calcular()
+        {
+            a = Acento(); var x = a.Value;
+            Txt = 0.299 * x.R + 0.587 * x.G + 0.114 * x.B > 60 ? Color.Black : Color.White;
+        }
+        // nombre de arriba de las ventanas: el título de la skin (o su nombre)
+        public static string Nombre()
+        {
+            if (App.Panel == null || !App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out var k)) return "EXE";
+            return string.IsNullOrEmpty(k.Titulo) ? k.Nombre : k.Titulo;
+        }
+        static readonly Dictionary<string, (Font, int)> tnCache = new Dictionary<string, (Font, int)>();
+        // fuente para el nombre (20 pt si cabe en $max; si no, más pequeña) y su y para que siga centrada
+        public static (Font f, int y) FuenteNombre(Graphics g, string txt, float max)
+        {
+            var llave = txt + "|" + max;
+            if (tnCache.TryGetValue(llave, out var r)) return r;
+            int t = 20; Font ft = null;
+            while (t > 10) { ft = G.FntP("Arial Black", t); if (g.MeasureString(txt, ft).Width <= max) break; ft.Dispose(); ft = null; t--; }
+            ft ??= G.FntP("Arial Black", 10);
+            return tnCache[llave] = (ft, 7 + (int)((20 - t) * 0.7));
+        }
+        // al cambiar de skin: cada tono del acento viejo pasa al mismo tono del nuevo en todas las ventanas abiertas
+        public static void Recolorear()
+        {
+            var viejo = a; var txtV = Txt;
+            Calcular();
+            var vent = Herramientas.Ventanas.Where(w => !w.IsDisposed).ToList();
+            if (vent.Count == 0) return;
+            if (viejo == null || viejo.Value.ToArgb() == a.Value.ToArgb()) { foreach (var w in vent) w.Invalidate(true); return; }
+            var mapa = new Dictionary<int, Color>();
+            foreach (var n in usa) mapa[Tono(viejo.Value, n).ToArgb()] = Tono(a.Value, n);
+            foreach (var n in usaL) { var o = Claro(viejo.Value, n).ToArgb(); if (!mapa.ContainsKey(o)) mapa[o] = Claro(a.Value, n); }
+            // los grises (blanco y negro incluidos) nunca son del acento
+            foreach (var o in mapa.Keys.ToList()) { var c = Color.FromArgb(o); if (c.R == c.G && c.G == c.B) mapa.Remove(o); }
+            foreach (var w in vent) { try { Pasar(w, mapa, txtV); w.Invalidate(true); } catch (Exception ex) { App.Log("Recolorear", ex); } }
+        }
+        static void Pasar(Control c, Dictionary<int, Color> mapa, Color txtV)
+        {
+            if (mapa.TryGetValue(c.BackColor.ToArgb(), out var nb)) c.BackColor = nb;
+            if (mapa.TryGetValue(c.ForeColor.ToArgb(), out var nf)) c.ForeColor = nf;
+            if (c is ButtonBase bb)
+            {
+                var fa = bb.FlatAppearance;
+                if (mapa.TryGetValue(fa.BorderColor.ToArgb(), out var x1)) fa.BorderColor = x1;
+                if (mapa.TryGetValue(fa.MouseOverBackColor.ToArgb(), out var x2)) fa.MouseOverBackColor = x2;
+                if (mapa.TryGetValue(fa.MouseDownBackColor.ToArgb(), out var x3)) fa.MouseDownBackColor = x3;
+                if (c.BackColor.ToArgb() == a.Value.ToArgb() && c.ForeColor.ToArgb() == txtV.ToArgb()) c.ForeColor = Txt;
+            }
+            if (c is RichTextBox rt && rt.TextLength > 0)
+            {
+                // las líneas ya escritas de la consola: se cambia la tabla de colores del RTF
+                var rtf = Regex.Replace(rt.Rtf, @"\\red(\d+)\\green(\d+)\\blue(\d+);", m =>
+                {
+                    var v = Color.FromArgb(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)).ToArgb();
+                    return mapa.TryGetValue(v, out var n) ? $"\\red{n.R}\\green{n.G}\\blue{n.B};" : m.Value;
+                });
+                if (rtf != rt.Rtf) { rt.Rtf = rtf; rt.SelectionStart = rt.TextLength; rt.ScrollToCaret(); }
+            }
+            foreach (Control h in c.Controls) Pasar(h, mapa, txtV);
+        }
+    }
+
+    // ================= botones de las herramientas =================
+    public static class HBoton
+    {
+        public static Button Nuevo(string texto, int x, int y, int w, int h, Action accion, double tam = 9)
+        {
+            var b = new Button
+            {
+                Text = texto, FlatStyle = FlatStyle.Flat, TabStop = false, BackColor = Color.Black, ForeColor = Color.White, UseMnemonic = false,
+                Font = G.Fnt("Arial", tam, FontStyle.Bold), Location = new Point(x, y), Size = new Size(w, h), Cursor = Cursors.Hand
+            };
+            b.FlatAppearance.BorderColor = Tema.TC(255); b.FlatAppearance.BorderSize = 1;
+            b.FlatAppearance.MouseOverBackColor = Tema.TC(45); b.FlatAppearance.MouseDownBackColor = Tema.TC(255);
+            if (accion != null) b.Click += (s, e) => { try { accion(); } catch (Exception ex) { App.Log("boton " + texto, ex); } };
+            return b;
+        }
+        // elegido = relleno del acento y letra negra; apagado = no cuenta ahora (gris, pero se puede pulsar).
+        // OJO: no uses Enabled = false en botones planos: WinForms los deja sin texto.
+        public static void Marcar(Button b, bool si, bool apagado = false)
+        {
+            if (apagado)
+            {
+                b.BackColor = si ? Tema.TC(60) : Color.Black; b.ForeColor = Color.FromArgb(95, 95, 95);
+                b.FlatAppearance.BorderColor = Tema.TC(90); b.FlatAppearance.MouseOverBackColor = b.BackColor; return;
+            }
+            b.FlatAppearance.BorderColor = Tema.TC(255);
+            if (si) { b.BackColor = Tema.TC(255); b.ForeColor = Tema.Txt; b.FlatAppearance.MouseOverBackColor = Tema.TC(255); }
+            else { b.BackColor = Color.Black; b.ForeColor = Color.White; b.FlatAppearance.MouseOverBackColor = Tema.TC(45); }
+        }
+    }
+
+    // ================= motor: yt-dlp, ffmpeg, ffprobe, deno =================
+    public static class Motor
+    {
+        // herramientas\ del programa (no se sube a GitHub). Para pruebas, la variable de entorno EXE_MOTOR apunta a otra carpeta.
+        public static string Dir => Environment.GetEnvironmentVariable("EXE_MOTOR") is string m && m.Length > 0 ? m : App.Ruta("herramientas");
+        static string EnPath(string exe) =>
+            (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(p => p.Length > 0).Select(p => { try { return Path.Combine(p.Trim(), exe); } catch { return ""; } }).FirstOrDefault(File.Exists) ?? "";
+        public static string Yt
+        {
+            get
+            {
+                foreach (var c in new[] { Path.Combine(Dir, "yt-dlp.exe"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"herramientas\yt-dlp\yt-dlp.exe") }) if (File.Exists(c)) return c;
+                return EnPath("yt-dlp.exe");
+            }
+        }
+        public static string Ff
+        {
+            get
+            {
+                var c = Path.Combine(Dir, @"ffmpeg\ffmpeg.exe"); if (File.Exists(c)) return c;
+                var p = EnPath("ffmpeg.exe"); if (p != "") return p;
+                var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"herramientas\ffmpeg");
+                try { if (Directory.Exists(d)) return Directory.GetFiles(d, "ffmpeg.exe", SearchOption.AllDirectories).FirstOrDefault() ?? ""; } catch { }
+                return "";
+            }
+        }
+        // ffprobe va siempre al lado de ffmpeg
+        public static string Fp { get { var f = Ff; if (f == "") return ""; var p = Path.Combine(Path.GetDirectoryName(f), "ffprobe.exe"); return File.Exists(p) ? p : ""; } }
+        public static string De { get { var c = Path.Combine(Dir, "deno.exe"); return File.Exists(c) ? c : EnPath("deno.exe"); } }
+    }
+
+    // ================= textos y números =================
+    public static class Util
+    {
+        public static double Num(string s) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) ? n : -1.0;
+        public static string Tam(double b)
+        {
+            if (b < 0) return "?";
+            if (b >= 1 << 30) return (b / (1 << 30)).ToString("N2") + " GB";
+            if (b >= 1 << 20) return (b / (1 << 20)).ToString("N1") + " MB";
+            return (b / 1024).ToString("N0") + " KB";
+        }
+        public static string Reloj(double s)
+        {
+            if (s < 0) return "";
+            int x = (int)s;
+            return x >= 3600 ? $"{x / 3600}:{x % 3600 / 60:00}:{x % 60:00}" : $"{x / 60}:{x % 60:00}";
+        }
+        // un argumento para la línea de comandos de Windows (comillas y barras como las entiende yt-dlp / ffmpeg)
+        public static string Arg(string s)
+        {
+            s ??= "";
+            if (s.Length > 0 && !Regex.IsMatch(s, "[\\s\"]")) return s;
+            s = Regex.Replace(s, "(\\\\*)\"", "$1$1\\\"");
+            s = Regex.Replace(s, "(\\\\+)$", "$1$1");
+            return "\"" + s + "\"";
+        }
+        public static string Args(IEnumerable<string> l) => string.Join(" ", l.Select(Arg));
+        // carpeta de descargas elegida (o Descargas)
+        public static string Carpeta()
+        {
+            var c = App.Aj.DscCarpeta;
+            if (!string.IsNullOrEmpty(c) && Directory.Exists(c)) return c;
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        }
+    }
+
+    // el personaje comenta algo que normalmente cuesta dinero: usa sus frases "Gratis" (si no tiene, dice $normal)
+    public static class Gratis
+    {
+        public static void Avisar(string normal)
+        {
+            try
+            {
+                var p = App.Panel; if (p == null || p.Ocupado) return;
+                var l = App.Azar(p.Sk.L("Gratis"));
+                if (string.IsNullOrEmpty(l)) { if (!string.IsNullOrEmpty(normal)) p.Decir(normal); return; }
+                if (!p.Es.DecirHerramienta(l)) p.Decir(l);
+            }
+            catch (Exception ex) { App.Log("Gratis", ex); }
+        }
+    }
+
+    // qué es un archivo según ffprobe: Tipo "video"/"audio"/"imagen" ("" si nada), Dur, W, H, Fps, VCod, ACod, Tam, Error
+    public class MedioInfo { public string Tipo = "", VCod = "", ACod = "", Error = ""; public double Dur, Fps; public int W, H; public long Tam; }
+    public static class Medio
+    {
+        public static readonly string[] Imagenes = { ".png", ".jpg", ".jpeg", ".jfif", ".webp", ".bmp", ".ico", ".tif", ".tiff" };   // $TalImagenes (el GIF cuenta como vídeo)
+        public static MedioInfo Info(string ruta)
+        {
+            var info = new MedioInfo();
+            try { info.Tam = new FileInfo(ruta).Length; } catch { }
+            var fp = Motor.Fp; if (fp == "") { info.Error = "falta ffprobe"; return info; }
+            try
+            {
+                var psi = new ProcessStartInfo(fp, Util.Args(new[] { "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate:stream_disposition=attached_pic", "-of", "json", ruta }))
+                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
+                using (var p = Process.Start(psi))
+                {
+                    var tOut = p.StandardOutput.ReadToEndAsync(); p.StandardError.ReadToEndAsync();
+                    if (!p.WaitForExit(8000)) { try { p.Kill(); } catch { } throw new Exception("ffprobe tarda demasiado"); }
+                    var j = D.Dic(new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(tOut.Result));
+                    info.Dur = Math.Max(0.0, D.Num(D.Get(D.Dic(D.Get(j, "format")), "duration"), 0));
+                    foreach (var so in D.Arr(j.TryGetValue("streams", out var st) ? st : null))
+                    {
+                        var s = D.Dic(so); string tipo = D.Str(s.TryGetValue("codec_type", out var ct) ? ct : null);
+                        bool portada = D.Int(D.Get(D.Dic(D.Get(s, "disposition")), "attached_pic")) == 1;
+                        if (tipo == "video" && info.VCod == "" && !portada)
+                        {
+                            info.VCod = D.Str(s["codec_name"]) ?? ""; info.W = D.Int(s.TryGetValue("width", out var w) ? w : 0); info.H = D.Int(s.TryGetValue("height", out var h) ? h : 0);
+                            var fr = (D.Str(s.TryGetValue("avg_frame_rate", out var f) ? f : "") ?? "").Split('/');
+                            if (fr.Length == 2 && Util.Num(fr[1]) > 0) info.Fps = Util.Num(fr[0]) / Util.Num(fr[1]);
+                        }
+                        if (tipo == "audio" && info.ACod == "") info.ACod = D.Str(s["codec_name"]) ?? "";
+                    }
+                }
+            }
+            catch (Exception ex) { info.Error = ex.Message; }
+            var ext = Path.GetExtension(ruta).ToLowerInvariant();
+            if (Imagenes.Contains(ext) && info.VCod != "") info.Tipo = "imagen";
+            else if (info.VCod != "" && (info.Dur > 0 || ext == ".gif")) info.Tipo = "video";
+            else if (info.ACod != "") info.Tipo = "audio";
+            else if (info.VCod != "") info.Tipo = "imagen";
+            return info;
+        }
+    }
+}

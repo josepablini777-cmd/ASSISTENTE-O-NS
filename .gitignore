@@ -1,7 +1,7 @@
 EXE.exe
 *.pdb
 pruebas/bin/
-herramientas/
+/herramientas/
 skin.txt
 ajustes.txt
 botones.txt

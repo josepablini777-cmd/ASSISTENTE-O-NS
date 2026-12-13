@@ -77,6 +77,7 @@ namespace Exe
 
         public VentanaPanel()
         {
+            App.Panel = this;   // antes de Construir: Tema.Recolorear lee la skin del panel (si no, todo sale en rojo)
             Text = "EXE";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
