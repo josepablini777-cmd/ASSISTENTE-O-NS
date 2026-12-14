@@ -63,6 +63,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 
 ## Cómo funciona
 **Arranque**
+0. `Main`: si ya hay uno abierto, lo enseña y se cierra (`Bandeja.SoyElPrimero`). Crea el icono junto al reloj. Con `--segundo-plano` (el acceso directo de Inicio) el panel se queda escondido; lo siguiente pasa cuando se abre desde el icono.
 1. Al abrir sale `MostrarAviso()`.
 2. CONTINUAR llama a `Arranque()`.
 3. Si `Aj.Intros && !Aj.Epilepsia` → `LogoInicio()` (130 pasos) → `TransicionSamurai()` → `Es.Llegar(null)` (la intro de la skin).
@@ -163,7 +164,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - Instalar el motor desde GitHub y la IA.
   - Arrastrar el panel con un invitado.
   - El botón "Probar" del editor de botones.
-- **Ojo:** "Abrir al encender" crea `c00lgui.lnk` en la carpeta Inicio apuntando al EXE. Si ya existe el de c00lgui, no lo toca.
+- **Segundo plano** (FUTURO #1 y #4, hecho):
+  - La X esconde el panel junto al reloj; el ajuste `AlCerrar` elige entre esconder y salir.
+  - Escondido, se para todo lo de la skin (`Es.Salir`, timers) y las herramientas siguen.
+  - "Abrir al encender" crea `ASSISTENTE-O-NS.lnk` en la carpeta Inicio con `--segundo-plano`.
+  - En las pruebas: `Bandeja.Crear(false)` (icono invisible, sin globos) y `EXE_INICIO` (carpeta de Inicio falsa). Nunca toques la carpeta Inicio de verdad.
 - **Pendiente** (fase 0 de `FUTURO.md`; no programes nada de las fases 1-3 sin que el usuario lo pida):
   - Separar `skins.json` en una carpeta por skin.
   - Una lista central de acciones.
