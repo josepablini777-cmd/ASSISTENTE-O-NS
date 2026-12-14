@@ -12,6 +12,7 @@ Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen int
   - Explícale qué ha cambiado y qué lo verá en pantalla, no el código.
   - Dale un porcentaje o un estado claro cuando pregunte cómo va.
 - **GitHub.** **Haz push solo cuando el usuario lo pida.** Los commits locales sí, cuando termines algo que funcione.
+  - `EXE.exe` está en el repo (para que quien baje el código lo pueda abrir). Si cambias el programa, compila antes de hacer commit para que el `.exe` subido sea el último. Para una versión nueva, sube también un `.zip` en Releases (solo archivos de `git ls-files`, nunca los del usuario).
   - Termina el commit con `Co-Authored-By` si el sistema lo pide.
 - **c00lgui.ps1 es la referencia** de cómo se comporta todo. Léelo por rangos de líneas (`sed -n 'A,Bp'`, `grep -n`), **nunca entero**. **No lo modifiques.**
 - **Pruebas fuera de la pantalla.** Todas las ventanas van en X = -5000. Nunca abras ventanas en medio de la pantalla del usuario.

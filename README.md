@@ -20,8 +20,8 @@ c00lgui deja PowerShell y pasa a ser un <b>.exe</b> de verdad: abre al instante,
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v8.0.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo.
-2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11.
+1. Baja **`c00lgui-v8.0.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
 ---
