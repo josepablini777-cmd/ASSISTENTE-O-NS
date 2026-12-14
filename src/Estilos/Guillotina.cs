@@ -2,6 +2,7 @@
 // ataques de reposo (come, lanza, digiere, barriga) y botones de papel con borde de tinta.
 // (La intro "Transicion-Boss" es una intro a pantalla completa: fuera de este port.)
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -33,6 +34,126 @@ namespace Exe
             if (revTimer != null) { revTimer.Stop(); revTimer.Dispose(); revTimer = null; }
             Sacudidor.Parar();
             if (fondo != null) { fondo.Dispose(); fondo = null; }
+        }
+
+        // ================= la intro (Transicion-Boss): callejón, cartel y mandíbula =================
+        const int TCambioFoto = 800, TJefa = 8000, TCae = 8350, TAterriza = 8600, TCartel = 12000, TMordisco = 14800, TFin = 16300;
+        const float FarolaX = 0.764f, FarolaSuelo = 0.577f, FarolaAlto = 0.407f;
+
+        // la mandíbula: dientes negros que bajan desde arriba y suben desde abajo (c = 0 abierta, 1 cerrada)
+        static void DibujarMandibula(Graphics g, float W, float H, double c)
+        {
+            int n = 9; float tw = W / n, th = 46;
+            var modo = g.SmoothingMode; g.SmoothingMode = SmoothingMode.None;
+            float yb = (float)(-th + c * (H / 2 - th / 2 + th)), yt = (float)(H + th - c * (H / 2 - th / 2 + th));
+            g.FillRectangle(Brushes.Black, 0, 0, W, Math.Max(0, yb));
+            g.FillRectangle(Brushes.Black, 0, yt, W, Math.Max(0, H - yt));
+            for (int i = -1; i <= n; i++)
+            {
+                float x = i * tw;
+                g.FillPolygon(Brushes.Black, new[] { new PointF(x, yb), new PointF(x + tw, yb), new PointF(x + tw / 2, yb + th) });
+                float x2 = x + tw / 2;
+                g.FillPolygon(Brushes.Black, new[] { new PointF(x2, yt), new PointF(x2 + tw, yt), new PointF(x2 + tw / 2, yt - th) });
+            }
+            if (c >= 0.999) g.FillRectangle(Brushes.Black, 0, 0, W, H);
+            g.SmoothingMode = modo;
+        }
+        // cuánto está cerrada la mandíbula: muerde, se abre un poco y vuelve a morder
+        static double CierreMandibula(int t)
+        {
+            if (t < 0) return 0.0;
+            if (t < 220) { double q = t / 220.0; return q * q; }
+            if (t < 380) return 1.0 - 0.45 * ((t - 220) / 160.0);
+            if (t < 560) return 0.55 + 0.45 * ((t - 380) / 180.0);
+            return 1.0;
+        }
+
+        public override void AlSaltarIntro() { Sonidos.Callar(); }   // corta la radio (bAudio en c00lgui)
+
+        public override bool Intro(string msg)
+        {
+            var k = K;
+            var fotos = new List<Image>();
+            foreach (var f in k.L("IntroFotos")) { var im = Img(f); if (im != null) fotos.Add(im); }
+            var jefa = Img(k.S("IntroJefa")); var gui = Img(k.S("IntroGuillotina")); var cartel = Img(k.S("IntroCartel")); var marco = Img(k.S("IntroMarco"));
+            foreach (var im in fotos) P.IRecursos.Add(im);
+            P.IRecursos.Add(jefa); P.IRecursos.Add(gui); P.IRecursos.Add(cartel); P.IRecursos.Add(marco);
+            int t0 = 0; var hechos = new HashSet<string>();
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = t0 != 0 ? Environment.TickCount - t0 : 0;
+                g.Clear(Color.Black);
+                // temblor: al cambiar de foto, al aterrizar ella y al caer el cartel
+                int sx = 0, sy = 0;
+                bool temblor = (ms < TJefa && (ms % TCambioFoto) < 120) || (ms >= TAterriza && ms < TAterriza + 450) || (ms >= TCartel && ms < TCartel + 350);
+                if (temblor) { sx = Rnd.Next(-7, 8); sy = Rnd.Next(-5, 6); }
+                var st = g.Save(); g.TranslateTransform(sx, sy);
+                if (ms < TJefa)
+                {
+                    // 1) las fotos del callejón pasan rápido, cada una con un poco de zoom
+                    if (fotos.Count > 0)
+                    {
+                        int i = (ms / TCambioFoto) % fotos.Count; double q = (ms % TCambioFoto) / (double)TCambioFoto;
+                        DibujarCubriendo(g, fotos[i], W, H, (float)(1.03 + 0.07 * q), 0.5f, 0.5f);
+                    }
+                    if ((ms % TCambioFoto) < 70) using (var br = new SolidBrush(Color.FromArgb(150, 255, 255, 255))) g.FillRectangle(br, -10, -10, W + 20, H + 20);
+                }
+                else if (jefa != null)
+                {
+                    // 2) el callejón de la jefa, acercándose poco a poco a la farola; ella cae bajo la luz
+                    float z = 1.02f + (float)Math.Min(1.0, (ms - TJefa) / 7000.0) * 0.14f;
+                    var m = DibujarCubriendo(g, jefa, W, H, z, FarolaX, 0.5f);
+                    if (gui != null && ms >= TCae)
+                    {
+                        float gh = FarolaAlto * jefa.Height * m.S, gw = gui.Width * gh / gui.Height;
+                        float cx = m.X + FarolaX * jefa.Width * m.S, suelo = m.Y + FarolaSuelo * jefa.Height * m.S;
+                        double tc = Math.Min(1.0, (ms - TCae) / (double)(TAterriza - TCae)); float caida = (float)((1 - tc * tc) * (suelo + 20));
+                        using (var br = new SolidBrush(Color.FromArgb((int)(110 * tc), 0, 0, 0))) g.FillEllipse(br, cx - gw * 0.45f, suelo - 9, gw * 0.9f, 16);
+                        g.DrawImage(gui, cx - gw / 2, suelo - gh - caida, gw, gh);
+                        // polvo al aterrizar
+                        if (ms >= TAterriza && ms < TAterriza + 600)
+                        {
+                            double q = (ms - TAterriza) / 600.0;
+                            foreach (int dx in new[] { -1, 1 })
+                                for (int j = 0; j < 3; j++)
+                                {
+                                    float r = (float)(10 + q * 22 + j * 5);
+                                    using (var br = new SolidBrush(Color.FromArgb((int)(120 * (1 - q)), 200, 200, 200)))
+                                        g.FillEllipse(br, (float)(cx + dx * (gw * 0.42 + q * 40 + j * 14) - r / 2), suelo - r * 0.8f, r, r * 0.7f);
+                                }
+                        }
+                    }
+                }
+                // el marco de cables, postes y basura por delante de todo
+                if (marco != null) DibujarCubriendo(g, marco, W, H, 1f, 0.5f, 0.5f);
+                g.Restore(st);
+                // 3) el cartel de papel cae de golpe
+                if (cartel != null && ms >= TCartel)
+                {
+                    double q = (ms - TCartel) / 160.0; float esc = (float)(1.0 + 0.9 * Math.Max(0.0, 1 - q));
+                    using (var br = new SolidBrush(Color.FromArgb((int)(Math.Min(1.0, q) * 120), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                    float ch = H * 0.74f, cw = cartel.Width * ch / cartel.Height;
+                    var st2 = g.Save(); g.TranslateTransform(W / 2f + sx, H / 2f + sy); g.RotateTransform(-2); g.ScaleTransform(esc, esc);
+                    g.DrawImage(cartel, -cw / 2, -ch / 2, cw, ch);
+                    g.Restore(st2);
+                }
+                // 4) la mandíbula se come la pantalla
+                if (ms >= TMordisco) DibujarMandibula(g, W, H, CierreMandibula(ms - TMordisco));
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; Sonido("radio"); }   // la radio
+                int ms = Environment.TickCount - t0;
+                foreach (var ev in new[] { Tuple.Create(TAterriza, "golpe"), Tuple.Create(TCartel, "intro"), Tuple.Create(TMordisco + 220, "mordisco"), Tuple.Create(TMordisco + 560, "mordisco2") })
+                    if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item2.TrimEnd('2'));
+                if (ms >= TFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            };
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            // un clic salta la intro
+            P.IClic = () => P.SaltarIntro();
+            if (P.IOv != null) P.IOv.Cursor = Cursors.Hand;
+            return true;
         }
 
         void Revivir()

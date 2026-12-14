@@ -82,6 +82,77 @@ namespace Exe
             else Decir(Azar(K.Idle));
         }
 
+        // ================= la intro (Transicion-Gunsaw): selección de personaje =================
+        public override bool Intro(string msg)
+        {
+            var arte = Img(K.S("Arte"));
+            P.IRecursos.Add(arte);
+            var k = K; string titulo = k.Titulo; var lineas = k.L("IntroLineas"); var stats = k.L("IntroStats"); var pie = k.L("IntroPie"); string arma = k.S("Arma", "");
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.Clear(C(24, 13, 28)); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                using (var lin = new Pen(Color.FromArgb(18, 255, 255, 255), 1)) for (int y = 0; y < H; y += 3) g.DrawLine(lin, 0, y, W, y);
+                using (var blanco = new SolidBrush(C(222, 218, 226))) using (var gris = new Pen(C(125, 112, 130), 1))
+                {
+                    if (p >= 2) using (var f = FntP("Consolas", 9, FontStyle.Bold)) g.DrawString("A-D to switch characters", f, blanco, 214, 6);
+                    int n = Math.Min(titulo.Length, Math.Max(0, p - 3));
+                    using (var f = FntP("Consolas", 28, FontStyle.Bold)) g.DrawString(titulo.Substring(0, n), f, blanco, 14, 10);
+                    if (p >= 8) using (var f = FntP("Consolas", 9)) using (var br = new SolidBrush(C(190, 184, 196))) g.DrawString("14/14 species unlocked", f, br, 18, 58);
+                    if (p >= 4 && arte != null && !(p < 16 && Rnd.Next(4) == 0))
+                    {
+                        int x = 380 + Math.Max(0, 12 - p) * 18;
+                        g.DrawImage(arte, x, 8, 226, 270);
+                    }
+                    if (p >= 10)
+                    {
+                        using (var f = FntP("Consolas", 11, FontStyle.Bold)) g.DrawString("Character", f, blanco, 16, 84);
+                        g.DrawRectangle(gris, 16, 104, 354, 118);
+                        int quedan = (p - 10) * 7, y = 110;
+                        using (var f = FntP("Consolas", 7.5))
+                            foreach (var l in lineas)
+                            {
+                                if (quedan <= 0) break;
+                                g.DrawString(l.Substring(0, Math.Min(l.Length, quedan)), f, blanco, 22, y); quedan -= l.Length; y += 18;
+                            }
+                    }
+                    if (p >= 30)
+                    {
+                        using (var f = FntP("Consolas", 11, FontStyle.Bold)) g.DrawString("Gameplay", f, blanco, 16, 226);
+                        g.DrawRectangle(gris, 16, 246, 262, 52);
+                        int y = 250;
+                        using (var f = FntP("Consolas", 7.5, FontStyle.Bold))
+                        {
+                            foreach (var l in stats) { TextoMarcado(g, l, f, 22, y); y += 12; }
+                            foreach (var l in pie) { TextoMarcado(g, l, f, 22, y); y += 12; }
+                        }
+                        g.DrawRectangle(gris, 284, 246, 86, 52);
+                        using (var f = FntP("Consolas", 7, FontStyle.Bold)) using (var fmt = new StringFormat { Alignment = StringAlignment.Center })
+                            g.DrawString("Starting weapon:\n" + arma, f, blanco, new RectangleF(284, 252, 86, 44), fmt);
+                    }
+                    if (p >= 40 && (p % 6) < 4)
+                    {
+                        using (var br = new SolidBrush(C(40, 28, 44))) g.FillRectangle(br, W - 150, H - 36, 136, 24);
+                        g.DrawRectangle(gris, W - 150, H - 36, 136, 24);
+                        using (var f = FntP("Consolas", 10, FontStyle.Bold)) g.DrawString("BACK TO LEVEL", f, blanco, W - 142, H - 33);
+                    }
+                    using (var marco = RutaRedonda(2, 2, W - 4, H - 4, 26)) using (var pen = new Pen(C(10, 4, 12), 6)) g.DrawPath(pen, marco);
+                }
+            };
+            // al final el monitor "se apaga" hasta quedar en una línea y un punto
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p > 50)
+                {
+                    int W = ov.Width, H = ov.Height; Rectangle rc;
+                    if (p >= 57) rc = new Rectangle(W / 2 - 8, H / 2 - 3, 16, 6);
+                    else { int alto = Math.Max(4, (int)(H * (1 - (p - 50) / 7.0))); rc = new Rectangle(0, (H - alto) / 2, W, alto); }
+                    var viejo = ov.Region; ov.Region = new Region(rc); viejo?.Dispose();
+                }
+            };
+            P.IntroOverlay(60, pintar, alTick, msg);
+            return true;
+        }
+
         // ---- texto con colores: {r} rojo, {g} verde, {b} blanco ----
         static void TextoMarcado(Graphics g, string txt, Font f, float x, float y)
         {

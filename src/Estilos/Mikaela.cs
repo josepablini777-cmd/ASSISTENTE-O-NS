@@ -99,6 +99,64 @@ namespace Exe
             else Decir(Azar(K.Idle));
         }
 
+        // ================= la intro (Transicion-Scope): la mira del francotirador =================
+        public override bool Intro(string msg)
+        {
+            var ret = Img(K.S("Gif")); var placa = Img(K.S("TituloImg"));
+            P.IRecursos.Add(ret); P.IRecursos.Add(placa);
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Color.Black);
+                double amp = Math.Max(0.0, 1 - p / 24.0);
+                double cx = W / 2.0 + Math.Sin(p / 2.5) * 80 * amp, cy = H / 2.0 + Math.Cos(p / 3.3) * 38 * amp; float r = 118;
+                using (var path = new GraphicsPath())
+                {
+                    path.AddEllipse((float)(cx - r), (float)(cy - r), 2 * r, 2 * r);
+                    g.SetClip(path);
+                    using (var br = new LinearGradientBrush(new Rectangle(0, 0, W, H), C(57, 72, 191), C(229, 45, 45), 35f)) g.FillRectangle(br, 0, 0, W, H);
+                    int s = (int)(250 * (1.0 + Math.Min(p, 30) * 0.012));
+                    if (ret != null) g.DrawImage(ret, (int)(W / 2.0 - s / 2.0), (int)(H / 2.0 - s / 2.0), s, s);
+                    using (var pen = new Pen(Color.Black, 2))
+                    {
+                        g.DrawLine(pen, (float)(cx - r), (float)cy, (float)(cx + r), (float)cy); g.DrawLine(pen, (float)cx, (float)(cy - r), (float)cx, (float)(cy + r));
+                        for (int q = -3; q <= 3; q++) if (q != 0) g.DrawLine(pen, (float)(cx + q * 25), (float)(cy - 5), (float)(cx + q * 25), (float)(cy + 5));
+                    }
+                    g.FillEllipse(Brushes.Red, (float)(cx - 4), (float)(cy - 4), 8, 8);
+                    g.ResetClip();
+                    using (var pen = new Pen(C(30, 30, 30), 10)) g.DrawEllipse(pen, (float)(cx - r), (float)(cy - r), 2 * r, 2 * r);
+                }
+                using (var fmt = new StringFormat { Alignment = StringAlignment.Center })
+                {
+                    if (p < 30)
+                    {
+                        string txt; Brush col;
+                        if (p < 12) { txt = "APUNTANDO..."; col = Brushes.White; } else if (p < 22) { txt = "CHARGED"; col = Brushes.Yellow; } else { txt = "OVERCHARGED"; col = Brushes.Red; }
+                        using (var f = FntP("Arial Black", 12)) g.DrawString(txt, f, col, new RectangleF(0, H - 34, W, 30), fmt);
+                    }
+                }
+                if (p >= 31)
+                {
+                    DibujarHit(g, W / 2f, H / 2f, 30);
+                    if (placa != null) g.DrawImage(placa, (int)(W / 2.0 - 150), 8, 300, 94);
+                    // Texto-Borde: borde negro de 8
+                    using (var path = new GraphicsPath())
+                    {
+                        path.AddString("THE MVP", Familia("Arial Black"), 0, 30, new PointF(W / 2f - 92, H - 66), StringFormat.GenericDefault);
+                        using (var pen = new Pen(Color.Black, 8) { LineJoin = LineJoin.Round }) using (var br = new SolidBrush(C(0, 255, 0))) { g.DrawPath(pen, path); g.FillPath(br, path); }
+                    }
+                }
+                if (p >= 30 && p <= 33) using (var br = new SolidBrush(Color.FromArgb(Math.Min(255, (34 - p) * 60), 255, 255, 255))) g.FillRectangle(br, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                switch (p) { case 1: Sonido("apuntar"); break; case 12: Sonido("carga"); break; case 22: Sonido("sobrecarga"); break; case 30: Sonido("disparoMax"); break; }
+                if (p > 44) ov.Left -= ov.Width / 6;
+            };
+            P.IntroOverlay(51, pintar, alTick, msg);
+            return true;
+        }
+
         // ---- dibujo ----
         static void DibujarHit(Graphics g, float x, float y, float s)
         {

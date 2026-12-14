@@ -362,6 +362,158 @@ namespace Exe
             return true;
         }
 
+        // ================= la intro (Transicion-Wanted): duelo al atardecer =================
+        class Bala { public int X, Y, R, P; }
+        public override bool Intro(string msg)
+        {
+            var img = Img(K.S("Cartel")); Bitmap sil = null; Bitmap cielo = null;
+            if (img != null)
+            {
+                // silueta negra de Zodiac (el mismo dibujo, pintado de negro) para el contraluz
+                int sh = 300, sw = (int)(img.Width * sh / (double)img.Height);
+                sil = new Bitmap(sw, sh);
+                using (var gs = Graphics.FromImage(sil))
+                {
+                    gs.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    var cm = new System.Drawing.Imaging.ColorMatrix();
+                    cm.Matrix00 = 0; cm.Matrix11 = 0; cm.Matrix22 = 0; cm.Matrix40 = 0.13f; cm.Matrix41 = 0.04f; cm.Matrix42 = 0.08f;
+                    using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        ia.SetColorMatrix(cm);
+                        gs.DrawImage(img, new Rectangle(0, 0, sw, sh), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
+                    }
+                }
+            }
+            P.IRecursos.Add(img); P.IRecursos.Add(sil);
+            var balasI = new List<Bala>();
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                if (cielo == null)
+                {
+                    float Z = App.K;
+                    cielo = new Bitmap((int)(W * Z), (int)(H * Z));
+                    using (var gc = Graphics.FromImage(cielo))
+                    {
+                        gc.SmoothingMode = SmoothingMode.AntiAlias; gc.ScaleTransform(Z, Z);
+                        PintarAtardecer(gc, 0, 0, W, H, H * 0.66f, W * 0.5f, 78);
+                        CactusSilueta(gc, 70, H - 20, 200, C(34, 12, 24));
+                        CactusSilueta(gc, W - 90, H * 0.66f + 6, 60, C(92, 30, 52));
+                    }
+                    P.IRecursos.Add(cielo);
+                }
+                int sx = 0, sy = 0;
+                if ((p >= 32 && p <= 35) || p == 40 || p == 41 || p == 43 || p == 44 || p == 46 || p == 47) { sx = Rnd.Next(-9, 10); sy = Rnd.Next(-6, 7); }
+                float barra = 0;
+                if (p < 16)
+                {
+                    // 1) plano general: el desierto al atardecer y una planta rodadora
+                    g.DrawImage(cielo, 0, 0, W, H);
+                    Rodadora(g, -40 + p * 34, H * 0.82 - Math.Abs(Math.Sin(p * 0.6)) * 22, 22, p * 26);
+                    barra = Math.Min(46, p * 8);
+                }
+                else if (p < 30)
+                {
+                    // 2) primer plano de los ojos
+                    g.Clear(C(20, 8, 10));
+                    if (img != null)
+                    {
+                        double z = 1 + (p - 16) * 0.012, sw = 400 / z, sh = 112 / z;
+                        var src = new RectangleF((float)(405 - sw / 2), (float)(346 - sh / 2), (float)sw, (float)sh);
+                        g.DrawImage(img, new RectangleF(0, H * 0.5f - 100, W, 200), src, GraphicsUnit.Pixel);
+                        using (var br = new SolidBrush(C(60, 255, 90, 30))) g.FillRectangle(br, 0, 0, W, H);
+                    }
+                    barra = H * 0.5f - 100;
+                }
+                else
+                {
+                    // 3) contraluz delante del sol, "DON'T MOVE!", balazos y cartel
+                    g.DrawImage(cielo, -14 + sx, -10 + sy, W + 28, H + 20);
+                    if (sil != null)
+                    {
+                        double ch = H * 0.86, cw = sil.Width * ch / sil.Height;
+                        double cx = W * 0.5 - cw / 2 + sx, cy = H - ch - 4 + sy;
+                        if (p >= 50) cx += Math.Min(1.0, (p - 50) / 6.0) * (W * 0.2);
+                        g.DrawImage(sil, (float)cx, (float)cy, (float)cw, (float)ch);
+                        if (p >= 50 && img != null)
+                        {
+                            var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)Math.Min(1.0, (p - 50) / 6.0) };
+                            using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                            {
+                                ia.SetColorMatrix(cm);
+                                g.DrawImage(img, new Rectangle((int)cx, (int)cy, (int)cw, (int)ch), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
+                            }
+                        }
+                    }
+                    if (p >= 32 && p < 50)
+                    {
+                        float e = (float)Math.Max(1.0, 2.2 - (p - 32) * 0.4);
+                        var st = g.Save(); g.TranslateTransform(W / 2f + sx, H * 0.42f + sy); g.RotateTransform(-10); g.ScaleTransform(e, e);
+                        TextoColor(g, "DON'T MOVE!", FuenteE, 62, -185, -42, C(235, 46, 34), C(255, 226, 120), 12);
+                        g.Restore(st);
+                    }
+                    // agujeros de bala con el cristal roto
+                    foreach (var a in balasI.ToArray())
+                    {
+                        using (var gr = new Pen(Color.FromArgb(200, 255, 255, 255), 1.4f))
+                        {
+                            for (int k = 0; k < 8; k++)
+                            {
+                                double an = (k * 45 + a.R) * Math.PI / 180; double l = 18 + ((k * 7 + a.R) % 22);
+                                g.DrawLine(gr, a.X, a.Y, (float)(a.X + Math.Cos(an) * l), (float)(a.Y + Math.Sin(an) * l));
+                            }
+                            g.DrawEllipse(gr, a.X - 11, a.Y - 11, 22, 22);
+                        }
+                        using (var br = new SolidBrush(C(10, 6, 6))) g.FillEllipse(br, a.X - 5, a.Y - 5, 10, 10);
+                        if (p >= a.P)
+                        {
+                            double hy = (p - a.P) * 2.5;
+                            using (var br = new SolidBrush(Color.FromArgb((int)Math.Max(0, 120 - (p - a.P) * 5), 230, 220, 210)))
+                                g.FillEllipse(br, (float)(a.X - 6 + Math.Sin(p * 0.5) * 3), (float)(a.Y - 14 - hy), 12, 12);
+                        }
+                    }
+                    if (p == 40 || p == 43 || p == 46) using (var br = new SolidBrush(Color.FromArgb(170, 255, 244, 200))) g.FillRectangle(br, 0, 0, W, H);
+                    if (p >= 52)
+                    {
+                        double t = Math.Min(1.0, (p - 52) / 5.0), e = 1 - Math.Pow(1 - t, 3);
+                        float tx = (float)(-360 + e * 384);
+                        TextoColor(g, "ZODIAC", FuenteE, 76, tx + 5, 44, Color.FromArgb(120, 40, 10, 20), Color.FromArgb(120, 40, 10, 20), 14);
+                        TextoColor(g, "ZODIAC", FuenteE, 76, tx, 38, C(255, 214, 90), C(60, 20, 12), 14);
+                    }
+                    if (p >= 58)
+                    {
+                        double t = Math.Min(1.0, (p - 58) / 4.0); float wcin = (float)(330 * t);
+                        using (var br = new SolidBrush(C(176, 36, 34))) g.FillRectangle(br, 22, 138, wcin, 34);
+                        using (var br = new SolidBrush(C(120, 20, 22))) g.FillRectangle(br, 22, 168, wcin, 4);
+                        if (t >= 1) TextoColor(g, "SE BUSCA  ·  VIVO O MUERTO", FuenteE, 20, 34, 142, C(255, 236, 205), C(60, 10, 10), 4);
+                    }
+                    if (p >= 62) TextoColor(g, "RECOMPENSA: 6 BALAS", FuenteE, 18, 30, 182, C(255, 214, 120), C(40, 14, 6), 5);
+                }
+                // franjas de cine
+                if (barra > 0)
+                {
+                    g.FillRectangle(Brushes.Black, 0, 0, W, barra);
+                    g.FillRectangle(Brushes.Black, 0, H - barra, W, barra);
+                    if (p >= 4 && p < 16)
+                    {
+                        string txt = "EL DESIERTO.  LAS DOCE EN PUNTO."; txt = txt.Substring(0, Math.Min(txt.Length, (p - 4) * 3));
+                        using (var f = FntP(FuenteE, 13)) using (var br = new SolidBrush(C(255, 214, 140))) g.DrawString(txt, f, br, 18, H - barra + 12);
+                    }
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("viento");
+                if (p == 18) Sonido("loco");
+                if (p == 32) Sonido("grito");
+                if (p == 40 || p == 43 || p == 46) { Sonido("bang"); balasI.Add(new Bala { X = Rnd.Next(60, 700), Y = Rnd.Next(40, 260), R = Rnd.Next(0, 40), P = p }); }
+                if (p == 52) Sonido("recarga");
+                if (p > 74) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(80, pintar, alTick, msg);
+            return true;
+        }
+
         // ---- piezas del paisaje (Cactus-Silueta, Dibujar-Buitre, Dibujar-Rodadora, Pintar-Atardecer) ----
         static void CactusSilueta(Graphics g, float x, float bas, float alto, Color col)
         {
