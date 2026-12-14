@@ -15,7 +15,7 @@ Este proyecto pasa el panel c00lgui (PowerShell, en `C:\Users\josea\repos\ASSIST
 
 ## Reglas
 - Responde al usuario en **español sencillo**. El usuario es gamer, no programador.
-- **No subas nada a GitHub** hasta que el usuario lo pida. Este repo solo tiene commits locales y ningún remoto.
+- GitHub: este repo es `josepablini777-cmd/ASSISTENTE-O-NS` (**privado**). El c00lgui antiguo está en `ASSISTENTE-O-NS-legacy` (público). **Haz push solo cuando el usuario lo pida.**
 - c00lgui.ps1 es la **referencia**: hay que leerla y copiar cómo se comporta. **No la toques.**
 - Haz las pruebas **fuera de la pantalla**: las ventanas van en X = -5000. No abras nunca ventanas en medio de la pantalla del usuario.
 - Para solo los procesos que hayas arrancado tú.
