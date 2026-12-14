@@ -22,6 +22,23 @@ namespace Exe
     {
         protected override bool ShowWithoutActivation => true;
         protected override CreateParams CreateParams { get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000; return cp; } }   // WS_EX_NOACTIVATE
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr despuesDe, int x, int y, int w, int alto, uint flags);
+
+        /// la ventanita va justo encima del panel y DEBAJO de todo lo demás (herramientas, Ajustes, otros programas):
+        /// al aparecer, Windows la ponía encima de todo y tapaba el taller, el descargador...
+        public void PonerJustoEncimaDe(Form panel)
+        {
+            try
+            {
+                var encima = GetWindow(panel.Handle, 3);   // GW_HWNDPREV: la ventana que está justo encima del panel
+                if (encima == Handle) return;              // ya está en su sitio
+                // SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE; encima == 0 → HWND_TOP (el panel estaba arriba del todo)
+                SetWindowPos(Handle, encima, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+            }
+            catch { }
+        }
     }
 
     public partial class VentanaPanel
@@ -184,6 +201,7 @@ namespace Exe
             Inv = f; invAnim = 0; invSale = false; invFx = 14; invTexto = ""; invPos = 0; invEst = 0;
             ColocarInvitado();
             f.Show();
+            f.PonerJustoEncimaDe(this);   // que no tape las herramientas ni otras ventanas
             // cada invitado llega con su propio sonido
             var clave = SonidoLlegada(gk.Estilo);
             if (clave != null) Sonidos.De(nombre, clave);
