@@ -40,7 +40,122 @@ namespace Exe
         void MusicaOff() { musica.Off(); }
         double Ms() { if (musica.Activa) return musica.Posicion.TotalMilliseconds; return Environment.TickCount; }
 
-        public override void Entrar() { MusicaOn(); }
+        // ---- Transicion-Baka (~14,6 s, con la cancion desde el principio) ----
+        const int BiFranjas = 1300, BiFicha = 2000, BiFichaCada = 1500, BiSellos = 7200, BiSelloCada = 650, BiFinal = 10200, BiTitulo = 10700, BiFin = 14600;
+        static readonly (string Nombre, string Sub, string Cara, Color Col)[] BiFichas = {
+            ("AKITA NERU", "la del móvil · no te mira", "skins\\triplebaka\\cara_neru.png", Color.FromArgb(240, 200, 40)),
+            ("HATSUNE MIKU", "la que manda · la del 01", "skins\\triplebaka\\cara_miku.png", Color.FromArgb(50, 200, 200)),
+            ("KASANE TETO", "quimera de 31 años", "skins\\triplebaka\\cara_teto.png", Color.FromArgb(230, 70, 110)) };
+        int biT0;   // 0 = la intro aun no ha arrancado (la musica de fondo no debe empezar antes)
+
+        public override bool Intro(string msg)
+        {
+            biT0 = 0; var hechos = new HashSet<string>();
+            var biCaras = new Image[3]; for (int i = 0; i < 3; i++) biCaras[i] = Img(BiFichas[i].Cara);
+            P.IRecursos.Add(new Intros.Lib(() => { foreach (var c in biCaras) c?.Dispose(); biT0 = 0; }));
+            var cols = new[] { BiFichas[0].Col, BiFichas[1].Col, BiFichas[2].Col };
+            biT0 = -1;
+            P.IntroOverlay(420, (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                double ms = biT0 > 0 ? Environment.TickCount - biT0 : 0;
+                if (musica.Activa) { try { double pm = musica.Posicion.TotalMilliseconds; if (pm > 0) ms = pm; } catch { } }
+                g.Clear(C(255, 230, 240));
+                double d = (ms / 40.0) % 64;
+                using (var cu = new SolidBrush(C(255, 214, 228)))
+                    for (int x = -64; x < W + 64; x += 32) for (int y = -64; y < H + 64; y += 32) if ((((x + 64) + (y + 64)) / 32) % 2 == 0) g.FillRectangle(cu, (float)(x + d), (float)(y + d / 2), 32, 32);
+                for (int i = 0; i < 3; i++)
+                {
+                    double q = Math.Max(0.0, Math.Min(1.0, (ms - i * 180) / 700.0));
+                    double ancho = ms < BiFranjas ? 90 : Math.Max(8.0, 90 - (ms - BiFranjas) / 4.0);
+                    double x0 = W + 300 - q * (W + 900);
+                    if (ms < BiFranjas + 600)
+                        using (var b = new SolidBrush(cols[i]))
+                            g.FillPolygon(b, new[] { new PointF((float)(x0 + i * 100), 0), new PointF((float)(x0 + i * 100 + ancho), 0), new PointF((float)(x0 + i * 100 + ancho - 160), H), new PointF((float)(x0 + i * 100 - 160), H) });
+                }
+                if (ms >= BiFranjas)
+                {
+                    double q = Math.Min(1.0, (ms - BiFranjas) / 400.0);
+                    for (int i = 0; i < 3; i++) using (var b = new SolidBrush(cols[i])) { g.FillRectangle(b, i * W / 3f, 0, W / 3f + 1, (float)(10 * q)); g.FillRectangle(b, i * W / 3f, (float)(H - 10 * q), W / 3f + 1, (float)(10 * q)); }
+                }
+                if (ms >= BiFranjas - 200)
+                {
+                    double q = Math.Min(1.0, (ms - BiFranjas + 200) / 450.0), sc = 0.6 + 0.4 * (1 - Math.Pow(1 - q, 3));
+                    double vw = 352 * sc, vh = 220 * sc, vx = 30 + (352 - vw) / 2, vy = (H - 220) / 2.0 + (220 - vh) / 2;
+                    var img = ms >= BiFinal ? Foto("senala", Math.Min(27, (int)Math.Floor((ms - BiFinal) / 100.0))) : Foto("trio", Math.Max(0, Math.Min(159, (int)Math.Floor((ms - 1000) / 100.0))));
+                    using (var b = new SolidBrush(C(60, 0, 0, 0))) g.FillRectangle(b, (float)(vx + 6), (float)(vy + 7), (float)vw, (float)vh);
+                    if (img != null) g.DrawImage(img, (float)vx, (float)vy, (float)vw, (float)vh);
+                    using (var pen = new Pen(Color.White, 5)) g.DrawRectangle(pen, (float)vx, (float)vy, (float)vw, (float)vh);
+                    if (ms < BiFinal + 150 && ms >= BiFinal - 100) g.FillRectangle(Brushes.White, (float)vx, (float)vy, (float)vw, (float)vh);
+                }
+                float fx = 410, fw = W - fx - 26, fh = 66, fy0 = (H - (3 * fh + 2 * 12)) / 2;
+                if (ms < BiFinal + 400)
+                {
+                    double sale = ms >= BiFinal ? (ms - BiFinal) / 400.0 : 0.0;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        double t0 = BiFicha + i * BiFichaCada; if (ms < t0) continue;
+                        double q = Math.Min(1.0, (ms - t0) / 420.0), rebote = Math.Sin(q * Math.PI) * 0.12;
+                        float x = (float)(fx + (1 - q) * (W - fx + 40) - rebote * 60 + sale * (W - fx + 40)), y = fy0 + i * (fh + 12);
+                        var f = BiFichas[i];
+                        using (var r = RutaRedonda(x, y, fw, fh, 16))
+                        {
+                            using (var b = new SolidBrush(C(245, 255, 255, 255))) g.FillPath(b, r);
+                            using (var pen = new Pen(f.Col, 4)) g.DrawPath(pen, r);
+                        }
+                        var cara = biCaras[i];
+                        if (cara != null)
+                        {
+                            var gs = g.Save();
+                            using (var cp = new GraphicsPath()) { cp.AddEllipse(x + 9, y + 7, 52, 52); g.SetClip(cp); g.DrawImage(cara, x + 9, y + 7, 52, 52); }
+                            g.Restore(gs);
+                            using (var pen = new Pen(f.Col, 3)) g.DrawEllipse(pen, x + 9, y + 7, 52, 52);
+                        }
+                        TextoContorno(g, f.Nombre, "Arial Black", 15, x + 72, y + 12, f.Col, 5);
+                        using (var fs = FntP("Arial", 9.5f, FontStyle.Bold)) using (var b = new SolidBrush(C(90, 70, 90))) g.DrawString(f.Sub, fs, b, x + 74, y + 40);
+                        double ts = BiSellos + i * BiSelloCada;
+                        if (ms >= ts)
+                        {
+                            double qs = Math.Min(1.0, (ms - ts) / 160.0); float esc = (float)(2.2 - 1.2 * qs);
+                            var gs = g.Save(); g.TranslateTransform(x + fw - 50, y + fh / 2 + 2); g.RotateTransform(-14 + i * 7); g.ScaleTransform(esc, esc);
+                            TextoContorno(g, "BAKA!", "Arial Black", 17, -38, -14, f.Col, 5, (int)(255 * qs));
+                            g.Restore(gs);
+                        }
+                    }
+                }
+                if (ms >= BiTitulo)
+                {
+                    int i = 0;
+                    foreach (var (txt, fila) in new[] { ("TRIPLE", 0), ("BAKA!", 1) })
+                    {
+                        float tam = 46, x = 410 + (W - 436 - AnchoTexto(txt, "Arial Black", tam)) / 2, y = H / 2f - 92 + fila * 62;
+                        foreach (char ch in txt)
+                        {
+                            double tl = BiTitulo + i * 70;
+                            if (ms >= tl) { float sube = (float)(Math.Max(0.0, 1 - (ms - tl) / 220.0) * 40); TextoContorno(g, ch.ToString(), "Arial Black", tam, x, y - sube, cols[i % 3], 8); }
+                            x += AnchoTexto(ch.ToString(), "Arial Black", tam) + 2; i++;
+                        }
+                    }
+                    if (ms > BiTitulo + 900)
+                    {
+                        string cr = "LamazeP ft. Akita Neru, Hatsune Miku y Kasane Teto";
+                        using (var fc = FntP("Arial", 9, FontStyle.Bold)) using (var b = new SolidBrush(C(120, 60, 90))) g.DrawString(cr, fc, b, 410 + (W - 436 - AnchoTexto(cr, "Arial", 12)) / 2, H / 2f + 44);
+                    }
+                }
+                if (ms > BiFin - 400) using (var b = new SolidBrush(Color.FromArgb((int)(255 * Math.Max(0.0, Math.Min(1.0, (ms - BiFin + 400) / 400.0))), 255, 255, 255))) g.FillRectangle(b, 0, 0, W, H);
+            }, (ov, p) =>
+            {
+                if (p == 1) { biT0 = Environment.TickCount; MusicaOn(0); }
+                int ms = Environment.TickCount - biT0;
+                var evs = new[] { (BiFicha, "f0", "pop"), (BiFicha + BiFichaCada, "f1", "pop"), (BiFicha + 2 * BiFichaCada, "f2", "pop"), (BiSellos, "s0", "pop"), (BiSellos + BiSelloCada, "s1", "pop"), (BiSellos + 2 * BiSelloCada, "s2", "pop"), (BiTitulo, "t", "triple") };
+                foreach (var ev in evs) if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
+                if (ms > BiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= ov.Height / 5;
+            }, msg);
+            return true;
+        }
+
+        public override void Entrar() { if (!(App.Aj.Intros && !App.Aj.Epilepsia)) MusicaOn(); }   // con intro, la cancion arranca con ella
         public override void Salir()
         {
             MusicaOff();
@@ -97,7 +212,7 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (!musica.Activa) MusicaOn();
+            else if (!musica.Activa) { if (biT0 == 0) MusicaOn(); }   // durante la intro no empieza antes de tiempo
             else musica.Tick();
             if (baileEn > 0 && ahora >= baileEn) { baileEn = 0; MusicaOn(0); Escena("trio", 16000); }
             else if (fin > 0 && ahora >= fin)

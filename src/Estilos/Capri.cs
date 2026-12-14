@@ -35,6 +35,105 @@ namespace Exe
             t.Dispose(); return res;
         }
 
+        // Transicion-Capri: biochip, psiques, despierta, toma la pantalla, holograma y titulo (~10,6 s por el reloj)
+        const int CiCarga = 2300, CiDespierta = 3800, CiToma = 5200, CiTitulo = 7000, CiFin = 10600;
+        public override bool Intro(string msg)
+        {
+            int t0 = 0; var hecho = new HashSet<string>();
+            var chip = Img("skins\\capri\\chip.png");
+            var wake = CortarTira("skins\\capri\\wake.png", 13);
+            var toma = CortarTira("skins\\capri\\screen_takeover.png", 16);
+            var hola = CortarTira("skins\\capri\\hi_box.png", 24);
+            P.IRecursos.Add(new Intros.Lib(() =>
+            {
+                chip?.Dispose();
+                foreach (var arr in new[] { wake, toma, hola }) if (arr != null) foreach (var b in arr) b.Dispose();
+            }));
+            var mag = C(255, 30, 110); var ver = C(40, 240, 140);
+            P.IntroOverlay(2000, (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                g.Clear(C(6, 4, 10));
+                using (var pg = new Pen(C(30, 255, 30, 110), 1))
+                {
+                    float d = (float)((ms / 30.0) % 32);
+                    for (int x = -32; x < W; x += 32) g.DrawLine(pg, x + d, 0, x + d, H);
+                    for (int y = 0; y < H; y += 32) g.DrawLine(pg, 0, y, W, y);
+                }
+                using (var fm = FntP("Consolas", 11, FontStyle.Bold))
+                using (var bVer = new SolidBrush(ver))
+                {
+                    if (ms < CiDespierta)
+                    {
+                        double q = Math.Min(1.0, ms / 900.0), pul = 0.5 + 0.5 * Math.Sin(ms / 180.0);
+                        double cw = 118 * (1.4 + 0.6 * q), ch = 82 * (1.4 + 0.6 * q);
+                        foreach (int rr in new[] { 60, 40, 20 })
+                            using (var b = new SolidBrush(C((int)(30 + 40 * pul * q), 255, 30, 110)))
+                                g.FillEllipse(b, (float)(W / 2.0 - cw / 2 - rr), (float)(130 - ch / 2 - rr * 0.6), (float)(cw + 2 * rr), (float)(ch + 1.2 * rr));
+                        if (chip != null) g.DrawImage(chip, (float)(W / 2.0 - cw / 2), (float)(130 - ch / 2), (float)cw, (float)ch);
+                        string l1 = "ARASAKA  //  BIOCHIP EXPERIMENTAL"; int n1 = (int)Math.Min(l1.Length, Math.Max(0, (ms - 300) / 30));
+                        using (var b = new SolidBrush(C(200, 200, 210))) g.DrawString(l1.Substring(0, n1), fm, b, 40, 230);
+                        if (ms > 1300) TextoColor(g, "PROJECT CAPRICORN", "Arial Black", 22, 38, 252, mag, C(0, 0, 0), 5);
+                        if (ms > CiCarga)
+                        {
+                            double qc = Math.Min(1.0, (ms - CiCarga) / 1300.0); int n = (int)(37 * qc);
+                            g.DrawString("FUSIONANDO PSIQUES: " + n + "/37", fm, bVer, 430, 230);
+                            using (var b = new SolidBrush(C(30, 16, 30))) g.FillRectangle(b, 430, 254, 290, 10);
+                            g.FillRectangle(bVer, 430, 254, (float)(290 * qc), 10);
+                            if (!App.Aj.Epilepsia && (ms / 120) % 5 == 0) using (var b = new SolidBrush(C(90, 255, 30, 110))) g.FillRectangle(b, 0, (ms * 7) % H, W, 6);
+                        }
+                    }
+                    else if (ms < CiToma)
+                    {
+                        if (wake != null)
+                        {
+                            var img = wake[Math.Min(wake.Length - 1, (int)Math.Floor((ms - CiDespierta) / 100.0))];
+                            float ih = 300, iw = ih * img.Width / img.Height;
+                            g.DrawImage(img, W / 2f - iw / 2, 10, iw, ih);
+                        }
+                        g.DrawString("CONSTRUCTO EN LÍNEA", fm, bVer, 30, 286);
+                    }
+                    else if (ms < CiTitulo)
+                    {
+                        if (toma != null) DibujarCubriendo(g, toma[Math.Min(toma.Length - 1, (int)Math.Floor((ms - CiToma) / 95.0))], W, H, 1f, 0.5f, 0.5f);
+                        if (!App.Aj.Epilepsia)
+                        {
+                            var rn = new Random(ms / 80);
+                            for (int i = 0; i < 5; i++)
+                                using (var b = new SolidBrush(C(120, i % 2 == 0 ? 255 : 40, i % 2 == 0 ? 30 : 240, i % 2 == 0 ? 110 : 140))) g.FillRectangle(b, 0, rn.Next(0, H), W, rn.Next(2, 9));
+                        }
+                    }
+                    else
+                    {
+                        int q = ms - CiTitulo;
+                        if (hola != null) g.DrawImage(hola[(q / 100) % hola.Length], 24, 32, 307, 259);
+                        int sx = q < 400 && !App.Aj.Epilepsia ? Rnd.Next(-5, 6) : 0;
+                        TextoColor(g, "CAPRI", "Arial Black", 64, 366 + sx + 4, 40, ver, C(0, 0, 0), 1);
+                        TextoColor(g, "CAPRI", "Arial Black", 64, 366 - sx, 36, mag, C(0, 0, 0), 8);
+                        using (var f = FntP("Consolas", 9, FontStyle.Bold)) g.DrawString("PROJECT CAPRICORN  ·  CYBERPUNK: EDGERUNNERS", f, bVer, 372, 128);
+                        if (q > 600)
+                        {
+                            string fr2 = "«¿De qué sirve un sistema operativo sin un ordenador que operar?»";
+                            int n2 = (int)Math.Min(fr2.Length, (q - 600) / 28);
+                            using (var f = FntP("Bahnschrift", 12, FontStyle.Bold)) using (var b = new SolidBrush(C(230, 240, 235))) g.DrawString(fr2.Substring(0, n2), f, b, new RectangleF(372, 158, 360, 60));
+                        }
+                        if (q > 1600) using (var f = FntP("Consolas", 7)) using (var b = new SolidBrush(C(140, 150, 145))) g.DrawString("sprites: Capri Desktop (fan app) · github.com/hawktuahs/capri-cyberpunk", f, b, 372, 292);
+                    }
+                }
+                int resta = CiFin - ms;
+                if (resta < 400) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 400.0))), 6, 4, 10))) g.FillRectangle(b, 0, 0, W, H);
+            }, (ov, p) =>
+            {
+                if (p == 1) t0 = Environment.TickCount;
+                int ms = Environment.TickCount - t0;
+                var evs = new[] { (100, "boot", "boot"), (1300, "pulso1", "pulso"), (CiCarga, "teclas", "teclas"), (CiDespierta, "glitch1", "glitch"), (CiToma, "toma", "toma"), (CiTitulo, "holo", "holo"), (CiTitulo, "pulso2", "pulso") };
+                foreach (var ev in evs) if (ms >= ev.Item1 && hecho.Add(ev.Item2)) Sonido(ev.Item3);
+                if (ms >= CiFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            }, msg);
+            return true;
+        }
+
         public override void Entrar()
         {
             foreach (var (nom, n) in new[] { ("hi_box", 24), ("screen_takeover", 16), ("box_cutins", 5) })

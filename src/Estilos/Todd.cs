@@ -47,6 +47,38 @@ namespace Exe
             return piezas;
         }
 
+        // Transicion-Todd: el principio del videoclip "It Just Works" (fotogramas skins\todd\intro a 15 fps + audio intro.mp3)
+        const int TdFin = 16000;
+        Image hwImg; int hwIdx = -1, hwT0;
+        public override bool Intro(string msg)
+        {
+            hwImg = null; hwIdx = -1; hwT0 = 0;
+            int fotos = K.I("IntroFotos"), fps = K.I("IntroFps"); string carpeta = K.S("IntroCarpeta");
+            if (fotos <= 0 || fps <= 0 || string.IsNullOrEmpty(carpeta)) return false;
+            P.IRecursos.Add(new Intros.Lib(() => { hwImg?.Dispose(); hwImg = null; }));
+            P.IntroOverlay(420, (g, W, H, p) =>
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = hwT0 > 0 ? Environment.TickCount - hwT0 : 0;
+                g.Clear(C(10, 6, 6));
+                int idx = Math.Min(fotos - 1, (int)Math.Floor(ms * fps / 1000.0));
+                if (idx != hwIdx)
+                {
+                    var nueva = Img(carpeta + "\\" + (idx + 1).ToString("000") + ".jpg");
+                    if (nueva != null) { hwImg?.Dispose(); hwImg = nueva; hwIdx = idx; }
+                }
+                if (hwImg != null) { float ih = H, iw = ih * hwImg.Width / hwImg.Height; g.DrawImage(hwImg, W / 2f - iw / 2, 0, iw, ih); }
+                int resta = TdFin - ms;
+                if (resta < 500) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 500.0))), 10, 6, 6))) g.FillRectangle(b, 0, 0, W, H);
+            }, (ov, p) =>
+            {
+                if (p == 1) { hwT0 = Environment.TickCount; Sonido("intro"); }
+                int ms = Environment.TickCount - hwT0;
+                if (ms > TdFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            }, msg);
+            return true;
+        }
+
         void Bug()
         {
             bugs++; bugTxt = Azar(Bugs); bugT0 = Environment.TickCount; bugX = 410 + Rnd.Next(0, 16); bugY = 62 + Rnd.Next(0, 14);
