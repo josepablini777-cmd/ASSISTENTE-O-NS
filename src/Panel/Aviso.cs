@@ -110,7 +110,7 @@ namespace Exe
         }
 
         // lo que pasa al abrir el panel, después del aviso.
-        // Arranque de c00lgui: logo de inicio + inactividad + intro de la skin; en modo seguro o sin intros, la entrada normal.
+        // Arranque de c00lgui: logo de inicio + vídeo del samurái (Logo.cs) + intro de la skin; en modo seguro o sin intros, la entrada normal.
         void Arranque() => Seguro(() => { if (App.Aj.Intros && !App.Aj.Epilepsia) LogoInicio(); else Es.Llegar(null); if (!App.Aj.Guia) IniciarGuiaPrimeraVez(); });
     }
 }

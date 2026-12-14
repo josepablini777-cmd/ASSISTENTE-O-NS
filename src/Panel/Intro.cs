@@ -23,7 +23,7 @@ namespace Exe
         public readonly List<IDisposable> IRecursos = new List<IDisposable>();   // se liberan al acabar
         public readonly List<System.Windows.Media.MediaPlayer> IReproductores = new List<System.Windows.Media.MediaPlayer>();   // se paran al SALTAR
         public bool IntroActiva => IOv != null;
-        public bool IDelPanel;                             // intro del panel (logo, inactividad): SALTAR no llama al gancho de la skin
+        public bool IDelPanel;                             // intro del panel (logo, samurái): SALTAR no llama al gancho de la skin
         string iFinal; Action<Graphics, int, int, int> iPintar; Action<System.Windows.Forms.Panel, int> iTick;
         Timer iTimer;
 

@@ -76,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 ## Estado
 - Hecho (todo con su prueba en `pruebas\`, 0 errores internos):
   - Núcleo, panel, menú de skins y los estilos de las 40 skins (`src\Estilos\`).
-  - Aviso de epilepsia → logo JOSEPABLINI CORPORATION → animación de inactividad → intro de la skin (`Panel\Aviso.cs`, `Logo.cs`, `Intro.cs`). En modo seguro o sin intros solo saluda.
+  - Aviso de epilepsia → logo JOSEPABLINI CORPORATION → vídeo "Wake the fuck up, samurai" con el logo c00lgui "AHORA EN C#" (sustituye a la animación de la inactividad de c00lgui) → intro de la skin (`Panel\Aviso.cs`, `Logo.cs`, `Intro.cs`). En modo seguro o sin intros solo saluda.
   - Las intros de las 40 skins (`Intro(msg)` en cada estilo; compartidas en `Estilos\Compartido\Intros.cs`).
   - Discusiones con invitados (`Panel\Discusion.cs`).
   - Guía del panda, Ajustes, skins archivadas, editor de botones y tutorial (`Panel\Guia.cs`, `VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs`).
