@@ -387,5 +387,148 @@ namespace Exe
             if (queso) hay = true;
             if (hay) P.InvalidarEscena();
         }
+
+        // ===== Transicion-Pizza: Paint, la pizza dibujada, DON'T TOUCH MY PIZZA, fuego y el cartel final =====
+        class Recurso : IDisposable { public Action F; public void Dispose() { F?.Invoke(); } }
+        System.Windows.Media.MediaPlayer pzMusica;
+        public override bool Intro(string msg)
+        {
+            var canta = Img(@"skins\kevin\canta.gif"); var fuego = Img(@"skins\kevin\fuego.gif"); var feliz = Img(@"skins\kevin\feliz_t.gif");
+            var iC = GifInfo(canta); var iF = GifInfo(fuego); var iH = GifInfo(feliz);
+            foreach (var im in new[] { canta, fuego, feliz }) if (im != null) P.IRecursos.Add(im);
+            var r = new Random(8);
+            var ll = new List<Gota>();
+            for (int i = 0; i < 18; i++) { var t = new Gota(); t.X = r.Next(0, 760); t.Y = r.Next(0, 30); t.V = 6 + r.Next(0, 6); t.A = r.Next(0, 360); ll.Add(t); }
+            pzMusica = null;
+            P.IRecursos.Add(new Recurso { F = () => { pzMusica = null; } });
+            var pal = new[] { ("DON'T", 18, C(70, 200, 40), 56f), ("TOUCH", 24, C(30, 100, 240), 56f), ("MY", 30, C(255, 110, 200), 56f), ("PIZZA", 36, C(230, 40, 40), 56f) };
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = p * 45;
+                if (p < 16)
+                {
+                    g.Clear(C(0, 128, 128));
+                    double e = Math.Min(1.0, (p + 1) / 6.0); e = 1 - Math.Pow(1 - e, 3);
+                    float pw = (float)(520 * e), ph = (float)(250 * e), px = W / 2f - pw / 2, py = H / 2f - ph / 2;
+                    using (var b = new SolidBrush(C(212, 208, 200))) g.FillRectangle(b, px, py, pw, ph);
+                    if (e > 0.9)
+                    {
+                        Degradado(g, px, py, pw, 20, C(10, 36, 106), C(166, 202, 240), 0);
+                        using (var f = FntP("Tahoma", 9, FontStyle.Bold)) g.DrawString("kevin.png - Paint", f, Brushes.White, px + 6, py + 3);
+                        g.FillRectangle(Brushes.White, px + 6, py + 26, pw - 12, ph - 32);
+                        float cx = W / 2f, cy = py + 26 + (ph - 32) / 2, rr = 70;
+                        float ang = Math.Min(360, Math.Max(0, (p - 5) * 40));
+                        if (ang >= 360) Pizza(g, cx, cy, rr, 8, false);
+                        else if (ang > 0)
+                        {
+                            using (var pen = new Pen(C(20, 20, 20), 4)) g.DrawArc(pen, cx - rr, cy - rr, 2 * rr, 2 * rr, -90, ang);
+                            double an = (-90 + ang) * Math.PI / 180; float lx = (float)(cx + Math.Cos(an) * rr), ly = (float)(cy + Math.Sin(an) * rr);
+                            var st = g.Save(); g.TranslateTransform(lx, ly); g.RotateTransform(-40);
+                            using (var b = new SolidBrush(C(255, 200, 40))) g.FillRectangle(b, 0, -5, 46, 10);
+                            using (var b = new SolidBrush(C(255, 140, 160))) g.FillRectangle(b, 46, -5, 10, 10);
+                            using (var b = new SolidBrush(C(240, 210, 160))) g.FillPolygon(b, new[] { new PointF(0, -5), new PointF(0, 5), new PointF(-12, 0) });
+                            g.Restore(st);
+                        }
+                        using (var f = FntP("Comic Sans MS", 11, FontStyle.Bold)) using (var b = new SolidBrush(C(30, 100, 240))) g.DrawString("nyanwolf presenta...", f, b, px + 14, py + 30);
+                    }
+                }
+                else if (p < 48)
+                {
+                    g.Clear(Color.White);
+                    foreach (var t in ll) { double y = (p - 16 - t.Y) * t.V - 30; if (y > -30 && y < H + 30) Trozo(g, (float)t.X, (float)y, 26, t.A + p * 9); }
+                    if (canta != null)
+                    {
+                        GifFrame(canta, iC, ms);
+                        float kh = H * 0.98f, kw = canta.Width * kh / canta.Height;
+                        g.DrawImage(canta, W - kw + 30, H - kh, kw, kh);
+                    }
+                    int sx = 0, sy = 0;
+                    if (p < 42 && ((p - 18) % 6) < 2 && p >= 18) { sx = Rnd.Next(-8, 9); sy = Rnd.Next(-6, 7); }
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int q = p - pal[i].Item2; if (q < 0) continue;
+                        float esc = q < 3 ? 2.2f - q * 0.4f : 1f;
+                        var st = g.Save(); g.TranslateTransform(40 + sx + i * 6, 30 + i * 66 + sy); g.RotateTransform(-4); g.ScaleTransform(esc, esc);
+                        TextoColor(g, pal[i].Item1, "Impact", 56, 0, 0, pal[i].Item3, C(20, 20, 20), 10);
+                        g.Restore(st);
+                    }
+                }
+                else if (p < 76)
+                {
+                    g.Clear(C(40, 0, 0));
+                    if (fuego != null)
+                    {
+                        GifFrame(fuego, iF, (p - 48) * 45);
+                        float s = Math.Max((float)W / fuego.Width, (float)H / fuego.Height) * 1.04f, fw = fuego.Width * s, fh = fuego.Height * s;
+                        g.DrawImage(fuego, W / 2f - fw / 2 + Rnd.Next(-4, 5), H / 2f - fh / 2 + Rnd.Next(-4, 5), fw, fh);
+                    }
+                    if (p % 4 < 3)
+                    {
+                        const string txt = "¡¡NO TOQUES MI PIZZA!!"; float tw = AnchoTexto(txt, "Impact", 44);
+                        TextoColor(g, txt, "Impact", 44, W / 2f - tw / 2 + Rnd.Next(-3, 4), H - 74, C(255, 230, 60), C(20, 0, 0), 9);
+                    }
+                }
+                else
+                {
+                    g.Clear(Color.White);
+                    var arco = new[] { C(255, 40, 40), C(255, 150, 30), C(255, 225, 50), C(90, 210, 80), C(40, 140, 255), C(140, 70, 220) };
+                    for (int i = 0; i < arco.Length; i++)
+                    {
+                        var pts = new List<PointF>();
+                        for (int x = 0; x <= W; x += 20) pts.Add(new PointF(x, (float)(150 + i * 16 + Math.Sin(x / 60.0 + p * 0.5) * 8)));
+                        using (var pen = new Pen(arco[i], 16)) g.DrawLines(pen, pts.ToArray());
+                    }
+                    foreach (var t in ll)
+                    {
+                        double a = t.A + p * 6;
+                        float rx = (float)(W * 0.68 + Math.Cos((t.A + p * 5) * Math.PI / 180) * (150 + t.Y * 3)), ry = (float)(H * 0.5 + Math.Sin((t.A + p * 5) * Math.PI / 180) * (90 + t.Y));
+                        Trozo(g, rx, ry, 22, (float)a);
+                    }
+                    if (feliz != null)
+                    {
+                        GifFrame(feliz, iH, (p - 76) * 45);
+                        float kh = H * 0.95f, kw = feliz.Width * kh / feliz.Height, kx = W * 0.68f - kw / 2;
+                        g.DrawImage(feliz, kx, H - kh, kw, kh);
+                    }
+                    var cols = new[] { C(70, 200, 40), C(30, 100, 240), C(255, 110, 200), C(255, 206, 84), C(230, 40, 40) };
+                    for (int i = 0; i < 5; i++)
+                    {
+                        int q = p - 78 - i * 2; if (q < 0) continue;
+                        double by = 40 - Math.Max(0, 30 - q * 8) - Math.Abs(Math.Sin((p + i) * 0.6)) * 6;
+                        TextoColor(g, "KEVIN"[i].ToString(), "Comic Sans MS", 72, 30 + i * 62, (float)by, cols[i], C(20, 20, 20), 10);
+                    }
+                    if (p >= 90) TextoColor(g, "don't touch my pizza  ·  nyanwolf", "Comic Sans MS", 16, 34, H - 56, C(20, 20, 20), C(255, 255, 255), 6);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1 && App.Aj.Sonido && !Musica.Sonando) PzPolka();
+                if (p == 18 || p == 24 || p == 30 || p == 36) Sonido("nam");
+                if (p == 48) Sonido("grito");
+                if (p == 76) Sonido("ding");
+                if (p >= 100 && pzMusica != null)
+                {
+                    try { pzMusica.Volume *= 0.72; if (p >= 111) { pzMusica.Stop(); pzMusica = null; } } catch { }
+                }
+                if (p > 106) ov.Top -= (int)(ov.Height / 5);
+            };
+            P.IntroOverlay(112, pintar, alTick, msg);
+            return true;
+        }
+        // Sonido 'polka' guardando el reproductor para apagarlo poco a poco
+        void PzPolka()
+        {
+            try
+            {
+                if (!K.Dic("Sonidos").TryGetValue("polka", out var lista)) return;
+                var mp = new System.Windows.Media.MediaPlayer();
+                mp.Open(new Uri(App.Ruta(Azar(D.Lista(lista))))); mp.Volume = Math.Max(0.0, Math.Min(1.0, App.Aj.Volumen / 100.0)); mp.Play();
+                pzMusica = mp; P.IReproductores.Add(mp);
+                P.IRecursos.Add(new Recurso { F = () => { try { mp.Stop(); mp.Close(); } catch { } } });
+            }
+            catch (Exception ex) { App.Log("polka", ex); }
+        }
+        public override void AlSaltarIntro() { Sonidos.Callar(); pzMusica = null; }
     }
 }

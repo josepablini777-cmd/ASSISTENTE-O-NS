@@ -256,5 +256,79 @@ namespace Exe
             using (var br = new SolidBrush((enBarra && !hover) ? C(252, 240, 214) : C(60, 44, 34))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
             return true;
         }
+
+        // ===== Transicion-Nanachi: descenso al Abismo, la entrada del escondite y Nanachi entre los hilos =====
+        static readonly string[][] NnCapas = {
+            new[] { "1ª capa", "Borde del Abismo", "0 – 1.350 m" }, new[] { "2ª capa", "Bosque de la Tentación", "1.350 – 2.600 m" },
+            new[] { "3ª capa", "Gran Falla", "2.600 – 7.000 m" }, new[] { "4ª capa", "Cáliz de los Gigantes", "7.000 – 12.000 m" } };
+        public override bool Intro(string msg)
+        {
+            const int Capa4 = 2600, Entrada = 4700, NanachiMs = 5600, Nombre = 6400, Fin = 8800;
+            var caliz = Img(@"skins\nanachi\intro_caliz.jpg"); var capa = Img(@"skins\nanachi\intro_capa4b.jpg");
+            var entrada = Img(@"skins\nanachi\intro_entrada.jpg"); var nana = Img(@"skins\nanachi\nanachi.png");
+            foreach (var im in new[] { caliz, capa, entrada, nana }) if (im != null) P.IRecursos.Add(im);
+            int t0 = 0; var hechos = new HashSet<string>(); const int total = 400;
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                g.Clear(C(8, 14, 10));
+                if (ms < Capa4 && caliz != null)
+                {
+                    double q = ms / (double)Capa4;
+                    DibujarCubriendo(g, caliz, W, H, 1f, 0.5f, (float)q);
+                    int i = Math.Min(3, (int)(q * 4)); var c = NnCapas[i]; int al = (int)(255 * Math.Min(1.0, ((q * 4) % 1.0) * 4));
+                    using (var b = new SolidBrush(C((int)(al * 0.55), 0, 0, 0))) g.FillRectangle(b, 0, H - 70, W, 70);
+                    TextoColor(g, c[0], "Georgia", 22, 30, H - 66, C(al, 252, 240, 214), C(al, 0, 0, 0), 4);
+                    using (var f = FntP("Georgia", 11, FontStyle.Italic)) using (var b = new SolidBrush(C(al, 236, 170, 190))) g.DrawString(c[1] + "  ·  " + c[2], f, b, 32, H - 32);
+                    int m = (int)(q * 7100);
+                    TextoColor(g, m.ToString("N0") + " m", "Consolas", 18, W - 150, 20, C(252, 240, 214), C(0, 0, 0), 4);
+                }
+                else if (ms < Entrada && capa != null)
+                {
+                    float z = 1f + (ms - Capa4) / 9000f;
+                    DibujarCubriendo(g, capa, W, H, z, 0.5f, 0.5f);
+                    TextoColor(g, "7.100 m", "Consolas", 18, W - 150, 20, C(252, 240, 214), C(0, 0, 0), 4);
+                    TextoColor(g, "4ª capa · Cáliz de los Gigantes", "Georgia", 18, 30, H - 50, C(252, 240, 214), C(0, 0, 0), 4);
+                }
+                else if (entrada != null)
+                {
+                    float z = 1f + (ms - Entrada) / 7000f;
+                    DibujarCubriendo(g, entrada, W, H, z, 0.5f, 0.5f);
+                    using (var b = new SolidBrush(C(70, 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                    Campo(g, 0, 0, W, H, (int)Math.Min(120.0, (ms - Entrada) / 8.0));
+                    if (ms >= NanachiMs && nana != null)
+                    {
+                        double q = Math.Min(1.0, (ms - NanachiMs) / 500.0), e = 1 - Math.Pow(1 - q, 3);
+                        float nh = H * 0.95f, nw = nana.Width * nh / nana.Height;
+                        g.DrawImage(nana, W * 0.74f - nw / 2, (float)(H - nh + (1 - e) * nh * 0.8 + Math.Sin(ms / 400.0) * 2), nw, nh);
+                    }
+                    if (ms >= Nombre)
+                    {
+                        double q = Math.Min(1.0, (ms - Nombre) / 400.0), e = 1 - Math.Pow(1 - q, 3);
+                        TextoColor(g, "NANACHI", "Georgia", 60, (float)(40 - (1 - e) * 300), 70, C(252, 240, 214), C(60, 40, 30), 10);
+                        if (ms >= Nombre + 500) TextoColor(g, "Made in Abyss", "Georgia", 18, 46, 150, C(236, 170, 190), C(30, 20, 14), 5);
+                        if (ms >= Nombre + 1000)
+                        {
+                            const string txt = "Nnaa. ...¿qué?"; int n = Math.Max(0, Math.Min(txt.Length, (ms - Nombre - 1000) / 90));
+                            TextoColor(g, txt.Substring(0, n), "Segoe Print", 26, 50, 186, C(255, 255, 255), C(120, 70, 80), 6);
+                        }
+                    }
+                }
+                if (ms < 600) using (var b = new SolidBrush(C((int)(255 * (1 - ms / 600.0)), 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) t0 = Environment.TickCount; if (t0 == 0) t0 = 1;
+                int ms = Environment.TickCount - t0;
+                foreach (var ev in new[] { (0, "viento"), (300, "silbato"), (NanachiMs, "brillo") })
+                    if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item2);
+                if (ms > Fin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= (int)(ov.Height / 5);
+            };
+            P.IntroOverlay(total, pintar, alTick, msg);
+            return true;
+        }
+        public override void AlSaltarIntro() { Sonidos.Callar(); }
     }
 }

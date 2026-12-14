@@ -2,6 +2,7 @@
 // (cada app abierta es un sujeto con una dosis de Fury Mix), se tapa la cara al hacer clic y suena su canción de fondo.
 // (La intro "Transicion-Gran" es una intro a pantalla completa: fuera de este port.)
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -23,7 +24,7 @@ namespace Exe
         }
         public override void Salir()
         {
-            musica.Off();
+            musica.Off(); musica.Inicio = TimeSpan.Zero;
             if (fondo != null) { fondo.Dispose(); fondo = null; }
         }
 
@@ -147,6 +148,110 @@ namespace Exe
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             using (var br = new SolidBrush(hover ? C(8, 10, 9) : C(200, 255, 205))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            return true;
+        }
+
+        // ===== Transicion-Gran: la torre, el cartel de ANTIHUMAN, los planos rápidos, la sonrisa y la mano =====
+        const int GPaso = 80, GCartel = 4000, GDuda = 6000, GGolpe = 6880, GMedio = 418, GSonrisa = 11060, GMano = 12732, GManoFotos = 72, GManoPaso = 83, GNombre = 14600, GFin = 18900, GMusica = 8000;
+        static readonly Dictionary<int, string> GRotulos = new Dictionary<int, string> { { 0, "¿ME RECETAS ALGO?" }, { 2, "FURY MIX" }, { 4, "UNA DOSIS MÁS" }, { 6, "METAMORFOSIS" }, { 8, "YA NO ERES HUMANO" } };
+        Image grFoto; string grFotoClave = "";
+        Image GrFoto(string carpeta, int idx)
+        {
+            string clave = carpeta + "/" + idx;
+            if (clave != grFotoClave)
+            {
+                var nueva = Img(@"skins\gran\" + carpeta + @"\" + idx.ToString("000") + ".jpg");
+                if (nueva != null) { grFoto?.Dispose(); grFoto = nueva; grFotoClave = clave; }
+            }
+            return grFoto;
+        }
+        public override bool Intro(string msg)
+        {
+            grFoto = null; grFotoClave = "";
+            var fondoI = Img(K.S("FondoImg")); if (fondoI != null) P.IRecursos.Add(fondoI);
+            int t0 = 0; var verde = C(32, 208, 44);
+            musica.Off(); musica.Inicio = TimeSpan.FromMilliseconds(GMusica);
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.Clear(Color.Black); g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                double ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                if (musica.Activa) { try { double pm = musica.Posicion.TotalMilliseconds - GMusica; if (pm > 200) ms = pm; } catch { } }
+                if (ms < GCartel)
+                {
+                    var img = GrFoto("intro", (int)Math.Floor(ms / GPaso));
+                    if (img != null) DibujarCubriendo(g, img, W, H, (float)(1.0 + 0.1 * ms / GCartel), 0.5f, 0.4f);
+                    if (ms < 700) using (var b = new SolidBrush(C((int)(255 * (1 - ms / 700.0)), 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                }
+                else if (ms < GGolpe)
+                {
+                    g.Clear(C(236, 190, 40));
+                    var rn = new Random(7);
+                    using (var mota = new SolidBrush(C(18, 90, 60, 0))) for (int i = 0; i < 260; i++) g.FillRectangle(mota, rn.Next(0, W), rn.Next(0, H), 2, 2);
+                    using (var sf = new StringFormat { Alignment = StringAlignment.Center })
+                    using (var f1 = FntP("Georgia", 21, FontStyle.Italic)) using (var f2 = FntP("Georgia", 21)) using (var col = new SolidBrush(C(40, 30, 10)))
+                    {
+                        g.DrawString("ANTIHUMAN Inc.", f1, col, new RectangleF(0, H / 2f - 38, W, 40), sf);
+                        string linea = ms >= GDuda ? "¿busca una cura?" : "busca una cura.";
+                        int n = ms >= GDuda ? linea.Length : (int)Math.Min(linea.Length, Math.Max(0, (ms - GCartel - 500) / 55));
+                        g.DrawString(linea.Substring(0, n), f2, col, new RectangleF(0, H / 2f + 4, W, 40), sf);
+                    }
+                }
+                else if (ms < GMano)
+                {
+                    var img = GrFoto("intro", Math.Min(158, (int)Math.Floor(ms / GPaso)));
+                    int corte = (int)Math.Floor((ms - GGolpe) / GMedio); double enCorte = (ms - GGolpe) % GMedio;
+                    int dx = (ms < GSonrisa && enCorte < 70 && !App.Aj.Epilepsia) ? Rnd.Next(-10, 11) : 0;
+                    if (img != null) g.DrawImage(img, dx, 0, W, H);
+                    if (ms < GSonrisa)
+                    {
+                        if (enCorte < 50 && !App.Aj.Epilepsia) using (var b = new SolidBrush(C(120, 255, 255, 255))) g.FillRectangle(b, 0, 0, W, H);
+                        if (GRotulos.TryGetValue(corte, out var tx))
+                        {
+                            float tw = AnchoTexto(tx, "Arial Black", 30);
+                            TextoColor(g, tx, "Arial Black", 30, W / 2f - tw / 2, H - 74, verde, C(0, 0, 0), 7);
+                        }
+                    }
+                    else
+                    {
+                        const string tx = "Tranquilo. Solo tienes que firmar aquí.";
+                        int n = (int)Math.Min(tx.Length, Math.Max(0, (ms - GSonrisa - 150) / 32));
+                        using (var b = new SolidBrush(C(200, 0, 0, 0))) g.FillRectangle(b, 0, H - 52, W, 40);
+                        using (var sf = new StringFormat { Alignment = StringAlignment.Center })
+                        using (var f = FntP("Bahnschrift", 15, FontStyle.Bold)) using (var b = new SolidBrush(C(200, 255, 205)))
+                            g.DrawString(tx.Substring(0, n), f, b, new RectangleF(0, H - 46, W, 30), sf);
+                    }
+                }
+                else
+                {
+                    if (fondoI != null) DibujarCubriendo(g, fondoI, W, H, 1f, 0.5f, 0.5f);
+                    using (var b = new SolidBrush(C(170, 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                    double q = ms - GMano;
+                    var img = GrFoto("mano", Math.Min(GManoFotos, 1 + (int)Math.Floor(q / GManoPaso)));
+                    float vh = H, vw = vh * 400 / 225, vx = W - vw;
+                    if (img != null) g.DrawImage(img, vx, 0, vw, vh);
+                    using (var b = new SolidBrush(verde)) g.FillRectangle(b, vx - 3, 0, 3, H);
+                    if (q < 300) using (var b = new SolidBrush(C((int)(255 * (1 - q / 300.0)), 32, 208, 44))) g.FillRectangle(b, 0, 0, W, H);
+                    if (ms >= GNombre)
+                    {
+                        double e2 = 1 - Math.Pow(1 - Math.Min(1.0, (ms - GNombre) / 450.0), 3); float nx = (float)(-180 + 196 * e2);
+                        TextoColor(g, "GRAN", "Arial Black", 40, nx, H / 2f - 62, verde, C(0, 0, 0), 6);
+                        using (var f = FntP("Bahnschrift", 13, FontStyle.Bold)) using (var b = new SolidBrush(C(200, 255, 205))) g.DrawString("farmacéutico", f, b, nx + 4, H / 2f - 4);
+                        using (var f = FntP("Bahnschrift", 11)) using (var b = new SolidBrush(C(150, 200, 155))) g.DrawString("ANTIHUMAN Inc.", f, b, nx + 4, H / 2f + 18);
+                        using (var b = new SolidBrush(verde)) g.FillRectangle(b, nx + 4, H / 2f + 44, (float)(120 * e2), 3);
+                    }
+                }
+                double resta = GFin - ms;
+                if (resta < 500) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 500.0))), 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; if (t0 == 0) t0 = 1; musica.Off(); musica.Inicio = TimeSpan.FromMilliseconds(GMusica); musica.On(); }
+                if (t0 > 0 && Environment.TickCount - t0 >= GFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            };
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            P.IClic = () => P.SaltarIntro();
+            if (P.IOv != null) P.IOv.Cursor = Cursors.Hand;
+            P.IDespues = () => { grFoto?.Dispose(); grFoto = null; grFotoClave = ""; musica.Inicio = TimeSpan.Zero; Decir(msg, "abiertos"); };
             return true;
         }
     }

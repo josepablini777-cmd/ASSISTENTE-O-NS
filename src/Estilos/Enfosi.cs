@@ -454,5 +454,101 @@ namespace Exe
             using (var br = new SolidBrush(C(25, 25, 25))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
             return true;
         }
+
+        // ===== Transicion-Enfosi: portada, "conoce a tus Glaggles", el Ojo de Enphoso y la primera oleada =====
+        public override bool Intro(string msg)
+        {
+            var en = new Dictionary<string, Image>();
+            var tipos = Tipos;
+            foreach (var n in new[] { "portada.jpg", "logo.png", "ojo.png", "enphoso_titulo.png", "giggler_oleada.png", "gembo_enfosi.png" }) en[n] = Img(@"skins\enfosi\" + n);
+            foreach (var t in tipos) en[t] = Img(@"skins\enfosi\" + t + ".png");
+            foreach (var im in en.Values) if (im != null) P.IRecursos.Add(im);
+            Image E(string n) { en.TryGetValue(n, out var im); return im; }
+
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int sx = 0, sy = 0; if (p >= 44 && p <= 50) { sx = Rnd.Next(-8, 9); sy = Rnd.Next(-6, 7); }
+                if (p < 52)
+                {
+                    float z = 1 + p * 0.002f; var im = E("portada.jpg");
+                    if (im != null) ImagenCubrir(g, im, -W * (z - 1) / 2 + sx, -H * (z - 1) / 2 + sy, W * z, H * z, 0.5f, 0.5f);
+                    using (var b = new SolidBrush(C(p < 14 ? 90 : 170, 10, 10, 20))) g.FillRectangle(b, 0, 0, W, H);
+                    var lg = E("logo.png");
+                    if (lg != null)
+                    {
+                        double t = Math.Min(1.0, p / 8.0), e = 1 - Math.Pow(1 - t, 3); float lw = 300, lh = lg.Height * lw / lg.Width;
+                        g.DrawImage(lg, W / 2f - lw / 2, (float)(-lh + e * (lh + 14)), lw, lh);
+                    }
+                    if (p >= 14)
+                    {
+                        TextoColor(g, "KNOW YOUR GLAGGLES!", "Arial Black", 20, W / 2f - 132, 112, C(255, 255, 255), C(20, 20, 20), 5);
+                        for (int i = 0; i < 7; i++)
+                        {
+                            double t2 = Math.Min(1.0, Math.Max(0.0, (p - 16 - i * 2.5) / 6.0)); if (t2 <= 0) continue;
+                            double e2 = 1 - Math.Pow(1 - t2, 3);
+                            var tipo = tipos[i];
+                            var im2 = (tipo == "gembo" && p >= 44) ? E("gembo_enfosi.png") : E(tipo);
+                            if (im2 == null) continue;
+                            float ih = 120, iw = im2.Width * ih / im2.Height;
+                            float x = (float)(48 + i * 96 + (1 - e2) * (W + 100)), y = (float)(H - ih - 30 + Math.Abs(Math.Sin((p + i) * 0.5)) * -6);
+                            g.DrawImage(im2, x + sx, y + sy, iw, ih);
+                        }
+                        if (p >= 44 && p < 52)
+                        {
+                            int q = p - 44; float cx = 48 + 3 * 96 + 30, cy = H - 90;
+                            for (int k = 0; k < 3; k++)
+                            {
+                                float rr = 20 + q * 14 + k * 16;
+                                using (var pen = new Pen(C(Math.Max(0, 220 - q * 25), 0, 0, 0), 10)) g.DrawEllipse(pen, cx - rr, cy - rr, 2 * rr, 2 * rr);
+                            }
+                            TextoColor(g, "¡ENPHOSIAN!", "Arial Black", 30, cx - 110, cy - 150, C(20, 20, 20), C(255, 255, 255), 6);
+                        }
+                    }
+                }
+                else if (p < 66)
+                {
+                    g.Clear(C(0, 0, 0));
+                    int q = p - 52; float al = Math.Min(1f, q / 6f);
+                    var oj = E("ojo.png");
+                    if (oj != null)
+                    {
+                        float sz = 180 + q * 8;
+                        var cm = new ColorMatrix { Matrix33 = al };
+                        using (var ia = new ImageAttributes())
+                        {
+                            ia.SetColorMatrix(cm);
+                            g.DrawImage(oj, new Rectangle((int)(W / 2 - sz / 2), (int)(H / 2 - sz / 2 + 10), (int)sz, (int)sz), 0, 0, oj.Width, oj.Height, GraphicsUnit.Pixel, ia);
+                        }
+                    }
+                    var ti = E("enphoso_titulo.png");
+                    if (ti != null && q >= 4) g.DrawImage(ti, W / 2f - 150, 14, 300, ti.Height * 300f / ti.Width);
+                }
+                else
+                {
+                    var im = E("portada.jpg"); if (im != null) ImagenCubrir(g, im, 0, 0, W, H, 0.5f, 0.5f);
+                    using (var b = new SolidBrush(C(120, 10, 10, 20))) g.FillRectangle(b, 0, 0, W, H);
+                    var bn = E("giggler_oleada.png");
+                    if (bn != null)
+                    {
+                        int q = p - 66; double e = q < 4 ? q / 4.0 * 1.15 : q < 7 ? 1.15 - (q - 4) / 3.0 * 0.15 : 1.0;
+                        float bw = (float)(420 * e), bh = bn.Height * bw / bn.Width;
+                        g.DrawImage(bn, W / 2f - bw / 2, H / 2f - bh / 2 - 10, bw, bh);
+                    }
+                    TextoColor(g, "OLEADA 1 / 7", "Arial Black", 20, W / 2f - 80, H - 60, C(255, 255, 255), C(20, 20, 20), 5);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 2) Sonido("ding");
+                if (p == 44) Sonido("revela");
+                if (p == 52) Sonido("ojo");
+                if (p == 66) Sonido("ola");
+                if (p > 82) ov.Top -= (int)(ov.Height / 5);
+            };
+            P.IntroOverlay(88, pintar, alTick, msg);
+            return true;
+        }
+        public override void AlSaltarIntro() { Sonidos.Callar(); }
     }
 }
