@@ -28,6 +28,7 @@ namespace Exe.Pruebas
             Directory.CreateDirectory(Sal); foreach (var f in Directory.GetFiles(Sal)) File.Delete(f);
             var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);
             var inicio = Path.Combine(Sal, "inicio"); Environment.SetEnvironmentVariable("EXE_INICIO", inicio);
+            Environment.SetEnvironmentVariable("EXE_UNICO", "EXE-prueba");   // candado propio: no toca el programa que el usuario tenga abierto
             var skT = Path.Combine(App.Raiz, "skin.txt"); var skG = File.Exists(skT) ? File.ReadAllBytes(skT) : null;
             var ajT = Path.Combine(App.Raiz, "ajustes.txt"); var ajG = File.Exists(ajT) ? File.ReadAllBytes(ajT) : null;
             try

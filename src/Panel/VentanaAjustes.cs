@@ -61,6 +61,12 @@ namespace Exe
             Casilla("Abrir al encender (escondido junto al reloj)", "Inicio");
             var alCerrar = Lista("Al pulsar la X", "AlCerrar", new[] { "Esconder junto al reloj", "Salir del todo" }, new object[] { "esconder", "salir" });
             alCerrar.SelectedIndexChanged += (s, e) => Seguro(() => { Poner("AlCerrar", alCerrar.SelectedIndex == 1 ? "salir" : "esconder"); App.Aj.Guardar(); });
+            var orden = Lista("Ordenar botones", "OrdenBotones", new[] { "A mano", "Por uso" }, new object[] { "mano", "uso" });
+            orden.SelectedIndexChanged += (s, e) => Seguro(() =>
+            {
+                Poner("OrdenBotones", orden.SelectedIndex == 1 ? "uso" : "mano"); App.Aj.Guardar();
+                if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
+            });
             // personalizar los botones del panel (orden y botones propios) y su tutorial
             var bEd = Boton("Editar botones...", 16, ajY + 6, 170, () => MostrarEditorBotones(), Amarillo);
             var bTu = Boton("Tutorial", 196, ajY + 6, 118, () => MostrarTutorial(), G.C(90, 90, 110));

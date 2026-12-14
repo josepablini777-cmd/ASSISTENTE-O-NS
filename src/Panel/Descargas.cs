@@ -1,5 +1,6 @@
 // AJUSTES > DESCARGAS: lo que el panel baja de internet (todo va en herramientas\, o en EXE_MOTOR en las pruebas).
 //  - Motor de vídeos: yt-dlp + ffmpeg (con ffprobe) + deno. Lo instala el Descargador.
+//  - Compresor 7-Zip (Taller: ZIP / 7Z, EXTRAER): si el PC ya tiene 7-Zip se usa ese y aquí no ocupa nada.
 //  - IA "quitar fondos" (Taller) e IA "separar voces" (Editor): un modelo cada una + su marca <kit>.ok en herramientas\ia.
 //    Las dos comparten la base de Python (uv, python, venv): se borra al quitar la última IA.
 // Descargar abre la herramienta que lo instala (el progreso se ve allí). Borrar pide un segundo clic y no deja si se está usando.
@@ -43,6 +44,7 @@ namespace Exe
                 new Componente { Clave = "motor", Nombre = "Motor de vídeos", Para = "yt-dlp, ffmpeg y deno. Para el Descargador; ffmpeg también lo usan Música, Taller y Editor." },
                 new Componente { Clave = "fondo", Nombre = "IA: quitar fondos", Para = "Para el Taller: quita el fondo de fotos y vídeos." },
                 new Componente { Clave = "voz", Nombre = "IA: separar voces", Para = "Para el Editor: los botones SIN VOZ y SOLO VOZ." },
+                new Componente { Clave = "7zip", Nombre = "Compresor (7-Zip)", Para = "Para el Taller: ZIP / 7Z y EXTRAER (.zip, .rar, .7z...)." },
             };
             int y = 78;
             foreach (var c in desComp)
@@ -79,14 +81,15 @@ namespace Exe
         // ---------- qué hay ----------
         static string[] MotorPiezas => new[] { Path.Combine(Motor.Dir, "yt-dlp.exe"), Path.Combine(Motor.Dir, @"ffmpeg\ffmpeg.exe"), Path.Combine(Motor.Dir, "deno.exe") };
         static readonly string[] MotorNombres = { "yt-dlp", "ffmpeg", "deno" };
-        static bool Hay(Componente c) => c.Clave == "motor" ? MotorPiezas.All(File.Exists) : Taller.KitListo(c.Clave);
-        static bool Algo(Componente c) => c.Clave == "motor" ? MotorPiezas.Any(File.Exists) || Directory.Exists(Path.Combine(Motor.Dir, "ffmpeg"))
+        static bool Hay(Componente c) => c.Clave == "motor" ? MotorPiezas.All(File.Exists) : c.Clave == "7zip" ? Siete.Exe != "" : Taller.KitListo(c.Clave);
+        static bool Algo(Componente c) => c.Clave == "7zip" ? Directory.Exists(Siete.Dir) : c.Clave == "motor" ? MotorPiezas.Any(File.Exists) || Directory.Exists(Path.Combine(Motor.Dir, "ffmpeg"))
             : File.Exists(Path.Combine(IaDir, c.Clave + ".ok")) || Taller.KitModelos(c.Clave).Any(m => File.Exists(Path.Combine(IaDir, "modelos", m)));
-        static int Estimado(Componente c) => c.Clave == "motor" ? 23 + 88 + 42 : Taller.KitMb(c.Clave);
+        static int Estimado(Componente c) => c.Clave == "motor" ? 23 + 88 + 42 : c.Clave == "7zip" ? Siete.Mb : Taller.KitMb(c.Clave);
 
         // lo que está instalando o usando ahora mismo cada herramienta
         static string Ocupado(Componente c)
         {
+            if (c.Clave == "7zip") return Taller.Trabajando ? "el Taller está trabajando" : null;
             if (c.Clave == "motor")
             {
                 if (Descargador.EstaOcupado) return "el Descargador está trabajando";
@@ -101,6 +104,7 @@ namespace Exe
         }
         static string Instalando(Componente c)
         {
+            if (c.Clave == "7zip") return Siete.Instalando ? "Descargando..." : null;
             if (c.Clave == "motor") return Descargador.EstaOcupado && !MotorPiezas.All(File.Exists) && Descargador.Instalando ? "Descargando... (mira el Descargador)" : null;
             if (Taller.Trabajando && Taller.InstalandoKit == c.Clave) return "Descargando... (mira el Taller)";
             return null;
@@ -115,6 +119,7 @@ namespace Exe
                 var ins = Instalando(c);
                 string tam = c.Bytes > 0 ? Mb(c.Bytes) : null;
                 if (ins != null) { c.Estado.Text = ins; c.Estado.ForeColor = Amarillo; }
+                else if (hay && c.Clave == "7zip" && Siete.DelSistema) { c.Estado.Text = "✔ Usa el 7-Zip de tu PC (aquí no ocupa nada)"; c.Estado.ForeColor = G.C(120, 220, 130); }
                 else if (hay) { c.Estado.Text = "✔ Instalado" + (tam != null ? "  ·  " + tam : ""); c.Estado.ForeColor = G.C(120, 220, 130); }
                 else if (algo)
                 {
@@ -151,6 +156,7 @@ namespace Exe
                 r["motor"] = Arch(Path.Combine(dir, "yt-dlp.exe")) + Carp(Path.Combine(dir, "ffmpeg")) + Arch(Path.Combine(dir, "deno.exe"));
                 long modelos = 0;
                 foreach (var k in new[] { "fondo", "voz" }) { long s = Taller.KitModelos(k).Sum(m => Arch(Path.Combine(ia, "modelos", m))); r[k] = s; modelos += s; }
+                r["7zip"] = Carp(Path.Combine(dir, "7zip"));
                 r["base"] = Math.Max(0, Carp(ia) - modelos);
                 return r;
             }).ContinueWith(tk =>
@@ -175,6 +181,11 @@ namespace Exe
         {
             var oc = Ocupado(c);
             if (c.Clave != "motor" && oc != null) { Aviso($"Ahora no: {oc}. Espera a que acabe."); return; }
+            if (c.Clave == "7zip")
+            {
+                Siete.Instalar(t => Aviso(t), ok => Seguro(() => { Aviso(ok ? "7-Zip instalado." : "No se ha podido bajar 7-Zip. ¿Hay internet?"); DesRefrescar(); Medir(); }));
+                Aviso("Descargando 7-Zip..."); DesRefrescar(); return;
+            }
             if (c.Clave == "motor") Descargador.InstalarMotor(); else Taller.InstalarKit(c.Clave);
             Aviso(c.Clave == "motor" ? "Descargando el motor: el progreso sale en el Descargador." : "Descargando la IA: el progreso sale en el Taller. Tarda unos minutos.");
             DesRefrescar();
@@ -200,7 +211,8 @@ namespace Exe
                 }
                 catch (Exception ex) { fallos.Add(Path.GetFileName(p)); App.Log("borrar " + p, ex); }
             }
-            if (c.Clave == "motor")
+            if (c.Clave == "7zip") Fuera(Siete.Dir);
+            else             if (c.Clave == "motor")
             {
                 Fuera(Path.Combine(Motor.Dir, "yt-dlp.exe")); Fuera(Path.Combine(Motor.Dir, "ffmpeg")); Fuera(Path.Combine(Motor.Dir, "deno.exe"));
             }

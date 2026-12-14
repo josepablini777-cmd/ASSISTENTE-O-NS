@@ -8,6 +8,7 @@
 // =====================================================================
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -78,6 +79,21 @@ namespace Exe
             if (!primera) Decir(MensajeEntrada(null), "abiertos");
         }
 
+        /// cambiar de skin desde el menú del icono. Escondido: se pone y se enseña el panel; a la vista: como en el menú Skins
+        public void SkinDesdeBandeja(string nombre)
+        {
+            if (!App.Skins.ContainsKey(nombre)) return;
+            if (Escondido)
+            {
+                try { System.IO.File.WriteAllText(App.Ruta("skin.txt"), nombre, new System.Text.UTF8Encoding(true)); } catch { }
+                SkinNombre = nombre; ModoSkins = false;
+                Reaparecer(); return;
+            }
+            Reaparecer();
+            if (Ocupado) { Decir("Espera a que termine esto y vuelve a elegir la skin."); return; }
+            AplicarSkin(nombre);
+        }
+
         protected override void OnShown(EventArgs e) { yaVisto = true; base.OnShown(e); }
     }
 
@@ -94,6 +110,11 @@ namespace Exe
             ni = new NotifyIcon { Icon = App.Panel?.Icon ?? SystemIcons.Application, Text = "ASSISTENTE-O-NS", Visible = visible };
             var m = new ContextMenuStrip();
             m.Items.Add("Abrir el panel", null, (s, e) => App.Panel?.Reaparecer()).Font = new Font(m.Font, FontStyle.Bold);
+            // cambiar de skin: un submenú por grupo (como el menú Skins; las archivadas no salen)
+            var skins = new ToolStripMenuItem("Cambiar de skin");
+            skins.DropDownItems.Add("...");
+            skins.DropDownOpening += (s, e) => Seguro(() => LlenarSkins(skins));
+            m.Items.Add(skins);
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
@@ -104,6 +125,35 @@ namespace Exe
             ni.ContextMenuStrip = m;
             ni.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) App.Panel?.Reaparecer(); };
         }
+
+        static void LlenarSkins(ToolStripMenuItem menu)
+        {
+            var p = App.Panel; if (p == null) return;
+            menu.DropDownItems.Clear();
+            foreach (var g in p.PaginasSkins().GroupBy(x => x.Grupo))
+            {
+                var sub = new ToolStripMenuItem(g.Key);
+                foreach (var (nombre, _) in g.SelectMany(x => x.Items))
+                {
+                    var n = nombre;
+                    var it = new ToolStripMenuItem(n, null, (s, e) => Seguro(() => App.Panel?.SkinDesdeBandeja(n))) { Checked = n == p.SkinNombre };
+                    sub.DropDownItems.Add(it);
+                }
+                if (g.SelectMany(x => x.Items).Any(x => x.Nombre == p.SkinNombre)) sub.Font = new Font(sub.Font, FontStyle.Bold);
+                menu.DropDownItems.Add(sub);
+            }
+        }
+
+        /// globo junto al reloj, solo si el panel está escondido (a la vista ya lo dice el personaje)
+        public static void Globo(string texto)
+        {
+            var p = App.Panel;
+            if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido) return;
+            UltimoGlobo = texto;
+            if (ni == null || !ni.Visible) return;
+            try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
+        }
+        public static string UltimoGlobo;   // para las pruebas (el icono está invisible y no sale ningún globo)
 
         public static void AvisarUnaVez(string texto)
         {
@@ -122,7 +172,10 @@ namespace Exe
         static void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("bandeja", ex); } }
 
         // ---- solo uno abierto ----
-        const string NombreUnico = "ASSISTENTE-O-NS.uno", NombreAbrir = "ASSISTENTE-O-NS.abrir";
+        // en las pruebas, EXE_UNICO da otro nombre: así nunca chocan con el programa que el usuario tenga abierto
+        static string Base => Environment.GetEnvironmentVariable("EXE_UNICO") is string u && u.Length > 0 ? u : "ASSISTENTE-O-NS";
+        static string NombreUnico => Base + ".uno";
+        static string NombreAbrir => Base + ".abrir";
         static Mutex unico; static EventWaitHandle abrir;
 
         /// true si somos el primero. Si ya hay otro abierto, le pide que se enseñe y devuelve false.

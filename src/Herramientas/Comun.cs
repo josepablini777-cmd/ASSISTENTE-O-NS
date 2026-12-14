@@ -277,6 +277,8 @@ namespace Exe
         {
             try
             {
+                // con el panel escondido: un globo junto al reloj (el personaje no está a la vista)
+                if (App.Panel != null && App.Panel.Escondido) { Bandeja.Globo(normal); return; }
                 var p = App.Panel; if (p == null || p.Ocupado) return;
                 var l = App.Azar(p.Sk.L("Gratis"));
                 if (string.IsNullOrEmpty(l)) { if (!string.IsNullOrEmpty(normal)) p.Decir(normal); return; }

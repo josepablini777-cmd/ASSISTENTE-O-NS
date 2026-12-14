@@ -8,7 +8,7 @@
 //   la que publica cada proyecto y lo guarda en herramientas\.
 // Todo va por el temporizador (100 ms) en el hilo de la ventana: la descarga HTTP, la huella y la lectura de yt-dlp
 //   van en segundo plano (tareas) y en cada tick se mira qué ha terminado. La ventana nunca se congela.
-// Ajustes DscCarpeta, DscModo ('video'/'audio') y DscCalidad ('max','1080','720','480') en ajustes.txt.
+// Ajustes DscCarpeta, DscModo ('video'/'audio'), DscCalidad ('max','1080','720','480') y DscKbps ('0' = la mejor, '320','192','128') en ajustes.txt.
 // yt-dlp escribe líneas marcadas que se leen en Salida: C00L|bytes|total|estimado|velocidad|eta, C00LTIT|título, C00LFIN|ruta.
 // Enlaces de playlist de YouTube (/playlist?list=) bajan la lista entera en una carpeta; los de Spotify van por Sp* (abajo).
 using System;
@@ -475,8 +475,8 @@ $z.Dispose()
             string que;
             if (audio)
             {
-                a.AddRange(new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0", "--embed-metadata" });
-                que = "audio MP3";
+                a.AddRange(new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", CalidadMp3, "--embed-metadata" });
+                que = $"audio MP3 ({TextoKbps(App.Aj.DscKbps)})";
             }
             else if (ff != "")
             {
@@ -741,7 +741,7 @@ $z.Dispose()
             int margen = intento == 1 ? 10 : 20;
             if (c.Dur > 0) a.AddRange(new[] { "--match-filter", $"duration>={Math.Max(1, c.Dur - margen)} & duration<={c.Dur + margen}" });
             // portada: la miniatura recortada en cuadrado (el \\, es una coma escapada para ffmpeg)
-            a.AddRange(new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0", "--embed-thumbnail", "--convert-thumbnails", "jpg",
+            a.AddRange(new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", CalidadMp3, "--embed-thumbnail", "--convert-thumbnails", "jpg",
                 "--ppa", @"ThumbnailsConvertor+ffmpeg_o:-c:v mjpeg -vf crop=min(iw\\,ih):min(iw\\,ih)" });
             var busca = $"{c.Artista1} {c.Titulo}";
             if (intento == 1) a.Add("https://music.youtube.com/search?q=" + Uri.EscapeDataString(busca) + "#songs");
@@ -875,7 +875,13 @@ $z.Dispose()
             var d = dsc;
             HBoton.Marcar(dscBtnVideo, App.Aj.DscModo != "audio");
             HBoton.Marcar(dscBtnAudio, App.Aj.DscModo == "audio");
-            foreach (var b in dscBtnCal) HBoton.Marcar(b, b.Text == TextoCalidad(App.Aj.DscCalidad), App.Aj.DscModo == "audio");
+            // las mismas 4 casillas: en vídeo la resolución, en audio los kbps del MP3
+            bool au = App.Aj.DscModo == "audio";
+            for (int i = 0; i < dscBtnCal.Count; i++)
+            {
+                dscBtnCal[i].Text = au ? TextoKbps(Kbps[i]) : TextoCalidad(Calidades[i]);
+                HBoton.Marcar(dscBtnCal[i], au ? Kbps[i] == App.Aj.DscKbps : Calidades[i] == App.Aj.DscCalidad);
+            }
             dscCarpeta.Text = "  " + Util.Carpeta();
             var faltan = Faltan();
             string yt = Motor.Yt, ff = Motor.Ff, de = Motor.De;
@@ -895,6 +901,11 @@ $z.Dispose()
             vDsc.Invalidate(); InvalidarBarra();
         }
         static string TextoCalidad(string c) => c == "1080" ? "1080p" : c == "720" ? "720p" : c == "480" ? "480p" : "MÁX";
+        static readonly string[] Calidades = { "max", "1080", "720", "480" };
+        // MP3: "0" = la mejor de LAME (variable, ~220-260 kbps); si no, kbps fijos
+        static readonly string[] Kbps = { "0", "320", "192", "128" };
+        static string TextoKbps(string k) => k == "0" ? "MEJOR" : k;
+        static string CalidadMp3 => Kbps.Contains(App.Aj.DscKbps) && App.Aj.DscKbps != "0" ? App.Aj.DscKbps + "K" : "0";
         static void ElegirCarpeta()
         {
             using (var fb = new FolderBrowserDialog { Description = "Carpeta donde se guardan las descargas", SelectedPath = Util.Carpeta() })
@@ -929,7 +940,11 @@ $z.Dispose()
             if (lista) SpRefrescarLista();
         }
         static void PonerModo(string m) { App.Aj.DscModo = m; App.Aj.Guardar(); ActualizarEstado(); }
-        static void PonerCalidad(string c) { App.Aj.DscCalidad = c; App.Aj.Guardar(); ActualizarEstado(); }
+        static void PonerCalidad(int i)
+        {
+            if (App.Aj.DscModo == "audio") App.Aj.DscKbps = Kbps[i]; else App.Aj.DscCalidad = Calidades[i];
+            App.Aj.Guardar(); ActualizarEstado();
+        }
 
         public static void Mostrar()
         {
@@ -973,10 +988,10 @@ $z.Dispose()
             dscBtnAudio = HBoton.Nuevo("SOLO AUDIO  MP3", 220, 96, 150, 28, () => PonerModo("audio"));
             dscBtnCal = new List<Button>();
             int xc = 84;
-            foreach (var c in new[] { "max", "1080", "720", "480" })
+            for (int i = 0; i < Calidades.Length; i++)
             {
-                var cc = c;
-                dscBtnCal.Add(HBoton.Nuevo(TextoCalidad(c), xc, 132, 64, 28, () => PonerCalidad(cc))); xc += 70;
+                int ii = i;
+                dscBtnCal.Add(HBoton.Nuevo(TextoCalidad(Calidades[i]), xc, 132, 64, 28, () => PonerCalidad(ii))); xc += 70;
             }
 
             // carpeta
@@ -1119,7 +1134,7 @@ $z.Dispose()
                 g.DrawString("video downl0ader", fs, os, 14 + wt, 23);
                 // etiquetas de cada fila
                 foreach (var (t, y) in new[] { ("URL >", 63), ("MODO", 102), ("CALIDAD", 138), ("CARPETA", 174) }) g.DrawString(t, fe, br, 14, y);
-                var nota = App.Aj.DscModo == "audio" ? "audio: siempre la mejor" : "MÁX puede ser 4K (pesa más)";
+                var nota = App.Aj.DscModo == "audio" ? "YouTube da ~130-160 kbps" : "MÁX puede ser 4K (pesa más)";
                 g.DrawString(nota, fp, gris, 368, 139);
                 if (d != null) g.DrawString(d.Motor ?? "", fp, gris, 14, 533);
             }

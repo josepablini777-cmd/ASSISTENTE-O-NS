@@ -101,11 +101,11 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 | # | Idea | Dificultad |
 |---|---|---|
 | 1 | ✅ Iniciar con Windows (arrancando escondido junto al reloj) | 🟢 |
-| 4 | ✅ Segundo plano con icono junto al reloj (falta: "Cambiar de skin" en el menú, el icono de la skin y el globo al acabar una descarga) | 🟢 |
+| 4 | ✅ Segundo plano con icono junto al reloj, con "Cambiar de skin" y globo al acabar (falta: que el icono sea el de la skin) | 🟢 |
 | 5 | ✅ Mover la ventana durante las intros | 🟢 |
-| 2 | Elegir los kbps del MP3 | 🟢 |
-| 3 | Botones ordenados por uso | 🟢 |
-| 6 | Compresor / extractor (7-Zip) | 🟢 |
+| 2 | ✅ Elegir los kbps del MP3 (MEJOR / 320 / 192 / 128, ajuste `DscKbps`) | 🟢 |
+| 3 | ✅ Botones ordenados por uso (`usos.txt`, últimos 30 días) | 🟢 |
+| 6 | ✅ Compresor / extractor (7-Zip) en el Taller: ZIP / 7Z, trozos, contraseña, EXTRAER | 🟢 |
 
 ### Fase 2 · Medias
 
@@ -286,7 +286,6 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 |---|---|---|
 | Skin al azar al abrir | 🟢 | casilla en Ajustes |
 | "No molestar" desde el icono del reloj | 🟢 | calla frases y sonidos 1 hora (para jugar) |
-| Cambiar de skin desde el icono del reloj | 🟢 | es lo que le falta al #4 |
 | Tecla para enseñar/esconder el panel | 🟢 | `RegisterHotKey`, por ejemplo Ctrl+Alt+C |
 | Arrastrar un archivo al panel | 🟢 | vídeo/foto → Taller o Editor |
 | README para GitHub | 🟢 | con capturas de las skins |

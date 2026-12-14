@@ -15,13 +15,14 @@ namespace Exe
         public bool Encima = false; public double Tamano = 1.2; public int Opacidad = 100; public bool Posicion = true; public bool Inicio = false; public string X = ""; public string Y = "";
         public bool Guia = false;          // si ya se ha visto la guía del panda
         public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
+        public string OrdenBotones = "mano"; // botones del panel: "mano" (el orden de Editar botones) o "uso" (los más usados primero)
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
         public bool SonidosAzar = true;    // los sonidos que salen solos (frases sueltas, glitch, charlas que empiezan solas)
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
         public int AngelaDia = 1;          // día de Lobotomy Corporation en la skin de Angela
-        public string DscCarpeta = ""; public string DscModo = "video"; public string DscCalidad = "max";
+        public string DscCarpeta = ""; public string DscModo = "video"; public string DscCalidad = "max"; public string DscKbps = "0";
         public string MusCarpeta = ""; public int MusVolumen = 70; public bool MusAleatorio = false; public string MusRepetir = "todas"; public string MusUltCarpeta = ""; public int MusFundido = 6; public bool MusIgualar = true;
-        public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal";
+        public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal"; public string TalZip = "zip"; public int TalTrozo = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)

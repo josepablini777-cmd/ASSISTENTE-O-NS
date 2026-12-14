@@ -16,7 +16,7 @@ Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen int
 - **c00lgui.ps1 es la referencia** de cómo se comporta todo. Léelo por rangos de líneas (`sed -n 'A,Bp'`, `grep -n`), **nunca entero**. **No lo modifiques.**
 - **Pruebas fuera de la pantalla.** Todas las ventanas van en X = -5000. Nunca abras ventanas en medio de la pantalla del usuario.
   - El usuario puede tener `EXE.exe` abierto. Para solo los procesos que hayas arrancado tú.
-- **Sus archivos.** `skin.txt`, `ajustes.txt`, `botones.txt` y `archivadas.txt` son del usuario. Toda prueba hace copia de ellos y los deja como estaban.
+- **Sus archivos.** `skin.txt`, `ajustes.txt`, `botones.txt`, `archivadas.txt` y `usos.txt` son del usuario. Toda prueba hace copia de ellos y los deja como estaban.
 - **Privacidad.** No pongas su correo ni datos personales en commits ni en peticiones a internet.
 - **Codificación.** Los `.cs` van en UTF-8. Los `.ps1` van en UTF-8 **con BOM** y CRLF: sin BOM, Windows PowerShell 5.1 no lee los acentos.
 - **Herramientas que no hay.** No instales el .NET SDK sin permiso del usuario; se compila con el Roslyn de Unity.
@@ -58,9 +58,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Panel\Bandeja.cs` | Segundo plano: icono junto al reloj (`Bandeja`, con menú), `Esconder`/`Reaparecer`/`CerrarConX`, arrancar escondido con `--segundo-plano` (lo usa el acceso directo de Inicio) y "solo uno abierto" (`Bandeja.SoyElPrimero`, Mutex + evento) |
 | `Panel\Roto.cs` | "Algo se ha roto": `AlgoRoto()` (como mucho cada 15 s) → `Estilo.AlRomperse()`, con una frase por estilo |
 | `Panel\Descargas.cs` | Ajustes > Descargas: motor de vídeos (yt-dlp, ffmpeg, deno) e IA "fondo" (Taller) y "voz" (Editor). Ver si están y cuánto ocupan, bajarlos (abre la herramienta que lo instala: `Descargador.InstalarMotor()`, `Taller.InstalarKit(kit)`) o borrarlos (segundo clic para confirmar; la base de Python de `herramientas\ia` se va con la última IA). En pruebas, `EXE_MOTOR` apunta a una carpeta falsa |
+| `Panel\PorUso.cs` + `Nucleo\Usos.cs` | Botones ordenados por uso (ajuste `OrdenBotones` = mano/uso). Los clics van a `usos.txt` (por días, solo cuentan 30). `BotonesEnOrden()` da el orden; el nuevo solo se aplica con el ratón fuera del panel (`RevisarOrden`, cada segundo) |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
 | `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |
-| `Herramientas\` | `Comun.cs` (`Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`...), `Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` + `EditorLienzo.cs`. Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` |
+| `Herramientas\` | `Comun.cs` (`Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`...), `Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` + `EditorLienzo.cs`. Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` . `Siete.cs`: 7-Zip para el Taller (ZIP / 7Z y EXTRAER): usa el del PC si lo hay; si no, lo baja de GitHub (versión fija 26.06 con su SHA-256) a `herramientas\7zip` |
 
 ## Cómo funciona
 **Arranque**
@@ -120,6 +121,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaDiscusion`, `PruebaAjustes`, `PruebaRoto`.
   - `PruebaDescargador`, `PruebaMusica`, `PruebaTaller`, `PruebaEditor`.
   - `PruebaDescargas` (Ajustes > Descargas, sonidos que salen solos, archivadas).
+  - `PruebaNovedades` (kbps del MP3, botones por uso, ZIP / 7Z y EXTRAER con el 7-Zip del PC, 7-Zip en Descargas, menú de skins y globo del icono).
+  - `PruebaMedir` + `pruebas\medir\medir.ps1`: tiempo de arranque y memoria contra c00lgui.
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
   2. `Programa.Iniciar()`.
@@ -165,7 +168,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - "Algo se ha roto" solo se dice una vez cada 15 s.
 - **Sin probar:**
   - El sonido en general (lo comprueba el usuario).
-  - Instalar el motor desde GitHub y la IA.
+  - Instalar el motor desde GitHub, la IA y 7-Zip (este PC ya tiene 7-Zip: el Taller usa ese).
   - Arrastrar el panel con un invitado.
   - El botón "Probar" del editor de botones.
 - **Segundo plano** (FUTURO #1 y #4, hecho):
@@ -173,6 +176,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - Escondido, se para todo lo de la skin (`Es.Salir`, timers) y las herramientas siguen.
   - "Abrir al encender" crea `ASSISTENTE-O-NS.lnk` en la carpeta Inicio con `--segundo-plano`.
   - En las pruebas: `Bandeja.Crear(false)` (icono invisible, sin globos) y `EXE_INICIO` (carpeta de Inicio falsa). Nunca toques la carpeta Inicio de verdad.
+  - **`EXE_UNICO`** da otro nombre al candado de "solo uno abierto". Ponlo en toda prueba que llame a `Bandeja.SoyElPrimero()`: si no, choca con el programa que el usuario tenga abierto (y le saca el panel en la pantalla).
+  - El menú del icono tiene "Cambiar de skin" (un submenú por grupo, sin las archivadas; `SkinDesdeBandeja`). Con el panel escondido, lo que acaba (descargas, taller) sale en un globo (`Bandeja.Globo`, desde `Gratis.Avisar`).
 - **Ajustes > Descargas** (fase 0 "Extensiones", hecho a medias): ver, bajar y borrar el motor y las dos IA. Falta: Actualizar, la versión de cada una, el espacio total y "Actualizar todo".
 - **Kennyoung archivado** (lo pidió el usuario) y casilla "Sonidos que salen solos".
 - **Medido el 14/12/2026** (`pruebas\medir\medir.ps1`: las dos versiones fuera de la pantalla, sin sonido ni intros, skin c00lgui; memoria = la que se ve en el Administrador de tareas):
@@ -189,7 +194,7 @@ El plan entero está en **`FUTURO.md`** (para Claude) y en `C:\Users\josea\Downl
   - Separar `skins.json` en una carpeta por skin (base del SDK para modders, #16).
   - Una lista central de acciones (base de #3, del menú del icono, de la voz #11 y de la IA con MCP #14).
   - Terminar Descargas: Actualizar, versiones, espacio total.
-- **Fase 1 (fáciles):** #2 elegir los kbps del MP3, #3 botones ordenados por uso, #6 compresor/extractor 7-Zip en el Taller, y lo que le falta al #4 (cambiar de skin desde el icono, icono de la skin, globo al acabar una descarga).
+- **Fase 1: hecha** (#1, #2 kbps del MP3, #3 botones por uso, #4, #5, #6 ZIP / 7Z y EXTRAER). Solo le falta al #4 que el icono sea el de la skin.
 - **Fase 2 (medias):** #7 escáner de virus, #8 DNS sin anuncios, #9 personaje sentado en la barra de tareas, #10 hablar con los personajes con IA, #11 comandos de voz.
 - **Fase 3 (difíciles):** #14 la IA hace cosas en el panel (MCP), #12 IA local, #13 NPU, #15 asset ripper, #16 SDK para modders.
 - **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, "no molestar", tecla rápida, arrastrar archivos al panel, README, copia de seguridad.

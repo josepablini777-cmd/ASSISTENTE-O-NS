@@ -51,6 +51,8 @@ namespace Exe
             public bool GlitchAntes, Leyendo;
             public Process Proc;
             public Task<string> TOut, TErr;
+            public bool Siete;                                   // el trabajo es de 7-Zip (lee el progreso por trozos, no por líneas)
+            public char[] Buf; public Task<int> TBuf;
             public List<string> Errores = new List<string>();
         }
         static Estado tal;
@@ -61,7 +63,8 @@ namespace Exe
         static RichTextBox rtLog;
         static PictureBox barra;
         static Button btnGo;
-        static readonly List<Button> btnModo = new List<Button>(), btnTam = new List<Button>(), btnFmt = new List<Button>(), btnGif = new List<Button>();
+        static readonly List<Button> btnModo = new List<Button>(), btnTam = new List<Button>(), btnFmt = new List<Button>(), btnGif = new List<Button>(), btnZip = new List<Button>(), btnTrozo = new List<Button>();
+        static Control marcoClave; static TextBox tClave;
         static Control marcoDesde, marcoHasta;
         static TextBox tDesde, tHasta;
         static Timer timer;
@@ -77,6 +80,7 @@ namespace Exe
         internal static void PonerFormato(string f) { if (tal != null) { tal.Fmt = f; PintarEstado(); } }
         internal static void PonerTrozo(string desde, string hasta) { tDesde.Text = desde; tHasta.Text = hasta; }
         internal static void ElegirModo(string m) => Modo(m);
+        internal static void PonerClave(string c) => tClave.Text = c;
         internal static void Pulsar() => Go();
         internal static Bitmap Captura()
         {
@@ -147,23 +151,51 @@ namespace Exe
             }
         }
 
+        // carpeta libre al lado del archivo, con su nombre (EXTRAER)
+        static string CarpetaLibre()
+        {
+            var a = tal.Archivo; var dir = Path.GetDirectoryName(a); var b = Path.GetFileNameWithoutExtension(a);
+            if (b.EndsWith(".tar", StringComparison.OrdinalIgnoreCase)) b = b.Substring(0, b.Length - 4);
+            for (int n = 1; ; n++) { var r = Path.Combine(dir, n == 1 ? b : $"{b} ({n})"); if (!File.Exists(r) && !Directory.Exists(r)) return r; }
+        }
+        static bool Existe(string s) => s != "" && (File.Exists(s) || Directory.Exists(s) || File.Exists(s + ".001"));
+        static long TamCarpeta(string d) { try { return new DirectoryInfo(d).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { return 0; } }
+
         // ---------- elegir archivo y mirar qué es (ffprobe) ----------
         static async void AbrirArchivo(string ruta)
         {
-            if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta) || tal == null) return;
+            if (string.IsNullOrEmpty(ruta) || (!File.Exists(ruta) && !Directory.Exists(ruta)) || tal == null) return;
             var t = tal;
             if (t.Trabajo != null || t.Leyendo) { Log("Espera a que termine lo que está haciendo (o dale a CANCELAR).", "rojo"); return; }
             t.Archivo = ruta; t.Info = null; t.Fase = ""; t.Pct = 0; t.Error = "";
             lArchivo.Text = "  " + Path.GetFileName(ruta);
-            if (Motor.Fp == "") { PintarEstado(); Log("Falta ffmpeg. Pulsa el botón grande para instalarlo desde el descargador.", "rojo"); return; }
+            // comprimidos y carpetas: no hace falta ffprobe (solo EXTRAER o ZIP / 7Z)
+            bool carpeta = Directory.Exists(ruta);
+            if (carpeta || Siete.EsComprimido(ruta) || Motor.Fp == "")
+            {
+                var tipo = carpeta ? "carpeta" : Siete.EsComprimido(ruta) ? "comprimido" : "archivo";
+                t.Info = new MedioInfo { Tipo = tipo, Tam = carpeta ? TamCarpeta(ruta) : new FileInfo(ruta).Length };
+                App.Aj.TalModo = tipo == "comprimido" ? "extraer" : "zip";
+                tDesde.Text = ""; tHasta.Text = "";
+                if (tipo == "archivo") Log("Falta ffmpeg (el motor del descargador): sin él solo puedo meterlo en un ZIP / 7Z.", "rojo");
+                Log($"archivo: {Path.GetFileName(ruta)}  ({TextoInfo()})", "gris");
+                PintarEstado(); Glitch(300); return;
+            }
             // ffprobe en otro hilo: la ventana no se queda congelada mientras lee
             t.Leyendo = true;
             MedioInfo info;
             try { info = await Task.Run(() => Medio.Info(ruta)); } finally { t.Leyendo = false; }
             if (vTal == null || vTal.IsDisposed || t.Archivo != ruta) return;
             if (info.Error != "") Log("No se ha podido leer el archivo: " + info.Error, "rojo");
-            if (info.Tipo == "") { Log("Esto no parece ni vídeo, ni audio, ni imagen.", "rojo"); t.Info = null; PintarEstado(); return; }
+            if (info.Tipo == "")
+            {
+                // no es vídeo, ni audio, ni imagen: se puede meter en un ZIP / 7Z
+                info.Error = ""; info.Tipo = "archivo"; t.Info = info; App.Aj.TalModo = "zip";
+                Log($"archivo: {Path.GetFileName(ruta)}  ({TextoInfo()})  ·  no es vídeo, audio ni imagen: se puede meter en un ZIP / 7Z", "gris");
+                PintarEstado(); Glitch(300); return;
+            }
             t.Info = info;
+            if (App.Aj.TalModo == "extraer") App.Aj.TalModo = "convertir";
             if (!Formatos[info.Tipo].Contains(t.Fmt)) t.Fmt = Formatos[info.Tipo][0];
             // lo que no sirve para este tipo se cambia por algo que sí
             var aj = App.Aj;
@@ -177,7 +209,7 @@ namespace Exe
         static string TextoInfo()
         {
             var i = tal?.Info; if (i == null) return "";
-            var p = new List<string> { i.Tipo == "video" ? "VÍDEO" : i.Tipo == "audio" ? "AUDIO" : "IMAGEN" };
+            var p = new List<string> { i.Tipo == "video" ? "VÍDEO" : i.Tipo == "audio" ? "AUDIO" : i.Tipo == "imagen" ? "IMAGEN" : i.Tipo == "comprimido" ? "COMPRIMIDO" : i.Tipo == "carpeta" ? "CARPETA" : "ARCHIVO" };
             if (i.W > 0) p.Add($"{i.W}×{i.H}");
             if (i.Tipo != "imagen" && i.Dur > 0) p.Add(Util.Reloj(i.Dur));
             if (i.Tipo == "video" && i.Fps > 0) p.Add(i.Fps.ToString("0") + " fps");
@@ -188,8 +220,8 @@ namespace Exe
         {
             using (var od = new OpenFileDialog())
             {
-                od.Title = "Elige un vídeo, audio o imagen";
-                od.Filter = "Vídeo, audio o imagen|*.mp4;*.mkv;*.webm;*.mov;*.avi;*.wmv;*.flv;*.m4v;*.ts;*.gif;*.mp3;*.wav;*.flac;*.m4a;*.ogg;*.opus;*.aac;*.wma;*.png;*.jpg;*.jpeg;*.jfif;*.webp;*.bmp;*.ico;*.tif;*.tiff|Todos|*.*";
+                od.Title = "Elige un archivo (vídeo, audio, imagen, un comprimido para EXTRAER o cualquier cosa para meter en un ZIP)";
+                od.Filter = "Vídeo, audio o imagen|*.mp4;*.mkv;*.webm;*.mov;*.avi;*.wmv;*.flv;*.m4v;*.ts;*.gif;*.mp3;*.wav;*.flac;*.m4a;*.ogg;*.opus;*.aac;*.wma;*.png;*.jpg;*.jpeg;*.jfif;*.webp;*.bmp;*.ico;*.tif;*.tiff|Comprimidos (.zip, .rar, .7z...)|*.zip;*.rar;*.7z;*.tar;*.gz;*.tgz;*.bz2;*.xz;*.cab;*.iso;*.001|Todos|*.*";
                 if (tal.Archivo != "") { try { od.InitialDirectory = Path.GetDirectoryName(tal.Archivo); } catch { } }
                 else od.InitialDirectory = Util.Carpeta();
                 if (od.ShowDialog(vTal) == DialogResult.OK) AbrirArchivo(od.FileName);
@@ -221,7 +253,7 @@ namespace Exe
             var bas = L("-y", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1");
             var pasos = new List<string[]>(); double dur = i.Dur; string sal = "", que = "";
             const string par = "scale=trunc(iw/2)*2:trunc(ih/2)*2";
-            t.Exe = Motor.Ff; t.Instalando = null; t.Detalle = "";
+            t.Exe = Motor.Ff; t.Instalando = null; t.Detalle = ""; t.Siete = false;
             switch (modo)
             {
                 case "comprimir":
@@ -333,6 +365,26 @@ namespace Exe
                         Log($"GIF {ancho}px a {g[1]} fps, {Util.Reloj(dur)}", "gris");
                         break;
                     }
+                case "zip":
+                    {
+                        var fmt = App.Aj.TalZip == "7z" ? "7z" : "zip";
+                        sal = SalidaNombre(fmt); dur = 0; t.Exe = Siete.Exe; t.Siete = true;
+                        var a = new List<string> { "a", "-t" + fmt, sal, entrada, "-y", "-bsp1", "-bso0" };
+                        var clave = tClave.Text;
+                        if (clave != "") { a.Add("-p" + clave); a.Add(fmt == "7z" ? "-mhe=on" : "-mem=AES256"); }
+                        int tr = App.Aj.TalTrozo; if (tr > 0) a.Add("-v" + tr + "m");
+                        que = $"CREANDO {fmt.ToUpperInvariant()}" + (tr > 0 ? $" EN TROZOS DE {tr} MB" : "");
+                        pasos.Add(a.ToArray());
+                        if (clave != "") Log(fmt == "7z" ? "con contraseña (también se esconden los nombres de dentro)" : "con contraseña (AES-256; los nombres de dentro se ven)", "gris");
+                        break;
+                    }
+                case "extraer":
+                    {
+                        sal = CarpetaLibre(); dur = 0; t.Exe = Siete.Exe; t.Siete = true; que = "EXTRAYENDO";
+                        // -p siempre: sin contraseña escrita, 7-Zip no se queda esperando a que la escribas (falla y se avisa)
+                        pasos.Add(L("x", entrada, "-o" + sal, "-y", "-bsp1", "-bso0", "-p" + tClave.Text));
+                        break;
+                    }
                 case "fondo":
                     {
                         IaEscribir();
@@ -359,7 +411,10 @@ namespace Exe
             if (t.PaseLog != "") psi.WorkingDirectory = Path.GetTempPath();
             psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8"; psi.EnvironmentVariables["PYTHONUTF8"] = "1";
             var p = Process.Start(psi);
-            t.Proc = p; t.TOut = p.StandardOutput.ReadLineAsync(); t.TErr = p.StandardError.ReadLineAsync();
+            t.Proc = p; t.TErr = p.StandardError.ReadLineAsync();
+            // 7-Zip escribe el % con retrocesos, sin saltos de línea: se lee por trozos
+            if (t.Siete) { t.TOut = null; t.Buf = new char[4096]; t.TBuf = p.StandardOutput.ReadAsync(t.Buf, 0, t.Buf.Length); }
+            else { t.TBuf = null; t.TOut = p.StandardOutput.ReadLineAsync(); }
             t.PctPaso = 0;
         }
         static string Resultado(Task<string> x) { try { return x.Result; } catch { return null; } }
@@ -385,6 +440,17 @@ namespace Exe
                         t.TOut = t.Proc.StandardOutput.ReadLineAsync(); hubo = true;
                     }
                 }
+                if (t.TBuf != null && t.TBuf.IsCompleted)
+                {
+                    int k; try { k = t.TBuf.Result; } catch { k = 0; }
+                    if (k <= 0) t.TBuf = null;
+                    else
+                    {
+                        var ms = Regex.Matches(new string(t.Buf, 0, k), @"(\d+)%");
+                        if (ms.Count > 0) t.PctPaso = Math.Min(1.0, int.Parse(ms[ms.Count - 1].Groups[1].Value) / 100.0);
+                        t.TBuf = t.Proc.StandardOutput.ReadAsync(t.Buf, 0, t.Buf.Length); hubo = true;
+                    }
+                }
                 if (t.TErr != null && t.TErr.IsCompleted)
                 {
                     var l = Resultado(t.TErr);
@@ -394,24 +460,27 @@ namespace Exe
                 if (!hubo) break;
             }
             t.Pct = (t.PasoI + t.PctPaso) / Math.Max(1, t.Pasos.Count);
-            return t.TOut == null && t.TErr == null && t.Proc.HasExited;
+            return t.TOut == null && t.TBuf == null && t.TErr == null && t.Proc.HasExited;
         }
         static void Go()
         {
             var t = tal; if (t == null) return;
             if (t.Trabajo != null) { Parar(); return; }
             if (t.Leyendo) return;
-            if (Motor.Ff == "" || Motor.Fp == "")
+            var modoGo = App.Aj.TalModo;
+            bool siete = modoGo == "zip" || modoGo == "extraer";
+            if (!siete && (Motor.Ff == "" || Motor.Fp == ""))
             {
                 Log("El taller usa ffmpeg, el motor del descargador. Te abro el descargador: dale a INSTALAR/COMPLETAR MOTOR.", "rojo");
                 Descargador.Mostrar(); return;
             }
             if (t.Info == null) { Elegir(); return; }
-            if (!File.Exists(t.Archivo)) { Log("El archivo ya no está ahí.", "rojo"); return; }
+            if (!File.Exists(t.Archivo) && !Directory.Exists(t.Archivo)) { Log("El archivo ya no está ahí.", "rojo"); return; }
+            if (siete && Siete.Exe == "") { InstalarSiete(); return; }
             if (App.Aj.TalModo == "fondo" && !IaLista("fondo")) { InstalarIa("fondo"); return; }
             t.PaseLog = ""; t.Errores = new List<string>(); t.Error = "";
             if (!Preparar()) { Glitch(300); return; }
-            t.Trabajo = "ffmpeg"; t.Fase = ""; t.Pct = 0; t.Inicio = Environment.TickCount;
+            t.Trabajo = siete ? "7zip" : "ffmpeg"; t.Fase = ""; t.Pct = 0; t.Inicio = Environment.TickCount;
             Log($"{t.Que}... → {Path.GetFileName(t.Salida)}");
             try { LanzarPaso(); }
             catch (Exception ex) { Fallo("No se ha podido arrancar: " + ex.Message); return; }
@@ -422,7 +491,18 @@ namespace Exe
             var l = tal.PaseLog; if (l == "") return;
             foreach (var e in new[] { "-0.log", "-0.log.mbtree", "-0.log.temp", "-0.log.mbtree.temp" }) { try { if (File.Exists(l + e)) File.Delete(l + e); } catch { } }
         }
-        static void BorrarSalida() { var s = tal.Salida; try { if (s != "" && File.Exists(s)) File.Delete(s); } catch { } }
+        static void BorrarSalida()
+        {
+            var s = tal.Salida; if (s == "") return;
+            try
+            {
+                if (File.Exists(s)) File.Delete(s);
+                // trozos (nombre.zip.001...) y la carpeta de EXTRAER (era nueva: la ha creado el taller)
+                for (int n = 1; n < 1000 && File.Exists($"{s}.{n:000}"); n++) File.Delete($"{s}.{n:000}");
+                if (tal.Siete && App.Aj.TalModo == "extraer" && Directory.Exists(s)) Directory.Delete(s, true);
+            }
+            catch { }
+        }
         static void Parar()
         {
             var t = tal; if (t == null || t.Trabajo == null) return;
@@ -468,23 +548,39 @@ namespace Exe
                 if (iaSolo) { iaSolo = false; PintarEstado(); return; }
                 Go(); return;
             }
-            if (cod != 0 || !(t.PasoI + 1 < t.Pasos.Count || File.Exists(t.Salida)))
+            bool bien = t.Siete ? (cod == 0 || cod == 1) && Existe(t.Salida) : cod == 0 && (t.PasoI + 1 < t.Pasos.Count || File.Exists(t.Salida));
+            if (!bien)
             {
                 foreach (var l in t.Errores.Skip(Math.Max(0, t.Errores.Count - 3))) Log("   " + l, "gris");
-                Fallo("ffmpeg no ha podido con este archivo (mira las líneas grises)."); return;
+                if (t.Siete && t.Errores.Any(l => l.IndexOf("password", StringComparison.OrdinalIgnoreCase) >= 0))
+                    Fallo(tClave.Text == "" ? "Este comprimido tiene contraseña. Escríbela en CLAVE y vuelve a pulsar." : "La contraseña no es correcta.");
+                else Fallo(t.Siete ? "7-Zip no ha podido con este archivo (mira las líneas grises)." : "ffmpeg no ha podido con este archivo (mira las líneas grises).");
+                return;
             }
             t.PasoI++;
             if (t.PasoI < t.Pasos.Count) { Log("primera pasada hecha, ahora la buena...", "gris"); LanzarPaso(); return; }
             // terminado
             t.Trabajo = null; t.Fase = "listo"; t.Pct = 1.0; t.Ultimo = t.Salida;
             LimpiarPase();
-            long tam = new FileInfo(t.Salida).Length; long antes = t.Info.Tam;
+            long antes = t.Info.Tam;
             double seg = (Environment.TickCount - t.Inicio) / 1000.0;
+            long tam;
+            if (Directory.Exists(t.Salida)) tam = TamCarpeta(t.Salida);
+            else if (File.Exists(t.Salida)) tam = new FileInfo(t.Salida).Length;
+            else
+            {
+                // en trozos: nombre.zip.001, .002...
+                int partes = 0; tam = 0;
+                for (int n = 1; n < 1000 && File.Exists($"{t.Salida}.{n:000}"); n++) { partes++; tam += new FileInfo($"{t.Salida}.{n:000}").Length; }
+                t.Ultimo = t.Salida + ".001";
+                Log($"{partes} trozos: para abrirlo, hay que tenerlos todos juntos y abrir el .001", "oscuro");
+            }
             Log(string.Format("hecho en {0:0.0} s: {1}  ({2})", seg, Path.GetFileName(t.Salida), Util.Tam(tam)));
+            if (App.Aj.TalModo == "zip" && antes > 0 && tam > 0) Log(string.Format("antes {0}  →  ahora {1}", Util.Tam(antes), Util.Tam(tam)), "oscuro");
             if (App.Aj.TalModo == "comprimir" && antes > 0) Log(string.Format("antes {0}  →  ahora {1}  (−{2:0} %)", Util.Tam(antes), Util.Tam(tam), 100 - 100.0 * tam / antes), "oscuro");
             if (App.Aj.TalModo == "gif" && tam > 10000000) Log("Pesa más de 10 MB: para Discord gratis prueba LIGERO o un trozo más corto.", "gris");
             PintarEstado(); Glitch(700);
-            Gratis.Avisar("Listo: " + Path.GetFileName(t.Salida));
+            Gratis.Avisar(App.Aj.TalModo == "extraer" ? "Extraído en la carpeta " + Path.GetFileName(t.Salida) : "Listo: " + Path.GetFileName(t.Salida));
         }
         static void Tick()
         {
@@ -578,12 +674,13 @@ namespace Exe
             var tipo = i?.Tipo ?? "";
             foreach (var b in btnModo)
             {
-                bool no = (tipo == "imagen" && b.Name != "convertir" && b.Name != "fondo") || ((tipo == "video" || tipo == "audio") && b.Name == "fondo") || (tipo == "audio" && b.Name == "gif");
+                bool no = (tipo == "imagen" && b.Name != "convertir" && b.Name != "fondo" && b.Name != "zip") || ((tipo == "video" || tipo == "audio") && b.Name == "fondo") || (tipo == "audio" && b.Name == "gif")
+                    || (tipo == "comprimido" && b.Name != "extraer") || ((tipo == "carpeta" || tipo == "archivo") && b.Name != "zip") || (tipo != "" && tipo != "comprimido" && b.Name == "extraer");
                 HBoton.Marcar(b, b.Name == modo, no);
             }
             // opciones de cada herramienta
             foreach (var b in btnTam) { b.Visible = modo == "comprimir"; HBoton.Marcar(b, int.Parse(b.Name) == aj.TalTam); }
-            var fmts = tipo != "" ? Formatos[tipo] : Formatos["video"];
+            var fmts = Formatos.ContainsKey(tipo) ? Formatos[tipo] : Formatos["video"];
             for (int n = 0; n < btnFmt.Count; n++)
             {
                 var b = btnFmt[n];
@@ -593,12 +690,19 @@ namespace Exe
             bool trozo = modo == "recortar" || modo == "gif";
             marcoDesde.Visible = trozo; marcoHasta.Visible = trozo;
             foreach (var b in btnGif) { b.Visible = modo == "gif"; HBoton.Marcar(b, b.Name == aj.TalGif); }
+            foreach (var b in btnZip) { b.Visible = modo == "zip"; HBoton.Marcar(b, b.Name == aj.TalZip); }
+            foreach (var b in btnTrozo) { b.Visible = modo == "zip"; HBoton.Marcar(b, int.Parse(b.Name) == aj.TalTrozo); }
+            marcoClave.Visible = modo == "zip" || modo == "extraer";
+            bool siete = modo == "zip" || modo == "extraer";
             var g = btnGo;
             if (t.Trabajo != null) g.Text = "CANCELAR";
-            else if (Motor.Ff == "") g.Text = "INSTALAR FFMPEG (DESCARGADOR)";
+            else if (Motor.Ff == "" && !siete) g.Text = "INSTALAR FFMPEG (DESCARGADOR)";
             else if (i == null) g.Text = "ELEGIR ARCHIVO";
+            else if (siete && Siete.Instalando) g.Text = "BAJANDO 7-ZIP...";
+            else if (siete && Siete.Exe == "") g.Text = $"BAJAR 7-ZIP (~{Siete.Mb} MB) Y " + (modo == "zip" ? "COMPRIMIR" : "EXTRAER");
             else if (modo == "fondo" && !IaLista("fondo")) g.Text = $"INSTALAR IA Y QUITAR FONDO (~{IaKits["fondo"].Mb} MB)";
-            else g.Text = modo switch { "comprimir" => $"COMPRIMIR A {aj.TalTam} MB", "convertir" => "CONVERTIR A " + t.Fmt, "recortar" => "RECORTAR", "fondo" => "QUITAR FONDO", _ => "CREAR GIF" };
+            else g.Text = modo switch { "comprimir" => $"COMPRIMIR A {aj.TalTam} MB", "convertir" => "CONVERTIR A " + t.Fmt, "recortar" => "RECORTAR", "fondo" => "QUITAR FONDO",
+                "zip" => $"CREAR {(aj.TalZip == "7z" ? "7Z" : "ZIP")}" + (aj.TalTrozo > 0 ? $" EN TROZOS DE {aj.TalTrozo} MB" : ""), "extraer" => "EXTRAER", _ => "CREAR GIF" };
             vTal.Invalidate(); barra?.Invalidate();
         }
         static void Modo(string m)
@@ -610,10 +714,24 @@ namespace Exe
                 if (i != null && i.Tipo == "imagen") { Log("El editor es para vídeo y audio.", "rojo"); return; }
                 Editor.Mostrar(i != null ? tal.Archivo : null); return;
             }
-            if (i != null && i.Tipo == "imagen" && m != "convertir" && m != "fondo") { Log("Con imágenes se puede CONVERTIR o QUITAR FONDO.", "rojo"); return; }
+            if (i != null && i.Tipo == "comprimido" && m != "extraer") { Log("Esto es un comprimido: se puede EXTRAER.", "rojo"); return; }
+            if (i != null && (i.Tipo == "carpeta" || i.Tipo == "archivo") && m != "zip") { Log("Con esto se puede hacer un ZIP / 7Z.", "rojo"); return; }
+            if (i != null && i.Tipo != "comprimido" && m == "extraer") { Log("EXTRAER es para comprimidos: .zip, .rar, .7z...", "rojo"); return; }
+            if (i != null && i.Tipo == "imagen" && m != "convertir" && m != "fondo" && m != "zip") { Log("Con imágenes se puede CONVERTIR, QUITAR FONDO o meterlas en un ZIP.", "rojo"); return; }
             if (i != null && i.Tipo != "imagen" && m == "fondo") { Log("Quitar el fondo es para imágenes.", "rojo"); return; }
             if (i != null && i.Tipo == "audio" && m == "gif") { Log("Un GIF necesita vídeo; esto es solo audio.", "rojo"); return; }
             App.Aj.TalModo = m; App.Aj.Guardar(); PintarEstado();
+        }
+        static void InstalarSiete()
+        {
+            Log($"Primera vez: bajo 7-Zip (~{Siete.Mb} MB, de su GitHub oficial) a herramientas\\7zip.", "oscuro");
+            Siete.Instalar(s => Log(s, "gris"), ok =>
+            {
+                if (vTal == null || vTal.IsDisposed) return;
+                if (ok) { Log("7-Zip listo.", "oscuro"); PintarEstado(); Go(); }
+                else { Log("No se ha podido bajar 7-Zip. ¿Hay internet? Vuelve a pulsar para reintentar.", "rojo"); PintarEstado(); }
+            });
+            PintarEstado();
         }
         static void AbrirCarpeta()
         {
@@ -621,7 +739,8 @@ namespace Exe
             if (u == "") u = tal.Archivo;
             try
             {
-                if (u != "" && File.Exists(u)) Process.Start("explorer.exe", $"/select,\"{u}\"");
+                if (u != "" && Directory.Exists(u)) Process.Start("explorer.exe", $"\"{u}\"");
+                else if (u != "" && File.Exists(u)) Process.Start("explorer.exe", $"/select,\"{u}\"");
                 else Process.Start("explorer.exe", $"\"{Util.Carpeta()}\"");
             }
             catch (Exception ex) { App.Log("Taller carpeta", ex); }
@@ -646,7 +765,7 @@ namespace Exe
             tal ??= new Estado();
             if (vTal != null && !vTal.IsDisposed) { vTal.Show(); vTal.Activate(); PintarEstado(); Glitch(400); return; }
             saliendo = false;
-            btnModo.Clear(); btnTam.Clear(); btnFmt.Clear(); btnGif.Clear();
+            btnModo.Clear(); btnTam.Clear(); btnFmt.Clear(); btnGif.Clear(); btnZip.Clear(); btnTrozo.Clear();
             var f = new Form
             {
                 Text = "c00lgui file w0rkshop", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
@@ -675,7 +794,7 @@ namespace Exe
                 btnModo.Add(b); xs += 116;
             }
             xs = 84;
-            foreach (var (id, txt) in new[] { ("fondo", "SIN FONDO") })
+            foreach (var (id, txt) in new[] { ("fondo", "SIN FONDO"), ("zip", "ZIP / 7Z"), ("extraer", "EXTRAER") })
             {
                 var b = HBoton.Nuevo(txt, xs, 150, 110, 30, () => Modo(id), 9.5); b.Name = id;
                 btnModo.Add(b); xs += 116;
@@ -702,6 +821,20 @@ namespace Exe
                 var b = HBoton.Nuevo(txt, xs, 230, 84, 28, () => { App.Aj.TalGif = id; App.Aj.Guardar(); PintarEstado(); }); b.Name = id;
                 btnGif.Add(b); xs += 90;
             }
+            // ZIP / 7Z: formato y trozos; ZIP / 7Z y EXTRAER: contraseña
+            xs = 84;
+            foreach (var (id, txt) in new[] { ("zip", "ZIP"), ("7z", "7Z") })
+            {
+                var b = HBoton.Nuevo(txt, xs, 192, 56, 28, () => { App.Aj.TalZip = id; App.Aj.Guardar(); PintarEstado(); }); b.Name = id;
+                btnZip.Add(b); xs += 62;
+            }
+            xs = 264;
+            foreach (var mb in new[] { 0, 10, 25, 50, 100 })
+            {
+                var b = HBoton.Nuevo(mb == 0 ? "ENTERO" : mb.ToString(), xs, 192, mb == 0 ? 62 : 44, 28, () => { App.Aj.TalTrozo = mb; App.Aj.Guardar(); PintarEstado(); }); b.Name = mb.ToString();
+                btnTrozo.Add(b); xs += (mb == 0 ? 62 : 44) + 5;
+            }
+            var c3 = Caja(84, 230, 200); marcoClave = c3.marco; tClave = c3.tb; tClave.UseSystemPasswordChar = true;
             // el botón grande
             btnGo = HBoton.Nuevo("ELEGIR ARCHIVO", 16, 270, 528, 44, Go, 14);
             btnGo.Font = G.Fnt("Arial Black", 14);
@@ -720,7 +853,7 @@ namespace Exe
 
             f.Controls.AddRange(new Control[] { cerrar, arc, bEle });
             f.Controls.AddRange(btnModo.ToArray()); f.Controls.AddRange(btnTam.ToArray()); f.Controls.AddRange(btnFmt.ToArray());
-            f.Controls.AddRange(new[] { c1.marco, c2.marco }); f.Controls.AddRange(btnGif.ToArray());
+            f.Controls.AddRange(new[] { c1.marco, c2.marco, c3.marco }); f.Controls.AddRange(btnGif.ToArray()); f.Controls.AddRange(btnZip.ToArray()); f.Controls.AddRange(btnTrozo.ToArray());
             f.Controls.AddRange(new Control[] { btnGo, barra, mlog, bCar });
             // soltar un archivo en cualquier parte de la ventana
             DragEventHandler entra = (s, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy; };
@@ -757,6 +890,7 @@ namespace Exe
             Log("lo que otras webs te cobran, aquí gratis y sin subir nada.", "oscuro");
             if (Motor.Ff == "") Log("Falta ffmpeg (el motor del descargador). Pulsa el botón grande para instalarlo.", "rojo");
             else Log("Arrastra un vídeo, audio o imagen a esta ventana (o pulsa ELEGIR) y elige qué hacer.");
+            Log("También: un .zip, .rar o .7z para EXTRAER, o cualquier archivo o carpeta para meterlo en un ZIP / 7Z.", "gris");
             if (tal.Archivo != "") arc.Text = "  " + Path.GetFileName(tal.Archivo);
             PintarEstado(); Glitch(600);
         }
@@ -792,9 +926,9 @@ namespace Exe
                 g.DrawString("file w0rkshop", fs, os, 14 + wt, 23);
                 var modo = App.Aj?.TalModo ?? "";
                 g.DrawString("ARCHIVO", fe, br, 14, 63);
-                g.DrawString("HACER", fe, br, 14, 124); g.DrawString("IA", fe, br, 14, 158);
+                g.DrawString("HACER", fe, br, 14, 124); g.DrawString("MÁS", fe, br, 14, 158);
                 if (t?.Info != null) g.DrawString(TextoInfo(), fi, claro, 86, 93);
-                else g.DrawString("vídeo, audio o imagen · nunca se toca el original", fp, gris, 86, 94);
+                else g.DrawString("vídeo, audio, imagen, comprimido o carpeta · nunca se toca el original", fp, gris, 86, 94);
                 switch (modo)
                 {
                     case "comprimir":
@@ -816,6 +950,19 @@ namespace Exe
                             if (!Gifs.TryGetValue(App.Aj.TalGif ?? "", out var q)) q = Gifs["normal"];
                             g.DrawString($"{q[0]} px · {q[1]} fps", fp, gris, 356, 238);
                         }
+                        break;
+                    case "zip":
+                        g.DrawString("FORMATO", fe, br, 14, 199); g.DrawString("TROZOS", fe, br, 210, 199); g.DrawString("MB", fe, br, 523, 199);
+                        g.DrawString("CLAVE", fe, br, 14, 237);
+                        g.DrawString("opcional · ZIP: se abre en todas partes · 7Z: pesa menos", fp, gris, 292, 238);
+                        if (Siete.Exe == "") g.DrawString($"la primera vez se baja 7-Zip: ~{Siete.Mb} MB en herramientas\\7zip", fp, gris, 86, 258);
+                        break;
+                    case "extraer":
+                        g.DrawString("SALE", fe, br, 14, 199);
+                        g.DrawString("en una carpeta con su nombre, al lado del comprimido (.zip, .rar, .7z, .tar...)", fp, gris, 86, 200);
+                        g.DrawString("CLAVE", fe, br, 14, 237);
+                        g.DrawString("solo si el comprimido tiene contraseña", fp, gris, 292, 238);
+                        if (Siete.Exe == "") g.DrawString($"la primera vez se baja 7-Zip: ~{Siete.Mb} MB en herramientas\\7zip", fp, gris, 86, 258);
                         break;
                     case "fondo":
                         g.DrawString("SALE", fe, br, 14, 199);
