@@ -111,7 +111,6 @@ namespace Exe
 
         // lo que pasa al abrir el panel, después del aviso.
         // Arranque de c00lgui: logo de inicio + inactividad + intro de la skin; en modo seguro o sin intros, la entrada normal.
-        // TODO: la guía del panda la primera vez ($guiaInicio, si no App.Aj.Guia) aún no está portada.
-        void Arranque() => Seguro(() => { if (App.Aj.Intros && !App.Aj.Epilepsia) LogoInicio(); else Es.Llegar(null); });
+        void Arranque() => Seguro(() => { if (App.Aj.Intros && !App.Aj.Epilepsia) LogoInicio(); else Es.Llegar(null); if (!App.Aj.Guia) IniciarGuiaPrimeraVez(); });
     }
 }
