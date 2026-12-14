@@ -16,6 +16,7 @@ namespace Exe
         public bool Guia = false;          // si ya se ha visto la guía del panda
         public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
+        public bool SonidosAzar = true;    // los sonidos que salen solos (frases sueltas, glitch, charlas que empiezan solas)
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
         public int AngelaDia = 1;          // día de Lobotomy Corporation en la skin de Angela
         public string DscCarpeta = ""; public string DscModo = "video"; public string DscCalidad = "max";

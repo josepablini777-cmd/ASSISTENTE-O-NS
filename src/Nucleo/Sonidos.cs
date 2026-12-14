@@ -10,17 +10,21 @@ namespace Exe
     {
         static readonly List<System.Windows.Media.MediaPlayer> reproductores = new List<System.Windows.Media.MediaPlayer>();
         public static int Ultimo;   // cuándo sonó el último (algunas skins no hablan encima de otro sonido)
+        // true mientras pasa algo que ha salido solo (frase suelta, charla que ha empezado sola): con el ajuste SonidosAzar apagado, no suena
+        public static bool Azar;
+        public static bool Mudo => !App.Aj.Sonido || (Azar && !App.Aj.SonidosAzar);
+        public static void Sistema(SystemSound s) { if (Mudo) return; try { s.Play(); } catch { } }
 
         public static void De(string skin, string clave)
         {
-            if (!App.Aj.Sonido || !App.Skins.TryGetValue(skin ?? "", out var k)) return;
+            if (Mudo || !App.Skins.TryGetValue(skin ?? "", out var k)) return;
             var tabla = k.Dic("Sonidos");
             if (!tabla.TryGetValue(clave, out var lista)) return;
             Archivo(App.Azar(D.Lista(lista)), k.B("Mezclar"));
         }
         public static void Archivo(string rel, bool mezclar = false)
         {
-            if (!App.Aj.Sonido || string.IsNullOrEmpty(rel)) return;
+            if (Mudo || string.IsNullOrEmpty(rel)) return;
             Ultimo = Environment.TickCount;
             try
             {

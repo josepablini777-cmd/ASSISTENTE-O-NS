@@ -29,6 +29,7 @@ namespace Exe
             var titulo = new Label { Text = "AJUSTES DEL PANEL", Font = G.Fnt("Segoe UI", 11, FontStyle.Bold), ForeColor = Amarillo, Location = new Point(14, ajY), AutoSize = true };
             f.Controls.Add(titulo); ajY += 34;
             Casilla("Sonido activado", "Sonido");
+            Casilla("Sonidos que salen solos (el error de c00lgui...)", "SonidosAzar");
             Barra("Volumen", "Volumen", 0, 100);
             Casilla("Discusiones con invitados", "Invitados");
             Casilla("Intros al cambiar de skin", "Intros");
@@ -46,6 +47,7 @@ namespace Exe
                 // las ventanas ya abiertas se hicieron con la escala de antes: se rehacen a la nueva
                 // (en c00lgui se quedaban con los botones del tamaño viejo y los dibujos del nuevo, y se veían rotas)
                 Herramientas.Reescalar();
+                if (VDes != null && !VDes.IsDisposed) { var pd = VDes.Location; VDes.Close(); MostrarDescargas(); VDes.Location = pd; }
                 var vieja = VAj; var pos = vieja.Location;
                 App.Panel.BeginInvoke(new Action(() =>
                 {
@@ -66,14 +68,9 @@ namespace Exe
             // la guía del panda rojo (la que sale la primera vez)
             var bGu = Boton("Guía del panda", 16, ajY + 2, 298, () => { VAj.Close(); App.Panel.AbrirGuia(); }, G.C(232, 110, 40));
             bGu.ForeColor = Color.White; f.Controls.Add(bGu); ajY += 38;
-            // el descargador de vídeos (también tiene su botón en el panel)
-            var bDs = Boton("Descargador de vídeos", 16, ajY + 2, 298, () => { VAj.Close(); Descargador.Mostrar(); }, G.C(150, 0, 0));
-            bDs.ForeColor = Color.White; bDs.FlatAppearance.BorderColor = G.C(255, 0, 0); f.Controls.Add(bDs); ajY += 38;
-            var bMu = Boton("Música", 16, ajY + 2, 96, () => { VAj.Close(); Musica.Mostrar(); }, G.C(150, 0, 0));
-            var bTa = Boton("Taller", 117, ajY + 2, 96, () => { VAj.Close(); Taller.Mostrar(); }, G.C(150, 0, 0));
-            var bEdi = Boton("Editor", 218, ajY + 2, 96, () => { VAj.Close(); Editor.Mostrar(); }, G.C(150, 0, 0));
-            foreach (var b in new[] { bMu, bTa, bEdi }) { b.ForeColor = Color.White; b.FlatAppearance.BorderColor = G.C(255, 0, 0); f.Controls.Add(b); }
-            ajY += 38;
+            // lo que se baja de internet (motor de vídeos, IA): ver qué hay, bajarlo o borrarlo. Las herramientas siguen en el panel.
+            var bDes = Boton("Descargas", 16, ajY + 2, 298, () => MostrarDescargas(), G.C(150, 0, 0));
+            bDes.ForeColor = Color.White; bDes.FlatAppearance.BorderColor = G.C(255, 0, 0); f.Controls.Add(bDes); ajY += 38;
             // skins archivadas: no salen en el menú Skins; solo se ponen desde aquí
             f.Controls.Add(Boton($"Skins archivadas ({App.Archivadas.Count})...", 16, ajY + 2, 298, () => MostrarArchivadas(), G.C(70, 70, 90))); ajY += 38;
             var cerrar = new Button { Text = "Cerrar", FlatStyle = FlatStyle.Flat, BackColor = G.C(60, 60, 74), Location = new Point(120, ajY + 6), Size = new Size(90, 30) };

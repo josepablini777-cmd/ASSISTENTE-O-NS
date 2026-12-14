@@ -465,6 +465,7 @@ namespace Exe
                 }
                 t.Trabajo = null; t.Detalle = "";
                 Log($"IA instalada en {Math.Round((Environment.TickCount - t.Inicio) / 1000.0)} s. Ya no hará falta más.", "oscuro");
+                if (iaSolo) { iaSolo = false; PintarEstado(); return; }
                 Go(); return;
             }
             if (cod != 0 || !(t.PasoI + 1 < t.Pasos.Count || File.Exists(t.Salida)))
@@ -538,8 +539,21 @@ namespace Exe
             string hay = null; try { if (File.Exists(py)) hay = File.ReadAllText(py, Encoding.UTF8); } catch { }
             if (hay == null || hay.Replace("\r\n", "\n") != txt.Replace("\r\n", "\n")) File.WriteAllText(py, txt, new UTF8Encoding(false));
         }
-        static void InstalarIa(string kit)
+        // desde Ajustes > Descargas: abre el taller y solo instala (al acabar no se pone a trabajar)
+        static bool iaSolo;
+        public static void InstalarKit(string kit)
         {
+            Mostrar();
+            if (Trabajando) { Log("Espera a que termine lo que está haciendo (o dale a CANCELAR).", "rojo"); return; }
+            InstalarIa(kit, true);
+        }
+        internal static bool KitListo(string kit) => IaLista(kit);
+        internal static string InstalandoKit => tal?.Trabajo != null ? tal.Instalando : null;
+        internal static string[] KitModelos(string kit) => IaKits[kit].Modelos.Select(m => m.Archivo).ToArray();
+        internal static int KitMb(string kit) => IaKits[kit].Mb + IaKits[kit].Modelos.Sum(m => m.Mb);
+        static void InstalarIa(string kit, bool solo = false)
+        {
+            iaSolo = solo;
             var t = tal; var k = IaKits[kit];
             IaEscribir();
             var mods = string.Join(";", k.Modelos.Select(m => $"{m.Url}|{m.Md5}|{m.Archivo}|{m.Mb}"));

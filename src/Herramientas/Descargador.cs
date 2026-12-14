@@ -106,6 +106,10 @@ namespace Exe
         static string MotorDe(string clave) => clave == "yt" ? Motor.Yt : clave == "ff" ? Motor.Ff : Motor.De;
         static List<Pieza> Faltan() => Piezas.Where(p => MotorDe(p.Clave) == "").ToList();
         static bool Ocupado() => dsc != null && dsc.Trabajo != null;
+        internal static bool EstaOcupado => Ocupado();
+        internal static bool Instalando => dsc != null && dsc.Trabajo == "instalar";
+        // desde Ajustes > Descargas: abre el descargador y baja lo que falte del motor (se ve el progreso en su ventana)
+        public static void InstalarMotor() { Mostrar(); Instalar(); }
 
         // ---------- textos ----------
         // errores de yt-dlp (en inglés) a algo que se entienda

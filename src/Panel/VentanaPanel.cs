@@ -372,8 +372,8 @@ namespace Exe
         public string Opinion(string otra) => otra == SkinNombre ? App.Azar(Sk.Yo) : App.Azar(Sk.Opina(otra));
         public string OpinionAzar()
         {
-            // solo skins de las que la actual tiene opinión escrita
-            var otras = App.OrdenSkins.Where(n => n != SkinNombre && Sk.Opina(n).Count > 0).ToList();
+            // solo skins de las que la actual tiene opinión escrita (y no archivadas: de esas no se habla)
+            var otras = App.OrdenSkins.Where(n => n != SkinNombre && !App.Archivadas.Contains(n) && Sk.Opina(n).Count > 0).ToList();
             return otras.Count == 0 ? App.Azar(Sk.Idle) : Opinion(App.Azar(otras));
         }
 
@@ -623,7 +623,7 @@ namespace Exe
             gOrig.Clear();
             foreach (Control c in Controls.Cast<Control>().Concat(Grid.Controls.Cast<Control>()))
                 if (c != Status && c != Caja && !string.IsNullOrEmpty(c.Text)) gOrig.Add((c, c.Text));
-            try { if (App.Aj.Sonido) System.Media.SystemSounds.Hand.Play(); } catch { }
+            Sonidos.Sistema(System.Media.SystemSounds.Hand);
             gTimer.Start();
         }
         void GlitchTick()
@@ -656,6 +656,11 @@ namespace Exe
         void IdleTick()
         {
             if (Ocupado || ModoSkins || Discutiendo) return;
+            Sonidos.Azar = true;
+            try { IdleReaccion(); } finally { Sonidos.Azar = false; }
+        }
+        void IdleReaccion()
+        {
             int r = App.Rnd.Next(100);
             if (r < 20) { Decir(OpinionAzar(), "abiertos"); return; }   // opina de otra skin
             if (r < 38) { IniciarDiscusion(); return; }                  // discute con otro asistente

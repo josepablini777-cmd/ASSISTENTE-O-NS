@@ -110,7 +110,7 @@ namespace Exe
             sOv.Paint += (s, e) => P.Seguro(() => PintarEstatica(e.Graphics));
             P.Controls.Add(sOv); sOv.BringToFront();
             sPaso = 0; sFinal = msg;
-            try { if (App.Aj.Sonido) System.Media.SystemSounds.Asterisk.Play(); } catch { }
+            Sonidos.Sistema(System.Media.SystemSounds.Asterisk);
             sTimer = new Timer { Interval = 45 };
             sTimer.Tick += (s, e) => P.Seguro(STick);
             sTimer.Start();

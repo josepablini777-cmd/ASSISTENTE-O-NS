@@ -47,6 +47,7 @@ namespace Exe
         List<string[]> dLineas, dUltima; int dIdx, dFin = Environment.TickCount - 100000;
         Image dImg;
         Timer dTimer, invTimer, invShkTimer, invHumoTimer;
+        bool dAzar;
         public VentanaInvitado Inv;                // $script:inv (null si no hay ventanita)
         public string InvNombre;                   // skin del invitado
         Skin invSkin; PictureBox invPb; Label invLbl;
@@ -58,7 +59,7 @@ namespace Exe
         void DiscIniciarTimers()
         {
             if (dTimer != null) return;
-            dTimer = new Timer(); dTimer.Tick += (s, e) => Seguro(PasoDiscusion);
+            dTimer = new Timer(); dTimer.Tick += (s, e) => Seguro(() => { Sonidos.Azar = dAzar; try { PasoDiscusion(); } finally { Sonidos.Azar = false; } });
             invTimer = new Timer { Interval = 30 }; invTimer.Tick += (s, e) => Seguro(InvTick);
             invShkTimer = new Timer { Interval = 30 }; invShkTimer.Tick += (s, e) => Seguro(InvShkTick);
             invHumoTimer = new Timer { Interval = 1600 }; invHumoTimer.Tick += (s, e) => Seguro(HumoFin);
@@ -89,7 +90,7 @@ namespace Exe
             dLineas = cands[App.Rnd.Next(cands.Count)]; dUltima = dLineas;
             var invitado = dLineas.Select(l => l[0]).First(n => n != yo);
             dImg?.Dispose(); dImg = G.Img(App.Skins[invitado].S("Gif"));
-            dIdx = 0; Discutiendo = true;
+            dIdx = 0; Discutiendo = true; dAzar = Sonidos.Azar;   // si ha empezado sola (idle), sus sonidos son "aleatorios"
             AbrirInvitado(invitado);
             dTimer.Interval = 450; dTimer.Start();
         }
@@ -205,8 +206,7 @@ namespace Exe
             // cada invitado llega con su propio sonido
             var clave = SonidoLlegada(gk.Estilo);
             if (clave != null) Sonidos.De(nombre, clave);
-            else if (gk.Estilo != "gran" && App.Aj.Sonido)
-                try { (gk.Estilo == "hacker" ? System.Media.SystemSounds.Hand : System.Media.SystemSounds.Asterisk).Play(); } catch { }
+            else if (gk.Estilo != "gran") Sonidos.Sistema(gk.Estilo == "hacker" ? System.Media.SystemSounds.Hand : System.Media.SystemSounds.Asterisk);
             invTimer.Start();
         }
 

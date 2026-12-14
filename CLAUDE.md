@@ -57,6 +57,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Panel\VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs` | Las ventanas de Ajustes |
 | `Panel\Bandeja.cs` | Segundo plano: icono junto al reloj (`Bandeja`, con menú), `Esconder`/`Reaparecer`/`CerrarConX`, arrancar escondido con `--segundo-plano` (lo usa el acceso directo de Inicio) y "solo uno abierto" (`Bandeja.SoyElPrimero`, Mutex + evento) |
 | `Panel\Roto.cs` | "Algo se ha roto": `AlgoRoto()` (como mucho cada 15 s) → `Estilo.AlRomperse()`, con una frase por estilo |
+| `Panel\Descargas.cs` | Ajustes > Descargas: motor de vídeos (yt-dlp, ffmpeg, deno) e IA "fondo" (Taller) y "voz" (Editor). Ver si están y cuánto ocupan, bajarlos (abre la herramienta que lo instala: `Descargador.InstalarMotor()`, `Taller.InstalarKit(kit)`) o borrarlos (segundo clic para confirmar; la base de Python de `herramientas\ia` se va con la última IA). En pruebas, `EXE_MOTOR` apunta a una carpeta falsa |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
 | `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |
 | `Herramientas\` | `Comun.cs` (`Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`...), `Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` + `EditorLienzo.cs`. Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` |
@@ -101,6 +102,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - No suena si el sonido está apagado ni si `Musica.Sonando` (la del usuario).
   - Durante una intro, protege el `musica.Tick()` para que la canción no empiece antes de tiempo: `if (!P.Transicion || musica.Activa) musica.Tick();` (ver `Tetra.cs`, `Clima.cs`).
 - **Estado que sobrevive al cambiar de skin:** en c00lgui eran variables `$script:`. Aquí van en campos `static` (ver Guillotina, Zodiac, Mikaela, Dune).
+- **Sonidos que salen solos:** el ajuste `SonidosAzar` los apaga. "Salir solo" = mientras `Sonidos.Azar` es true: lo pone `IdleTick` (frases sueltas, `Es.Idle`, glitch) y las charlas que empezaron por idle. Todo sonido pasa por `Sonidos.De`, `Sonidos.Archivo` o `Sonidos.Sistema` (los de Windows), que lo miran con `Sonidos.Mudo`. No llames a `SystemSounds...Play()` directamente.
+- **Skins archivadas:** no salen en el menú, ni en charlas, ni en las opiniones al azar de las demás (`OpinionAzar`). Conservan sus frases.
 - **Errores:** usa `Seguro(() => ...)` en los eventos. Si algo falla, lo apunta en `%TEMP%\exe_errores.txt` y el personaje lo comenta.
 - **Diseño a tamaño base:** todo usa los mismos píxeles que c00lgui y se escala una sola vez.
   - Controles: `G.Escalar`. Fuentes de controles: `G.Fnt`.
@@ -116,6 +119,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaSamurai`: el arranque.
   - `PruebaDiscusion`, `PruebaAjustes`, `PruebaRoto`.
   - `PruebaDescargador`, `PruebaMusica`, `PruebaTaller`, `PruebaEditor`.
+  - `PruebaDescargas` (Ajustes > Descargas, sonidos que salen solos, archivadas).
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
   2. `Programa.Iniciar()`.
