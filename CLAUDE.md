@@ -3,7 +3,7 @@
 Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 4 herramientas (descargador, música, taller, editor).
 
 - Es el port a C# de **c00lgui**, que estaba en PowerShell: `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`, unas 21.000 líneas en un solo archivo. En GitHub, la versión antigua está en `ASSISTENTE-O-NS-legacy`.
-- La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **privado**.
+- La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **público** (desde el 14/12/2026). Todo lo que se sube lo puede ver cualquiera: nada personal en commits ni archivos.
 - El port está terminado: las 40 skins, sus intros, las herramientas y las ventanas.
 - Ahora se hacen cambios nuevos que pide el usuario. Por ejemplo, el arranque del samurái, que **ya no copia** c00lgui.
 

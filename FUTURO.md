@@ -23,7 +23,7 @@ Antes de añadir algo: *¿esto le ahorra al usuario una web, un programa de pago
 
 ## El paso a C#
 
-- ✅ **Terminado (14/12/2026).** Claude Code pasó c00lgui de PowerShell a **C#** en el proyecto **EXE** (`C:\Users\josea\repos\EXE`; el nombre es provisional; en GitHub, `ASSISTENTE-O-NS`, privado; la versión de PowerShell quedó en `ASSISTENTE-O-NS-legacy`). Están las 40 skins con sus intros, las 4 herramientas y todas las ventanas. El estado al día está en el `CLAUDE.md` de EXE.
+- ✅ **Terminado (14/12/2026).** Claude Code pasó c00lgui de PowerShell a **C#** en el proyecto **EXE** (`C:\Users\josea\repos\EXE`; el nombre es provisional; en GitHub, `ASSISTENTE-O-NS`, público; la versión de PowerShell quedó en `ASSISTENTE-O-NS-legacy`). Están las 40 skins con sus intros, las 4 herramientas y todas las ventanas. El estado al día está en el `CLAUDE.md` de EXE.
 - **Las dos versiones conviven** hasta que la de C# iguale a la de PowerShell. No se borra la de PowerShell antes.
 - ✅ Las fases ya se pueden empezar (el paso a C# está terminado), siempre cuando el usuario lo pida.
 - **Nada de esta hoja de ruta se programa hasta que el paso a C# esté terminado**, y se hace solo en la versión de C#. En la de PowerShell, solo arreglos pequeños.
