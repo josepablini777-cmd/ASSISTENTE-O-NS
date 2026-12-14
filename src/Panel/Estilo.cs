@@ -72,7 +72,17 @@ namespace Exe
         /// Al quitar la skin: parar músicas, soltar imágenes (Dispose), parar timers propios.
         public virtual void Salir() { }
         /// Efecto-Entrada: lo primero que pasa al llegar (intro, saludo). $prev = skin de la que se viene.
-        public virtual void Llegar(string prev) { Decir(App.Panel.MensajeEntrada(prev)); }
+        public virtual void Llegar(string prev)
+        {
+            var msg = App.Panel.MensajeEntrada(prev);
+            // sin intros (o en modo seguro): solo saluda. Si la skin tiene intro, Intro(msg) la pone y devuelve true.
+            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            Decir(msg, "abiertos");
+        }
+        /// Transicion-<Skin> de c00lgui: monta la intro con P.IntroOverlay(...) y devuelve true. msg = el saludo que va al final.
+        public virtual bool Intro(string msg) => false;
+        /// Saltar-Intro: lo propio de esta skin al pulsar SALTAR (cortar su música de intro, marcar "saltado"...).
+        public virtual void AlSaltarIntro() { }
 
         /// Fondo y escena (la rama del Paint del formulario). Coordenadas a tamaño base (ya hay ScaleTransform).
         public virtual void PintarEscena(Graphics g, int W, int H) => App.Panel.PintarGenerico(g, W, H);
