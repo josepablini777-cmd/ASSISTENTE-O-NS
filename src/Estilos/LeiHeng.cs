@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'tigre'): LEI HENG (Limbus Company), sus skills, sus fases y el Shin. Barra de vida de jefe, skills con monedas
 // que cortan los botones, balas Tigermark, Overheat, fases al 80/60/40 % y caída con recarga.
-// (La intro "Transicion-LeiHeng" y el vídeo PROELIUM FATALE son a pantalla completa: fuera de este port.)
+// Intro "Transicion-LeiHeng" (con el vídeo PROELIUM FATALE de Compartido\Intros.cs) al final de la clase.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -324,6 +324,115 @@ namespace Exe
                 T(g, "BALAS TIGERMARK", "Palatino Linotype", 7, FontStyle.Bold, C(255, 170, 70), 14, 300);
                 int paso = e.MaxBalas > 6 ? 13 : 18;
                 for (int i = 0; i < e.MaxBalas; i++) R(g, i < e.Balas ? C(240, 180, 70) : C(90, 160, 120, 70), 126 + i * paso, 303, paso - 5, 8);
+            }
+        }
+
+        // ---- Transicion-LeiHeng: el Templo de Tiekan, PROELIUM FATALE y su ficha de jefe ----
+        const int LiCerca = 2900, LiVideo = 5700, LiFicha = 9700, LiFrase = 11400, LiFin = 13800;
+        static readonly string[] LiRasgos = { "El Pulgar · Capo IIII", "Los Diez Filos del Este", "Estrella Tiantui (天退星)", "Shin (心) · un anillo de Mang (望)" };
+        class LiLibera : IDisposable { public void Dispose() => Intros.ProeliumSoltar(); }
+        int liT0; readonly HashSet<int> liHechos = new HashSet<int>(); Image liLejos, liCerca, liSprite;
+        public override bool Intro(string msg)
+        {
+            liLejos = Img(K.S("IntroLejos")); liCerca = Img(K.S("IntroCerca")); liSprite = Img(K.S("IntroImg"));
+            P.IRecursos.Clear();
+            foreach (var im in new[] { liLejos, liCerca, liSprite }) if (im != null) P.IRecursos.Add(im);
+            P.IRecursos.Add(new LiLibera());
+            liT0 = 0; liHechos.Clear();
+            P.IntroOverlay(460, PintarIntro, (ov, p) =>
+            {
+                if (p == 1) liT0 = Environment.TickCount;
+                int ms = Environment.TickCount - liT0;
+                foreach (var ev in new[] { (LiCerca, "tajo"), (LiVideo, "pf"), (LiFicha, "recarga"), (LiFin - 600, "explosion") })
+                    if (ms >= ev.Item1 && liHechos.Add(ev.Item1)) Sonido(ev.Item2);
+                if (ms > LiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) { Intros.ProeliumSoltar(); ov.Top -= ov.Height / 5; }
+            }, msg);
+            return true;
+        }
+        void PintarIntro(Graphics g, int W, int H, int paso)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            int ms = liT0 > 0 ? Environment.TickCount - liT0 : 0;
+            g.Clear(C(6, 4, 4));
+            if (ms < LiCerca)
+            {
+                double q = ms / (double)LiCerca;
+                if (liLejos != null) DibujarCubriendo(g, liLejos, W, H, (float)(1.0 + 0.9 * q * q), 0.5f, 0.62f);
+                Degradado(g, 0, 0, W, 60, C(160, 0, 0, 0), C(0, 0, 0, 0), 90);
+                int al = (int)(255 * Math.Min(1.0, Math.Max(0.0, (ms - 500) / 600.0)));
+                if (al > 0) using (var f = FntP("Palatino Linotype", 9, FontStyle.Bold)) using (var b = new SolidBrush(C(al, 236, 220, 190))) g.DrawString("HONGYUAN  ·  ANTE EL TEMPLO DE TIEKAN", f, b, 18, 14);
+            }
+            else if (ms < LiVideo)
+            {
+                double q = (ms - LiCerca) / (double)(LiVideo - LiCerca);
+                if (liCerca != null) DibujarCubriendo(g, liCerca, W, H, (float)(1.08 + 0.08 * q), 0.5f, 0.42f);
+                if (ms - LiCerca < 220) R(g, C((int)(255 * (1 - (ms - LiCerca) / 220.0)), 255, 255, 255), 0, 0, W, H);
+                const string txt = "«Venga, chavales... ¿bailamos?»"; int n = Math.Min(txt.Length, (ms - LiCerca - 600) / 55);
+                if (n > 0)
+                {
+                    R(g, C(160, 0, 0, 0), 0, H - 60, W, 60);
+                    TextoColor(g, txt.Substring(0, n), "Palatino Linotype", 22, 30, H - 48, C(246, 232, 210), C(70, 8, 12), 4);
+                }
+                if (ms > LiVideo - 300) R(g, C((int)Math.Min(255, 255 * (ms - LiVideo + 300) / 300.0), 0, 0, 0), 0, 0, W, H);
+            }
+            else if (ms < LiFicha) Intros.ProeliumPintar(g, W, H, ms - LiVideo);
+            else
+            {
+                int q = ms - LiFicha;
+                if (liCerca != null) DibujarCubriendo(g, liCerca, W, H, 1.25f + q / 30000f, 0.5f, 0.3f);
+                R(g, C(190, 14, 4, 6), 0, 0, W, H);
+                using (var franja = new SolidBrush(C(120, 150, 16, 24)))
+                    foreach (int fx in new[] { -60, 110, 300 })
+                    {
+                        float x0 = fx + q / 25f;
+                        g.FillPolygon(franja, new[] { new PointF(x0 + 120, 0), new PointF(x0 + 150, 0), new PointF(x0 + 30, H), new PointF(x0, H) });
+                    }
+                Degradado(g, 0, 0, W * 0.6f, H, C(200, 10, 2, 4), C(0, 10, 2, 4), 0);
+                if (liSprite != null)
+                {
+                    double qs = Math.Min(1.0, q / 600.0), es = 1 - Math.Pow(1 - qs, 3);
+                    float nh = H * 1.12f, nw = liSprite.Width * nh / liSprite.Height;
+                    g.DrawImage(liSprite, (float)(W * 0.74 - nw / 2 + (1 - es) * W * 0.5), (float)(H - nh * 0.96 + Math.Sin(q / 500.0) * 2), nw, nh);
+                }
+                if (q >= 250)
+                {
+                    double qn = Math.Min(1.0, (q - 250) / 450.0), en = 1 - Math.Pow(1 - qn, 3); float dx = (float)((1 - en) * 340);
+                    using (var f = FntP("Palatino Linotype", 10, FontStyle.Bold)) using (var b = new SolidBrush(C(214, 176, 100))) g.DrawString("THE THUMB  ·  CAPO IIII", f, b, 34 - dx, 44);
+                    TextoColor(g, "LEI HENG", "Palatino Linotype", 60, 30 - dx, 60, C(242, 218, 160), C(90, 8, 12), 9);
+                    using (var f = FntP("Yu Gothic", 9.5, FontStyle.Bold)) using (var b = new SolidBrush(C(236, 90, 70))) g.DrawString("雷橫  ·  揷翅虎, el Tigre Alado", f, b, 36 - dx, 134);
+                }
+                for (int i = 0; i < LiRasgos.Length; i++)
+                {
+                    int ti = q - 800 - i * 170; if (ti < 0) continue;
+                    int al = (int)(255 * Math.Min(1.0, ti / 250.0)); float rx = 36 - (float)(1 - Math.Min(1.0, ti / 250.0)) * 30;
+                    using (var f = FntP("Yu Gothic", 8.5, FontStyle.Bold)) using (var b = new SolidBrush(C(al, 240, 226, 200))) g.DrawString("◆  " + LiRasgos[i], f, b, rx, 162 + i * 20);
+                }
+                if (ms >= LiFrase)
+                {
+                    const string txt = "«Antes de abrir la boquita, pensad bien si estáis a mi altura, ¿me explico?»";
+                    int n = Math.Min(txt.Length, (ms - LiFrase) / 34);
+                    R(g, C(190, 0, 0, 0), 0, H - 44, W, 44); R(g, C(170, 30, 36), 0, H - 44, 5, 44);
+                    using (var f = FntP("Segoe UI", 11, FontStyle.Bold)) using (var b = new SolidBrush(C(246, 232, 210))) g.DrawString(txt.Substring(0, n), f, b, 16, H - 34);
+                }
+                double qf = (ms - (LiFin - 600)) / 600.0;
+                if (qf > 0 && qf < 1)
+                {
+                    int alt = (int)(255 * (1 - qf)); double la = Math.Min(1.0, qf * 3);
+                    using (var p1 = new Pen(C(alt, 230, 40, 30), 14)) using (var p2 = new Pen(C(alt, 255, 250, 230), 3))
+                        foreach (var pp in new[] { p1, p2 }) g.DrawLine(pp, 0, H * 0.85f, (float)(W * la), (float)(H * 0.85 - H * 0.7 * la));
+                }
+            }
+            // pétalos de cerezo (menos durante el vídeo)
+            if (ms < LiVideo || ms >= LiFicha)
+            {
+                double tt = ms / 1000.0;
+                using (var b = new SolidBrush(C(190, 246, 200, 210)))
+                    for (int i = 0; i < 20; i++)
+                    {
+                        double px = (i * 149 + 20) % W + Math.Sin(tt * 1.1 + i) * 18, py = ((tt * (30 + (i % 5) * 8) + i * 47) % (H + 20)) - 10;
+                        g.FillEllipse(b, (float)px, (float)py, 4, 2.5f);
+                    }
             }
         }
     }

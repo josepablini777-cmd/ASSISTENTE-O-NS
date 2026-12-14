@@ -37,7 +37,9 @@ namespace Exe
         static Estado e;   // sobrevive mientras la skin esté activa (PS $script:kc)
         Bitmap bmpFondo; Image fondo;
         // pantalla VICTORY (1 = fin del Acto 1, 2 = fin de la recepción)
-        int vTipo, vT0; Action vDespues;
+        int vTipo, vT0; Image vFondo;
+        int kiT0; readonly HashSet<int> kiHechos = new HashSet<int>(); Image kiR1, kiR2, kiFondo, kiB, kiC, kiK;
+        const int KiVineta = 3300, KiTrio = 6600, KiFin = 11200;
 
         public override void Entrar()
         {
@@ -45,7 +47,7 @@ namespace Exe
             if (e == null) e = new Estado();
             Actores();
         }
-        public override void Salir() { fondo?.Dispose(); fondo = null; bmpFondo?.Dispose(); bmpFondo = null; e = null; vT0 = 0; vDespues = null; }
+        public override void Salir() { fondo?.Dispose(); fondo = null; bmpFondo?.Dispose(); bmpFondo = null; e = null; vT0 = 0; }
 
         // quién se ve: Acto 1 Boris y Katriel (si siguen en pie); Acto 2, Kalo
         void Actores()
@@ -89,7 +91,7 @@ namespace Exe
         }
         public override void ClicActor(string id)
         {
-            if (e == null || vT0 != 0) return;
+            if (e == null || P.IntroActiva) return;
             if (!Vivos().Contains(id) || e.AtaqueId != null || e.PendQue != null) return;
             var en = En[id]; e.Escena++;
             int tuyo = Rnd.Next(2, 9), suyo = Rnd.Next(en.D0, en.D1 + 1);
@@ -113,7 +115,7 @@ namespace Exe
         {
             if (e == null) return;
             var vivos = Vivos();
-            if (vivos.Count == 0 || e.PendQue != null || vT0 != 0) { Decir(linea); return; }
+            if (vivos.Count == 0 || e.PendQue != null || P.IntroActiva) { Decir(linea); return; }
             var id = vivos[Rnd.Next(vivos.Count)]; e.Escena++;
             int dmg = 5 + Rnd.Next(0, 8);
             P.NuevoFlotante("PÁGINA DE COMBATE", 430, 150, C(255, 214, 120), 12, "Palatino Linotype");
@@ -144,21 +146,24 @@ namespace Exe
             foreach (var id in new[] { "B", "K" }) if (P.Actores.TryGetValue(id, out var a)) a.Salto = 10;
             Sonido("baston"); DecirFijo(Azar(K.L("Reinicio")), "x"); InvalidarEscena();
         }
+        // Kc-Victoria: pantalla completa; al acabar ejecuta 'despues' (PS $script:iDespues)
         void Victoria(int tipo, Action despues)
         {
-            vTipo = tipo; vT0 = Math.Max(1, Environment.TickCount); vDespues = despues; Sonido("victoria");
+            vTipo = tipo; vT0 = 0; vFondo = Img(K.S("FondoImg"));
+            P.IRecursos.Clear(); if (vFondo != null) P.IRecursos.Add(vFondo);
+            P.IDespues = despues;
+            P.IntroOverlay(TVictoria, PintarVictoria, (ov, p) =>
+            {
+                if (p == 1) { vT0 = Environment.TickCount; Sonido("victoria"); }
+                if (Environment.TickCount - vT0 > 4500 && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            }, null);
         }
+
 
         public override void Tick(int dt)
         {
             if (e == null) return;
             int ahora = Environment.TickCount; bool escena = false;
-            if (vT0 != 0)
-            {
-                P.InvalidarEscena();
-                if (ahora - vT0 > (vTipo == 1 ? 3200 : 4500)) { vT0 = 0; var d = vDespues; vDespues = null; d?.Invoke(); }
-                return;
-            }
             // su ataque: se lanza hacia ti y vuelve
             if (e.AtaqueId != null)
             {
@@ -176,7 +181,7 @@ namespace Exe
             }
             if (e.HayBanner) { if (ahora - e.BannerT0 > TBanner) e.HayBanner = false; escena = true; }
             // pantallas de victoria
-            if (e.PendQue != null && ahora >= e.PendT && !P.Transicion)
+            if (e.PendQue != null && ahora >= e.PendT && !P.Transicion && !P.IntroActiva)
             {
                 var que = e.PendQue; e.PendQue = null;
                 if (que == "acto1") Victoria(1, EntraKalo); else Victoria(2, Reiniciar);
@@ -199,7 +204,6 @@ namespace Exe
             if (e != null) Pintar(g);
             Limbus.Burbuja(g);
             P.PintarFlotantes(g);
-            if (e != null && vT0 != 0) PintarVictoria(g, W, H);
         }
 
         // el libro (icono de la pantalla de Library of Ruina): un hexágono dorado con un libro abierto
@@ -255,23 +259,25 @@ namespace Exe
                 using (var p = new Pen(C(al, 200, 255, 245), 1)) g.DrawPolygon(p, gm);
             }
         }
-        void PintarVictoria(Graphics g, int W, int H)
+        void PintarVictoria(Graphics g, int W, int H, int paso)
         {
-            // (en c00lgui es a pantalla completa; aquí cubre la zona de escena)
-            int ms = Environment.TickCount - vT0; int al = (int)(255 * Math.Min(1.0, ms / 450.0));
-            var rc = new Rectangle(400, 54, W - 400, H - 54);
-            var st = g.Save(); g.SetClip(rc);
-            R(g, C(6, 4, 3), rc.X, rc.Y, rc.Width, rc.Height);
-            if (vTipo == 1) { DibujarCubriendo(g, fondo, W, H, 1.05f, 0.5f, 0.5f); R(g, C(170, 8, 4, 2), rc.X, rc.Y, rc.Width, rc.Height); }
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            int ms = vT0 > 0 ? Environment.TickCount - vT0 : 0; int al = (int)(255 * Math.Min(1.0, ms / 450.0));
+            g.Clear(C(6, 4, 3));
+            if (vTipo == 1)
+            {
+                if (vFondo != null) DibujarCubriendo(g, vFondo, W, H, 1.05f, 0.5f, 0.5f);
+                R(g, C(170, 8, 4, 2), 0, 0, W, H);
+            }
             else
             {
+                // columnas de letras doradas que caen
                 using (var fl = FntP("Palatino Linotype", 8, FontStyle.Bold))
                 {
                     const string abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
                     for (int c = 0; c < 26; c++)
                     {
-                        int x = c < 13 ? 414 + c * 15 : W - 14 - (c - 13) * 15 - 10;
-                        if (c >= 13) x = W - 14 - (c - 13) * 15 - 10; else x = 14 + c * 15 + 400;
+                        int x = c < 13 ? 14 + c * 15 : W - 14 - (c - 13) * 15 - 10;
                         for (int f = 0; f < 22; f++)
                         {
                             double yy = ((f * 15 + ms / (40.0 + (c % 5) * 9)) % (H + 20)) - 10;
@@ -280,30 +286,145 @@ namespace Exe
                         }
                     }
                 }
+                // hojas de papel y lucecitas en las esquinas
+                for (int i = 0; i < 16; i++)
+                {
+                    int esq = i % 4; float bx = esq % 2 == 1 ? W - 60 : 60, by = esq < 2 ? 30 : H - 30;
+                    float px = bx + (float)Math.Sin(ms / 700.0 + i) * 50, py = by + (float)Math.Cos(ms / 900.0 + i * 1.7) * 26;
+                    var st = g.Save(); g.TranslateTransform(px, py); g.RotateTransform((float)((ms / 12.0 + i * 40) % 360));
+                    using (var b = new SolidBrush(C((int)(220 * al / 255.0), 250, 248, 240))) g.FillRectangle(b, -7, -4, 14, 8);
+                    g.Restore(st);
+                    using (var b = new SolidBrush(C((int)(180 * al / 255.0), 255, 210, 120))) g.FillEllipse(b, px + 20, py - 10, 5, 5);
+                }
             }
-            using (var pm = new Pen(C((int)(al * 0.7), 200, 150, 80), 1)) foreach (int yy in new[] { 8, 12, H - 12, H - 8 }) g.DrawLine(pm, 410, yy, W - 10, yy);
-            float cy = vTipo == 1 ? H * 0.30f : H * 0.18f; float cx = 400 + (W - 400) / 2f;
+            using (var pm = new Pen(C((int)(al * 0.7), 200, 150, 80), 1)) foreach (int yy in new[] { 8, 12, H - 12, H - 8 }) g.DrawLine(pm, 10, yy, W - 10, yy);
+            float cy = vTipo == 1 ? H * 0.30f : H * 0.18f; float cx = W / 2f;
             float esc = 1f + 0.12f * (float)Math.Max(0.0, 1 - ms / 500.0);
             Adornos(g, cx, cy - 22, 340, al);
             Neon(g, "VICTORY", 58 * esc, cx, cy + 2, al);
             Adornos(g, cx, cy + 78, 300, (int)(al * 0.8), false);
-            if (vTipo == 2)
+            if (vTipo == 1)
+            {
+                const string txt = "El telón del Acto 1 cae sobre la Planta de Obras Generales";
+                using (var fs = FntP("Palatino Linotype", 13, FontStyle.Regular))
+                {
+                    float tw = g.MeasureString(txt, fs).Width;
+                    if (ms > 500) using (var b = new SolidBrush(C((int)(255 * Math.Min(1.0, (ms - 500) / 400.0)), 246, 240, 230))) g.DrawString(txt, fs, b, (W - tw) / 2, cy + 112);
+                }
+            }
+            else
             {
                 float sx = cx, sy = cy + 104;
                 var es2 = new[] { new PointF(sx - 24, sy), new PointF(sx + 24, sy), new PointF(sx + 22, sy + 30), new PointF(sx, sy + 52), new PointF(sx - 22, sy + 30) };
                 using (var b = new SolidBrush(C((int)(al * 0.85), 40, 20, 6))) g.FillPolygon(b, es2);
                 using (var p = new Pen(C(al, 240, 170, 70), 2.5f)) g.DrawPolygon(p, es2);
                 using (var p = new Pen(C(al, 220, 40, 30), 5)) g.DrawLine(p, sx - 18, sy + 34, sx + 16, sy + 8);
+                const string txt = "Telón para la recepción de El Pulgar II";
+                using (var fs = FntP("Palatino Linotype", 14, FontStyle.Regular))
+                {
+                    float tw = g.MeasureString(txt, fs).Width;
+                    if (ms > 600)
+                    {
+                        int a2 = (int)(255 * Math.Min(1.0, (ms - 600) / 400.0));
+                        using (var b = new SolidBrush(C((int)(a2 * 0.4), 40, 255, 240))) g.DrawString(txt, fs, b, (W - tw) / 2 + 1, sy + 63);
+                        using (var b = new SolidBrush(C(a2, 60, 230, 230))) g.DrawString(txt, fs, b, (W - tw) / 2, sy + 62);
+                    }
+                }
             }
-            string txt = vTipo == 1 ? "El telón del Acto 1 cae sobre la Planta de Obras Generales" : "Telón para la recepción de El Pulgar II";
-            double ptxt = vTipo == 1 ? 13 : 14; float tw0; using (var fm = FntP("Palatino Linotype", ptxt, FontStyle.Regular)) tw0 = g.MeasureString(txt, fm).Width;
-            if (tw0 > W - 420) ptxt = ptxt * (W - 420) / tw0;   // (en c00lgui hay pantalla entera; aquí cabe en la zona de escena)
-            using (var fs = FntP("Palatino Linotype", ptxt, FontStyle.Regular))
+            if (ms > 4000) R(g, C((int)Math.Min(255, (ms - 4000) / 2.0), 0, 0, 0), 0, 0, W, H);
+        }
+
+        // ---- Transicion-Kalo: la recepción del Pulgar ----
+        public override bool Intro(string msg)
+        {
+            kiR1 = Img(K.S("Recepcion1")); kiR2 = Img(K.S("Recepcion2")); kiFondo = Img(K.S("FondoImg"));
+            kiB = Img("skins\\kalo\\boris_intro.png"); kiC = Img("skins\\kalo\\kalo_intro.png"); kiK = Img("skins\\kalo\\katriel_intro.png");
+            P.IRecursos.Clear();
+            foreach (var im in new[] { kiR1, kiR2, kiFondo, kiB, kiC, kiK }) if (im != null) P.IRecursos.Add(im);
+            kiT0 = 0; kiHechos.Clear();
+            P.IntroOverlay(400, PintarIntro, (ov, p) =>
             {
-                float tw = g.MeasureString(txt, fs).Width;
-                if (ms > 500) using (var b = new SolidBrush(C((int)(255 * Math.Min(1.0, (ms - 500) / 400.0)), vTipo == 1 ? 246 : 60, vTipo == 1 ? 240 : 230, vTipo == 1 ? 230 : 230))) g.DrawString(txt, fs, b, cx - tw / 2, cy + (vTipo == 1 ? 112 : 166));
+                if (p == 1) kiT0 = Environment.TickCount;
+                int ms = Environment.TickCount - kiT0;
+                foreach (var ev in new[] { (300, "baston"), (KiVineta, "libro"), (KiTrio, "golpe"), (KiTrio + 500, "tajo"), (KiTrio + 1100, "baston") })
+                    if (ms >= ev.Item1 && kiHechos.Add(ev.Item1)) Sonido(ev.Item2);
+                if (ms > KiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= ov.Height / 5;
+            }, msg);
+            return true;
+        }
+        void PintarIntro(Graphics g, int W, int H, int paso)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            int ms = kiT0 > 0 ? Environment.TickCount - kiT0 : 0;
+            g.Clear(C(8, 5, 3));
+            if (ms < KiVineta)
+            {
+                // 1) la sala de la recepción, con zoom lento hacia Kalo
+                double q = ms / (double)KiVineta;
+                if (kiR1 != null) DibujarCubriendo(g, kiR1, W, H, (float)(1.15 + 0.25 * q), 0.55f, 0.45f);
+                R(g, C(110, 10, 5, 2), 0, 0, W, H);
+                int al = (int)(255 * Math.Min(1.0, Math.Max(0.0, (ms - 400) / 600.0)));
+                if (al > 0)
+                {
+                    Adornos(g, W / 2f, H - 112, 380, al);
+                    Neon(g, "LA RECEPCIÓN DEL PULGAR", 34, W / 2f, H - 88, al);
+                    const string sub = "Star of the City  ·  Library of Ruina";
+                    using (var fs = FntP("Palatino Linotype", 9, FontStyle.Italic))
+                    using (var b = new SolidBrush(C(al, 236, 220, 190))) g.DrawString(sub, fs, b, (W - g.MeasureString(sub, fs).Width) / 2, H - 40);
+                }
             }
-            g.Restore(st);
+            else if (ms < KiTrio)
+            {
+                // 2) la viñeta de la recepción II, con la regla de Kalo
+                double q = (ms - KiVineta) / (double)(KiTrio - KiVineta);
+                if (kiR2 != null) DibujarCubriendo(g, kiR2, W, H, 1.25f, (float)(0.2 + 0.6 * q), 0.45f);
+                if (ms - KiVineta < 200) R(g, C((int)(255 * (1 - (ms - KiVineta) / 200.0)), 255, 255, 255), 0, 0, W, H);
+                const string txt = "«Recuerde su sitio y respete nuestras reglas.»"; int n = Math.Min(txt.Length, (ms - KiVineta - 500) / 50);
+                if (n > 0)
+                {
+                    R(g, C(170, 0, 0, 0), 0, H - 60, W, 60);
+                    TextoColor(g, txt.Substring(0, n), "Palatino Linotype", 21, 30, H - 48, C(250, 236, 210), C(60, 30, 10), 4);
+                }
+            }
+            else
+            {
+                // 3) los tres, uno a uno, con su nombre y su rango
+                int q = ms - KiTrio;
+                if (kiFondo != null) DibujarCubriendo(g, kiFondo, W, H, 1.1f, 0.5f, 0.5f);
+                R(g, C(150, 12, 6, 4), 0, 0, W, H);
+                var trio = new[] { (kiB, 0.2f, "BORIS", "Capo", 0), (kiK, 0.8f, "KATRIEL", "Capo", 500), (kiC, 0.5f, "KALO", "Sottocapo", 1100) };
+                foreach (var t3 in trio)
+                {
+                    var img = t3.Item1; int ti = q - t3.Item5; if (img == null || ti < 0) continue;
+                    double qs = Math.Min(1.0, ti / 500.0), es = 1 - Math.Pow(1 - qs, 3);
+                    float alto = t3.Item3 == "KALO" ? H * 1.05f : H * 0.92f; float ancho = img.Width * alto / img.Height;
+                    var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)es };
+                    float x0 = W * t3.Item2 - ancho / 2, y0 = H - alto + (float)(1 - es) * 30;
+                    using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        ia.SetColorMatrix(cm);
+                        g.DrawImage(img, new Rectangle((int)x0, (int)y0, (int)ancho, (int)alto), 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
+                    }
+                    if (ti > 250)
+                    {
+                        int al = (int)(255 * Math.Min(1.0, (ti - 250) / 300.0)); float cx = W * t3.Item2, ny = H - 70;
+                        R(g, C((int)(al * 0.7), 0, 0, 0), cx - 80, ny - 4, 160, 44);
+                        Neon(g, t3.Item3, 24, cx, ny, al);
+                        using (var fr = FntP("Palatino Linotype", 8.5, FontStyle.Italic))
+                        using (var b = new SolidBrush(C(al, 236, 210, 160))) g.DrawString(t3.Item4, fr, b, cx - g.MeasureString(t3.Item4, fr).Width / 2, ny + 24);
+                    }
+                }
+                double qf = (ms - (KiFin - 500)) / 500.0;
+                if (qf > 0) R(g, C((int)(255 * Math.Min(1.0, qf)), 0, 0, 0), 0, 0, W, H);
+            }
+            // motas doradas
+            double tt = ms / 1000.0;
+            for (int i = 0; i < 22; i++)
+            {
+                double px = (i * 137 + 40) % W + Math.Sin(tt + i) * 8, py = H - ((tt * (16 + (i % 7) * 4) + i * 61) % (H + 20));
+                using (var b = new SolidBrush(C(60 + (i % 5) * 25, 255, 200, 120))) g.FillEllipse(b, (float)px, (float)py, 2 + i % 3, 2 + i % 3);
+            }
         }
 
         void Pintar(Graphics g)

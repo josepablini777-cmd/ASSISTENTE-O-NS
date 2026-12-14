@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'ojo'): VALENCINA (Limbus Company), EL OJO DE LA PRECOGNICIÓN. 30 cargas de ojo, esquiva y contraataca al clic,
 // Futuro Acelerado con cada app, Sobrecalentamiento y Aturdimiento, HORA DE CAZAR (presa marcada) y el vaso de Old Parr.
-// (La intro "Transicion-Valencina" y el vídeo PROELIUM FATALE son a pantalla completa: fuera de este port.)
+// Intro "Transicion-Valencina" (con PROELIUM FATALE de Compartido\Intros.cs) al final de la clase.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -387,6 +387,119 @@ namespace Exe
                     for (int i = 0; i < GolpesAturdir; i++) { bool hecho = e.Aturdida > 0 || i < e.Golpes; R(g, hecho ? C(255, 220, 120) : C(90, 255, 220, 120), 290 + i * 14, 302, 11, 7); }
                 }
                 else if (e.Presa != "") T(g, "⌖ PRESA: " + e.Presa, "Palatino Linotype", 7.5, FontStyle.Bold, C(255, 90, 80), 196, 299);
+            }
+        }
+
+        // ---- Transicion-Valencina: PROELIUM FATALE (vídeo), su primer plano con el puro y su ficha de jefa ----
+        const int ViCara = 4100, ViFicha = 6700, ViFrase = 8500, ViFin = 11200;
+        static readonly (string, bool)[] ViRasgos = { ("El Pulgar", false), ("La Casa de las Arañas", false), ("Le Sette Famiglie", true), ("Sottocapo", true), ("Guerra del Humo", false), ("Héroe de Guerra", false) };
+        class ViLibera : IDisposable { public void Dispose() => Intros.ProeliumSoltar(); }
+        int viT0; readonly HashSet<string> viHechos = new HashSet<string>(); Image viSprite, viCara, viFondo;
+        public override bool Intro(string msg)
+        {
+            viSprite = Img(K.S("IntroImg")); viCara = Img(K.S("IntroCara")); viFondo = Img(K.S("FondoImg"));
+            P.IRecursos.Clear();
+            foreach (var im in new[] { viSprite, viCara, viFondo }) if (im != null) P.IRecursos.Add(im);
+            P.IRecursos.Add(new ViLibera());
+            viT0 = 0; viHechos.Clear();
+            musica.Off();   // su tema empieza con la ficha (en PS Vl-Musica-On)
+            P.IntroOverlay(400, PintarIntro, (ov, p) =>
+            {
+                if (p == 1) viT0 = Environment.TickCount;
+                int ms = Environment.TickCount - viT0;
+                foreach (var ev in new[] { (0, "pf"), (ViCara, "choque"), (ViFicha, "disparo"), (ViFin - 600, "tajo") })
+                    if (ms >= ev.Item1 && viHechos.Add(ev.Item1.ToString())) Sonido(ev.Item2);
+                if (ms >= ViFicha && viHechos.Add("musica")) musica.On();
+                if (ms > ViFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) { Intros.ProeliumSoltar(); musica.On(); ov.Top -= ov.Height / 5; }
+            }, msg);
+            return true;
+        }
+        public override void AlSaltarIntro() { musica.On(); }
+        void PintarIntro(Graphics g, int W, int H, int paso)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            int ms = viT0 > 0 ? Environment.TickCount - viT0 : 0;
+            g.Clear(C(6, 2, 3));
+            if (ms < ViCara)
+            {
+                if (ms < Intros.ProeliumMs) Intros.ProeliumPintar(g, W, H, ms);
+            }
+            else if (ms < ViFicha)
+            {
+                double q = (ms - ViCara) / (double)(ViFicha - ViCara);
+                if (viCara != null) DibujarCubriendo(g, viCara, W, H, (float)(1.06 + 0.06 * q), 0.35f, 0.45f);
+                R(g, C(60, 120, 0, 10), 0, 0, W, H); R(g, Color.Black, 0, 0, W, 30); R(g, Color.Black, 0, H - 30, W, 30);
+                int al = (int)(255 * Math.Min(1.0, (ms - ViCara - 300) / 500.0));
+                if (al > 0) using (var f = FntP("Palatino Linotype", 8.5, FontStyle.Bold)) using (var b = new SolidBrush(C(al, 214, 176, 100))) g.DrawString("OJO DE ODÍN  ·  RELIQUIA DE LA FAMIGLIA BOGNATELLI", f, b, 16, 9);
+                const string txt = "«Te leo como un libro abierto.»"; int n = Math.Min(txt.Length, (ms - ViCara - 700) / 50);
+                if (n > 0)
+                {
+                    R(g, C(150, 0, 0, 0), 0, H - 84, W, 54);
+                    TextoColor(g, txt.Substring(0, n), "Palatino Linotype", 21, 30, H - 74, C(246, 232, 210), C(60, 8, 12), 4);
+                }
+            }
+            else
+            {
+                int q = ms - ViFicha;
+                if (viFondo != null) DibujarCubriendo(g, viFondo, W, H, 1.15f + q / 30000f, 0.85f, 0.5f);
+                R(g, C(175, 14, 4, 6), 0, 0, W, H);
+                using (var franja = new SolidBrush(C(120, 150, 16, 24)))
+                    foreach (int fx in new[] { -60, 110, 300 })
+                    {
+                        float x0 = fx + q / 25f;
+                        g.FillPolygon(franja, new[] { new PointF(x0 + 120, 0), new PointF(x0 + 150, 0), new PointF(x0 + 30, H), new PointF(x0, H) });
+                    }
+                Degradado(g, 0, 0, W * 0.6f, H, C(200, 10, 2, 4), C(0, 10, 2, 4), 0);
+                if (viSprite != null)
+                {
+                    double qs = Math.Min(1.0, q / 600.0), es = 1 - Math.Pow(1 - qs, 3);
+                    float nh = H * 1.12f, nw = viSprite.Width * nh / viSprite.Height;
+                    g.DrawImage(viSprite, (float)(W * 0.74 - nw / 2 + (1 - es) * W * 0.5), (float)(H - nh * 0.96 + Math.Sin(q / 500.0) * 2), nw, nh);
+                }
+                if (q >= 250)
+                {
+                    double qn = Math.Min(1.0, (q - 250) / 450.0), en = 1 - Math.Pow(1 - qn, 3);
+                    using (var f = FntP("Palatino Linotype", 10, FontStyle.Bold)) using (var b = new SolidBrush(C(214, 176, 100))) g.DrawString("THE THUMB NURSEFATHER", f, b, (float)(34 - (1 - en) * 300), 46);
+                    TextoColor(g, "VALENCINA", "Palatino Linotype", 60, (float)(30 - (1 - en) * 360), 62, C(242, 218, 160), C(90, 8, 12), 9);
+                    using (var f = FntP("Palatino Linotype", 9, FontStyle.Bold)) using (var b = new SolidBrush(C(236, 90, 70))) g.DrawString("LV. 77", f, b, (float)(36 - (1 - en) * 300), 136);
+                }
+                for (int i = 0; i < ViRasgos.Length; i++)
+                {
+                    int ti = q - 800 - i * 160; if (ti < 0) continue;
+                    int al = (int)(255 * Math.Min(1.0, ti / 250.0)); float rx = 36 + (float)(1 - Math.Min(1.0, ti / 250.0)) * -30, ry = 160 + i * 19;
+                    string tx = "◆  " + ViRasgos[i].Item1;
+                    using (var fr = FntP("Palatino Linotype", 9, FontStyle.Bold))
+                    {
+                        using (var b = new SolidBrush(C(al, 240, 226, 200))) g.DrawString(tx, fr, b, rx, ry);
+                        if (ViRasgos[i].Item2 && ti > 300)
+                        {
+                            float lw = g.MeasureString(tx, fr).Width * (float)Math.Min(1.0, (ti - 300) / 200.0);
+                            using (var pn = new Pen(C(220, 40, 40), 2)) g.DrawLine(pn, rx + 2, ry + 8, rx + lw, ry + 8);
+                        }
+                    }
+                }
+                if (ms >= ViFrase)
+                {
+                    const string txt = "«¡Lucio! ¿Has acabado de limpiar la morralla...? Ja. Lo suponía. Idiota.»";
+                    int n = Math.Min(txt.Length, (ms - ViFrase) / 38);
+                    R(g, C(190, 0, 0, 0), 0, H - 44, W, 44); R(g, C(170, 30, 36), 0, H - 44, 5, 44);
+                    using (var f = FntP("Segoe UI", 11, FontStyle.Bold)) using (var b = new SolidBrush(C(246, 232, 210))) g.DrawString(txt.Substring(0, n), f, b, 16, H - 34);
+                }
+                double qf = (ms - (ViFin - 600)) / 600.0;
+                if (qf > 0 && qf < 1)
+                {
+                    int alt = (int)(255 * (1 - qf)); double la = Math.Min(1.0, qf * 3);
+                    using (var p1 = new Pen(C(alt, 255, 120, 30), 14)) using (var p2 = new Pen(C(alt, 255, 250, 230), 3))
+                        foreach (var pp in new[] { p1, p2 }) g.DrawLine(pp, 0, H * 0.85f, (float)(W * la), (float)(H * 0.85 - H * 0.7 * la));
+                }
+            }
+            // brasas naranjas
+            double tt = ms / 1000.0;
+            for (int i = 0; i < 22; i++)
+            {
+                double px = (i * 151 + 30) % W + Math.Sin(tt * 1.3 + i) * 10, py = H - ((tt * (26 + (i % 6) * 9) + i * 53) % (H + 20));
+                using (var b = new SolidBrush(C(70 + (i % 4) * 40, 255, 120 + (i % 3) * 40, 40))) g.FillEllipse(b, (float)px, (float)py, 1.5f + i % 3, 1.5f + i % 3);
             }
         }
     }

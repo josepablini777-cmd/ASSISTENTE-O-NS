@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'historia'): MALKUTH (Library of Ruina), LIBROS DE HISTORIA, NIVEL DE EMOCIÓN Y RESPIRACIÓN. Cada app es un libro
 // que se apila en la mesa; cada 3 libros sube la emoción (y la música); ánimo que baja si la agobias; ejercicio de respiración.
-// (La intro "Transicion-Malkuth" es a pantalla completa: fuera de este port.)
+// Intro "Transicion-Malkuth" al final de la clase.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -328,6 +328,95 @@ namespace Exe
             using (var p = RutaRedonda(322, 287, 68, 10, 5)) using (var b = new SolidBrush(C(40, 28, 14))) g.FillPath(b, p);
             var ca = e.Hundida ? C(120, 130, 150) : av < 50 ? C(230, 150, 60) : C(150, 210, 110);
             if (av > 1) using (var p = RutaRedonda(322, 287, (float)Math.Max(10.0, 68.0 * av / 100.0), 10, 5)) using (var b = new SolidBrush(ca)) g.FillPath(b, p);
+        }
+
+        // ---- Transicion-Malkuth: la Planta de Historia, Malkuth plantándole cara a Angela y ella con su libro ----
+        const int MiAngela = 3200, MiMalkuth = 5800, MiNombre = 6400, MiFin = 9300;
+        int miT0; readonly HashSet<string> miHechos = new HashSet<string>(); Image miPlanta, miAngela, miFondo, miMalk, miEmb;
+        public override bool Intro(string msg)
+        {
+            miPlanta = Img(K.S("IntroPlanta")); miAngela = Img(K.S("IntroAngela")); miFondo = Img(K.S("FondoImg"));
+            miMalk = Img("skins\\malkuth\\malkuth.png"); miEmb = Img(K.S("Emblema"));
+            P.IRecursos.Clear();
+            foreach (var im in new[] { miPlanta, miAngela, miFondo, miMalk, miEmb }) if (im != null) P.IRecursos.Add(im);
+            miT0 = 0; miHechos.Clear();
+            P.IntroOverlay(400, PintarIntro, (ov, p) =>
+            {
+                if (p == 1) { miT0 = Environment.TickCount; MusicaOn(); }
+                int ms = Environment.TickCount - miT0;
+                foreach (var ev in new[] { (250, "pagina"), (MiMalkuth, "libro") })
+                    if (ms >= ev.Item1 && miHechos.Add(ev.Item2)) Sonido(ev.Item2);
+                if (ms > MiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= ov.Height / 5;
+            }, msg);
+            return true;
+        }
+        void PintarIntro(Graphics g, int W, int H, int paso)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+            int ms = miT0 > 0 ? Environment.TickCount - miT0 : 0;
+            g.Clear(C(24, 16, 8));
+            if (ms < MiAngela && miPlanta != null)
+            {
+                DibujarCubriendo(g, miPlanta, W, H, 1f + ms / 12000f, 0.5f, 0.45f);
+                R(g, C(90, 20, 12, 4), 0, 0, W, H);
+                if (miEmb != null)
+                {
+                    var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)Math.Min(1.0, ms / 900.0) }; const int es = 110;
+                    using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        ia.SetColorMatrix(cm);
+                        g.DrawImage(miEmb, new Rectangle(W / 2 - es / 2, H / 2 - es / 2 - 30, es, es), 0, 0, miEmb.Width, miEmb.Height, GraphicsUnit.Pixel, ia);
+                    }
+                }
+                if (ms >= 700)
+                {
+                    int al = (int)(255 * Math.Min(1.0, (ms - 700) / 500.0));
+                    R(g, C((int)(al * 0.55), 0, 0, 0), 0, H - 74, W, 74);
+                    TextoColor(g, "PLANTA DE HISTORIA", "Palatino Linotype", 24, 30, H - 70, C(al, 250, 232, 180), C(al, 40, 24, 8), 5);
+                    using (var f = FntP("Palatino Linotype", 11, FontStyle.Italic)) using (var b = new SolidBrush(C(al, 236, 196, 106))) g.DrawString("1.ª planta de la Biblioteca  ·  Library of Ruina", f, b, 32, H - 32);
+                }
+            }
+            else if (ms < MiMalkuth && miAngela != null)
+            {
+                DibujarCubriendo(g, miAngela, W, H, 1f + (ms - MiAngela) / 10000f, 0.62f, 0.4f);
+                const string txt = "«Enfrenta el pasado, construye el futuro.»"; int n = Math.Min(txt.Length, (ms - MiAngela - 300) / 45);
+                if (n > 0)
+                {
+                    R(g, C(150, 0, 0, 0), 0, H - 56, W, 56);
+                    TextoColor(g, txt.Substring(0, n), "Palatino Linotype", 18, 30, H - 46, C(250, 242, 222), C(30, 20, 10), 4);
+                }
+            }
+            else if (miFondo != null)
+            {
+                DibujarCubriendo(g, miFondo, W, H, 1f + (ms - MiMalkuth) / 9000f, 0.5f, 0.5f);
+                Degradado(g, 0, 0, W * 0.62f, H, C(210, 30, 22, 12), C(0, 30, 22, 12), 0);
+                if (miMalk != null)
+                {
+                    double q = Math.Min(1.0, (ms - MiMalkuth) / 550.0), ee = 1 - Math.Pow(1 - q, 3);
+                    float nh = H * 0.98f, nw = miMalk.Width * nh / miMalk.Height;
+                    g.DrawImage(miMalk, W * 0.78f - nw / 2, (float)(H - nh + (1 - ee) * nh * 0.8 + Math.Sin(ms / 450.0) * 2), nw, nh);
+                }
+                if (ms >= MiNombre)
+                {
+                    double q = Math.Min(1.0, (ms - MiNombre) / 400.0), ee = 1 - Math.Pow(1 - q, 3);
+                    TextoColor(g, "MALKUTH", "Palatino Linotype", 58, (float)(40 - (1 - ee) * 320), 60, C(250, 232, 180), C(60, 36, 12), 10);
+                    if (ms >= MiNombre + 450) TextoColor(g, "Bibliotecaria Patrona de la Planta de Historia", "Palatino Linotype", 15, 46, 138, C(236, 196, 106), C(30, 20, 10), 5);
+                    if (ms >= MiNombre + 1000)
+                    {
+                        const string txt = "¡Encantada! ¡Que sea un combate justo!"; int n = Math.Max(0, Math.Min(txt.Length, (ms - MiNombre - 1000) / 55));
+                        TextoColor(g, txt.Substring(0, n), "Segoe UI", 20, 48, 176, C(255, 255, 255), C(120, 70, 20), 5);
+                    }
+                }
+            }
+            // motas doradas de polvo de biblioteca
+            double tt = ms / 1000.0;
+            for (int i = 0; i < 26; i++)
+            {
+                double px = (i * 137 + 40) % W + Math.Sin(tt + i) * 8, py = H - ((tt * (18 + (i % 7) * 4) + i * 61) % (H + 20));
+                using (var b = new SolidBrush(C(60 + (i % 5) * 25, 255, 220, 140))) g.FillEllipse(b, (float)px, (float)py, 2 + i % 3, 2 + i % 3);
+            }
+            if (ms < 600) R(g, C((int)(255 * (1 - ms / 600.0)), 0, 0, 0), 0, 0, W, H);
         }
     }
 }
