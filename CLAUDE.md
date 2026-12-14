@@ -74,14 +74,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - Espacio de nombres: `Exe`. Las pruebas van en `Exe.Pruebas`.
 
 ## Estado
-- Hecho:
-  - Núcleo, panel genérico y menú de skins.
-  - Las 40 skins se montan sin errores.
-  - Estilo `hacker`.
-  - Aviso de epilepsia al abrir (`Panel\Aviso.cs`).
-  - Las 4 herramientas: descargador (con Spotify), música (con AUTOMIX), taller (con IA para quitar fondos) y editor multipista. Cada una tiene su prueba `pruebas\Prueba<Herramienta>.cs`.
-  - Conexiones entre herramientas: `Musica.RefrescarSiAbierto()`, `Descargador.Refrescar()` y `Descargador.Log(texto)`.
-- Sin probar todavía: instalar el motor desde GitHub y la instalación de la IA (la de quitar fondos y la de separar la voz).
-- Falta:
-  - Lo que va después del aviso: logo, intros y guía del panda. También la ventana de ajustes, las discusiones y los invitados (`IniciarDiscusion` es un stub) y los estilos de las otras 39 skins.
-- Fallo visto en las skins Kasane Teto, Kerrorynna, Triple Baka y weathergirl: los botones de la barra de arriba salen en blanco y sin texto. Se arreglará cuando se porte cada una de esas skins.
+- Hecho (todo con su prueba en `pruebas\`, 0 errores internos):
+  - Núcleo, panel, menú de skins y los estilos de las 40 skins (`src\Estilos\`).
+  - Aviso de epilepsia → logo JOSEPABLINI CORPORATION → animación de inactividad → intro de la skin (`Panel\Aviso.cs`, `Logo.cs`, `Intro.cs`). En modo seguro o sin intros solo saluda.
+  - Las intros de las 40 skins (`Intro(msg)` en cada estilo; compartidas en `Estilos\Compartido\Intros.cs`).
+  - Discusiones con invitados (`Panel\Discusion.cs`).
+  - Guía del panda, Ajustes, skins archivadas, editor de botones y tutorial (`Panel\Guia.cs`, `VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs`).
+  - "Algo se ha roto": el personaje comenta los fallos internos (`Panel\Roto.cs`, gancho `Estilo.AlRomperse`).
+  - Las 4 herramientas: descargador (con Spotify), música (AUTOMIX), taller (IA para quitar fondos) y editor multipista.
+- Sin probar todavía:
+  - Todo el sonido (las pruebas van con el sonido apagado).
+  - Instalar el motor desde GitHub y las instalaciones de IA.
+  - Arrastrar el panel con un invitado al lado; el botón "Probar" del editor de botones.
+- Ojo: "Abrir al encender" crea `c00lgui.lnk` en Inicio apuntando al EXE; si ya existe el de c00lgui no lo toca (igual que c00lgui).
+- Falta (fase 0 de FUTURO.md): separar `skins.json` en una carpeta por skin, lista central de acciones, limpiar los `catch {}` vacíos, medir la RAM.
