@@ -23,6 +23,7 @@ namespace Exe
         public readonly List<IDisposable> IRecursos = new List<IDisposable>();   // se liberan al acabar
         public readonly List<System.Windows.Media.MediaPlayer> IReproductores = new List<System.Windows.Media.MediaPlayer>();   // se paran al SALTAR
         public bool IntroActiva => IOv != null;
+        public bool IDelPanel;                             // intro del panel (logo, inactividad): SALTAR no llama al gancho de la skin
         string iFinal; Action<Graphics, int, int, int> iPintar; Action<System.Windows.Forms.Panel, int> iTick;
         Timer iTimer;
 
@@ -33,7 +34,7 @@ namespace Exe
             Transicion = true;
             var ov = new System.Windows.Forms.Panel { Location = Point.Empty, Size = ClientSize, BackColor = Color.Black };
             G.DobleBuffer(ov);
-            iPintar = pintar; iTick = alTick; iFinal = final; IPaso = 0; ITotal = total;
+            iPintar = pintar; iTick = alTick; iFinal = final; IPaso = 0; ITotal = total; IDelPanel = false;
             ov.Paint += (s, e) =>
             {
                 try { e.Graphics.ScaleTransform(App.K, App.K); iPintar?.Invoke(e.Graphics, (int)(ov.Width / App.K), (int)(ov.Height / App.K), IPaso); }
@@ -97,7 +98,7 @@ namespace Exe
         public void SaltarIntro()
         {
             if (IOv == null) return;
-            try { Es.AlSaltarIntro(); } catch (Exception ex) { App.Log("AlSaltarIntro", ex); }
+            if (!IDelPanel) try { Es.AlSaltarIntro(); } catch (Exception ex) { App.Log("AlSaltarIntro", ex); }
             foreach (var r in IReproductores) try { r.Stop(); } catch (Exception ex) { App.Log("intro parar", ex); }
             if (IPaso < ITotal - 1) IPaso = ITotal - 1;
         }
