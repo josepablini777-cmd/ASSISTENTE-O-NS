@@ -63,7 +63,7 @@ namespace Exe
         // ================= música =================
         void MusicaOn()
         {
-            if (!App.Aj.Sonido) return;
+            if (!App.Aj.Sonido || Musica.Sonando) return;   // no suena encima del reproductor (como $script:musSonando)
             string p = (Bre != null && Trompeta > 0) ? Aviso[Math.Min(3, Trompeta)] : Neutral[Math.Min(10, Math.Max(0, Nivel))];
             if (musica != null && pista == p) return;
             MusicaOff();
