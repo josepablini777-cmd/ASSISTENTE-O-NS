@@ -45,6 +45,101 @@ namespace Exe
             musica.Off();
             fondo?.Dispose(); fondo = null;
         }
+        // ================= intro: Transicion-Shed =================
+        const int ShMapa = 2600, ShClasico = 5800, ShBlame = 8800, ShFin = 11600;
+        public override bool Intro(string msg)
+        {
+            Image mapa = Img(K.S("IntroMapa")), clasico = Img(@"skins\shedletsky\clasico.png"), tajoI = Img(@"skins\shedletsky\tajo.png");
+            foreach (var i in new[] { mapa, clasico, tajoI }) if (i != null) P.IRecursos.Add(i);
+            int t0 = 0; var hechos = new HashSet<int>();
+            P.IntroOverlay(400, (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                if (ms < ShMapa)
+                {
+                    g.Clear(C(46, 46, 46));
+                    double q = Math.Min(1.0, ms / (double)(ShMapa - 300));
+                    float cx = W / 2, cy = H / 2 - 20;
+                    if (mapa != null) { g.DrawImage(mapa, new Rectangle((int)(cx - 150), (int)(cy - 98), 132, 74)); g.DrawRectangle(Pens.White, (int)(cx - 150), (int)(cy - 98), 132, 74); }
+                    using (var f = FntP("Arial", 12, FontStyle.Bold)) g.DrawString("Sword Fights on the Heights IV", f, Brushes.White, cx - 8, cy - 96);
+                    using (var f = FntP("Arial", 9)) using (var br = new SolidBrush(C(200, 200, 200))) g.DrawString("por Shedletsky", f, br, cx - 8, cy - 72);
+                    using (var br = new SolidBrush(C(30, 30, 30))) g.FillRectangle(br, cx - 150, cy + 10, 300, 10);
+                    using (var br = new SolidBrush(C(70, 160, 255))) g.FillRectangle(br, cx - 150, cy + 10, (float)(300 * q), 10);
+                    string txt = q < 0.4 ? "Conectando con el servidor..." : q < 0.8 ? "Cargando ladrillos..." : "Uniéndose a la partida...";
+                    using (var f = FntP("Arial", 9, FontStyle.Bold)) g.DrawString(txt, f, Brushes.White, cx - 150, cy + 26);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        double an = i * Math.PI / 4 + ms / 160.0; int al = 60 + 24 * ((i + ms / 120) % 8);
+                        using (var br = new SolidBrush(Color.FromArgb(Math.Min(255, al), 255, 255, 255))) g.FillEllipse(br, (float)(cx + 132 + Math.Cos(an) * 9), (float)(cy + 30 + Math.Sin(an) * 9), 4, 4);
+                    }
+                }
+                else if (ms < ShClasico)
+                {
+                    double q = (ms - ShMapa) / (double)(ShClasico - ShMapa);
+                    g.Clear(Color.Black);
+                    if (mapa != null) DibujarCubriendo(g, mapa, W, H, (float)(1.05 + 0.18 * q), 0.5f, 0.4f);
+                    if (ms - ShMapa < 200) using (var br = new SolidBrush(Color.FromArgb((int)(255 * (1 - (ms - ShMapa) / 200.0)), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                    int al = (int)(255 * Math.Min(1.0, Math.Max(0.0, (ms - ShMapa - 300) / 400.0)));
+                    if (al > 0)
+                    {
+                        TextoContorno(g, "SWORD FIGHTS", "Arial Black", 44, 40, 60, C(255, 255, 255), 8, al);
+                        TextoContorno(g, "ON THE HEIGHTS IV", "Arial Black", 34, 44, 112, C(255, 214, 70), 7, al);
+                    }
+                }
+                else if (ms < ShBlame)
+                {
+                    int q = ms - ShClasico;
+                    using (var br = new LinearGradientBrush(new Rectangle(0, 0, W, H), C(110, 170, 230), C(230, 240, 250), 90f)) g.FillRectangle(br, 0, 0, W, H);
+                    using (var br = new SolidBrush(C(80, 160, 70))) g.FillRectangle(br, 0, H - 40, W, 40);
+                    if (clasico != null)
+                    {
+                        double es = 1 - Math.Pow(1 - Math.Min(1.0, q / 500.0), 3), nh = H * 0.86, nw = clasico.Width * nh / clasico.Height;
+                        g.DrawImage(clasico, (float)(W * 0.26 - nw / 2), (float)(H - 30 - nh + (1 - es) * 200), (float)nw, (float)nh);
+                    }
+                    var lineas = new[] { "Shedletsky", "John James Shedletsky, III", "Admin y Director Creativo de Roblox (2006-2014)", "El cuarto ingeniero que contrató Roblox", "Creador de Sword Fights on the Heights", "Campeón del concurso anual de comer pollo" };
+                    float yy = 40;
+                    for (int i = 0; i < lineas.Length; i++)
+                    {
+                        int ti = q - 300 - i * 300; if (ti < 0) break;
+                        int al = (int)(255 * Math.Min(1.0, ti / 250.0));
+                        if (i == 0) { TextoContorno(g, lineas[i], "Arial Black", 30, (float)(W * 0.48), yy, C(255, 255, 255), 6, al); yy += 50; }
+                        else { TextoContorno(g, lineas[i], "Arial", 13, (float)(W * 0.48), yy, C(255, 255, 255), 4, al); yy += 26; }
+                    }
+                }
+                else
+                {
+                    int q = ms - ShBlame;
+                    g.Clear(Color.Black);
+                    if (mapa != null) DibujarCubriendo(g, mapa, W, H, 1.3f, 0.6f, 0.3f);
+                    using (var br = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                    if (q < 150) using (var br = new SolidBrush(Color.FromArgb((int)(255 * (1 - q / 150.0)), 255, 255, 255))) g.FillRectangle(br, 0, 0, W, H);
+                    if (tajoI != null) { double nh = H * 1.0, nw = tajoI.Width * nh / tajoI.Height; g.DrawImage(tajoI, (float)(W * 0.72 - nw / 2), (float)(H - nh + 8), (float)nw, (float)nh); }
+                    if (q > 500)
+                    {
+                        double qs = Math.Min(1.0, (q - 500) / 160.0), sc = 2.2 - 1.2 * qs;
+                        var gs = g.Save(); g.TranslateTransform((float)(W * 0.3), (float)(H * 0.5)); g.RotateTransform(-12); g.ScaleTransform((float)sc, (float)sc);
+                        int al = (int)(255 * qs);
+                        using (var br = new SolidBrush(Color.FromArgb((int)(al * 0.4), 255, 255, 255))) g.FillRectangle(br, -160, -46, 320, 92);
+                        using (var pr = new Pen(Color.FromArgb(al, 210, 30, 30), 6)) { g.DrawRectangle(pr, -160, -46, 320, 92); g.DrawRectangle(pr, -150, -36, 300, 72); }
+                        using (var f = FntP("Georgia", 28, FontStyle.Bold)) using (var br = new SolidBrush(Color.FromArgb(al, 210, 30, 30))) g.DrawString("BLAME JOHN.", f, br, -146, -28);
+                        g.Restore(gs);
+                    }
+                    double qf = (ms - (ShFin - 400)) / 400.0;
+                    if (qf > 0) using (var br = new SolidBrush(Color.FromArgb((int)(255 * Math.Min(1.0, qf)), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                }
+            }, (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; musica.On(); }
+                int ms = Environment.TickCount - t0;
+                foreach (var ev in new[] { (ShMapa, "espada"), (ShClasico, "ko"), (ShBlame, "tajo"), (ShBlame + 600, "boom") })
+                    if (ms >= ev.Item1 && hechos.Add(ev.Item1)) Sonido(ev.Item2);
+                if (ms > ShFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= (int)(ov.Height / 5);
+            }, msg);
+            return true;
+        }
+
         void Actores() { if (P.Actores.TryGetValue("S", out var a)) a.Visible = muerto == 0; }
         void Inv() => P.InvalidarEscena();
 

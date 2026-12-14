@@ -1,0 +1,80 @@
+// Prueba de las intros de Roaring Knight, Dybbuk, Ellie, Silix y Shedletsky, FUERA de la pantalla.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
+
+namespace Exe.Pruebas
+{
+    public static class PruebaIntrosF
+    {
+        static readonly string Sal = Path.Combine(Path.GetTempPath(), "exe_pruebas", "introsF");
+        static readonly List<string> log = new List<string>();
+        static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
+        static string Id(string s) => s == "Roaring Knight" ? "knight" : s == "Dybbuk" ? "boneyard" : s == "Ellie" ? "corrupta" : s == "Silix y Pendeja" ? "silix" : "sfoth";
+        static void Foto(VentanaPanel p, string n)
+        {
+            if (p.IOv == null) return;
+            using (var b = new Bitmap(p.IOv.Width, p.IOv.Height)) { p.IOv.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); using (var h = new Bitmap(b, b.Width / 2, b.Height / 2)) h.Save(Path.Combine(Sal, n + ".png")); }
+        }
+        [STAThread]
+        public static void Main()
+        {
+            Directory.CreateDirectory(Sal); foreach (var f in Directory.GetFiles(Sal)) File.Delete(f);
+            var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);
+            var skT = Path.Combine(App.Raiz, "skin.txt"); var skG = File.Exists(skT) ? File.ReadAllBytes(skT) : null;
+            var ajT = Path.Combine(App.Raiz, "ajustes.txt"); var ajG = File.Exists(ajT) ? File.ReadAllBytes(ajT) : null;
+            try
+            {
+                Programa.Iniciar();
+                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
+                var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
+                var plan = new List<(string, int, bool)> { ("Roaring Knight", 4700, false), ("Dybbuk", 18100, false), ("Ellie", 9800, false), ("Silix y Pendeja", 18000, false), ("Shedletsky", 11600, false),
+                                                            ("Roaring Knight", 0, true), ("Dybbuk", 0, true), ("Ellie", 0, true), ("Silix y Pendeja", 0, true), ("Shedletsky", 0, true) };
+                int i = -1, fase = 0, t0 = 0, shots = 0, cerrado = 0;
+                var reloj = new Timer { Interval = 100 };
+                reloj.Tick += (s, e) =>
+                {
+                    try
+                    {
+                        p.Location = new Point(-5000, 100);
+                        if (p.AvisoAbierto) { p.CerrarAviso(); cerrado = Environment.TickCount; return; }
+                        if (Environment.TickCount - cerrado < 1500) return;
+                        int ahora = Environment.TickCount;
+                        if (fase == 0)
+                        {
+                            if (p.Ocupado || p.IntroActiva) return;
+                            if (++i >= plan.Count) { reloj.Stop(); p.Close(); return; }
+                            var (sk, dur, saltar) = plan[i];
+                            if (p.SkinNombre == sk) { p.AplicarSkin(sk == "Ellie" ? "Dybbuk" : "Ellie"); return; }
+                            p.AplicarSkin(sk); t0 = ahora; shots = 0; fase = 1;
+                            L($"{sk}{(saltar ? " (SALTAR)" : "")}: intro activa={p.IntroActiva}"); return;
+                        }
+                        int ms = ahora - t0;
+                        var pi = plan[i];
+                        if (fase == 1)
+                        {
+                            if (!p.IntroActiva && ms > 500) { L($"  terminada a {ms} ms, texto='{p.Status?.Text}'"); fase = 0; return; }
+                            if (pi.Item3) { if (ms > 1500) { p.SaltarIntro(); L("  SALTAR pulsado"); fase = 2; } return; }
+                            int[] marcas = { pi.Item2 / 5, pi.Item2 / 2, pi.Item2 * 17 / 20 };
+                            if (shots < 3 && ms > marcas[shots]) { Foto(p, $"{Id(pi.Item1)}_{shots + 1}"); shots++; }
+                            if (ms > 40000) { L("  TIMEOUT"); fase = 0; }
+                        }
+                        else if (fase == 2) { if (!p.IntroActiva) { L($"  tras SALTAR terminada a {ms} ms"); fase = 0; } else if (ms > 20000) { L("  TIMEOUT tras SALTAR"); fase = 0; } }
+                    }
+                    catch (Exception ex) { L("FALLO: " + ex); reloj.Stop(); p.Close(); }
+                };
+                p.Shown += (s, e) => reloj.Start();
+                Application.Run(p);
+            }
+            catch (Exception ex) { L("FALLO: " + ex); }
+            finally
+            {
+                if (skG != null) File.WriteAllBytes(skT, skG); else if (File.Exists(skT)) File.Delete(skT);
+                if (ajG != null) File.WriteAllBytes(ajT, ajG); else if (File.Exists(ajT)) File.Delete(ajT);
+                var er = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); L("errores internos: " + (File.Exists(er) ? File.ReadAllText(er).Length + " bytes" : "0"));
+            }
+        }
+    }
+}

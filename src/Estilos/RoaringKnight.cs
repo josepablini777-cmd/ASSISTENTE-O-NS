@@ -56,6 +56,59 @@ namespace Exe
             Sacudidor.Parar();
         }
 
+        // ================= intro: Transicion-Knight =================
+        const int KiTexto = 500, KiRugido = 3000, KiFin = 4700;
+        public override bool Intro(string msg)
+        {
+            var ent = G.Img("skins\\knight\\entrada.gif"); var roar = G.Img("skins\\knight\\roar.gif");
+            var ie = ent != null ? G.GifInfo(ent) : (0, new int[0]); var ir = roar != null ? G.GifInfo(roar) : (0, new int[0]);
+            if (ent != null) P.IRecursos.Add(ent); if (roar != null) P.IRecursos.Add(roar);
+            int t0 = 0; bool rugido = false;
+            const string txt = "* The Roaring Knight appeared.";
+            P.IntroOverlay(400, (g, W, H, p) =>
+            {
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                g.Clear(Color.Black);
+                float desp = (ms / 50) % 32;
+                using (var pg = new Pen(C(52, 18, 82), 1))
+                {
+                    for (float x = -32 + desp; x < W; x += 32) g.DrawLine(pg, x, 0, x, H);
+                    for (float y = -32 + desp; y < H; y += 32) g.DrawLine(pg, 0, y, W, y);
+                }
+                bool rug = ms >= KiRugido;
+                if (rug)
+                {
+                    double q = Math.Max(0.0, 1 - (ms - KiRugido) / 1500.0);
+                    using (var br = new SolidBrush(Color.FromArgb((int)(150 * q), 200, 0, 20))) g.FillRectangle(br, 0, 0, W, H);
+                    using (var pr = new Pen(Color.FromArgb((int)(230 * q), 255, 70, 70), 5))
+                        for (int i = 0; i < 14; i++) { double a = i * Math.PI / 7 + ms / 600.0; g.DrawLine(pr, (float)(W * 0.62), 120, (float)(W * 0.62 + Math.Cos(a) * 700), (float)(120 + Math.Sin(a) * 700)); }
+                }
+                var img = rug ? roar : ent; var inf = rug ? ir : ie;
+                if (img != null)
+                {
+                    int mm; if (rug) mm = ms; else { int tot = 0; foreach (var d in inf.Item2) tot += d; mm = Math.Min(ms, tot - 1); }
+                    G.GifFrame(img, inf, mm);
+                    var im0 = g.InterpolationMode; var po0 = g.PixelOffsetMode;
+                    g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+                    float s = rug ? 1.5f : 0.95f, iw = img.Width * s, ih = img.Height * s;
+                    g.DrawImage(img, (float)(W * 0.62 - iw / 2), (H - 90) - ih, iw, ih);
+                    g.InterpolationMode = im0; g.PixelOffsetMode = po0;
+                }
+                int n = Math.Max(0, Math.Min(txt.Length, (ms - KiTexto) / 45));
+                g.FillRectangle(Brushes.Black, 30, H - 82, W - 60, 66);
+                using (var pen = new Pen(Color.White, 3)) g.DrawRectangle(pen, 30, H - 82, W - 60, 66);
+                using (var f = FntP("Consolas", 18, FontStyle.Bold)) g.DrawString(txt.Substring(0, n), f, Brushes.White, 50, H - 66);
+                if (ms > KiFin - 500) using (var br = new SolidBrush(Color.FromArgb((int)Math.Min(255, (ms - KiFin + 500) / 2), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+            }, (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; Sonido("encuentro"); }
+                int ms = Environment.TickCount - t0;
+                if (ms >= KiRugido && !rugido) { rugido = true; Sonido("rugido"); }
+                if (ms > KiFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            }, msg);
+            return true;
+        }
+
         // ================= fondo y HUD =================
         public override void PintarEscena(Graphics g, int W, int H)
         {

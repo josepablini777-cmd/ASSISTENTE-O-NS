@@ -39,6 +39,130 @@ namespace Exe
             if (a.Base != b) { a.Base = b; if (a.Hasta == 0) P.ActorPose("D", b, 0); }
         }
 
+        // ================= intro: Transicion-Dybbuk =================
+        const int DyTitulo = 700, DyAsoma1 = 3200, DyColina = 6300, DyAsoma2 = 7900, DyAsoma3 = 10000, DyOscuro = 12700, DyJefe = 14200, DyLengua = 16900, DyFin = 18100;
+        static void DyAsoma(Graphics g, Image img, (int n, int[] del) inf, double cx, double bas, double alto, int tt, int dur)
+        {
+            if (img == null || tt < 0 || tt > dur) return;
+            GifFrame(img, inf, tt);
+            double sube = Math.Min(1.0, Math.Min(tt / 260.0, (dur - tt) / 260.0));
+            double iw = img.Width * alto / img.Height;
+            g.DrawImage(img, (float)(cx - iw / 2), (float)(bas - alto * sube), (float)iw, (float)alto);
+        }
+        public override bool Intro(string msg)
+        {
+            Image Cg(string campo) { var i = Img(K.S(campo)); if (i != null) P.IRecursos.Add(i); return i; }
+            var puerta = Cg("IntroPuerta"); var colina = Cg("IntroColina"); var jefe = Cg("IntroJefe"); var marco = Cg("IntroMarco");
+            var asoma = Cg("IntroAsoma"); var lap = Cg("Lapida"); var wsp = Cg("Wisp");
+            var asInf = asoma != null ? GifInfo(asoma) : (0, new int[0]);
+            int t0 = 0; var hechos = new System.Collections.Generic.HashSet<string>();
+            const string FU = "EdmundMcMillen_INTLv4";
+            P.IntroOverlay(600, (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                g.Clear(Color.Black);
+                if (ms < DyOscuro)
+                {
+                    if (ms < DyColina)
+                    {
+                        if (puerta != null) DibujarCubriendo(g, puerta, W, H, (float)(1.0 + ((double)ms / DyColina) * 0.22), 0.5f, 0.6f);
+                        DyAsoma(g, asoma, asInf, W * 0.78, H * 0.98, H * 0.42, ms - DyAsoma1, 1900);
+                    }
+                    else
+                    {
+                        if (colina != null) DibujarCubriendo(g, colina, W, H, (float)(1.10 - ((double)(ms - DyColina) / (DyOscuro - DyColina)) * 0.08), 0.5f, 0.5f);
+                        if (wsp != null)
+                            foreach (var q in new[] { new[] { 0.18, 0.0 }, new[] { 0.47, 2.1 }, new[] { 0.83, 4.2 } })
+                            {
+                                double fx = W * q[0] + Math.Sin(ms / 900.0 + q[1]) * 18, fy = H * 0.42 + Math.Sin(ms / 500.0 + q[1]) * 12;
+                                ImgAlfa(g, wsp, fx, fy, 26, 40, 0.75);
+                            }
+                        DyAsoma(g, asoma, asInf, W * 0.17, H * 0.98, H * 0.54, ms - DyAsoma2, 1800);
+                        DyAsoma(g, asoma, asInf, W * 0.80, H * 0.98, H * 0.46, ms - DyAsoma3, 2300);
+                    }
+                    if (marco != null) DibujarCubriendo(g, marco, W, H, 1f, 0.5f, 0.62f);
+                    if (ms >= DyTitulo && ms < DyTitulo + 4600)
+                    {
+                        int tq = ms - DyTitulo; double al = Math.Min(1.0, Math.Min(tq / 500.0, (4600 - tq) / 600.0));
+                        if (lap != null) ImgAlfa(g, lap, 22, 18, 56, 64, al);
+                        TextoContorno(g, "CAPÍTULO 3", FU, 14, 88, 24, C(150, 172, 186), 3, (int)(255 * al));
+                        TextoContorno(g, "THE BONEYARD", FU, 30, 86, 42, C(236, 234, 226), 5, (int)(255 * al));
+                    }
+                    if (ms >= DyAsoma3 + 300 && ms < DyAsoma3 + 2000) TextoContorno(g, "¡Cucú!", FU, 26, (float)(W * 0.80 - 100), (float)(H * 0.40), C(236, 234, 226), 5);
+                    if (ms > DyOscuro - 700) using (var br = new SolidBrush(Color.FromArgb((int)Math.Min(255, (ms - DyOscuro + 700) * 255 / 700), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                }
+                else if (ms < DyJefe)
+                {
+                    const string frase = "Ni la Muerte puede atraparme...";
+                    int n = Math.Max(0, Math.Min(frase.Length, (ms - DyOscuro - 150) / 32));
+                    float tw = AnchoTexto(frase, FU, 22);
+                    TextoContorno(g, frase.Substring(0, n), FU, 22, W / 2f - tw / 2, (float)(H * 0.66), C(236, 234, 226), 3);
+                    double ab = Math.Max(0.0, Math.Min(1.0, (ms - DyOscuro - 500) / 400.0));
+                    foreach (var ox in new[] { -38, 38 })
+                    {
+                        g.FillEllipse(Brushes.WhiteSmoke, (float)(W / 2.0 + ox - 22), (float)(H * 0.40 - 10 * ab), 44, (float)(20 * ab));
+                        g.FillRectangle(Brushes.Black, (float)(W / 2.0 + ox - 2), (float)(H * 0.40 - 9 * ab), 4, (float)(18 * ab));
+                    }
+                }
+                else
+                {
+                    int tq = ms - DyJefe;
+                    int sx = 0, sy = 0; if (tq < 450) { sx = App.Rnd.Next(-8, 9); sy = App.Rnd.Next(-6, 7); }
+                    var st = g.Save(); g.TranslateTransform(sx, sy);
+                    g.Clear(C(46, 50, 60));
+                    double cx = W * 0.66, cy = H * 0.55;
+                    using (var rayo = new SolidBrush(C(60, 66, 80)))
+                        for (int i = 0; i < 12; i++)
+                        {
+                            double a1 = i * Math.PI / 6 + tq / 2400.0, a2 = a1 + Math.PI / 12;
+                            g.FillPolygon(rayo, new[] { new PointF((float)cx, (float)cy), new PointF((float)(cx + Math.Cos(a1) * 1200), (float)(cy + Math.Sin(a1) * 1200)), new PointF((float)(cx + Math.Cos(a2) * 1200), (float)(cy + Math.Sin(a2) * 1200)) });
+                        }
+                    double q1 = Math.Min(1.0, tq / 380.0); double ease = 1 + 2.2 * Math.Pow(q1 - 1, 3) + 1.2 * Math.Pow(q1 - 1, 2);
+                    if (jefe != null)
+                    {
+                        double ih = H * 0.96, iw = jefe.Width * ih / jefe.Height, bob = Math.Sin(tq / 380.0) * 4;
+                        g.DrawImage(jefe, (float)(W * 0.66 - iw / 2 + (1 - ease) * W * 0.7), (float)(H - ih + 6 + bob), (float)iw, (float)ih);
+                    }
+                    double q2 = Math.Min(1.0, Math.Max(0.0, (tq - 150) / 320.0)); float ox2 = (float)((1 - q2) * -480);
+                    using (var br = new SolidBrush(Color.FromArgb(235, 18, 18, 22)))
+                        g.FillPolygon(br, new[] { new PointF(ox2, (float)(H * 0.30)), new PointF(ox2 + 430, (float)(H * 0.26)), new PointF(ox2 + 400, (float)(H * 0.70)), new PointF(ox2, (float)(H * 0.73)) });
+                    TextoContorno(g, "DYBBUK", FU, 62, ox2 + 26, (float)(H * 0.30), C(236, 234, 226), 8);
+                    TextoContorno(g, "JEFE  ·  THE BONEYARD", FU, 15, ox2 + 32, (float)(H * 0.53), C(226, 128, 146), 4);
+                    if (tq > 900) TextoContorno(g, "\"¡Pilla pilla! ¡Te toca!\"", FU, 13, ox2 + 32, (float)(H * 0.61), C(150, 172, 186), 3);
+                    g.Restore(st);
+                    if (tq < 140) using (var br = new SolidBrush(Color.FromArgb((int)(200 * (1 - tq / 140.0)), 255, 255, 255))) g.FillRectangle(br, 0, 0, W, H);
+                    if (ms >= DyLengua)
+                    {
+                        double lq = Math.Min(1.0, (ms - DyLengua) / 750.0); lq = 1 - (1 - lq) * (1 - lq);
+                        float alto = H + 120, punta = (float)(W + 40 - lq * (W + alto * 0.7));
+                        using (var rosa = new SolidBrush(C(222, 120, 138)))
+                        {
+                            g.FillEllipse(rosa, punta, -60, alto * 0.7f, alto);
+                            using (var pen = new Pen(C(22, 22, 26), 6)) g.DrawEllipse(pen, punta, -60, alto * 0.7f, alto);
+                            g.FillRectangle(rosa, punta + alto * 0.35f, -70, W + 100, alto + 20);
+                        }
+                        using (var surco = new Pen(C(186, 82, 104), 7) { StartCap = LineCap.Round }) g.DrawLine(surco, punta + 90, H / 2f, W + 60, H / 2f);
+                        using (var br = new SolidBrush(Color.FromArgb(120, 255, 230, 236))) g.FillEllipse(br, punta + 40, (float)(H * 0.22), 90, 40);
+                        using (var pap = new SolidBrush(C(204, 100, 120)))
+                        {
+                            var rn = new Random(7);
+                            for (int i = 0; i < 26; i++) g.FillEllipse(pap, punta + 70 + rn.Next(0, W + 60), rn.Next(20, H - 20), 7, 6);
+                        }
+                    }
+                }
+            }, (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; Sonido("intro"); }
+                int ms = Environment.TickCount - t0;
+                foreach (var ev in new[] { (DyAsoma1, "a1", "flip"), (DyAsoma2, "a2", "flip"), (DyAsoma3, "a3", "flip"), (DyJefe, "jefe", "zombie"), (DyLengua, "lengua", "lame") })
+                    if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
+                if (ms > DyFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= (int)(ov.Height / 5);
+            }, msg);
+            return true;
+        }
+
         // ================= escena =================
         public override void PintarEscena(Graphics g, int W, int H)
         {

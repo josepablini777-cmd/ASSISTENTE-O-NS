@@ -35,6 +35,147 @@ namespace Exe
             fondo = selfie = rojo = cian = null;
         }
 
+        // ================= intro: Transicion-Ellie =================
+        const int EBoom1 = 3300, ECirculo = 3800, EFlecha = 4400, EBoom2 = 5700, EGlitch = 6900, EEllie = 7500, EFin = 9800;
+        static string RevolverIntro(string t)
+        {
+            var a = t.ToCharArray(); const string cg = "#@$%&!?01/\\|<>{}[]~^*=+";
+            for (int i = 0; i < a.Length; i++) if (App.Rnd.Next(100) < 40) a[i] = cg[App.Rnd.Next(cg.Length)];
+            return new string(a);
+        }
+        public override bool Intro(string msg)
+        {
+            Image Cg(string campo) { var i = Img(K.S(campo)); if (i != null) P.IRecursos.Add(i); return i; }
+            var user = Cg("Usuario"); var fon = Cg("FondoImg"); var cuerpo = Cg("Gif");
+            Image ro = cuerpo != null ? Tinta(cuerpo, C(255, 30, 90), 300) : null, ci = cuerpo != null ? Tinta(cuerpo, C(60, 230, 255), 300) : null;
+            if (ro != null) P.IRecursos.Add(ro); if (ci != null) P.IRecursos.Add(ci);
+            int t0 = 0; var hechos = new HashSet<string>();
+            P.IntroOverlay(600, (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                if (ms < EBoom1)
+                {
+                    double lat = 0.5 + 0.5 * Math.Sin(ms / 140.0);
+                    g.Clear(Color.FromArgb(255, (int)(70 + 90 * lat), 0, (int)(8 + 10 * lat)));
+                    double ang = ms / 6.0;
+                    using (var br = new SolidBrush(Color.FromArgb(70, 255, 220, 200)))
+                        foreach (var desf in new[] { 0, 180 }) g.FillPie(br, W / 2f - 700, H / 2f - 700, 1400, 1400, (float)(ang + desf), 40);
+                    using (var amar = new SolidBrush(C(255, 210, 0)))
+                        foreach (var cy in new[] { 0, H - 30 })
+                        {
+                            g.FillRectangle(amar, 0, cy, W, 30);
+                            int desp = (ms / 12) % 40;
+                            for (int x = -40 + desp; x < W + 40; x += 40) g.FillPolygon(Brushes.Black, new[] { new PointF(x, cy), new PointF(x + 20, cy), new PointF(x + 5, cy + 30), new PointF(x - 15, cy + 30) });
+                        }
+                    if ((ms / 380) % 2 == 0)
+                    {
+                        float tw = AnchoTexto("ALERTA", "Impact", 64);
+                        TextoContorno(g, "ALERTA", "Impact", 64, W / 2f - tw / 2, (float)(H * 0.22), C(255, 230, 40), 9);
+                        foreach (var tx0 in new[] { W / 2f - tw / 2 - 86, W / 2f + tw / 2 + 18 })
+                        {
+                            var tri = new[] { new PointF(tx0 + 34, (float)(H * 0.24)), new PointF(tx0 + 68, (float)(H * 0.24 + 62)), new PointF(tx0, (float)(H * 0.24 + 62)) };
+                            using (var br = new SolidBrush(C(255, 230, 40))) g.FillPolygon(br, tri);
+                            using (var pen = new Pen(Color.Black, 5)) g.DrawPolygon(pen, tri);
+                            g.FillRectangle(Brushes.Black, tx0 + 30, (float)(H * 0.24 + 20), 8, 24);
+                            g.FillEllipse(Brushes.Black, tx0 + 29, (float)(H * 0.24 + 48), 10, 9);
+                        }
+                    }
+                    float tw2 = AnchoTexto("SELF INSERT DETECTADO", "Impact", 30);
+                    TextoContorno(g, "SELF INSERT DETECTADO", "Impact", 30, W / 2f - tw2 / 2, (float)(H * 0.58), C(255, 255, 255), 6);
+                }
+                else if (ms < EGlitch)
+                {
+                    g.Clear(C(14, 10, 18));
+                    using (var vig = new GraphicsPath())
+                    {
+                        vig.AddEllipse((float)(-W * 0.2), (float)(-H * 0.4), (float)(W * 1.4), (float)(H * 1.8));
+                        using (var pg = new PathGradientBrush(vig) { CenterColor = C(70, 40, 80), SurroundColors = new[] { C(14, 10, 18) } }) g.FillPath(pg, vig);
+                    }
+                    int sx = 0, sy = 0;
+                    foreach (var bt in new[] { EBoom1, EBoom2 }) if (ms >= bt && ms < bt + 350) { sx = App.Rnd.Next(-10, 11); sy = App.Rnd.Next(-8, 9); }
+                    var st = g.Save();
+                    if (user != null)
+                    {
+                        double sc = (W * 0.82) / user.Width, uw = user.Width * sc, uh = user.Height * sc;
+                        double ux = W / 2.0 - uw / 2, uy = H * 0.52 - uh / 2;
+                        double acx = ux + 22 * sc, acy = uy + 21.5 * sc, rad = 17 * sc;
+                        double z = 1.0 + (ms - EBoom1) / 30000.0;
+                        if (ms >= EBoom2) z = 1.0 + 1.1 * Math.Min(1.0, (ms - EBoom2) / 160.0);
+                        g.TranslateTransform((float)(acx + sx), (float)(acy + sy)); g.ScaleTransform((float)z, (float)z); g.TranslateTransform((float)-acx, (float)-acy);
+                        g.InterpolationMode = InterpolationMode.NearestNeighbor;
+                        g.DrawImage(user, (float)ux, (float)uy, (float)uw, (float)uh);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        if (ms >= ECirculo)
+                        {
+                            double q = Math.Min(1.0, (ms - ECirculo) / 450.0);
+                            using (var pc = new Pen(C(235, 20, 20), 7) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+                            {
+                                g.DrawArc(pc, (float)(acx - rad * 1.6), (float)(acy - rad * 1.45), (float)(rad * 3.2), (float)(rad * 2.9), -100, (float)(360 * q));
+                                if (q >= 1) g.DrawArc(pc, (float)(acx - rad * 1.5), (float)(acy - rad * 1.55), (float)(rad * 3.1), (float)(rad * 3.0), -80, 140);
+                            }
+                        }
+                        if (ms >= EFlecha)
+                        {
+                            double q = Math.Min(1.0, (ms - EFlecha) / 220.0);
+                            double px = acx + rad * 1.5 + (1 - q) * 300, py = acy + rad * 1.2 + (1 - q) * 200;
+                            double vx = 0.83, vy = 0.56, lar = 210, anc = 22, pun = 46, nx = -vy, ny = vx;
+                            double bx = px + vx * pun, by = py + vy * pun, ex = px + vx * lar, ey = py + vy * lar;
+                            var fl = new[] {
+                                new PointF((float)px, (float)py), new PointF((float)(bx + nx * anc * 2.2), (float)(by + ny * anc * 2.2)), new PointF((float)(bx + nx * anc), (float)(by + ny * anc)),
+                                new PointF((float)(ex + nx * anc), (float)(ey + ny * anc)), new PointF((float)(ex - nx * anc), (float)(ey - ny * anc)), new PointF((float)(bx - nx * anc), (float)(by - ny * anc)),
+                                new PointF((float)(bx - nx * anc * 2.2), (float)(by - ny * anc * 2.2)) };
+                            using (var br = new SolidBrush(C(235, 20, 20))) g.FillPolygon(br, fl);
+                            using (var pen = new Pen(Color.White, 3)) g.DrawPolygon(pen, fl);
+                        }
+                    }
+                    g.Restore(st);
+                    float tw = AnchoTexto("SELF INSERT DE ALE", "Impact", 42);
+                    TextoContorno(g, "SELF INSERT DE ALE", "Impact", 42, W / 2f - tw / 2 + sx, 12, C(255, 230, 40), 7);
+                    string pie = ms >= EBoom2 ? "ALE, ¿ERES TÚ?" : "(100% real, no fake)";
+                    float tw3 = AnchoTexto(pie, "Impact", 24);
+                    TextoContorno(g, pie, "Impact", 24, W / 2f - tw3 / 2, H - 46, C(255, 255, 255), 5);
+                    if (ms >= EBoom2 && ms < EBoom2 + 120) using (var br = new SolidBrush(Color.FromArgb(150, 255, 255, 255))) g.FillRectangle(br, 0, 0, W, H);
+                }
+                else
+                {
+                    g.Clear(C(16, 6, 16));
+                    if (fon != null) DibujarCubriendo(g, fon, W, H, 1f, 0.85f, 0.5f);
+                    if (ms >= EEllie && cuerpo != null)
+                    {
+                        double q = Math.Min(1.0, (ms - EEllie) / 1800.0);
+                        double ih = H * 0.96, iw = cuerpo.Width * ih / cuerpo.Height, ix = W * 0.72 - iw / 2, iy = H - ih, sep = 14 * (1 - q) + 2;
+                        ImgAlfa(g, ro, ix - sep, iy, iw, ih, 0.6);
+                        ImgAlfa(g, ci, ix + sep, iy, iw, ih, 0.6);
+                        g.DrawImage(cuerpo, (float)ix, (float)iy, (float)iw, (float)ih);
+                        string nom = ms < EEllie + 900 ? RevolverIntro("ELLIE VELÁZQUEZ") : "ELLIE VELÁZQUEZ";
+                        TextoContorno(g, nom, "Arial Black", 34, 27, (float)(H * 0.36), C(90, 230, 255), 1, 160);
+                        TextoContorno(g, nom, "Arial Black", 34, 33, (float)(H * 0.36), C(255, 40, 90), 1, 160);
+                        TextoContorno(g, nom, "Arial Black", 34, 30, (float)(H * 0.36), C(255, 236, 244), 6);
+                        if (ms >= EEllie + 600)
+                        {
+                            TextoContorno(g, "HUMANA CORRUPTA  ·  20 AÑOS", "Arial Black", 14, 34, (float)(H * 0.36 + 52), C(255, 92, 170), 3);
+                            TextoContorno(g, "SELF INSERT DE ALE  ·  ALE'S VERSION", "Arial Black", 11, 34, (float)(H * 0.36 + 76), C(90, 230, 255), 3);
+                        }
+                    }
+                    double fuerza = Math.Max(0.0, 1 - (ms - EGlitch) / 1300.0);
+                    var cols = new[] { C(255, 40, 80), C(90, 230, 255), C(255, 230, 60), C(150, 80, 255), C(255, 255, 255) };
+                    for (int i = 0; i < (int)(4 + 40 * fuerza); i++)
+                        using (var br = new SolidBrush(Color.FromArgb((int)(120 + 120 * fuerza), cols[App.Rnd.Next(5)].R, cols[App.Rnd.Next(5)].G, cols[App.Rnd.Next(5)].B)))
+                            g.FillRectangle(br, App.Rnd.Next(-40, W), App.Rnd.Next(0, H), App.Rnd.Next(10, (int)(40 + 300 * fuerza)), App.Rnd.Next(3, 14));
+                    if (ms > EFin - 500) using (var br = new SolidBrush(Color.FromArgb((int)Math.Min(255, (ms - EFin + 500) / 2), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                }
+            }, (ov, p) =>
+            {
+                if (p == 1) { t0 = Environment.TickCount; Sonido("sirena"); }
+                int ms = Environment.TickCount - t0;
+                foreach (var ev in new[] { (EBoom1, "b1", "boom"), (EFlecha, "f", "tele"), (EBoom2, "b2", "boom"), (EGlitch, "g", "glitch"), (EEllie, "e", "tele") })
+                    if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
+                if (ms > EFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            }, msg);
+            return true;
+        }
+
         // ================= escena =================
         public override void PintarEscena(Graphics g, int W, int H)
         {
