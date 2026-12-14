@@ -103,6 +103,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Diseño a tamaño base:** todo usa los mismos píxeles que c00lgui y se escala una sola vez.
   - Controles: `G.Escalar`. Fuentes de controles: `G.Fnt`.
   - Al pintar con `ScaleTransform(App.K)`: fuentes con `G.FntP`.
+- **Cambiar de tamaño (Ajustes > Tamaño):** los controles se escalan al crearlos, pero lo dibujado usa `App.K` al pintar. Por eso, al cambiar `App.K`, toda ventana ya creada se tiene que rehacer: `Herramientas.Reescalar()` (herramientas) y la propia ventana de Ajustes. Si añades otra ventana que se esconde en vez de cerrarse, métela en `Reescalar`.
 - **`[int]` de PowerShell redondea**, no trunca. Para copiar cálculos usa `Math.Round` (en `Logo.cs` es `Ri()`).
 - **Nombres prohibidos:** la ventana es `VentanaPanel` (no `Panel`, choca con WinForms) y el gancho es `AlAbrirApp` (no `App`). El espacio de nombres es `Exe`; las pruebas van en `Exe.Pruebas`.
 

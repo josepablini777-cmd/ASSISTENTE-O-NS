@@ -36,6 +36,37 @@ namespace Exe
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
         }
+        // Ajustes > Tamaño: las herramientas ya creadas se hicieron con la escala de antes (los controles se escalan al
+        // crearlos, pero lo dibujado usa App.K al pintar) y se veían rotas. Se tira la ventana y se hace otra; el trabajo
+        // (descarga, música, taller, editor) vive fuera de la ventana y sigue. Las que estaban escondidas se quedan escondidas.
+        public static void Reescalar()
+        {
+            var lista = new (Func<Form> ventana, Action mostrar)[]
+            {
+                (() => Descargador.vDsc, Descargador.Mostrar),
+                (() => Musica.Ventana, Musica.Mostrar),
+                (() => Taller.Ventana, () => Taller.Mostrar()),
+                (() => Editor.V, () => Editor.Mostrar()),
+            };
+            foreach (var (ventana, mostrar) in lista)
+            {
+                try
+                {
+                    var f = ventana();
+                    if (f == null || f.IsDisposed) continue;
+                    bool visible = f.Visible; var pos = f.Location;
+                    Ventanas.Remove(f);
+                    f.Dispose();
+                    mostrar();
+                    var n = ventana();
+                    if (n == null || n.IsDisposed) continue;
+                    n.Location = pos;
+                    if (!visible) n.Hide();
+                }
+                catch (Exception ex) { App.Log("Reescalar herramientas", ex); }
+            }
+        }
+
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {

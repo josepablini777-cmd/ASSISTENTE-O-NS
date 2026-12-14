@@ -43,6 +43,15 @@ namespace Exe
                 App.Aj.Tamano = nuevo; App.Aj.Guardar();
                 App.K = (float)(App.DpiBase * nuevo);
                 App.Panel.Construir(); Aplicar(); App.Panel.Decir("Tamaño cambiado.", "abiertos");
+                // las ventanas ya abiertas se hicieron con la escala de antes: se rehacen a la nueva
+                // (en c00lgui se quedaban con los botones del tamaño viejo y los dibujos del nuevo, y se veían rotas)
+                Herramientas.Reescalar();
+                var vieja = VAj; var pos = vieja.Location;
+                App.Panel.BeginInvoke(new Action(() =>
+                {
+                    try { vieja.Close(); vieja.Dispose(); } catch { }
+                    VAj = null; Mostrar(); if (VAj != null) VAj.Location = pos;
+                }));
             });
             Barra("Opacidad", "Opacidad", 40, 100);
             Casilla("Siempre encima de las demás ventanas", "Encima");
