@@ -16,6 +16,54 @@ namespace Exe
         static int antojo;
         int acc;
 
+        // ================= intro (Transicion-Zorro) =================
+        public override bool Intro(string msg)
+        {
+            var foto = Img("skins\\averi\\feliz.png");
+            P.IRecursos.Add(foto);
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(C(255, 240, 220));
+                var r = new Random(4);
+                Color[] cols = { C(230, 128, 56), C(214, 90, 40), C(240, 180, 70) };
+                for (int i = 0; i < 18; i++)
+                {
+                    int x = r.Next(0, W); double v = 3 + r.NextDouble() * 4; double y = ((r.Next(0, H) + p * v) % (H + 40)) - 20;
+                    var st = g.Save(); g.TranslateTransform((float)(x + Math.Sin((p + i) / 4.0) * 10), (float)y); g.RotateTransform((float)((p * 8 + i * 40) % 360));
+                    using (var b = new SolidBrush(cols[i % 3])) g.FillEllipse(b, -8, -4, 16, 8);
+                    g.Restore(st);
+                }
+                double t = Math.Min(1.0, p / 12.0), e = 1 - Math.Pow(1 - t, 3);
+                var st2 = g.Save();
+                g.TranslateTransform(W / 2f, (float)(-170 + e * 310)); g.RotateTransform((float)(-20 + e * 14));
+                using (var b = new SolidBrush(Color.FromArgb(60, 60, 30, 10))) g.FillRectangle(b, -104, -124, 220, 250);
+                g.FillRectangle(Brushes.White, -110, -130, 220, 250);
+                using (var b = new SolidBrush(C(255, 226, 190))) g.FillRectangle(b, -96, -116, 192, 152);
+                if (foto != null) g.DrawImage(foto, -96, -116, 192, 152);
+                using (var pen = new Pen(C(220, 200, 180), 1)) g.DrawRectangle(pen, -110, -130, 220, 250);
+                if (p >= 14)
+                    using (var f = FntP("Segoe Print", 13, FontStyle.Bold)) using (var b = new SolidBrush(C(110, 60, 30))) using (var fmt = new StringFormat { Alignment = StringAlignment.Center })
+                        g.DrawString("¡Hola! Soy Averi", f, b, new RectangleF(-108, 46, 216, 40), fmt);
+                g.Restore(st2);
+                if (p >= 20)
+                {
+                    double t2 = Math.Min(1.0, (p - 20) / 8.0);
+                    double by = -40 + t2 * 250 - Math.Abs(Math.Sin(t2 * Math.PI * 2)) * 30 * (1 - t2);
+                    Sandwich(g, W / 2f + 170, (float)by, 1.8f);
+                }
+                if (p >= 26)
+                    for (int i = 0; i < 5; i++) Corazon(g, (W / 2f - 200) + i * 100, 240 - (p - 26) * 5 - (i % 2) * 24, 12, (int)Math.Max(0, 255 - (p - 26) * 8));
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 8) Sonido("yip"); if (p == 26) Sonido("corazon"); if (p == 29) Sonido("comer");
+                if (p > 50) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(56, pintar, alTick, msg);
+            return true;
+        }
+
         public override void Entrar() { acc = 0; AveriClic(); }   // Construir-UI 'zorro'
 
         // ================= acciones =================

@@ -29,6 +29,69 @@ namespace Exe
         Image fondo;
         int acc; float fase;
 
+        // ================= intro (Transicion-Kaiju) =================
+        public override bool Intro(string msg)
+        {
+            var fnd = Img(K.S("IntroImg")); var ta = Img(K.S("Cartel")); var tb = Img(K.S("Cartel2"));
+            P.IRecursos.Add(fnd); P.IRecursos.Add(ta); P.IRecursos.Add(tb);
+            const string leyenda = "WMEW 99.9: \"¡OH, DIOS! ¡EL LAGARTO DEL TRUENO SE ESTÁ PELEANDO CON LA TORTUGA ESPACIAL! ¡SALGAN DE AHÍ!\"";
+            bool jp = false;
+            using (var ifc = new System.Drawing.Text.InstalledFontCollection()) foreach (var fa in ifc.Families) if (fa.Name == "Yu Gothic") jp = true;
+            const string EM = "EdmundMcMillen_INTLv4";
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                const int choque = 16;
+                int sx = 0, sy = 0; if (p >= choque && p <= choque + 9) { sx = App.Rnd.Next(-9, 10); sy = App.Rnd.Next(-7, 8); }
+                if (fnd != null) ImagenCubrir(g, fnd, -12 + sx, -8 + sy, W + 24, H + 16, 0.5f, 0.6f); else g.Clear(C(60, 50, 50));
+                using (var b = new SolidBrush(Color.FromArgb(70, 140, 50, 20))) g.FillRectangle(b, 0, 0, W, H);
+                if (p < choque)
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                    if ((p % 6) < 4) TextoContorno(g, "¡ÚLTIMA HORA!", EM, 34, W / 2 - 110, 24, C(255, 60, 50), 7);
+                }
+                double t = Math.Min(1.0, p / (double)choque), e = t * t;
+                if (ta != null) g.DrawImage(ta, (int)(-260 + e * (W / 2.0 - 10) + sx), 34 + sy, 216, 276);
+                if (tb != null) g.DrawImage(tb, (int)(W + 20 - e * (W / 2.0 + 30) + sx), 78 + sy, 268, 236);
+                if (p >= choque && p < choque + 3) using (var b = new SolidBrush(Color.FromArgb(220, 255, 250, 230))) g.FillRectangle(b, 0, 0, W, H);
+                if (p >= choque && p < choque + 20)
+                {
+                    int q = p - choque;
+                    for (int i = 0; i < 10; i++)
+                    {
+                        double ang = i * 36 * Math.PI / 180, d = 20 + q * 9, s = 30 + q * 3; int al = Math.Max(0, 200 - q * 10);
+                        using (var b = new SolidBrush(Color.FromArgb(al, 210, 200, 190)))
+                            g.FillEllipse(b, (float)(W / 2.0 + Math.Cos(ang) * d * 1.6 - s / 2), (float)(236 + Math.Sin(ang) * d * 0.4 - s / 2), (float)s, (float)(s * 0.7));
+                    }
+                }
+                if (p >= choque + 2)
+                {
+                    TextoContorno(g, "PYROPHINA", EM, 46, 16, 6, C(255, 120, 30), 8);
+                    TextoContorno(g, "ZARATANA", EM, 46, W - 20 - AnchoTexto("ZARATANA", EM, 46), 6, C(200, 190, 236), 8);
+                    double tam = 84 + Math.Max(0, choque + 8 - p) * 7;
+                    TextoContorno(g, "VS", EM, (float)tam, (float)(W / 2 - tam * 0.42), (float)(130 - tam * 0.6), C(255, 214, 60), 9);
+                }
+                if (p >= choque + 6 && jp)
+                    using (var f = FntP("Yu Gothic", 13, FontStyle.Bold)) using (var b = new SolidBrush(C(255, 236, 200))) using (var fmt = new StringFormat { Alignment = StringAlignment.Center })
+                        g.DrawString("ピロフィナ 対 ザラタナ", f, b, new RectangleF(0, 168, W, 26), fmt);
+                if (p >= 30)
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(225, 10, 8, 12))) g.FillRectangle(b, 0, H - 54, W, 54);
+                    using (var b = new SolidBrush(C(255, 200, 40))) g.FillRectangle(b, 0, H - 54, W, 3);
+                    int n = Math.Min(leyenda.Length, (p - 30) * 5);
+                    using (var f = FntP("TikaFont Adjusted", 11, FontStyle.Bold)) using (var b = new SolidBrush(C(255, 226, 120)))
+                        g.DrawString(leyenda.Substring(0, n), f, b, new RectangleF(14, H - 48, W - 28, 46));
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("radio"); if (p == 8) Sonido("pruge"); if (p == 12) Sonido("zruge"); if (p == 16) Sonido("pisoton");
+                if (p > 70) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(76, pintar, alTick, msg);
+            return true;
+        }
+
         public override void Entrar()
         {
             acc = 0;

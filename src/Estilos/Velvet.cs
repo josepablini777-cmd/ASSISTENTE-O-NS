@@ -27,6 +27,129 @@ namespace Exe
         int acc;
         static double Volumen => Math.Max(0.0, Math.Min(1.0, 0.6 * App.Aj.Volumen / 100.0));
 
+        // ================= intro (Transicion-Velvet) =================
+        int viT0; readonly HashSet<string> viHechos = new HashSet<string>();
+        const int VFicha = 1500, VRed = 4900, VBaja = 6200, VNombre = 7300, VFin = 9800;
+        static void TextoMarcadoV(Graphics g, string txt, Font f, float x, float y)
+        {
+            var col = C(226, 222, 230); float px = x;
+            using (var sf = (StringFormat)StringFormat.GenericTypographic.Clone())
+            {
+                sf.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces;
+                foreach (var trozo in System.Text.RegularExpressions.Regex.Split(txt, @"(\{[rgb]\})"))
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(trozo, @"^\{([rgb])\}$");
+                    if (m.Success) { col = m.Groups[1].Value == "r" ? C(230, 40, 50) : m.Groups[1].Value == "g" ? C(40, 220, 60) : C(226, 222, 230); continue; }
+                    if (trozo.Length == 0) continue;
+                    using (var br = new SolidBrush(col)) g.DrawString(trozo, f, br, px, y, sf);
+                    px += g.MeasureString(trozo, f, new PointF(0, 0), sf).Width;
+                }
+            }
+        }
+        public override bool Intro(string msg)
+        {
+            var carga = Img(K.S("Carga")); var vel = Img("skins\\velvet\\velvet.png");
+            P.IRecursos.Add(carga); P.IRecursos.Add(vel);
+            viT0 = 0; viHechos.Clear();
+            var lineas = K.L("IntroLineas");
+            var stats = new List<string>(K.L("IntroStats")); stats.AddRange(K.L("IntroPie"));
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                int ms = viT0 > 0 ? Environment.TickCount - viT0 : 0;
+                g.Clear(C(12, 5, 10));
+                using (var blanco = new SolidBrush(C(222, 218, 226)))
+                {
+                    if (ms < VRed)
+                    {
+                        using (var lin = new Pen(C(18, 255, 255, 255), 1)) for (int y = 0; y < H; y += 3) g.DrawLine(lin, 0, y, W, y);
+                        if (carga != null)
+                        {
+                            double ch = H * 0.9, cw = carga.Width * ch / carga.Height;
+                            var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = (float)Math.Min(1.0, ms / 700.0) };
+                            using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                            {
+                                ia.SetColorMatrix(cm);
+                                g.DrawImage(carga, new Rectangle((int)(W - cw - 30), (int)((H - ch) / 2), (int)cw, (int)ch), 0, 0, carga.Width, carga.Height, GraphicsUnit.Pixel, ia);
+                            }
+                        }
+                        int n = Math.Min(6, Math.Max(0, (ms - 150) / 80));
+                        TextoColor(g, "GUNSAW".Substring(0, n), "Consolas", 30, 26, 14, C(230, 30, 50), C(20, 4, 8), 4);
+                        if (ms < VFicha)
+                        {
+                            using (var f = FntP("Consolas", 10)) using (var b = new SolidBrush(C(150, 140, 156)))
+                                g.DrawString("cargando" + new string('.', (ms / 300) % 4), f, b, 30, 64);
+                        }
+                        else
+                        {
+                            using (var f = FntP("Consolas", 20, FontStyle.Bold)) g.DrawString("VELVET", f, blanco, 28, 56);
+                            using (var f9 = FntP("Consolas", 9))
+                            {
+                                for (int i = 0; i < lineas.Count; i++)
+                                {
+                                    int t0 = VFicha + 300 + i * 380; if (ms < t0) break;
+                                    int nn = Math.Min(lineas[i].Length, (ms - t0) / 12);
+                                    g.DrawString(lineas[i].Substring(0, nn), f9, blanco, 30, 96 + i * 16);
+                                }
+                                int tStats = VFicha + 300 + lineas.Count * 380;
+                                if (ms >= tStats) { int j = 0; foreach (var s in stats) { TextoMarcadoV(g, s, f9, 30, 200 + j * 16); j++; } }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        double q = Math.Min(1.0, (ms - VRed) / 1200.0);
+                        Red(g, (float)(W * 0.6), 0, (float)(H * 1.5 * q), C(190, 230, 225, 235), 13, 8, 172, Math.Max(1, (int)(8 * q)));
+                        Red(g, 0, 0, (float)(H * 0.8 * q), C(120, 230, 225, 235), 6, 0, 90, Math.Max(1, (int)(5 * q)));
+                        if (ms >= VBaja && vel != null)
+                        {
+                            double q2 = Math.Min(1.0, (ms - VBaja) / 900.0), ee = 1 - Math.Pow(1 - q2, 3);
+                            double vh = H * 0.92, vw = vel.Width * vh / vel.Height;
+                            double vx = W * 0.74 - vw / 2 + Math.Sin(ms / 700.0) * 3, vy = (1 - ee) * (-vh) + ee * (H - vh);
+                            using (var pen = new Pen(C(200, 230, 225, 235), 1.5f)) g.DrawLine(pen, (float)(vx + vw * 0.47), 0, (float)(vx + vw * 0.47), (float)(vy + vh * 0.06));
+                            g.DrawImage(vel, (float)vx, (float)vy, (float)vw, (float)vh);
+                            double al = Math.Max(0.0, Math.Min(1.0, (ms - VBaja - 900) / 400.0));
+                            if (al > 0)
+                                foreach (var oo in D.Arr(K["Ojos"]))
+                                {
+                                    var o = D.Arr(oo); if (o.Length < 3) continue;
+                                    double ox = vx + D.Num(o[0], 0) * vw, oy = vy + D.Num(o[1], 0) * vh, rad = 12 * D.Num(o[2], 1);
+                                    using (var gp = new GraphicsPath())
+                                    {
+                                        gp.AddEllipse((float)(ox - rad), (float)(oy - rad), (float)(2 * rad), (float)(2 * rad));
+                                        using (var br = new PathGradientBrush(gp) { CenterColor = C((int)(230 * al), 255, 40, 60), SurroundColors = new[] { C(0, 255, 0, 30) } })
+                                            g.FillPath(br, gp);
+                                    }
+                                }
+                        }
+                        if (ms >= VNombre)
+                        {
+                            double q3 = Math.Min(1.0, (ms - VNombre) / 400.0), ee = 1 - Math.Pow(1 - q3, 3);
+                            TextoColor(g, "VELVET", "Consolas", 54, (float)(36 - (1 - ee) * 320), 60, C(236, 228, 232), C(140, 10, 30), 8);
+                            if (ms >= VNombre + 450) TextoColor(g, "Arachnid  ·  14/14 species  ·  Gunsaw", "Consolas", 13, 42, 132, C(230, 60, 80), C(20, 4, 8), 4);
+                            if (ms >= VNombre + 1000)
+                            {
+                                string txt = "Hola, cielo... ¿te has perdido?"; int n = Math.Min(txt.Length, (ms - VNombre - 1000) / 60);
+                                TextoColor(g, txt.Substring(0, n), "Segoe UI", 19, 44, 170, C(255, 255, 255), C(90, 10, 30), 5);
+                            }
+                        }
+                    }
+                }
+                if (ms < 400) using (var b = new SolidBrush(Color.FromArgb((int)(255 * (1 - ms / 400.0)), 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { viT0 = Environment.TickCount; MusicaOn(); }
+                int ms = Environment.TickCount - viT0;
+                foreach (var ev in new[] { Tuple.Create(VRed, "escupe"), Tuple.Create(VBaja, "siseo"), Tuple.Create(VBaja + 900, "latido") })
+                    if (ms >= ev.Item1 && viHechos.Add(ev.Item2)) Sonido(ev.Item2);
+                if (ms > VFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(400, pintar, alTick, msg);
+            return true;
+        }
+
         public override void Entrar() { acc = 0; TrampaT = 0; Mueve = -1; }
         public override void Salir()
         {

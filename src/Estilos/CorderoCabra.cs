@@ -26,6 +26,62 @@ namespace Exe
         void Son(string c) { ultimoSon = Environment.TickCount; Sonido(c); }
         void Cara2(string clave, int ms) { if (P.ActorIds.Count >= 2) P.ActorPose(P.ActorIds[1], clave, ms); }
 
+        // ================= intro (Transicion-Culto) =================
+        public override bool Intro(string msg)
+        {
+            var fnd = Img(K.S("IntroImg")); var ca = Img(K.S("Cartel")); var cb = Img(K.S("Cartel2"));
+            P.IRecursos.Add(fnd); P.IRecursos.Add(ca); P.IRecursos.Add(cb);
+            const string leyenda = "\"Hay otro, viviendo más allá de tu reflejo... Ahora, joven dios. Te estaban esperando.\"";
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                g.Clear(C(10, 4, 6));
+                if (fnd != null)
+                {
+                    double z = 1.12 - Math.Min(1.0, p / 60.0) * 0.12; double fw = W * z, fh = H * z;
+                    ImagenCubrir(g, fnd, (float)((W - fw) / 2), (float)((H - fh) / 2), (float)fw, (float)fh, 0.5f, 0.4f);
+                    using (var b = new SolidBrush(Color.FromArgb((int)(255 - Math.Min(1.0, p / 12.0) * 120), 10, 2, 4))) g.FillRectangle(b, 0, 0, W, H);
+                }
+                double cx = W / 2.0, cy = 132;
+                if (p >= 6)
+                {
+                    float ang = (float)Math.Min(360, (p - 6) * 24);
+                    using (var pen = new Pen(C(220, 40, 54), 4))
+                    { g.DrawArc(pen, (float)(cx - 118), (float)(cy - 118), 236, 236, -90, ang); g.DrawArc(pen, (float)(cx - 104), (float)(cy - 104), 208, 208, 90, ang); }
+                }
+                double ab = Math.Min(1.0, p / 10.0);
+                if (ab > 0)
+                {
+                    using (var b = new SolidBrush(C(70, 10, 16))) g.FillEllipse(b, (float)(cx - 64), (float)(cy - 38 * ab), 128, (float)(76 * ab));
+                    using (var b = new SolidBrush(C(230, 34, 44))) g.FillEllipse(b, (float)(cx - 24), (float)(cy - 24 * ab), 48, (float)(48 * ab));
+                    g.FillEllipse(Brushes.Black, (float)(cx - 6), (float)(cy - 18 * ab), 12, (float)(36 * ab));
+                }
+                if (p >= 14)
+                {
+                    double t = Math.Min(1.0, (p - 14) / 8.0), e = 1 - Math.Pow(1 - t, 3);
+                    if (ca != null) g.DrawImage(ca, (int)(-220 + e * 270), 34, 200, 188);
+                    if (cb != null) g.DrawImage(cb, (int)(W + 20 - e * 270), 34, 200, 188);
+                }
+                if (p >= 22) TextoContorno(g, "EL CORDERO", "Palatino Linotype", 30, 40, 214, C(236, 50, 60), 7);
+                if (p >= 26) TextoContorno(g, "LA CABRA", "Palatino Linotype", 30, W - 210, 214, C(186, 126, 236), 7);
+                if (p >= 30) TextoContorno(g, "ALIANZA IMPÍA", "Palatino Linotype", 26, (float)(cx - 112), 4, C(238, 226, 200), 7);
+                if (p >= 34)
+                {
+                    using (var b = new SolidBrush(Color.FromArgb(215, 0, 0, 0))) g.FillRectangle(b, 0, H - 44, W, 44);
+                    int n = Math.Min(leyenda.Length, (p - 34) * 4);
+                    using (var f = FntP("Palatino Linotype", 10, FontStyle.Italic)) using (var b = new SolidBrush(C(210, 170, 240)))
+                        g.DrawString(leyenda.Substring(0, n), f, b, new RectangleF(14, H - 40, W - 28, 38));
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("templo"); if (p == 4) Sonido("invocar"); if (p == 16) Sonido("balido"); if (p == 22) Sonido("enfado"); if (p == 30) Sonido("campana");
+                if (p > 62) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(68, pintar, alTick, msg);
+            return true;
+        }
+
         public override void Entrar()
         {
             acc50 = acc4000 = 0;

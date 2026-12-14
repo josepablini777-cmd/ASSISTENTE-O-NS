@@ -47,6 +47,93 @@ namespace Exe
         static int Cuota => Math.Min(60, 20 + 4 * (App.Aj.AngelaDia - 1));
         static double Volumen => Math.Max(0.0, Math.Min(1.0, 0.55 * App.Aj.Volumen / 100.0));
 
+        // ================= intro (Transicion-Lobo) =================
+        static Bitmap hexIntro;
+        int aiT0; readonly HashSet<string> aiHechos = new HashSet<string>();
+        const int IDia = 2600, IAngela = 5400, INombre = 6000, IFin = 8800;
+        static void CadC(Graphics g, string s, double tam, FontStyle st, Color c, RectangleF r)
+        {
+            using (var f = FntP(Bah, tam, st)) using (var b = new SolidBrush(c)) using (var fmt = new StringFormat { Alignment = StringAlignment.Center }) g.DrawString(s, f, b, r, fmt);
+        }
+        static void Cad(Graphics g, string s, double tam, FontStyle st, Color c, float x, float y)
+        { using (var f = FntP(Bah, tam, st)) using (var b = new SolidBrush(c)) g.DrawString(s, f, b, x, y); }
+        static void Rel(Graphics g, Color c, float x, float y, float w, float h) { using (var b = new SolidBrush(c)) g.FillRectangle(b, x, y, w, h); }
+
+        public override bool Intro(string msg)
+        {
+            if (hexIntro == null) hexIntro = Intros.Hexagonos(616, 344, C(60, 255, 170, 40));
+            var dia = Img(K.S("IntroDia")); var fnd = Img(K.S("FondoImg")); var ang = Img("skins\\angela\\a_angela.png");
+            P.IRecursos.Add(dia); P.IRecursos.Add(fnd); P.IRecursos.Add(ang);
+            aiT0 = 0; aiHechos.Clear();
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                int ms = aiT0 > 0 ? Environment.TickCount - aiT0 : 0;
+                g.Clear(C(6, 8, 11));
+                if (ms < IDia)
+                {
+                    g.DrawImage(hexIntro, 0, 0, W, H);
+                    string t1 = "LOBOTOMY CORPORATION"; int n = Math.Min(t1.Length, Math.Max(0, (ms - 200) / 55));
+                    CadC(g, t1.Substring(0, n), 26, FontStyle.Bold, C(255, 176, 50), new RectangleF(0, H / 2 - 64, W, 46));
+                    if (ms >= 1500) CadC(g, "Face the Fear, Build the Future", 12, FontStyle.Regular, C(80, 210, 200), new RectangleF(0, H / 2 - 14, W, 24));
+                    if (ms >= 1900) Rel(g, C(255, 176, 50), W / 2 - 170, H / 2 + 18, 340, 2);
+                }
+                else if (ms < IAngela && dia != null)
+                {
+                    DibujarCubriendo(g, dia, W, H, 1.0f + (ms - IDia) / 12000f, 0.55f, 0.5f);
+                    double q = Math.Min(1.0, (ms - IDia) / 350.0);
+                    Rel(g, C(196, 36, 36), (float)(24 - (1 - q) * 200), 22, 168, 48);
+                    Cad(g, "DÍA " + App.Aj.AngelaDia, 24, FontStyle.Bold, Color.White, (float)(34 - (1 - q) * 200), 24);
+                    if (ms >= IDia + 900)
+                    {
+                        Rel(g, C(170, 6, 8, 11), 0, H - 40, W, 40);
+                        Cad(g, "Manager conectado.  Angela: en línea.", 11, FontStyle.Regular, C(220, 232, 240), 24, H - 32);
+                    }
+                }
+                else if (fnd != null)
+                {
+                    DibujarCubriendo(g, fnd, W, H, 1.0f + (ms - IAngela) / 9000f, 0.6f, 0.5f);
+                    Degradado(g, 0, 0, (float)(W * 0.62), H, C(220, 8, 10, 14), C(0, 8, 10, 14), 0);
+                    if (ang != null)
+                    {
+                        double q = Math.Min(1.0, (ms - IAngela) / 600.0), ee = 1 - Math.Pow(1 - q, 3);
+                        double nh = H * 0.98, nw = ang.Width * nh / ang.Height;
+                        g.DrawImage(ang, (float)(W * 0.78 - nw / 2 + (1 - ee) * W * 0.4), (float)(H - nh + Math.Sin(ms / 600.0) * 2), (float)nw, (float)nh);
+                    }
+                    if (ms >= INombre)
+                    {
+                        double q = Math.Min(1.0, (ms - INombre) / 400.0), ee = 1 - Math.Pow(1 - q, 3);
+                        TextoColor(g, "ANGELA", Bah, 56, (float)(40 - (1 - ee) * 320), 58, C(236, 240, 244), C(40, 30, 10), 8);
+                        Rel(g, C(255, 176, 50), (float)(44 - (1 - ee) * 320), 128, 230, 3);
+                        if (ms >= INombre + 450) TextoColor(g, "Asistente IA  ·  Lobotomy Corporation", Bah, 14, 46, 138, C(255, 176, 50), C(20, 14, 4), 4);
+                        if (ms >= INombre + 1000)
+                        {
+                            string txt = "Buenos días, Manager."; int n = Math.Min(txt.Length, (ms - INombre - 1000) / 60);
+                            TextoColor(g, txt.Substring(0, n), Bah, 20, 48, 176, C(255, 255, 255), C(30, 40, 50), 5);
+                        }
+                    }
+                }
+                if (ms < 500) Rel(g, Color.FromArgb((int)(255 * (1 - ms / 500.0)), 0, 0, 0), 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { aiT0 = Environment.TickCount; MusicaOn(); }
+                int ms = Environment.TickCount - aiT0;
+                foreach (var ev in new[] { Tuple.Create(300, "trabajo"), Tuple.Create(IDia, "pebox"), Tuple.Create(IAngela, "fin") })
+                    if (ms >= ev.Item1 && aiHechos.Add(ev.Item2)) Sonido(ev.Item2);
+                if (ms > IFin && P.IPaso < P.ITotal - 10) P.IPaso = P.ITotal - 10;
+                if (p > P.ITotal - 10)
+                {
+                    int W = ov.Width, H = ov.Height, banda = W * (p - (P.ITotal - 10)) / 10;
+                    var reg = new Region(new Rectangle(0, 0, W, H));
+                    reg.Exclude(new Rectangle((W - banda) / 2, 0, banda, H));
+                    var viejo = ov.Region; ov.Region = reg; viejo?.Dispose();
+                }
+            };
+            P.IntroOverlay(400, pintar, alTick, msg);
+            return true;
+        }
+
         public override void Entrar()
         {
             FiltroT = 0; CaraAct = "main"; CaraHasta = 0; acc = 0;

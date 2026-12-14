@@ -21,5 +21,29 @@ namespace Exe
             if (pfImg != null) G.DibujarCubriendo(g, pfImg, W, H, 1f, 0.5f, 0.5f);
         }
         public static void ProeliumSoltar() { pfImg?.Dispose(); pfImg = null; pfIdx = -1; }
+
+        // Fondo-Hexagonos: malla de hexágonos (usada por la intro de Angela)
+        public static Bitmap Hexagonos(int W, int H, Color color)
+        {
+            var bmp = new Bitmap(W, H);
+            using (var g = Graphics.FromImage(bmp))
+            using (var pen = new Pen(color, 1))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                double r = 13, hw = Math.Sqrt(3) * r; int j = 0;
+                for (double y = 0; y < H + r; y += 1.5 * r)
+                {
+                    double off = (j % 2 != 0) ? hw / 2 : 0;
+                    for (double x = off; x < W + hw; x += hw)
+                    {
+                        var pts = new PointF[6];
+                        for (int q = 0; q < 6; q++) { double a = Math.PI / 180 * (60 * q - 30); pts[q] = new PointF((float)(x + r * Math.Cos(a)), (float)(y + r * Math.Sin(a))); }
+                        g.DrawPolygon(pen, pts);
+                    }
+                    j++;
+                }
+            }
+            return bmp;
+        }
     }
 }
