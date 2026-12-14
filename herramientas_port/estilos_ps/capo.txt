@@ -1,0 +1,458 @@
+##### ESTILO 'capo' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2116
+'capo' {
+            # la sala de la recepción del Pulgar, desenfocada y oscurecida a la izquierda para los botones
+            $g.Clear((C 30 12 14))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            Degradado $g 0 0 420 $H (ARGB 230 24 8 10) (ARGB 185 24 8 10) 0
+            Degradado $g 420 0 90 $H (ARGB 185 24 8 10) (ARGB 0 24 8 10) 0
+            Degradado $g 400 200 ($W - 400) ($H - 200) (ARGB 0 16 6 6) (ARGB 190 16 6 6) 90
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 185 46 12 16))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 200 160 90), 2)), $pan); $pan.Dispose()
+            Degradado $g 0 0 $W 52 (C 74 16 22) (C 26 6 8) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 214 176 100))), 0, 50, $W, 2)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 10 2 4))), 0, 52, $W, 3)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10312
+'capo' { Sonido-De $nombre 'baston' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10374
+'capo' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 74 18 24), (C 20 6 8), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 26 6 8) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10429
+'capo' { $pt = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(220, $fx * 16), 240, 170, 70), 3); $g.DrawRectangle($pt, 12, 40, ($W - 24), ($H - 56)); $pt.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10694
+'capo' {
+            $e = $script:kc
+            if ($e -and ($e.Pendiente -or $e.Ataque)) { }
+            elseif ($e -and $e.Acto -eq 1 -and $r -lt 30) { Decir (Azar $(if ($r -lt 15) { $k.BorisAtaca } else { $k.KatrielAtaca })) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14601
+'capo' { Decir 'Algo se ha roto. Katriel, anótelo. Boris, encuentre al responsable.' }
+
+##### RAMA del switch en function Lanzar — línea 15165
+'capo' { Kc-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15221
+'capo' { Decir "No dispone de $($item.Nombre). Se le abrirá la versión web. Con su permiso." }
+
+##### RAMA del switch en function Lanzar — línea 15261
+'capo' { Decir "$($item.Nombre) no se encuentra. Alguien no ha cumplido una orden. Katriel, averígüelo." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15367
+'capo' { Transicion-Kalo $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20295
+'capo' { Kc-Pintar $g $k $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20820
+'capo' { Kc-Clic $id }
+
+##### SECCIÓN líneas 7789-8079
+# ================= KALO (Library of Ruina): LA RECEPCIÓN DEL PULGAR II =================
+# Un combate de Library of Ruina en dos actos (ficha en lore\personajes\Kalo.md):
+# - ACTO 1: pelean sus dos Capos, BORIS (puños americanos) y KATRIEL (fusil con bayoneta). Kalo los mira sentado.
+#   Por su pasiva "Órdenes del Jefe" llevan 1 de Protección (−1 al daño).
+# - Clic en uno = un choque de dados como en el juego: tu dado contra el suyo; si ganas le haces ese daño,
+#   si pierde tu dado te ataca él. Cada app = una página de combate sin oposición contra uno de ellos.
+# - Al caer cada uno suelta su libro ("Libro de Boris obtenido") y queda en el suelo. Con los dos caídos: VICTORY
+#   del Acto 1 ("El telón del Acto 1 cae...") y entra KALO (bastón y pistola de chispa; cada 3.er choque, dado +1).
+# - Al caer Kalo: su libro, el VICTORY final ("Telón para la recepción de El Pulgar II") y la recepción vuelve a empezar.
+$KcTiempos = @{ Victoria = 100; TrasCaer = 1500; Banner = 2800; Lunge = 380 }
+$KcEnemigos = @{
+    B = @{ Nombre = 'Boris'; Rango = 'Capo'; HP = 90; Dado = @(3, 7); Sonido = 'golpe'; Lista = 'Boris' }
+    K = @{ Nombre = 'Katriel'; Rango = 'Capo'; HP = 89; Dado = @(2, 7); Sonido = 'tajo'; Lista = 'Katriel' }
+    C = @{ Nombre = 'Kalo'; Rango = 'Sottocapo'; HP = 94; Dado = @(4, 9); Sonido = 'disparo'; Lista = 'Kalo' }
+}
+$script:kc = $null
+function Kc-Reset {
+    if (-not $script:kc) {
+        $script:kc = @{ Acto = 1; HP = @{ B = 90; K = 89; C = 94 }; Muere = @{}; Libros = 0; Suelo = (New-Object System.Collections.ArrayList)
+            Banner = $null; Ataque = $null; Choques = 0; Escena = 1; Pendiente = $null; HudClave = '' }
+    }
+}
+# quién se ve: en el Acto 1 Boris y Katriel (si siguen en pie); en el Acto 2, Kalo
+function Kc-Actores {
+    $e = $script:kc; if (-not $e) { return }
+    foreach ($id in @('B', 'K', 'C')) {
+        $a = $script:actores[$id]; if (-not $a) { continue }
+        $ver = if ($id -eq 'C') { $e.Acto -ge 2 -and $e.HP.C -gt 0 } else { $e.Acto -eq 1 -and $e.HP[$id] -gt 0 }
+        if ($e.Muere.ContainsKey($id)) { $ver = $true }
+        $a.Visible = [bool]$ver
+        if (-not $e.Muere.ContainsKey($id)) { $a.Alfa = 1.0 }
+    }
+}
+function Kc-Invalidar {
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](290 * $Z))))
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](264 * $Z), [int](410 * $Z), [int](56 * $Z))))
+}
+function Kc-Vivos {
+    $e = $script:kc
+    if ($e.Acto -ge 2) { return @(@('C') | Where-Object { $e.HP.C -gt 0 }) }
+    return @(@('B', 'K') | Where-Object { $e.HP[$_] -gt 0 -and -not $e.Muere.ContainsKey($_) })
+}
+function Kc-Lista($id, $que) { return (Azar $script:skin["$($KcEnemigos[$id].Lista)$que"]) }
+# daño a un enemigo (con la Protección de las Órdenes del Jefe en el Acto 1)
+function Kc-Danar($id, $dmg) {
+    $e = $script:kc; $a = $script:actores[$id]
+    if ($e.Acto -eq 1) { $dmg = [Math]::Max(1, $dmg - 1) }
+    $e.HP[$id] = [Math]::Max(0, $e.HP[$id] - $dmg)
+    if ($a) { Actor-Golpe $id; $r = $a.Rect; Flotante "$dmg" ($r[0] + $r[2] / 2 - 10 + $Rnd.Next(-16, 17)) ($r[1] + 40 + $Rnd.Next(0, 30)) (C 255 236 210) 22 'Palatino Linotype' }
+    Sonido 'golpe'
+    if ($e.HP[$id] -le 0) { Kc-Cae $id } elseif ($Rnd.Next(100) -lt 40) { Decir (Kc-Lista $id 'Golpe') }
+}
+# cae: suelta su libro; con los dos Capos caídos (o Kalo) llega la victoria
+function Kc-Cae($id) {
+    $e = $script:kc; $ahora = [Environment]::TickCount; $a = $script:actores[$id]
+    $e.Muere[$id] = $ahora; $e.Libros++
+    $nom = $KcEnemigos[$id].Nombre
+    $e.Banner = @{ Txt = "Libro de $nom obtenido"; T0 = $ahora }
+    if ($a) { $r = $a.Rect; [void]$e.Suelo.Add(@{ X = $r[0] + $r[2] / 2 - 12; Y = [Math]::Min($r[1] + $r[3] - 14, 248); T0 = $ahora }) }
+    Sonido 'libro'
+    Decir-Fijo (Kc-Lista $id 'Cae') 'x'
+    if ($id -eq 'C') { $e.Pendiente = @{ Que = 'final'; T = $ahora + $KcTiempos.TrasCaer + 600 } }
+    elseif (@(Kc-Vivos).Count -eq 0) { $e.Pendiente = @{ Que = 'acto1'; T = $ahora + $KcTiempos.TrasCaer } }
+}
+# un choque de dados (tu clic contra su dado)
+function Kc-Clic($id) {
+    Kc-Reset; $e = $script:kc; $k = $script:skin
+    if ($id -notin @(Kc-Vivos) -or $e.Ataque -or $e.Pendiente) { return }
+    $en = $KcEnemigos[$id]; $e.Escena++
+    $tuyo = $Rnd.Next(2, 9)
+    $suyo = $Rnd.Next($en.Dado[0], $en.Dado[1] + 1)
+    if ($id -eq 'C') { $e.Choques++; if ($e.Choques % 3 -eq 0) { $suyo++ } }
+    Sonido 'dado'
+    $a = $script:actores[$id]; $r = $a.Rect
+    Flotante "$tuyo" ($r[0] - 6) ($r[1] + 96) (C 120 200 255) 20 'Palatino Linotype'
+    Flotante "$suyo" ($r[0] + $r[2] - 20) ($r[1] + 96) (C 255 110 90) 18 'Palatino Linotype'
+    if ($tuyo -gt $suyo) { Kc-Danar $id $tuyo }
+    elseif ($tuyo -eq $suyo) { Sonido 'choque'; Flotante 'EMPATE' ($r[0] + 20) ($r[1] + 60) (C 240 230 200) 14 'Palatino Linotype' }
+    else {
+        # gana su dado: te ataca él
+        $e.Ataque = @{ Id = $id; T0 = [Environment]::TickCount }
+        Sonido $(if ($id -eq 'K' -and $Rnd.Next(100) -lt 30) { 'disparo' } elseif ($id -eq 'C' -and $Rnd.Next(2) -eq 0) { 'baston' } else { $en.Sonido })
+        Decir (Kc-Lista $id 'Ataca')
+    }
+    Kc-Invalidar
+}
+# cada app = una página de combate sin oposición
+function Kc-App($linea) {
+    Kc-Reset; $e = $script:kc
+    $vivos = @(Kc-Vivos)
+    if ($vivos.Count -eq 0 -or $e.Pendiente) { Decir $linea; return }
+    $id = $vivos[$Rnd.Next($vivos.Count)]; $e.Escena++
+    $dmg = 5 + $Rnd.Next(0, 8)
+    Flotante 'PÁGINA DE COMBATE' 430 150 (C 255 214 120) 12 'Palatino Linotype'
+    Kc-Danar $id $dmg
+    if ($e.HP[$id] -gt 0 -and $Rnd.Next(100) -lt 50) { Decir $linea }
+    Kc-Invalidar
+}
+function Kc-Entra-Kalo {
+    $e = $script:kc; if (-not $e -or $script:skin.Estilo -ne 'capo') { return }
+    $e.Acto = 2; $e.Muere.Remove('B'); $e.Muere.Remove('K'); $e.Choques = 0
+    Kc-Actores
+    $a = $script:actores['C']; if ($a) { $a.Salto = 10 }
+    Sonido 'baston'
+    Decir-Fijo (Azar $script:skin.KaloEntra) 'x'
+    Kc-Invalidar
+}
+function Kc-Reiniciar {
+    $e = $script:kc; if (-not $e -or $script:skin.Estilo -ne 'capo') { return }
+    $e.Acto = 1; $e.HP = @{ B = 90; K = 89; C = 94 }; $e.Muere = @{}; $e.Suelo.Clear(); $e.Choques = 0; $e.Banner = $null
+    Kc-Actores
+    foreach ($id in @('B', 'K')) { $a = $script:actores[$id]; if ($a) { $a.Salto = 10 } }
+    Sonido 'baston'
+    Decir-Fijo (Azar $script:skin.Reinicio) 'x'
+    Kc-Invalidar
+}
+function Kc-Tick {
+    Kc-Reset; $e = $script:kc; $ahora = [Environment]::TickCount
+    $escena = $false
+    # su ataque: se lanza hacia ti y vuelve
+    if ($e.Ataque) {
+        $q = ($ahora - $e.Ataque.T0) / [double]$KcTiempos.Lunge; $a = $script:actores[$e.Ataque.Id]
+        if ($q -ge 1) { if ($a) { $a.OX = 0 }; $e.Ataque = $null } elseif ($a) { $a.OX = [int](-34 * [Math]::Sin($q * [Math]::PI)) }
+        $escena = $true
+    }
+    # los que caen se desvanecen
+    foreach ($id in @($e.Muere.Keys)) {
+        $a = $script:actores[$id]; $q = ($ahora - $e.Muere[$id]) / 700.0
+        if ($q -ge 1) { $e.Muere.Remove($id); if ($a) { $a.Visible = $false; $a.Alfa = 1.0 } } elseif ($a) { $a.Alfa = [Math]::Max(0.0, 1 - $q) }
+        $escena = $true
+    }
+    if ($e.Banner) { if ($ahora - $e.Banner.T0 -gt $KcTiempos.Banner) { $e.Banner = $null }; $escena = $true }
+    # pantallas de victoria (cuando no hay otra intro en marcha)
+    if ($e.Pendiente -and $ahora -ge $e.Pendiente.T -and -not $script:transicion) {
+        $que = $e.Pendiente.Que; $e.Pendiente = $null
+        if ($que -eq 'acto1') { $script:iDespues = { Kc-Entra-Kalo }; Kc-Victoria 1 }
+        else { $script:iDespues = { Kc-Reiniciar }; Kc-Victoria 2 }
+        return
+    }
+    if ($escena) { Kc-Invalidar }
+    $clave = "$($e.HP.B)|$($e.HP.K)|$($e.HP.C)|$($e.Acto)|$($e.Libros)|$($e.Escena)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; Kc-Invalidar }
+}
+# el libro (icono de la pantalla de Library of Ruina): un hexágono dorado con un libro abierto
+function Kc-Icono-Libro($g, $x, $y, $tam, $al) {
+    $c = $tam / 2; $pts = [System.Drawing.PointF[]]@(for ($i = 0; $i -lt 6; $i++) { $an = [Math]::PI / 3 * $i - [Math]::PI / 6; New-Object System.Drawing.PointF([float]($x + $c + $c * [Math]::Cos($an)), [float]($y + $c + $c * [Math]::Sin($an))) })
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.8)) 30 18 8))), $pts)
+    $g.DrawPolygon((New-Object System.Drawing.Pen((ARGB $al 240 170 70), [float]([Math]::Max(1.2, $tam / 26)))), $pts)
+    $pl = New-Object System.Drawing.Pen((ARGB $al 250 200 110), [float]([Math]::Max(1, $tam / 34)))
+    $g.DrawBezier($pl, [float]($x + $c), [float]($y + $tam * 0.32), [float]($x + $c - $tam * 0.12), [float]($y + $tam * 0.26), [float]($x + $tam * 0.28), [float]($y + $tam * 0.28), [float]($x + $tam * 0.22), [float]($y + $tam * 0.32))
+    $g.DrawBezier($pl, [float]($x + $c), [float]($y + $tam * 0.32), [float]($x + $c + $tam * 0.12), [float]($y + $tam * 0.26), [float]($x + $tam * 0.72), [float]($y + $tam * 0.28), [float]($x + $tam * 0.78), [float]($y + $tam * 0.32))
+    foreach ($s in @(-1, 1)) {
+        $g.DrawLine($pl, [float]($x + $c + $s * $tam * 0.28), [float]($y + $tam * 0.32), [float]($x + $c + $s * $tam * 0.28), [float]($y + $tam * 0.66))
+        $g.DrawLine($pl, [float]($x + $c + $s * $tam * 0.28), [float]($y + $tam * 0.66), [float]($x + $c), [float]($y + $tam * 0.72))
+    }
+    $g.DrawLine($pl, [float]($x + $c), [float]($y + $tam * 0.32), [float]($x + $c), [float]($y + $tam * 0.72)); $pl.Dispose()
+}
+# letras doradas con resplandor naranja (el estilo de los carteles de Library of Ruina); devuelve el ancho
+function Kc-Neon($g, $txt, $tam, $cx, $y, $al) {
+    $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $gp.AddString($txt, (Familia 'Palatino Linotype'), 1, [float]$tam, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericTypographic)
+    $bb = $gp.GetBounds(); $mt = New-Object System.Drawing.Drawing2D.Matrix; $mt.Translate([float]($cx - $bb.Width / 2 - $bb.X), [float]($y - $bb.Y)); $gp.Transform($mt)
+    foreach ($p in @(@(16, 26), @(10, 46), @(5, 90))) { $pn = New-Object System.Drawing.Pen((ARGB ([int]($p[1] * $al / 255)) 255 140 40), [float]$p[0]); $pn.LineJoin = 'Round'; $g.DrawPath($pn, $gp); $pn.Dispose() }
+    $bb = $gp.GetBounds()
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush($bb, (ARGB $al 255 236 190), (ARGB $al 214 140 60), 90)
+    $g.FillPath($br, $gp); $br.Dispose()
+    $g.DrawPath((New-Object System.Drawing.Pen((ARGB $al 110 50 14), 1.5)), $gp)
+    $w = $bb.Width; $gp.Dispose(); return $w
+}
+# adornos: rizos a los lados de la gema turquesa y una línea con volutas debajo
+function Kc-Adornos($g, $cx, $y, $ancho, $al, $gema = $true) {
+    $pa = New-Object System.Drawing.Pen((ARGB $al 230 160 80), 1.6)
+    foreach ($s in @(-1, 1)) {
+        $g.DrawBezier($pa, [float]($cx + $s * 16), [float]($y + 10), [float]($cx + $s * 60), [float]($y - 8), [float]($cx + $s * 90), [float]($y + 26), [float]($cx + $s * 130), [float]($y + 8))
+        $g.DrawBezier($pa, [float]($cx + $s * 130), [float]($y + 8), [float]($cx + $s * 150), [float]($y), [float]($cx + $s * 170), [float]($y + 16), [float]($cx + $s * ($ancho / 2)), [float]($y + 16))
+        $g.DrawEllipse($pa, [float]($cx + $s * 96 - 5), [float]($y + 4), 10, 10)
+    }
+    if (-not $gema) { $pa.Dispose(); return }
+    $gm = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$cx, [float]($y - 14))), (New-Object System.Drawing.PointF([float]($cx + 9), [float]($y + 4))), (New-Object System.Drawing.PointF([float]$cx, [float]($y + 22))), (New-Object System.Drawing.PointF([float]($cx - 9), [float]($y + 4))))
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.3)) 60 230 210))), [float]($cx - 20), [float]($y - 14), 40, 40)
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB $al 70 220 200))), $gm); $g.DrawPolygon((New-Object System.Drawing.Pen((ARGB $al 200 255 245), 1)), $gm)
+    $pa.Dispose()
+}
+# la pantalla de VICTORY (1 = fin del Acto 1, 2 = fin de la recepción)
+function Kc-Victoria($tipo) {
+    $script:kvTipo = $tipo; $script:kvT0 = 0; $script:kvFondo = Cargar-Img $script:skin.FondoImg
+    $script:iRecursos = @($script:kvFondo)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
+        $ms = if ($script:kvT0 -gt 0) { [Environment]::TickCount - $script:kvT0 } else { 0 }
+        $al = [int](255 * [Math]::Min(1.0, $ms / 450.0))
+        $g.Clear((C 6 4 3))
+        if ($script:kvTipo -eq 1) {
+            if ($script:kvFondo) { [void](Dibujar-Cubriendo $g $script:kvFondo $W $H 1.05 0.5 0.5) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 8 4 2))), 0, 0, $W, $H)
+        } else {
+            # columnas de letras doradas que caen (como los libros de la Biblioteca deshaciéndose en letras)
+            $fl = FntP('Palatino Linotype', 8, [System.Drawing.FontStyle]::Bold); $abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+            for ($c = 0; $c -lt 26; $c++) {
+                $x = if ($c -lt 13) { 14 + $c * 15 } else { $W - 14 - ($c - 13) * 15 - 10 }
+                for ($f = 0; $f -lt 22; $f++) {
+                    $yy = (($f * 15 + $ms / (40 + ($c % 5) * 9)) % ($H + 20)) - 10
+                    $ch = $abc[($c * 7 + $f * 3 + [int]($ms / 300)) % 26]
+                    $g.DrawString("$ch", $fl, (New-Object System.Drawing.SolidBrush((ARGB ([int]((60 + (($c * 13 + $f * 7) % 120)) * $al / 255)) 230 190 120))), [float]$x, [float]$yy)
+                }
+            }
+            # hojas de papel y lucecitas en las esquinas
+            for ($i = 0; $i -lt 16; $i++) {
+                $esq = $i % 4; $bx = if ($esq % 2) { $W - 60 } else { 60 }; $by = if ($esq -lt 2) { 30 } else { $H - 30 }
+                $px = $bx + [Math]::Sin($ms / 700.0 + $i) * 50; $py = $by + [Math]::Cos($ms / 900.0 + $i * 1.7) * 26
+                $st = $g.Save(); $g.TranslateTransform([float]$px, [float]$py); $g.RotateTransform([float](($ms / 12.0 + $i * 40) % 360))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](220 * $al / 255)) 250 248 240))), -7, -4, 14, 8); $g.Restore($st)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](180 * $al / 255)) 255 210 120))), [float]($px + 20), [float]($py - 10), 5, 5)
+            }
+        }
+        # marco: dobles líneas doradas arriba y abajo
+        $pm = New-Object System.Drawing.Pen((ARGB ([int]($al * 0.7)) 200 150 80), 1)
+        foreach ($yy in @(8, 12, ($H - 12), ($H - 8))) { $g.DrawLine($pm, 10, [float]$yy, [float]($W - 10), [float]$yy) }
+        $pm.Dispose()
+        $cy = if ($script:kvTipo -eq 1) { $H * 0.30 } else { $H * 0.18 }
+        $esc = 1.0 + 0.12 * [Math]::Max(0.0, 1 - $ms / 500.0)
+        Kc-Adornos $g ($W / 2) ($cy - 22) 340 $al
+        [void](Kc-Neon $g 'VICTORY' (58 * $esc) ($W / 2) ($cy + 2) $al)
+        Kc-Adornos $g ($W / 2) ($cy + 78) 300 ([int]($al * 0.8)) $false
+        if ($script:kvTipo -eq 1) {
+            $txt = 'El telón del Acto 1 cae sobre la Planta de Obras Generales'
+            $fs = FntP('Palatino Linotype', 13, [System.Drawing.FontStyle]::Regular); $tw = $g.MeasureString($txt, $fs).Width
+            if ($ms -gt 500) { $g.DrawString($txt, $fs, (New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Min(1.0, ($ms - 500) / 400.0))) 246 240 230))), [float](($W - $tw) / 2), [float]($cy + 112)) }
+        } else {
+            # el escudo del Pulgar y el telón en turquesa
+            $sx = $W / 2; $sy = $cy + 104
+            $esc2 = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($sx - 24), [float]$sy)), (New-Object System.Drawing.PointF([float]($sx + 24), [float]$sy)), (New-Object System.Drawing.PointF([float]($sx + 22), [float]($sy + 30))), (New-Object System.Drawing.PointF([float]$sx, [float]($sy + 52))), (New-Object System.Drawing.PointF([float]($sx - 22), [float]($sy + 30))))
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.85)) 40 20 6))), $esc2)
+            $g.DrawPolygon((New-Object System.Drawing.Pen((ARGB $al 240 170 70), 2.5)), $esc2)
+            $g.DrawLine((New-Object System.Drawing.Pen((ARGB $al 220 40 30), 5)), [float]($sx - 18), [float]($sy + 34), [float]($sx + 16), [float]($sy + 8))
+            $txt = 'Telón para la recepción de El Pulgar II'
+            $fs = FntP('Palatino Linotype', 14, [System.Drawing.FontStyle]::Regular); $tw = $g.MeasureString($txt, $fs).Width
+            if ($ms -gt 600) { $a2 = [int](255 * [Math]::Min(1.0, ($ms - 600) / 400.0)); $g.DrawString($txt, $fs, (New-Object System.Drawing.SolidBrush((ARGB ([int]($a2 * 0.4)) 40 255 240))), [float](($W - $tw) / 2 + 1), [float]($sy + 63)); $g.DrawString($txt, $fs, (New-Object System.Drawing.SolidBrush((ARGB $a2 60 230 230))), [float](($W - $tw) / 2), [float]($sy + 62)) }
+        }
+        if ($ms -gt 4000) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]([Math]::Min(255, ($ms - 4000) / 2.0))) 0 0 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:kvT0 = [Environment]::TickCount; Sonido 'victoria' }
+        if ([Environment]::TickCount - $script:kvT0 -gt 4500 -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay $KcTiempos.Victoria $pintar $alTick $null
+}
+function Kc-Pintar($g, $k, $W, $H) {
+    $e = $script:kc; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $g.SmoothingMode = 'AntiAlias'
+    # los libros que han soltado, en el suelo
+    foreach ($l in $e.Suelo) { Kc-Icono-Libro $g $l.X $l.Y 24 230 }
+    # barras de vida encima de cada uno (estilo Library of Ruina)
+    foreach ($id in @(Kc-Vivos)) {
+        $a = $script:actores[$id]; if (-not $a -or -not $a.Visible) { continue }
+        $en = $KcEnemigos[$id]; $r = $a.Rect; $bx = $r[0] + $r[2] / 2 - 50 + $a.OX; $by = [Math]::Max(58, $r[1] - 10)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 14 8 6))), [float]$bx, [float]$by, 100, 16)
+        $g.DrawString("$($en.Nombre)  ·  $($en.Rango)", (FntP('Palatino Linotype', 6.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 240 210 150))), [float]($bx + 2), [float]($by - 1))
+        $q = $e.HP[$id] / [double]$en.HP
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 20 16))), [float]($bx + 2), [float]($by + 10), 96, 4)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 60 40))), [float]($bx + 2), [float]($by + 10), [float](96 * $q), 4)
+        $g.DrawString("$($e.HP[$id])", (FntP('Palatino Linotype', 6.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($bx + 102), [float]($by + 4))
+        if ($e.Acto -eq 1) { $g.DrawString('PROT 1', (FntP('Palatino Linotype', 6, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 160 200 255))), [float]($bx - 34), [float]($by + 3)) }
+    }
+    # "Libro de X obtenido" (como en el juego)
+    if ($e.Banner) {
+        $q = ($ahora - $e.Banner.T0) / [double]$KcTiempos.Banner; $al = [int](255 * [Math]::Min(1.0, [Math]::Min($q * 6, (1 - $q) * 4)))
+        if ($al -gt 0) {
+            $bx = 408; $by = 60
+            Degradado $g ($bx + 20) ($by + 10) 330 30 (ARGB ([int]($al * 0.9)) 120 70 20) (ARGB 0 60 30 10) 0
+            $pl = New-Object System.Drawing.Pen((ARGB $al 240 170 70), 1)
+            $g.DrawLine($pl, [float]($bx + 20), [float]($by + 9), [float]($bx + 340), [float]($by + 9)); $g.DrawLine($pl, [float]($bx + 20), [float]($by + 41), [float]($bx + 340), [float]($by + 41)); $pl.Dispose()
+            Kc-Icono-Libro $g $bx ($by - 2) 52 $al
+            $g.DrawString($e.Banner.Txt, (FntP('Palatino Linotype', 12, [System.Drawing.FontStyle]::Regular)), (New-Object System.Drawing.SolidBrush((ARGB $al 250 226 170))), [float]($bx + 58), [float]($by + 13))
+        }
+    }
+    # abajo: la recepción, el acto y los libros del Pulgar conseguidos
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 264, 402, 54)))) {
+        $oro = (C 236 196 116)
+        $g.DrawString('RECEPCIÓN  ·  EL PULGAR II', (FntP('Palatino Linotype', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($oro)), 14, 268)
+        $acto = if ($e.Acto -ge 2) { 'ACTO 2  ·  Kalo, Sottocapo' } else { 'ACTO 1  ·  Boris y Katriel' }
+        $g.DrawString($acto, (FntP('Palatino Linotype', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 250 236 200))), 14, 282)
+        $g.DrawString("ESCENA $($e.Escena)", (FntP('Palatino Linotype', 7, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 170 120))), 14, 300)
+        $g.DrawString("LIBROS DEL PULGAR: $($e.Libros)", (FntP('Palatino Linotype', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($oro)), 214, 268)
+        for ($i = 0; $i -lt [Math]::Min(8, $e.Libros); $i++) { Kc-Icono-Libro $g (214 + $i * 22) 283 20 230 }
+    }
+}
+
+
+##### FUNCIÓN Transicion-Kalo — líneas 14383-14462
+function Transicion-Kalo($final) {
+    $k = $script:skin
+    $script:kiR1 = Cargar-Img $k.Recepcion1; $script:kiR2 = Cargar-Img $k.Recepcion2; $script:kiFondo = Cargar-Img $k.FondoImg
+    $script:kiB = Cargar-Img 'skins\kalo\boris_intro.png'; $script:kiC = Cargar-Img 'skins\kalo\kalo_intro.png'; $script:kiK = Cargar-Img 'skins\kalo\katriel_intro.png'
+    $script:iRecursos = @($script:kiR1, $script:kiR2, $script:kiFondo, $script:kiB, $script:kiC, $script:kiK)
+    $script:kiT0 = 0; $script:kiHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $KT = $KcIntro
+        $ms = if ($script:kiT0 -gt 0) { [Environment]::TickCount - $script:kiT0 } else { 0 }
+        $g.Clear((C 8 5 3))
+        if ($ms -lt $KT.Vineta) {
+            # 1) la sala de la recepción, con zoom lento hacia Kalo
+            $q = $ms / [double]$KT.Vineta
+            if ($script:kiR1) { [void](Dibujar-Cubriendo $g $script:kiR1 $W $H (1.15 + 0.25 * $q) 0.55 0.45) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 110 10 5 2))), 0, 0, $W, $H)
+            $al = [int](255 * [Math]::Min(1.0, [Math]::Max(0.0, ($ms - 400) / 600.0)))
+            if ($al -gt 0) {
+                Kc-Adornos $g ($W / 2) ($H - 112) 380 $al
+                [void](Kc-Neon $g 'LA RECEPCIÓN DEL PULGAR' 34 ($W / 2) ($H - 88) $al)
+                $fs = FntP('Palatino Linotype', 9, [System.Drawing.FontStyle]::Italic); $sub = 'Star of the City  ·  Library of Ruina'
+                $g.DrawString($sub, $fs, (New-Object System.Drawing.SolidBrush((ARGB $al 236 220 190))), [float](($W - $g.MeasureString($sub, $fs).Width) / 2), [float]($H - 40))
+            }
+        } elseif ($ms -lt $KT.Trio) {
+            # 2) la viñeta de la recepción II, recorrida de izquierda a derecha, con la regla de Kalo
+            $q = ($ms - $KT.Vineta) / [double]($KT.Trio - $KT.Vineta)
+            if ($script:kiR2) { [void](Dibujar-Cubriendo $g $script:kiR2 $W $H 1.25 (0.2 + 0.6 * $q) 0.45) }
+            if ($ms - $KT.Vineta -lt 200) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - ($ms - $KT.Vineta) / 200.0))) 255 255 255))), 0, 0, $W, $H) }
+            $txt = '«Recuerde su sitio y respete nuestras reglas.»'; $n = [Math]::Min($txt.Length, [int](($ms - $KT.Vineta - 500) / 50))
+            if ($n -gt 0) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 0 0 0))), 0, ($H - 60), $W, 60)
+                Texto-Color $g $txt.Substring(0, $n) 'Palatino Linotype' 21 30 ($H - 48) (C 250 236 210) (C 60 30 10) 4
+            }
+        } else {
+            # 3) los tres: Boris, Kalo y Katriel, uno a uno, con su nombre y su rango
+            $q = $ms - $KT.Trio
+            if ($script:kiFondo) { [void](Dibujar-Cubriendo $g $script:kiFondo $W $H 1.1 0.5 0.5) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 12 6 4))), 0, 0, $W, $H)
+            $trio = @(@($script:kiB, 0.2, 'BORIS', 'Capo', 0), @($script:kiK, 0.8, 'KATRIEL', 'Capo', 500), @($script:kiC, 0.5, 'KALO', 'Sottocapo', 1100))
+            foreach ($t3 in $trio) {
+                $img = $t3[0]; $ti = $q - $t3[4]; if (-not $img -or $ti -lt 0) { continue }
+                $qs = [Math]::Min(1.0, $ti / 500.0); $es = 1 - [Math]::Pow(1 - $qs, 3)
+                $alto = if ($t3[2] -eq 'KALO') { $H * 1.05 } else { $H * 0.92 }
+                $ancho = $img.Width * $alto / $img.Height
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$es; $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                $x0 = $W * $t3[1] - $ancho / 2; $y0 = $H - $alto + (1 - $es) * 30
+                $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x0, [int]$y0, [int]$ancho, [int]$alto)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+                if ($ti -gt 250) {
+                    $al = [int](255 * [Math]::Min(1.0, ($ti - 250) / 300.0)); $cx = $W * $t3[1]; $ny = $H - 70
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.7)) 0 0 0))), [float]($cx - 80), [float]($ny - 4), 160, 44)
+                    [void](Kc-Neon $g $t3[2] 24 $cx $ny $al)
+                    $fr = FntP('Palatino Linotype', 8.5, [System.Drawing.FontStyle]::Italic); $tw = $g.MeasureString($t3[3], $fr).Width
+                    $g.DrawString($t3[3], $fr, (New-Object System.Drawing.SolidBrush((ARGB $al 236 210 160))), [float]($cx - $tw / 2), [float]($ny + 24))
+                }
+            }
+            $qf = ($ms - ($KT.Fin - 500)) / 500.0
+            if ($qf -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Min(1.0, $qf))) 0 0 0))), 0, 0, $W, $H) }
+        }
+        # motas doradas
+        $tt = $ms / 1000.0
+        for ($i = 0; $i -lt 22; $i++) {
+            $px = ($i * 137 + 40) % $W + [Math]::Sin($tt + $i) * 8; $py = $H - (($tt * (16 + ($i % 7) * 4) + $i * 61) % ($H + 20))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB (60 + ($i % 5) * 25) 255 200 120))), [float]$px, [float]$py, [float](2 + $i % 3), [float](2 + $i % 3))
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $KT = $KcIntro
+        if ($p -eq 1) { $script:kiT0 = [Environment]::TickCount; Kc-Reset }
+        $ms = [Environment]::TickCount - $script:kiT0
+        foreach ($ev in @(@(300, 'baston'), @($KT.Vineta, 'libro'), @($KT.Trio, 'golpe'), @(($KT.Trio + 500), 'tajo'), @(($KT.Trio + 1100), 'baston'))) {
+            $cl = "$($ev[0])"
+            if ($ms -ge $ev[0] -and -not $script:kiHechos.ContainsKey($cl)) { $script:kiHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $KT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 7889
+}
+function Kc-Entra-Kalo {
+    $e = $script:kc; if (-not $e -or $script:skin.Estilo -ne 'capo') { return }
+    $e.Acto = 2; $e.Muere.Remove('B'); $e.Muere.Remove('K'); $e.Choques = 0
+    Kc-Actores
+--- línea 7898
+}
+function Kc-Reiniciar {
+    $e = $script:kc; if (-not $e -or $script:skin.Estilo -ne 'capo') { return }
+    $e.Acto = 1; $e.HP = @{ B = 90; K = 89; C = 94 }; $e.Muere = @{}; $e.Suelo.Clear(); $e.Choques = 0; $e.Banner = $null
+    Kc-Actores
+--- línea 8798
+    if ($k.Estilo -eq 'ojo') { Vl-Tick }
+    if ($k.Estilo -eq 'tigre') { Lh-Tick }
+    if ($k.Estilo -eq 'capo') { Kc-Tick }
+    if ($k.Estilo -eq 'sfoth') { Sh-Tick }
+    if ($k.Estilo -eq 'mago') { Ar-Tick }
+--- línea 21050
+        if ($k.Estilo -eq 'sfoth') { Sh-Reset; Sh-Actores } else { $script:sh = $null }
+        # Kalo: guarda el acto, la vida de los tres y los libros mientras sea la skin activa
+        if ($k.Estilo -eq 'capo') { Kc-Reset; Kc-Actores } else { $script:kc = $null }
+        if ($k.Estilo -eq 'tigre') { Lh-Reset; Lh-Actores } elseif ($script:lh -or $script:lhIconos.Count) { $script:lh = $null; Lh-Liberar }
+        if ($k.Estilo -eq 'ojo') { Vl-Reset; Vl-Actores } elseif ($script:vl -or $script:vlIconos.Count) { $script:vl = $null; Vl-Liberar }

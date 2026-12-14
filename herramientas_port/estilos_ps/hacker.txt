@@ -1,0 +1,80 @@
+##### ESTILO 'hacker' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Azar, C, Decir, Decir-Fijo, Invalidar-Escena, Pc-Usuario, Ruta, Seleccionar-Frame, Sonido, Sonido-De, Voz-Culto, Voz-Teto
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Glitch
+
+##### RAMA del switch en function Abrir-Invitado — línea 10329
+'hacker' { try { if ($script:aj.Sonido) { [System.Media.SystemSounds]::Hand.Play() } } catch {} }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10343
+'hacker' { $p = New-Object System.Drawing.Pen((C 30 0 0), 1); for ($y = 30; $y -lt $H; $y += 4) { $g.DrawLine($p, 0, $y, $W, $y) }; $cab = (C 0 0 0) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10398
+'hacker' { for ($i = 0; $i -lt 4; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush(@((C 255 0 0), (C 255 255 255), (C 0 255 255))[$Rnd.Next(3)])), $Rnd.Next(-40, $W), $Rnd.Next(0, $H), $Rnd.Next(40, 200), $Rnd.Next(1, 5)) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10591
+'hacker' { if ($r -lt 50) { Glitch 6 (Azar $k.Idle) } else { Decir (Azar $k.Idle) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14570
+'hacker' { Glitch 8 '> error interceptado. todo bajo control.' }
+
+##### RAMA del switch en function Lanzar — línea 15101
+'hacker' { Glitch 3 $linea }
+
+##### RAMA del switch en function Lanzar — línea 15189
+'hacker' { Decir "> $($item.Nombre) not found. redirecting to web..." }
+
+##### RAMA del switch en function Lanzar — línea 15229
+'hacker' { Glitch 6 "> ERROR: $($item.Nombre) resisted the hack" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15335
+'hacker' { Glitch 10 $msg }
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2562
+    }
+    $txt = $script:twTexto.Substring(0, $script:twPos)
+    if ($script:skin.Estilo -eq 'hacker' -and ($escribiendo -or ([Math]::Floor($script:twTick / 15) % 2 -eq 0))) { $txt += '_' }
+    if ($script:status.Text -ne $txt) { $script:status.Text = $txt; Ajustar-Texto }
+    Leer-Texto $escribiendo
+--- línea 10565
+        }
+    } else {
+        if ($script:skin.Estilo -eq 'hacker') { Glitch 3 "> $txt" } else { Decir-Fijo $txt 'abiertos' 0 }
+    }
+    Efectos-Linea $quien $txt
+--- línea 15092
+            default { Mostrar-Taller; $normal = 'Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.' }
+        }
+        if (-not $propia) { Decir $normal } elseif ($k.Estilo -eq 'hacker') { Glitch 3 $propia } else { Decir $propia }
+        return
+    }
+--- línea 15274
+    $grid.Controls.Clear()
+    $script:bi = 0
+    $hacker = $script:skin.Estilo -in @('hacker', 'mlg', 'gunsaw')
+    # el texto de la página vuelve a su tamaño normal (el menú Skins lo hace más pequeño)
+    $script:lblPag.Font = Fnt($script:lblPag.Font.FontFamily.Name, 10, $script:lblPag.Font.Style)
+--- línea 17464
+        $k = $script:skin; $l = Azar $k.Gratis
+        if (-not $l) { if ($normal) { Decir $normal }; return }
+        if ($k.Estilo -eq 'hacker') { Glitch 3 $l } else { Decir $l }
+    } catch {}
+}
+--- línea 19969
+    $script:modoSkins = $false
+    if ($nombre -eq $prev) { Mostrar-Pagina; return }
+    if ($Skins[$nombre].Estilo -eq 'hacker') {
+        # el panel "se rompe" y renace como c00lgui
+        Glitch 14 @{ Skin = $nombre; Prev = $prev }
+--- línea 20963
+    $bAjustes.Add_Click({ Mostrar-Ajustes })
+    $form.Controls.Add($bAjustes)
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { Hover-Color $bAjustes }
+
+    $script:grid = New-Object System.Windows.Forms.Panel
+--- línea 20994
+    $status.ForeColor = $k.StatusColor
+    $form.Controls.AddRange(@($bSkins, $bMin, $bCerrar, $grid, $bAnt, $lblPag, $bSig, $status))
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { foreach ($b in @($bSkins, $bMin, $bCerrar, $bAnt, $bSig)) { Hover-Color $b } }
+
+    if ($k.Estilo -eq 'web') {

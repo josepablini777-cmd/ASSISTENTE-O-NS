@@ -94,6 +94,77 @@ namespace Exe
             catch { return (1, new[] { 100 }); }
         }
 
+        // Gif-Frame: pone el fotograma que toca en el milisegundo ms (en bucle)
+        public static void GifFrame(Image img, (int n, int[] del) info, int ms)
+        {
+            if (img == null || info.n <= 1) return;
+            int tot = 0; foreach (var d in info.del) tot += d;
+            int t = ((ms % tot) + tot) % tot, i = 0;
+            while (i < info.n - 1 && t >= info.del[i]) { t -= info.del[i]; i++; }
+            img.SelectActiveFrame(new FrameDimension(img.FrameDimensionsList[0]), i);
+        }
+
+        // Imagen-Cubrir: la imagen llena el rectángulo recortando lo que sobre (ax, ay = 0..1 de dónde se recorta)
+        public static void ImagenCubrir(Graphics g, Image img, float x, float y, float w, float h, float ax = 0.5f, float ay = 0.5f)
+        {
+            if (img == null) return;
+            float s = Math.Max(w / img.Width, h / img.Height), sw = w / s, sh = h / s;
+            g.DrawImage(img, new RectangleF(x, y, w, h), new RectangleF((img.Width - sw) * ax, (img.Height - sh) * ay, sw, sh), GraphicsUnit.Pixel);
+        }
+        public static void ImagenCubrir(Graphics g, string rel, float x, float y, float w, float h, float ax = 0.5f, float ay = 0.5f)
+        { using (var img = Img(rel)) ImagenCubrir(g, img, x, y, w, h, ax, ay); }
+
+        // Dibujar-Cubriendo: la imagen cubre W×H con zoom z alrededor del punto (fx, fy); devuelve escala y posición
+        public static (float S, float X, float Y) DibujarCubriendo(Graphics g, Image img, float W, float H, float z = 1f, float fx = 0.5f, float fy = 0.5f)
+        {
+            float s0 = Math.Max(W / img.Width, H / img.Height), s = s0 * z;
+            float px = (W - img.Width * s0) / 2 + fx * img.Width * s0, py = (H - img.Height * s0) / 2 + fy * img.Height * s0;
+            float x = px - fx * img.Width * s, y = py - fy * img.Height * s;
+            g.DrawImage(img, x, y, img.Width * s, img.Height * s);
+            return (s, x, y);
+        }
+
+        // Degradado: rectángulo con degradado lineal (ang en grados, como LinearGradientBrush)
+        public static void Degradado(Graphics g, float x, float y, float w, float h, Color c1, Color c2, float ang)
+        {
+            if (w <= 0 || h <= 0) return;
+            using (var br = new LinearGradientBrush(new RectangleF(x, y, w, h), c1, c2, ang)) g.FillRectangle(br, x, y, w, h);
+        }
+
+        // Texto-Color: texto con relleno y borde de colores (tam en píxeles, como GraphicsPath.AddString)
+        public static void TextoColor(Graphics g, string txt, string fuente, float tam, float x, float y, Color relleno, Color borde, float grosor)
+        {
+            using (var path = new GraphicsPath())
+            using (var pen = new Pen(borde, grosor) { LineJoin = LineJoin.Round })
+            using (var br = new SolidBrush(relleno))
+            {
+                path.AddString(txt, Familia(fuente), 0, tam, new PointF(x, y), StringFormat.GenericDefault);
+                g.DrawPath(pen, path); g.FillPath(br, path);
+            }
+        }
+
+        // Ancho-Texto: ancho del texto dibujado con TextoColor / TextoContorno
+        public static float AnchoTexto(string txt, string fuente, float tam)
+        {
+            using (var path = new GraphicsPath())
+            {
+                path.AddString(txt, Familia(fuente), 0, tam, new PointF(0, 0), StringFormat.GenericDefault);
+                return path.GetBounds().Right;
+            }
+        }
+
+        // Yt-Pastilla: píldora redondeada con texto centrado (botones de las intros y HUD)
+        public static void YtPastilla(Graphics g, float x, float y, float w, float h, Color fondo, string texto, Color colTexto, float tam)
+        {
+            using (var r = RutaRedonda(x, y, w, h, h / 2)) using (var br = new SolidBrush(fondo)) g.FillPath(br, r);
+            if (string.IsNullOrEmpty(texto)) return;
+            using (var f = FntP("Segoe UI Symbol", tam, FontStyle.Bold)) using (var bt = new SolidBrush(colTexto))
+            {
+                var tw = g.MeasureString(texto, f).Width;
+                g.DrawString(texto, f, bt, x + w / 2 - tw / 2, y + h / 2 - f.Height / 2);
+            }
+        }
+
         // una tira horizontal de fotogramas (PNG) -> fotogramas sueltos
         public static Bitmap[] CortarTira(string rel, int n, int[] orden = null)
         {

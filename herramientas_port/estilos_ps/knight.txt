@@ -1,0 +1,592 @@
+##### ESTILO 'knight' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Doble-Buffer, Familia, Fnt, FntP, Gif-Frame, Gif-Info, Intro-Overlay, Invalidar-Escena, Kn-Fight-En-Raton, Kn-Fight-Rect, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1883
+'knight' {
+            # fondo de combate de Deltarune: negro con la cuadrícula morada
+            $g.Clear([System.Drawing.Color]::Black)
+            $p1 = New-Object System.Drawing.Pen((C 52 18 82), 1); $p2 = New-Object System.Drawing.Pen((C 26 8 42), 1)
+            for ($x = 0; $x -lt $W; $x += 32) { $g.DrawLine($p1, $x, 54, $x, $H); $g.DrawLine($p2, ($x + 16), 54, ($x + 16), $H) }
+            for ($y = 54; $y -lt $H; $y += 32) { $g.DrawLine($p1, 0, $y, $W, $y); $g.DrawLine($p2, 0, ($y + 16), $W, ($y + 16)) }
+            # caja de los botones: negra con borde blanco, como los cuadros de texto del juego
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 8, 60, 394, ($H - 66))
+            $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)), 8, 60, 394, ($H - 66))
+            # barra de arriba negra con una línea blanca
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, 52)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, 51, $W, 2)
+            # una Fuente Oscura al fondo, detrás del Knight
+            $fu = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(640, 56, 40, ($H - 56))), [System.Drawing.Color]::FromArgb(0, 0, 0, 0), (ARGB 70 120 60 200), 90)
+            $g.FillRectangle($fu, 640, 56, 40, ($H - 56)); $fu.Dispose()
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2395
+'knight' {
+            # cuadro de texto de Deltarune: negro con doble borde blanco
+            $g.FillRectangle([System.Drawing.Brushes]::Black, [float]$x, [float]$y, [float]$w, [float]$h)
+            $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 2)), [float]$x, [float]$y, [float]$w, [float]$h)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 120 120 120), 1)), [float]($x + 3), [float]($y + 3), [float]($w - 6), [float]($h - 6))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10324
+'knight' { Sonido-De $nombre 'encuentro' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10360
+'knight' { $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 30, $W, ($H - 30)); $pg = New-Object System.Drawing.Pen((C 52 18 82), 1); for ($x = 0; $x -lt $W; $x += 24) { $g.DrawLine($pg, $x, 30, $x, $H) }; for ($y = 30; $y -lt $H; $y += 24) { $g.DrawLine($pg, 0, $y, $W, $y) }; $pg.Dispose(); $cab = (C 0 0 0) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10415
+'knight' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(170, $fx * 12), 200, 0, 20))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10726
+'knight' {
+            if ($r -lt 30) { Actor-Pose 'K' 'risa' 2500; Decir (Azar $k.Idle) }
+            elseif ($r -lt 42) { Actor-Pose 'K' 'tajo' 800; Sonido 'tajo'; Decir '* El Knight corta el aire. * Solo para que lo oigas.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14592
+'knight' { Decir '* Algo se ha roto. * El Knight lo ha cortado. * O igual ya venía roto.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14839
+'knight' {
+            # botón negro con borde blanco; al pasar el ratón, amarillo (como una opción elegida en Deltarune)
+            $g.SmoothingMode = 'None'
+            $g.Clear([System.Drawing.Color]::Black)
+            $col = if ($hover) { (C 255 255 0) } else { [System.Drawing.Color]::White }
+            $g.DrawRectangle((New-Object System.Drawing.Pen($col, [float](2 * $Z))), [float](2 * $Z), [float](2 * $Z), [float]($W - 5 * $Z), [float]($H - 5 * $Z))
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($col)), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15160
+'knight' { Kn-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15212
+'knight' { Decir "* No tienes $($item.Nombre). * Te abro la web. * La sombra de la Fuente llega igual." }
+
+##### RAMA del switch en function Lanzar — línea 15252
+'knight' { Actor-Pose 'K' 'risa' 1500; Decir "* $($item.Nombre) no está. * El Knight se lo ha llevado por la Gran Puerta. * Como a Undyne." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15362
+'knight' { Transicion-Knight $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20378
+'knight' {
+                    $e = $script:kn
+                    # el rugido: luz roja que sale del Knight (en modo seguro Sin-Destellos lo apaga)
+                    if ($e -and $e.Fx -gt 0) {
+                        $q = [Math]::Min(1.0, $e.Fx / 20.0)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](110 * $q), 200, 0, 20))), 404, 56, ($W - 404), ($H - 56))
+                        $pr = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([int](200 * $q), 255, 60, 60), 3)
+                        for ($i = 0; $i -lt 10; $i++) { $a = $i * [Math]::PI / 5 + $e.Fx / 10.0; $g.DrawLine($pr, 648, 140, [float](648 + [Math]::Cos($a) * 260), [float](140 + [Math]::Sin($a) * 260)) }
+                        $pr.Dispose()
+                    }
+                    # botón FIGHT
+                    $r = Kn-Fight-Rect; $sobre = Kn-Fight-En-Raton
+                    $colF = if ($sobre) { (C 255 255 0) } else { (C 255 160 64) }
+                    $g.FillRectangle([System.Drawing.Brushes]::Black, $r[0], $r[1], $r[2], $r[3])
+                    $g.DrawRectangle((New-Object System.Drawing.Pen($colF, 2)), $r[0], $r[1], $r[2], $r[3])
+                    if ($sobre) { Kn-Corazon $g ($r[0] + 13) ($r[1] + 13) 6 ([System.Drawing.Color]::Red) }
+                    else { $g.DrawString('⚔', (FntP('Segoe UI Symbol', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($colF)), ($r[0] + 4), ($r[1] + 2)) }
+                    $g.DrawString('FIGHT', (FntP('Consolas', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($colF)), ($r[0] + 28), ($r[1] + 3))
+                    # abajo: Fuentes, barra ROARING, Titanes y victorias en el minijuego
+                    Kn-Caja $g 16 280 382 24
+                    $fb = FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold); $bl = [System.Drawing.Brushes]::White
+                    $g.DrawString("FUENTES $(if ($e) { $e.Fuentes } else { 0 })", $fb, $bl, 22, 286)
+                    $g.DrawString('ROARING', $fb, (New-Object System.Drawing.SolidBrush((C 255 80 80))), 110, 286)
+                    $rv = if ($e) { $e.Roaring } else { 0 }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 0 0))), 162, 288, 80, 9)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 30 30))), 162, 288, [float](80 * $rv / 100.0), 9)
+                    $g.DrawString("TITANES $(if ($e) { $e.Titanes } else { 0 })", $fb, $bl, 250, 286)
+                    $g.DrawString("WIN $($script:aj.KnightVictorias)", $fb, (New-Object System.Drawing.SolidBrush((C 255 255 0))), 336, 286)
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20815
+'knight' { Kn-Clic }
+
+##### SECCIÓN líneas 9765-9808
+# ================= ROARING KNIGHT (Deltarune): FUENTES OSCURAS Y THE ROARING =================
+# Cada app que abres es una Fuente Oscura que el Knight saca del suelo: la barra ROARING sube.
+# Al llenarse, el Knight ruge (luz roja) y sale un Titán. Clic en el Knight: CHECK / ACT. Botón FIGHT: el minijuego.
+$KnTiempos = @{ SubePorApp = 14 }
+$script:kn = $null
+function Kn-Reset { if (-not $script:kn) { $script:kn = @{ Fuentes = 0; Roaring = 0.0; Titanes = 0; Fx = 0 } } }
+function Kn-App($linea) {
+    Kn-Reset; $e = $script:kn; $k = $script:skin
+    $e.Fuentes++; $e.Roaring = [Math]::Min(100.0, $e.Roaring + $KnTiempos.SubePorApp)
+    if ($e.Roaring -ge 100) {
+        $e.Roaring = 0.0; $e.Titanes++; $e.Fx = 34
+        Sonido 'rugido'; Actor-Pose 'K' 'roar' 1700; Sacudir $form 10
+        Decir-Fijo (Azar $k.Roaring)
+    } else {
+        Sonido 'tajo'; Actor-Pose 'K' 'apunta' 900; Decir $linea
+    }
+    $form.Invalidate()
+}
+function Kn-Clic {
+    Kn-Reset; $k = $script:skin
+    Sonido 'roce'; Actor-Pose 'K' 'risa' 1500
+    Decir (Azar $k.Clic)
+}
+function Kn-Tick { Kn-Reset; if ($script:kn.Fx -gt 0) { $script:kn.Fx--; $form.Invalidate() } }
+# el botón FIGHT, dibujado debajo del Knight (como el menú de combate de Deltarune)
+function Kn-Fight-Rect { return @(612, 240, 96, 26) }
+function Kn-Fight-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'knight') { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K; $r = Kn-Fight-Rect
+    return ($x -ge $r[0] -and $x -le ($r[0] + $r[2]) -and $y -ge $r[1] -and $y -le ($r[1] + $r[3]))
+}
+# caja negra con borde blanco (los cuadros de texto de Deltarune)
+function Kn-Caja($g, $x, $y, $w, $h) {
+    $g.FillRectangle([System.Drawing.Brushes]::Black, [float]$x, [float]$y, [float]$w, [float]$h)
+    $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 2)), [float]$x, [float]$y, [float]$w, [float]$h)
+}
+# el ALMA: el corazón rojo de Deltarune
+function Kn-Corazon($g, $x, $y, $s, $col) {
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddBezier([float]$x, [float]($y + $s * 0.9), [float]($x - $s * 1.2), [float]($y + $s * 0.1), [float]($x - $s * 0.9), [float]($y - $s * 0.9), [float]$x, [float]($y - $s * 0.35))
+    $p.AddBezier([float]$x, [float]($y - $s * 0.35), [float]($x + $s * 0.9), [float]($y - $s * 0.9), [float]($x + $s * 1.2), [float]($y + $s * 0.1), [float]$x, [float]($y + $s * 0.9))
+    $g.FillPath((New-Object System.Drawing.SolidBrush($col)), $p); $p.Dispose()
+}
+
+
+##### SECCIÓN líneas 9809-10178
+# ================= ROARING KNIGHT: EL MINIJUEGO (un combate de Deltarune) =================
+# Botón FIGHT. Mueves el ALMA (corazón rojo) dentro de la caja verde: flechas o WASD (Mayús o X = despacio)
+# o arrastrando con el ratón. ESC o HUIR = salir. Tienes 160 HP; cada golpe quita 40.
+# Rozar los ataques sube el TP; con 50 % de TP, Z / Espacio / Enter (o el botón CURAR) te cura 64 HP.
+# Ataques: espadas que te persiguen y cortan, estrellas que explotan, lluvia de espadas con un hueco,
+# espadas rápidas y un tajo final que corta media caja. Cada victoria sube el nivel (hasta LV 6): todo va más rápido.
+# Momentos (ms desde que empieza) y valores: cámbialos aquí para hacerlo más fácil o más difícil.
+$KgTiempos = @{ Espadas1 = 1800; Estrellas = 11000; Explota = 13800; Lluvia = 15600; Espadas2 = 22000; TajoFinal = 26200; Fin = 28400
+    Dano = 40; HP = 160; Vel = 140; Cura = 64; CosteCura = 50; FilaCada = 900; Caida = 100 }
+$KgCaja = @{ X = 222; Y = 84; W = 156; H = 156 }
+$script:kg = $null; $script:kgOv = $null
+function Kg-Teclas {
+    if (-not ('C00l.Teclas' -as [type])) {
+        try { Add-Type -Namespace C00l -Name Teclas -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);' } catch {}
+    }
+}
+function Kg-Tecla($vk) { try { return (([C00l.Teclas]::GetAsyncKeyState($vk) -band 0x8000) -ne 0) } catch { return $false } }
+function Kg-Espada($nace, $sigue) {
+    [void]$script:kg.Espadas.Add(@{ Nace = $nace; Sigue = $sigue; Ang = $Rnd.Next(8) * [Math]::PI / 4; Estado = 'espera'; PX = 0.0; PY = 0.0 })
+}
+# número que sube y se desvanece (daño en rojo, cura en verde)
+function Kg-Numero($txt, $col) { [void]$script:kg.Nums.Add(@{ X = $script:kg.X; Y = $script:kg.Y - 10; T0 = [Environment]::TickCount; Txt = $txt; Col = $col }) }
+function Kn-Combate {
+    if (Ocupado) { return }
+    Kg-Teclas
+    $script:transicion = $true
+    $KT = $KgTiempos; $c = $KgCaja
+    # nivel: sube con cada victoria (máximo LV 6) y acorta los tiempos
+    $nv = [Math]::Min(5, [int]$script:aj.KnightVictorias); $fac = 1 - 0.06 * $nv
+    $script:kg = @{ T0 = [Environment]::TickCount; Ultimo = [Environment]::TickCount; X = [double]($c.X + $c.W / 2); Y = [double]($c.Y + $c.H / 2)
+        HP = $KT.HP; TP = 0.0; Inv = 0; UltRoce = 0; RoceT = 0; Sacude = 0; Fin = $null; FinT = 0; Raton = $false; RX = 0.0; RY = 0.0
+        Espadas = New-Object System.Collections.ArrayList; Estrellas = New-Object System.Collections.ArrayList; Trozos = New-Object System.Collections.ArrayList
+        Filas = New-Object System.Collections.ArrayList; Nums = New-Object System.Collections.ArrayList
+        EstrellasHechas = $false; Explotadas = $false; Nivel = $nv + 1; Fac = $fac; Golpes = 0; Curas = 0
+        TeclaCura = $false; Tf = $null; TfHecho = $false; Txt = ''; TxtT0 = 0; CuraFlash = 0 }
+    # primera tanda: 8 espadas, cada vez más rápidas; última tanda: 10 espadas muy rápidas que se solapan
+    $t = $KT.Espadas1; foreach ($s in @(1000, 940, 880, 820, 760, 700, 640, 580)) { $s = [int]($s * $fac); Kg-Espada $t $s; $t += $s + 260 }
+    $t = $KT.Espadas2; foreach ($s in @(560, 540, 520, 500, 480, 460, 440, 420, 400, 380)) { $s = [int]($s * $fac); Kg-Espada $t $s; $t += [int]($s * 0.62) }
+    # lluvia: filas de 7 espadas que caen con un hueco de 2; el hueco se mueve poco de una fila a la siguiente
+    $hueco = $Rnd.Next(6)
+    for ($r = 0; $r -lt 7; $r++) {
+        [void]$script:kg.Filas.Add(@{ Nace = $KT.Lluvia + $r * [int]($KT.FilaCada * $fac); Hueco = $hueco; Y = [double]($c.Y - 18) })
+        $hueco = [Math]::Max(0, [Math]::Min(5, $hueco + $Rnd.Next(-2, 3)))
+    }
+    $script:kgImgs = @{}; $script:kgInfo = @{}
+    foreach ($n in @('knight', 'roar', 'apunta', 'risa')) { $im = Cargar-Img "skins\knight\$n.gif"; if ($im) { $script:kgImgs[$n] = $im; $script:kgInfo[$n] = Gif-Info $im } }
+    $script:kgImgs['brazos'] = Cargar-Img 'skins\knight\brazos.png'; $script:kgInfo['brazos'] = @{ N = 1; Del = @(100) }
+    $ov = New-Object System.Windows.Forms.Panel
+    $ov.Location = New-Object System.Drawing.Point(0, 0); $ov.Size = $form.ClientSize; $ov.BackColor = [System.Drawing.Color]::Black
+    Doble-Buffer $ov
+    $ov.Add_Paint({ $_.Graphics.ScaleTransform($script:K, $script:K); Kg-Pintar $_.Graphics ([int]($this.Width / $script:K)) ([int]($this.Height / $script:K)) })
+    $ov.Add_MouseDown({ if ($script:kg.Fin) { if ([Environment]::TickCount - $script:kg.FinT -gt 600) { Kg-Salir } } else { $script:kg.Raton = $true; $script:kg.RX = $_.X / $script:K; $script:kg.RY = $_.Y / $script:K } })
+    $ov.Add_MouseMove({ if ($script:kg -and $script:kg.Raton) { $script:kg.RX = $_.X / $script:K; $script:kg.RY = $_.Y / $script:K } })
+    $ov.Add_MouseUp({ if ($script:kg) { $script:kg.Raton = $false } })
+    # botones HUIR (como huir de un combate) y CURAR (gasta TP)
+    $bs = @()
+    foreach ($d in @(@('HUIR', 12), @('CURAR', 90))) {
+        $b = New-Object System.Windows.Forms.Button
+        $b.Text = $d[0]; $b.FlatStyle = 'Flat'; $b.Font = Fnt('Consolas', 9, [System.Drawing.FontStyle]::Bold)
+        $b.ForeColor = [System.Drawing.Color]::White; $b.BackColor = [System.Drawing.Color]::Black; $b.Cursor = 'Hand'
+        $b.FlatAppearance.BorderColor = [System.Drawing.Color]::White; $b.FlatAppearance.MouseOverBackColor = (C 60 40 0)
+        $b.Size = New-Object System.Drawing.Size([int](70 * $script:K), [int](24 * $script:K))
+        $b.Location = New-Object System.Drawing.Point(($ov.Width - [int](($d[1] + 70) * $script:K)), ($ov.Height - $b.Height - [int](10 * $script:K)))
+        $b.TabStop = $false
+        $ov.Controls.Add($b); $bs += $b
+    }
+    $bs[0].Add_Click({ Kg-Salir })
+    $bs[1].Add_Click({ Kg-Curar })
+    $script:kgCurar = $bs[1]
+    $form.Controls.Add($ov); $ov.BringToFront(); $ov.Focus() | Out-Null
+    $script:kgOv = $ov
+    Sonido 'encuentro'; Sonido 'rugido'
+    $kgTimer.Start()
+}
+function Kg-Dano {
+    $e = $script:kg; $ahora = [Environment]::TickCount
+    if ($ahora -lt $e.Inv -or $e.Fin) { return }
+    $e.HP = [Math]::Max(0, $e.HP - $KgTiempos.Dano); $e.Inv = $ahora + 1000; $e.Golpes++
+    Kg-Numero "-$($KgTiempos.Dano)" (C 255 60 60)
+    Sonido 'golpe'; if (-not $script:aj.Epilepsia) { $e.Sacude = 8 }
+    if ($e.HP -le 0) { $e.Fin = 'derrota'; $e.FinT = $ahora }
+}
+function Kg-Roce {
+    $e = $script:kg; $ahora = [Environment]::TickCount
+    if ($ahora -lt $e.Inv -or $e.Fin) { return }
+    $e.TP = [Math]::Min(100.0, $e.TP + 1.5); $e.RoceT = $ahora
+    if ($ahora - $e.UltRoce -gt 220) { $e.UltRoce = $ahora; Sonido 'roce' }
+}
+# gastar TP para curarse (como el Heal Prayer de Ralsei)
+function Kg-Curar {
+    $e = $script:kg; if (-not $e -or $e.Fin) { return }
+    if ($e.TP -lt $KgTiempos.CosteCura -or $e.HP -ge $KgTiempos.HP) { return }
+    $e.TP -= $KgTiempos.CosteCura; $cura = [Math]::Min($KgTiempos.Cura, $KgTiempos.HP - $e.HP); $e.HP += $cura; $e.Curas++
+    $e.CuraFlash = [Environment]::TickCount
+    Kg-Numero "+$cura" (C 80 255 120); Sonido 'estrella'
+    if ($script:kgOv) { $script:kgOv.Focus() | Out-Null }
+}
+function Kg-Tick {
+    $e = $script:kg; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $t = $ahora - $e.T0; $dt = [Math]::Min(60, $ahora - $e.Ultimo) / 1000.0; $e.Ultimo = $ahora
+    if ($e.Sacude -gt 0) { $e.Sacude-- }
+    for ($i = $e.Nums.Count - 1; $i -ge 0; $i--) { if ($ahora - $e.Nums[$i].T0 -gt 800) { $e.Nums.RemoveAt($i) } }
+    if ($script:kgCurar) { $listo = (-not $e.Fin) -and $e.TP -ge $KgTiempos.CosteCura -and $e.HP -lt $KgTiempos.HP; $script:kgCurar.ForeColor = $(if ($listo) { (C 80 255 120) } else { (C 90 90 90) }); $script:kgCurar.FlatAppearance.BorderColor = $script:kgCurar.ForeColor }
+    if ($e.Fin) { if ($ahora - $e.FinT -gt 6000) { Kg-Salir }; return }
+    $KT = $KgTiempos; $c = $KgCaja
+    # --- mover el ALMA: teclado (solo si el panel está activo) o ratón arrastrando ---
+    $vx = 0; $vy = 0; $despacio = $false
+    if ([System.Windows.Forms.Form]::ActiveForm -eq $form) {
+        if ((Kg-Tecla 0x25) -or (Kg-Tecla 0x41)) { $vx-- }
+        if ((Kg-Tecla 0x27) -or (Kg-Tecla 0x44)) { $vx++ }
+        if ((Kg-Tecla 0x26) -or (Kg-Tecla 0x57)) { $vy-- }
+        if ((Kg-Tecla 0x28) -or (Kg-Tecla 0x53)) { $vy++ }
+        $despacio = (Kg-Tecla 0x10) -or (Kg-Tecla 0x58)
+        if (Kg-Tecla 0x1B) { Kg-Salir; return }
+        # Z / Espacio / Enter = curar (solo al pulsar, no mientras se mantiene)
+        $cur = (Kg-Tecla 0x5A) -or (Kg-Tecla 0x20) -or (Kg-Tecla 0x0D)
+        if ($cur -and -not $e.TeclaCura) { Kg-Curar }
+        $e.TeclaCura = $cur
+    }
+    $vel = $KT.Vel * $(if ($despacio) { 0.5 } else { 1.0 })
+    if ($vx -ne 0 -or $vy -ne 0) {
+        $n = [Math]::Sqrt($vx * $vx + $vy * $vy); $e.X += $vx / $n * $vel * $dt; $e.Y += $vy / $n * $vel * $dt
+    } elseif ($e.Raton) {
+        $dx = $e.RX - $e.X; $dy = $e.RY - $e.Y; $d = [Math]::Sqrt($dx * $dx + $dy * $dy)
+        if ($d -gt 1) { $paso = [Math]::Min($d, $vel * 1.3 * $dt); $e.X += $dx / $d * $paso; $e.Y += $dy / $d * $paso }
+    }
+    $e.X = [Math]::Max($c.X + 8, [Math]::Min($c.X + $c.W - 8, $e.X)); $e.Y = [Math]::Max($c.Y + 8, [Math]::Min($c.Y + $c.H - 8, $e.Y))
+    # --- espadas que te persiguen: siguen al alma, se ponen rojas, se quedan quietas y cortan en línea recta ---
+    foreach ($s in $e.Espadas) {
+        if ($t -lt $s.Nace -or $s.Estado -eq 'fin') { continue }
+        $f = $t - $s.Nace
+        if ($f -lt $s.Sigue) { $s.Estado = 'sigue'; $s.PX = $e.X + [Math]::Cos($s.Ang) * 58; $s.PY = $e.Y + [Math]::Sin($s.Ang) * 58 }
+        elseif ($f -lt $s.Sigue + 220) { if ($s.Estado -ne 'rojo') { $s.Estado = 'rojo'; Sonido 'aviso' } }
+        elseif ($f -lt $s.Sigue + 400) {
+            if ($s.Estado -ne 'tajo') { $s.Estado = 'tajo'; Sonido 'tajo' }
+            $dl = [Math]::Abs(($e.X - $s.PX) * [Math]::Sin($s.Ang) - ($e.Y - $s.PY) * [Math]::Cos($s.Ang))
+            if ($dl -lt 6) { Kg-Dano } elseif ($dl -lt 20) { Kg-Roce }
+        } else { $s.Estado = 'fin' }
+    }
+    # --- estrellas: salen del dedo del Knight, crecen, se paran, se ponen rojas y explotan en 6 trozos ---
+    if ($t -ge $KT.Estrellas -and -not $e.EstrellasHechas) {
+        $e.EstrellasHechas = $true; Sonido 'estrella'
+        for ($i = 0; $i -lt 7; $i++) {
+            $ox = 486; $oy = 118; $tx = $c.X + 14 + $Rnd.Next($c.W - 28); $ty = $c.Y + 14 + $Rnd.Next($c.H - 28)
+            [void]$e.Estrellas.Add(@{ X = [double]$ox; Y = [double]$oy; VX = ($tx - $ox) / 2.3; VY = ($ty - $oy) / 2.3; R = 3.0; Retraso = $i * 160 })
+        }
+    }
+    if ($e.EstrellasHechas -and -not $e.Explotadas) {
+        foreach ($st in $e.Estrellas) {
+            if ($t - $KT.Estrellas -lt $st.Retraso) { continue }
+            if ($t -lt $KT.Explota - 800) { $st.X += $st.VX * $dt; $st.Y += $st.VY * $dt; $st.R = [Math]::Min(10.0, $st.R + 4 * $dt) }
+            else { $st.X -= $st.VX * 0.25 * $dt; $st.Y -= $st.VY * 0.25 * $dt }
+            $d = [Math]::Sqrt(($e.X - $st.X) * ($e.X - $st.X) + ($e.Y - $st.Y) * ($e.Y - $st.Y))
+            if ($d -lt 4) { Kg-Dano } elseif ($d -lt 16) { Kg-Roce }
+        }
+        if ($t -ge $KT.Explota) {
+            $e.Explotadas = $true; Sonido 'explota'
+            foreach ($st in $e.Estrellas) { $gir = $Rnd.NextDouble(); for ($k = 0; $k -lt 6; $k++) { $a = ($k + $gir) * [Math]::PI / 3; [void]$e.Trozos.Add(@{ X = $st.X; Y = $st.Y; VX = [Math]::Cos($a) * 46; VY = [Math]::Sin($a) * 46; Vida = 1600 }) } }
+            $e.Estrellas.Clear()
+        }
+    }
+    for ($i = $e.Trozos.Count - 1; $i -ge 0; $i--) {
+        $tr = $e.Trozos[$i]; $tr.X += $tr.VX * $dt; $tr.Y += $tr.VY * $dt; $tr.Vida -= $dt * 1000
+        if ($tr.Vida -le 0) { $e.Trozos.RemoveAt($i); continue }
+        $d = [Math]::Sqrt(($e.X - $tr.X) * ($e.X - $tr.X) + ($e.Y - $tr.Y) * ($e.Y - $tr.Y))
+        if ($d -lt 5) { Kg-Dano } elseif ($d -lt 15) { Kg-Roce }
+    }
+    # --- lluvia de espadas: caen en filas de 7 con un hueco de 2 por donde pasar ---
+    $caida = $KT.Caida * (1 + 0.08 * ($e.Nivel - 1))
+    foreach ($fi in $e.Filas) {
+        if ($t -lt $fi.Nace -or $fi.Y -gt $c.Y + $c.H + 24) { continue }
+        if ($fi.Y -eq ($c.Y - 18)) { Sonido 'tajo' }
+        $fi.Y += $caida * $dt
+        for ($k = 0; $k -lt 7; $k++) {
+            if ($k -eq $fi.Hueco -or $k -eq $fi.Hueco + 1) { continue }
+            $sx = $c.X + 11 + $k * 22; $dx = [Math]::Abs($e.X - $sx)
+            if ($e.Y -gt $fi.Y - 14 -and $e.Y -lt $fi.Y + 16) { if ($dx -lt 5) { Kg-Dano } elseif ($dx -lt 13) { Kg-Roce } }
+        }
+    }
+    # --- tajo final: media caja se pone roja y el Knight la corta entera ---
+    if ($t -ge $KT.TajoFinal -and -not $e.Tf) {
+        $vert = $Rnd.Next(2) -eq 0
+        $lado = if ($vert) { if ($e.X -lt $c.X + $c.W / 2) { -1 } else { 1 } } else { if ($e.Y -lt $c.Y + $c.H / 2) { -1 } else { 1 } }
+        $e.Tf = @{ Vert = $vert; Lado = $lado }; Sonido 'aviso'; Sonido 'rugido'
+    }
+    if ($e.Tf -and $t -ge $KT.TajoFinal + 1000 -and $t -lt $KT.TajoFinal + 1300) {
+        if (-not $e.TfHecho) { $e.TfHecho = $true; Sonido 'tajo'; if (-not $script:aj.Epilepsia) { $e.Sacude = 10 } }
+        $dentro = if ($e.Tf.Vert) { (($e.X - ($c.X + $c.W / 2)) * $e.Tf.Lado) -gt -8 } else { (($e.Y - ($c.Y + $c.H / 2)) * $e.Tf.Lado) -gt -8 }
+        if ($dentro) { Kg-Dano }
+    }
+    # --- aguantar hasta el final = victoria ---
+    if ($t -ge $KT.Fin -and $e.HP -gt 0) {
+        $e.Fin = 'victoria'; $e.FinT = $ahora; Sonido 'victoria'
+        $script:aj.KnightVictorias = [int]$script:aj.KnightVictorias + 1; Guardar-Ajustes
+    }
+}
+function Kg-Pintar($g, $W, $H) {
+    $e = $script:kg; if (-not $e) { return }
+    $KT = $KgTiempos; $c = $KgCaja; $ahora = [Environment]::TickCount; $t = $ahora - $e.T0
+    $g.Clear([System.Drawing.Color]::Black)
+    $ox = 0; $oy = 0; if ($e.Sacude -gt 0) { $ox = $Rnd.Next(-3, 4); $oy = $Rnd.Next(-3, 4) }
+    $g.TranslateTransform($ox, $oy)
+    # cuadrícula morada del fondo de combate
+    $pg = New-Object System.Drawing.Pen((C 38 12 60), 1); $desp = ($t / 60) % 30
+    for ($x = - 30 + $desp; $x -lt $W; $x += 30) { $g.DrawLine($pg, [float]$x, 0, [float]$x, $H) }
+    for ($y = - 30 + $desp; $y -lt $H; $y += 30) { $g.DrawLine($pg, 0, [float]$y, $W, [float]$y) }
+    $pg.Dispose()
+    # el Knight (pixel art, sin suavizar), con la pose según el momento; cabe siempre entre el texto y los botones
+    $pose = if ($e.Fin -eq 'victoria') { 'brazos' } elseif ($e.Fin -eq 'derrota') { 'risa' } elseif ($t -lt $KT.Espadas1) { 'roar' } elseif (($t -ge $KT.Estrellas - 300 -and $t -lt $KT.Explota + 600) -or ($e.Tf -and $t -lt $KT.TajoFinal + 1400)) { 'apunta' } else { 'knight' }
+    $img = $script:kgImgs[$pose]
+    if ($img) {
+        Gif-Frame $img $script:kgInfo[$pose] $t
+        $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
+        $s = [Math]::Min(1.5, 190.0 / $img.Height); $iw = $img.Width * $s; $ih = $img.Height * $s
+        $g.DrawImage($img, [float](600 - $iw / 2), [float](258 - $ih), [float]$iw, [float]$ih)
+        $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default'
+    }
+    $g.SmoothingMode = 'AntiAlias'
+    # la caja verde del combate (se pone verde claro un momento al curarte)
+    $g.FillRectangle([System.Drawing.Brushes]::Black, $c.X, $c.Y, $c.W, $c.H)
+    if ($e.Tf -and -not $e.Fin -and $t -lt $KT.TajoFinal + 1300) {
+        # la mitad que va a cortar el tajo final, en rojo y parpadeando
+        $q = if ($t -lt $KT.TajoFinal + 1000) { 70 + 50 * [Math]::Abs([Math]::Sin($t / 90.0)) } else { 230 }
+        if ($script:aj.Epilepsia) { $q = 90 }
+        $col = if ($t -lt $KT.TajoFinal + 1000) { [System.Drawing.Color]::FromArgb([int]$q, 255, 0, 0) } else { [System.Drawing.Color]::FromArgb([int]$q, 255, 255, 255) }
+        $hw = $c.W / 2; $hh = $c.H / 2
+        if ($e.Tf.Vert) { $rx = if ($e.Tf.Lado -lt 0) { $c.X } else { $c.X + $hw }; $g.FillRectangle((New-Object System.Drawing.SolidBrush($col)), [float]$rx, [float]$c.Y, [float]$hw, [float]$c.H) }
+        else { $ry = if ($e.Tf.Lado -lt 0) { $c.Y } else { $c.Y + $hh }; $g.FillRectangle((New-Object System.Drawing.SolidBrush($col)), [float]$c.X, [float]$ry, [float]$c.W, [float]$hh) }
+    }
+    $verde = if ($ahora - $e.CuraFlash -lt 300) { (C 140 255 140) } else { (C 0 200 0) }
+    $g.DrawRectangle((New-Object System.Drawing.Pen($verde, 3)), $c.X, $c.Y, $c.W, $c.H)
+    # barra de "aguanta": lo que falta para ganar
+    if (-not $e.Fin) {
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 40 40))), $c.X, ($c.Y - 12), $c.W, 5)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 255 0))), $c.X, ($c.Y - 12), [float]($c.W * [Math]::Min(1.0, $t / $KT.Fin)), 5)
+    }
+    $blanco = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 1.5); $rojoP = New-Object System.Drawing.Pen((C 255 40 40), 1.5)
+    if (-not $e.Fin) {
+        # espadas
+        foreach ($s in $e.Espadas) {
+            if ($s.Estado -in @('sigue', 'rojo')) {
+                $dx = - [Math]::Cos($s.Ang); $dy = - [Math]::Sin($s.Ang); $nx = - $dy; $ny = $dx
+                $pts = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF([float]($s.PX + $dx * 17), [float]($s.PY + $dy * 17))),
+                    (New-Object System.Drawing.PointF([float]($s.PX + $nx * 3.5), [float]($s.PY + $ny * 3.5))),
+                    (New-Object System.Drawing.PointF([float]($s.PX - $dx * 12), [float]($s.PY - $dy * 12))),
+                    (New-Object System.Drawing.PointF([float]($s.PX - $nx * 3.5), [float]($s.PY - $ny * 3.5))))
+                $rojo = $s.Estado -eq 'rojo'
+                $g.FillPolygon($(if ($rojo) { (New-Object System.Drawing.SolidBrush((C 120 0 0))) } else { [System.Drawing.Brushes]::Black }), $pts)
+                $g.DrawPolygon($(if ($rojo) { $rojoP } else { $blanco }), $pts)
+                # la guarda de la espada
+                $gx = $s.PX - $dx * 8; $gy = $s.PY - $dy * 8
+                $g.DrawLine($(if ($rojo) { $rojoP } else { $blanco }), [float]($gx + $nx * 7), [float]($gy + $ny * 7), [float]($gx - $nx * 7), [float]($gy - $ny * 7))
+            } elseif ($s.Estado -eq 'tajo') {
+                $q = [Math]::Max(0.0, [Math]::Min(1.0, 1 - ($t - $s.Nace - $s.Sigue - 220) / 180.0))
+                $g.SetClip((New-Object System.Drawing.RectangleF([float]$c.X, [float]$c.Y, [float]$c.W, [float]$c.H)))
+                $pt = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([int](255 * $q), 255, 255, 255), [float](2 + 9 * $q))
+                $cx = [Math]::Cos($s.Ang); $cy = [Math]::Sin($s.Ang)
+                $g.DrawLine($pt, [float]($s.PX - $cx * 400), [float]($s.PY - $cy * 400), [float]($s.PX + $cx * 400), [float]($s.PY + $cy * 400))
+                $g.ResetClip(); $pt.Dispose()
+            }
+        }
+        # lluvia de espadas (apuntando hacia abajo), recortada a la caja
+        $g.SetClip((New-Object System.Drawing.RectangleF([float]$c.X, [float]$c.Y, [float]$c.W, [float]$c.H)))
+        foreach ($fi in $e.Filas) {
+            if ($t -lt $fi.Nace -or $fi.Y -gt $c.Y + $c.H + 24) { continue }
+            for ($k = 0; $k -lt 7; $k++) {
+                if ($k -eq $fi.Hueco -or $k -eq $fi.Hueco + 1) { continue }
+                $sx = $c.X + 11 + $k * 22; $sy = $fi.Y
+                $pts = [System.Drawing.PointF[]]@(
+                    (New-Object System.Drawing.PointF([float]$sx, [float]($sy + 16))), (New-Object System.Drawing.PointF([float]($sx + 3.5), [float]$sy)),
+                    (New-Object System.Drawing.PointF([float]$sx, [float]($sy - 12))), (New-Object System.Drawing.PointF([float]($sx - 3.5), [float]$sy)))
+                $g.FillPolygon([System.Drawing.Brushes]::Black, $pts); $g.DrawPolygon($blanco, $pts)
+                $g.DrawLine($blanco, [float]($sx - 6), [float]($sy - 6), [float]($sx + 6), [float]($sy - 6))
+            }
+        }
+        $g.ResetClip()
+        # estrellas de seis puntas y sus trozos
+        $rojas = $t -ge $KT.Explota - 800
+        foreach ($st in $e.Estrellas) {
+            if ($t - $KT.Estrellas -lt $st.Retraso) { continue }
+            $pts = New-Object 'System.Drawing.PointF[]' 12
+            for ($k = 0; $k -lt 12; $k++) { $r = if ($k % 2 -eq 0) { $st.R } else { $st.R * 0.5 }; $a = $k * [Math]::PI / 6 + $t / 400.0; $pts[$k] = New-Object System.Drawing.PointF([float]($st.X + [Math]::Cos($a) * $r), [float]($st.Y + [Math]::Sin($a) * $r)) }
+            $g.FillPolygon([System.Drawing.Brushes]::Black, $pts); $g.DrawPolygon($(if ($rojas) { $rojoP } else { $blanco }), $pts)
+            $g.FillEllipse([System.Drawing.Brushes]::White, [float]($st.X - 1.5), [float]($st.Y - 1.5), 3, 3)
+        }
+        foreach ($tr in $e.Trozos) {
+            $al = [int][Math]::Max(0, [Math]::Min(255, $tr.Vida / 4))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 255, 255, 255))), [float]($tr.X - 3), [float]($tr.Y - 3), 6, 6)
+        }
+        # el ALMA (parpadea tras un golpe, en modo seguro solo se aclara; con borde blanco al rozar un ataque)
+        $inv = $ahora -lt $e.Inv
+        if ($ahora - $e.RoceT -lt 120) { Kn-Corazon $g $e.X $e.Y 9.5 ([System.Drawing.Color]::White) }
+        if ($inv -and $script:aj.Epilepsia) { Kn-Corazon $g $e.X $e.Y 7 ([System.Drawing.Color]::FromArgb(140, 255, 0, 0)) }
+        elseif (-not $inv -or ([int]($ahora / 90) % 2 -eq 0)) { Kn-Corazon $g $e.X $e.Y 7 ([System.Drawing.Color]::Red) }
+    }
+    # números de daño y cura
+    foreach ($nu in $e.Nums) {
+        $q = ($ahora - $nu.T0) / 800.0; $al = [int][Math]::Max(0, [Math]::Min(255, 255 * (1 - $q)))
+        $g.DrawString($nu.Txt, (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, $nu.Col.R, $nu.Col.G, $nu.Col.B))), [float]($nu.X + 8), [float]($nu.Y - 22 * $q))
+    }
+    $blanco.Dispose(); $rojoP.Dispose()
+    $g.ResetTransform(); $g.ScaleTransform($script:K, $script:K)
+    # TP a la izquierda (sube rozando los ataques); la raya marca lo que cuesta curarse
+    $g.DrawString('TP', (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 30, 66)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 20 0))), 36, 90, 16, 160)
+    $lleno = $e.TP -ge $KT.CosteCura
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($lleno) { (C 255 200 64) } else { (C 255 160 64) }))), 36, [float](90 + 160 * (1 - $e.TP / 100.0)), 16, [float](160 * $e.TP / 100.0))
+    $g.DrawRectangle([System.Drawing.Pens]::White, 36, 90, 16, 160)
+    $ym = 90 + 160 * (1 - $KT.CosteCura / 100.0); $g.DrawLine((New-Object System.Drawing.Pen((C 80 255 120), 2)), 32, [float]$ym, 56, [float]$ym)
+    $g.DrawString("$([int]$e.TP)%", (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 160 64))), 28, 254)
+    $g.DrawString($(if ($lleno) { "Z: CURAR" } else { "roza los`nataques" }), (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($(if ($lleno) { (C 80 255 120) } else { (C 150 150 150) }))), 60, 230)
+    # la vida de Kris abajo
+    Kn-Caja $g 150 266 300 40
+    $g.DrawString('KRIS', (FntP('Consolas', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 0 200 255))), 160, 270)
+    $g.DrawString("LV $($e.Nivel)", (FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 162, 288)
+    $g.DrawString('HP', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 226, 280)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 0 0))), 250, 282, 110, 10)
+    $vida = if ($e.HP -le 40) { (C 255 220 0) } else { (C 0 200 255) }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($vida)), 250, 282, [float](110 * [Math]::Min(1.0, $e.HP / $KT.HP)), 10)
+    $g.DrawString("$($e.HP)/$($KT.HP)", (FntP('Consolas', 10, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 368, 278)
+    # texto del combate arriba, letra a letra
+    $txt = '* Tu vista se estrecha. ...El mundo gira a tu alrededor.'
+    if ($e.Fin -eq 'victoria') { $txt = '* ¡Has aguantado! * El Knight cruza los brazos... y se va volando.' }
+    elseif ($e.Fin -eq 'derrota') { $txt = '* Kris quedó DOWN. * El Knight se ríe.' }
+    elseif ($t -lt $KT.Espadas1) { $txt = "* The Roaring Knight appeared. (LV $($e.Nivel))" }
+    elseif ($t -lt $KT.Estrellas) { $txt = '* Notas algo flotando justo detrás de tu cabeza...' }
+    elseif ($t -lt $KT.Lluvia) { $txt = '* Te mareas. Ves estrellas doradas...' }
+    elseif ($t -lt $KT.Espadas2) { $txt = '* Llueven espadas. * Busca el hueco.' }
+    elseif ($t -ge $KT.TajoFinal) { $txt = '* El Knight levanta la espada... * ¡APÁRTATE!' }
+    if ($txt -ne $e.Txt) { $e.Txt = $txt; $e.TxtT0 = $ahora }
+    $nl = [int][Math]::Min($txt.Length, [Math]::Max(0, ($ahora - $e.TxtT0) / 28))
+    Kn-Caja $g 12 10 ($W - 24) 50
+    $g.DrawString($txt.Substring(0, $nl), (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(22, 16, [float]($W - 44), 42)))
+    # resultado: cuadro centrado sobre la caja del combate
+    if ($e.Fin) {
+        $gana = $e.Fin -eq 'victoria'
+        Kn-Caja $g 160 76 280 168
+        $big = if ($gana) { 'VICTORIA' } else { 'DOWN' }
+        $tw = Ancho-Texto $big 'Consolas' 30
+        Texto-Color $g $big 'Consolas' 30 (300 - $tw / 2) 86 $(if ($gana) { (C 255 255 0) } else { (C 255 40 40) }) (C 0 0 0) 5
+        $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
+        $lin = if ($gana) { "golpes recibidos: $($e.Golpes)   curas: $($e.Curas)`nHP restante: $($e.HP)/$($KT.HP)`nvictorias contra el Knight: $($script:aj.KnightVictorias)`nsiguiente combate: LV $([Math]::Min(6, $e.Nivel + 1))" } else { "has aguantado $([Math]::Round(($e.FinT - $e.T0) / 1000.0, 1)) de $([Math]::Round($KT.Fin / 1000.0, 1)) s`nvictorias contra el Knight: $($script:aj.KnightVictorias)`nconsejo: roza los ataques para`nllenar el TP y cúrate con Z" }
+        $g.DrawString($lin, (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(164, 136, 272, 76)), $sf)
+        $g.DrawString('(clic para salir)', (FntP('Consolas', 8)), (New-Object System.Drawing.SolidBrush((C 170 170 170))), (New-Object System.Drawing.RectangleF(164, 222, 272, 16)), $sf)
+        $sf.Dispose()
+    } else {
+        $g.DrawString('flechas / WASD · Mayús = despacio · arrastra con el ratón · Z = curar · ESC', (FntP('Consolas', 7)), (New-Object System.Drawing.SolidBrush((C 150 150 150))), 150, 248)
+    }
+}
+function Kg-Salir {
+    $kgTimer.Stop()
+    if ($script:kgOv) { $form.Controls.Remove($script:kgOv); $script:kgOv.Dispose(); $script:kgOv = $null }
+    $script:kgCurar = $null
+    foreach ($im in @($script:kgImgs.Values)) { if ($im) { $im.Dispose() } }
+    $script:kgImgs = @{}
+    $script:transicion = $false
+    $e = $script:kg; $k = $script:skin; $script:kg = $null
+    if ($e -and $e.Fin -eq 'victoria') { Actor-Pose 'K' 'risa' 2500; Decir (Azar $k.Gana) }
+    elseif ($e -and $e.Fin -eq 'derrota') { Actor-Pose 'K' 'risa' 2500; Decir (Azar $k.Pierde) }
+    else { Decir '* Has huido del combate. * El Knight ni se ha movido.' }
+    $form.Invalidate()
+}
+$kgTimer = New-Object System.Windows.Forms.Timer
+$kgTimer.Interval = 20
+$kgTimer.Add_Tick({
+    try { if ($script:kg) { Kg-Tick; if ($script:kgOv) { $script:kgOv.Invalidate() } } }
+    catch { Add-Content "$env:TEMP\c00lgui_errores.txt" ("KNIGHT: " + $_ + " @ " + $_.InvocationInfo.ScriptLineNumber); Kg-Salir }
+})
+
+
+##### FUNCIÓN Transicion-Knight — líneas 13202-13249
+function Transicion-Knight($final) {
+    $script:kiEnt = Cargar-Img 'skins\knight\entrada.gif'; $script:kiRoar = Cargar-Img 'skins\knight\roar.gif'
+    $script:kiInfo = @{ e = (Gif-Info $script:kiEnt); r = (Gif-Info $script:kiRoar) }
+    $script:iRecursos = @($script:kiEnt, $script:kiRoar); $script:kiT0 = 0; $script:kiHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $T = $KnIntro
+        $ms = if ($script:kiT0 -gt 0) { [Environment]::TickCount - $script:kiT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        $pg = New-Object System.Drawing.Pen((C 52 18 82), 1); $desp = ($ms / 50) % 32
+        for ($x = - 32 + $desp; $x -lt $W; $x += 32) { $g.DrawLine($pg, [float]$x, 0, [float]$x, $H) }
+        for ($y = - 32 + $desp; $y -lt $H; $y += 32) { $g.DrawLine($pg, 0, [float]$y, $W, [float]$y) }
+        $rug = $ms -ge $T.Rugido
+        if ($rug) {
+            # el rugido: rayos de luz roja
+            $q = [Math]::Max(0.0, 1 - ($ms - $T.Rugido) / 1500.0)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](150 * $q), 200, 0, 20))), 0, 0, $W, $H)
+            $pr = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([int](230 * $q), 255, 70, 70), 5)
+            for ($i = 0; $i -lt 14; $i++) { $a = $i * [Math]::PI / 7 + $ms / 600.0; $g.DrawLine($pr, [float]($W * 0.62), 120, [float]($W * 0.62 + [Math]::Cos($a) * 700), [float](120 + [Math]::Sin($a) * 700)) }
+            $pr.Dispose()
+        }
+        $img = if ($rug) { $script:kiRoar } else { $script:kiEnt }; $inf = if ($rug) { $script:kiInfo.r } else { $script:kiInfo.e }
+        if ($img) {
+            # la entrada se ve una vez (no en bucle); el rugido sí se repite
+            $mm = if ($rug) { $ms } else { $tot = 0; foreach ($d in $inf.Del) { $tot += $d }; [Math]::Min($ms, $tot - 1) }
+            Gif-Frame $img $inf $mm
+            $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
+            $s = if ($rug) { 1.5 } else { 0.95 }; $iw = $img.Width * $s; $ih = $img.Height * $s
+            $g.DrawImage($img, [float]($W * 0.62 - $iw / 2), [float](($H - 90) - $ih), [float]$iw, [float]$ih)
+            $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default'
+        }
+        # cuadro de texto de abajo, letra a letra
+        $txt = '* The Roaring Knight appeared.'
+        $n = [Math]::Max(0, [Math]::Min($txt.Length, [int](($ms - $T.Texto) / 45)))
+        $g.FillRectangle([System.Drawing.Brushes]::Black, 30, ($H - 82), ($W - 60), 66)
+        $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)), 30, ($H - 82), ($W - 60), 66)
+        $g.DrawString($txt.Substring(0, $n), (FntP('Consolas', 18, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 50, ($H - 66))
+        if ($ms -gt $T.Fin - 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int][Math]::Min(255, ($ms - $T.Fin + 500) / 2), 0, 0, 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:kiT0 = [Environment]::TickCount; Sonido 'encuentro' }
+        $ms = [Environment]::TickCount - $script:kiT0
+        if ($ms -ge $KnIntro.Rugido -and -not $script:kiHechos.r) { $script:kiHechos.r = $true; Sonido 'rugido' }
+        if ($ms -gt $KnIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8810
+    if ($k.Estilo -eq 'evil') { Es-Tick }
+    if ($k.Estilo -eq 'niebla') { Sf-Tick }
+    if ($k.Estilo -eq 'knight') { Kn-Tick }
+    if ($k.Estilo -eq 'corrupta') { El-Tick }
+    if ($k.Estilo -eq 'silix') { Sx-Tick }
+--- línea 9792
+function Kn-Fight-Rect { return @(612, 240, 96, 26) }
+function Kn-Fight-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'knight') { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K; $r = Kn-Fight-Rect
+    return ($x -ge $r[0] -and $x -le ($r[0] + $r[2]) -and $y -ge $r[1] -and $y -le ($r[1] + $r[3]))
+--- línea 21035
+        # Soft Fuzzy Man: guarda su existencia y sus contadores mientras sea la skin activa
+        if ($k.Estilo -eq 'niebla') { Sf-Reset } else { $script:sf = $null }
+        if ($k.Estilo -eq 'knight') { Kn-Reset } else { $script:kn = $null }
+        # Ellie: guarda su rabia y sus contadores mientras sea la skin activa; sus copias de color se hacen al dibujarla
+        if ($k.Estilo -eq 'corrupta') { El-Reset } else { $script:el = $null; foreach ($im in @($script:elRojo, $script:elCian)) { if ($im) { $im.Dispose() } }; $script:elRojo = $null; $script:elCian = $null }

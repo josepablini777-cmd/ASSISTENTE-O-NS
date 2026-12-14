@@ -1,0 +1,418 @@
+##### ESTILO 'mago' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2053
+'mago' {
+            # el teatro: su render oficial (el escenario con telones), muy oscurecido detrás de los botones
+            $g.Clear((C 30 10 14))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.35
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 10 4 6))), 0, 0, $W, $H)
+            Degradado $g 0 0 420 $H (ARGB 220 14 6 8) (ARGB 180 14 6 8) 0
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 200 16 16 20))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 220 176 70), 2)), $pan); $pan.Dispose()
+            # suelo del escenario debajo de la escena
+            Degradado $g 404 270 ($W - 404) ($H - 270) (C 80 46 24) (C 40 22 12) 90
+            # barra de arriba: negro y blanco como su traje, con un ribete dorado
+            Degradado $g 0 0 $W 52 (C 30 30 34) (C 8 8 10) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 245 245 245))), 0, 46, $W, 4)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 176 70))), 0, 50, $W, 2)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 0 0 0))), 0, 52, $W, 3)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2461
+'mago' {
+            # bocadillo blanco con borde negro, como el suyo del juego
+            $r = Ruta-Redonda $x $y $w $h 9
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 248 255 255 255))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 20 20 20), 2)), $r); $r.Dispose()
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10314
+'mago' { Sonido-De $nombre 'magia' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10372
+'mago' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 120 10 16), (C 30 6 8), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 10 10 12) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10427
+'mago' { for ($i = 0; $i -lt 6; $i++) { Texto-Contorno $g '✦' 'Segoe UI Symbol' 14 (30 + $i * 40) (150 - (14 - $fx) * 8 + ($i % 2) * 20) (C 255 230 140) 2 ([Math]::Min(255, $fx * 18)) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10682
+'mago' {
+            $e = $script:ar
+            if ($e -and ($e.Carta -or $e.Platanos)) { }
+            elseif ($e -and $e.Show -gt 0) { Decir (Azar $k.Aplauso) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14598
+'mago' { Decir 'Ah... un pequeño fallo técnico. ¡Era parte del número! *Tose.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14956
+'mago' {
+            # botón negro con raya blanca (su varita) y borde dorado; al pasar el ratón, blanco
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 30 30 34) } else { (C 16 16 20) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 4 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 245 245 245) } else { (C 26 26 30) }))), $rr)
+            if (-not $hover -and -not $enBarra) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 235 235 235))), [float](8 * $Z), [float](4 * $Z), [float](4 * $Z), [float]($H - 8 * $Z)) }
+            $g.DrawPath((New-Object System.Drawing.Pen((C 220 176 70), [float](1.6 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 20 20 20) } else { (C 245 245 245) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15168
+'mago' { Ar-App $linea $item }
+
+##### RAMA del switch en function Lanzar — línea 15218
+'mago' { Decir "¿$($item.Nombre) no está? ¡Lo haré aparecer! ...En la web. Voilà." }
+
+##### RAMA del switch en function Lanzar — línea 15259
+'mago' { Decir "$($item.Nombre) ha desaparecido. Y esta vez no he sido yo. Creo." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15370
+'mago' { Transicion-Artful $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17157
+'mago' { Ar-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20297
+'mago' { Ar-Pintar $g $k $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20823
+'mago' { Ar-Clic $id }
+
+##### SECCIÓN líneas 7297-7498
+# ================= ARTFUL (Die of Death): EL GRAN ESPECTÁCULO =================
+# Ficha en lore\personajes\Artful.md. Sus animaciones son los GIF oficiales del juego (wiki de Die of Death), vistos en un
+# escenario de teatro con telones rojos. Música: su tema "Est-ce ta Carte?" (V2) y, en SHOWTIME, "SHOWTIME".
+# - Cada app es uno de sus trucos (rotan): Swing (varita), Implement (levanta un MURO encima de un botón), Copywrite
+#   (una CAJA DE MÚSICA en un botón, con notas), Marionetas y Repurpose. Cada truco da aplausos.
+# - APLAUSÓMETRO: al llenarse, SHOWTIME (su tema especial, focos, confeti y su baile) durante 30 s.
+# - Clic en él: el truco de las cartas ("Est-ce ta carte?"). A veces pisa un plátano y resbala (su punto débil en el juego).
+$ArTiempos = @{ Muro = 9000; Caja = 9000; Show = 30000; Carta = 2600; Aplauso = 22; Baja = 0.4 }
+$ArTrucos = @(
+    @{ Clave = 'Swing'; Pose = 'tajo'; Ms = 1100; Sonido = 'varita'; Nombre = 'SWING' }
+    @{ Clave = 'Implement'; Pose = 'muro'; Ms = 2500; Sonido = 'muro'; Nombre = 'IMPLEMENT' }
+    @{ Clave = 'Copywrite'; Pose = 'caja'; Ms = 2600; Sonido = 'cajita'; Nombre = 'COPYWRITE' }
+    @{ Clave = 'Titeres'; Pose = 'titeres'; Ms = 5300; Sonido = 'magia'; Nombre = 'MARIONETAS' }
+    @{ Clave = 'Reuso'; Pose = 'reuso'; Ms = 2100; Sonido = 'magia'; Nombre = 'REPURPOSE' }
+)
+$ArPalos = @(@('♠', $false), @('♥', $true), @('♦', $true), @('♣', $false))
+$ArValores = @('A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K')
+$script:ar = $null; $script:arMusica = $null; $script:arPista = ''; $script:arMuroImg = $null
+function Ar-Reset {
+    if (-not $script:ar) {
+        $script:ar = @{ Trucos = 0; Turno = 0; Aplauso = 0.0; Show = 0; Muros = @{}; Cajas = @{}; Carta = $null; Platanos = $null; Banner = $null; Confeti = (New-Object System.Collections.ArrayList); HudClave = '' }
+    }
+}
+function Ar-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.5 * $script:aj.Volumen / 100.0)) }
+function Ar-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or -not $script:ar) { return }
+    $pista = if ($script:ar.Show -gt 0) { 'skins\artful\showtime.mp3' } else { 'skins\artful\tema.mp3' }
+    if ($script:arMusica -and $script:arPista -eq $pista) { return }
+    Ar-Musica-Off
+    try { $mp = New-Object System.Windows.Media.MediaPlayer; $mp.Open([Uri](Ruta $pista)); $mp.Volume = (Ar-Volumen); $mp.Play(); $script:arMusica = $mp; $script:arPista = $pista } catch { $script:arMusica = $null }
+}
+function Ar-Musica-Off { if ($script:arMusica) { try { $script:arMusica.Stop(); $script:arMusica.Close() } catch {}; $script:arMusica = $null }; $script:arPista = '' }
+function Ar-Liberar { if ($script:arMuroImg) { $script:arMuroImg.Dispose(); $script:arMuroImg = $null }; Ar-Musica-Off }
+function Ar-Base {
+    $a = $script:actores['A']; if (-not $a -or -not $script:ar) { return }
+    $nueva = if ($script:ar.Show -gt 0) { 'show' } else { 'main' }
+    $a.Base = $nueva; if ($a.Hasta -eq 0 -and $a.Pose -ne $nueva) { Actor-Pose 'A' $nueva 0 }
+}
+function Ar-Invalidar {
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](290 * $Z))))
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](264 * $Z), [int](410 * $Z), [int](56 * $Z))))
+}
+function Ar-Botones { if (-not $script:grid) { return @() }; return @($script:grid.Controls | Where-Object { $_.Tag -and $_.Tag.Nombre }) }
+function Ar-Aplaudir($n) {
+    $e = $script:ar; if ($e.Show -gt 0) { return }
+    $e.Aplauso = [Math]::Min(100.0, $e.Aplauso + $n)
+    if ($e.Aplauso -ge 100) {
+        $e.Aplauso = 100.0; $e.Show = [Environment]::TickCount + $ArTiempos.Show
+        $null = Sonido 'aplausos'; $null = Ar-Base; $null = Ar-Musica-On
+        $e.Banner = @{ Txt = 'SHOWTIME!'; T0 = [Environment]::TickCount }
+        $null = Decir-Fijo (Azar $script:skin.Showtime) 'x'
+    }
+}
+# cada app: el siguiente truco
+function Ar-App($linea, $item) {
+    Ar-Reset; $e = $script:ar; $k = $script:skin; $ahora = [Environment]::TickCount
+    $t = $ArTrucos[$e.Turno % $ArTrucos.Count]; $e.Turno++; $e.Trucos++
+    Actor-Pose 'A' $t.Pose $t.Ms; Sonido $t.Sonido
+    $e.Banner = @{ Txt = $t.Nombre; T0 = $ahora }
+    $bs = Ar-Botones
+    if ($t.Clave -eq 'Implement' -and $bs.Count) { $b = $bs[$Rnd.Next($bs.Count)]; $e.Muros["$($b.Tag.Nombre)"] = $ahora; $b.Invalidate() }
+    if ($t.Clave -eq 'Copywrite' -and $bs.Count) { $b = $bs[$Rnd.Next($bs.Count)]; $e.Cajas["$($b.Tag.Nombre)"] = $ahora; $b.Invalidate() }
+    if ($Rnd.Next(100) -lt 65) { Decir (Azar $k[$t.Clave]) } else { Decir $linea }
+    Ar-Aplaudir $ArTiempos.Aplauso
+    Ar-Invalidar
+}
+# clic en él: el truco de las cartas (o un plátano...)
+function Ar-Clic($id) {
+    Ar-Reset; $e = $script:ar; $k = $script:skin; $ahora = [Environment]::TickCount
+    if ($id -ne 'A' -or $e.Carta) { return }
+    if ($Rnd.Next(100) -lt 22) {
+        $e.Platanos = $ahora; Actor-Pose 'A' 'aturdido' 3000; Sonido 'resbalon'
+        Decir-Fijo (Azar $k.Platano) 'x'; Ar-Invalidar; return
+    }
+    $p = $ArPalos[$Rnd.Next(4)]
+    $e.Carta = @{ T0 = $ahora; Palo = $p[0]; Rojo = $p[1]; Valor = $ArValores[$Rnd.Next($ArValores.Count)] }
+    Sonido 'carta'; Decir (Azar $k.Carta)
+    Ar-Aplaudir 8
+    Ar-Invalidar
+}
+function Ar-Tick {
+    Ar-Reset; $e = $script:ar; $k = $script:skin; $ahora = [Environment]::TickCount
+    if (-not $script:aj.Sonido) { Ar-Musica-Off }
+    elseif (-not $script:arMusica) { Ar-Musica-On }
+    else { try { $mp = $script:arMusica; if ([Math]::Abs($mp.Volume - (Ar-Volumen)) -gt 0.01) { $mp.Volume = (Ar-Volumen) }; if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() } } catch {} }
+    $anim = $false
+    if ($e.Show -gt 0) {
+        $anim = $true
+        if ($ahora -ge $e.Show) { $e.Show = 0; $e.Aplauso = 0.0; Ar-Base; Ar-Musica-On; Decir-Fijo (Azar $k.FinShow) 'x' }
+        elseif ($e.Confeti.Count -lt 70 -and -not $script:aj.Epilepsia) { [void]$e.Confeti.Add(@{ X = 404 + $Rnd.Next(0, 352); Y = 50.0; V = 40 + $Rnd.Next(0, 60); C = $Rnd.Next(5); F = $Rnd.NextDouble() * 6 }) }
+    } elseif ($e.Aplauso -gt 0) { $e.Aplauso = [Math]::Max(0.0, $e.Aplauso - $ArTiempos.Baja * 0.05) }
+    for ($i = $e.Confeti.Count - 1; $i -ge 0; $i--) { $c = $e.Confeti[$i]; $c.Y += $c.V * 0.05; $c.F += 0.2; if ($c.Y -gt 280) { $e.Confeti.RemoveAt($i) } }
+    if ($e.Confeti.Count) { $anim = $true }
+    if ($e.Carta) { if ($ahora - $e.Carta.T0 -gt $ArTiempos.Carta) { $e.Carta = $null }; $anim = $true }
+    if ($e.Platanos) { if ($ahora - $e.Platanos -gt 2600) { $e.Platanos = $null }; $anim = $true }
+    if ($e.Banner) { if ($ahora - $e.Banner.T0 -gt 1800) { $e.Banner = $null }; $anim = $true }
+    # muros y cajas de música en los botones: caducan
+    $cambio = $false
+    foreach ($n in @($e.Muros.Keys)) { if ($ahora - $e.Muros[$n] -gt $ArTiempos.Muro) { $e.Muros.Remove($n); $cambio = $true } }
+    foreach ($n in @($e.Cajas.Keys)) { if ($ahora - $e.Cajas[$n] -gt $ArTiempos.Caja) { $e.Cajas.Remove($n); $cambio = $true } }
+    if ($cambio -or $e.Cajas.Count -or ($e.Muros.Count -and ($ahora % 500) -lt 60)) { foreach ($b in (Ar-Botones)) { if ($cambio -or $e.Cajas.ContainsKey("$($b.Tag.Nombre)") -or $e.Muros.ContainsKey("$($b.Tag.Nombre)")) { $b.Invalidate() } } }
+    if ($anim) { Ar-Invalidar }
+    $clave = "$($e.Trucos)|$([int]$e.Aplauso)|$($e.Show -gt 0)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; Ar-Invalidar }
+}
+# el muro (Implement) y la caja de música (Copywrite) dentro de los botones (coordenadas del botón, en píxeles)
+function Ar-Efectos-Boton($g, $b) {
+    $e = $script:ar; if (-not $e -or -not $b.Tag) { return }
+    $nom = "$($b.Tag.Nombre)"; $bw = $b.Width; $bh = $b.Height; $Z = $script:K; $ahora = [Environment]::TickCount
+    $g.SmoothingMode = 'AntiAlias'
+    if ($e.Muros.ContainsKey($nom)) {
+        $q = ($ahora - $e.Muros[$nom]) / [double]$ArTiempos.Muro; $sube = [Math]::Min(1.0, ($ahora - $e.Muros[$nom]) / 700.0)
+        if (-not $script:arMuroImg) { $script:arMuroImg = Cargar-Img 'skins\artful\muro.png' }
+        $mh = $bh * $sube; $my = $bh - $mh
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 235 236 236 240))), 0, [float]$my, [float]$bw, [float]$mh)
+        $pl = New-Object System.Drawing.Pen((ARGB 120 150 150 160), [float](1 * $Z)); for ($yy = $bh - 6 * $Z; $yy -gt $my; $yy -= 7 * $Z) { $g.DrawLine($pl, 0, [float]$yy, [float]$bw, [float]$yy) }; $pl.Dispose()
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 60 60))), [float](4 * $Z), [float](3 * $Z), [float]($bw - 8 * $Z), [float](4 * $Z))
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 90 210 90))), [float](4 * $Z), [float](3 * $Z), [float](($bw - 8 * $Z) * (1 - $q)), [float](4 * $Z))
+        if ($sube -ge 1) { $f = FntP('Arial Black', 7); $g.DrawString('MURO', $f, (New-Object System.Drawing.SolidBrush((C 70 70 80))), [float]($bw / 2 - 16 * $Z), [float]($bh / 2 - 6 * $Z)) }
+    }
+    if ($e.Cajas.ContainsKey($nom)) {
+        $q = ($ahora - $e.Cajas[$nom]) / 1000.0
+        $g.DrawRectangle((New-Object System.Drawing.Pen((ARGB ([int](150 + 100 * [Math]::Sin($q * 6))) 120 190 255), [float](2.5 * $Z))), [float](1.5 * $Z), [float](1.5 * $Z), [float]($bw - 4 * $Z), [float]($bh - 4 * $Z))
+        $cx = $bw - 14 * $Z; $cy = $bh / 2
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 240 240 240))), [float]($cx - 6 * $Z), [float]($cy - 5 * $Z), [float](12 * $Z), [float](10 * $Z))
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 30 30 30), [float]$Z)), [float]($cx - 6 * $Z), [float]($cy - 5 * $Z), [float](12 * $Z), [float](10 * $Z))
+        for ($i = 0; $i -lt 2; $i++) { $u = ($q * 0.7 + $i * 0.5) % 1.0; Texto-Contorno $g '♪' 'Segoe UI Symbol' (10 * $Z) ($cx - 18 * $Z - 10 * $Z * $i) ($cy - 6 * $Z - 14 * $Z * $u) (C 120 190 255) 2 ([int](255 * (1 - $u))) }
+    }
+}
+# los telones del escenario (encima de los GIF), los focos, la carta, los plátanos y la barra de aplausos
+function Ar-Pintar($g, $k, $W, $H) {
+    $e = $script:ar; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $g.SmoothingMode = 'AntiAlias'
+    # SHOWTIME: focos que barren y confeti
+    if ($e.Show -gt 0) {
+        foreach ($s in @(0, 1)) {
+            $an = [Math]::Sin($ahora / 700.0 + $s * 3) * 0.5; $x0 = 470 + $s * 220; $x1 = $x0 + [Math]::Sin($an) * 260
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 55 255 245 200))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x0 - 6), 56)), (New-Object System.Drawing.PointF([float]($x0 + 6), 56)), (New-Object System.Drawing.PointF([float]($x1 + 50), 276)), (New-Object System.Drawing.PointF([float]($x1 - 50), 276))))
+        }
+        $cols = @((C 255 80 80), (C 255 220 80), (C 90 200 255), (C 120 255 140), (C 230 120 255))
+        foreach ($c in $e.Confeti) { $g.FillRectangle((New-Object System.Drawing.SolidBrush($cols[$c.C])), [float]($c.X + [Math]::Sin($c.F) * 6), [float]$c.Y, [float](3 + 2 * [Math]::Abs([Math]::Cos($c.F))), 5) }
+    }
+    # telones rojos a los lados y bambalina arriba, con flecos dorados
+    foreach ($lado in @(0, 1)) {
+        $x0 = if ($lado -eq 0) { 400 } else { $W - 46 }
+        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle([int]$x0, 0, 46, 10)), (C 120 10 16), (C 200 30 36), $(if ($lado -eq 0) { 0 } else { 180 }))
+        $g.FillRectangle($br, [float]$x0, 54, 46, 224); $br.Dispose()
+        $pl = New-Object System.Drawing.Pen((ARGB 90 60 0 4), 3); for ($i = 0; $i -lt 4; $i++) { $g.DrawLine($pl, [float]($x0 + 6 + $i * 11), 54, [float]($x0 + 4 + $i * 11), 278) }; $pl.Dispose()
+    }
+    $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(400, 54, 10, 24)), (C 200 30 36), (C 110 8 14), 90)
+    $g.FillRectangle($br, 400, 54, ($W - 400), 22); $br.Dispose()
+    for ($x = 404; $x -lt $W; $x += 22) { $g.FillPie((New-Object System.Drawing.SolidBrush((C 150 14 20))), [float]$x, 64, 22, 22, 0, 180) }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 176 70))), 400, 74, ($W - 400), 3)
+    # el nombre del truco
+    if ($e.Banner) {
+        $q = ($ahora - $e.Banner.T0) / 1800.0; $al = [int](255 * [Math]::Min(1.0, [Math]::Min($q * 8, (1 - $q) * 4)))
+        $sc = 1.0 + 0.4 * [Math]::Max(0.0, 1 - $q * 6)
+        $gs = $g.Save(); $g.TranslateTransform(580, 100); $g.ScaleTransform([float]$sc, [float]$sc)
+        Texto-Contorno $g $e.Banner.Txt 'Georgia' 24 -90 -16 (C 255 226 120) 6 $al
+        $g.Restore($gs)
+    }
+    # el truco de las cartas: una carta grande que gira y se descubre
+    if ($e.Carta) {
+        $q = ($ahora - $e.Carta.T0) / [double]$ArTiempos.Carta
+        $ancho = 70 * [Math]::Abs([Math]::Cos([Math]::Min(1.0, $q * 2.2) * [Math]::PI)); $cx = 470; $cy = 170; $ch = 100
+        $cara = $q -gt 0.23
+        $rr = Ruta-Redonda ($cx - $ancho / 2) ($cy - $ch / 2) ([Math]::Max(1, $ancho)) $ch 7
+        $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($cara) { (C 252 250 244) } else { (C 150 20 30) }))), $rr)
+        $g.DrawPath((New-Object System.Drawing.Pen((C 30 30 30), 2)), $rr); $rr.Dispose()
+        if ($cara -and $ancho -gt 30) {
+            $col = if ($e.Carta.Rojo) { (C 210 30 30) } else { (C 20 20 20) }
+            $g.DrawString($e.Carta.Valor, (FntP('Georgia', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($col)), [float]($cx - $ancho / 2 + 4), [float]($cy - $ch / 2 + 3))
+            Texto-Contorno $g $e.Carta.Palo 'Segoe UI Symbol' 40 ($cx - 18) ($cy - 30) $col 1
+        } elseif (-not $cara -and $ancho -gt 20) { Texto-Contorno $g '?' 'Georgia' 30 ($cx - 9) ($cy - 22) (C 255 220 120) 3 }
+        if ($q -gt 0.35) { Texto-Contorno $g 'Est-ce ta carte?' 'Georgia' 13 ($cx - 56) ($cy + 54) (C 255 255 255) 4 }
+    }
+    # plátanos que caen
+    if ($e.Platanos) {
+        $q = ($ahora - $e.Platanos) / 2600.0
+        for ($i = 0; $i -lt 9; $i++) {
+            $x = 420 + (($i * 41) % 330); $y = 60 + (($q * 1.4 + $i * 0.13) % 1.0) * 210
+            $gs = $g.Save(); $g.TranslateTransform([float]$x, [float]$y); $g.RotateTransform([float]($q * 400 + $i * 50))
+            $g.FillPie((New-Object System.Drawing.SolidBrush((C 250 214 40))), -12, -6, 24, 16, 200, 140); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 90 60 20))), 9, -2, 4, 3)
+            $g.Restore($gs)
+        }
+    }
+    # abajo: trucos y aplausómetro
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 264, 402, 54)))) {
+        Texto-Contorno $g 'LE GRAND SPECTACLE D''ARTFUL' 'Georgia' 12 14 266 (C 255 226 140) 3
+        $g.DrawString("TRUCOS: $($e.Trucos)", (FntP('Georgia', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 240 230 210))), 14, 288)
+        $lab = if ($e.Show -gt 0) { 'SHOWTIME!' } else { 'APLAUSOS' }
+        $g.DrawString($lab, (FntP('Georgia', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($(if ($e.Show -gt 0) { (C 255 214 80) } else { (C 240 230 210) }))), 110, 288)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 10 12))), 186, 290, 200, 11)
+        $q = if ($e.Show -gt 0) { [Math]::Max(0.0, ($e.Show - $ahora) / [double]$ArTiempos.Show) } else { $e.Aplauso / 100.0 }
+        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(186, 290, 200, 11)), (C 200 40 40), (C 255 214 80), 0)
+        if ($q -gt 0) { $g.FillRectangle($br, 187, 291, [float](198 * $q), 9) }; $br.Dispose()
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 220 176 70), 1.2)), 186, 290, 200, 11)
+        $g.DrawString('Clic en Artful: truco de cartas', (FntP('Georgia', 7, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 200 180 150))), 14, 303)
+    }
+}
+
+
+##### FUNCIÓN Ar-Telon — líneas 14050-14064
+function Ar-Telon($g, $W, $H, $abre) {
+    $mitad = $W / 2 * (1 - $abre * 0.92)
+    foreach ($lado in @(0, 1)) {
+        $x0 = if ($lado -eq 0) { 0 } else { $W - $mitad }
+        if ($mitad -lt 2) { continue }
+        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([float]$x0, 0, [float]$mitad, 10)), (C 150 12 20), (C 90 6 10), $(if ($lado -eq 0) { 0 } else { 180 }))
+        $g.FillRectangle($br, [float]$x0, 0, [float]$mitad, [float]$H); $br.Dispose()
+        $pl = New-Object System.Drawing.Pen((ARGB 110 40 0 4), 6); $pl2 = New-Object System.Drawing.Pen((ARGB 60 255 120 120), 2)
+        for ($x = $x0 + 14; $x -lt $x0 + $mitad; $x += 34) { $g.DrawLine($pl, [float]$x, 0, [float]($x + 4), [float]$H); $g.DrawLine($pl2, [float]($x + 10), 0, [float]($x + 13), [float]$H) }
+        $pl.Dispose(); $pl2.Dispose()
+    }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 8 14))), 0, 0, $W, 34)
+    for ($x = 0; $x -lt $W; $x += 30) { $g.FillPie((New-Object System.Drawing.SolidBrush((C 150 14 20))), [float]$x, 18, 30, 30, 0, 180) }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 176 70))), 0, 32, $W, 4)
+}
+
+##### FUNCIÓN Transicion-Artful — líneas 14065-14150
+function Transicion-Artful($final) {
+    $k = $script:skin
+    $script:aiGira = Cargar-Img 'skins\artful\gira.png'; $script:aiRet = Cargar-Img 'skins\artful\retrato.png'
+    $script:iRecursos = @($script:aiGira, $script:aiRet)
+    $script:aiT0 = 0; $script:aiHechos = @{}; $script:aiIdx = -1
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $AT = $ArIntro
+        $ms = if ($script:aiT0 -gt 0) { [Environment]::TickCount - $script:aiT0 } else { 0 }
+        $g.Clear((C 12 6 8))
+        if ($ms -lt $AT.Juego) {
+            # escenario con suelo de madera, un foco y el telón
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 40 22))), 0, [float]($H * 0.78), $W, [float]($H * 0.22))
+            $pf = New-Object System.Drawing.Pen((ARGB 80 30 16 8), 2); for ($x = 0; $x -lt $W; $x += 40) { $g.DrawLine($pf, [float]$x, [float]($H * 0.78), [float]($x - 30), [float]$H) }; $pf.Dispose()
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 70 255 240 190))), [float]($W / 2 - 150), [float]($H * 0.68), 300, 60)
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 40 255 240 200))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($W / 2 - 20), 0)), (New-Object System.Drawing.PointF([float]($W / 2 + 20), 0)), (New-Object System.Drawing.PointF([float]($W / 2 + 150), [float]($H * 0.85))), (New-Object System.Drawing.PointF([float]($W / 2 - 150), [float]($H * 0.85)))))
+            # él, girando: rápido al principio y frenando hasta mirar al frente
+            if ($ms -ge $AT.Abre - 300 -and $script:aiGira) {
+                $q = [Math]::Min(1.0, ($ms - $AT.Abre + 300) / 2600.0); $vueltas = 4 * (1 - [Math]::Pow(1 - $q, 3))
+                $idx = [int][Math]::Floor($vueltas * 24) % 24; $fw = $script:aiGira.Width / 24
+                $nh = $H * 0.66; $nw = $fw * $nh / $script:aiGira.Height
+                $g.DrawImage($script:aiGira, (New-Object System.Drawing.RectangleF([float]($W / 2 - $nw / 2), [float]($H * 0.84 - $nh), [float]$nw, [float]$nh)), (New-Object System.Drawing.RectangleF([float]($idx * $fw), 0, [float]$fw, [float]$script:aiGira.Height)), [System.Drawing.GraphicsUnit]::Pixel)
+            }
+            # chispas mágicas y una nube de humo al abrirse
+            if ($ms -ge $AT.Abre) {
+                $d = $ms - $AT.Abre
+                if ($d -lt 1200) { for ($i = 0; $i -lt 12; $i++) { $r = 30 + $d / 6.0 + ($i % 3) * 20; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](150 * (1 - $d / 1200.0))) 220 220 230))), [float]($W / 2 + [Math]::Cos($i * 0.52) * $r * 1.4 - 30), [float]($H * 0.7 + [Math]::Sin($i * 0.52) * $r * 0.5 - 30), 60, 60) } }
+                for ($i = 0; $i -lt 16; $i++) { $an = $ms / 600.0 + $i * 0.39; $rr = 120 + 30 * [Math]::Sin($ms / 300.0 + $i); Texto-Contorno $g '✦' 'Segoe UI Symbol' (8 + $i % 3 * 4) ($W / 2 + [Math]::Cos($an) * $rr) ($H * 0.45 + [Math]::Sin($an) * $rr * 0.5) (C 255 230 140) 2 ([int](120 + 100 * [Math]::Sin($ms / 200.0 + $i))) }
+            }
+            if ($ms -ge $AT.Nombre) {
+                $q = [Math]::Min(1.0, ($ms - $AT.Nombre) / 500.0); $sc = 1.6 - 0.6 * $q
+                $gs = $g.Save(); $g.TranslateTransform([float]($W * 0.78), [float]($H * 0.42)); $g.ScaleTransform([float]$sc, [float]$sc)
+                Texto-Contorno $g 'ARTFUL' 'Georgia' 50 -98 -36 (C 245 245 245) 8 ([int](255 * $q))
+                $g.Restore($gs)
+                if ($q -ge 1) { $g.DrawString('El Mago  ·  Die of Death', (FntP('Georgia', 11, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 255 220 140))), [float]($W * 0.78 - 80), [float]($H * 0.42 + 30)) }
+            }
+            $abre = if ($ms -lt $AT.Abre) { 0.0 } else { [Math]::Min(1.0, ($ms - $AT.Abre) / 1200.0) }
+            Ar-Telon $g $W $H $abre
+            if ($ms -lt $AT.Abre) {
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 90 255 240 190))), [float]($W / 2 - 170), [float]($H / 2 - 60), 340, 120)
+                $txt = 'Mesdames et messieurs...'; $n = [Math]::Min($txt.Length, [int](($ms - 300) / 70))
+                if ($n -gt 0) { Texto-Contorno $g $txt.Substring(0, $n) 'Georgia' 30 ($W / 2 - 180) ($H / 2 - 20) (C 255 236 180) 5 }
+            }
+        } elseif ($ms -lt $AT.Carta) {
+            # su intro del juego (63 fotogramas)
+            $idx = [Math]::Min(62, [int][Math]::Floor(($ms - $AT.Juego) / 100.0))
+            if ($idx -ne $script:aiIdx) { $nueva = Cargar-Img ('skins\artful\intro\{0:000}.jpg' -f ($idx + 1)); if ($nueva) { if ($script:aiImg) { $script:aiImg.Dispose() }; $script:aiImg = $nueva; $script:aiIdx = $idx } }
+            if ($script:aiImg) { [void](Dibujar-Cubriendo $g $script:aiImg $W $H 1.0 0.5 0.5) }
+            Ar-Telon $g $W $H 1.0
+        } else {
+            # la carta gigante que gira y su frase
+            $q = $ms - $AT.Carta
+            $g.Clear((C 20 8 10))
+            for ($i = 0; $i -lt 16; $i++) { $an = $ms / 1500.0 + $i * [Math]::PI / 8; $g.FillPie((New-Object System.Drawing.SolidBrush((ARGB 30 255 220 140))), [float]($W / 2 - 600), [float]($H / 2 - 600), 1200, 1200, [float]($an * 180 / [Math]::PI), 10) }
+            $giro = [Math]::Min(1.0, $q / 1200.0); $cosa = [Math]::Cos($giro * [Math]::PI * 3); $ancho = 150 * [Math]::Abs($cosa); $ch = 210; $cx = $W * 0.3; $cy = $H / 2
+            $frente = $cosa -lt 0
+            $rr = Ruta-Redonda ($cx - $ancho / 2) ($cy - $ch / 2) ([Math]::Max(1, $ancho)) $ch 12
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($frente) { (C 252 250 244) } else { (C 150 20 30) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 220 176 70), 3)), $rr); $rr.Dispose()
+            if ($frente -and $script:aiRet -and $ancho -gt 60) { $g.DrawImage($script:aiRet, [float]($cx - $ancho / 2 + 10), [float]($cy - 60), [float]($ancho - 20), [float]($ancho - 20)); Texto-Contorno $g 'A♠' 'Georgia' 18 ($cx - $ancho / 2 + 8) ($cy - $ch / 2 + 6) (C 20 20 20) 1 }
+            if ($q -gt 1300) {
+                $txt = '«Para mi próximo truco... ¡haré DESAPARECER a los civiles de Robloxia!»'; $n = [Math]::Min($txt.Length, [int](($q - 1300) / 30))
+                $g.DrawString($txt.Substring(0, $n), (FntP('Georgia', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 236 180))), (New-Object System.Drawing.RectangleF([float]($W * 0.5), [float]($H * 0.3), [float]($W * 0.46), [float]($H * 0.5))))
+            }
+            if ($ms -ge $AT.Puf) {
+                $d = ($ms - $AT.Puf) / 900.0
+                for ($i = 0; $i -lt 14; $i++) { $r = 40 + 260 * $d + ($i % 4) * 20; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](230 * [Math]::Max(0.0, 1 - $d * 0.6))) 235 235 240))), [float]($W / 2 + [Math]::Cos($i * 0.45) * $r * 0.8 - $r / 2), [float]($H / 2 + [Math]::Sin($i * 0.45) * $r * 0.4 - $r / 2), [float]$r, [float]$r) }
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $AT = $ArIntro
+        if ($p -eq 1) { $script:aiT0 = [Environment]::TickCount; Ar-Reset; Sonido 'redoble' }
+        $ms = [Environment]::TickCount - $script:aiT0
+        foreach ($ev in @(@($AT.Abre, 'magia'), @(($AT.Abre + 50), 'humo'), @($AT.Nombre, 'aplausos'), @($AT.Carta, 'carta'), @($AT.Puf, 'humo'))) {
+            $cl = "$($ev[0])$($ev[1])"
+            if ($ms -ge $ev[0] -and -not $script:aiHechos.ContainsKey($cl)) { $script:aiHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -ge $AT.Abre -and -not $script:aiHechos.ContainsKey('musica')) { $script:aiHechos['musica'] = $true; Ar-Musica-On }
+        if ($ms -gt $AT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { if ($script:aiImg) { $script:aiImg.Dispose(); $script:aiImg = $null }; $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 500 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8800
+    if ($k.Estilo -eq 'capo') { Kc-Tick }
+    if ($k.Estilo -eq 'sfoth') { Sh-Tick }
+    if ($k.Estilo -eq 'mago') { Ar-Tick }
+    if ($k.Estilo -eq 'baka') { Tb-Tick }
+    if ($k.Estilo -eq 'capri') { Cp-Tick }
+--- línea 15063
+    if ($k.Estilo -eq 'silix' -and $b.Parent -eq $script:grid) { Sx-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'ojo' -and $b.Parent -eq $script:grid) { Vl-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'mago' -and $b.Parent -eq $script:grid) { Ar-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'tigre' -and $b.Parent -eq $script:grid) { Lh-Efectos-Boton $g $b }
+}
+--- línea 20897
+    if ($k.Estilo -ne 'ojo') { Vl-Musica-Off }
+    if ($k.Estilo -ne 'sfoth') { Sh-Musica-Off }
+    if ($k.Estilo -ne 'mago') { Ar-Musica-Off }
+    if ($k.Estilo -ne 'baka') { Tb-Musica-Off }
+    if ($k.Estilo -ne 'capri') { Cp-Liberar }
+--- línea 21046
+        if ($k.Estilo -eq 'baka') { Tb-Reset } elseif ($script:tb -or $script:tbImg) { $script:tb = $null; Tb-Liberar }
+        # Artful: guarda sus trucos y aplausos mientras sea la skin activa
+        if ($k.Estilo -eq 'mago') { Ar-Reset; Ar-Base } elseif ($script:ar -or $script:arMuroImg) { $script:ar = $null; Ar-Liberar }
+        # Shedletsky: guarda su vida, sus KOs y sus pollos mientras sea la skin activa
+        if ($k.Estilo -eq 'sfoth') { Sh-Reset; Sh-Actores } else { $script:sh = $null }

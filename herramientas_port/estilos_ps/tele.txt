@@ -1,0 +1,196 @@
+##### ESTILO 'tele' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Azar, C, Cara, Decir, Doble-Buffer, Familia, FntP, Invalidar-Escena, Pc-Usuario, Ruta, Seleccionar-Frame, Sonido, Sonido-De, Voz-Culto, Voz-Teto
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): 
+
+##### RAMA del switch en function Pintar-Invitado — línea 10345
+'tele' { $lun = New-Object System.Drawing.SolidBrush((C 255 95 70)); for ($y = 36; $y -lt $H; $y += 18) { for ($x = 4; $x -lt $W; $x += 18) { $g.FillEllipse($lun, $x, $y, 5, 5) } }; $cab = (C 58 44 190) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10399
+'tele' { $g.FillRectangle([System.Drawing.Brushes]::White, 0, [int]($H / 2 - $fx * 6), $W, [int]($fx * 12)) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10592
+'tele' {
+            if ($r -lt 32 -and $script:imgs.raro) { Cara 'raro' 3500; Decir (Azar $k.Raro) }
+            elseif ($r -lt 55) { Corte-Senal 8; Decir (Azar $k.Idle) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14571
+'tele' { Corte-Senal 10; Decir '¡Bzzzt! Interferencias... ¡ya está!' }
+
+##### RAMA del switch en function Lanzar — línea 15102
+'tele' { Corte-Senal 4; Decir $linea }
+
+##### RAMA del switch en function Lanzar — línea 15190
+'tele' { Decir "¡No tengo $($item.Nombre) en la tele! ¡Te pongo la versión web!" }
+
+##### RAMA del switch en function Lanzar — línea 15230
+'tele' { Corte-Senal 10; Decir "¡Bzzzt! No encuentro el canal $($item.Nombre)..." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15337
+'tele' { Transicion-Estatica $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20012
+'tele' {
+            $g.SmoothingMode = 'AntiAlias'
+            $lun = New-Object System.Drawing.SolidBrush((C 255 95 70))
+            for ($y = 64; $y -lt $H; $y += 22) { for ($x = (($y / 22) % 2) * 11; $x -lt $W; $x += 22) { $g.FillEllipse($lun, $x, $y, 7, 7) } }
+            $lun.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 58 44 190))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 225 50))), 0, 52, $W, 5)
+            $g.DrawString($k.Titulo, (FntP($k.FuenteTitulo, 20, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 15, 9)
+            $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 4)
+            $g.DrawLine($pen, 472, 66, 454, 48); $g.DrawLine($pen, 538, 66, 556, 48)
+            $g.FillEllipse([System.Drawing.Brushes]::Black, 446, 41, 12, 12); $g.FillEllipse([System.Drawing.Brushes]::Black, 552, 41, 12, 12)
+            $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+            $rx = 402; $ry = 64; $rw = 206; $rh = 170; $rr = 26
+            $path.AddArc($rx, $ry, $rr, $rr, 180, 90); $path.AddArc($rx + $rw - $rr, $ry, $rr, $rr, 270, 90)
+            $path.AddArc($rx + $rw - $rr, $ry + $rh - $rr, $rr, $rr, 0, 90); $path.AddArc($rx, $ry + $rh - $rr, $rr, $rr, 90, 90); $path.CloseFigure()
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 58 44 190))), $path); $g.DrawPath($pen, $path); $path.Dispose()
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 225 50))), 420, 214, 12, 12); $g.DrawEllipse((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)), 420, 214, 12, 12)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 90 220 245))), 438, 214, 12, 12); $g.DrawEllipse((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)), 438, 214, 12, 12)
+            $g.DrawString('CH 03', (FntP('Comic Sans MS', 8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 548, 213)
+            $pen.Dispose()
+            $arco = @((C 255 40 40), (C 255 150 30), (C 255 225 50), (C 90 210 80), (C 90 220 245), (C 58 44 190), (C 230 80 200))
+            $bw = [Math]::Ceiling($W / $arco.Count)
+            for ($i = 0; $i -lt $arco.Count; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush($arco[$i])), ($i * $bw), ($H - 10), $bw, 10) }
+        }
+
+##### RAMA del switch en function Construir-UI — línea 21085
+'tele' { Cara 'clic' 3000; Decir (Azar $k.Clic) }
+
+##### SECCIÓN líneas 2703-2744
+# ================= CARAS DEL ASISTENTE =================
+function Img-Base {
+    if ($script:skin.Estilo -eq 'kaiju' -and $script:kFin -and $script:kGanadora -eq 'Z') { return $null }
+    if ($script:skin.Estilo -eq 'mew') {
+        if (-not $script:gVivo) { return $null }
+        if ($script:gFase2) { return $script:imgs.fase2 }
+    }
+    return $script:imgs.main
+}
+$caraTimer = New-Object System.Windows.Forms.Timer
+$caraTimer.Add_Tick({ $caraTimer.Stop(); if ($script:pb) { $script:pb.Image = (Img-Base) } })
+function Cara($clave, $ms) {
+    if ($script:actorIds.Count -ge 1) { Actor-Pose $script:actorIds[0] $clave $ms; return }
+    if (-not $script:pb -or -not $script:imgs[$clave]) { return }
+    $tvTimer.Stop()
+    $script:pb.Image = $script:imgs[$clave]
+    $caraTimer.Stop(); $caraTimer.Interval = $ms; $caraTimer.Start()
+}
+
+# pequeño corte de señal en la tele de Static Miku
+$script:tvPaso = 0
+$tvTimer = New-Object System.Windows.Forms.Timer
+$tvTimer.Interval = 50
+$tvTimer.Add_Tick({
+    $script:tvPaso--
+    if ($script:tvPaso -le 0 -or -not $script:pb) {
+        $tvTimer.Stop()
+        if ($script:pb) { $script:pb.Image = (Img-Base) }
+        return
+    }
+    Llenar-Ruido $script:tvRuido
+    $script:pb.Invalidate()
+})
+function Corte-Senal($ticks) {
+    if ($script:aj.Epilepsia) { return }   # modo seguro: sin estática
+    if (-not $script:pb -or -not $script:tvRuido) { return }
+    $caraTimer.Stop()
+    $script:pb.Image = $script:tvRuido
+    $script:tvPaso = $ticks
+    $tvTimer.Start()
+}
+
+
+##### FUNCIÓN Llenar-Ruido — líneas 1356-1364
+function Llenar-Ruido($b) {
+    $r = New-Object System.Drawing.Rectangle(0, 0, $b.Width, $b.Height)
+    $d = $b.LockBits($r, [System.Drawing.Imaging.ImageLockMode]::WriteOnly, $b.PixelFormat)
+    $n = $d.Stride * $b.Height
+    $bytes = New-Object byte[] $n
+    $Rnd.NextBytes($bytes)
+    [System.Runtime.InteropServices.Marshal]::Copy($bytes, 0, $d.Scan0, $n)
+    $b.UnlockBits($d)
+}
+
+##### FUNCIÓN Nuevo-Ruido — líneas 1348-1355
+function Nuevo-Ruido($w, $h) {
+    $b = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format8bppIndexed)
+    $pal = $b.Palette
+    for ($i = 0; $i -lt 256; $i++) { $pal.Entries[$i] = [System.Drawing.Color]::FromArgb($i, $i, $i) }
+    $b.Palette = $pal
+    Llenar-Ruido $b
+    return $b
+}
+
+##### SECCIÓN líneas 10953-11007
+# ================= TRANSICIÓN: ESTÁTICA DE TELE (Static Miku) =================
+$script:sPaso = 0
+$sTimer = New-Object System.Windows.Forms.Timer
+$sTimer.Interval = 45
+$sTimer.Add_Tick({
+    $script:sPaso++
+    Llenar-Ruido $script:sRuido
+    $ov = $script:sOv
+    if ($script:sPaso -gt 24) {
+        # la tele "se enciende" desde una línea en el centro
+        $W = $ov.Width; $H = $ov.Height
+        $banda = [int]($H * ($script:sPaso - 24) / 8)
+        $reg = New-Object System.Drawing.Region((New-Object System.Drawing.Rectangle(0, 0, $W, $H)))
+        $reg.Exclude((New-Object System.Drawing.Rectangle(0, [int](($H - $banda) / 2), $W, $banda)))
+        $viejo = $ov.Region; $ov.Region = $reg; if ($viejo) { $viejo.Dispose() }
+    }
+    if ($script:sPaso -ge 33) {
+        $sTimer.Stop()
+        $form.Controls.Remove($ov); $ov.Dispose(); $script:sRuido.Dispose()
+        $script:transicion = $false
+        Decir $script:sFinal
+        return
+    }
+    $ov.Invalidate()
+})
+
+function Transicion-Estatica($final) {
+    $script:transicion = $true
+    $ov = New-Object System.Windows.Forms.Panel
+    $ov.Location = New-Object System.Drawing.Point(0, 0)
+    $ov.Size = $form.ClientSize
+    $ov.BackColor = [System.Drawing.Color]::Black
+    Doble-Buffer $ov
+    $script:sRuido = Nuevo-Ruido 120 64
+    $ov.Add_Paint({
+        $g = $_.Graphics; $g.ScaleTransform($script:K, $script:K)
+        $W = [int]($this.Width / $script:K); $H = [int]($this.Height / $script:K)
+        $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
+        $g.DrawImage($script:sRuido, (New-Object System.Drawing.Rectangle(0, 0, $W, $H)))
+        if ($script:sPaso % 10 -lt 7) {
+            $g.DrawString('CH 03', (FntP('Consolas', 20, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Lime, ($W - 120), 12)
+        }
+        $g.DrawString('▶ STATIC', (FntP('Consolas', 13, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 14, ($H - 36))
+        if ($script:sPaso -gt 24) {
+            $banda = [int]($H * ($script:sPaso - 24) / 8)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, [int](($H - $banda) / 2) - 3, $W, 3)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, [int](($H + $banda) / 2), $W, 3)
+        }
+    })
+    $form.Controls.Add($ov); $ov.BringToFront()
+    $script:sOv = $ov; $script:sPaso = 0; $script:sFinal = $final
+    try { if ($script:aj.Sonido) { [System.Media.SystemSounds]::Asterisk.Play() } } catch {}
+    $sTimer.Start()
+}
+
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 20777
+        }
+    }
+    $ancho = if ($k.Estilo -in @('tele', 'mew', 'oeste', 'culto', 'kaiju', 'femta')) { 4 } else { 3 }
+    $pen = New-Object System.Drawing.Pen($k.Borde, $ancho)
+    $g.DrawRectangle($pen, 1, 1, $W - 3, $H - 3); $pen.Dispose()
+--- línea 21131
+            })
+        }
+        if ($k.Estilo -eq 'tele') { $script:tvRuido = Nuevo-Ruido 64 48 }
+
+        $status.BackColor = $k.BurFondo

@@ -1,0 +1,1227 @@
+##### ESTILO 'pizza' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Ancho-Texto, ARGB, Azar, C, Cara, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Gif-Frame, Gif-Info, Intro-Overlay, Invalidar-Escena, Kn-Fight-En-Raton, Kn-Fight-Rect, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Cielo, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Paraguas-En-Raton, Wg-Paraguas-Visible, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1740
+'pizza' {
+            # mantel de pizzería a cuadros y, a la derecha, el Paint donde vive Kevin
+            $g.Clear((C 255 255 255))
+            $roja = New-Object System.Drawing.SolidBrush((ARGB 110 220 40 40))
+            for ($x = 0; $x -lt $W; $x += 40) { $g.FillRectangle($roja, $x, 52, 20, ($H - 52)) }
+            for ($y = 52; $y -lt $H; $y += 40) { $g.FillRectangle($roja, 0, $y, $W, 20) }
+            $roja.Dispose()
+            # migas y trocitos de pizza por el mantel
+            $rn = New-Object System.Random 21
+            for ($i = 0; $i -lt 5; $i++) { Dibujar-Trozo $g $rn.Next(20, 390) $rn.Next(70, 300) 16 $rn.Next(0, 360) }
+            # panel blanco detrás de los botones, con borde de rotulador
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 16
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 215 255 255 255))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 20 20 20), 2.5)), $pan); $pan.Dispose()
+            # la ventana de Paint: barra azul, menú, paleta de colores y lienzo blanco
+            $px = 410; $py = 58; $pw = $W - 418; $ph = 214
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 0 0 0))), ($px + 5), ($py + 5), $pw, $ph)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 212 208 200))), $px, $py, $pw, $ph)
+            Degradado $g $px $py $pw 18 (C 10 36 106) (C 166 202 240) 0
+            $g.DrawString('kevin.png - Paint', (FntP('Tahoma', 8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, ($px + 20), ($py + 2))
+            Dibujar-Trozo $g ($px + 10) ($py + 9) 12 180
+            foreach ($bi in 0..2) {
+                $bx = $px + $pw - 50 + $bi * 16
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 212 208 200))), $bx, ($py + 3), 14, 12)
+                $g.DrawRectangle((New-Object System.Drawing.Pen((C 64 64 64), 1)), $bx, ($py + 3), 14, 12)
+                $g.DrawString(@('_', '□', 'x')[$bi], (FntP('Tahoma', 7, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, ($bx + 2), ($py + 1))
+            }
+            $g.DrawString('Archivo   Edición   Ver   Imagen   Colores   Ayuda', (FntP('Tahoma', 7)), [System.Drawing.Brushes]::Black, ($px + 4), ($py + 19))
+            $g.FillRectangle([System.Drawing.Brushes]::White, 414, 90, 334, 172)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 128 128 128), 1)), 413, 89, 335, 173)
+            # paleta de colores de Paint abajo, con los colores de Kevin primero
+            $pal = @((C 0 0 0), (C 70 200 40), (C 30 100 240), (C 255 110 200), (C 255 206 84), (C 206 40 40), (C 128 128 128), (C 255 255 255), (C 128 0 0), (C 128 128 0), (C 0 128 0), (C 0 128 128), (C 0 0 128), (C 128 0 128))
+            for ($i = 0; $i -lt $pal.Count; $i++) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($pal[$i])), (416 + $i * 14), 264, 12, 6)
+                $g.DrawRectangle((New-Object System.Drawing.Pen((C 90 90 90), 1)), (416 + $i * 14), 264, 12, 6)
+            }
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 20 20 20), 2)), $px, $py, $pw, $ph)
+            # barra de arriba verde Kevin con franjas rosa y azul
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 200 40))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 110 200))), 0, 46, $W, 3)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 100 240))), 0, 49, $W, 3)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 20 20 20))), 0, 52, $W, 2)
+            Dibujar-Trozo $g 505 27 26 200
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2334
+'pizza' {
+            # bocadillo de cómic dibujado con rotulador, con piquito hacia Kevin
+            $r = Ruta-Redonda $x $y $w $h 14
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 120 255 110 200))), (Ruta-Redonda ($x + 4) ($y + 4) $w $h 14))
+            $g.FillPath([System.Drawing.Brushes]::White, $r)
+            $pk = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $w * 0.70), [float]($y + 2))), (New-Object System.Drawing.PointF([float]($x + $w * 0.80), [float]($y - 13))), (New-Object System.Drawing.PointF([float]($x + $w * 0.80), [float]($y + 2))))
+            $g.FillPolygon([System.Drawing.Brushes]::White, $pk)
+            $tinta = New-Object System.Drawing.Pen((C 20 20 20), 2.5); $tinta.LineJoin = 'Round'
+            $g.DrawPath($tinta, $r); $r.Dispose(); $g.DrawLines($tinta, $pk); $tinta.Dispose()
+            $g.FillRectangle([System.Drawing.Brushes]::White, [float]($x + $w * 0.705), [float]($y - 1), [float]($w * 0.09), 4)
+            Dibujar-Trozo $g ($x + $w - 12) ($y + $h - 10) 12 200
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10305
+'pizza' { Sonido-De $nombre 'nam' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10379
+'pizza' { $roja = New-Object System.Drawing.SolidBrush((ARGB 90 220 40 40)); for ($x = 0; $x -lt $W; $x += 28) { $g.FillRectangle($roja, $x, 30, 14, $H) }; for ($y = 30; $y -lt $H; $y += 28) { $g.FillRectangle($roja, 0, $y, $W, 14) }; $roja.Dispose(); $cab = (C 70 200 40) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10434
+'pizza' { for ($i = 0; $i -lt 4; $i++) { Dibujar-Trozo $g (30 + $i * 52) (40 + (14 - $fx) * 9 + ($i % 2) * 14) 20 ($fx * 25 + $i * 70) } }
+
+##### RAMA del switch en function Paso-Discusion — línea 10561
+'pizza' { if ($Rnd.Next(2) -eq 0) { Cara (Azar @('piensa', 'chulo', 'sudor')) 1800 } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10794
+'pizza' {
+            if ($r -lt 52 -and -not $script:pzQueso -and $script:pzFx -le 0) { if (-not (Kevin-Queso)) { Decir (Azar $k.Idle) } }
+            elseif ($r -lt 62) { Actor-Pose 'V' 'mermelada' 2700; Decir (Azar @('*Saca un bote de mermelada.* Esta tampoco se toca. Ni la pizza ni la mermelada.', '*Abraza su mermelada.* Don''t touch my jelly. Es la regla número tres.', 'Mermelada de fresa. Mía. Como todo lo que está en este Paint.')) }
+            elseif ($r -lt 70) { Actor-Pose 'V' 'piensa' 2600; Decir (Azar $k.Idle) }
+            elseif ($r -lt 76) { Sonido 'baile'; Actor-Pose 'V' 'baile' 4300; Decir '*Se pone a bailar solo.* ¡Nadie me mira! ...tú me miras. Da igual.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14581
+'pizza' { Decir '*Algo se ha roto. Kevin le da un mordisco al error.* Arreglado. Sabía a queso azul. PUAJ.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14742
+'pizza' {
+            # botón blanco dibujado con rotulador y sombra rosa; al pasar el ratón se pone verde Kevin
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 70 200 40) } else { (C 255 255 255) }))
+            $sh = Ruta-Redonda (3 * $Z) (3 * $Z) ($W - 5 * $Z) ($H - 5 * $Z) (8 * $Z)
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($enBarra) { (C 30 100 240) } else { (C 255 110 200) }))), $sh); $sh.Dispose()
+            $r = Ruta-Redonda (1 * $Z) (1 * $Z) ($W - 5 * $Z) ($H - 5 * $Z) (8 * $Z)
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 70 200 40) } else { (C 255 255 255) }))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 20 20 20), [float](2 * $Z))), $r); $r.Dispose()
+            $rt = New-Object System.Drawing.RectangleF(0, 0, ($W - 3 * $Z), ($H - 3 * $Z))
+            if ($hover) {
+                $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 20 20 20))), (New-Object System.Drawing.RectangleF([float](1.5 * $Z), [float](1.5 * $Z), ($W - 3 * $Z), ($H - 3 * $Z))), $fmt)
+                $g.DrawString($b.Text, $b.Font, [System.Drawing.Brushes]::White, $rt, $fmt)
+            } else { $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 20 20 20))), $rt, $fmt) }
+        }
+
+##### RAMA del switch en function Lanzar — línea 15148
+'pizza' {
+                # con las apps de oficina, a veces se sienta a trabajar... y se cae de la silla
+                if ($item.Nombre -in @('Word', 'Excel', 'PowerPoint', 'Access', 'Outlook', 'OneNote', 'Publisher', 'Teams') -and $Rnd.Next(3) -eq 0) {
+                    Actor-Pose 'V' 'trabajo' 3100; Decir (Azar $k.Trabajo)
+                } else { Kevin-Comer $linea }
+            }
+
+##### RAMA del switch en function Lanzar — línea 15202
+'pizza' { Decir "¡No tienes $($item.Nombre)! Te abro la web. Mientras carga, me como un trozo. *ÑAM.*" }
+
+##### RAMA del switch en function Lanzar — línea 15242
+'pizza' { Actor-Pose 'V' 'sudor' 2000; Decir "¡No encuentro $($item.Nombre)! ...¿Alguien lo ha tocado? ¿Como a mi pizza? *Suda.*" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15352
+'pizza' { Transicion-Pizza $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20188
+'pizza' {
+                    # la pizza de Kevin en su plato (o el plato vacío esperando al repartidor)
+                    Dibujar-Pizza $g $PizzaX $PizzaY $PizzaR $script:pzTrozos $script:pzQueso
+                    if ($script:pzTrozos -le 0 -and ([Math]::Floor([Environment]::TickCount / 400) % 2 -eq 0)) {
+                        Texto-Contorno $g 'PIZZA EN' 'Comic Sans MS' 11 ($PizzaX - 30) ($PizzaY - 18) (C 255 110 200) 3
+                        Texto-Contorno $g 'CAMINO...' 'Comic Sans MS' 11 ($PizzaX - 32) ($PizzaY - 2) (C 255 110 200) 3
+                    }
+                    # rabia: el lienzo se pone rojo y el borde arde
+                    if ($script:pzFx -gt 0) {
+                        $al = [int]([Math]::Min(1.0, $script:pzFx / 20.0) * (60 + [Math]::Sin($script:fase * 3) * 30))
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 230, 30, 0))), 414, 90, 334, 172)
+                        $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(255, $al * 3), 255, 140, 0), 4)), 412, 88, 338, 176)
+                    }
+                    # trozos de pizza (o brasas) cayendo
+                    foreach ($t in $script:pzLluvia) {
+                        if ($t.Fuego) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 200 255 ([int](120 + ($t.A % 100))) 0))), [float]$t.X, [float]$t.Y, 6, 9) }
+                        else { Dibujar-Trozo $g $t.X $t.Y 18 $t.A }
+                    }
+                    # el grito: DON'T TOUCH MY PIZZA!
+                    if ($script:pzGrito) {
+                        $q = 30 - $script:pzGrito.T; $esc = if ($q -lt 4) { 0.4 + $q * 0.2 } else { 1.0 }
+                        $al = [int][Math]::Min(255, $script:pzGrito.T * 20)
+                        $st = $g.Save(); $g.TranslateTransform([float](580 + $Rnd.Next(-3, 4)), [float](120 + $Rnd.Next(-2, 3))); $g.RotateTransform(-6); $g.ScaleTransform([float]$esc, [float]$esc)
+                        $tw = Ancho-Texto $script:pzGrito.Txt 'Impact' 30
+                        Texto-Color $g $script:pzGrito.Txt 'Impact' 30 (-$tw / 2) (-20) (ARGB $al 230 30 30) (ARGB $al 255 255 255) 8
+                        $g.Restore($st)
+                    }
+                    # pizzas comidas, trozos que quedan y barra de enfado
+                    Texto-Contorno $g "PIZZAS: $($script:pzComidas)" 'Comic Sans MS' 13 16 278 (C 70 200 40) 4
+                    for ($i = 0; $i -lt 8; $i++) {
+                        if ($i -lt $script:pzTrozos) { Dibujar-Trozo $g (134 + $i * 14) 293 12 180 }
+                        else { $g.DrawPolygon((New-Object System.Drawing.Pen((ARGB 120 60 60 60), 1)), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float](134 + $i * 14), 286)), (New-Object System.Drawing.PointF([float](128 + $i * 14), 299)), (New-Object System.Drawing.PointF([float](140 + $i * 14), 299)))) }
+                    }
+                    Texto-Contorno $g 'ENFADO' 'Comic Sans MS' 11 250 281 (C 230 40 40) 3
+                    $g.FillRectangle([System.Drawing.Brushes]::White, 310, 285, 86, 12)
+                    if ($script:pzEnfado -gt 0) {
+                        $colE = if ($script:pzFx -gt 0) { @((C 255 140 0), (C 230 30 30))[[int]($script:fase * 2) % 2] } else { (C 230 40 40) }
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush($colE)), 310, 285, [int](86 * $script:pzEnfado / 100), 12)
+                    }
+                    $g.DrawRectangle((New-Object System.Drawing.Pen((C 20 20 20), 2)), 310, 285, 86, 12)
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20804
+'pizza' { Kevin-Clic }
+
+##### SECCIÓN líneas 3910-4083
+# ================= KEVIN (Don't Touch My Pizza): SU PIZZA =================
+# Cada app que abres es un trozo que se come. Si tocas la pizza, se enfada: cuchillo y pistola,
+# luego "I'm going to bite you" y a la tercera, motosierra y fuego. A veces aparece queso azul:
+# ese sí lo puedes quitar (haz clic en la pizza) y te lo agradece.
+$script:pzTrozos = 8; $script:pzComidas = 0; $script:pzEnfado = 0.0; $script:pzQueso = $false; $script:pzFx = 0
+$script:pzReparto = 0; $script:pzGrito = $null; $script:pzLluvia = New-Object System.Collections.ArrayList
+$PizzaX = 452; $PizzaY = 224; $PizzaR = 30
+$script:pzRect = @(498, 90, 248, 172); $script:pzLienzo = @(414, 90, 334, 172)
+function Dibujar-Trozo($g, $x, $y, $s, $ang) {
+    # un trozo de pizza: triángulo de queso con borde de masa y pepperoni
+    $st = $g.Save(); $g.TranslateTransform([float]$x, [float]$y); $g.RotateTransform([float]$ang); $g.ScaleTransform([float]($s / 20.0), [float]($s / 20.0))
+    $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 12)), (New-Object System.Drawing.PointF(-10, -9)), (New-Object System.Drawing.PointF(10, -9)))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 255 206 84))), $pts)
+    $g.DrawPolygon((New-Object System.Drawing.Pen((C 120 60 20), 1.2)), $pts)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 210 140 60))), -11, -12, 22, 5)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 120 60 20), 1.2)), -11, -12, 22, 5)
+    foreach ($q in @(@(-4, -3), @(3, -2), @(0, 4))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 210 40 40))), [float]($q[0] - 2.2), [float]($q[1] - 2.2), 4.4, 4.4) }
+    $g.Restore($st)
+}
+function Dibujar-Pizza($g, $cx, $cy, $r, $trozos, $queso) {
+    # plato
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 60 0 0 0))), [float]($cx - $r - 6), [float]($cy - $r * 0.25 + $r), [float](2 * $r + 12), [float]($r * 0.5))
+    $g.FillEllipse([System.Drawing.Brushes]::White, [float]($cx - $r - 7), [float]($cy - $r - 7), [float](2 * $r + 14), [float](2 * $r + 14))
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 30 30 30), 2)), [float]($cx - $r - 7), [float]($cy - $r - 7), [float](2 * $r + 14), [float](2 * $r + 14))
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 180 190 200), 1)), [float]($cx - $r - 3), [float]($cy - $r - 3), [float](2 * $r + 6), [float](2 * $r + 6))
+    if ($trozos -le 0) { return }
+    $masa = New-Object System.Drawing.SolidBrush((C 214 146 64)); $queso1 = New-Object System.Drawing.SolidBrush((C 255 206 84))
+    $tinta = New-Object System.Drawing.Pen((C 30 30 30), 1.6)
+    for ($i = 0; $i -lt $trozos; $i++) {
+        $a0 = -90 + $i * 45
+        $g.FillPie($masa, [float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r), [float]$a0, 45)
+        $g.FillPie($queso1, [float]($cx - $r + 5), [float]($cy - $r + 5), [float](2 * $r - 10), [float](2 * $r - 10), [float]$a0, 45)
+        $g.DrawPie($tinta, [float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r), [float]$a0, 45)
+        # pepperoni
+        foreach ($q in @(@(0.55, 14), @(0.75, 32))) {
+            $an = ($a0 + $q[1]) * [Math]::PI / 180; $px = $cx + [Math]::Cos($an) * $r * $q[0]; $py = $cy + [Math]::Sin($an) * $r * $q[0]
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 206 40 40))), [float]($px - 3.5), [float]($py - 3.5), 7, 7)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 120 255 140 120))), [float]($px - 2), [float]($py - 2.5), 3, 2)
+        }
+    }
+    $masa.Dispose(); $queso1.Dispose(); $tinta.Dispose()
+    if ($queso) {
+        # queso azul encima y olor que sube
+        $azul = New-Object System.Drawing.SolidBrush((C 120 160 210)); $vena = New-Object System.Drawing.SolidBrush((C 50 80 150))
+        foreach ($q in @(@(-12, -6), @(8, -12), @(4, 8), @(-6, 12), @(14, 4))) {
+            $g.FillEllipse($azul, [float]($cx + $q[0] - 6), [float]($cy + $q[1] - 5), 12, 10)
+            $g.FillEllipse($vena, [float]($cx + $q[0] - 2), [float]($cy + $q[1] - 2), 3, 3)
+        }
+        $azul.Dispose(); $vena.Dispose()
+        $olor = New-Object System.Drawing.Pen((ARGB 200 110 190 60), 2.5)
+        for ($i = 0; $i -lt 3; $i++) {
+            $ox = $cx - 14 + $i * 14; $f = $script:fase * 2 + $i
+            $g.DrawBezier($olor, [float]$ox, [float]($cy - $r - 6), [float]($ox + 8 * [Math]::Sin($f)), [float]($cy - $r - 16), [float]($ox - 8 * [Math]::Sin($f)), [float]($cy - $r - 26), [float]$ox, [float]($cy - $r - 36))
+        }
+        $olor.Dispose()
+    }
+}
+function Pizza-En-Raton {
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K
+    return ([Math]::Pow($x - $PizzaX, 2) + [Math]::Pow($y - $PizzaY, 2) -le [Math]::Pow($PizzaR + 8, 2))
+}
+# poses que ocupan todo el lienzo de Paint (fuego y unicornio)
+function Kevin-Grande($pose, $ms) {
+    $a = $script:actores['V']; if (-not $a) { return }
+    $a.Rect = $script:pzLienzo; $a.Llenar = $true
+    Actor-Pose 'V' $pose $ms
+}
+function Kevin-Comer($linea) {
+    if ($script:pzTrozos -le 0) { Decir "$linea (Kevin mira el plato vacío. La pizza nueva está en camino.)"; return }
+    $script:pzTrozos--; Sonido 'nam'
+    Flotante 'ÑAM' ($PizzaX - 22) ($PizzaY - 50) (C 70 200 40) 22 'Comic Sans MS'
+    if ($script:pzTrozos -le 0) {
+        $script:pzComidas++; $script:pzReparto = 50
+        Actor-Pose 'V' 'feliz' 1500
+        Decir "$linea ...¡Y se acabó la pizza! *Llama al repartidor.*"
+    } else {
+        if ($Rnd.Next(3) -eq 0) { Actor-Pose 'V' 'chulo' 1400 }
+        Decir $linea
+    }
+    $form.Invalidate()
+}
+function Pizza-Tocar {
+    if (Ocupado) { return }
+    $k = $script:skin
+    if ($script:pzQueso) {
+        # quitar el queso azul es lo único que se le puede hacer a su pizza
+        $script:pzQueso = $false; $a = $script:actores['V']; if ($a) { $a.Base = 'main' }
+        Sonido 'pop'; Actor-Pose 'V' 'feliz' 1800
+        Flotante '¡GRACIAS!' ($PizzaX - 40) ($PizzaY - 52) (C 255 110 200) 18 'Comic Sans MS'
+        Decir (Azar @('¡Gracias! ¡Fuera queso azul! Huele fatal, de verdad. Puedes... no, no puedes tocar la pizza. Pero gracias.', '*Respira hondo.* ¡Aire limpio! Eres de los buenos. Pero la pizza sigue sin tocarse.', '¡Me has salvado! El queso azul es mi enemigo mortal. Bueno, el segundo. El primero es el que toca mi pizza.'))
+        $form.Invalidate(); return
+    }
+    $script:pzEnfado = [Math]::Min(100, $script:pzEnfado + 38)
+    # el grito grande (en el segundo aviso no: ese GIF ya lleva su propio texto)
+    $script:pzGrito = if ($script:pzEnfado -ge 60 -and $script:pzEnfado -lt 100) { $null } else { @{ Txt = "DON'T TOUCH MY PIZZA!"; T = 30 } }
+    if ($script:pzEnfado -ge 100) {
+        # tercer aviso: motosierra y fuego
+        $script:pzFx = 80; Sonido 'grito'; Sacudir $form 16
+        Actor-Pose 'V' 'motosierra' 1700
+        Decir-Fijo (Azar $k.Rabia)
+    } elseif ($script:pzEnfado -ge 60) {
+        Sonido 'grr'; Sacudir $form 6; Actor-Pose 'V' 'muerde' 2600; Actor-Golpe 'V'
+        Decir (Azar $k.Toque2)
+    } else {
+        Sonido 'grr'; Actor-Pose 'V' 'arma' 2400
+        Decir (Azar $k.Toque1)
+    }
+    $form.Invalidate()
+}
+function Kevin-Clic {
+    $k = $script:skin; $r = $Rnd.Next(100)
+    if ($r -lt 4) {
+        Sonido 'baile'; Kevin-Grande 'unicornio' 6000
+        Decir '*Se sube a un unicornio y cabalga por el arcoíris.* ¡ADIÓS, MUNDO! ...vuelvo en seis segundos.'
+    } elseif ($r -lt 34) {
+        Sonido 'baile'; Actor-Pose 'V' 'baile' 4300
+        foreach ($i in 0..3) { Flotante (Azar @('♪', '♫')) (520 + $i * 50) (96 + $Rnd.Next(40)) (@((C 70 200 40), (C 30 100 240), (C 255 110 200), (C 70 200 40))[$i]) 22 'Segoe UI Symbol' }
+        Decir (Azar @('*Baila como en 2010.* ¡Mira qué pasos!', '*Baila.* ¡Esto es lo que hago cuando nadie toca mi pizza!', '*Baila sin ritmo pero con muchas ganas.*'))
+    } elseif ($r -lt 52) {
+        Actor-Pose 'V' 'micro' 5000
+        foreach ($i in 0..2) { Flotante '♪' (540 + $i * 60) (100 + $Rnd.Next(30)) (C 255 110 200) 22 'Segoe UI Symbol' }
+        Decir (Azar @('*Coge un micro.* ¡Esta va por todos los que NO tocan mi pizza!', '*Canta con chaqueta y todo.* Don''t touch my pizza~ ♪', '¡Un, dos, un, dos! *Golpea el micro.* ¿Se oye? ¡NO TOQUÉIS MI PIZZA!'))
+    } elseif ($r -lt 66) {
+        Actor-Pose 'V' 'feliz' 1500; Decir (Azar @('¡YAAAY!', '¡Hola! ¡Hola! ¡HOLA!', '*Levanta los brazos.* ¡SOY FELIZ! Tengo pizza.'))
+    } elseif ($r -lt 76) {
+        Actor-Pose 'V' 'piensa' 2600; Decir (Azar @('*Piensa.* ¿Y si la pizza fuera de mermelada? ...no. Eso es un crimen.', '*Piensa muy fuerte.* ...se me ha olvidado lo que pensaba. Algo de pizza.', 'Hmm. ¿Tú tienes cara de tocar pizzas ajenas? *Te mira entrecerrando los ojos.*'))
+    } else {
+        Actor-Pose 'V' 'chulo' 1600; Decir (Azar $k.Clic)
+    }
+    $form.Invalidate()
+}
+function Kevin-Queso {
+    if ($script:pzQueso -or $script:pzTrozos -le 0) { return $false }
+    $script:pzQueso = $true; Sonido 'grr'
+    $a = $script:actores['V']; if ($a) { $a.Base = 'sudor'; Actor-Pose 'V' 'grita' 1600 }
+    Decir (Azar @('¡¿QUIÉN HA PUESTO QUESO AZUL EN MI PIZZA?! ¡Huele fatal! (haz clic en la pizza para quitarlo)', '*Huele.* ...¡PUAJ! ¡QUESO AZUL! Quítalo, quítalo, quítalo. (clic en la pizza)', 'No me gusta el queso azul porque huele muy mal. ¡Y ahora está EN MI PIZZA! (clic en la pizza para quitarlo)')) 'serio'
+    $form.Invalidate(); return $true
+}
+function Kevin-Tick {
+    $hay = $false
+    $a = $script:actores['V']
+    # vuelve a su sitio después del fuego o del unicornio
+    if ($a -and $a.Llenar -and $a.Pose -notin @('fuego', 'unicornio')) { $a.Rect = $script:pzRect; $a.Llenar = $false; $hay = $true }
+    if ($script:pzEnfado -gt 0 -and $script:pzFx -le 0) { $script:pzEnfado = [Math]::Max(0.0, $script:pzEnfado - 0.3); $hay = $true }
+    if ($script:pzFx -gt 0) {
+        $script:pzFx--; $hay = $true
+        if ($script:pzFx -eq 52) { Kevin-Grande 'fuego' 2600; Sonido 'grr' }
+        if ($script:pzFx % 10 -eq 0) { Sacudir $form 5 }
+        if ($script:pzFx % 3 -eq 0) { [void]$script:pzLluvia.Add(@{ X = [double]$Rnd.Next(420, 740); Y = 70.0; V = 2.5 + $Rnd.NextDouble() * 3; A = $Rnd.Next(0, 360); Fuego = $true }) }
+        if ($script:pzFx -eq 0) { $script:pzEnfado = 45 }
+    }
+    if ($script:pzReparto -gt 0) {
+        $script:pzReparto--
+        if ($script:pzReparto -eq 0) {
+            $script:pzTrozos = 8; Sonido 'ding'; Actor-Pose 'V' 'feliz' 1600
+            for ($i = 0; $i -lt 8; $i++) { [void]$script:pzLluvia.Add(@{ X = [double]$Rnd.Next(420, 740); Y = 60.0 - $Rnd.Next(0, 40); V = 2 + $Rnd.NextDouble() * 2; A = $Rnd.Next(0, 360); Fuego = $false }) }
+            if (-not $script:discutiendo) { Decir (Azar @('*Ding dong.* ¡¡PIZZA NUEVA!! *La abraza.* Hola, preciosa.', '*Ding dong.* ¡Ha llegado el repartidor! Ocho trozos. Todos míos.', '*Ding dong.* ¡PIZZA! ...que nadie se acerque. Ni tú.')) 'abiertos' }
+        }
+        $hay = $true
+    }
+    for ($i = $script:pzLluvia.Count - 1; $i -ge 0; $i--) { $t = $script:pzLluvia[$i]; $t.Y += $t.V; $t.A += 7; $hay = $true; if ($t.Y -gt 270) { $script:pzLluvia.RemoveAt($i) } }
+    if ($script:pzGrito) { $script:pzGrito.T--; $hay = $true; if ($script:pzGrito.T -le 0) { $script:pzGrito = $null } }
+    if ($script:pzQueso) { $hay = $true }
+    if ($hay) { $form.Invalidate() }
+}
+# elige el fotograma de un GIF según el tiempo (para las intros)
+function Gif-Frame($img, $info, $ms) {
+    if (-not $img -or $info.N -le 1) { return }
+    $tot = 0; foreach ($d in $info.Del) { $tot += $d }
+    $t = $ms % $tot; $i = 0
+    while ($i -lt $info.N - 1 -and $t -ge $info.Del[$i]) { $t -= $info.Del[$i]; $i++ }
+    [void]$img.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])), $i)
+}
+
+
+##### SECCIÓN líneas 6400-6693
+# ================= ANGELA (Lobotomy Corporation): GESTIÓN DE LA INSTALACIÓN =================
+# Cada app es un TRABAJO con una anomalía: tipo al azar (Instinto, Percepción, Apego, Represión) y resultado
+# (Bueno 50 %: 4 PE-Boxes; Normal 35 %: 2; Malo 15 %: 0). La energía llena la CUOTA DEL DÍA; al completarla termina
+# el día y empieza el siguiente (se guarda en ajustes.txt: AngelaDia). La cuota sube 4 cada día (de 20 a 60).
+# FUSIÓN DE QLIPHOTH: cada trabajo suma 1 al medidor (uno malo, 2); con 4 sube el nivel (0-10) y la música pasa a la
+# siguiente Neutral. En cada fusión puede escaparse una anomalía (BRECHA): sale en el monitor, suena First Warning y
+# hay que hacer clic en el monitor hasta reprimirla. Si tarda, sube la emergencia: Second Warning a los 25 s y
+# Third Warning a los 50 s (Angela abre los ojos). A los 90 s la reprime el Equipo Conejo (sin premio).
+# Clic en Angela: frases; si la pinchas mucho se molesta y al final abre los ojos.
+# A veces falla el FILTRO COGNITIVO y se ve un momento la instalación de verdad (no pasa en el modo seguro).
+$AgTiempos = @{ Fusion = 4; Trompeta2 = 25000; Trompeta3 = 50000; Conejo = 90000; FinDia = 100; Filtro = 44 }
+# canción según el nivel de Qliphoth (0..10) y según el nivel de emergencia (1..3)
+$AgCanciones = @{
+    Neutral = @('skins\angela\neutral1.mp3', 'skins\angela\neutral1.mp3', 'skins\angela\neutral1.mp3', 'skins\angela\neutral2.mp3', 'skins\angela\neutral2.mp3', 'skins\angela\neutral3.mp3', 'skins\angela\neutral3.mp3', 'skins\angela\neutral4.mp3', 'skins\angela\neutral4.mp3', 'skins\angela\neutral4.mp3', 'skins\angela\neutral4.mp3')
+    Aviso = @('', 'skins\angela\aviso1.mp3', 'skins\angela\aviso2.mp3', 'skins\angela\aviso3.mp3')
+}
+# al hablar, cada cara alterna con la misma cara con la boca abierta
+$AgBocas = @{ main = 'habla'; sonrie = 'habla'; risa = 'habla'; sorpresa = 'habla'; molesta = 'molesta_habla'; abiertos = 'abiertos_habla'; enfado = 'enfado_habla' }
+# el monitor de la sala (x, y, ancho, alto): estado de la instalación o la anomalía escapada
+$AgMonitor = @(414, 64, 170, 132)
+$AgResultado = @{ bueno = 'Bueno'; normal = 'Normal'; malo = 'Malo' }
+$script:ag = $null; $script:agMusica = $null; $script:agPista = ''; $script:agImgs = @{}
+function Ag-Reset {
+    if (-not $script:ag) {
+        $script:ag = @{ PE = 0; Qli = 0; Nivel = 0; Trabajos = 0; Brecha = $null; Trompeta = 0; Completa = $false; FinT = 0
+            Toques = 0.0; Cara = 'main'; CaraHasta = 0; Ultimo = $null; Golpe = 0; Rojo = 0; FiltroT = 0; Reprimidas = 0 }
+    }
+}
+function Ag-Cuota { return [int][Math]::Min(60, 20 + 4 * ([int]$script:aj.AngelaDia - 1)) }
+# imágenes de la skin (iconos, retratos, filtro) cargadas una sola vez
+function Ag-Img($rel) {
+    if (-not $rel) { return $null }
+    if (-not $script:agImgs.ContainsKey($rel)) { $script:agImgs[$rel] = Cargar-Img $rel }
+    return $script:agImgs[$rel]
+}
+function Ag-Liberar { foreach ($im in @($script:agImgs.Values)) { if ($im) { $im.Dispose() } }; $script:agImgs = @{} }
+function Ag-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.55 * $script:aj.Volumen / 100.0)) }
+# la canción que toca: la alarma si hay brecha; si no, la Neutral del nivel de Qliphoth (si ya suena, no la corta)
+function Ag-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or -not $script:ag) { return }
+    $e = $script:ag
+    $pista = if ($e.Brecha -and $e.Trompeta -gt 0) { $AgCanciones.Aviso[[Math]::Min(3, $e.Trompeta)] } else { $AgCanciones.Neutral[[Math]::Min(10, [Math]::Max(0, $e.Nivel))] }
+    if ($script:agMusica -and $script:agPista -eq $pista) { return }
+    Ag-Musica-Off
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta $pista)); $mp.Volume = (Ag-Volumen); $mp.Play()
+        $script:agMusica = $mp; $script:agPista = $pista
+    } catch { $script:agMusica = $null; $script:agPista = '' }
+}
+function Ag-Musica-Off {
+    if ($script:agMusica) { try { $script:agMusica.Stop(); $script:agMusica.Close() } catch {}; $script:agMusica = $null }
+    $script:agPista = ''
+}
+# pone una cara durante un rato (0 = hasta la siguiente); la boca la mueve Ag-Tick
+function Ag-Cara($c, $ms) {
+    Ag-Reset; $script:ag.Cara = $c
+    $script:ag.CaraHasta = if ($ms -gt 0) { [Environment]::TickCount + $ms } else { 0 }
+    $a = $script:actores['A']
+    if ($a -and $a.Imgs[$c]) { $a.Base = $c; if ($a.Hasta -eq 0) { $a.Pose = $c; $a.Frame = 0; Seleccionar-Frame $a; Invalidar-Escena } }
+}
+# la cara que pide Decir: 'serio' = molesta, 'ojos' = ojos abiertos, 'enfado', 'sonrie', 'risa', 'sorpresa'
+function Ag-Cara-Decir($cara) {
+    $c = switch ([string]$cara) { 'serio' { 'molesta' } 'ojos' { 'abiertos' } 'enfado' { 'enfado' } 'sonrie' { 'sonrie' } 'abiertos' { 'sonrie' } 'risa' { 'risa' } 'sorpresa' { 'sorpresa' } default { '' } }
+    if ($c) { Ag-Cara $c 3500 }
+}
+# una app abierta = un trabajo con una anomalía
+function Ag-App($linea) {
+    Ag-Reset; $e = $script:ag; $k = $script:skin
+    $tr = $k.Trabajos[$Rnd.Next($k.Trabajos.Count)]
+    $r = $Rnd.Next(100)
+    $res = if ($r -lt 50) { 'bueno' } elseif ($r -lt 85) { 'normal' } else { 'malo' }
+    $pe = if ($res -eq 'bueno') { 4 } elseif ($res -eq 'normal') { 2 } else { 0 }
+    $e.Trabajos++; $e.PE += $pe
+    $e.Ultimo = @{ Tipo = $tr[0]; Nombre = $tr[1]; Res = $res; PE = $pe }
+    Sonido 'trabajo'; if ($pe -gt 0) { Sonido 'pebox' }
+    Flotante $(if ($pe -gt 0) { "+$pe PE" } else { '0 PE' }) 470 206 $(if ($pe -gt 0) { (C 255 190 70) } else { (C 230 80 70) }) 17 'Bahnschrift'
+    $e.Qli += $(if ($res -eq 'malo') { 2 } else { 1 })
+    $dicho = $false
+    # primero la cuota: si se completa, la fusión de este trabajo ya no abre brechas
+    if (-not $e.Completa -and $e.PE -ge (Ag-Cuota)) { Ag-Cuota-Completa; $dicho = $true }
+    if ($e.Qli -ge $AgTiempos.Fusion) { $e.Qli = 0; if ($e.Completa) { $e.Nivel = [Math]::Min(10, $e.Nivel + 1) } else { Ag-Fusion; $dicho = $true } }
+    if (-not $dicho) {
+        if ($res -eq 'bueno') { Ag-Cara 'sonrie' 2600; Decir $linea }
+        elseif ($res -eq 'normal') { Decir $linea }
+        else { Ag-Cara 'molesta' 2600; Decir ((Azar $k.TrabajoMalo) -f $tr[1]) }
+    }
+    $form.Invalidate()
+}
+# el medidor de Qliphoth se llena: sube el nivel y a veces se escapa una anomalía
+function Ag-Fusion {
+    $e = $script:ag; $k = $script:skin
+    $e.Nivel = [Math]::Min(10, $e.Nivel + 1)
+    Sonido 'fusion'; Flotante "QLIPHOTH $($e.Nivel)" 426 100 (C 80 210 200) 16 'Bahnschrift'
+    if (-not $e.Brecha -and -not $e.Completa -and $Rnd.Next(100) -lt (25 + $e.Nivel * 7)) { Ag-Brecha; return }
+    Ag-Musica-On
+    Ag-Cara 'molesta' 2500; Decir-Fijo ((Azar $k.Fusion) -f $e.Nivel) 'x' 1500
+}
+function Ag-Brecha {
+    $e = $script:ag; $k = $script:skin
+    $an = $k.Anomalias[$Rnd.Next($k.Anomalias.Count)]
+    $e.Brecha = @{ A = $an; Vida = $an.Vida; T0 = [Environment]::TickCount }
+    $e.Trompeta = 1; Sonido 'alarma'; Ag-Musica-On
+    Ag-Cara 'sorpresa' 2500
+    Decir-Fijo ((Azar $k.Brecha) -f $an.Nombre, $an.Riesgo) 'x'
+    $form.Invalidate()
+}
+# clic en el monitor durante una brecha: un golpe a la anomalía
+function Ag-Golpe {
+    $e = $script:ag; if (-not $e -or -not $e.Brecha) { return }
+    $e.Brecha.Vida--; $e.Golpe = 6; Sonido 'golpe'
+    Flotante '-1' (480 + $Rnd.Next(0, 60)) (112 + $Rnd.Next(0, 30)) (C 255 90 70) 18 'Bahnschrift'
+    if ($e.Brecha.Vida -le 0) { Ag-Reprimir $false }
+    Invalidar-Escena
+}
+function Ag-Reprimir($conejo) {
+    $e = $script:ag; $k = $script:skin; $n = $e.Brecha.A.Nombre
+    $e.Brecha = $null; $e.Trompeta = 0; $e.Golpe = 0
+    Sonido 'reprimida'; Ag-Musica-On
+    if ($conejo) { Ag-Cara 'molesta' 3500; Decir-Fijo ((Azar $k.Conejo) -f $n) 'x' }
+    else {
+        $e.Reprimidas++; $e.PE += 3; Flotante '+3 PE' 470 206 (C 255 190 70) 17 'Bahnschrift'
+        Ag-Cara 'sonrie' 3500; Decir-Fijo ((Azar $k.Reprimida) -f $n) 'x'
+        if (-not $e.Completa -and $e.PE -ge (Ag-Cuota)) { Ag-Cuota-Completa }
+    }
+    $form.Invalidate()
+}
+function Ag-Cuota-Completa {
+    $e = $script:ag; $e.Completa = $true; $e.FinT = $AgTiempos.FinDia
+    Sonido 'fin'; Ag-Cara 'sonrie' 5000
+    Decir-Fijo (Azar $script:skin.Cuota) 'x'
+}
+# empieza el día siguiente (se guarda en ajustes.txt)
+function Ag-Nuevo-Dia {
+    $e = $script:ag
+    $script:aj.AngelaDia = [int]$script:aj.AngelaDia + 1; Guardar-Ajustes
+    $e.PE = 0; $e.Qli = 0; $e.Nivel = 0; $e.Completa = $false; $e.Brecha = $null; $e.Trompeta = 0; $e.Ultimo = $null
+    Ag-Musica-On; Ag-Cara 'main' 0
+    Decir-Fijo ((Azar $script:skin.NuevoDia) -f $script:aj.AngelaDia) 'x'
+}
+function Ag-Clic {
+    Ag-Reset; $e = $script:ag; $k = $script:skin
+    if ($e.Brecha) { Ag-Cara 'molesta' 2000; Decir (Azar $k.ClicBrecha); return }
+    $e.Toques += 1.0
+    if ($e.Toques -ge 6.0) { $e.Toques = 3.0; $e.Rojo = 10; Ag-Cara 'enfado' 4000; Decir-Fijo (Azar $k.ClicEnfado) 'x' 1000 }
+    elseif ($e.Toques -ge 3.0) { Ag-Cara 'molesta' 2600; Decir (Azar $k.ClicMolesta) }
+    else { Ag-Cara (Azar @('sonrie', 'main', 'risa')) 2200; Decir (Azar $k.Clic) }
+    $form.Invalidate()
+}
+# fallo del filtro cognitivo: durante 2 s se ve la instalación de verdad (nunca en el modo seguro)
+function Ag-Filtro {
+    if ($script:aj.Epilepsia) { return $false }
+    Ag-Reset; $script:ag.FiltroT = $AgTiempos.Filtro; Sonido 'filtro'; Ag-Cara 'abiertos' 2600
+    return $true
+}
+function Ag-Monitor-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'lobo' -or -not $script:ag -or -not $script:ag.Brecha -or (Ocupado)) { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K
+    $m = $AgMonitor
+    return ($x -ge $m[0] -and $x -le ($m[0] + $m[2]) -and $y -ge $m[1] -and $y -le ($m[1] + $m[3]))
+}
+function Ag-Tick {
+    Ag-Reset; $e = $script:ag; $ahora = [Environment]::TickCount
+    # la música: se repite al acabar, sigue el volumen y se calla si quitas el sonido
+    if (-not $script:aj.Sonido) { Ag-Musica-Off }
+    elseif (-not $script:agMusica) { Ag-Musica-On }
+    else {
+        try {
+            $mp = $script:agMusica
+            if ([Math]::Abs($mp.Volume - (Ag-Volumen)) -gt 0.01) { $mp.Volume = (Ag-Volumen) }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    # la brecha: cuanto más tarda, más sube la emergencia; a los 90 s llega el Equipo Conejo
+    if ($e.Brecha) {
+        $dur = $ahora - $e.Brecha.T0
+        if ($dur -gt $AgTiempos.Conejo) { Ag-Reprimir $true }
+        else {
+            $nueva = if ($dur -gt $AgTiempos.Trompeta3) { 3 } elseif ($dur -gt $AgTiempos.Trompeta2) { 2 } else { 1 }
+            if ($nueva -gt $e.Trompeta) {
+                $e.Trompeta = $nueva; Sonido 'alarma'; Ag-Musica-On
+                $n = $e.Brecha.A.Nombre
+                if ($nueva -eq 2) { Ag-Cara 'abiertos' 5000; Decir-Fijo ((Azar $script:skin.Trompeta2) -f $n) 'x' }
+                else { Ag-Cara 'enfado' 6000; Decir-Fijo ((Azar $script:skin.Trompeta3) -f $n) 'x' }
+            }
+        }
+    }
+    # cuota completada: unos segundos después empieza el día siguiente
+    if ($e.FinT -gt 0) { $e.FinT--; if ($e.FinT -eq 0) { Ag-Nuevo-Dia } }
+    if ($e.FiltroT -gt 0) { $e.FiltroT--; if ($e.FiltroT -eq 0) { Decir (Azar $script:skin.Filtro) } }
+    if ($e.Toques -gt 0.0) { $e.Toques = [Math]::Max(0.0, $e.Toques - 0.02) }
+    if ($e.Golpe -gt 0) { $e.Golpe-- }
+    if ($e.Rojo -gt 0) { $e.Rojo-- }
+    # la cara vuelve a la de reposo (ojos abiertos si la emergencia es alta) y mueve la boca mientras escribe
+    if ($e.CaraHasta -gt 0 -and $ahora -ge $e.CaraHasta) { $e.CaraHasta = 0; $e.Cara = $(if ($e.Trompeta -ge 2) { 'abiertos' } else { 'main' }) }
+    $a = $script:actores['A']
+    if ($a -and $a.Hasta -eq 0) {
+        $hablando = $script:twPos -lt $script:twTexto.Length
+        $pose = if ($hablando -and ([Math]::Floor($ahora / 140) % 2 -eq 1) -and $AgBocas[$e.Cara]) { $AgBocas[$e.Cara] } else { $e.Cara }
+        $a.Base = $e.Cara
+        if ($a.Pose -ne $pose -and $a.Imgs[$pose]) { $a.Pose = $pose; $a.Frame = 0; Seleccionar-Frame $a; Invalidar-Escena }
+    }
+    $Z = $script:K
+    Invalidar-Escena
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](410 * $Z), [int](50 * $Z))))
+}
+# dibuja una imagen cubriendo un recuadro con transparencia (para el filtro cognitivo)
+function Ag-Cubrir-Alfa($g, $img, $x, $y, $w, $h, $alfa) {
+    $s = [Math]::Max($w / $img.Width, $h / $img.Height); $sw = $w / $s; $sh = $h / $s
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float][Math]::Max(0.0, [Math]::Min(1.0, $alfa))
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+    $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x, [int]$y, [int]$w, [int]$h)), [float](($img.Width - $sw) * 0.6), [float](($img.Height - $sh) * 0.5), [float]$sw, [float]$sh, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose()
+}
+# todo lo que se dibuja encima de la escena de Angela: filtro, alarma roja, monitor, fin del día y la barra de abajo
+function Ag-Pintar($g, $W, $H, $k) {
+    $e = $script:ag
+    # filtro cognitivo: la instalación de verdad aparece y se va
+    if ($e -and $e.FiltroT -gt 0) {
+        $fi = Ag-Img $k.FiltroImg
+        if ($fi) { $q = ($AgTiempos.Filtro - $e.FiltroT) / [double]$AgTiempos.Filtro; Ag-Cubrir-Alfa $g $fi 404 56 ($W - 404) ($H - 56) ([Math]::Sin($q * [Math]::PI) * 1.4) }
+    }
+    # emergencia de nivel 3: la sala se tiñe de rojo (en el modo seguro, sin latir)
+    if ($e -and $e.Trompeta -ge 3) {
+        $pul = if ($script:aj.Epilepsia) { 45 } else { 45 + [int](25 * [Math]::Sin([Environment]::TickCount / 500.0)) }
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $pul 200 0 0))), 404, 56, ($W - 404), ($H - 56))
+    }
+    if ($e -and $e.Rojo -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($e.Rojo * 8)) 200 0 0))), 404, 56, ($W - 404), ($H - 56)) }
+    # el monitor de la sala
+    $m = $AgMonitor; $mx = $m[0]; $my = $m[1]; $mw = $m[2]; $mh = $m[3]
+    if ($e -and $e.Golpe -gt 0) { $mx += (($e.Golpe % 2) * 2 - 1) * 3 }
+    $bre = [bool]($e -and $e.Brecha)
+    $roj = (C 220 40 40); $amb = (C 255 170 40); $tur = (C 80 210 200); $bla = (C 230 236 242)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 130 0 0 0))), [float]($mx + 4), [float]($my + 4), [float]$mw, [float]$mh)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 235 8 11 15))), [float]$mx, [float]$my, [float]$mw, [float]$mh)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($bre) { $roj } else { $amb }))), [float]$mx, [float]$my, [float]$mw, 14)
+    $f7 = FntP('Bahnschrift', 7, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($(if ($bre) { 'BRECHA DE CONTENCIÓN' } else { 'CCTV  ·  SALA DE CONTROL' }), $f7, (New-Object System.Drawing.SolidBrush((C 12 14 18))), [float]($mx + 4), [float]($my + 1))
+    if ($bre) {
+        $b = $e.Brecha; $img = Ag-Img $b.A.Img
+        if ($img) { $g.DrawImage($img, [float]($mx + 6), [float]($my + 20), 84, 84) }
+        $sc = New-Object System.Drawing.Pen((ARGB 45 0 0 0), 1); for ($yy = $my + 20; $yy -lt $my + 104; $yy += 3) { $g.DrawLine($sc, [float]($mx + 6), [float]$yy, [float]($mx + 90), [float]$yy) }; $sc.Dispose()
+        $g.DrawRectangle((New-Object System.Drawing.Pen($roj, 1)), [float]($mx + 6), [float]($my + 20), 84, 84)
+        $g.DrawString($b.A.Nombre, (FntP('Bahnschrift', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($bla)), (New-Object System.Drawing.RectangleF([float]($mx + 94), [float]($my + 18), 74, 30)))
+        $g.DrawString("$($b.A.Codigo)  $($b.A.Riesgo)", $f7, (New-Object System.Drawing.SolidBrush($amb)), [float]($mx + 94), [float]($my + 50))
+        for ($i = 0; $i -lt $b.Vida; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush($roj)), [float]($mx + 95 + $i * 13), [float]($my + 68), 10, 10) }
+        for ($i = 0; $i -lt $e.Trompeta; $i++) {
+            $tx = $mx + $mw - 12 - $i * 11
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 12 14 18))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$tx, [float]($my + 2))), (New-Object System.Drawing.PointF([float]($tx + 5), [float]($my + 12))), (New-Object System.Drawing.PointF([float]($tx - 5), [float]($my + 12)))))
+        }
+        $g.DrawString('¡CLIC PARA REPRIMIR!', (FntP('Bahnschrift', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($roj)), [float]($mx + 6), [float]($my + $mh - 22))
+        $grosor = if ($script:aj.Epilepsia) { 2 } else { 2 + [Math]::Abs([Math]::Sin([Environment]::TickCount / 300.0)) * 2 }
+        $g.DrawRectangle((New-Object System.Drawing.Pen($roj, [float]$grosor)), [float]$mx, [float]$my, [float]$mw, [float]$mh)
+    } else {
+        $dia = [int]$script:aj.AngelaDia
+        $g.DrawString("DÍA $dia", (FntP('Bahnschrift', 14, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($bla)), [float]($mx + 6), [float]($my + 16))
+        $g.DrawString('FUSIÓN DE QLIPHOTH', $f7, (New-Object System.Drawing.SolidBrush($tur)), [float]($mx + 7), [float]($my + 42))
+        $nv = if ($e) { $e.Nivel } else { 0 }; $qv = if ($e) { $e.Qli } else { 0 }
+        $g.DrawString("$nv", (FntP('Bahnschrift', 14, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($tur)), [float]($mx + $mw - 30), [float]($my + 34))
+        for ($i = 0; $i -lt $AgTiempos.Fusion; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($i -lt $qv) { $tur } else { (C 30 44 50) }))), [float]($mx + 8 + $i * 22), [float]($my + 56), 18, 6) }
+        $u = if ($e) { $e.Ultimo } else { $null }
+        if ($u) {
+            $it = Ag-Img "skins\angela\i_$($u.Tipo).png"; if ($it) { $g.DrawImage($it, [float]($mx + 8), [float]($my + 70), [float](28 * $it.Width / $it.Height), 28) }
+            $ir = Ag-Img "skins\angela\i_$($u.Res).png"; if ($ir) { $g.DrawImage($ir, [float]($mx + 46), [float]($my + 70), 28, 28) }
+            $g.DrawString($u.Nombre, $f7, (New-Object System.Drawing.SolidBrush($bla)), [float]($mx + 80), [float]($my + 72))
+            $g.DrawString("$($AgResultado[$u.Res])  ·  +$($u.PE) PE", $f7, (New-Object System.Drawing.SolidBrush($amb)), [float]($mx + 80), [float]($my + 86))
+        } else {
+            $g.DrawString('Esperando órdenes, Manager.', $f7, (New-Object System.Drawing.SolidBrush((C 140 150 160))), [float]($mx + 8), [float]($my + 80))
+        }
+        $nr = if ($e) { $e.Reprimidas } else { 0 }
+        $g.DrawString("Anomalías reprimidas: $nr", (FntP('Bahnschrift', 6.5)), (New-Object System.Drawing.SolidBrush((C 140 150 160))), [float]($mx + 7), [float]($my + $mh - 16))
+        $g.DrawRectangle((New-Object System.Drawing.Pen($amb, 1.5)), [float]$mx, [float]$my, [float]$mw, [float]$mh)
+    }
+    # cuota completada: cartel de fin del día
+    if ($e -and $e.Completa) {
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 215 6 8 11))), 404, 56, ($W - 404), 218)
+        $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+        $g.DrawString('CUOTA DE ENERGÍA', (FntP('Bahnschrift', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($amb)), (New-Object System.Drawing.RectangleF(404, 112, 200, 26)), $fmt)
+        $g.DrawString('COMPLETADA', (FntP('Bahnschrift', 20, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($bla)), (New-Object System.Drawing.RectangleF(404, 132, 200, 36)), $fmt)
+        $g.DrawString("DÍA $($script:aj.AngelaDia)  ▶  DÍA $([int]$script:aj.AngelaDia + 1)", (FntP('Segoe UI Symbol', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($tur)), (New-Object System.Drawing.RectangleF(404, 174, 200, 20)), $fmt)
+    }
+    # abajo: el día, la energía de la cuota y el nivel de Qliphoth (o la alarma)
+    $osc = (ARGB 230 16 22 30); $cl = (C 220 232 240)
+    Yt-Pastilla $g 16 280 80 24 $osc "DÍA $($script:aj.AngelaDia)" $amb 8.5
+    Yt-Pastilla $g 102 280 206 24 $osc $null $null 8
+    $g.DrawString('ENERGÍA', (FntP('Bahnschrift', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 110, 285)
+    $cuota = Ag-Cuota; $pe = if ($e) { [Math]::Min($e.PE, $cuota) } else { 0 }
+    $g.FillPath((New-Object System.Drawing.SolidBrush((C 40 32 14))), (Ruta-Redonda 160 287 90 10 5))
+    if ($pe -gt 0) { $g.FillPath((New-Object System.Drawing.SolidBrush($amb)), (Ruta-Redonda 160 287 ([Math]::Max(10.0, 90.0 * $pe / $cuota)) 10 5)) }
+    $g.DrawString("$pe/$cuota", (FntP('Bahnschrift', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($amb)), 256, 285)
+    if ($e -and $e.Trompeta -gt 0) { Yt-Pastilla $g 314 280 84 24 (ARGB 235 150 20 20) "▲ ALERTA $($e.Trompeta)" (C 255 255 255) 8 }
+    else { Yt-Pastilla $g 314 280 84 24 $osc "QLIPHOTH $(if ($e) { $e.Nivel } else { 0 })" $tur 7.5 }
+}
+
+
+##### SECCIÓN líneas 4155-4409
+# ================= KENNYOUNG: SU VIDA EN SUS VÍDEOS =================
+# Kenny vive en los escenarios de sus videoclips (imágenes sin letras en skins\kennyoung\escenas) y su ÁNIMO decide en
+# cuál está, con la canción de ese vídeo sonando (skins\kennyoung\musica):
+#   animado (Ready To Say: el paseo al atardecer)  ·  tranquilo (I Used To: el salón)  ·  solo (Loner: su cuarto de
+#   noche, con la manta)  ·  cansado (Lethargy)  ·  agobiado (Get Away).
+# ENERGÍA: baja con el tiempo y con cada app; sube si le dejas descansar. COMPAÑÍA: sube con clics y apps; baja si le
+# ignoras. AGOBIO: sube si abres muchas apps seguidas; baja solo. Clic en "animado" = toca (el ampli sube y, al 100 %,
+# la guitarra EXPLOTA); en las otras escenas, le haces compañía, le animas o le calmas.
+$KyEscenas = @{
+    animado = @{ Img = 'skins\kennyoung\escenas\animado.jpg'; Musica = 'readytosay'; Cancion = 'Ready To Say'; Nombre = 'con ganas de tocar' }
+    tranquilo = @{ Img = 'skins\kennyoung\escenas\tranquilo.jpg'; Musica = 'iusedto'; Cancion = 'I Used To'; Nombre = 'tranquilo' }
+    solo = @{ Img = 'skins\kennyoung\escenas\solo.jpg'; Musica = 'loner'; Cancion = 'Loner'; Nombre = 'solo' }
+    cansado = @{ Img = 'skins\kennyoung\escenas\cansado.jpg'; Musica = 'lethargy'; Cancion = 'Lethargy'; Nombre = 'sin energía' }
+    agobiado = @{ Img = 'skins\kennyoung\escenas\agobiado.jpg'; Musica = 'getaway'; Cancion = 'Get Away'; Nombre = 'agobiado' }
+}
+$KyTiempos = @{ EnergiaApp = 5.0; CompaniaApp = 3.0; AgobioApp = 18.0; CompaniaClic = 9.0; Descanso = 40000; CambioMin = 6000; Fundido = 900 }
+$script:ky = $null; $script:kyMusica = $null; $script:kyMusicaVieja = $null; $script:kyMusNom = ''; $script:kyPosiciones = @{}; $script:kyImgs = @{}
+function Ky-Reset {
+    if (-not $script:ky) {
+        $script:ky = @{ Escena = 'tranquilo'; Antes = $null; CambioT = 0; Energia = 70.0; Compania = 60.0; Agobio = 0.0; Ult = [Environment]::TickCount
+            Amp = 0.0; Rotas = 0; Fx = 0; Flash = 0; Desde = 0; DesdeT = 0; Fade = 1.0 }
+    }
+}
+function Ky-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.45 * $script:aj.Volumen / 100.0)) }
+function Ky-Musica-Off {
+    foreach ($m in @($script:kyMusica, $script:kyMusicaVieja)) { if ($m) { try { $m.Stop(); $m.Close() } catch {} } }
+    $script:kyMusica = $null; $script:kyMusicaVieja = $null; $script:kyMusNom = ''
+}
+# cambia de canción con un fundido; cada canción sigue por donde se dejó
+function Ky-Poner-Musica($nombre, $desdeMs) {
+    Ky-Reset; $e = $script:ky
+    if ($null -eq $desdeMs -and $script:kyMusica -and $script:kyMusNom -eq $nombre) { return }   # ya suena (p. ej. la de la intro)
+    if ($script:kyMusica) {
+        try { $script:kyPosiciones[$script:kyMusNom] = $script:kyMusica.Position.TotalMilliseconds } catch {}
+        if ($script:kyMusicaVieja) { try { $script:kyMusicaVieja.Stop(); $script:kyMusicaVieja.Close() } catch {} }
+        $script:kyMusicaVieja = $script:kyMusica; $script:kyMusica = $null
+    }
+    $script:kyMusNom = $nombre
+    if (-not $script:aj.Sonido -or $script:musSonando) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta ('skins\kennyoung\musica\' + $nombre + '.mp3'))); $mp.Volume = 0.0
+        if ($null -eq $desdeMs -and $script:kyPosiciones.ContainsKey($nombre)) { $desdeMs = $script:kyPosiciones[$nombre] }
+        $e.Desde = 0
+        if ($desdeMs -gt 0) { $mp.Position = [TimeSpan]::FromMilliseconds($desdeMs); $e.Desde = [double]$desdeMs; $e.DesdeT = [Environment]::TickCount }
+        $mp.Play(); $script:kyMusica = $mp; $e.Fade = 0.0
+    } catch { $script:kyMusica = $null }
+}
+# en qué escena debería estar según su ánimo
+function Ky-Escena-Deseada {
+    $e = $script:ky
+    if ($e.Agobio -ge 70.0) { return 'agobiado' }
+    if ($e.Energia -lt 25.0) { return 'cansado' }
+    if ($e.Compania -lt 25.0) { return 'solo' }
+    if ($e.Energia -ge 60.0 -and $e.Compania -ge 55.0) { return 'animado' }
+    return 'tranquilo'
+}
+function Ky-Cambiar($esc) {
+    $e = $script:ky; $k = $script:skin
+    $e.Antes = $e.Escena; $e.Escena = $esc; $e.CambioT = [Environment]::TickCount
+    if (-not $script:transicion) { Ky-Poner-Musica $KyEscenas[$esc].Musica $null }
+    if (-not (Ocupado) -and -not $script:discutiendo) { Decir (Azar $k[('Entra' + $esc.Substring(0, 1).ToUpper() + $esc.Substring(1))]) }
+    $form.Invalidate()
+}
+function Ky-App($linea) {
+    Ky-Reset; $e = $script:ky; $k = $script:skin
+    $e.Energia = [Math]::Max(0.0, $e.Energia - $KyTiempos.EnergiaApp); $e.Compania = [Math]::Min(100.0, $e.Compania + $KyTiempos.CompaniaApp)
+    $e.Agobio = [Math]::Min(100.0, $e.Agobio + $KyTiempos.AgobioApp); $e.Ult = [Environment]::TickCount
+    Sonido 'acorde'
+    if ($e.Escena -eq 'agobiado') { Decir (Azar $k.AppAgobiado); return }
+    if ($e.Escena -eq 'cansado') { Decir (Azar $k.AppCansado); return }
+    Decir $linea
+}
+function Ky-Clic {
+    Ky-Reset; $e = $script:ky; $k = $script:skin
+    $e.Ult = [Environment]::TickCount; $e.Compania = [Math]::Min(100.0, $e.Compania + $KyTiempos.CompaniaClic)
+    switch ($e.Escena) {
+        'animado' {
+            # toca: el ampli sube; al 100 % la guitarra explota
+            $e.Amp = [Math]::Min(100.0, $e.Amp + 22)
+            Sonido 'acorde'
+            foreach ($i in 0..1) { Flotante (Azar @('♪', '♫', '★')) (560 + $Rnd.Next(0, 180)) (80 + $Rnd.Next(0, 90)) (@((C 255 255 255), (C 255 80 160), (C 110 235 140))[$Rnd.Next(3)]) 22 'Segoe UI Symbol' }
+            if ($e.Amp -ge 100.0) {
+                $e.Amp = 0.0; $e.Rotas++; $e.Fx = 50; if (-not $script:aj.Epilepsia) { $e.Flash = 8 }
+                $e.Energia = [Math]::Max(0.0, $e.Energia - 15)
+                Sonido 'kaboom'; Sacudir $form 14
+                Decir-Fijo (Azar $k.Kaboom)
+            } elseif ($e.Amp -ge 70.0) { Decir (Azar $k.AmpAlto) }
+            else { Decir (Azar $k.Clic) }
+        }
+        'agobiado' { $e.Agobio = [Math]::Max(0.0, $e.Agobio - 15); Decir (Azar $k.ClicAgobiado) }
+        'cansado' { $e.Energia = [Math]::Min(100.0, $e.Energia + 3); Decir (Azar $k.ClicCansado) }
+        'solo' { $e.Compania = [Math]::Min(100.0, $e.Compania + 6); Flotante '♥' 640 120 (C 255 150 190) 20 'Segoe UI Symbol'; Decir (Azar $k.ClicSolo) }
+        default { Decir (Azar $k.ClicTranquilo) }
+    }
+    $form.Invalidate()
+}
+function Ky-Tick {
+    Ky-Reset; $e = $script:ky; $k = $script:skin; $ahora = [Environment]::TickCount
+    $a = $script:actores['Y']; if ($a -and $a.Visible) { $a.Visible = $false }   # Kenny ya sale en cada escena
+    # su ánimo
+    $descansa = ($ahora - $e.Ult) -gt $KyTiempos.Descanso
+    if ($descansa) { $e.Energia = [Math]::Min(100.0, $e.Energia + 0.05); $e.Compania = [Math]::Max(0.0, $e.Compania - 0.02) }
+    else { $e.Energia = [Math]::Max(0.0, $e.Energia - 0.01); $e.Compania = [Math]::Max(0.0, $e.Compania - 0.006) }
+    $e.Agobio = [Math]::Max(0.0, $e.Agobio - 0.06)
+    if (-not $script:transicion) {
+        $quiere = Ky-Escena-Deseada
+        if ($quiere -ne $e.Escena -and ($ahora - $e.CambioT) -gt $KyTiempos.CambioMin) { Ky-Cambiar $quiere }
+    }
+    # la música: la de su escena (con fundido), sigue el volumen y se repite al acabar
+    if (-not $script:aj.Sonido) { Ky-Musica-Off }
+    elseif (-not $script:transicion -and $script:kyMusNom -ne $KyEscenas[$e.Escena].Musica) { Ky-Poner-Musica $KyEscenas[$e.Escena].Musica $null }
+    if ($script:kyMusica) {
+        try {
+            $mp = $script:kyMusica
+            if ($e.Fade -lt 1.0) { $e.Fade = [Math]::Min(1.0, $e.Fade + 0.05) }
+            $vt = (Ky-Volumen) * $e.Fade; if ([Math]::Abs($mp.Volume - $vt) -gt 0.01) { $mp.Volume = $vt }
+            if ($e.Desde -gt 0) {
+                $pasado = $ahora - $e.DesdeT
+                if ($pasado -gt 3000) { $e.Desde = 0 }
+                elseif ($mp.NaturalDuration.HasTimeSpan) { $quiero = $e.Desde + $pasado; if ([Math]::Abs($mp.Position.TotalMilliseconds - $quiero) -gt 250.0) { $mp.Position = [TimeSpan]::FromMilliseconds($quiero) } }
+            }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(150))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    if ($script:kyMusicaVieja) {
+        try { $v = $script:kyMusicaVieja.Volume - 0.03; if ($v -le 0) { $script:kyMusicaVieja.Stop(); $script:kyMusicaVieja.Close(); $script:kyMusicaVieja = $null } else { $script:kyMusicaVieja.Volume = $v } } catch { $script:kyMusicaVieja = $null }
+    }
+    if ($e.Amp -gt 0) { $e.Amp = [Math]::Max(0.0, $e.Amp - 0.4) }
+    if ($e.Fx -gt 0) { $e.Fx--; if ($e.Fx % 8 -eq 0) { Sacudir $form 3 } }
+    if ($e.Flash -gt 0) { $e.Flash-- }
+    if ($script:aj.Epilepsia) { $e.Flash = 0 }
+    $form.Invalidate()
+}
+function Ky-Img($esc) {
+    if (-not $script:kyImgs.ContainsKey($esc)) { $script:kyImgs[$esc] = Cargar-Img $KyEscenas[$esc].Img }
+    return $script:kyImgs[$esc]
+}
+# una escena llenando el hueco, con un zoom lento (como una cámara que respira)
+function Ky-Dibujar-Escena($g, $esc, $alfa) {
+    $img = Ky-Img $esc; if (-not $img) { return }
+    $t = [Environment]::TickCount / 1000.0
+    $z = 1.03 + 0.025 * [Math]::Sin($t / 6.0)
+    $x0 = 404; $y0 = 56; $an = 352; $al = 222
+    $w2 = $an * $z; $h2 = $al * $z; $dx = ($an - $w2) / 2 + [Math]::Sin($t / 9.0) * 3; $dy = ($al - $h2) / 2
+    $dest = New-Object System.Drawing.RectangleF([float]($x0 + $dx), [float]($y0 + $dy), [float]$w2, [float]$h2)
+    if ($alfa -ge 0.999) { $g.DrawImage($img, $dest) }
+    else {
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$alfa
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$dest.X, [int]$dest.Y, [int]$dest.Width, [int]$dest.Height)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose()
+    }
+}
+# los detalles que se mueven en cada escena
+function Ky-Ambiente($g, $esc) {
+    $t = [Environment]::TickCount / 1000.0; $rn = New-Object System.Random 17
+    switch ($esc) {
+        'tranquilo' {   # motas de polvo flotando en la luz de la ventana
+            for ($i = 0; $i -lt 18; $i++) { $px = 560 + $rn.Next(0, 190) + [Math]::Sin($t / 2.0 + $i) * 6; $py = 70 + (($rn.Next(0, 180) - $t * (4 + $i % 5)) % 180 + 180) % 180; $s = 1.5 + ($i % 3)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](90 + 60 * [Math]::Sin($t + $i))) 255 244 220))), [float]$px, [float]$py, [float]$s, [float]$s) }
+        }
+        'solo' {   # la luz del portátil respira y cae un polvillo azul
+            $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse(400, 150, 170, 130)
+            $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $pg.CenterColor = (ARGB ([int](40 + 20 * [Math]::Sin($t * 1.3))) 180 210 255); $pg.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 180 210 255))
+            $g.FillPath($pg, $gp); $pg.Dispose(); $gp.Dispose()
+            for ($i = 0; $i -lt 12; $i++) { $px = 410 + $rn.Next(0, 340); $py = 60 + (($rn.Next(0, 210) + $t * (3 + $i % 4)) % 210); $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 70 170 200 255))), [float]$px, [float]$py, 2, 2) }
+        }
+        'cansado' {   # pétalos rosas que caen despacio
+            for ($i = 0; $i -lt 10; $i++) { $px = 420 + $rn.Next(0, 320) + [Math]::Sin($t / 1.5 + $i) * 10; $py = 56 + (($rn.Next(0, 222) + $t * (6 + $i % 4)) % 222)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 110 245 170 180))), [float]$px, [float]$py, 5, 3) }
+        }
+        'agobiado' {   # humo que pasa por delante
+            for ($i = 0; $i -lt 6; $i++) { $px = 404 + ((($rn.Next(0, 420) + $t * (10 + $i * 3)) % 460) - 60); $py = 120 + $rn.Next(0, 140) + [Math]::Sin($t / 2 + $i) * 8; $s = 60 + $rn.Next(0, 50)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 28 200 200 200))), [float]$px, [float]$py, [float]$s, [float]($s * 0.5)) }
+        }
+        'animado' {   # destellos del sol
+            for ($i = 0; $i -lt 8; $i++) { $al = [int](60 + 80 * [Math]::Abs([Math]::Sin($t * 1.2 + $i))); $px = 410 + $rn.Next(0, 160); $py = 60 + $rn.Next(0, 90)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB $al 255 236 190))), [float]$px, [float]$py, 3, 3) }
+        }
+    }
+}
+function Ky-Pintar($g, $W, $H, $k) {
+    Ky-Reset; $e = $script:ky; $ahora = [Environment]::TickCount
+    $g.SetClip((New-Object System.Drawing.Rectangle(404, 56, 352, 222)))
+    # la escena (con fundido desde la anterior) y lo que se mueve en ella
+    $q = if ($e.Antes) { [Math]::Min(1.0, ($ahora - $e.CambioT) / [double]$KyTiempos.Fundido) } else { 1.0 }
+    if ($q -lt 1.0 -and $e.Antes) { Ky-Dibujar-Escena $g $e.Antes 1.0; Ky-Dibujar-Escena $g $e.Escena $q }
+    else { Ky-Dibujar-Escena $g $e.Escena 1.0 }
+    Ky-Ambiente $g $e.Escena
+    # la guitarra explota: destello y humo
+    if ($e.Flash -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $e.Flash * 30), 255, 230, 160))), 404, 56, 352, 222) }
+    if ($e.Fx -gt 0) {
+        $rh = New-Object System.Random 4
+        for ($i = 0; $i -lt 8; $i++) {
+            $qq = 50 - $e.Fx; $hx = 470 + $rh.Next(0, 160); $hy = 260 - $qq * (1.5 + $rh.NextDouble()); $hr = 14 + $qq * 0.7
+            if ($hy -gt 56) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int]([Math]::Min(1.0, $e.Fx / 20.0) * 120)) 80 70 70))), [float]($hx - $hr / 2), [float]$hy, [float]$hr, [float]$hr) }
+        }
+    }
+    $g.ResetClip()
+    # cómo está y qué suena (pegatina arriba a la izquierda de la escena)
+    $txt = "Kenny está $($KyEscenas[$e.Escena].Nombre)"; $son = "♪ $($KyEscenas[$e.Escena].Cancion)"
+    $f1 = FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold); $f2 = FntP('Segoe UI Symbol', 6.8)
+    $tw = [Math]::Max($g.MeasureString($txt, $f1).Width, $g.MeasureString($son, $f2).Width) + 14
+    $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 150 46 34 30))), (Ruta-Redonda 413 65 $tw 30 8))
+    $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 235 255 248 240))), (Ruta-Redonda 410 62 $tw 30 8))
+    $g.DrawPath((New-Object System.Drawing.Pen((C 70 50 45), 1.4)), (Ruta-Redonda 410 62 $tw 30 8))
+    $g.DrawString($txt, $f1, (New-Object System.Drawing.SolidBrush((C 46 34 30))), 416, 64)
+    $g.DrawString($son, $f2, (New-Object System.Drawing.SolidBrush((C 120 100 94))), 416, 77)
+    # su ánimo, en pastillas marrones abajo
+    $osc = (ARGB 235 80 60 54); $bl = [System.Drawing.Color]::White
+    $barras = @(@('⚡', $e.Energia, (C 255 214 90), 20), @('♥', $e.Compania, (C 255 140 180), 116), @('☁', $e.Agobio, (C 170 180 200), 212))
+    foreach ($b in $barras) {
+        Yt-Pastilla $g $b[3] 280 92 24 $osc $null $null 9
+        $g.DrawString($b[0], (FntP('Segoe UI Symbol', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($b[2])), [float]($b[3] + 7), 283)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 100 94))), [float]($b[3] + 26), 289, 58, 6)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush($b[2])), [float]($b[3] + 26), 289, [float](58 * $b[1] / 100.0), 6)
+    }
+    Yt-Pastilla $g 308 280 84 24 $osc $null $null 9
+    if ($e.Escena -eq 'animado') {
+        $g.DrawString('AMP', (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 314, 285)
+        for ($i = 0; $i -lt 6; $i++) {
+            $bh = 5 + $i * 1.8; $bx2 = 342 + $i * 7.5; $on = $e.Amp -ge ($i + 1) * 16.6 - 6
+            $colA = if ($i -ge 4) { (C 255 60 60) } elseif ($i -ge 3) { (C 255 210 60) } else { (C 110 235 140) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($on) { $colA } else { (C 120 100 94) }))), [float]$bx2, [float](298 - $bh), 5, [float]$bh)
+        }
+    } else { $g.DrawString("⚡ rotas: $($e.Rotas)", (FntP('Segoe UI Symbol', 7.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 314, 285) }
+}
+# ¿está el ratón sobre la escena? (Kenny forma parte de la imagen)
+function Ky-En-Escena {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'punk' -or (Ocupado)) { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K
+    return ($x -ge 404 -and $x -le 756 -and $y -ge 96 -and $y -le 278)
+}
+
+# panel con el borde verde en zigzag de sus pegatinas
+function Dibujar-Pegatina($g, $x, $y, $w, $h, $relleno) {
+    $pts = New-Object System.Collections.ArrayList; $paso = 13; $sal = 7
+    for ($i = 0; $i -le [int]($w / $paso); $i++) { $o = if ($i % 2 -eq 0) { $sal } else { 2 }; [void]$pts.Add((New-Object System.Drawing.PointF([float]($x + $i * $paso), [float]($y - $o)))) }
+    for ($i = 0; $i -le [int]($h / $paso); $i++) { $o = if ($i % 2 -eq 0) { $sal } else { 2 }; [void]$pts.Add((New-Object System.Drawing.PointF([float]($x + $w + $o), [float]($y + $i * $paso)))) }
+    for ($i = 0; $i -le [int]($w / $paso); $i++) { $o = if ($i % 2 -eq 0) { $sal } else { 2 }; [void]$pts.Add((New-Object System.Drawing.PointF([float]($x + $w - $i * $paso), [float]($y + $h + $o)))) }
+    for ($i = 0; $i -le [int]($h / $paso); $i++) { $o = if ($i % 2 -eq 0) { $sal } else { 2 }; [void]$pts.Add((New-Object System.Drawing.PointF([float]($x - $o), [float]($y + $h - $i * $paso)))) }
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 120 110 235 140))), [System.Drawing.PointF[]]@($pts | ForEach-Object { New-Object System.Drawing.PointF(($_.X + 3), ($_.Y + 3)) }))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 110 235 140))), [System.Drawing.PointF[]]$pts.ToArray())
+    $r = Ruta-Redonda $x $y $w $h 10
+    $g.FillPath((New-Object System.Drawing.SolidBrush($relleno)), $r); $g.DrawPath((New-Object System.Drawing.Pen((C 70 50 45), 2)), $r); $r.Dispose()
+}
+# los cuadros marrones de su camisa
+function Dibujar-Cuadros($g, $x, $y, $w, $h) {
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 96 74 68))), $x, $y, $w, $h)
+    $cl = New-Object System.Drawing.SolidBrush((ARGB 90 190 168 160)); $os = New-Object System.Drawing.Pen((ARGB 70 40 28 24), 2)
+    for ($cy = $y + 4; $cy -lt $y + $h; $cy += 14) { for ($cx = $x + 4 + (($cy / 14) % 2) * 7; $cx -lt $x + $w; $cx += 14) { $g.FillRectangle($cl, [float]$cx, [float]$cy, 7, 7) } }
+    for ($cx = $x; $cx -lt $x + $w; $cx += 28) { $g.DrawLine($os, [float]$cx, [float]$y, [float]$cx, [float]($y + $h)) }
+    $cl.Dispose(); $os.Dispose()
+}
+
+##### FUNCIÓN Transicion-Pizza — líneas 12731-12837
+function Transicion-Pizza($final) {
+    $script:kvCanta = Cargar-Img 'skins\kevin\canta.gif'; $script:kvFuego = Cargar-Img 'skins\kevin\fuego.gif'; $script:kvFeliz = Cargar-Img 'skins\kevin\feliz_t.gif'
+    $script:kvInfo = @{ C = (Gif-Info $script:kvCanta); F = (Gif-Info $script:kvFuego); H = (Gif-Info $script:kvFeliz) }
+    $script:iRecursos = @($script:kvCanta, $script:kvFuego, $script:kvFeliz)
+    $r = New-Object System.Random 8
+    $script:kvLluvia = @(for ($i = 0; $i -lt 18; $i++) { @{ X = $r.Next(0, 760); D = $r.Next(0, 30); V = 6 + $r.Next(0, 6); A = $r.Next(0, 360) } })
+    $script:pzMusica = $null
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = $p * 45
+        if ($p -lt 16) {
+            # 1) escritorio de Windows: se abre Paint y un lápiz dibuja la pizza
+            $g.Clear((C 0 128 128))
+            $e = [Math]::Min(1.0, ($p + 1) / 6.0); $e = 1 - [Math]::Pow(1 - $e, 3)
+            $pw = 520 * $e; $ph = 250 * $e; $px = $W / 2 - $pw / 2; $py = $H / 2 - $ph / 2
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 212 208 200))), [float]$px, [float]$py, [float]$pw, [float]$ph)
+            if ($e -gt 0.9) {
+                Degradado $g $px $py $pw 20 (C 10 36 106) (C 166 202 240) 0
+                $g.DrawString('kevin.png - Paint', (FntP('Tahoma', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($px + 6), [float]($py + 3))
+                $g.FillRectangle([System.Drawing.Brushes]::White, [float]($px + 6), [float]($py + 26), [float]($pw - 12), [float]($ph - 32))
+                $cx = $W / 2; $cy = $py + 26 + ($ph - 32) / 2; $rr = 70
+                $ang = [Math]::Min(360, [Math]::Max(0, ($p - 5) * 40))
+                if ($ang -ge 360) {
+                    Dibujar-Pizza $g $cx $cy $rr 8 $false
+                } elseif ($ang -gt 0) {
+                    $g.DrawArc((New-Object System.Drawing.Pen((C 20 20 20), 4)), [float]($cx - $rr), [float]($cy - $rr), [float](2 * $rr), [float](2 * $rr), -90, [float]$ang)
+                    # el lápiz
+                    $an = (-90 + $ang) * [Math]::PI / 180; $lx = $cx + [Math]::Cos($an) * $rr; $ly = $cy + [Math]::Sin($an) * $rr
+                    $st = $g.Save(); $g.TranslateTransform([float]$lx, [float]$ly); $g.RotateTransform(-40)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 200 40))), 0, -5, 46, 10); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 140 160))), 46, -5, 10, 10)
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 240 210 160))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, -5)), (New-Object System.Drawing.PointF(0, 5)), (New-Object System.Drawing.PointF(-12, 0))))
+                    $g.Restore($st)
+                }
+                $g.DrawString('nyanwolf presenta...', (FntP('Comic Sans MS', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 30 100 240))), [float]($px + 14), [float]($py + 30))
+            }
+        } elseif ($p -lt 48) {
+            # 2) Kevin canta y las palabras caen de golpe: DON'T / TOUCH / MY / PIZZA
+            $g.Clear([System.Drawing.Color]::White)
+            foreach ($t in $script:kvLluvia) { $y = ($p - 16 - $t.D) * $t.V - 30; if ($y -gt -30 -and $y -lt $H + 30) { Dibujar-Trozo $g $t.X $y 26 ($t.A + $p * 9) } }
+            if ($script:kvCanta) {
+                Gif-Frame $script:kvCanta $script:kvInfo.C $ms
+                $kh = $H * 0.98; $kw = $script:kvCanta.Width * $kh / $script:kvCanta.Height
+                $g.DrawImage($script:kvCanta, [float]($W - $kw + 30), [float]($H - $kh), [float]$kw, [float]$kh)
+            }
+            $pal = @(@("DON'T", 18, (C 70 200 40)), @('TOUCH', 24, (C 30 100 240)), @('MY', 30, (C 255 110 200)), @('PIZZA', 36, (C 230 40 40)))
+            $sx = 0; $sy = 0
+            if ($p -lt 42 -and (($p - 18) % 6) -lt 2 -and $p -ge 18) { $sx = $Rnd.Next(-8, 9); $sy = $Rnd.Next(-6, 7) }
+            for ($i = 0; $i -lt 4; $i++) {
+                $q = $p - $pal[$i][1]; if ($q -lt 0) { continue }
+                $esc = if ($q -lt 3) { 2.2 - $q * 0.4 } else { 1.0 }
+                $st = $g.Save(); $g.TranslateTransform([float](40 + $sx + $i * 6), [float](30 + $i * 66 + $sy)); $g.RotateTransform(-4); $g.ScaleTransform([float]$esc, [float]$esc)
+                Texto-Color $g $pal[$i][0] 'Impact' 56 0 0 $pal[$i][2] (C 20 20 20) 10
+                $g.Restore($st)
+            }
+        } elseif ($p -lt 76) {
+            # 3) ¡FUEGO! (lo que pasa si la tocas)
+            $g.Clear((C 40 0 0))
+            if ($script:kvFuego) {
+                Gif-Frame $script:kvFuego $script:kvInfo.F (($p - 48) * 45)
+                $s = [Math]::Max($W / $script:kvFuego.Width, $H / $script:kvFuego.Height) * 1.04
+                $fw = $script:kvFuego.Width * $s; $fh = $script:kvFuego.Height * $s
+                $g.DrawImage($script:kvFuego, [float]($W / 2 - $fw / 2 + $Rnd.Next(-4, 5)), [float]($H / 2 - $fh / 2 + $Rnd.Next(-4, 5)), [float]$fw, [float]$fh)
+            }
+            if ($p % 4 -lt 3) {
+                $txt = '¡¡NO TOQUES MI PIZZA!!'; $tw = Ancho-Texto $txt 'Impact' 44
+                Texto-Color $g $txt 'Impact' 44 ($W / 2 - $tw / 2 + $Rnd.Next(-3, 4)) ($H - 74) (C 255 230 60) (C 20 0 0) 9
+            }
+        } else {
+            # 4) cartel final: arcoíris de 2010, Kevin feliz y su nombre letra a letra
+            $g.Clear([System.Drawing.Color]::White)
+            $arco = @((C 255 40 40), (C 255 150 30), (C 255 225 50), (C 90 210 80), (C 40 140 255), (C 140 70 220))
+            for ($i = 0; $i -lt $arco.Count; $i++) {
+                $pts = New-Object System.Collections.ArrayList
+                for ($x = 0; $x -le $W; $x += 20) { [void]$pts.Add((New-Object System.Drawing.PointF([float]$x, [float](150 + $i * 16 + [Math]::Sin($x / 60.0 + $p * 0.5) * 8)))) }
+                $g.DrawLines((New-Object System.Drawing.Pen($arco[$i], 16)), [System.Drawing.PointF[]]$pts.ToArray())
+            }
+            foreach ($t in $script:kvLluvia) { $a = $t.A + $p * 6; $rx = $W * 0.68 + [Math]::Cos(($t.A + $p * 5) * [Math]::PI / 180) * (150 + $t.D * 3); $ry = $H * 0.5 + [Math]::Sin(($t.A + $p * 5) * [Math]::PI / 180) * (90 + $t.D); Dibujar-Trozo $g $rx $ry 22 $a }
+            if ($script:kvFeliz) {
+                Gif-Frame $script:kvFeliz $script:kvInfo.H (($p - 76) * 45)
+                $kh = $H * 0.95; $kw = $script:kvFeliz.Width * $kh / $script:kvFeliz.Height
+                $kx = $W * 0.68 - $kw / 2
+                $g.DrawImage($script:kvFeliz, [float]$kx, [float]($H - $kh), [float]$kw, [float]$kh)
+            }
+            $letras = 'KEVIN'.ToCharArray(); $cols = @((C 70 200 40), (C 30 100 240), (C 255 110 200), (C 255 206 84), (C 230 40 40))
+            for ($i = 0; $i -lt $letras.Count; $i++) {
+                $q = $p - 78 - $i * 2; if ($q -lt 0) { continue }
+                $by = 40 - [Math]::Max(0, 30 - $q * 8) - [Math]::Abs([Math]::Sin(($p + $i) * 0.6)) * 6
+                Texto-Color $g ([string]$letras[$i]) 'Comic Sans MS' 72 (30 + $i * 62) $by $cols[$i] (C 20 20 20) 10
+            }
+            if ($p -ge 90) { Texto-Color $g "don't touch my pizza  ·  nyanwolf" 'Comic Sans MS' 16 34 ($H - 56) (C 20 20 20) (C 255 255 255) 6 }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) {
+            if ($script:aj.Sonido) { $n = $script:reproductores.Count; Sonido 'polka'; if ($script:reproductores.Count -gt $n -or $script:reproductores.Count -ge 12) { $script:pzMusica = $script:reproductores[$script:reproductores.Count - 1] } }
+        }
+        if ($p -eq 18 -or $p -eq 24 -or $p -eq 30 -or $p -eq 36) { Sonido 'nam' }
+        if ($p -eq 48) { Sonido 'grito' }
+        if ($p -eq 76) { Sonido 'ding' }
+        # la música se apaga poco a poco al final
+        if ($p -ge 100 -and $script:pzMusica) { try { $script:pzMusica.Volume = $script:pzMusica.Volume * 0.72; if ($p -ge 111) { $script:pzMusica.Stop(); $script:pzMusica = $null } } catch {} }
+        if ($p -gt 106) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 112 $pintar $alTick $final
+}
+
+##### SECCIÓN líneas 6200-6399
+# ================= VELVET (Gunsaw): LA GUARIDA, LA SEDA, EL HAMBRE Y EL ABRACITO =================
+# SEDA (0-8): se recarga sola despacio. Escupir una telaraña sobre un botón gasta 2 (el botón queda atrapado y el
+# primer clic la rompe: Velvet-Escupir y $script:telarana, como antes). HAMBRE (0-100): sube sola y con cada app
+# (cada app es una especie de Gunsaw que se acerca a la telaraña). Al llegar a 100 envuelve al visitante en un CAPULLO
+# que cuelga de la telaraña (se ven hasta 5) y el hambre vuelve a 0. Con mucha hambre le brillan los seis ojos.
+# Clic en Velvet: sube la CONFIANZA (te pide un "abracito"); al llegar a 100 el abrazo es una TRAMPA: se abalanza,
+# la telaraña lo cubre todo y... "era broma, cielo". Clic en un capullo: algo se mueve dentro.
+$VvTiempos = @{ SedaMax = 8; SedaRegen = 0.005; Escupir = 2; HambreApp = 14; HambreSola = 0.008; Confianza = 18; Trampa = 80; TrampaFin = 34 }
+# dónde cuelgan los capullos (x del hilo, y de la punta de abajo)
+$VvCapullos = @(@(432, 128), @(470, 160), @(508, 118), @(452, 206), @(496, 196))
+$script:vv = $null; $script:vvMusica = $null
+function Vv-Reset {
+    if (-not $script:vv) { $script:vv = @{ Seda = 6.0; Hambre = 30.0; Confianza = 0.0; Capullos = 0; Visitas = 0; TrampaT = 0; Mueve = -1; MueveT = 0; Fx = 0 } }
+}
+function Vv-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.6 * $script:aj.Volumen / 100.0)) }
+function Vv-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:vvMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\velvet\creeps.mp3')); $mp.Volume = (Vv-Volumen); $mp.Play()
+        $script:vvMusica = $mp
+    } catch { $script:vvMusica = $null }
+}
+function Vv-Musica-Off {
+    if ($script:vvMusica) { try { $script:vvMusica.Stop(); $script:vvMusica.Close() } catch {}; $script:vvMusica = $null }
+}
+# escupe una telaraña sobre un botón si le queda seda (devuelve el nombre del botón o nada)
+function Vv-Escupir {
+    Vv-Reset; $e = $script:vv
+    if ($e.Seda -lt $VvTiempos.Escupir -or $script:telarana) { return $null }
+    $presa = Velvet-Escupir
+    if ($presa) { $e.Seda -= $VvTiempos.Escupir; Sonido 'escupe' }
+    return $presa
+}
+# una app abierta = un visitante de otra especie que se acerca a la telaraña
+function Vv-App($linea) {
+    Vv-Reset; $e = $script:vv; $k = $script:skin
+    $esp = Azar $k.Especies; $e.Visitas++
+    $e.Hambre = [Math]::Min(100.0, $e.Hambre + $VvTiempos.HambreApp)
+    Flotante "+1 $esp" 420 236 (C 255 90 110) 13 'Consolas'
+    if ($e.Hambre -ge 100.0) { Vv-Capullo $esp; return }
+    if ($Rnd.Next(100) -lt 25) { $p = Vv-Escupir; if ($p) { Decir ((Azar $k.EscupeApp) -f $p); return } }
+    Decir $linea
+}
+function Vv-Capullo($esp) {
+    $e = $script:vv; $k = $script:skin
+    $e.Capullos++; $e.Hambre = 0.0; $e.Fx = 14
+    Sonido 'capullo'
+    Decir-Fijo ((Azar $k.Capullo) -f $esp)
+    $form.Invalidate()
+}
+function Vv-Clic {
+    Vv-Reset; $e = $script:vv; $k = $script:skin
+    if ($e.TrampaT -gt 0) { return }
+    $e.Confianza = [Math]::Min(100.0, $e.Confianza + $VvTiempos.Confianza)
+    if ($e.Confianza -ge 100.0) { Vv-Trampa; return }
+    Sonido 'abrazo'
+    foreach ($i in 0..1) { Flotante '♥' (580 + $Rnd.Next(0, 120)) (90 + $Rnd.Next(0, 80)) (C 230 40 70) 20 'Segoe UI Symbol' }
+    if ($e.Confianza -ge 60.0) { Sonido 'latido'; Decir (Azar $k.Abrazo3) }
+    elseif ($e.Confianza -ge 30.0) { Decir (Azar $k.Abrazo2) }
+    else { Decir (Azar $k.Abrazo1) }
+}
+# el abracito era una trampa: se abalanza, la telaraña cubre la escena y todos los botones... y era broma (o no)
+function Vv-Trampa {
+    $e = $script:vv; $k = $script:skin
+    $e.TrampaT = $VvTiempos.Trampa; $e.Confianza = 0.0
+    Sonido 'lunge'
+    if (-not $script:aj.Epilepsia) { Sacudir $form 10 }
+    if ($script:grid) { foreach ($c in $script:grid.Controls) { $c.Invalidate() } }
+    Decir-Fijo (Azar $k.Trampa) 'x' 500
+}
+# ¿hay un capullo bajo el ratón? (devuelve su número o -1)
+function Vv-Capullo-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'arana' -or -not $script:vv -or (Ocupado)) { return -1 }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K
+    $n = [Math]::Min(5, $script:vv.Capullos)
+    for ($i = 0; $i -lt $n; $i++) { $c = $VvCapullos[$i]; if ($x -ge $c[0] - 12 -and $x -le $c[0] + 12 -and $y -ge $c[1] - 36 -and $y -le $c[1] + 2) { return $i } }
+    return -1
+}
+function Vv-Tocar-Capullo($i) {
+    $e = $script:vv; $e.Mueve = $i; $e.MueveT = 20
+    Sonido 'siseo'; Decir (Azar $script:skin.CapulloClic)
+}
+function Vv-Tick {
+    Vv-Reset; $e = $script:vv; $ahora = [Environment]::TickCount
+    # la música: se repite al acabar, sigue el volumen y se calla si quitas el sonido
+    if (-not $script:aj.Sonido) { Vv-Musica-Off }
+    elseif (-not $script:vvMusica) { Vv-Musica-On }
+    else {
+        try {
+            $mp = $script:vvMusica
+            if ([Math]::Abs($mp.Volume - (Vv-Volumen)) -gt 0.01) { $mp.Volume = (Vv-Volumen) }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    # la seda se recarga, el hambre sube sola y la confianza se olvida despacio
+    if ($e.Seda -lt $VvTiempos.SedaMax) { $e.Seda = [Math]::Min([double]$VvTiempos.SedaMax, $e.Seda + $VvTiempos.SedaRegen) }
+    if ($e.TrampaT -eq 0 -and $e.Hambre -lt 100.0) { $e.Hambre = [Math]::Min(99.9, $e.Hambre + $VvTiempos.HambreSola) }
+    if ($e.Confianza -gt 0.0) { $e.Confianza = [Math]::Max(0.0, $e.Confianza - 0.03) }
+    # la trampa: a mitad dice que era broma y al final suelta los botones
+    if ($e.TrampaT -gt 0) {
+        $e.TrampaT--
+        if ($e.TrampaT -eq $VvTiempos.TrampaFin) { Decir-Fijo (Azar $script:skin.TrampaFin) 'x'; if ($script:grid) { foreach ($c in $script:grid.Controls) { $c.Invalidate() } } }
+    }
+    if ($e.MueveT -gt 0) { $e.MueveT--; if ($e.MueveT -eq 0) { $e.Mueve = -1 } }
+    if ($e.Fx -gt 0) { $e.Fx-- }
+    # se balancea despacio; en la trampa se abalanza hacia ti (hacia la izquierda) y vuelve
+    $a = $script:actores['V']
+    if ($a) {
+        $q = $VvTiempos.Trampa - $e.TrampaT
+        if ($e.TrampaT -gt 0 -and $q -lt 16) { $a.OX = - [Math]::Sin($q / 16.0 * [Math]::PI) * 90; $a.OY = - [Math]::Sin($q / 16.0 * [Math]::PI) * 14 }
+        else { $a.OX = [Math]::Sin($ahora / 900.0) * 4; $a.OY = [Math]::Sin($ahora / 650.0) * 2.5 }
+    }
+    $Z = $script:K
+    Invalidar-Escena
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](410 * $Z), [int](50 * $Z))))
+}
+# una telaraña en abanico colgada de un punto (radios del ángulo a1 al a2, en grados; 90 = hacia abajo)
+function Vv-Red($g, $cx, $cy, $radio, $col, $n, $a1, $a2, $anillos) {
+    $pen = New-Object System.Drawing.Pen($col, 1.1)
+    $pts = @()
+    for ($i = 0; $i -lt $n; $i++) {
+        $an = ($a1 + ($a2 - $a1) * $i / ($n - 1)) * [Math]::PI / 180
+        $pts += , @([Math]::Cos($an), [Math]::Sin($an))
+        $g.DrawLine($pen, [float]$cx, [float]$cy, [float]($cx + [Math]::Cos($an) * $radio), [float]($cy + [Math]::Sin($an) * $radio))
+    }
+    for ($r = 1; $r -le $anillos; $r++) {
+        $f = $r / [double]($anillos + 0.4)
+        for ($i = 0; $i -lt $n - 1; $i++) {
+            $p1 = $pts[$i]; $p2 = $pts[$i + 1]; $cmb = $f * (0.92 + 0.08 * (($i + $r) % 2))
+            $g.DrawLine($pen, [float]($cx + $p1[0] * $radio * $f), [float]($cy + $p1[1] * $radio * $f), [float]($cx + $p2[0] * $radio * $cmb), [float]($cy + $p2[1] * $radio * $cmb))
+        }
+    }
+    $pen.Dispose()
+}
+# un capullo de seda colgando de un hilo (se menea si algo se mueve dentro)
+function Vv-Dibujar-Capullo($g, $x, $y, $menea) {
+    $ox = if ($menea -gt 0) { [Math]::Sin($menea * 1.3) * 4 } else { 0 }
+    $g.DrawLine((New-Object System.Drawing.Pen((ARGB 150 230 225 235), 1)), [float]$x, 58, [float]($x + $ox), [float]($y - 34))
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 90 0 0 0))), [float]($x - 9 + $ox + 3), [float]($y - 34 + 3), 18, 36)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 222 214 220))), [float]($x - 9 + $ox), [float]($y - 34), 18, 36)
+    $hilo = New-Object System.Drawing.Pen((ARGB 160 150 136 150), 1)
+    for ($j = 0; $j -lt 5; $j++) { $yy = $y - 30 + $j * 6.5; $g.DrawBezier($hilo, [float]($x - 9 + $ox), [float]$yy, [float]($x - 3 + $ox), [float]($yy + 4), [float]($x + 3 + $ox), [float]($yy - 2), [float]($x + 9 + $ox), [float]($yy + 3)) }
+    $hilo.Dispose()
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 120 100 116), 1)), [float]($x - 9 + $ox), [float]($y - 34), 18, 36)
+}
+# todo lo que se dibuja encima de la escena de Velvet: capullos, ojos que brillan, la trampa y la barra de abajo
+function Vv-Pintar($g, $W, $H, $k) {
+    $e = $script:vv
+    # los capullos colgando de la telaraña
+    $nc = if ($e) { [Math]::Min(5, $e.Capullos) } else { 0 }
+    for ($i = 0; $i -lt $nc; $i++) { $c = $VvCapullos[$i]; Vv-Dibujar-Capullo $g $c[0] $c[1] $(if ($e.Mueve -eq $i) { $e.MueveT } else { 0 }) }
+    if ($e -and $e.Capullos -gt 5) { $g.DrawString("+$($e.Capullos - 5)", (FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 222 214 220))), 520, 196) }
+    # acaba de envolver a alguien: un destello rojo suave
+    if ($e -and $e.Fx -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($e.Fx * 6)) 180 10 30))), 404, 56, ($W - 404), ($H - 56)) }
+    # la trampa: la escena se oscurece y una telaraña enorme lo cubre todo
+    $tr = if ($e) { $e.TrampaT } else { 0 }
+    if ($tr -gt 0) {
+        $q = $VvTiempos.Trampa - $tr; $al = [Math]::Min(1.0, $q / 8.0) * [Math]::Min(1.0, $tr / 10.0)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](150 * $al)) 10 0 6))), 404, 56, ($W - 404), ($H - 56))
+        Vv-Red $g 404 56 420 (ARGB ([int](200 * $al)) 240 235 240) 9 0 90 7
+        Vv-Red $g $W 56 380 (ARGB ([int](170 * $al)) 240 235 240) 8 90 180 6
+    }
+    # los seis ojos brillan con el hambre (y en la trampa)
+    $a = $script:actores['V']
+    $int = if ($tr -gt 0) { 1.0 } elseif ($e) { [Math]::Max(0.0, ($e.Hambre - 55.0) / 45.0) } else { 0.0 }
+    if ($a -and $int -gt 0.02) {
+        $img = $a.Imgs[$a.Pose]; $r = $a.Rect
+        $s = [Math]::Min($r[2] / $img.Width, $r[3] / $img.Height); $iw = $img.Width * $s; $ih = $img.Height * $s
+        $ix = $r[0] + ($r[2] - $iw) / 2 + $a.OX; $iy = $r[1] + $r[3] - $ih + $a.OY
+        $lat = if ($script:aj.Epilepsia) { 1.0 } else { 0.8 + 0.2 * [Math]::Sin([Environment]::TickCount / 260.0) }
+        foreach ($o in $k.Ojos) {
+            $ox = $ix + $o[0] * $iw; $oy = $iy + $o[1] * $ih; $rad = 14 * $o[2]
+            $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse([float]($ox - $rad), [float]($oy - $rad), [float](2 * $rad), [float](2 * $rad))
+            $brillo = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $brillo.CenterColor = (ARGB ([int](255 * [Math]::Min(1.0, $int * 1.3) * $lat)) 255 60 70); $brillo.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 255 0 30))
+            $g.FillPath($brillo, $gp); $brillo.Dispose(); $gp.Dispose()
+        }
+    }
+    # abajo: SEDA (8 hilos), HAMBRE y la CONFIANZA (el abracito)
+    $osc = (ARGB 230 26 10 20); $cl = (C 236 228 232); $roj = (C 230 40 60)
+    Yt-Pastilla $g 16 280 140 24 $osc $null $null 8
+    $g.DrawString('SEDA', (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 26, 285)
+    $sd = if ($e) { [int][Math]::Floor($e.Seda) } else { 0 }
+    for ($i = 0; $i -lt $VvTiempos.SedaMax; $i++) {
+        $px = 62 + $i * 11
+        $g.DrawLine((New-Object System.Drawing.Pen($(if ($i -lt $sd) { (C 236 228 232) } else { (C 70 50 62) }), 2)), [float]$px, 286, [float]($px + 4), 298)
+        $g.DrawLine((New-Object System.Drawing.Pen($(if ($i -lt $sd) { (C 236 228 232) } else { (C 70 50 62) }), 2)), [float]($px + 4), 286, [float]$px, 298)
+    }
+    Yt-Pastilla $g 162 280 124 24 $osc $null $null 8
+    $g.DrawString('HAMBRE', (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 170, 285)
+    $hv = if ($e) { $e.Hambre } else { 0 }
+    $g.FillPath((New-Object System.Drawing.SolidBrush((C 50 20 34))), (Ruta-Redonda 214 287 64 10 5))
+    if ($hv -gt 1) { $g.FillPath((New-Object System.Drawing.SolidBrush($roj)), (Ruta-Redonda 214 287 ([Math]::Max(10.0, 64.0 * $hv / 100.0)) 10 5)) }
+    Yt-Pastilla $g 292 280 106 24 $osc $null $null 8
+    $g.DrawString('♥', (FntP('Segoe UI Symbol', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($roj)), 300, 283)
+    $cv = if ($e) { $e.Confianza } else { 0 }
+    $g.FillPath((New-Object System.Drawing.SolidBrush((C 50 20 34))), (Ruta-Redonda 322 287 68 10 5))
+    if ($cv -gt 1) { $g.FillPath((New-Object System.Drawing.SolidBrush((C 255 130 160))), (Ruta-Redonda 322 287 ([Math]::Max(10.0, 68.0 * $cv / 100.0)) 10 5)) }
+}
+
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8791
+    if ($k.Estilo -eq 'femta') { Token-Tick }
+    if ($k.Estilo -eq 'pop') { Tetra-Tick }
+    if ($k.Estilo -eq 'pizza') { Kevin-Tick }
+    if ($k.Estilo -eq 'punk') { Ky-Tick }
+    if ($k.Estilo -eq 'gran') { Gran-Tick }
+--- línea 20832
+$mDown = {
+    # Kevin: tocar su pizza (mala idea)
+    if ($script:skin.Estilo -eq 'pizza' -and $_.Button -eq 'Left' -and (Pizza-En-Raton)) { Pizza-Tocar; return }
+    # cosas de la escena que se pueden pulsar (van antes que los actores; cada función comprueba su skin)
+    if ($_.Button -eq 'Left') {
+--- línea 20854
+}
+$mMove = {
+    if ($script:actores.Count -gt 0 -and -not $script:drag) { $form.Cursor = $(if ((Actor-En-Raton) -or ($script:skin.Estilo -eq 'pizza' -and (Pizza-En-Raton)) -or ($script:skin.Estilo -eq 'punk' -and (Ky-En-Escena)) -or (Kn-Fight-En-Raton) -or (Ag-Monitor-En-Raton) -or ((Vv-Capullo-En-Raton) -ge 0) -or (Wg-Paraguas-En-Raton)) { [System.Windows.Forms.Cursors]::Hand } else { [System.Windows.Forms.Cursors]::Default }) }
+    if ($script:drag -and -not $script:glitching) {
+        $p = [System.Windows.Forms.Cursor]::Position

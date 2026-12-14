@@ -1,0 +1,217 @@
+##### ESTILO 'gunsaw' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Azar, C, Decir, Doble-Buffer, Familia, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Pintar-Invitado — línea 10350
+'gunsaw' { $p = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(16, 255, 255, 255), 1); for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($p, 0, $y, $W, $y) }; $cab = (C 18 9 22) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10402
+'gunsaw' { $y = (14 - $fx) * 16; $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(90, 255, 255, 255))), 0, $y, $W, 10) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10607
+'gunsaw' {
+            if ($k.Telarana -and $r -lt 50 -and -not $script:telarana) { $presa = Velvet-Escupir; if ($presa) { Decir "*Escupe una telaraña sobre $presa.* Uy. Se me escapó, cielo." } }
+            elseif ($k.Hambre -and $r -lt 50) { Decir 'BLUB. BLUB. *Dune hace burbujas.*' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en function Lanzar — línea 15177
+'gunsaw' {
+                if ($k.Hambre) {
+                    $script:hambre = [Math]::Min(100, $script:hambre + 6); $form.Invalidate()
+                    if ($script:hambre -ge 100) { Decir "DUNE COMER $($item.Nombre.ToUpper()). ÑAM. (tranquilo, se ha abierto igual)" } else { Decir $linea }
+                } else { Decir $linea }
+            }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15342
+'gunsaw' { Transicion-Gunsaw $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20036
+'gunsaw' {
+            # pantalla CRT morada del menú de personajes de Gunsaw
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($k.Fondo)), 0, 0, $W, $H)
+            $lin = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(16, 255, 255, 255), 1)
+            for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($lin, 0, $y, $W, $y) }
+            $lin.Dispose()
+            $g.SmoothingMode = 'AntiAlias'
+            $gris = New-Object System.Drawing.Pen((C 125 112 130), 1)
+            $g.DrawString('A-D to switch skins', (FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 195 205))), 180, 6)
+            $g.DrawLine($gris, 12, 56, ($W - 12), 56)
+            $g.DrawRectangle($gris, 409, 61, 191, 151)
+            $g.DrawString('Character', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 205 200 210))), 408, 215)
+            # caja de estadísticas
+            $g.DrawRectangle($gris, 16, 276, 376, 24)
+            if ($k.Hambre) {
+                Texto-Marcado $g "Aim {g}135%{b}  Health {r}90{b}  HAMBRE" (FntP('Consolas', 8.5, [System.Drawing.FontStyle]::Bold)) 22 281
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 50 36 28))), 248, 282, 136, 12)
+                $colH = if ($script:hambre -ge 100) { (C 230 40 40) } else { $k.Acento }
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($colH)), 248, 282, [int](136 * $script:hambre / 100), 12)
+                $g.DrawRectangle($gris, 248, 282, 136, 12)
+            } else {
+                Texto-Marcado $g "Aim {r}90%{b}  Move {r}93%{b}  Health {g}120{b}  Telarañas: {r}$($script:telas)" (FntP('Consolas', 8.5, [System.Drawing.FontStyle]::Bold)) 22 281
+            }
+            $gris.Dispose()
+            if ($k.Agua) {
+                # agua con olas animadas bajo Dune
+                $pts = New-Object System.Collections.ArrayList
+                for ($x = 0; $x -le $W; $x += 8) { [void]$pts.Add((New-Object System.Drawing.PointF($x, [float](304 + [Math]::Sin($x / 26.0 + $script:fase) * 3)))) }
+                [void]$pts.Add((New-Object System.Drawing.PointF($W, $H))); [void]$pts.Add((New-Object System.Drawing.PointF(0, $H)))
+                $g.FillPolygon((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(170, 60, 150, 170))), [System.Drawing.PointF[]]$pts.ToArray())
+            }
+            # marco redondeado del monitor
+            $marco = Ruta-Redonda 2 2 ($W - 4) ($H - 4) 26
+            $g.DrawPath((New-Object System.Drawing.Pen((C 10 4 12), 6)), $marco); $marco.Dispose()
+        }
+
+##### RAMA del switch en function Construir-UI — línea 21091
+'gunsaw' {
+                    if ($k.Telarana) {
+                        $presa = Velvet-Escupir
+                        if ($presa) { Decir "$(Azar $k.Clic) ($presa ha quedado atrapado)" }
+                    } elseif ($k.Hambre) { Dune-Comer }
+                }
+
+##### SECCIÓN líneas 2943-2972
+# ================= DUNE: HAMBRE =================
+$script:hambre = 0
+$hambreTimer = New-Object System.Windows.Forms.Timer
+$hambreTimer.Interval = 4000
+$hambreTimer.Add_Tick({
+    if ((Ocupado) -or -not $script:skin) { return }
+    # la fe del culto baja sola con el tiempo
+    if ($script:skin.Estilo -eq 'culto') {
+        $antes = $script:fe; $script:fe = [Math]::Max(0, $script:fe - 1)
+        if ($antes -ge 25 -and $script:fe -lt 25 -and -not $script:discutiendo) { Sonido 'campana'; Decir 'Cabra: La fe está bajando. Hay disidentes. Abre algo, que se nos rebelan.' }
+        $form.Invalidate(); return
+    }
+    # a Averi le entran ganas de un sándwich de pollo
+    if ($script:skin.Estilo -eq 'zorro') {
+        $antes = $script:antojo; $script:antojo = [Math]::Min(100, $script:antojo + 3)
+        if ($antes -lt 100 -and $script:antojo -ge 100 -and -not $script:discutiendo) { Decir '¿...huele a pollo? No huele. Pero me apetece un sándwich. (haz clic en mí)' 'serio' }
+        $form.Invalidate(); return
+    }
+    if (-not $script:skin.Hambre) { return }
+    $antes = $script:hambre
+    $script:hambre = [Math]::Min(100, $script:hambre + 4)
+    if ($antes -lt 100 -and $script:hambre -ge 100 -and -not $script:discutiendo) { Decir 'GRRRGH... DUNE TENER HAMBRE... (haz clic en Dune para darle de comer)' }
+    $form.Invalidate()
+})
+function Dune-Comer {
+    $script:hambre = 0; $script:salto = 10
+    Decir (Azar $script:skin.Clic)
+    $form.Invalidate()
+}
+
+
+##### FUNCIÓN Texto-Marcado — líneas 2533-2544
+function Texto-Marcado($g, $txt, $f, $x, $y) {
+    $cols = @{ r = (C 230 40 50); g = (C 40 220 60); b = (C 226 222 230) }
+    $col = $cols.b; $px = [float]$x
+    $sf = [System.Drawing.StringFormat]::GenericTypographic.Clone()
+    $sf.FormatFlags = $sf.FormatFlags -bor [System.Drawing.StringFormatFlags]::MeasureTrailingSpaces
+    foreach ($trozo in ([regex]::Split($txt, '(\{[rgb]\})'))) {
+        if ($trozo -match '^\{([rgb])\}$') { $col = $cols[$Matches[1]]; continue }
+        if (-not $trozo) { continue }
+        $g.DrawString($trozo, $f, (New-Object System.Drawing.SolidBrush($col)), $px, [float]$y, $sf)
+        $px += $g.MeasureString($trozo, $f, (New-Object System.Drawing.PointF(0, 0)), $sf).Width
+    }
+}
+
+##### FUNCIÓN Transicion-Gunsaw — líneas 11777-11835
+function Transicion-Gunsaw($final) {
+    $script:gaArte = Cargar-Img $script:skin.Arte
+    $script:iRecursos = @($script:gaArte)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $k = $script:skin
+        $g.Clear((C 24 13 28)); $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAlias'
+        $lin = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(18, 255, 255, 255), 1)
+        for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($lin, 0, $y, $W, $y) }
+        $lin.Dispose()
+        $blanco = New-Object System.Drawing.SolidBrush((C 222 218 226)); $gris = New-Object System.Drawing.Pen((C 125 112 130), 1)
+        if ($p -ge 2) { $g.DrawString('A-D to switch characters', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), $blanco, 214, 6) }
+        $n = [Math]::Min($k.Titulo.Length, [Math]::Max(0, $p - 3))
+        $g.DrawString($k.Titulo.Substring(0, $n), (FntP('Consolas', 28, [System.Drawing.FontStyle]::Bold)), $blanco, 14, 10)
+        if ($p -ge 8) { $g.DrawString('14/14 species unlocked', (FntP('Consolas', 9)), (New-Object System.Drawing.SolidBrush((C 190 184 196))), 18, 58) }
+        if ($p -ge 4 -and $script:gaArte -and -not ($p -lt 16 -and $Rnd.Next(4) -eq 0)) {
+            $x = 380 + [Math]::Max(0, 12 - $p) * 18
+            $g.DrawImage($script:gaArte, [int]$x, 8, 226, 270)
+        }
+        if ($p -ge 10) {
+            $g.DrawString('Character', (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), $blanco, 16, 84)
+            $g.DrawRectangle($gris, 16, 104, 354, 118)
+            $quedan = ($p - 10) * 7; $y = 110
+            foreach ($l in $k.IntroLineas) {
+                if ($quedan -le 0) { break }
+                $t = $l.Substring(0, [Math]::Min($l.Length, $quedan)); $quedan -= $l.Length
+                $g.DrawString($t, (FntP('Consolas', 7.5)), $blanco, 22, $y); $y += 18
+            }
+        }
+        if ($p -ge 30) {
+            $g.DrawString('Gameplay', (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), $blanco, 16, 226)
+            $g.DrawRectangle($gris, 16, 246, 262, 52)
+            $y = 250; foreach ($l in $k.IntroStats) { Texto-Marcado $g $l (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)) 22 $y; $y += 12 }
+            foreach ($l in $k.IntroPie) { Texto-Marcado $g $l (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)) 22 $y; $y += 12 }
+            $g.DrawRectangle($gris, 284, 246, 86, 52)
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString("Starting weapon:`n$($k.Arma)", (FntP('Consolas', 7, [System.Drawing.FontStyle]::Bold)), $blanco, (New-Object System.Drawing.RectangleF(284, 252, 86, 44)), $fmt)
+        }
+        if ($p -ge 40 -and ($p % 6) -lt 4) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 28 44))), ($W - 150), ($H - 36), 136, 24)
+            $g.DrawRectangle($gris, ($W - 150), ($H - 36), 136, 24)
+            $g.DrawString('BACK TO LEVEL', (FntP('Consolas', 10, [System.Drawing.FontStyle]::Bold)), $blanco, ($W - 142), ($H - 33))
+        }
+        $marco = Ruta-Redonda 2 2 ($W - 4) ($H - 4) 26
+        $g.DrawPath((New-Object System.Drawing.Pen((C 10 4 12), 6)), $marco); $marco.Dispose()
+        $gris.Dispose(); $blanco.Dispose()
+    }
+    # al final el monitor "se apaga" hasta quedar en una línea y un punto
+    $alTick = {
+        param($ov, $p)
+        if ($p -gt 50) {
+            $W = $ov.Width; $H = $ov.Height
+            if ($p -ge 57) { $rc = New-Object System.Drawing.Rectangle([int]($W / 2 - 8), [int]($H / 2 - 3), 16, 6) }
+            else { $alto = [Math]::Max(4, [int]($H * (1 - ($p - 50) / 7.0))); $rc = New-Object System.Drawing.Rectangle(0, [int](($H - $alto) / 2), $W, $alto) }
+            $viejo = $ov.Region; $ov.Region = New-Object System.Drawing.Region($rc); if ($viejo) { $viejo.Dispose() }
+        }
+    }
+    Intro-Overlay 60 $pintar $alTick $final
+}
+
+##### SECCIÓN líneas 2927-2942
+# ================= VELVET: TELARAÑAS =================
+$script:telarana = $null; $script:telas = 0
+$telTimer = New-Object System.Windows.Forms.Timer
+$telTimer.Interval = 25000
+$telTimer.Add_Tick({ $telTimer.Stop(); $script:telarana = $null; if ($script:grid) { foreach ($c in $script:grid.Controls) { $c.Invalidate() } } })
+function Velvet-Escupir {
+    $btns = @($script:grid.Controls | Where-Object { $_.Tag -is [hashtable] })
+    if ($btns.Count -eq 0) { return $false }
+    $b = $btns[$Rnd.Next($btns.Count)]
+    $script:telarana = $b.Tag; $script:telas++
+    foreach ($c in $script:grid.Controls) { $c.Invalidate() }
+    $telTimer.Stop(); $telTimer.Start()
+    $form.Invalidate()
+    return $b.Text
+}
+
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 15274
+    $grid.Controls.Clear()
+    $script:bi = 0
+    $hacker = $script:skin.Estilo -in @('hacker', 'mlg', 'gunsaw')
+    # el texto de la página vuelve a su tamaño normal (el menú Skins lo hace más pequeño)
+    $script:lblPag.Font = Fnt($script:lblPag.Font.FontFamily.Name, 10, $script:lblPag.Font.Style)
+--- línea 20963
+    $bAjustes.Add_Click({ Mostrar-Ajustes })
+    $form.Controls.Add($bAjustes)
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { Hover-Color $bAjustes }
+
+    $script:grid = New-Object System.Windows.Forms.Panel
+--- línea 20994
+    $status.ForeColor = $k.StatusColor
+    $form.Controls.AddRange(@($bSkins, $bMin, $bCerrar, $grid, $bAnt, $lblPag, $bSig, $status))
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { foreach ($b in @($bSkins, $bMin, $bCerrar, $bAnt, $bSig)) { Hover-Color $b } }
+
+    if ($k.Estilo -eq 'web') {

@@ -1,0 +1,410 @@
+##### ESTILO 'culto' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Cara, Decir, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 1560
+'culto' {
+            # el Templo del Cordero del juego
+            $g.Clear((C 20 8 10))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.62
+            # velo oscuro a la izquierda para los botones
+            Degradado $g 0 0 420 $H (ARGB 225 18 6 9) (ARGB 150 18 6 9) 0
+            Degradado $g 420 0 70 $H (ARGB 150 18 6 9) (ARGB 0 18 6 9) 0
+            # sombra abajo para el pergamino y luz roja bajo los pies
+            Degradado $g 400 200 ($W - 400) ($H - 200) (ARGB 0 10 2 4) (ARGB 190 10 2 4) 90
+            foreach ($cx in @(504, 668)) {
+                $p = New-Object System.Drawing.Drawing2D.GraphicsPath; $p.AddEllipse([float]($cx - 70), 222, 140, 34)
+                $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($p); $pg.CenterColor = (ARGB 150 220 30 40); $pg.SurroundColors = @((ARGB 0 220 30 40))
+                $g.FillPath($pg, $p); $pg.Dispose(); $p.Dispose()
+            }
+            # barra del título
+            Degradado $g 0 0 $W 56 (ARGB 240 10 4 6) (ARGB 200 10 4 6) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 196 34 48))), 0, 53, [int]($W / 2), 3)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 130 70 190))), [int]($W / 2), 53, ($W - [int]($W / 2)), 3)
+            # ojo de la corona junto al título
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 60 8 14))), ($W - 262), 14, 34, 22)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 220 30 40))), ($W - 253), 17, 16, 16)
+            $g.FillEllipse([System.Drawing.Brushes]::Black, ($W - 248), 18, 6, 14)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2259
+'culto' {
+            # pergamino con los extremos enrollados
+            $r = Ruta-Redonda $x $y $w $h 10
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 236 222 192))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 120 70 40), 2)), $r); $r.Dispose()
+            foreach ($ex in @(($x - 6), ($x + $w - 6))) {
+                $rr = Ruta-Redonda $ex ($y - 3) 12 ($h + 6) 10
+                $g.FillPath((New-Object System.Drawing.SolidBrush((C 214 196 160))), $rr); $g.DrawPath((New-Object System.Drawing.Pen((C 120 70 40), 2)), $rr); $rr.Dispose()
+            }
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 170 24 34))), ($x + $w - 26), ($y + $h - 16), 16, 16)
+            $g.DrawEllipse((New-Object System.Drawing.Pen((C 110 10 20), 1.5)), ($x + $w - 26), ($y + $h - 16), 16, 16)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10298
+'culto' { Sonido-De $nombre 'balido' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10351
+'culto' { $p = New-Object System.Drawing.Pen((C 110 24 34), 2); $g.DrawEllipse($p, 40, 30, 140, 140); $g.DrawEllipse($p, 50, 40, 120, 120); $cab = (C 14 8 10) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10406
+'culto' { $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $fx * 18), 200, 20, 30))), ($W / 2 - 30), (90 - $fx * 2), 60, ($fx * 4)) }
+
+##### RAMA del switch en function Paso-Discusion — línea 10560
+'culto' { if ($Rnd.Next(2) -eq 0) { Cara2 'risa' 1600 } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10617
+'culto' {
+            if ($r -lt 55) { Sonido 'balido'; Cara 'clic' 1800; Decir (Azar $k.Idle) }
+            elseif ($r -lt 65) { Sonido 'risa'; Cara2 'risa' 2600; Decir 'Cabra: *Se ríe sola mirando al Cordero.* Nada, nada.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14576
+'culto' { Decir 'Cabra: Algo se ha roto. Ha sido el Cordero.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14698
+'culto' {
+            # losa del templo con borde rojo y rombos dorados en las esquinas
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 14 8 10) } else { (C 30 16 20) }))
+            $r = Ruta-Redonda (1 * $Z) (1 * $Z) ($W - 3 * $Z) ($H - 3 * $Z) (8 * $Z)
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 120 20 30) } else { (C 40 26 30) }))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 150 24 36), [float](2 * $Z))), $r); $r.Dispose()
+            $oro = New-Object System.Drawing.SolidBrush((C 214 170 60)); $d = 3 * $Z
+            foreach ($q in @(@((5 * $Z), ($H / 2)), @(($W - 6 * $Z), ($H / 2)))) { $g.FillPolygon($oro, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$q[0], [float]($q[1] - $d))), (New-Object System.Drawing.PointF([float]($q[0] + $d), [float]$q[1])), (New-Object System.Drawing.PointF([float]$q[0], [float]($q[1] + $d))), (New-Object System.Drawing.PointF([float]($q[0] - $d), [float]$q[1])))) }
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 238 226 200))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15118
+'culto' {
+                # cada app es un seguidor nuevo; cada 5, un ritual
+                $script:seguidores++; $script:fe = [Math]::Min(100, $script:fe + 6)
+                if ($script:seguidores % 5 -eq 0) { Culto-Ritual } else { if ($Rnd.Next(2) -eq 0) { Sonido 'balido' }; Decir $linea; $form.Invalidate() }
+            }
+
+##### RAMA del switch en function Lanzar — línea 15195
+'culto' { Decir "Cabra: No tienes $($item.Nombre). Te abro la web. El culto proveerá." }
+
+##### RAMA del switch en function Lanzar — línea 15235
+'culto' { Decir "Cordero: *Busca $($item.Nombre) por todo el templo. No está.* · Cabra: Hereje." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15343
+'culto' { Transicion-Culto $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20105
+'culto' {
+                    # ritual: todo se tiñe de rojo y salen tentáculos del suelo
+                    if ($script:ritualFx -gt 0) {
+                        $a = [int]([Math]::Min(1.0, $script:ritualFx / 20.0) * 110)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($a, 160, 0, 20))), 0, 0, $W, $H)
+                        $alto = [Math]::Sin([Math]::Min(1.0, (44 - $script:ritualFx) / 14.0) * [Math]::PI / 2) * 150
+                        $ten = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(235, 34, 10, 34), 11); $ten.StartCap = 'Round'; $ten.EndCap = 'Round'
+                        $ten2 = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, 120, 40, 120), 4); $ten2.StartCap = 'Round'; $ten2.EndCap = 'Round'
+                        foreach ($tx in @(30, 140, 260, 420, 520, 640, 730)) {
+                            $o = [Math]::Sin($script:fase * 2 + $tx) * 22
+                            foreach ($pn in @($ten, $ten2)) { $g.DrawBezier($pn, [float]$tx, [float]$H, [float]($tx + $o), [float]($H - $alto * 0.4), [float]($tx - $o), [float]($H - $alto * 0.7), [float]($tx + $o * 1.5), [float]($H - $alto)) }
+                        }
+                        $ten.Dispose(); $ten2.Dispose()
+                    }
+                    # fe del culto y seguidores
+                    Texto-Contorno $g 'FE' 'Palatino Linotype' 15 14 274 (C 238 206 120) 3
+                    $marco = Ruta-Redonda 46 279 210 15 10
+                    $g.FillPath((New-Object System.Drawing.SolidBrush((C 40 14 18))), $marco)
+                    if ($script:fe -gt 0) {
+                        $col1 = if ($script:fe -lt 25) { (C 110 110 110) } else { (C 170 24 34) }; $col2 = if ($script:fe -lt 25) { (C 160 160 160) } else { (C 236 190 70) }
+                        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(46, 279, 210, 15)), $col1, $col2, 0)
+                        $g.FillRectangle($br, 48, 281, [int](206 * $script:fe / 100), 11); $br.Dispose()
+                    }
+                    $g.DrawPath((New-Object System.Drawing.Pen((C 214 170 60), 2)), $marco); $marco.Dispose()
+                    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 176 128 214))), 272, 280, 13, 13)
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 176 128 214))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(272, 284)), (New-Object System.Drawing.PointF(271, 276)), (New-Object System.Drawing.PointF(277, 281))))
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 176 128 214))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(285, 284)), (New-Object System.Drawing.PointF(286, 276)), (New-Object System.Drawing.PointF(280, 281))))
+                    Texto-Contorno $g "$($script:seguidores) seguidores" 'Palatino Linotype' 14 290 275 (C 226 200 250) 3
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20793
+'culto' { if ($id -eq 'L') { Cordero-Clic } else { Cabra-Clic } }
+
+##### RAMA del switch en function Construir-UI — línea 21087
+'culto' { Cordero-Clic }
+
+##### SECCIÓN líneas 3140-3171
+# ================= CORDERO Y CABRA: FE DEL CULTO Y RITUALES =================
+$script:fe = 60; $script:seguidores = 0; $script:ritualFx = 0
+function Cordero-Clic {
+    Sonido 'balido'; Cara 'clic' 1800
+    Flotante '¡BEEE!' 470 70 (C 255 250 240) 22 'Palatino Linotype'
+    $script:fe = [Math]::Min(100, $script:fe + 2)
+    Decir (Azar $script:skin.Clic); $form.Invalidate()
+}
+function Cabra-Clic {
+    if ($Rnd.Next(2) -eq 0) {
+        Sonido 'grito'; Cara2 'grito' 2400; Actor-Golpe 'G'
+        Flotante '¡AAAAH!' 616 70 (C 190 130 240) 24 'Palatino Linotype'
+    } else {
+        Sonido 'risa'; Cara2 'risa' 2800
+        Flotante 'JA JA JA' 620 74 (C 190 130 240) 18 'Palatino Linotype'
+    }
+    Decir (Azar $script:skin.Clic2)
+}
+# cada 5 apps abiertas: ritual con tentáculos
+function Culto-Ritual {
+    $script:ritualFx = 44; $script:fe = [Math]::Min(100, $script:fe + 20)
+    Sonido 'ritual'; Cara 'baile' 3200; Cara2 'risa' 3200
+    Flotante '¡RITUAL!' 520 90 (C 255 70 80) 34 'Palatino Linotype'
+    Decir "¡RITUAL! $($script:seguidores) seguidores. Cabra: *Salen tentáculos del suelo.* La fe sube. Y el miedo."
+    $form.Invalidate()
+}
+# la Cabra habla con sus voces reales del juego; el Cordero bala
+function Voz-Culto($texto) {
+    if ($texto -match '^Cabra:') { if ($texto -match '¡|!') { Sonido 'enfado' } else { Sonido 'voz' } }
+    elseif ($texto -match '^Cordero:' -and $Rnd.Next(2) -eq 0) { Sonido 'balido' }
+}
+
+
+##### SECCIÓN líneas 2973-3139
+# ================= PERSONAJES DIBUJADOS EN EL PANEL (skins nuevas) =================
+# Los personajes se pintan directamente sobre el fondo, grandes y con efectos encima.
+# Cada GIF se anima fotograma a fotograma con su propio ritmo.
+$script:actores = [ordered]@{}; $script:actorIds = @()
+$script:flotantes = New-Object System.Collections.ArrayList
+$script:bmpEscena = $null
+function Gif-Info($img) {
+    $n = 1; $del = @(100)
+    try {
+        $dim = New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])
+        $n = $img.GetFrameCount($dim)
+        if ($n -gt 1) {
+            $pi = $img.GetPropertyItem(0x5100); $del = New-Object 'int[]' $n
+            for ($i = 0; $i -lt $n; $i++) { $d = [BitConverter]::ToInt32($pi.Value, $i * 4) * 10; if ($d -lt 20) { $d = 100 }; $del[$i] = $d }
+        }
+    } catch { $n = 1; $del = @(100) }
+    return @{ N = $n; Del = $del }
+}
+function Nuevo-Actor($def) {
+    $imgs = @{ main = (Cargar-Img $def.Gif) }
+    if ($def.Extra) { foreach ($e in $def.Extra.Keys) { $imgs[$e] = Cargar-Img $def.Extra[$e] } }
+    $info = @{}; foreach ($e in @($imgs.Keys)) { if ($imgs[$e]) { $info[$e] = Gif-Info $imgs[$e] } }
+    # animaciones hechas con una tira de fotogramas (PNG con transparencia)
+    $tiras = @{}
+    if ($def.Tiras) {
+        foreach ($e in $def.Tiras.Keys) {
+            $tt = $def.Tiras[$e]; $fr = Cortar-Tira $tt.Archivo $tt.Frames $tt.Orden
+            if ($fr) { $tiras[$e] = $fr; $imgs[$e] = $fr[0]; $del = New-Object 'int[]' $fr.Count; for ($i = 0; $i -lt $fr.Count; $i++) { $del[$i] = $tt.Delay }; $info[$e] = @{ N = $fr.Count; Del = $del } }
+        }
+    }
+    $script:actores[$def.Id] = @{ Id = $def.Id; Imgs = $imgs; Info = $info; Pose = 'main'; Frame = 0; Acc = 0; Hasta = 0; Rect = $def.Rect
+        Visible = $true; Alfa = 1.0; Flash = 0; Temblor = 0; OX = 0; OY = 0; Llenar = [bool]$def.Llenar; Base = 'main'; Tiras = $tiras; Respira = [bool]$def.Respira; Baila = [bool]$def.Baila; Dash = 0; Pixel = [bool]$def.Pixel }
+    $script:actorIds += $def.Id
+}
+function Quitar-Actores {
+    foreach ($a in @($script:actores.Values)) {
+        foreach ($e in @($a.Imgs.Keys)) { if ($a.Imgs[$e] -and -not $a.Tiras.ContainsKey($e)) { $a.Imgs[$e].Dispose() } }
+        foreach ($fr in @($a.Tiras.Values)) { foreach ($im in $fr) { $im.Dispose() } }
+    }
+    $script:actores = [ordered]@{}; $script:actorIds = @(); $script:flotantes.Clear()
+}
+function Cortar-Tira($ruta, $n, $orden) {
+    $t = Cargar-Img $ruta; if (-not $t) { return $null }
+    $w = [int]($t.Width / $n); $h = $t.Height
+    if (-not $orden) { $orden = 0..($n - 1) }
+    $res = New-Object System.Collections.ArrayList
+    foreach ($i in $orden) {
+        $b = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+        $g = [System.Drawing.Graphics]::FromImage($b)
+        $g.DrawImage($t, (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ($i * $w), 0, $w, $h, [System.Drawing.GraphicsUnit]::Pixel)
+        $g.Dispose(); [void]$res.Add($b)
+    }
+    $t.Dispose(); return ,$res.ToArray()
+}
+function Seleccionar-Frame($a) {
+    if ($a.Tiras.ContainsKey($a.Pose)) { $a.Imgs[$a.Pose] = $a.Tiras[$a.Pose][$a.Frame]; return }
+    $img = $a.Imgs[$a.Pose]; $inf = $a.Info[$a.Pose]
+    if ($img -and $inf.N -gt 1) { [void]$img.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])), $a.Frame) }
+}
+function Invalidar-Escena {
+    $Z = $script:K
+    $alto = if ($script:skin -and $script:skin.Alto) { [Math]::Max(200, $script:skin.Alto - 100) } else { 200 }
+    # desde un poco más arriba de la escena, para que los saltos no dejen cabezas cortadas bajo la barra
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](($alto + 22) * $Z))))
+}
+function Actor-Pose($id, $pose, $ms) {
+    $a = $script:actores[$id]; if (-not $a -or -not $a.Imgs[$pose]) { return }
+    $a.Pose = $pose; $a.Frame = 0; $a.Acc = 0
+    Seleccionar-Frame $a
+    $a.Hasta = if ($ms -gt 0) { [Environment]::TickCount + $ms } else { 0 }
+    Invalidar-Escena
+}
+function Actor-Golpe($id) { $a = $script:actores[$id]; if ($a) { $a.Flash = 6; $a.Temblor = 9 } }
+# texto que sube y se desvanece (daño, balidos, corazones...)
+function Flotante($txt, $x, $y, $col, $tam, $fuente) {
+    [void]$script:flotantes.Add(@{ Txt = $txt; X = [double]$x; Y = [double]$y; T = 30; Col = $col; Tam = $tam; F = $(if ($fuente) { $fuente } else { 'Impact' }) })
+}
+function Texto-Contorno($g, $txt, $fuente, $tam, $x, $y, $color, $grosor, $alfa = 255) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF([float]$x, [float]$y)), [System.Drawing.StringFormat]::GenericDefault)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 0, 0, 0), [float]$grosor); $pen.LineJoin = 'Round'
+    $g.DrawPath($pen, $path); $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, $color.R, $color.G, $color.B))), $path)
+    $pen.Dispose(); $path.Dispose()
+}
+function Ancho-Texto($txt, $fuente, $tam) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericDefault)
+    $w = $path.GetBounds().Right; $path.Dispose(); return $w
+}
+function Pintar-Actor($g, $a) {
+    if (-not $a.Visible) { return }
+    $img = $a.Imgs[$a.Pose]; if (-not $img) { return }
+    $r = $a.Rect
+    if ($a.Llenar) {
+        # rellena el recuadro recortando lo que sobra (fotos)
+        $s = [Math]::Max($r[2] / $img.Width, $r[3] / $img.Height)
+        $sw = $r[2] / $s; $sh = $r[3] / $s
+        $src = New-Object System.Drawing.RectangleF([float](($img.Width - $sw) / 2), [float](($img.Height - $sh) / 2), [float]$sw, [float]$sh)
+        $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$r[0], [float]$r[1], [float]$r[2], [float]$r[3])), $src, [System.Drawing.GraphicsUnit]::Pixel)
+        return
+    }
+    $s = [Math]::Min($r[2] / $img.Width, $r[3] / $img.Height)
+    $w = $img.Width * $s; $h = $img.Height * $s
+    $x = $r[0] + ($r[2] - $w) / 2 + $a.OX; $y = $r[1] + $r[3] - $h + $a.OY
+    if ($a.Flash -gt 0 -or $a.Alfa -lt 1) {
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        if ($a.Flash -gt 0) { $b = [float](0.7 * $a.Flash / 6); $cm.Matrix40 = $b; $cm.Matrix41 = $b; $cm.Matrix42 = $b }
+        $cm.Matrix33 = [float]$a.Alfa
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x, [int]$y, [int]$w, [int]$h)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose()
+    } else { $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h))) }
+}
+function Pintar-Actores($g) {
+    $modo = $g.InterpolationMode; $g.InterpolationMode = 'HighQualityBilinear'
+    # los personajes de pixel art (Pixel = $true) se dibujan sin suavizar, nítidos
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Pixel) { $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half' } else { $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default' }
+        Pintar-Actor $g $a
+    }
+    $g.InterpolationMode = $modo; $g.PixelOffsetMode = 'Default'
+}
+function Pintar-Flotantes($g) {
+    foreach ($f in $script:flotantes) {
+        $alfa = [int][Math]::Min(255, $f.T * 22)
+        if ($f.Txt -eq '<3') { Dibujar-Corazon $g $f.X $f.Y $f.Tam $alfa }
+        else { Texto-Contorno $g $f.Txt $f.F $f.Tam $f.X $f.Y $f.Col ([Math]::Max(3, $f.Tam / 5)) $alfa }
+    }
+}
+# hace que la Cara/Cara2 de siempre muevan a los personajes dibujados
+function Cara2($clave, $ms) { if ($script:actorIds.Count -ge 2) { Actor-Pose $script:actorIds[1] $clave $ms } }
+$actTimer = New-Object System.Windows.Forms.Timer
+$actTimer.Interval = 40
+$script:ultimoTick = [Environment]::TickCount
+$actTimer.Add_Tick({
+    Sin-Destellos
+    $ahora = [Environment]::TickCount; $dt = $ahora - $script:ultimoTick; $script:ultimoTick = $ahora
+    if ($dt -gt 200) { $dt = 200 }
+    if ($script:actores.Count -eq 0) { return }
+    $cambio = $false
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Hasta -gt 0 -and $ahora -ge $a.Hasta) { $a.Hasta = 0; $a.Pose = $a.Base; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a; $cambio = $true }
+        $inf = $a.Info[$a.Pose]
+        if ($inf -and $inf.N -gt 1 -and $a.Visible) {
+            $a.Acc += $dt; $avanza = $false
+            while ($a.Acc -ge $inf.Del[$a.Frame]) { $a.Acc -= $inf.Del[$a.Frame]; $a.Frame = ($a.Frame + 1) % $inf.N; $avanza = $true }
+            if ($avanza) { Seleccionar-Frame $a; $cambio = $true }
+        }
+        if ($a.Flash -gt 0) { $a.Flash--; $cambio = $true }
+        if ($a.Temblor -gt 0) { $a.Temblor--; $a.OX = $Rnd.Next(-5, 6) * [Math]::Min(1, $a.Temblor); $a.OY = $Rnd.Next(-3, 4) * [Math]::Min(1, $a.Temblor); $cambio = $true }
+        elseif ($a.Dash -gt 0) { $a.Dash--; $a.OX = - [Math]::Sin(($a.Dash / 14.0) * [Math]::PI) * 80; $cambio = $true }
+        elseif ($a.Salto -gt 0) { $a.Salto--; $a.OX = 0; $a.OY = - [Math]::Sin(($a.Salto / 12.0) * [Math]::PI) * 24; $cambio = $true }
+        elseif ($a.Baila) { $tb = $ahora / 1000.0; $a.OY = - [Math]::Abs([Math]::Sin($tb * 3.4)) * 8; $a.OX = [Math]::Sin($tb * 1.7) * 6; $cambio = $true }
+        elseif ($a.Respira) { $a.OY = [Math]::Sin($ahora / 650.0) * 3; $a.OX = [Math]::Sin($ahora / 1700.0) * 2; $cambio = $true }
+    }
+    if ($script:flotantes.Count -gt 0) {
+        for ($i = $script:flotantes.Count - 1; $i -ge 0; $i--) { $f = $script:flotantes[$i]; $f.T--; $f.Y -= 1.3; if ($f.T -le 0) { $script:flotantes.RemoveAt($i) } }
+        $cambio = $true
+    }
+    if ($cambio) { Invalidar-Escena }
+})
+$script:fuentes = $null
+function Existe-Fuente($n) {
+    if (-not $script:fuentes) { $script:fuentes = @((New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }) }
+    return ($script:fuentes -contains $n)
+}
+
+
+##### FUNCIÓN Transicion-Culto — líneas 12384-12432
+function Transicion-Culto($final) {
+    $script:tcFondo = Cargar-Img $script:skin.IntroImg
+    $script:tcA = Cargar-Img $script:skin.Cartel; $script:tcB = Cargar-Img $script:skin.Cartel2
+    $script:iRecursos = @($script:tcFondo, $script:tcA, $script:tcB)
+    $script:tcLeyenda = '"Hay otro, viviendo más allá de tu reflejo... Ahora, joven dios. Te estaban esperando."'
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $g.Clear((C 10 4 6))
+        # el templo aparece poco a poco desde la oscuridad, con un leve zoom
+        if ($script:tcFondo) {
+            $z = 1.12 - [Math]::Min(1.0, $p / 60.0) * 0.12
+            $fw = $W * $z; $fh = $H * $z
+            Imagen-Cubrir $g $script:tcFondo (($W - $fw) / 2) (($H - $fh) / 2) $fw $fh 0.5 0.4
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 - [Math]::Min(1.0, $p / 12.0) * 120), 10, 2, 4))), 0, 0, $W, $H)
+        }
+        $cx = $W / 2; $cy = 132
+        # círculo ritual que se dibuja solo
+        if ($p -ge 6) {
+            $ang = [float][Math]::Min(360, ($p - 6) * 24)
+            $pen = New-Object System.Drawing.Pen((C 220 40 54), 4)
+            $g.DrawArc($pen, ($cx - 118), ($cy - 118), 236, 236, -90, $ang); $g.DrawArc($pen, ($cx - 104), ($cy - 104), 208, 208, 90, $ang)
+            $pen.Dispose()
+        }
+        # el ojo rojo de la corona se abre
+        $ab = [Math]::Min(1.0, $p / 10.0)
+        if ($ab -gt 0) {
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 70 10 16))), [float]($cx - 64), [float]($cy - 38 * $ab), 128, [float](76 * $ab))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 230 34 44))), [float]($cx - 24), [float]($cy - 24 * $ab), 48, [float](48 * $ab))
+            $g.FillEllipse([System.Drawing.Brushes]::Black, [float]($cx - 6), [float]($cy - 18 * $ab), 12, [float](36 * $ab))
+        }
+        # el Cordero entra por la izquierda y la Cabra por la derecha
+        if ($p -ge 14) {
+            $t = [Math]::Min(1.0, ($p - 14) / 8.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+            if ($script:tcA) { $g.DrawImage($script:tcA, [int](-220 + $e * 270), 34, 200, 188) }
+            if ($script:tcB) { $g.DrawImage($script:tcB, [int]($W + 20 - $e * 270), 34, 200, 188) }
+        }
+        if ($p -ge 22) { Texto-Contorno $g 'EL CORDERO' 'Palatino Linotype' 30 40 214 (C 236 50 60) 7 }
+        if ($p -ge 26) { Texto-Contorno $g 'LA CABRA' 'Palatino Linotype' 30 ($W - 210) 214 (C 186 126 236) 7 }
+        if ($p -ge 30) { Texto-Contorno $g 'ALIANZA IMPÍA' 'Palatino Linotype' 26 ($cx - 112) 4 (C 238 226 200) 7 }
+        if ($p -ge 34) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(215, 0, 0, 0))), 0, ($H - 44), $W, 44)
+            $n = [Math]::Min($script:tcLeyenda.Length, ($p - 34) * 4)
+            $g.DrawString($script:tcLeyenda.Substring(0, $n), (FntP('Palatino Linotype', 10, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 210 170 240))), (New-Object System.Drawing.RectangleF(14, ($H - 40), ($W - 28), 38)))
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'templo' }; if ($p -eq 4) { Sonido 'invocar' }; if ($p -eq 16) { Sonido 'balido' }; if ($p -eq 22) { Sonido 'enfado' }; if ($p -eq 30) { Sonido 'campana' }; if ($p -gt 62) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 68 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2590
+    $k = $script:skin
+    # la Cabra y el Cordero ponen voz a lo que dicen (si no acaba de sonar otra cosa)
+    if ($k.Estilo -eq 'culto' -and ([Environment]::TickCount - $script:ultimoSonido) -gt 700) { Voz-Culto $texto }
+    # Teto dice con su voz una palabra de lo que pone en el bocadillo
+    if ($k.Estilo -eq 'teto') { Voz-Teto $texto }
+--- línea 2950
+    if ((Ocupado) -or -not $script:skin) { return }
+    # la fe del culto baja sola con el tiempo
+    if ($script:skin.Estilo -eq 'culto') {
+        $antes = $script:fe; $script:fe = [Math]::Max(0, $script:fe - 1)
+        if ($antes -ge 25 -and $script:fe -lt 25 -and -not $script:discutiendo) { Sonido 'campana'; Decir 'Cabra: La fe está bajando. Hay disidentes. Abre algo, que se nos rebelan.' }
+--- línea 8780
+        $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](296 * $Z), $form.ClientSize.Width, [int](20 * $Z))))
+    }
+    if ($k.Estilo -eq 'culto' -and $script:ritualFx -gt 0) {
+        $script:ritualFx--
+        if ($script:ritualFx -eq 30) { Sonido 'tentaculos' }
+--- línea 20777
+        }
+    }
+    $ancho = if ($k.Estilo -in @('tele', 'mew', 'oeste', 'culto', 'kaiju', 'femta')) { 4 } else { 3 }
+    $pen = New-Object System.Drawing.Pen($k.Borde, $ancho)
+    $g.DrawRectangle($pen, 1, 1, $W - 3, $H - 3); $pen.Dispose()

@@ -1,0 +1,712 @@
+##### ESTILO 'clima' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Gif-Frame, Gif-Info, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Cielo, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Paraguas-En-Raton, Wg-Paraguas-Visible, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 1919
+'clima' {
+            # el parte del tiempo de Weathergirl: el azul grisáceo del vídeo y un cielo que cambia con el tiempo de verdad
+            Wg-Reset
+            Wg-Pintar-Fondo $g $W $H
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2414
+'clima' {
+            # rótulo de la tele: papel blanco con una franja azul a la izquierda
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 10 14 40))), ($x + 3), ($y + 3), $w, $h)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 242 248 249 253))), $x, $y, $w, $h)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 63 91 217))), $x, $y, 5, $h)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 38 48 92), 1)), $x, $y, $w, $h)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10320
+'clima' { Sonido-De $nombre 'gota' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10366
+'clima' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 106 122 168), (C 70 84 128), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 38 48 92) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10421
+'clima' { $pl = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(200, $fx * 14), 235, 240, 255), 1.2); for ($i = 0; $i -lt 16; $i++) { $xx = 8 + $i * 15; $yy = 34 + ((14 - $fx) * 12 + $i * 23) % 120; $g.DrawLine($pl, $xx, $yy, ($xx - 3), ($yy + 12)) }; $pl.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10753
+'clima' {
+            $e = $script:wg; $cl = Wg-Cielo
+            if (Wg-Llora) { Decir (Azar $k.LloraIdle) }
+            elseif ($r -lt 26) { Wg-Parte }
+            elseif ($r -lt 36) { Wg-Manana }
+            elseif ($e -and (Wg-Paraguas-Visible) -and $r -lt 50) { Decir (Azar $k.SinParaguas) }
+            elseif ($e -and $e.Palabras -ge 3 -and $r -lt 62) { Decir (Azar $k.Palabras) }
+            elseif ($cl -eq 'vivos') { Decir (Azar $k.VivosIdle) }
+            elseif ($r -lt 74) { if (Wg-Noche) { Decir (Azar $k.IdleNoche) } else { Decir (Azar $k[('Idle' + $cl.Substring(0, 1).ToUpper() + $cl.Substring(1))]) } }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14588
+'clima' { Decir 'Algo se ha roto... *Mira a cámara.* Tenemos problemas técnicos. No se vayan. Por favor, no se vayan.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14878
+'clima' {
+            # papel de periódico con letra de imprenta (como las letras del vídeo); al pasar el ratón, azul eléctrico
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 100 116 162) } else { (C 136 148 182) }))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 80 10 14 40))), [float](3 * $Z), [float](3 * $Z), [float]($W - 4 * $Z), [float]($H - 4 * $Z))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 63 91 217) } elseif ($enBarra) { (C 38 48 92) } else { (C 248 249 253) }))), [float]$Z, [float]$Z, [float]($W - 4 * $Z), [float]($H - 4 * $Z))
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 38 48 92), [float]$Z)), [float]$Z, [float]$Z, [float]($W - 4 * $Z), [float]($H - 4 * $Z))
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover -or $enBarra) { [System.Drawing.Color]::White } else { (C 30 38 74) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15106
+'clima' { Wg-App $linea $item.Nombre }
+
+##### RAMA del switch en function Lanzar — línea 15208
+'clima' { Sonido 'tele'; Decir "No tienes $($item.Nombre). Te abro la web... *Mira a cámara.* Conectamos en directo con internet." }
+
+##### RAMA del switch en function Lanzar — línea 15248
+'clima' { Sonido 'trueno'; Decir "No encuentro $($item.Nombre)... *Revisa el guion.* Aquí pone que hoy habría claros. Se ve que no." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15358
+'clima' { Transicion-Clima $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17155
+'clima' { Wg-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20469
+'clima' { Wg-Pintar $g $W $H $k }
+
+##### RAMA del switch en function Clic-Actor — línea 20811
+'clima' { Wg-Clic }
+
+##### SECCIÓN líneas 4736-5331
+# ================= WEATHERGIRL (FLAVOR FOLEY ft. Eleanor Forte): EL PARTE DEL TIEMPO =================
+# Eleanor Forte presenta el parte del tiempo en directo. EL TIEMPO ES EL DE VERDAD: se pide a wttr.in sin bloquear el
+# panel (DownloadStringTaskAsync; en cada tick se mira si ha llegado). Sin conexión, se lo inventa (y lo dice).
+# La escena (cielo, nubes, sol o luna, edificios) cambia con el tiempo: sol, nubes, lluvia, tormenta, nieve o niebla,
+# y de noche se oscurece. Cuando cambia, se vuelve a pintar el fondo guardado ($script:bmpEscena).
+# PALABRAS SIN DECIR (0-6, "all the words I left unsaid"): cada app abierta es algo que se calla (da el parte en su
+# lugar). 3 clics seguidos en ella: dice algo sincero y se le quitan 2. Al llegar a 6 se echa a LLORAR: tormenta en el
+# plató, truenos, lágrimas y AVISO ROJO. Con 3 clics la consuelas y salen los CIELOS VIVOS (sol y arcoíris un rato);
+# si nadie la consuela, se calma sola y vuelve el tiempo real. Si llueve, en la escena aparece un paraguas: clic y se
+# lo das (rice: "se me olvidó el paraguas...").
+$WgTiempos = @{ PalabrasMax = 6; Sincera = 3; Consuelo = 3; Tormenta = 45000; Vivos = 90000; Paraguas = 180000; Consulta = 1800000; Espera = 15000; ClicReset = 6000 }
+# la intro son dos trozos del videoclip: 0-4,5 s y luego 153-169,5 s (el titular y la tele con "weathergirl").
+# La instrumental oficial va 60 ms por detrás del vídeo (medido comparando las dos pistas).
+$WgIntro = @{ CorteMs = 4500; SegundoDesde = 153000; Desfase = 60 }
+# la tarjeta del tiempo (arriba a la izquierda de la escena) y el botón del paraguas (debajo)
+$WgTarjeta = @(412, 62, 122, 138)
+$WgParaguasBtn = @(412, 206, 122, 26)
+# los ojos de Eleanor dentro de su dibujo (en proporción del dibujo), para las lágrimas
+$WgOjos = @(@(0.393, 0.25), @(0.538, 0.238))
+$WgNombres = @{ sol = 'Despejado'; nubes = 'Nublado'; lluvia = 'Lluvia'; tormenta = 'Tormenta'; nieve = 'Nieve'; niebla = 'Niebla'; vivos = 'Cielos vivos' }
+$script:wg = $null; $script:wgMusica = $null; $script:wgIntroAudio = $null
+function Wg-Reset {
+    if (-not $script:wg) {
+        $script:wg = @{ Cielo = 'nubes'; Real = $false; Temp = 15; Desc = 'Nublado'; Lugar = ''; Max = 17; Min = 10; MDesc = 'Nublado'; MCielo = 'nubes'
+            Pedido = $null; PedidoT = 0; Consulta = 0; Avisado = $false; Palabras = 0; Clics = 0; ClicT = 0; Tormenta = 0; Consuelo = 0; Vivos = 0; Paraguas = 0
+            Rayo = 0; RayoX = 600; TruenoT = 0; Ticker = 'EN DIRECTO · EL PARTE DEL TIEMPO CON ELEANOR FORTE'; TickerX = 0.0; TickerW = 400.0; Fx = 0
+            Gotas = (New-Object System.Collections.ArrayList); Lagrimas = (New-Object System.Collections.ArrayList); Letras = (New-Object System.Collections.ArrayList); LetraT = 0; Pintado = '' }
+    }
+}
+function Wg-Llora { return ($script:wg -and [Environment]::TickCount -lt $script:wg.Tormenta) }
+function Wg-Noche { $hora = (Get-Date).Hour; return ($hora -ge 21 -or $hora -lt 7) }
+# el cielo que se ve: la tormenta de llorar y los cielos vivos mandan sobre el tiempo de verdad
+function Wg-Cielo {
+    $e = $script:wg; if (-not $e) { return 'nubes' }
+    $ahora = [Environment]::TickCount
+    if ($ahora -lt $e.Tormenta) { return 'tormenta' }
+    if ($ahora -lt $e.Vivos) { return 'vivos' }
+    return $e.Cielo
+}
+# código del tiempo de wttr.in (los de WorldWeatherOnline) -> cielo de la escena
+function Wg-Codigo($c) {
+    if ($c -eq 113) { return 'sol' }
+    if ($c -in @(116, 119, 122)) { return 'nubes' }
+    if ($c -in @(143, 248, 260)) { return 'niebla' }
+    if ($c -in @(200, 386, 389, 392, 395)) { return 'tormenta' }
+    if ($c -in @(179, 182, 185, 227, 230, 281, 284, 311, 314, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377)) { return 'nieve' }
+    return 'lluvia'
+}
+function Wg-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.5 * $script:aj.Volumen / 100.0)) }
+function Wg-Musica-On($desdeMs) {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:wgMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\weathergirl\cancion.mp3')); $mp.Volume = (Wg-Volumen)
+        $script:wgDesde = 0
+        if ($desdeMs -gt 0) { $mp.Position = [TimeSpan]::FromMilliseconds($desdeMs); $script:wgDesde = [double]$desdeMs; $script:wgDesdeT = [Environment]::TickCount }
+        $mp.Play()
+        $script:wgMusica = $mp
+    } catch { $script:wgMusica = $null }
+}
+function Wg-Musica-Off {
+    if ($script:wgMusica) { try { $script:wgMusica.Stop(); $script:wgMusica.Close() } catch {}; $script:wgMusica = $null }
+}
+# pide el tiempo de verdad a wttr.in (por la conexión: no hace falta decir dónde estás)
+function Wg-Pedir {
+    $e = $script:wg; if ($e.Pedido) { return }
+    $e.Consulta = [Environment]::TickCount
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $wc = New-Object System.Net.WebClient
+        $wc.Encoding = [System.Text.Encoding]::UTF8
+        $wc.Headers.Add('User-Agent', 'curl/8.4.0')
+        $e.Pedido = $wc.DownloadStringTaskAsync('https://wttr.in/?format=j1&lang=es')
+        $e.PedidoT = [Environment]::TickCount
+    } catch { $e.Pedido = $null; if (-not $e.Real) { Wg-Inventar } }
+}
+# ¿ha llegado la respuesta? (se mira en cada tick, sin esperar)
+function Wg-Revisar {
+    $e = $script:wg; $t = $e.Pedido
+    if (-not $t) { return }
+    if (-not $t.IsCompleted) {
+        if ([Environment]::TickCount - $e.PedidoT -gt $WgTiempos.Espera) { $e.Pedido = $null; if (-not $e.Real) { Wg-Inventar }; Wg-Primer-Parte }
+        return
+    }
+    $e.Pedido = $null
+    $ok = $false
+    if ($t.Status -eq 'RanToCompletion') {
+        try {
+            $j = $t.Result | ConvertFrom-Json
+            $cc = @($j.current_condition)[0]
+            $e.Temp = [int]$cc.temp_C
+            $e.Cielo = Wg-Codigo ([int]$cc.weatherCode)
+            $d = if ($cc.lang_es) { [string]@($cc.lang_es)[0].value } else { '' }
+            $e.Desc = if ($d.Trim()) { $d.Trim() } else { $WgNombres[$e.Cielo] }
+            $ar = @($j.nearest_area)[0]; $e.Lugar = [string]@($ar.areaName)[0].value
+            $dias = @($j.weather)
+            if ($dias.Count -ge 2) {
+                $mn = $dias[1]; $e.Max = [int]$mn.maxtempC; $e.Min = [int]$mn.mintempC
+                $hr = @($mn.hourly); $h4 = $hr[[Math]::Min(4, $hr.Count - 1)]
+                $e.MCielo = Wg-Codigo ([int]$h4.weatherCode)
+                $md = if ($h4.lang_es) { [string]@($h4.lang_es)[0].value } else { '' }
+                $e.MDesc = if ($md.Trim()) { $md.Trim() } else { $WgNombres[$e.MCielo] }
+            }
+            $e.Real = $true; $ok = $true
+        } catch { $ok = $false }
+    }
+    if (-not $ok -and -not $e.Real) { Wg-Inventar }
+    Wg-Primer-Parte
+}
+# la primera vez que tiene el tiempo (de verdad o inventado), lo dice
+function Wg-Primer-Parte {
+    $e = $script:wg
+    if ($e.Avisado -or (Ocupado) -or -not $script:skin -or $script:skin.Estilo -ne 'clima') { return }
+    $e.Avisado = $true; Wg-Parte
+}
+# sin conexión: un tiempo creíble, y ella avisa de que es a ojo
+function Wg-Inventar {
+    $e = $script:wg
+    $c = Azar @('nubes', 'nubes', 'nubes', 'lluvia', 'lluvia', 'lluvia', 'sol', 'sol', 'niebla', 'tormenta')
+    $e.Cielo = $c; $e.Desc = $WgNombres[$c]; $e.Temp = $Rnd.Next(8, 25); $e.Lugar = ''
+    $e.MCielo = Azar @('nubes', 'lluvia', 'sol'); $e.MDesc = $WgNombres[$e.MCielo]
+    $e.Min = $e.Temp - $Rnd.Next(2, 6); $e.Max = $e.Temp + $Rnd.Next(1, 5)
+    $e.Real = $false
+}
+function Wg-Ticker($txt) { $script:wg.Ticker = $txt; $script:wg.TickerX = 0.0 }
+function Wg-Parte {
+    Wg-Reset; $e = $script:wg; $k = $script:skin
+    $lugar = if ($e.Lugar) { $e.Lugar } else { 'tu zona' }
+    Sonido 'noticia'
+    Wg-Ticker ('EL TIEMPO · {0}: {1}, {2}° · MAÑANA: {3}, DE {4}° A {5}°' -f $lugar.ToUpper(), $e.Desc.ToUpper(), $e.Temp, $e.MDesc.ToUpper(), $e.Min, $e.Max)
+    if ($e.Real) { Decir ((Azar $k.Pronostico) -f $e.Desc.ToLower(), $e.Temp, $lugar) }
+    else { Decir ((Azar $k.PronosticoInventado) -f $e.Desc.ToLower(), $e.Temp) }
+}
+function Wg-Manana {
+    Wg-Reset; $e = $script:wg
+    Decir ((Azar $script:skin.Manana) -f $e.MDesc.ToLower(), $e.Min, $e.Max)
+}
+# cada app: sale en el rótulo de última hora y es una palabra más que se queda sin decir
+function Wg-App($linea, $nombre) {
+    Wg-Reset; $e = $script:wg; $k = $script:skin
+    Sonido 'tele'
+    if (Wg-Llora) { Wg-Ticker ('AVISO ROJO · SE ABRE {0} ENTRE LÁGRIMAS · {1}' -f $nombre.ToUpper(), (Azar $k.TitularesTormenta)); Decir (Azar $k.LloraApp); return }
+    Wg-Ticker ('ÚLTIMA HORA · SE ABRE {0} · {1}' -f $nombre.ToUpper(), (Azar $k.Titulares))
+    $e.Palabras = [Math]::Min($WgTiempos.PalabrasMax, $e.Palabras + 1)
+    if ($e.Palabras -ge $WgTiempos.PalabrasMax) { Wg-Tormenta; return }
+    if ($e.Palabras -ge 4 -and $Rnd.Next(100) -lt 45) { Decir ((Azar $k.Callada) -f $nombre); return }
+    if ($Rnd.Next(100) -lt 50) { Decir ((Azar $k.AppTiempo) -f $nombre); return }
+    Decir $linea
+}
+# se le junta todo y llora: tormenta en el plató
+function Wg-Tormenta {
+    $e = $script:wg; $k = $script:skin
+    $e.Tormenta = [Environment]::TickCount + $WgTiempos.Tormenta; $e.Consuelo = 0; $e.Vivos = 0
+    $e.TruenoT = [Environment]::TickCount + 4000
+    Wg-Rayo
+    Wg-Ticker ('AVISO ROJO · TORMENTA EN EL PLATÓ · ' + (Azar $k.TitularesTormenta))
+    Decir-Fijo (Azar $k.Tormenta)
+}
+function Wg-Rayo {
+    $e = $script:wg; Sonido 'trueno'
+    if (-not $script:aj.Epilepsia) { $e.Rayo = 6 }
+    $e.RayoX = 430 + $Rnd.Next(0, 300)
+}
+function Wg-Clic {
+    Wg-Reset; $e = $script:wg; $k = $script:skin; $ahora = [Environment]::TickCount
+    if (Wg-Llora) {
+        # consolarla
+        $e.Consuelo++
+        Flotante '♥' (600 + $Rnd.Next(0, 90)) (110 + $Rnd.Next(0, 60)) (C 150 190 255) 20 'Segoe UI Symbol'
+        if ($e.Consuelo -ge $WgTiempos.Consuelo) { Wg-Vivos; return }
+        Decir (Azar $k.Consuelo); return
+    }
+    if ($ahora - $e.ClicT -gt $WgTiempos.ClicReset) { $e.Clics = 0 }
+    $e.ClicT = $ahora; $e.Clics++
+    if ($e.Clics -ge $WgTiempos.Sincera) {
+        # la miras de verdad: se atreve a decir algo
+        $e.Clics = 0; $e.Palabras = [Math]::Max(0, $e.Palabras - 2)
+        Flotante '♥' 640 120 (C 120 160 255) 22 'Segoe UI Symbol'
+        Decir-Fijo (Azar $k.Sincera); return
+    }
+    Decir (Azar $k.Clic)
+}
+# después de llorar, se abre el cielo
+function Wg-Vivos {
+    $e = $script:wg; $k = $script:skin
+    $e.Tormenta = 0; $e.Consuelo = 0; $e.Palabras = 0; $e.Lagrimas.Clear()
+    $e.Vivos = [Environment]::TickCount + $WgTiempos.Vivos
+    if (-not $script:aj.Epilepsia) { $e.Fx = 20 }
+    Sonido 'sol'
+    Wg-Ticker ('ÚLTIMA HORA · CIELOS VIVOS EN TODA LA REGIÓN · ' + (Azar $k.TitularesSol))
+    Wg-Letra 'vivid skies'; Wg-Letra 'trust the sky'
+    Decir-Fijo (Azar $k.CielosVivos)
+}
+function Wg-Letra($txt) {
+    [void]$script:wg.Letras.Add(@{ Txt = $txt; X = [double]$Rnd.Next(420, 640); Y = [double]$Rnd.Next(66, 236); T = 0; Vida = 96; Tam = 10 + $Rnd.Next(0, 6) })
+}
+# el paraguas: se ve en la escena cuando llueve y ella no tiene
+function Wg-Paraguas-Visible {
+    $e = $script:wg; if (-not $e) { return $false }
+    $c = Wg-Cielo
+    return (($c -eq 'lluvia' -or $c -eq 'tormenta') -and [Environment]::TickCount -ge $e.Paraguas)
+}
+function Wg-Paraguas-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'clima' -or (Ocupado) -or -not (Wg-Paraguas-Visible)) { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K; $r = $WgParaguasBtn
+    return ($x -ge $r[0] -and $x -le $r[0] + $r[2] -and $y -ge $r[1] -and $y -le $r[1] + $r[3])
+}
+function Wg-Dar-Paraguas {
+    $e = $script:wg; $e.Paraguas = [Environment]::TickCount + $WgTiempos.Paraguas
+    Sonido 'paraguas'; Decir (Azar $script:skin.Paraguas)
+}
+function Wg-Tick {
+    Wg-Reset; $e = $script:wg; $k = $script:skin; $ahora = [Environment]::TickCount
+    # la instrumental: durante la intro suena el audio del vídeo; luego se repite, sigue el volumen y se calla sin sonido
+    if ($script:transicion -and $script:wgIntroAudio) { }
+    elseif (-not $script:aj.Sonido) { Wg-Musica-Off }
+    elseif (-not $script:wgMusica) { Wg-Musica-On }
+    else {
+        try {
+            $mp = $script:wgMusica
+            if ([Math]::Abs($mp.Volume - (Wg-Volumen)) -gt 0.01) { $mp.Volume = (Wg-Volumen) }
+            # el mp3 tarda un poco en abrirse y arranca retrasado: los primeros 3 s se recoloca si se desvía
+            if ($script:wgDesde -gt 0) {
+                $pasado = $ahora - $script:wgDesdeT
+                if ($pasado -gt 3000) { $script:wgDesde = 0 }
+                elseif ($mp.NaturalDuration.HasTimeSpan) {
+                    $quiero = $script:wgDesde + $pasado
+                    if ([Math]::Abs($mp.Position.TotalMilliseconds - $quiero) -gt 200.0) { $mp.Position = [TimeSpan]::FromMilliseconds($quiero) }
+                }
+            }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    # el tiempo de verdad: al empezar y cada media hora
+    if (-not $e.Pedido -and ($e.Consulta -eq 0 -or $ahora - $e.Consulta -gt $WgTiempos.Consulta)) { Wg-Pedir }
+    Wg-Revisar
+    if (-not $e.Avisado -and -not $e.Pedido -and $e.Consulta -ne 0) { Wg-Primer-Parte }
+    # la tormenta de llorar: truenos de vez en cuando; si nadie la consuela, se calma sola
+    if ($e.Tormenta -ne 0) {
+        if ($ahora -ge $e.Tormenta) { $e.Tormenta = 0; $e.Palabras = 3; $e.Lagrimas.Clear(); if (-not (Ocupado)) { Decir (Azar $k.SeCalma) } }
+        elseif ($ahora -ge $e.TruenoT) { Wg-Rayo; $e.TruenoT = $ahora + 5000 + $Rnd.Next(0, 5000) }
+    }
+    elseif ($e.Cielo -eq 'tormenta' -and $ahora -ge $e.Vivos -and $Rnd.Next(500) -eq 0) { Wg-Rayo }
+    if ($e.Vivos -ne 0 -and $ahora -ge $e.Vivos) { $e.Vivos = 0; if (-not (Ocupado)) { Decir (Azar $k.SeNubla) } }
+    if ($e.Rayo -gt 0) { $e.Rayo-- }
+    if ($e.Fx -gt 0) { $e.Fx-- }
+    # si el cielo ha cambiado, se vuelve a pintar el fondo
+    $cielo = Wg-Cielo; $clave = "$cielo|$(Wg-Noche)"
+    if ($e.Pintado -ne $clave) {
+        $e.Pintado = $clave
+        if ($script:bmpEscena) { $script:bmpEscena.Dispose(); $script:bmpEscena = $null }
+        $form.Invalidate()
+    }
+    # lluvia o nieve
+    $n = switch ($cielo) { 'lluvia' { 70 } 'tormenta' { 120 } 'nieve' { 50 } default { 0 } }
+    while ($e.Gotas.Count -lt $n) { [void]$e.Gotas.Add(@{ X = [double]$Rnd.Next(404, 790); Y = [double]$Rnd.Next(30, 276); V = 7.0 + $Rnd.NextDouble() * 5; L = 8 + $Rnd.Next(0, 10) }) }
+    while ($e.Gotas.Count -gt $n) { $e.Gotas.RemoveAt($e.Gotas.Count - 1) }
+    $viento = if ($cielo -eq 'tormenta') { -4.0 } else { -1.8 }
+    foreach ($d in $e.Gotas) {
+        if ($cielo -eq 'nieve') { $d.Y += $d.V * 0.16; $d.X += [Math]::Sin($ahora / 700.0 + $d.L) * 0.5 }
+        else { $d.Y += $d.V; $d.X += $viento * $d.V / 9.0 }
+        if ($d.Y -gt 278) { $d.Y = 40.0 - $Rnd.Next(0, 30); $d.X = [double]$Rnd.Next(404, 800) }
+        if ($d.X -lt 404) { $d.X += 380 }
+    }
+    # lágrimas
+    if (Wg-Llora) {
+        if ($Rnd.Next(3) -eq 0) { $o = $WgOjos[$Rnd.Next(2)]; [void]$e.Lagrimas.Add(@{ FX = $o[0] + ($Rnd.NextDouble() - 0.5) * 0.04; FY = $o[1] + 0.035; D = 0.0 }) }
+    }
+    for ($i = $e.Lagrimas.Count - 1; $i -ge 0; $i--) { $l = $e.Lagrimas[$i]; $l.D += 0.011; if ($l.D -gt 0.2) { $e.Lagrimas.RemoveAt($i) } }
+    # las palabras de la canción que flotan (como en el vídeo)
+    $cada = if (Wg-Llora) { 1800 } else { 5500 }
+    if ($ahora - $e.LetraT -gt $cada -and $e.Letras.Count -lt 4 -and $k.Letras) { $e.LetraT = $ahora; Wg-Letra (Azar $k.Letras) }
+    for ($i = $e.Letras.Count - 1; $i -ge 0; $i--) { $pal = $e.Letras[$i]; $pal.T++; $pal.Y -= 0.12; if ($pal.T -ge $pal.Vida) { $e.Letras.RemoveAt($i) } }
+    # el rótulo de última hora avanza
+    $e.TickerX += 1.6
+    if ($e.TickerX -gt $e.TickerW + 360) { $e.TickerX = 0.0 }
+    # respira (y si llora, solloza)
+    $a = $script:actores['W']
+    if ($a) {
+        if (Wg-Llora) { $a.OX = [Math]::Sin($ahora / 90.0) * 1.2; $a.OY = 2 + [Math]::Abs([Math]::Sin($ahora / 260.0)) * 2.5 }
+        else { $a.OX = [Math]::Sin($ahora / 1300.0) * 2; $a.OY = [Math]::Sin($ahora / 800.0) * 1.8 }
+    }
+    Invalidar-Escena
+}
+# ---- dibujo ----
+function Wg-Oscurecer($c) { return (C ([int]($c.R * 0.36)) ([int]($c.G * 0.4)) ([int]($c.B * 0.56))) }
+# una nube hecha de óvalos
+function Wg-Nube($g, $x, $y, $s, $br) {
+    $g.FillEllipse($br, [float]$x, [float]($y + 0.3 * $s), [float](1.2 * $s), [float](0.6 * $s))
+    $g.FillEllipse($br, [float]($x + 0.35 * $s), [float]$y, [float](0.8 * $s), [float](0.8 * $s))
+    $g.FillEllipse($br, [float]($x + 0.8 * $s), [float]($y + 0.2 * $s), [float](0.9 * $s), [float](0.65 * $s))
+    $g.FillEllipse($br, [float]($x + 0.1 * $s), [float]($y + 0.45 * $s), [float](1.5 * $s), [float](0.42 * $s))
+}
+# el fondo guardado: la izquierda azul grisácea del vídeo y, a la derecha, el cielo según el tiempo
+function Wg-Pintar-Fondo($g, $W, $H) {
+    $cielo = Wg-Cielo; $noche = (Wg-Noche) -and $cielo -ne 'vivos'
+    Degradado $g 0 0 $W $H (C 106 122 168) (C 76 90 138) 90
+    $rn = New-Object System.Random 7
+    $pl = New-Object System.Drawing.Pen((ARGB 46 255 255 255), 1)
+    for ($i = 0; $i -lt 70; $i++) { $x = $rn.Next(0, 400); $y = $rn.Next(40, $H); $l = $rn.Next(6, 14); $g.DrawLine($pl, $x, $y, ($x - 1), ($y + $l)) }
+    $pl.Dispose()
+    # papel detrás de los botones
+    $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+    $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 64 255 255 255))), $pan)
+    $g.DrawPath((New-Object System.Drawing.Pen((ARGB 190 255 255 255), 1.2)), $pan); $pan.Dispose()
+    # el cielo
+    $c1, $c2 = switch ($cielo) {
+        'sol' { (C 96 150 226), (C 186 212 244) }
+        'lluvia' { (C 72 86 130), (C 118 132 172) }
+        'tormenta' { (C 30 36 64), (C 72 82 120) }
+        'nieve' { (C 150 164 196), (C 216 224 240) }
+        'niebla' { (C 146 154 178), (C 200 204 218) }
+        'vivos' { (C 54 120 236), (C 170 220 255) }
+        default { (C 106 122 168), (C 160 172 204) }
+    }
+    if ($noche) { $c1 = Wg-Oscurecer $c1; $c2 = Wg-Oscurecer $c2 }
+    $X0 = 404; $Y0 = 56; $SW = $W - 408; $SH = 222
+    $g.SetClip((New-Object System.Drawing.Rectangle($X0, $Y0, $SW, $SH)))
+    Degradado $g $X0 $Y0 $SW $SH $c1 $c2 90
+    # arcoíris (cielos vivos)
+    if ($cielo -eq 'vivos') {
+        $arco = @((C 255 90 90), (C 255 170 70), (C 255 230 90), (C 110 220 120), (C 90 170 255), (C 150 110 240))
+        for ($i = 0; $i -lt $arco.Count; $i++) { $r = 190 - $i * 9; $pa = New-Object System.Drawing.Pen((ARGB 150 $arco[$i].R $arco[$i].G $arco[$i].B), 9); $g.DrawArc($pa, [float](600 - $r), [float](300 - $r), [float](2 * $r), [float](2 * $r), 180, 180); $pa.Dispose() }
+    }
+    # sol o luna (arriba a la derecha, sobre su cabeza)
+    if ($cielo -in @('sol', 'vivos', 'nubes')) {
+        if ($noche) {
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 230 236 240 255))), 724, 64, 26, 26)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush($c1)), 732, 60, 26, 26)
+        } elseif ($cielo -ne 'nubes') {
+            $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse(700, 44, 76, 76)
+            $pgb = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $pgb.CenterColor = (ARGB 150 255 248 210); $pgb.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 255 248 210))
+            $g.FillPath($pgb, $gp); $pgb.Dispose(); $gp.Dispose()
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 246 214))), 724, 68, 28, 28)
+        }
+    }
+    # nubes
+    $nn, $cn = switch ($cielo) {
+        'sol' { 2, (ARGB 170 255 255 255) }
+        'vivos' { 2, (ARGB 150 255 255 255) }
+        'lluvia' { 7, (ARGB 225 140 150 182) }
+        'tormenta' { 8, (ARGB 235 50 56 86) }
+        'nieve' { 5, (ARGB 220 236 240 250) }
+        'niebla' { 3, (ARGB 150 230 232 240) }
+        default { 6, (ARGB 205 226 230 242) }
+    }
+    if ($noche) { $cn = [System.Drawing.Color]::FromArgb($cn.A, [int]($cn.R * 0.45), [int]($cn.G * 0.48), [int]($cn.B * 0.6)) }
+    $bn = New-Object System.Drawing.SolidBrush($cn); $rn = New-Object System.Random 3
+    for ($i = 0; $i -lt $nn; $i++) { Wg-Nube $g ($X0 - 30 + $rn.Next(0, $SW)) (44 + $rn.Next(0, 70)) (46 + $rn.Next(0, 40)) $bn }
+    $bn.Dispose()
+    # edificios (como los del vídeo), con ventanas encendidas de noche o con tormenta
+    $rn = New-Object System.Random 21
+    $bc = if ($noche) { (C 14 18 34) } else { (C 34 40 70) }
+    $bb = New-Object System.Drawing.SolidBrush($bc)
+    $luz = New-Object System.Drawing.SolidBrush((ARGB 200 255 226 150))
+    $x = $X0 - 6
+    while ($x -lt $W) {
+        $bw = $rn.Next(26, 54); $bh = $rn.Next(28, 96); $top = 262 - $bh
+        $g.FillRectangle($bb, $x, $top, $bw, ($bh + 20))
+        if ($noche -or $cielo -eq 'tormenta') {
+            for ($wy = $top + 6; $wy -lt 256; $wy += 9) { for ($wx = $x + 4; $wx -lt $x + $bw - 5; $wx += 8) { if ($rn.Next(4) -eq 0) { $g.FillRectangle($luz, $wx, $wy, 3, 4) } } }
+        }
+        $x += $bw + $rn.Next(0, 6)
+    }
+    $bb.Dispose(); $luz.Dispose()
+    # niebla: bandas blancas
+    if ($cielo -eq 'niebla') { for ($i = 0; $i -lt 4; $i++) { Degradado $g $X0 (120 + $i * 36) $SW 30 (ARGB 0 236 238 244) (ARGB 120 236 238 244) 90 } }
+    $g.ResetClip()
+    # marco de la "tele"
+    $g.DrawRectangle((New-Object System.Drawing.Pen((ARGB 200 255 255 255), 1.4)), $X0, $Y0, $SW, $SH)
+}
+# icono del tiempo (dibujo de líneas gruesas, como los del vídeo)
+function Wg-Icono($g, $cielo, $noche, $x, $y, $s, $col) {
+    $br = New-Object System.Drawing.SolidBrush($col); $pen = New-Object System.Drawing.Pen($col, [float]([Math]::Max(1.5, $s / 14.0))); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+    $nube = { param($dy) Wg-Nube $g ($x + 0.05 * $s) ($y + $dy) (0.62 * $s) $br }
+    switch ($cielo) {
+        { $_ -in @('sol', 'vivos') } {
+            if ($noche -and $cielo -eq 'sol') {
+                $g.FillEllipse($br, [float]($x + 0.2 * $s), [float]($y + 0.15 * $s), [float](0.6 * $s), [float](0.6 * $s))
+                $g.FillEllipse([System.Drawing.Brushes]::White, [float]($x + 0.38 * $s), [float]($y + 0.06 * $s), [float](0.6 * $s), [float](0.6 * $s))
+            } else {
+                $cx = $x + 0.5 * $s; $cy = $y + 0.45 * $s
+                $g.FillEllipse($br, [float]($cx - 0.2 * $s), [float]($cy - 0.2 * $s), [float](0.4 * $s), [float](0.4 * $s))
+                for ($i = 0; $i -lt 8; $i++) { $an = $i * [Math]::PI / 4; $g.DrawLine($pen, [float]($cx + [Math]::Cos($an) * 0.28 * $s), [float]($cy + [Math]::Sin($an) * 0.28 * $s), [float]($cx + [Math]::Cos($an) * 0.42 * $s), [float]($cy + [Math]::Sin($an) * 0.42 * $s)) }
+            }
+        }
+        'nubes' { & $nube (0.15 * $s) }
+        'lluvia' { & $nube 0; for ($i = 0; $i -lt 3; $i++) { $lx = $x + (0.3 + 0.2 * $i) * $s; $g.DrawLine($pen, [float]$lx, [float]($y + 0.62 * $s), [float]($lx - 0.08 * $s), [float]($y + 0.88 * $s)) } }
+        'tormenta' {
+            & $nube 0
+            $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + 0.52 * $s), [float]($y + 0.55 * $s))), (New-Object System.Drawing.PointF([float]($x + 0.38 * $s), [float]($y + 0.78 * $s))), (New-Object System.Drawing.PointF([float]($x + 0.5 * $s), [float]($y + 0.78 * $s))), (New-Object System.Drawing.PointF([float]($x + 0.42 * $s), [float]($y + 0.98 * $s))), (New-Object System.Drawing.PointF([float]($x + 0.64 * $s), [float]($y + 0.7 * $s))), (New-Object System.Drawing.PointF([float]($x + 0.52 * $s), [float]($y + 0.7 * $s))))
+            $g.FillPolygon($br, $pts)
+        }
+        'nieve' { & $nube 0; for ($i = 0; $i -lt 3; $i++) { $g.FillEllipse($br, [float]($x + (0.28 + 0.2 * $i) * $s), [float]($y + (0.68 + 0.1 * ($i % 2)) * $s), [float](0.09 * $s), [float](0.09 * $s)) } }
+        'niebla' { for ($i = 0; $i -lt 3; $i++) { $g.DrawLine($pen, [float]($x + (0.12 + 0.06 * ($i % 2)) * $s), [float]($y + (0.3 + 0.2 * $i) * $s), [float]($x + (0.88 - 0.06 * ($i % 2)) * $s), [float]($y + (0.3 + 0.2 * $i) * $s)) } }
+    }
+    $br.Dispose(); $pen.Dispose()
+}
+# un paraguas azul oscuro (el de la portada de la canción) sobre su cabeza
+function Wg-Dibujar-Paraguas($g, $cx, $cy, $ancho) {
+    $r = $ancho / 2.0; $alto = $r * 0.5; $n = 6
+    $pts = New-Object System.Collections.ArrayList
+    for ($i = 0; $i -le 24; $i++) { $an = [Math]::PI + $i * [Math]::PI / 24; [void]$pts.Add((New-Object System.Drawing.PointF([float]($cx + [Math]::Cos($an) * $r), [float]($cy + $alto + [Math]::Sin($an) * $alto)))) }
+    for ($i = $n; $i -ge 0; $i--) {
+        $bx = $cx - $r + 2 * $r * $i / $n
+        [void]$pts.Add((New-Object System.Drawing.PointF([float]$bx, [float]($cy + $alto))))
+        if ($i -gt 0) { [void]$pts.Add((New-Object System.Drawing.PointF([float]($bx - $r / $n), [float]($cy + $alto * 0.82)))) }
+    }
+    $arr = [System.Drawing.PointF[]]$pts.ToArray()
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 70 0 0 20))), [System.Drawing.PointF[]]($arr | ForEach-Object { New-Object System.Drawing.PointF([float]($_.X + 3), [float]($_.Y + 4)) }))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 38 50 96))), $arr)
+    $vp = New-Object System.Drawing.Pen((ARGB 150 150 170 230), 1.2)
+    for ($i = 0; $i -le $n; $i++) { $g.DrawLine($vp, [float]$cx, [float]$cy, [float]($cx - $r + 2 * $r * $i / $n), [float]($cy + $alto)) }
+    $vp.Dispose()
+    $g.DrawPolygon((New-Object System.Drawing.Pen((C 20 26 56), 1.4)), $arr)
+    $g.DrawLine((New-Object System.Drawing.Pen((C 20 26 56), 2)), [float]$cx, [float]($cy - 7), [float]$cx, [float]$cy)
+}
+# todo lo que se mueve, por encima de Eleanor
+function Wg-Pintar($g, $W, $H, $k) {
+    Wg-Reset; $e = $script:wg; $ahora = [Environment]::TickCount
+    $cielo = Wg-Cielo; $noche = (Wg-Noche) -and $cielo -ne 'vivos'; $llora = Wg-Llora
+    $a = $script:actores['W']; $ax = 540.0; $ay = 98.0; $aw = 220.0; $ah = 220.0
+    if ($a) { $ax = $a.Rect[0] + $a.OX; $ay = $a.Rect[1] + $a.OY; $aw = $a.Rect[2]; $ah = $a.Rect[3] }
+    $bajo = $ahora -lt $e.Paraguas
+    $g.SetClip((New-Object System.Drawing.Rectangle(404, 56, ($W - 408), 222)))
+    # el paraguas sobre su cabeza
+    if ($bajo) { Wg-Dibujar-Paraguas $g ($ax + $aw * 0.5) ($ay - 30) ($aw * 0.86) }
+    # lágrimas
+    if ($llora -and $e.Lagrimas.Count -gt 0) {
+        $bl = New-Object System.Drawing.SolidBrush((ARGB 225 120 175 255))
+        foreach ($l in $e.Lagrimas) { $tx = $ax + $l.FX * $aw; $ty = $ay + ($l.FY + $l.D) * $ah; $g.FillEllipse($bl, [float]($tx - 2), [float]($ty - 3), 4.0, 6.5) }
+        $bl.Dispose()
+    }
+    # lluvia o nieve, por delante (como en el vídeo); bajo el paraguas no llueve
+    if ($e.Gotas.Count -gt 0) {
+        if ($cielo -eq 'nieve') {
+            $bn = New-Object System.Drawing.SolidBrush((ARGB 225 255 255 255))
+            foreach ($d in $e.Gotas) { $s = 2 + ($d.L % 3); $g.FillEllipse($bn, [float]$d.X, [float]$d.Y, [float]$s, [float]$s) }
+            $bn.Dispose()
+        } else {
+            $pl = New-Object System.Drawing.Pen((ARGB $(if ($cielo -eq 'tormenta') { 170 } else { 125 }) 235 240 255), 1.1)
+            $vx = if ($cielo -eq 'tormenta') { -4.0 } else { -1.8 }
+            $pa1 = $ax + $aw * 0.07; $pa2 = $ax + $aw * 0.93; $pay = $ay - 8
+            foreach ($d in $e.Gotas) {
+                if ($bajo -and $d.X -gt $pa1 -and $d.X -lt $pa2 -and $d.Y -gt $pay) { continue }
+                $g.DrawLine($pl, [float]$d.X, [float]$d.Y, [float]($d.X + $vx * $d.L / 8.0), [float]($d.Y + $d.L))
+            }
+            $pl.Dispose()
+        }
+    }
+    # el rayo: un fogonazo suave y la línea quebrada (nada de esto en el modo seguro)
+    if ($e.Rayo -gt 0) {
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](24 * $e.Rayo)) 230 235 255))), 404, 56, ($W - 408), 222)
+        if ($e.Rayo -gt 3) {
+            $rr = New-Object System.Random ($e.RayoX); $px = $e.RayoX; $py = 56
+            $pr = New-Object System.Drawing.Pen((ARGB 230 250 250 255), 2)
+            while ($py -lt 190) { $nx = $px + $rr.Next(-14, 15); $ny = $py + $rr.Next(14, 26); $g.DrawLine($pr, [float]$px, [float]$py, [float]$nx, [float]$ny); $px = $nx; $py = $ny }
+            $pr.Dispose()
+        }
+    }
+    # al abrirse el cielo, un brillo que se apaga despacio
+    if ($e.Fx -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](6 * $e.Fx)) 255 250 220))), 404, 56, ($W - 408), 222) }
+    # las palabras de la canción
+    foreach ($pal in $e.Letras) {
+        $q = $pal.T / [double]$pal.Vida
+        $al = [int](215 * [Math]::Max(0.0, [Math]::Min(1.0, [Math]::Min($q * 4.0, (1.0 - $q) * 3.0))))
+        if ($al -le 0) { continue }
+        $f = FntP('Georgia', $pal.Tam, [System.Drawing.FontStyle]::Italic)
+        $g.DrawString($pal.Txt, $f, (New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.35)) 20 26 56))), [float]($pal.X + 1), [float]($pal.Y + 1))
+        $g.DrawString($pal.Txt, $f, (New-Object System.Drawing.SolidBrush((ARGB $al 255 255 255))), [float]$pal.X, [float]$pal.Y)
+        $f.Dispose()
+    }
+    $g.ResetClip()
+    # la tarjeta del tiempo
+    $t = $WgTarjeta; $tx = $t[0]; $ty = $t[1]; $tw = $t[2]; $th = $t[3]
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 10 14 40))), ($tx + 3), ($ty + 3), $tw, $th)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 238 248 249 253))), $tx, $ty, $tw, $th)
+    $cab, $txtCab = if ($llora) { (C 196 40 52), 'AVISO ROJO' } elseif ($cielo -eq 'vivos') { (C 63 91 217), 'CIELOS VIVOS' } else { (C 38 48 92), 'EL TIEMPO' }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($cab)), $tx, $ty, $tw, 17)
+    $fc = FntP('Georgia', 7.5, [System.Drawing.FontStyle]::Bold)
+    $g.DrawString($txtCab, $fc, [System.Drawing.Brushes]::White, [float]($tx + 5), [float]($ty + 2))
+    # el "◉ REC" del vídeo (en el modo seguro no parpadea)
+    $on = $script:aj.Epilepsia -or ([int]($ahora / 700) % 2 -eq 0)
+    if ($on) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 70 70))), [float]($tx + $tw - 36), [float]($ty + 5), 7.0, 7.0) }
+    $g.DrawString('REC', (FntP('Consolas', 6.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($tx + $tw - 27), [float]($ty + 3))
+    $tinta = (C 30 38 74)
+    if ($llora) {
+        # durante la tormenta, la tarjeta enseña la portada de la canción
+        if (-not $script:wgPortada) { $script:wgPortada = Cargar-Img $k.Portada }
+        if ($script:wgPortada) { Imagen-Cubrir $g $script:wgPortada ($tx + 4) ($ty + 21) ($tw - 8) ($th - 54) 0.5 0.4 }
+        $g.DrawString('TORMENTA EN EL PLATÓ', (FntP('Georgia', 7, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 196 40 52))), [float]($tx + 5), [float]($ty + $th - 31))
+    } else {
+        Wg-Icono $g $cielo $noche ($tx + 6) ($ty + 22) 44 (C 38 48 92)
+        $g.DrawString("$($e.Temp)°", (FntP('Georgia', 22, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($tinta)), [float]($tx + 52), [float]($ty + 22))
+        $desc = if ($cielo -eq 'vivos') { 'Cielos vivos' } else { $e.Desc }
+        $fd = FntP('Georgia', 7.5, [System.Drawing.FontStyle]::Italic)
+        $g.DrawString($desc, $fd, (New-Object System.Drawing.SolidBrush($tinta)), (New-Object System.Drawing.RectangleF([float]($tx + 5), [float]($ty + 66), [float]($tw - 10), 24.0)))
+        $lug = if ($e.Lugar) { $e.Lugar } elseif ($e.Pedido) { 'conectando...' } else { 'sin conexión: a ojo' }
+        $g.DrawString($lug, (FntP('Segoe UI', 6.5)), (New-Object System.Drawing.SolidBrush((C 110 118 150))), (New-Object System.Drawing.RectangleF([float]($tx + 5), [float]($ty + 89), [float]($tw - 10), 12.0)))
+        Wg-Icono $g $e.MCielo $false ($tx + 5) ($ty + 101) 16 (C 63 91 217)
+        $g.DrawString(("mañana  {0}° / {1}°" -f $e.Min, $e.Max), (FntP('Georgia', 7)), (New-Object System.Drawing.SolidBrush($tinta)), [float]($tx + 24), [float]($ty + 103))
+    }
+    # palabras sin decir: seis gotitas que se van llenando
+    $g.DrawString('sin decir:', (FntP('Georgia', 6.5, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 110 118 150))), [float]($tx + 5), [float]($ty + $th - 15))
+    for ($i = 0; $i -lt $WgTiempos.PalabrasMax; $i++) {
+        $gx = $tx + 50 + $i * 7.5; $gy = $ty + $th - 12
+        $col = if ($i -lt $e.Palabras) { if ($llora) { (C 196 40 52) } else { (C 63 91 217) } } else { (C 210 214 228) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush($col)), [float]$gx, [float]$gy, 5.5, 7.0)
+    }
+    # el paraguas para dárselo
+    if (Wg-Paraguas-Visible) {
+        $r = $WgParaguasBtn
+        $hover = Wg-Paraguas-En-Raton
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 10 14 40))), ($r[0] + 2), ($r[1] + 2), $r[2], $r[3])
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 63 91 217) } else { (ARGB 238 248 249 253) }))), $r[0], $r[1], $r[2], $r[3])
+        $tc = if ($hover) { [System.Drawing.Color]::White } else { $tinta }
+        $g.DrawString('☂', (FntP('Segoe UI Symbol', 12)), (New-Object System.Drawing.SolidBrush($tc)), [float]($r[0] + 3), [float]($r[1] + 2))
+        $g.DrawString('dale el paraguas', (FntP('Georgia', 8, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush($tc)), [float]($r[0] + 24), [float]($r[1] + 6))
+    }
+    # el rótulo de última hora
+    $by = 262; $bx = 404; $bw = $W - 408
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 238 22 28 56))), $bx, $by, $bw, 15)
+    $lab = if ($llora) { 'AVISO' } else { 'ÚLTIMA HORA' }
+    $fl = FntP('Segoe UI', 7, [System.Drawing.FontStyle]::Bold); $lw = $g.MeasureString($lab, $fl).Width + 8
+    $g.SetClip((New-Object System.Drawing.Rectangle([int]($bx + $lw), $by, [int]($bw - $lw), 15)))
+    $ft = FntP('Segoe UI', 7); $e.TickerW = [double]$g.MeasureString($e.Ticker, $ft).Width
+    $g.DrawString($e.Ticker, $ft, [System.Drawing.Brushes]::White, [float]($bx + $bw - $e.TickerX), [float]($by + 1))
+    $g.ResetClip()
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($llora) { (C 196 40 52) } else { (C 63 91 217) }))), $bx, $by, [float]$lw, 15)
+    $g.DrawString($lab, $fl, [System.Drawing.Brushes]::White, [float]($bx + 4), [float]($by + 1))
+}
+# --- Weathergirl: la intro del videoclip (FLAVOR FOLEY presents... sobre el cielo nublado, y luego el titular del parte
+#     y la tele con "weathergirl", feat. Eleanor Forte, MV by ippo.tsk). Va como la de Tetra: el reloj es el audio. ---
+function Transicion-Clima($final) {
+    $script:wiIntro = Cargar-Img $script:skin.IntroImg
+    $script:wiInfo = if ($script:wiIntro) { Gif-Info $script:wiIntro } else { @{ N = 1; Del = @(100) } }
+    $script:wiMs = 0; foreach ($d in $script:wiInfo.Del) { $script:wiMs += $d }
+    $script:wiT0 = 0; $script:wiSaltar = $false; $script:wgIntroAudio = $null; $script:wiFin = -1
+    $script:iRecursos = @($script:wiIntro)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.Clear([System.Drawing.Color]::Black)
+        $img = $script:wiIntro; if (-not $img) { return }
+        $ms = Wg-Intro-Ms
+        Gif-Frame $img $script:wiInfo ([int][Math]::Max(0.0, [Math]::Min([double]$ms, [double]($script:wiMs - 1))))
+        $g.InterpolationMode = 'HighQualityBilinear'
+        # detrás, el mismo fotograma ampliado y teñido del azul grisáceo del vídeo rellena los lados
+        $sc = [Math]::Max([double]($W / $img.Width), [double]($H / $img.Height)); $cw = $img.Width * $sc; $ch = $img.Height * $sc
+        $g.DrawImage($img, [float](($W - $cw) / 2), [float](($H - $ch) / 2), [float]$cw, [float]$ch)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 40 48 86))), 0, 0, $W, $H)
+        $s = [Math]::Min([double]($W / $img.Width), [double]($H / $img.Height)); $vw = $img.Width * $s; $vh = $img.Height * $s
+        $g.DrawImage($img, [float](($W - $vw) / 2), [float](($H - $vh) / 2), [float]$vw, [float]$vh)
+        $a = 0.0
+        if ($ms -lt 300) { $a = 1 - $ms / 300.0 }
+        $resta = $script:wiMs - $ms; if ($resta -lt 400) { $a = 1 - $resta / 400.0 }
+        $a = [Math]::Max(0.0, [Math]::Min(1.0, $a))
+        if ($a -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * $a)) 0 0 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($script:wiSaltar -or (Wg-Intro-Ms) -ge $script:wiMs) {
+            Wg-Intro-Terminar
+            if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        }
+    }
+    # el vídeo y su audio arrancan a la vez
+    $script:wiT0 = [Environment]::TickCount
+    if ($script:aj.Sonido) {
+        try {
+            $mp = New-Object System.Windows.Media.MediaPlayer
+            $mp.Open([Uri](Ruta $script:skin.IntroAudio)); $mp.Volume = (Wg-Volumen); $mp.Play()
+            $script:wgIntroAudio = $mp
+        } catch { $script:wgIntroAudio = $null }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iOv.Add_MouseDown({ $script:wiSaltar = $true })
+    $script:iOv.Cursor = 'Hand'
+}
+# milisegundos de intro: manda el audio; si no hay sonido (o aún no ha arrancado), el reloj del sistema
+function Wg-Intro-Ms {
+    if ($script:wiT0 -le 0) { return 0 }
+    $ms = [Environment]::TickCount - $script:wiT0
+    if ($script:wgIntroAudio) {
+        try { $pa = $script:wgIntroAudio.Position.TotalMilliseconds; if ($pa -gt 0) { $ms = $pa } } catch {}
+    }
+    return [double]$ms
+}
+# fin de la intro (o SALTAR): se calla el audio del vídeo y la instrumental sigue por el mismo punto de la canción
+function Wg-Intro-Terminar {
+    if ($script:wiFin -ge 0 -or $script:wiT0 -le 0) { return }
+    $ms = [Math]::Min([double](Wg-Intro-Ms), [double]$script:wiMs); $script:wiFin = $ms
+    if ($script:wgIntroAudio) { try { $script:wgIntroAudio.Stop(); $script:wgIntroAudio.Close() } catch {}; $script:wgIntroAudio = $null }
+    $mv = if ($ms -lt $WgIntro.CorteMs) { $ms } else { $WgIntro.SegundoDesde + ($ms - $WgIntro.CorteMs) }
+    Wg-Musica-Off; Wg-Musica-On ([Math]::Max(0.0, [double]($mv - $WgIntro.Desfase)))
+}
+
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 4848
+function Wg-Primer-Parte {
+    $e = $script:wg
+    if ($e.Avisado -or (Ocupado) -or -not $script:skin -or $script:skin.Estilo -ne 'clima') { return }
+    $e.Avisado = $true; Wg-Parte
+}
+--- línea 4939
+}
+function Wg-Paraguas-En-Raton {
+    if (-not $script:skin -or $script:skin.Estilo -ne 'clima' -or (Ocupado) -or -not (Wg-Paraguas-Visible)) { return $false }
+    $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $x = $pt.X / $script:K; $y = $pt.Y / $script:K; $r = $WgParaguasBtn
+    return ($x -ge $r[0] -and $x -le $r[0] + $r[2] -and $y -ge $r[1] -and $y -le $r[1] + $r[3])
+--- línea 8806
+    if ($k.Estilo -eq 'lobo') { Ag-Tick }
+    if ($k.Estilo -eq 'arana') { Vv-Tick }
+    if ($k.Estilo -eq 'clima') { Wg-Tick }
+    if ($k.Estilo -eq 'pintor') { Pr-Tick }
+    if ($k.Estilo -eq 'evil') { Es-Tick }
+--- línea 11435
+    $script:bSaltar = $true; $script:grSaltar = $true; $script:ppSaltar = $true
+    if ($script:skin.Estilo -eq 'pop') { Tetra-Intro-Terminar }
+    if ($script:skin.Estilo -eq 'clima') { $script:wiSaltar = $true; Wg-Intro-Terminar }
+    if ($script:skin.Estilo -eq 'pintor') { $script:prSaltarI = $true }
+    foreach ($r in @($script:reproductores)) { try { $r.Stop() } catch {} }
+--- línea 20903
+    if ($k.Estilo -ne 'lobo') { Ag-Musica-Off }
+    if ($k.Estilo -ne 'arana') { Vv-Musica-Off }
+    if ($k.Estilo -ne 'clima') { Wg-Musica-Off; if ($script:wgPortada) { $script:wgPortada.Dispose(); $script:wgPortada = $null } }
+    if ($k.Estilo -ne 'pintor') { Pr-Musica-Off; Pr-Voz-Off }
+    if ($k.Estilo -ne 'punk') { Ky-Musica-Off }
+--- línea 21024
+        if ($k.Estilo -eq 'arana') { Vv-Reset; $script:vv.TrampaT = 0; $script:vv.Mueve = -1 }
+        # Weathergirl: guarda el tiempo y las palabras sin decir; el fondo se pinta con el cielo que toque
+        if ($k.Estilo -eq 'clima') { Wg-Reset; $script:wg.Pintado = '' }
+        # Painter: guarda el calor y el paisaje mientras se cambia de skin (la minería se cancela)
+        if ($k.Estilo -eq 'pintor') { Pr-Reset; $script:pr.Mina = 0; $script:pr.CaraHasta = 0; $script:pr.Hex.Clear(); $script:pr.Saludado = $false }

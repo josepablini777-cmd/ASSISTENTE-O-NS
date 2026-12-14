@@ -1,0 +1,202 @@
+##### ESTILO 'mlg' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Azar, C, Cara, Decir, Doble-Buffer, Familia, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img
+
+##### RAMA del switch en function Abrir-Invitado — línea 10297
+'mlg' { Sonido-De $nombre 'apuntar' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10348
+'mlg' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, $H)), (C 57 72 191), (C 229 45 45), 35); $g.FillRectangle($br, 0, 0, $W, $H); $cab = (C 14 14 28) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10400
+'mlg' { Dibujar-Hit $g ($W / 2) 90 ([Math]::Max(10, $fx * 3)); $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $fx * 18), 255, 255, 255))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10602
+'mlg' {
+            if ($r -lt 40) { Sonido 'humo'; $form.Opacity = 0.35; $humoTimer.Start(); Decir '*Smokebomb.* Ahora no me ves.' }
+            elseif ($r -lt 52) { Cara 'clic' 2500; Decir '¡¿Un Terminator?! ...falsa alarma.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14574
+'mlg' { Decir 'Lag. Ha sido lag. Yo no fallo.' }
+
+##### RAMA del switch en function Lanzar — línea 15108
+'mlg' {
+                $script:lanzadas++; $script:hitsTotal++
+                Nuevo-Hit ([int]($Rnd.Next(30, 160) * $script:K)) ([int]($Rnd.Next(25, 125) * $script:K))
+                if ($script:lanzadas % 4 -eq 0) { $script:dew++; Sonido 'dew'; Decir '¡DO THE DEW! *Velocidad aumentada.*' }
+                else { Sonido 'disparo'; Decir $linea }
+                $form.Invalidate()
+            }
+
+##### RAMA del switch en function Lanzar — línea 15193
+'mlg' { Decir "No tienes $($item.Nombre). Te abro la web. Rápido como un hitscan." }
+
+##### RAMA del switch en function Lanzar — línea 15233
+'mlg' { Cara 'clic' 2500; Decir "Fallé el tiro: $($item.Nombre) no existe. Eso nunca pasa. Nunca." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15340
+'mlg' { Transicion-Scope $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20071
+'mlg' {
+            $g.SmoothingMode = 'AntiAlias'
+            # degradado azul -> rojo de PURSUITCORE con rayas diagonales
+            $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, $H)), (C 57 72 191), (C 229 45 45), 35)
+            $g.FillRectangle($br, 0, 0, $W, $H); $br.Dispose()
+            $ray = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(22, 255, 255, 255), 10)
+            for ($x = -$H; $x -lt $W; $x += 34) { $g.DrawLine($ray, $x, $H, ($x + $H), 0) }
+            $ray.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 14 14 28))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 0 255 0))), 0, 52, $W, 3)
+            if ($script:imgs.titulo) { $g.DrawImage($script:imgs.titulo, 8, 4, 150, 47) }
+            # marco lima del retrato
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 0 255 0), 3)), 408, 60, 193, 153)
+            # barra de carga del Snipe
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 410, 216, 190, 10)
+            if ($script:snApuntando) {
+                $c = if ($script:snCarga -ge 60) { [System.Drawing.Color]::Red } elseif ($script:snCarga -ge 20) { [System.Drawing.Color]::Yellow } else { [System.Drawing.Color]::White }
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($c)), 410, 216, [int](190 * [Math]::Min(1.0, $script:snCarga / 60.0)), 10)
+            }
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 0 255 0), 1)), 410, 216, 190, 10)
+            $g.DrawString("HITMARKERS: $($script:hitsTotal)    DO THE DEW: $($script:dew)", (FntP('Arial Black', 8)), (New-Object System.Drawing.SolidBrush((C 191 239 255))), 16, 280)
+        }
+
+##### RAMA del switch en function Construir-UI — línea 21090
+'mlg' { }
+
+##### FUNCIÓN Dibujar-Hit — líneas 1329-1336
+function Dibujar-Hit($g, $x, $y, $s) {
+    $negro = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 5); $blanco = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 2.5)
+    foreach ($pen in @($negro, $blanco)) {
+        $g.DrawLine($pen, ($x - $s), ($y - $s), ($x - $s * 0.35), ($y - $s * 0.35)); $g.DrawLine($pen, ($x + $s), ($y - $s), ($x + $s * 0.35), ($y - $s * 0.35))
+        $g.DrawLine($pen, ($x - $s), ($y + $s), ($x - $s * 0.35), ($y + $s * 0.35)); $g.DrawLine($pen, ($x + $s), ($y + $s), ($x + $s * 0.35), ($y + $s * 0.35))
+    }
+    $negro.Dispose(); $blanco.Dispose()
+}
+
+##### SECCIÓN líneas 2805-2847
+# ================= MIKAELA: SNIPE, HITMARKERS, SMOKEBOMB Y DO THE DEW =================
+$script:snApuntando = $false; $script:snCarga = 0; $script:snPos = New-Object System.Drawing.Point(95, 75)
+$script:hits = New-Object System.Collections.ArrayList; $script:flash = 0
+$script:hitsTotal = 0; $script:dew = 0; $script:lanzadas = 0
+
+$fxTimer = New-Object System.Windows.Forms.Timer
+$fxTimer.Interval = 40
+$fxTimer.Add_Tick({
+    for ($i = $script:hits.Count - 1; $i -ge 0; $i--) { $script:hits[$i].T--; if ($script:hits[$i].T -le 0) { $script:hits.RemoveAt($i) } }
+    if ($script:flash -gt 0) { $script:flash-- }
+    if ($script:pb) { $script:pb.Invalidate() }
+    if ($script:hits.Count -eq 0 -and $script:flash -eq 0 -and -not $script:snApuntando) { $fxTimer.Stop() }
+})
+function Nuevo-Hit($x, $y) { [void]$script:hits.Add(@{ X = $x; Y = $y; T = 14 }); $fxTimer.Start() }
+
+$snTimer = New-Object System.Windows.Forms.Timer
+$snTimer.Interval = 100
+$snTimer.Add_Tick({
+    $script:snCarga++
+    if ($script:snCarga -eq 20) { Sonido 'carga'; Decir 'CHARGED.' }
+    if ($script:snCarga -eq 60) { Sonido 'sobrecarga'; Decir 'OVERCHARGED. Esto va a doler.' }
+    $form.Invalidate()
+})
+function Snipe-Inicio {
+    if ((Ocupado) -or $script:snApuntando) { return }
+    $script:snApuntando = $true; $script:snCarga = 0
+    Sonido 'apuntar'; Decir 'Apuntando... (suelta para disparar)'
+    $snTimer.Start(); $fxTimer.Start()
+}
+function Snipe-Disparo {
+    if (-not $script:snApuntando) { return }
+    $snTimer.Stop(); $script:snApuntando = $false
+    # igual que en el juego: 0.5s sin cargar, 1.5s cargado (2s) y 2.5s sobrecargado (6s)
+    if ($script:snCarga -ge 60) { $stun = '2.5'; Sonido 'disparoMax' } elseif ($script:snCarga -ge 20) { $stun = '1.5'; Sonido 'disparo' } else { $stun = '0.5'; Sonido 'disparo' }
+    Nuevo-Hit $script:snPos.X $script:snPos.Y
+    $script:flash = 4; $script:hitsTotal++
+    Decir "¡Stun de ${stun}s! $(Azar $script:skin.Clic)"
+    $form.Invalidate()
+}
+$humoTimer = New-Object System.Windows.Forms.Timer
+$humoTimer.Interval = 3000
+$humoTimer.Add_Tick({ $humoTimer.Stop(); $form.Opacity = (Opacidad-Base) })
+
+
+##### FUNCIÓN Texto-Borde — líneas 1339-1345
+function Texto-Borde($g, $txt, $fuente, $tam, $x, $y, $color) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, $tam, (New-Object System.Drawing.PointF($x, $y)), [System.Drawing.StringFormat]::GenericDefault)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 8); $pen.LineJoin = 'Round'
+    $g.DrawPath($pen, $path); $g.FillPath((New-Object System.Drawing.SolidBrush($color)), $path)
+    $pen.Dispose(); $path.Dispose()
+}
+
+##### FUNCIÓN Transicion-Scope — líneas 11732-11774
+function Transicion-Scope($final) {
+    $script:scRet = Cargar-Img $script:skin.Gif; $script:scPlaca = Cargar-Img $script:skin.TituloImg
+    $script:iRecursos = @($script:scRet, $script:scPlaca)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'
+        $g.Clear([System.Drawing.Color]::Black)
+        $amp = [Math]::Max(0.0, 1 - $p / 24.0)
+        $cx = $W / 2 + [Math]::Sin($p / 2.5) * 80 * $amp; $cy = $H / 2 + [Math]::Cos($p / 3.3) * 38 * $amp; $r = 118
+        $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+        $path.AddEllipse([float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r))
+        $g.SetClip($path)
+        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, $H)), (C 57 72 191), (C 229 45 45), 35)
+        $g.FillRectangle($br, 0, 0, $W, $H); $br.Dispose()
+        $s = [int](250 * (1.0 + [Math]::Min($p, 30) * 0.012))
+        if ($script:scRet) { $g.DrawImage($script:scRet, [int]($W / 2 - $s / 2), [int]($H / 2 - $s / 2), $s, $s) }
+        $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)
+        $g.DrawLine($pen, [float]($cx - $r), [float]$cy, [float]($cx + $r), [float]$cy); $g.DrawLine($pen, [float]$cx, [float]($cy - $r), [float]$cx, [float]($cy + $r))
+        for ($q = -3; $q -le 3; $q++) { if ($q) { $g.DrawLine($pen, [float]($cx + $q * 25), [float]($cy - 5), [float]($cx + $q * 25), [float]($cy + 5)) } }
+        $pen.Dispose()
+        $g.FillEllipse([System.Drawing.Brushes]::Red, [float]($cx - 4), [float]($cy - 4), 8, 8)
+        $g.ResetClip()
+        $g.DrawEllipse((New-Object System.Drawing.Pen((C 30 30 30), 10)), [float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r))
+        $path.Dispose()
+        $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+        if ($p -lt 30) {
+            if ($p -lt 12) { $txt = 'APUNTANDO...'; $col = [System.Drawing.Brushes]::White } elseif ($p -lt 22) { $txt = 'CHARGED'; $col = [System.Drawing.Brushes]::Yellow } else { $txt = 'OVERCHARGED'; $col = [System.Drawing.Brushes]::Red }
+            $g.DrawString($txt, (FntP('Arial Black', 12)), $col, (New-Object System.Drawing.RectangleF(0, ($H - 34), $W, 30)), $fmt)
+        }
+        if ($p -ge 31) {
+            Dibujar-Hit $g ($W / 2) ($H / 2) 30
+            if ($script:scPlaca) { $g.DrawImage($script:scPlaca, [int]($W / 2 - 150), 8, 300, 94) }
+            Texto-Borde $g 'THE MVP' 'Arial Black' 30 ($W / 2 - 92) ($H - 66) (C 0 255 0)
+        }
+        if ($p -ge 30 -and $p -le 33) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb((34 - $p) * 60, 255, 255, 255))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        switch ($p) { 1 { Sonido 'apuntar' } 12 { Sonido 'carga' } 22 { Sonido 'sobrecarga' } 30 { Sonido 'disparoMax' } }
+        if ($p -gt 44) { $ov.Left -= [int]($ov.Width / 6) }
+    }
+    Intro-Overlay 51 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 15274
+    $grid.Controls.Clear()
+    $script:bi = 0
+    $hacker = $script:skin.Estilo -in @('hacker', 'mlg', 'gunsaw')
+    # el texto de la página vuelve a su tamaño normal (el menú Skins lo hace más pequeño)
+    $script:lblPag.Font = Fnt($script:lblPag.Font.FontFamily.Name, 10, $script:lblPag.Font.Style)
+--- línea 20963
+    $bAjustes.Add_Click({ Mostrar-Ajustes })
+    $form.Controls.Add($bAjustes)
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { Hover-Color $bAjustes }
+
+    $script:grid = New-Object System.Windows.Forms.Panel
+--- línea 20994
+    $status.ForeColor = $k.StatusColor
+    $form.Controls.AddRange(@($bSkins, $bMin, $bCerrar, $grid, $bAnt, $lblPag, $bSig, $status))
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { foreach ($b in @($bSkins, $bMin, $bCerrar, $bAnt, $bSig)) { Hover-Color $b } }
+
+    if ($k.Estilo -eq 'web') {
+--- línea 21107
+            }
+        })
+        if ($k.Estilo -eq 'mlg') {
+            # Snipe: mantener pulsado para cargar, soltar para disparar
+            $pb.Cursor = 'Cross'

@@ -1,0 +1,194 @@
+##### ESTILO 'web' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): C, Familia, Fnt, FntP
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): 
+
+##### RAMA del switch en function Pintar-Invitado — línea 10344
+'web' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, 31)), $gk.Barra1, $gk.Barra2, 90); $g.FillRectangle($br, 0, 0, $W, 31); $cab = $null }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10404
+'web' { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 130 200))), 0, 32, [int]($W * (14 - $fx) / 14), 4) }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15336
+'web' { Transicion-Web $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 19993
+'web' {
+            $g.SmoothingMode = 'AntiAlias'
+            $rect = New-Object System.Drawing.Rectangle(0, 0, $W, 52)
+            $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $k.Barra1, $k.Barra2, 90)
+            $g.FillRectangle($br, $rect); $br.Dispose()
+            # icono "i" amarillo, como el de la camiseta de SeaDrive
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 198 26))), 12, 11, 30, 30)
+            $g.DrawEllipse((New-Object System.Drawing.Pen((C 20 20 20), 2)), 12, 11, 30, 30)
+            $g.DrawString('i', (FntP('Georgia', 15, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Black, 20, 12)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 140 220 60))), 0, 52, $W, 4)
+            # barra del navegador
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 244 246 249))), 0, 56, $W, 32)
+            $g.DrawLine((New-Object System.Drawing.Pen((C 200 205 212), 1)), 0, 88, $W, 88)
+            $g.DrawString('◀   ▶   ⟳', (FntP('Segoe UI Symbol', 10)), (New-Object System.Drawing.SolidBrush((C 90 100 115))), 10, 61)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 96, 60, ($W - 112), 24)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 185 195 205), 1)), 96, 60, ($W - 112), 24)
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, $H - 10, $W, 10)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, $H - 7, $W, 2)
+        }
+
+##### SECCIÓN líneas 1-54
+# c00lgui v7.6 - panel lanzador con skins de asistentes
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+# el panel mide su propio escalado de pantalla para que nada se corte
+try {
+    Add-Type -Namespace C00l -Name Dpi -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'
+    [void][C00l.Dpi]::SetProcessDPIAware()
+} catch {}
+[System.Windows.Forms.Application]::EnableVisualStyles()
+# caja del bocadillo: puede recibir la rueda del ratón para leer textos largos
+try {
+    Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
+public class CajaTexto : System.Windows.Forms.Panel {
+    public CajaTexto() {
+        SetStyle(System.Windows.Forms.ControlStyles.Selectable | System.Windows.Forms.ControlStyles.SupportsTransparentBackColor | System.Windows.Forms.ControlStyles.OptimizedDoubleBuffer | System.Windows.Forms.ControlStyles.AllPaintingInWmPaint | System.Windows.Forms.ControlStyles.UserPaint, true);
+        TabStop = false;
+    }
+}
+'@
+} catch {}
+
+# TAMAÑO DEL PANEL: 1.0 = normal, 1.2 = un poco más grande, 1.5 = grande
+$Tamano = 1.2
+$gDpi = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero)
+$script:dpiBase = $gDpi.DpiX / 96.0
+$script:K = [float]($script:dpiBase * $Tamano)
+$gDpi.Dispose()
+# fuentes en píxeles: Fnt para controles (ya escalada), FntP para dibujos (los escala ScaleTransform)
+function Fnt($a) {
+    $st = if ($a.Count -ge 3) { $a[2] } else { [System.Drawing.FontStyle]::Regular }
+    New-Object System.Drawing.Font((Familia ([string]$a[0])), [float]($a[1] * 96 / 72 * $script:K), $st, [System.Drawing.GraphicsUnit]::Pixel)
+}
+function FntP($a) {
+    $st = if ($a.Count -ge 3) { $a[2] } else { [System.Drawing.FontStyle]::Regular }
+    New-Object System.Drawing.Font((Familia ([string]$a[0])), [float]($a[1] * 96 / 72), $st, [System.Drawing.GraphicsUnit]::Pixel)
+}
+# fuentes que vienen con las skins (las de Mewgenics) o las de Windows
+$script:fuentesPriv = @{}
+function Familia($n) {
+    if ($script:fuentesPriv.ContainsKey($n)) { return $script:fuentesPriv[$n] }
+    try { return (New-Object System.Drawing.FontFamily($n)) } catch { return [System.Drawing.FontFamily]::GenericSansSerif }
+}
+function Escalar($ctl) { $ctl.Scale((New-Object System.Drawing.SizeF($script:K, $script:K))) }
+# cualquier error interno se convierte en un glitch/mensaje del panel en vez de una ventana de error
+[System.Windows.Forms.Application]::SetUnhandledExceptionMode([System.Windows.Forms.UnhandledExceptionMode]::CatchException)
+
+$Raiz = $PSScriptRoot
+$script:pfc = New-Object System.Drawing.Text.PrivateFontCollection
+foreach ($ttf in @('skins\kaijus\edmund.ttf', 'skins\kaijus\tika.ttf')) { $r = Join-Path $Raiz $ttf; if (Test-Path $r) { try { $script:pfc.AddFontFile($r) } catch {} } }
+foreach ($fam in $script:pfc.Families) { $script:fuentesPriv[$fam.Name] = $fam; $script:fuentesPriv[($fam.Name -replace ' Regular$', '')] = $fam }
+$ArchivoSkin = Join-Path $Raiz 'skin.txt'
+$Rnd = New-Object System.Random
+$script:dia = (Get-Date).DayOfYear
+
+
+##### SECCIÓN líneas 10870-10952
+# ================= TRANSICIÓN: CARGAR PÁGINA WEB (SeaDrive) =================
+$script:wPaso = 0; $script:wProg = 0
+$wTimer = New-Object System.Windows.Forms.Timer
+$wTimer.Interval = 40
+$wTimer.Add_Tick({
+    $script:wPaso++; $p = $script:wPaso
+    $url = $script:skin.Url
+    $script:urlLbl.Text = $url.Substring(0, [Math]::Min($url.Length, $p * 2))
+    if ($p -gt 16) {
+        $paso = $Rnd.Next(0, 7)
+        if ($script:wProg -gt 60 -and $script:wProg -lt 72) { $paso = $Rnd.Next(0, 2) }   # se "atasca" un poco, como las webs de verdad
+        $script:wProg = [Math]::Min(100, $script:wProg + $paso)
+    }
+    $script:wBar.Width = [int](3 * $script:wProg * $script:K)
+    $spin = '◐◓◑◒'[$p % 4]
+    if ($p -le 16) { $etapa = 'Conectando con seadrive.howto...' }
+    elseif ($script:wProg -lt 30) { $etapa = 'Descargando seadrive.gif (37 KB)...' }
+    elseif ($script:wProg -lt 60) { $etapa = 'Cargando sarcasmo.js...' }
+    elseif ($script:wProg -lt 85) { $etapa = 'Aplicando estilos.css...' }
+    else { $etapa = 'Casi listo... (mentira)' }
+    $script:wMsg.Text = "$spin  $etapa"
+    if ($script:wProg -ge 100) {
+        $script:wFin++
+        if ($script:wFin -gt 6) {
+            $wTimer.Stop()
+            $form.Controls.Remove($script:wOv); $script:wOv.Dispose()
+            $script:urlLbl.Text = $url
+            $script:transicion = $false
+            Decir $script:wFinal
+        }
+    }
+})
+
+function Transicion-Web($final) {
+    $script:transicion = $true
+    $W = [int]($form.ClientSize.Width / $script:K); $H = [int]($form.ClientSize.Height / $script:K)
+    $ov = New-Object System.Windows.Forms.Panel
+    $ov.Location = New-Object System.Drawing.Point(3, 89)
+    $ov.Size = New-Object System.Drawing.Size(($W - 6), ($H - 89 - 11))
+    $ov.BackColor = [System.Drawing.Color]::White
+    $ow = $ov.Width
+
+    $t1 = New-Object System.Windows.Forms.Label
+    $t1.Text = 'seadrive.howto'
+    $t1.Font = Fnt('Segoe UI Light', 22)
+    $t1.ForeColor = (C 40 130 200)
+    $t1.TextAlign = 'MiddleCenter'
+    $t1.Location = New-Object System.Drawing.Point(0, 30)
+    $t1.Size = New-Object System.Drawing.Size($ow, 50)
+
+    $script:wMsg = New-Object System.Windows.Forms.Label
+    $wMsg.Font = Fnt('Segoe UI Symbol', 9)
+    $wMsg.ForeColor = (C 110 110 110)
+    $wMsg.TextAlign = 'MiddleCenter'
+    $wMsg.Location = New-Object System.Drawing.Point(0, 90)
+    $wMsg.Size = New-Object System.Drawing.Size($ow, 24)
+
+    $barO = New-Object System.Windows.Forms.Panel
+    $barO.BackColor = (C 222 230 238)
+    $barO.Location = New-Object System.Drawing.Point([int](($ow - 300) / 2), 122)
+    $barO.Size = New-Object System.Drawing.Size(300, 12)
+    $script:wBar = New-Object System.Windows.Forms.Panel
+    $wBar.BackColor = (C 40 130 200)
+    $wBar.Location = New-Object System.Drawing.Point(0, 0)
+    $wBar.Size = New-Object System.Drawing.Size(0, 12)
+    $barO.Controls.Add($wBar)
+
+    $pie = New-Object System.Windows.Forms.Label
+    $pie.Text = '© HowTo Corp.  ·  Tu asistente favorito (no tienes otro)'
+    $pie.Font = Fnt('Segoe UI', 8)
+    $pie.ForeColor = (C 160 160 160)
+    $pie.TextAlign = 'MiddleCenter'
+    $pie.Location = New-Object System.Drawing.Point(0, ($ov.Height - 26))
+    $pie.Size = New-Object System.Drawing.Size($ow, 20)
+
+    $ov.Controls.AddRange(@($t1, $wMsg, $barO, $pie))
+    Escalar $ov
+    $form.Controls.Add($ov); $ov.BringToFront()
+    $script:urlLbl.Text = ''
+    $script:wOv = $ov; $script:wPaso = 0; $script:wProg = 0; $script:wFin = 0; $script:wFinal = $final
+    $wTimer.Start()
+}
+
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2620
+        elseif ($h -ge 21 -or $h -lt 6) { return '¡Good night! ...ah, no, que acabas de llegar. ¡Buenas noches igual! ¿No deberías dormir?' }
+    }
+    if ($k.Estilo -eq 'web' -and $Rnd.Next(2) -eq 0) {
+        $h = (Get-Date).Hour
+        if ($h -lt 6) { return 'Son las tantas. Deberías dormir. Pero bueno, ¿qué abro?' }
+--- línea 20926
+    $form.Text = $script:skinNombre
+
+    $xTit = if ($k.TituloX) { $k.TituloX } elseif ($k.Estilo -eq 'web') { 48 } else { 12 }   # TituloX: deja sitio a un logo a la izquierda
+    $estiloTit = if ($k.FuenteTitulo -eq 'Impact') { [System.Drawing.FontStyle]::Regular } else { [System.Drawing.FontStyle]::Bold }
+    $titulo = New-Object System.Windows.Forms.Label
+--- línea 20996
+    if ($k.Estilo -in @('hacker', 'mlg', 'gunsaw')) { foreach ($b in @($bSkins, $bMin, $bCerrar, $bAnt, $bSig)) { Hover-Color $b } }
+
+    if ($k.Estilo -eq 'web') {
+        $candado = New-Object System.Windows.Forms.Label
+        $candado.Text = '🔒'

@@ -1,0 +1,496 @@
+##### ESTILO 'tigre' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2130
+'tigre' {
+            # la explanada del Templo de Tiekan (CG del Canto VIII), oscurecida a la izquierda para los botones
+            $g.Clear((C 30 12 14))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            Degradado $g 0 0 420 $H (ARGB 230 24 8 10) (ARGB 185 24 8 10) 0
+            Degradado $g 420 0 90 $H (ARGB 185 24 8 10) (ARGB 0 24 8 10) 0
+            Degradado $g 400 200 ($W - 400) ($H - 200) (ARGB 0 16 6 6) (ARGB 190 16 6 6) 90
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 185 46 12 16))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 200 160 90), 2)), $pan); $pan.Dispose()
+            # barra de arriba con la insignia del Pulgar (la suya apunta a la izquierda)
+            Degradado $g 0 0 $W 52 (C 74 16 22) (C 26 6 8) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 214 176 100))), 0, 50, $W, 2)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 10 2 4))), 0, 52, $W, 3)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10311
+'tigre' { Sonido-De $nombre 'explosion' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10375
+'tigre' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 74 18 24), (C 20 6 8), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 26 6 8) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10430
+'tigre' { $pt = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(220, $fx * 16), 230, 40, 30), 5); $g.DrawLine($pt, 10, 40, ($W - 10), ($H - 20)); $pt.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10700
+'tigre' {
+            $e = $script:lh
+            if ($e -and ($e.Caido -gt 0 -or $e.Skill)) { }
+            elseif ($e -and $e.Calor -gt 0) { Decir (Azar $k.Calor) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14602
+'tigre' { Decir 'Ea... algo se ha roto. ¡Ja! No he sido yo. Esta vez.' }
+
+##### RAMA del switch en function Lanzar — línea 15164
+'tigre' { Lh-App $linea $item }
+
+##### RAMA del switch en function Lanzar — línea 15222
+'tigre' { Decir "¿No tienes $($item.Nombre)? Ea, pues la web. Pa' algo está." }
+
+##### RAMA del switch en function Lanzar — línea 15262
+'tigre' { Decir "¿$($item.Nombre)? Aquí no hay na' de eso, chaval." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15366
+'tigre' { Transicion-LeiHeng $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20294
+'tigre' { Lh-Pintar $g $k $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20819
+'tigre' { Lh-Clic $id }
+
+##### SECCIÓN líneas 8080-8377
+# ================= LEI HENG (Limbus Company): SUS SKILLS, SUS FASES Y EL SHIN =================
+# Como su combate del Canto VIII (ficha en lore\personajes\Lei Heng.md):
+# - Barra de vida de jefe (4239, la del juego). Clic en él = le pegas. A veces te contraataca con una skill.
+# - Cada app que abres: lanza su siguiente skill contra ese botón. Sale su carta (icono, nombre y kanji) y tira las
+#   monedas como en Limbus: cada cara es un tajo con explosión (爆) de las balas Tigermark; cada cruz, un fallo.
+#   Rotación: Double Slash - Blast → Triple Slash - Blast → Blasting Shatterslash. Sin balas: Reloading Tiantui Star's Blade.
+# - Fases (sus pasivas del juego): al 80 % de vida, Fuerza Interior y cada 3.ª skill es Tanglecleaver (快刀亂麻);
+#   al 60 %, Estrella Tiantui (天退星): 18 balas Tigermark Salvajes y sprite herido; al 40 %, SHIN (心): un anillo de Mang
+#   (望) a su alrededor y su ataque final, Savage Tigerslayer's Perfected Flurry of Blades (超絕猛虎殺擊亂斬).
+# - Después de un ataque fuerte la espada se sobrecalienta (Overheat): unos segundos sin skills y recibe más daño.
+# - A 0 de vida cae, y a los pocos segundos recarga y vuelve con la vida llena ("Tigermark Round Reload").
+$LhTiempos = @{ Max = 4239; Balas = 6; BalasTiantui = 18; Contra = 30; Calor = 9000; Caido = 7000; Recarga = 1400; Moneda = 260; Cara = 55 }
+$LhSkills = @{
+    doble    = @{ Nombre = 'Double Slash - Blast'; Kanji = '爆'; Icono = 'sk_doble'; Monedas = 2; Base = 6; Moneda = 4; Lista = 'Doble'; Cortes = 1; Balas = 1 }
+    triple   = @{ Nombre = 'Triple Slash - Blast'; Kanji = '爆'; Icono = 'sk_triple'; Monedas = 3; Base = 5; Moneda = 4; Lista = 'Triple'; Cortes = 1; Balas = 1 }
+    blasting = @{ Nombre = 'Blasting Shatterslash'; Kanji = '爆碎斬'; Icono = 'sk_blasting'; Monedas = 3; Base = 7; Moneda = 5; Lista = 'Blasting'; Cortes = 2; Balas = 1 }
+    tangle   = @{ Nombre = 'Tanglecleaver'; Kanji = '快刀亂麻'; Icono = 'sk_tangle'; Monedas = 4; Base = 10; Moneda = 6; Lista = 'Tangle'; Cortes = 3; Balas = 2; Fuerte = $true }
+    flurry   = @{ Nombre = "Savage Tigerslayer's Perfected Flurry of Blades"; Kanji = '超絕猛虎殺擊亂斬'; Icono = 'sk_flurry'; Monedas = 6; Base = 12; Moneda = 6; Lista = 'Flurry'; Cortes = 4; Balas = 3; Fuerte = $true; Todo = $true }
+    recarga  = @{ Nombre = "Reloading Tiantui Star's Blade"; Kanji = '天退星刀'; Icono = 'sk_recarga'; Monedas = 0; Lista = 'Recarga' }
+}
+# dónde está la hoja de su espada en la escena (para el humo del sobrecalentamiento) y el centro del anillo de Mang
+$LhHoja = @{ X = 590; Y = 110 }
+$LhCentro = @{ X = 652; Y = 176 }
+$script:lh = $null; $script:lhIconos = @{}
+function Lh-Reset {
+    if (-not $script:lh) {
+        $script:lh = @{ HP = $LhTiempos.Max; Fase = 0; Balas = $LhTiempos.Balas; MaxBalas = $LhTiempos.Balas; Patron = 0; Skill = $null; SkillFin = 0
+            Cortes = (New-Object System.Collections.ArrayList); Explos = (New-Object System.Collections.ArrayList); Calor = 0; Caido = 0; Recarga = 0; Fx = 0; HudClave = '' }
+    }
+}
+function Lh-Actores {
+    $e = $script:lh; $a = $script:actores['L']; if (-not $a -or -not $e) { return }
+    $nueva = if ($e.Fase -ge 2) { 'herido' } else { 'main' }
+    $a.Base = $nueva
+    if ($a.Hasta -eq 0 -and $a.Pose -ne $nueva) { $a.Pose = $nueva; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a }
+}
+function Lh-Liberar { foreach ($im in @($script:lhIconos.Values)) { if ($im) { $im.Dispose() } }; $script:lhIconos = @{} }
+function Lh-Icono($n) {
+    if (-not $script:lhIconos.ContainsKey($n)) { $script:lhIconos[$n] = Cargar-Img "skins\leiheng\$n.png" }
+    return $script:lhIconos[$n]
+}
+function Lh-Invalidar {
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](290 * $Z))))
+}
+function Lh-Botones {
+    if (-not $script:grid) { return @() }
+    return @($script:grid.Controls | Where-Object { $_.Tag -and $_.Tag.Nombre })
+}
+# rectángulo de un botón en coordenadas de la escena (las del dibujo, sin escalar)
+function Lh-Rect-Boton($b) {
+    $Z = $script:K
+    return @((($script:grid.Left + $b.Left) / $Z), (($script:grid.Top + $b.Top) / $Z), ($b.Width / $Z), ($b.Height / $Z))
+}
+# la siguiente skill de su patrón
+function Lh-Siguiente {
+    $e = $script:lh
+    if ($e.Balas -le 0) { return 'recarga' }
+    $e.Patron++
+    if ($e.Fase -ge 1 -and ($e.Patron % 3) -eq 0) { if ($e.Fase -ge 3) { return 'flurry' } else { return 'tangle' } }
+    return @('doble', 'triple', 'blasting')[$e.Patron % 3]
+}
+# lanza una skill: la carta, las monedas y los tajos (contra un botón o, si no hay, contra uno al azar)
+function Lh-Usar($clave, $boton) {
+    $e = $script:lh; $s = $LhSkills[$clave]; $ahora = [Environment]::TickCount
+    if ($clave -eq 'recarga') {
+        $e.Skill = @{ Clave = $clave; T0 = $ahora; Caras = @(); Hechas = 0 }; $e.Recarga = $ahora + $LhTiempos.Recarga
+        $null = Sonido 'recarga'; $null = Decir-Fijo (Azar $script:skin.Recarga) 'x'
+        return
+    }
+    if (-not $boton) { $bs = Lh-Botones; if ($bs.Count) { $boton = $bs[$Rnd.Next($bs.Count)] } }
+    $prob = $LhTiempos.Cara + $(if ($e.Fase -ge 3) { 20 } elseif ($e.Fase -ge 2) { 10 } else { 0 })
+    $caras = @(for ($i = 0; $i -lt $s.Monedas; $i++) { $Rnd.Next(100) -lt $prob })
+    $e.Skill = @{ Clave = $clave; T0 = $ahora; Caras = $caras; Hechas = 0; Boton = $(if ($boton) { Lh-Rect-Boton $boton } else { $null }) }
+    $e.Balas = [Math]::Max(0, $e.Balas - $s.Balas)
+    $null = Decir-Fijo (Azar $script:skin[$s.Lista]) 'x'
+    $a = $script:actores['L']; if ($a) { $a.Salto = 10 }
+}
+# un tajo con explosión sobre un rectángulo (botón) o por todo el panel
+function Lh-Tajo($r, $todo) {
+    $e = $script:lh; $ahora = [Environment]::TickCount
+    if ($todo -or -not $r) { $r = @((14 + $Rnd.Next(0, 300)), (64 + $Rnd.Next(0, 170)), 90, 40) }
+    $cx = $r[0] + $r[2] / 2; $cy = $r[1] + $r[3] / 2; $an = ($Rnd.NextDouble() - 0.5) * 1.6; $lg = 60 + $Rnd.Next(0, 50)
+    [void]$e.Cortes.Add(@{ X1 = $cx - [Math]::Cos($an) * $lg; Y1 = $cy - [Math]::Sin($an) * $lg; X2 = $cx + [Math]::Cos($an) * $lg; Y2 = $cy + [Math]::Sin($an) * $lg; T0 = $ahora })
+    [void]$e.Explos.Add(@{ X = $cx + $Rnd.Next(-20, 21); Y = $cy + $Rnd.Next(-8, 9); T0 = $ahora + 90; R = 16 + $Rnd.Next(0, 12) })
+}
+# comprueba las fases al bajar la vida
+function Lh-Fases {
+    $e = $script:lh; $k = $script:skin; $p = $e.HP / [double]$LhTiempos.Max
+    if ($e.Fase -lt 1 -and $p -le 0.8) {
+        $e.Fase = 1; Flotante 'FUERZA INTERIOR' 520 92 (C 255 200 90) 15 'Palatino Linotype'; Decir-Fijo (Azar $k.Fase1) 'x'
+    }
+    if ($e.Fase -lt 2 -and $p -le 0.6) {
+        $e.Fase = 2; $e.MaxBalas = $LhTiempos.BalasTiantui; $e.Balas = $e.MaxBalas; Lh-Actores
+        Sonido 'recarga'; Flotante '天退星 TIANTUI STAR' 500 92 (C 255 210 110) 17 'Yu Gothic'; Decir-Fijo (Azar $k.Tiantui) 'x'
+    }
+    if ($e.Fase -lt 3 -and $p -le 0.4) {
+        $e.Fase = 3; $e.Fx = 24; Sonido 'shin'
+        Flotante '心  SHIN' 560 70 (C 255 80 60) 26 'Yu Gothic'; Decir-Fijo (Azar $k.Shin) 'x'
+    }
+}
+function Lh-Clic($id) {
+    Lh-Reset; $e = $script:lh; $k = $script:skin; $ahora = [Environment]::TickCount
+    if ($id -ne 'L' -or $e.Caido -gt 0) { return }
+    $dmg = 60 + $Rnd.Next(0, 101); if ($e.Calor -gt 0) { $dmg = [int]($dmg * 1.5) }
+    $e.HP = [Math]::Max(0, $e.HP - $dmg)
+    Actor-Golpe 'L'; Sonido 'golpe'
+    Flotante "$dmg" (600 + $Rnd.Next(-34, 35)) (80 + $Rnd.Next(0, 50)) $(if ($e.Calor -gt 0) { (C 255 140 60) } else { (C 255 236 210) }) 20 'Palatino Linotype'
+    if ($e.HP -le 0) {
+        $e.Caido = $ahora + $LhTiempos.Caido; $e.Skill = $null; $e.Calor = 0
+        Sonido 'caido'; Flotante 'DERROTADO' 560 70 (C 255 220 120) 22 'Palatino Linotype'
+        $a = $script:actores['L']; if ($a) { $a.OY = 16; $a.Alfa = 0.7 }
+        Decir-Fijo (Azar $k.Caido) 'x'; Lh-Invalidar; return
+    }
+    Lh-Fases
+    # a veces te devuelve el golpe con una skill
+    if (-not $e.Skill -and $e.Calor -eq 0 -and $Rnd.Next(100) -lt $LhTiempos.Contra) { Lh-Usar (Lh-Siguiente) $null; Flotante 'CONTRAATAQUE' 430 150 (C 255 120 60) 13 'Palatino Linotype' }
+    elseif ($Rnd.Next(100) -lt 45) { Decir (Azar $k.Golpe) }
+    Lh-Invalidar
+}
+# cada app: lanza su siguiente skill contra ese botón
+function Lh-App($linea, $item) {
+    Lh-Reset; $e = $script:lh; $k = $script:skin
+    if ($e.Caido -gt 0 -or $e.Skill) { Decir $linea; return }
+    if ($e.Calor -gt 0) { Decir (Azar $k.CalorApp); return }
+    $boton = $null
+    if ($item) { $boton = Lh-Botones | Where-Object { "$($_.Tag.Nombre)" -eq "$($item.Nombre)" } | Select-Object -First 1 }
+    Lh-Usar (Lh-Siguiente) $boton
+    Lh-Invalidar
+}
+function Lh-Tick {
+    Lh-Reset; $e = $script:lh; $k = $script:skin; $ahora = [Environment]::TickCount; $Z = $script:K
+    $escena = $false; $botones = $false; $a = $script:actores['L']
+    # la skill en marcha: cada moneda se tira a su tiempo; cara = tajos con explosión
+    if ($e.Skill) {
+        $sk = $e.Skill; $s = $LhSkills[$sk.Clave]; $q = $ahora - $sk.T0
+        if ($sk.Clave -eq 'recarga') {
+            if ($ahora -ge $e.Recarga) { $e.Balas = $e.MaxBalas; $e.Skill = $null; $e.SkillFin = $ahora; Flotante "+$($e.MaxBalas) BALAS" 470 120 (C 255 210 110) 14 'Palatino Linotype' }
+        } else {
+            while ($sk.Hechas -lt $s.Monedas -and $q -ge 450 + $sk.Hechas * $LhTiempos.Moneda) {
+                $cara = $sk.Caras[$sk.Hechas]; $sk.Hechas++
+                Sonido 'moneda'
+                if ($cara) {
+                    Sonido $(if ($sk.Hechas % 2) { 'tajo' } else { 'explosion' })
+                    for ($i = 0; $i -lt $s.Cortes; $i++) { Lh-Tajo $sk.Boton ([bool]$s.Todo) }
+                }
+            }
+            if ($sk.Hechas -ge $s.Monedas -and $q -ge 450 + $s.Monedas * $LhTiempos.Moneda + 500) {
+                $e.Skill = $null; $e.SkillFin = $ahora
+                $nCaras = @($sk.Caras | Where-Object { $_ }).Count
+                if ($nCaras -eq 0) { Decir (Azar $k.Fallo) }
+                if ($s.Fuerte) { $e.Calor = $ahora + $LhTiempos.Calor; Sonido 'calor'; Flotante 'SOBRECALENTADO' 520 96 (C 255 120 60) 15 'Palatino Linotype'; Decir-Fijo (Azar $k.Calor) 'x' }
+            }
+        }
+        $escena = $true
+    }
+    if ($e.SkillFin -gt 0) { if ($ahora - $e.SkillFin -gt 1300) { $e.SkillFin = 0 }; $escena = $true }
+    # los tajos y explosiones se borran solos
+    for ($i = $e.Cortes.Count - 1; $i -ge 0; $i--) { if ($ahora - $e.Cortes[$i].T0 -gt 500) { $e.Cortes.RemoveAt($i) } }
+    for ($i = $e.Explos.Count - 1; $i -ge 0; $i--) { if ($ahora - $e.Explos[$i].T0 -gt 800) { $e.Explos.RemoveAt($i) } }
+    if ($e.Cortes.Count -or $e.Explos.Count) { $escena = $true; $botones = $true; $e.Limpiar = 3 }
+    elseif ($e.Limpiar -gt 0) { $e.Limpiar--; $botones = $true }
+    if ($e.Calor -gt 0) { if ($ahora -ge $e.Calor) { $e.Calor = 0 }; $escena = $true }
+    # derrotado: recarga y vuelve con la vida llena
+    if ($e.Caido -gt 0 -and $ahora -ge $e.Caido) {
+        $e.Caido = 0; $e.HP = $LhTiempos.Max; $e.Fase = 0; $e.MaxBalas = $LhTiempos.Balas; $e.Balas = $e.MaxBalas; $e.Patron = 0
+        if ($a) { $a.OY = 0; $a.Alfa = 1.0; $a.Salto = 12 }
+        Lh-Actores; Sonido 'recarga'; Decir-Fijo (Azar $k.Vuelve) 'x'; $escena = $true
+    }
+    if ($e.Fx -gt 0) { $e.Fx--; $escena = $true }
+    if ($e.Fase -ge 2 -and -not $script:aj.Epilepsia) { $escena = $true }
+    if ($escena) { Lh-Invalidar }
+    if ($botones) { foreach ($b in (Lh-Botones)) { $b.Invalidate() } }
+    $clave = "$($e.HP)|$($e.Fase)|$($e.Balas)|$($e.Calor -gt 0)|$($e.Caido -gt 0)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](264 * $Z), [int](410 * $Z), [int](56 * $Z)))) }
+}
+# tajos y explosiones (en coordenadas del panel): se pintan en la escena y dentro de los botones
+function Lh-Pintar-Efectos($g) {
+    $e = $script:lh; if (-not $e) { return }
+    $ahora = [Environment]::TickCount
+    foreach ($c in $e.Cortes) {
+        $q = ($ahora - $c.T0) / 500.0; if ($q -lt 0 -or $q -gt 1) { continue }
+        $la = [Math]::Min(1.0, $q * 5); $al = [int](255 * (1 - $q))
+        $x2 = $c.X1 + ($c.X2 - $c.X1) * $la; $y2 = $c.Y1 + ($c.Y2 - $c.Y1) * $la
+        $p1 = New-Object System.Drawing.Pen((ARGB $al 230 40 30), [float](9 * (1 - $q) + 2)); $p1.StartCap = 'Triangle'; $p1.EndCap = 'Triangle'
+        $p2 = New-Object System.Drawing.Pen((ARGB $al 255 246 220), [float](2.5 * (1 - $q) + 0.8))
+        foreach ($pp in @($p1, $p2)) { $g.DrawLine($pp, [float]$c.X1, [float]$c.Y1, [float]$x2, [float]$y2) }
+        $p1.Dispose(); $p2.Dispose()
+    }
+    foreach ($x in $e.Explos) {
+        $q = ($ahora - $x.T0) / 800.0; if ($q -lt 0 -or $q -gt 1) { continue }
+        $r = $x.R * (0.5 + 1.2 * [Math]::Sqrt($q)); $al = [int](230 * (1 - $q))
+        if ($q -lt 0.35) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB $al 255 200 80))), [float]($x.X - $r), [float]($x.Y - $r), [float](2 * $r), [float](2 * $r)) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.7)) 255 90 30))), [float]($x.X - $r * 0.8), [float]($x.Y - $r * 0.8), [float](1.6 * $r), [float](1.6 * $r))
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.5)) 60 50 50))), [float]($x.X - $r * 0.6 + 6 * $q), [float]($x.Y - $r * 0.9 - 14 * $q), [float](1.2 * $r), [float](1.2 * $r))
+        if ($q -lt 0.3) { Texto-Contorno $g '爆' 'Yu Gothic' 18 ($x.X - 9) ($x.Y - 13) (C 255 240 200) 3 ([int](255 * (1 - $q / 0.3))) }
+    }
+}
+function Lh-Efectos-Boton($g, $b) {
+    $e = $script:lh
+    if (-not $e -or ($e.Cortes.Count + $e.Explos.Count) -eq 0) { return }
+    $Z = $script:K; $st = $g.Save()
+    $g.SmoothingMode = 'AntiAlias'
+    $g.ScaleTransform($Z, $Z); $g.TranslateTransform([float](-($script:grid.Left + $b.Left) / $Z), [float](-($script:grid.Top + $b.Top) / $Z))
+    Lh-Pintar-Efectos $g
+    $g.Restore($st)
+}
+function Lh-Pintar($g, $k, $W, $H) {
+    $e = $script:lh; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $seguro = $script:aj.Epilepsia; $a = $script:actores['L']
+    $g.SmoothingMode = 'AntiAlias'
+    $ox = if ($a) { $a.OX } else { 0 }; $oy = if ($a) { $a.OY } else { 0 }
+    $cx = $LhCentro.X + $ox; $cy = $LhCentro.Y + $oy
+    # Estrella Tiantui: chispas doradas que suben a su alrededor
+    if ($e.Fase -ge 2 -and $e.Caido -eq 0) {
+        $chis = New-Object System.Drawing.SolidBrush((ARGB 200 255 210 110))
+        for ($i = 0; $i -lt 14; $i++) {
+            $u = (($ahora / 1600.0) + $i * 0.137) % 1.0
+            $g.FillEllipse($chis, [float]($cx - 70 + (($i * 47) % 140) + 5 * [Math]::Sin($ahora / 300.0 + $i)), [float]($cy + 120 - 220 * $u), 2.5, 2.5)
+        }
+        $chis.Dispose()
+    }
+    # SHIN: aura roja y un anillo de Mang (望) girando a su alrededor
+    if ($e.Fase -ge 3 -and $e.Caido -eq 0) {
+        $lat = if ($seguro) { 0.5 } else { 0.5 + 0.5 * [Math]::Sin($ahora / 300.0) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](30 + 25 * $lat)) 220 30 20))), [float]($cx - 110), [float]($cy - 140), 220, 290)
+        $ang = if ($seguro) { 0.0 } else { ($ahora / 18.0) % 360 }
+        $pa = New-Object System.Drawing.Pen((ARGB 210 255 200 90), 3); $pa.DashStyle = 'Dash'
+        $st = $g.Save(); $g.TranslateTransform([float]$cx, [float]($cy - 40)); $g.RotateTransform([float]$ang)
+        $g.DrawEllipse($pa, -95, -26, 190, 52); $g.Restore($st); $pa.Dispose()
+        Texto-Contorno $g '望' 'Yu Gothic' 16 ($cx + 84) ($cy - 70) (C 255 214 120) 3
+        if ($e.Fx -gt 0) {
+            $q = 1 - $e.Fx / 24.0; $tam = 60 + 140 * $q; $al = [int](220 * (1 - $q))
+            Texto-Contorno $g '心' 'Yu Gothic' $tam ($cx - $tam / 2) ($cy - $tam * 0.75) (C 255 80 50) 6 $al
+        }
+    }
+    # espada sobrecalentada: humo que sube de la hoja
+    if ($e.Calor -gt 0) {
+        for ($i = 0; $i -lt 6; $i++) {
+            $u = (($ahora / 1400.0) + $i / 6.0) % 1.0; $r = 6 + 14 * $u
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](120 * (1 - $u))) 90 86 86))), [float]($LhHoja.X + $ox - $r + 8 * [Math]::Sin($u * 6 + $i)), [float]($LhHoja.Y + $oy - 40 * $u - $r), [float](2 * $r), [float](2 * $r))
+        }
+    }
+    Lh-Pintar-Efectos $g
+    # la carta de la skill: icono, nombre, kanji y las monedas
+    $sk = $e.Skill
+    if ($sk -or $e.SkillFin -gt 0) {
+        if (-not $sk) { $sk = $e.UltSkill } else { $e.UltSkill = $sk }
+        if ($sk) {
+            $s = $LhSkills[$sk.Clave]; $q = [Math]::Min(1.0, ($ahora - $sk.T0) / 250.0); $al = if ($e.Skill) { 255 } else { [int](255 * [Math]::Max(0.0, 1 - ($ahora - $e.SkillFin) / 1300.0)) }
+            $bx = 410 + (1 - $q) * 40; $by = 58
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.86)) 18 6 8))), [float]$bx, [float]$by, 340, 60)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((ARGB $al 214 176 100), 1.2)), [float]$bx, [float]$by, 340, 60)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $al 170 30 36))), [float]$bx, [float]$by, 4, 60)
+            $ico = Lh-Icono $s.Icono
+            if ($ico) {
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]($al / 255.0); $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                $g.DrawImage($ico, (New-Object System.Drawing.Rectangle([int]($bx + 9), [int]($by + 5), 44, 44)), 0, 0, $ico.Width, $ico.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+            }
+            $fn = FntP('Palatino Linotype', $(if ($s.Nombre.Length -gt 30) { 7 } else { 9 }), [System.Drawing.FontStyle]::Bold)
+            $g.DrawString($s.Nombre, $fn, (New-Object System.Drawing.SolidBrush((ARGB $al 246 230 200))), [float]($bx + 60), [float]($by + 6))
+            $g.DrawString($s.Kanji, (FntP('Yu Gothic', 10, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 230 80 60))), [float]($bx + 60), [float]($by + 26))
+            # monedas: doradas (cara) o grises (cruz) según van saliendo
+            for ($i = 0; $i -lt $s.Monedas; $i++) {
+                $mx = $bx + 330 - ($s.Monedas - $i) * 19; $my = $by + 26
+                $col = if ($i -ge $sk.Hechas) { (ARGB ([int]($al * 0.5)) 120 110 100) } elseif ($sk.Caras[$i]) { (ARGB $al 240 196 80) } else { (ARGB $al 90 86 86) }
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush($col)), [float]$mx, [float]$my, 15, 15)
+                $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB $al 40 20 10), 1.2)), [float]$mx, [float]$my, 15, 15)
+            }
+            if ($sk.Clave -ne 'recarga' -and $sk.Hechas -gt 0) {
+                $pot = $s.Base + $s.Moneda * @($sk.Caras[0..($sk.Hechas - 1)] | Where-Object { $_ }).Count
+                $g.DrawString("POTENCIA $pot", (FntP('Palatino Linotype', 7, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 255 200 110))), [float]($bx + 220), [float]($by + 46))
+            }
+        }
+    }
+    # abajo: la barra de vida de jefe con las marcas de sus fases y las balas Tigermark
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 264, 402, 54)))) {
+        $oro = (C 236 196 116)
+        $f1 = FntP('Palatino Linotype', 7.5, [System.Drawing.FontStyle]::Bold)
+        $g.DrawString('LEI HENG  ·  CAPO IIII DEL PULGAR', $f1, (New-Object System.Drawing.SolidBrush($oro)), 14, 268)
+        $estado = if ($e.Caido -gt 0) { 'DERROTADO' } elseif ($e.Calor -gt 0) { 'SOBRECALENTADO' } elseif ($e.Fase -ge 3) { '心 SHIN' } elseif ($e.Fase -ge 2) { '天退星 TIANTUI' } elseif ($e.Fase -ge 1) { 'FUERZA INTERIOR' } else { '' }
+        if ($estado) { $fe = FntP('Yu Gothic', 7.5, [System.Drawing.FontStyle]::Bold); $g.DrawString($estado, $fe, (New-Object System.Drawing.SolidBrush((C 255 110 80))), [float](396 - $g.MeasureString($estado, $fe).Width), 267) }
+        $bx = 14; $by = 284; $bw = 382
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 24 8 10))), $bx, $by, $bw, 11)
+        $q = $e.HP / [double]$LhTiempos.Max
+        $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle($bx, $by, $bw, 11)), (C 120 10 16), (C 230 50 40), 0)
+        if ($q -gt 0) { $g.FillRectangle($br, [float]($bx + 1), [float]($by + 1), [float](($bw - 2) * $q), 9) }; $br.Dispose()
+        foreach ($m in @(0.8, 0.6, 0.4)) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 220 140))), [float]($bx + $bw * $m), [float]($by - 2), 1.5, 15) }
+        $g.DrawRectangle((New-Object System.Drawing.Pen($oro, 1.2)), $bx, $by, $bw, 11)
+        $g.DrawString("$($e.HP) / $($LhTiempos.Max)", (FntP('Palatino Linotype', 6.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($bx + 4), [float]($by - 1))
+        $g.DrawString('BALAS TIGERMARK', (FntP('Palatino Linotype', 7, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 170 70))), 14, 300)
+        $lleno = New-Object System.Drawing.SolidBrush((C 240 180 70)); $vacio = New-Object System.Drawing.SolidBrush((ARGB 90 160 120 70))
+        $paso = if ($e.MaxBalas -gt 6) { 13 } else { 18 }
+        for ($i = 0; $i -lt $e.MaxBalas; $i++) { $g.FillRectangle($(if ($i -lt $e.Balas) { $lleno } else { $vacio }), [float](126 + $i * $paso), 303, [float]($paso - 5), 8) }
+        $lleno.Dispose(); $vacio.Dispose()
+    }
+}
+
+
+##### SECCIÓN líneas 6881-6896
+# ================= PROELIUM FATALE: la pantalla de Limbus Company al empezar un combate difícil =================
+# El vídeo de verdad (3,9 s) en skins\proelium: 117 fotogramas JPG a 30 fps + proelium.mp3 (sonido 'pf' de cada skin).
+# Lo usan las intros de Valencina y Lei Heng. Se carga solo el fotograma que toca según el reloj.
+$ProeliumFotos = 117; $ProeliumFps = 30; $ProeliumMs = 3900
+$script:pfImg = $null; $script:pfIdx = -1
+function Proelium-Pintar($g, $W, $H, $ms) {
+    $idx = [Math]::Max(0, [Math]::Min($ProeliumFotos - 1, [int][Math]::Floor($ms * $ProeliumFps / 1000.0)))
+    if ($idx -ne $script:pfIdx) {
+        $nueva = Cargar-Img ('skins\proelium\fotos\{0:000}.jpg' -f ($idx + 1))
+        if ($nueva) { if ($script:pfImg) { $script:pfImg.Dispose() }; $script:pfImg = $nueva; $script:pfIdx = $idx }
+    }
+    $g.Clear([System.Drawing.Color]::Black)
+    if ($script:pfImg) { [void](Dibujar-Cubriendo $g $script:pfImg $W $H 1.0 0.5 0.5) }
+}
+function Proelium-Soltar { if ($script:pfImg) { $script:pfImg.Dispose(); $script:pfImg = $null }; $script:pfIdx = -1 }
+
+
+##### FUNCIÓN Transicion-LeiHeng — líneas 14468-14565
+function Transicion-LeiHeng($final) {
+    $k = $script:skin
+    $script:liLejos = Cargar-Img $k.IntroLejos; $script:liCerca = Cargar-Img $k.IntroCerca; $script:liSprite = Cargar-Img $k.IntroImg
+    $script:iRecursos = @($script:liLejos, $script:liCerca, $script:liSprite)
+    $script:liT0 = 0; $script:liHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $LT = $LhIntro
+        $ms = if ($script:liT0 -gt 0) { [Environment]::TickCount - $script:liT0 } else { 0 }
+        $g.Clear((C 6 4 4))
+        if ($ms -lt $LT.Cerca) {
+            # 1) de lejos: la explanada del templo; la cámara se acerca despacio a la figura sentada
+            $q = $ms / [double]$LT.Cerca
+            if ($script:liLejos) { [void](Dibujar-Cubriendo $g $script:liLejos $W $H (1.0 + 0.9 * $q * $q) 0.5 0.62) }
+            Degradado $g 0 0 $W 60 (ARGB 160 0 0 0) (ARGB 0 0 0 0) 90
+            $al = [int](255 * [Math]::Min(1.0, [Math]::Max(0.0, ($ms - 500) / 600.0)))
+            if ($al -gt 0) { $g.DrawString('HONGYUAN  ·  ANTE EL TEMPLO DE TIEKAN', (FntP('Palatino Linotype', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 236 220 190))), 18, 14) }
+        } elseif ($ms -lt $LT.Video) {
+            # 2) de cerca: sentado entre los guardias caídos, con el puro y la espada
+            $q = ($ms - $LT.Cerca) / [double]($LT.Video - $LT.Cerca)
+            if ($script:liCerca) { [void](Dibujar-Cubriendo $g $script:liCerca $W $H (1.08 + 0.08 * $q) 0.5 0.42) }
+            if ($ms - $LT.Cerca -lt 220) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - ($ms - $LT.Cerca) / 220.0))) 255 255 255))), 0, 0, $W, $H) }
+            $txt = '«Venga, chavales... ¿bailamos?»'; $n = [Math]::Min($txt.Length, [int](($ms - $LT.Cerca - 600) / 55))
+            if ($n -gt 0) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 160 0 0 0))), 0, ($H - 60), $W, 60)
+                Texto-Color $g $txt.Substring(0, $n) 'Palatino Linotype' 22 30 ($H - 48) (C 246 232 210) (C 70 8 12) 4
+            }
+            if ($ms -gt $LT.Video - 300) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * ($ms - $LT.Video + 300) / 300.0)) 0 0 0))), 0, 0, $W, $H) }
+        } elseif ($ms -lt $LT.Ficha) {
+            # 3) PROELIUM FATALE (el vídeo de verdad)
+            Proelium-Pintar $g $W $H ($ms - $LT.Video)
+        } else {
+            # 4) su ficha de jefe: el templo detrás, franjas rojas y él entrando desde la derecha
+            $q = $ms - $LT.Ficha
+            if ($script:liCerca) { [void](Dibujar-Cubriendo $g $script:liCerca $W $H (1.25 + $q / 30000.0) 0.5 0.3) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 190 14 4 6))), 0, 0, $W, $H)
+            $franja = New-Object System.Drawing.SolidBrush((ARGB 120 150 16 24))
+            foreach ($fx in @(-60, 110, 300)) {
+                $x0 = $fx + $q / 25.0
+                $g.FillPolygon($franja, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x0 + 120), 0)), (New-Object System.Drawing.PointF([float]($x0 + 150), 0)), (New-Object System.Drawing.PointF([float]($x0 + 30), [float]$H)), (New-Object System.Drawing.PointF([float]$x0, [float]$H))))
+            }
+            $franja.Dispose()
+            Degradado $g 0 0 ($W * 0.6) $H (ARGB 200 10 2 4) (ARGB 0 10 2 4) 0
+            if ($script:liSprite) {
+                $qs = [Math]::Min(1.0, $q / 600.0); $es = 1 - [Math]::Pow(1 - $qs, 3)
+                $nh = $H * 1.12; $nw = $script:liSprite.Width * $nh / $script:liSprite.Height
+                $g.DrawImage($script:liSprite, [float]($W * 0.74 - $nw / 2 + (1 - $es) * $W * 0.5), [float]($H - $nh * 0.96 + [Math]::Sin($q / 500.0) * 2), [float]$nw, [float]$nh)
+            }
+            if ($q -ge 250) {
+                $qn = [Math]::Min(1.0, ($q - 250) / 450.0); $en = 1 - [Math]::Pow(1 - $qn, 3); $dx = (1 - $en) * 340
+                $g.DrawString('THE THUMB  ·  CAPO IIII', (FntP('Palatino Linotype', 10, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 214 176 100))), [float](34 - $dx), 44)
+                Texto-Color $g 'LEI HENG' 'Palatino Linotype' 60 (30 - $dx) 60 (C 242 218 160) (C 90 8 12) 9
+                $g.DrawString('雷橫  ·  揷翅虎, el Tigre Alado', (FntP('Yu Gothic', 9.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 236 90 70))), [float](36 - $dx), 134)
+            }
+            for ($i = 0; $i -lt $LhRasgos.Count; $i++) {
+                $ti = $q - 800 - $i * 170; if ($ti -lt 0) { continue }
+                $al = [int](255 * [Math]::Min(1.0, $ti / 250.0)); $rx = 36 - (1 - [Math]::Min(1.0, $ti / 250.0)) * 30
+                $g.DrawString("◆  $($LhRasgos[$i])", (FntP('Yu Gothic', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 240 226 200))), [float]$rx, [float](162 + $i * 20))
+            }
+            if ($ms -ge $LT.Frase) {
+                $txt = '«Antes de abrir la boquita, pensad bien si estáis a mi altura, ¿me explico?»'
+                $n = [Math]::Min($txt.Length, [int](($ms - $LT.Frase) / 34))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 190 0 0 0))), 0, ($H - 44), $W, 44)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 30 36))), 0, ($H - 44), 5, 44)
+                $g.DrawString($txt.Substring(0, $n), (FntP('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 246 232 210))), 16, [float]($H - 34))
+            }
+            $qf = ($ms - ($LT.Fin - 600)) / 600.0
+            if ($qf -gt 0 -and $qf -lt 1) {
+                $alt = [int](255 * (1 - $qf)); $la = [Math]::Min(1.0, $qf * 3)
+                $p1 = New-Object System.Drawing.Pen((ARGB $alt 230 40 30), 14); $p2 = New-Object System.Drawing.Pen((ARGB $alt 255 250 230), 3)
+                foreach ($pp in @($p1, $p2)) { $g.DrawLine($pp, 0, [float]($H * 0.85), [float]($W * $la), [float]($H * 0.85 - $H * 0.7 * $la)) }
+                $p1.Dispose(); $p2.Dispose()
+            }
+        }
+        # pétalos de cerezo que caen (menos durante el vídeo)
+        if ($ms -lt $LT.Video -or $ms -ge $LT.Ficha) {
+            $tt = $ms / 1000.0
+            for ($i = 0; $i -lt 20; $i++) {
+                $px = ($i * 149 + 20) % $W + [Math]::Sin($tt * 1.1 + $i) * 18; $py = (($tt * (30 + ($i % 5) * 8) + $i * 47) % ($H + 20)) - 10
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 190 246 200 210))), [float]$px, [float]$py, 4, 2.5)
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $LT = $LhIntro
+        if ($p -eq 1) { $script:liT0 = [Environment]::TickCount; Lh-Reset }
+        $ms = [Environment]::TickCount - $script:liT0
+        foreach ($ev in @(@($LT.Cerca, 'tajo'), @($LT.Video, 'pf'), @($LT.Ficha, 'recarga'), @(($LT.Fin - 600), 'explosion'))) {
+            $cl = "$($ev[0])"
+            if ($ms -ge $ev[0] -and -not $script:liHechos.ContainsKey($cl)) { $script:liHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $LT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { Proelium-Soltar; $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 460 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8797
+    if ($k.Estilo -eq 'historia') { Mk-Tick }
+    if ($k.Estilo -eq 'ojo') { Vl-Tick }
+    if ($k.Estilo -eq 'tigre') { Lh-Tick }
+    if ($k.Estilo -eq 'capo') { Kc-Tick }
+    if ($k.Estilo -eq 'sfoth') { Sh-Tick }
+--- línea 15064
+    if ($k.Estilo -eq 'ojo' -and $b.Parent -eq $script:grid) { Vl-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'mago' -and $b.Parent -eq $script:grid) { Ar-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'tigre' -and $b.Parent -eq $script:grid) { Lh-Efectos-Boton $g $b }
+}
+
+--- línea 21051
+        # Kalo: guarda el acto, la vida de los tres y los libros mientras sea la skin activa
+        if ($k.Estilo -eq 'capo') { Kc-Reset; Kc-Actores } else { $script:kc = $null }
+        if ($k.Estilo -eq 'tigre') { Lh-Reset; Lh-Actores } elseif ($script:lh -or $script:lhIconos.Count) { $script:lh = $null; Lh-Liberar }
+        if ($k.Estilo -eq 'ojo') { Vl-Reset; Vl-Actores } elseif ($script:vl -or $script:vlIconos.Count) { $script:vl = $null; Vl-Liberar }
+        if ($k.Estilo -eq 'silix') { Sx-Reset; Sx-Actores } else { $script:sx = $null; if ($script:sxRabia) { $script:sxRabia.Dispose(); $script:sxRabia = $null }; if ($script:sxCaras) { foreach ($im in @($script:sxCaras.Values)) { if ($im) { $im.Dispose() } }; $script:sxCaras = $null }; if ($script:sxHudBmp) { $script:sxHudBmp.Dispose(); $script:sxHudBmp = $null; $script:sxHudClave = '' } }

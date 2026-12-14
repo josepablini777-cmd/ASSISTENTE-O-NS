@@ -1,0 +1,437 @@
+##### ESTILO 'historia' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen, Yt-Pastilla
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 1990
+'historia' {
+            # la Planta de Historia (fondo de sus diálogos en el juego): estanterías con luz dorada, oscurecida a la izquierda
+            $g.Clear((C 36 26 16))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            Degradado $g 0 0 420 $H (ARGB 220 30 22 12) (ARGB 160 30 22 12) 0
+            Degradado $g 420 0 80 $H (ARGB 160 30 22 12) (ARGB 0 30 22 12) 0
+            Degradado $g 400 230 ($W - 400) ($H - 230) (ARGB 0 20 14 8) (ARGB 170 20 14 8) 90
+            # panel de cuero con filete dorado detrás de los botones
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 8
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 175 38 28 18))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 214 170 90), 2)), $pan); $pan.Dispose()
+            # la mesa de lectura (a la izquierda de Malkuth) y su sombra
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 100 0 0 0))), 628, 304, 116, 14)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 0 0 0))), 432, 268, 172, 8)
+            Degradado $g 428 252 172 16 (C 128 84 44) (C 86 54 26) 90
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 58 36 16), 1.5)), 428, 252, 172, 16)
+            foreach ($px in @(440, 584)) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 78 48 22))), $px, 268, 8, ($H - 268)) }
+            # barra de arriba: ocre de la planta, con el emblema de Malkuth
+            Degradado $g 0 0 $W 52 (C 120 86 40) (C 72 50 22) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 240 206 120))), 0, 50, $W, 3)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 28 14))), 0, 53, $W, 2)
+            $em = Cargar-Img $k.Emblema; if ($em) { $g.DrawImage($em, 474, 3, 48, 47); $em.Dispose() }
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2439
+'historia' {
+            # ficha de catálogo de la biblioteca: cartulina crema, una línea roja arriba y un marcapáginas
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), (Ruta-Redonda ($x + 3) ($y + 3) $w $h 4))
+            $r = Ruta-Redonda $x $y $w $h 4
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 250 242 222))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 150 110 50), 1.6)), $r); $r.Dispose()
+            $g.DrawLine((New-Object System.Drawing.Pen((ARGB 150 200 60 50), 1)), [float]($x + 4), [float]($y + 4), [float]($x + $w - 30), [float]($y + 4))
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 200 50 45))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $w - 24), [float]($y - 6))), (New-Object System.Drawing.PointF([float]($x + $w - 14), [float]($y - 6))), (New-Object System.Drawing.PointF([float]($x + $w - 14), [float]($y + 12))), (New-Object System.Drawing.PointF([float]($x + $w - 19), [float]($y + 8))), (New-Object System.Drawing.PointF([float]($x + $w - 24), [float]($y + 12)))))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10309
+'historia' { Sonido-De $nombre 'pagina' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10368
+'historia' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 120 86 40), (C 46 32 16), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $lom = New-Object System.Drawing.SolidBrush((ARGB 50 0 0 0)); for ($x = 6; $x -lt $W; $x += 22) { $g.FillRectangle($lom, $x, 34, 14, 108) }; $lom.Dispose(); $cab = (C 72 50 22) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10423
+'historia' { $hj = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(220, $fx * 16), 250, 242, 222)); for ($i = 0; $i -lt 4; $i++) { $g.FillRectangle($hj, (24 + $i * 50), (34 + (14 - $fx) * 11 + ($i % 2) * 16), 14, 18) }; $hj.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10779
+'historia' {
+            $e = $script:mk
+            if ($e -and $e.Respira -gt 0) { }
+            elseif ($e -and $e.Hundida) { Decir (Azar $k.HundidaIdle) }
+            elseif ($r -lt 30) { Mk-Cara 'decidida' 4000; Decir (Azar $k.Idle) }
+            elseif ($r -lt 40) { Actor-Pose 'M' 'tropiezo' 1500; Sonido 'tropiezo'; Decir (Azar $k.Tropiezo) }
+            elseif ($r -lt 54) { Mk-Cara 'feliz' 4000; Decir (Azar $k.Aficiones) }
+            elseif ($r -lt 62) { Mk-Cara 'sombria' 4500; Decir (Azar $k.Recuerdos) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14586
+'historia' { Decir 'Algo se ha roto. *Casi se tropieza con el error.* ¡Uoh! ...lo apunto en el registro de incidencias. Con un dibujito.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14913
+'historia' {
+            # botón como el lomo de un libro: cuero marrón con filetes dorados; al pasar el ratón, dorado
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 96 68 32) } else { (C 38 28 18) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 4 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 236 196 106) } elseif ($enBarra) { (C 74 52 24) } else { (C 92 60 30) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 214 170 90), [float](1.6 * $Z))), $rr); $rr.Dispose()
+            if (-not $enBarra) {
+                $fil = New-Object System.Drawing.Pen((ARGB 140 236 196 106), [float]$Z)
+                foreach ($fx2 in @((8 * $Z), ($W - 11 * $Z))) { $g.DrawLine($fil, [float]$fx2, [float](6 * $Z), [float]$fx2, [float]($H - 8 * $Z)) }
+                $fil.Dispose()
+            }
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 50 32 14) } else { (C 250 236 200) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15157
+'historia' { Mk-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15206
+'historia' { Decir "No tienes $($item.Nombre). ¡Te abro la web! Un libro prestado de otra biblioteca también cuenta, ¿eh?" }
+
+##### RAMA del switch en function Lanzar — línea 15246
+'historia' { Mk-Fallo "No encuentro $($item.Nombre)... *Busca en todas las estanterías.* Lo siento. Debería haberlo tenido preparado." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15356
+'historia' { Transicion-Malkuth $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17156
+'historia' { Mk-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20471
+'historia' {
+                    $e = $script:mk
+                    # la mesa con los libros que van llegando y la vela-patata
+                    Mk-Pintar-Mesa $g $e
+                    # al subir el nivel de emoción, un brillo dorado suave sobre la escena
+                    if ($e -and $e.Fx -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int][Math]::Min(100, $e.Fx * 8)) 255 210 110))), 404, 56, ($W - 404), 218) }
+                    # el ejercicio de respiración: un círculo dorado que crece (coger aire) y se encoge (soltarlo)
+                    if ($e -and $e.Respira -gt 0) {
+                        $q = [Math]::Min(1.0, ([Environment]::TickCount - $e.RespiraT0) / [double]$MkTiempos.Respira)
+                        $rad = 18 + 46 * [Math]::Sin($q * [Math]::PI); $cx = 508; $cy = 136
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 50 255 220 140))), [float]($cx - $rad), [float]($cy - $rad), [float](2 * $rad), [float](2 * $rad))
+                        $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB 200 255 220 140), 2.5)), [float]($cx - $rad), [float]($cy - $rad), [float](2 * $rad), [float](2 * $rad))
+                        $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB 90 255 220 140), 1)), [float]($cx - 64), [float]($cy - 64), 128, 128)
+                        $txr = if ($q -lt 0.5) { 'COGE AIRE' } else { 'SUÉLTALO' }
+                        $fr = FntP('Palatino Linotype', 10, [System.Drawing.FontStyle]::Bold); $tw = $g.MeasureString($txr, $fr).Width
+                        Texto-Color $g $txr 'Palatino Linotype' 13 ($cx - $tw / 2 - 2) ($cy - 9) (C 250 242 222) (C 60 40 20) 3
+                    }
+                    # Realización de la Planta: la carta "The Will to Stand up Straight"
+                    if ($e -and $e.EgoT -gt 0) {
+                        if (-not $script:mkEgo) { $script:mkEgo = Cargar-Img $k.Ego }
+                        $q = 90 - $e.EgoT; $esc = [Math]::Min(1.0, $q / 6.0); $alf = [Math]::Min(1.0, $e.EgoT / 10.0)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](150 * $alf)) 10 6 2))), 404, 56, ($W - 404), 218)
+                        if ($script:mkEgo) {
+                            $cw = 196 * (0.6 + 0.4 * $esc); $ch = $cw * $script:mkEgo.Height / $script:mkEgo.Width; $cx = 512 - $cw / 2; $cy = 132 - $ch / 2
+                            $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$alf
+                            $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                            $g.DrawImage($script:mkEgo, (New-Object System.Drawing.Rectangle([int]$cx, [int]$cy, [int]$cw, [int]$ch)), 0, 0, $script:mkEgo.Width, $script:mkEgo.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+                            $g.DrawRectangle((New-Object System.Drawing.Pen((ARGB ([int](255 * $alf)) 236 196 106), 2)), [float]$cx, [float]$cy, [float]$cw, [float]$ch)
+                            Texto-Color $g 'THE WILL TO STAND UP STRAIGHT' 'Palatino Linotype' 11 418 ([float]($cy + $ch + 6)) (ARGB ([int](255 * $alf)) 250 232 180) (ARGB ([int](255 * $alf)) 30 20 10) 3
+                            $g.DrawString('Realización de la Planta de Historia', (FntP('Palatino Linotype', 8, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((ARGB ([int](255 * $alf)) 236 196 106))), 420, [float]($cy + $ch + 24))
+                        }
+                    }
+                    # abajo: libros catalogados, NIVEL DE EMOCIÓN (5 puntos, como en el juego) y ÁNIMO
+                    $osc = (ARGB 230 60 40 18); $cl = (C 250 236 200)
+                    $nl = if ($e) { $e.Libros } else { 0 }
+                    Yt-Pastilla $g 16 280 98 24 $osc "📖 $nl $(if ($nl -eq 1) { 'libro' } else { 'libros' })" $cl 8.5
+                    Yt-Pastilla $g 120 280 150 24 $osc $null $null 8
+                    $g.DrawString('EMOCIÓN', (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 128, 285)
+                    $nv = if ($e) { $e.Nivel } else { 0 }
+                    for ($i = 0; $i -lt 5; $i++) {
+                        $pc = if ($i -lt $nv) { (C 255 210 100) } else { (C 40 28 14) }
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush($pc)), [float](188 + $i * 15), 286, 11, 11)
+                        $g.DrawEllipse((New-Object System.Drawing.Pen((C 214 170 90), 1)), [float](188 + $i * 15), 286, 11, 11)
+                    }
+                    Yt-Pastilla $g 276 280 122 24 $osc $null $null 8
+                    $g.DrawString('ÁNIMO', (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 284, 285)
+                    $av = if ($e) { $e.Animo } else { 80 }
+                    $g.FillPath((New-Object System.Drawing.SolidBrush((C 40 28 14))), (Ruta-Redonda 322 287 68 10 5))
+                    $ca = if ($e -and $e.Hundida) { (C 120 130 150) } elseif ($av -lt 50) { (C 230 150 60) } else { (C 150 210 110) }
+                    if ($av -gt 1) { $g.FillPath((New-Object System.Drawing.SolidBrush($ca)), (Ruta-Redonda 322 287 ([Math]::Max(10.0, 68.0 * $av / 100.0)) 10 5)) }
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20808
+'historia' { Mk-Clic }
+
+##### SECCIÓN líneas 6694-6880
+# ================= MALKUTH (Library of Ruina): LIBROS DE HISTORIA, NIVEL DE EMOCIÓN Y RESPIRACIÓN =================
+# Cada app que abres es un libro de historia para su planta: se apila en la mesa y, con 6, los coloca en la estantería.
+# Cada 3 libros sube el NIVEL DE EMOCIÓN (de 0 a 5, como en las recepciones del juego) y la música pasa a la siguiente:
+# Malkuth Story (0-1) → Battle 1 (2) → Battle 2 (3-4) → Battle 3 (5). Al llegar a 5: Realización de la Planta
+# (la carta "The Will to Stand up Straight"). Si pasas un rato sin abrir nada, la emoción baja y vuelve la música tranquila.
+# ÁNIMO: baja si una app no aparece, si la pinchas mucho o si abres apps demasiado deprisa (se acuerda de cuando
+# exigía demasiado en el Equipo de Control). Por debajo de 30 se hunde (cara sombría). Haz clic en ella y hacéis
+# juntos su ejercicio de respiración ("uno, coge aire... y dos, suéltalo"). Al acabar vuelve a estar animada.
+# Clic normal: frases; a veces se tropieza (su sprite de combate esquivando). Lo que lleva hecho se guarda al cambiar de skin.
+$MkTiempos = @{ LibrosNivel = 3; Estante = 6; Bajar = 75000; Prisa = 5; PrisaMs = 10000; Respira = 6800; Hundirse = 30 }
+# canción según el nivel de emoción (0..5)
+$MkCanciones = @('skins\malkuth\historia.mp3', 'skins\malkuth\historia.mp3', 'skins\malkuth\batalla1.mp3', 'skins\malkuth\batalla2.mp3', 'skins\malkuth\batalla2.mp3', 'skins\malkuth\batalla3.mp3')
+# colores de los lomos de los libros de la mesa
+$MkLomos = @((C 196 150 60), (C 150 60 40), (C 70 96 60), (C 60 70 120), (C 120 80 40), (C 220 196 140))
+$script:mk = $null; $script:mkMusica = $null; $script:mkPista = ''; $script:mkEgo = $null
+function Mk-Reset {
+    if (-not $script:mk) {
+        $script:mk = @{ Libros = 0; Mesa = 0; Estantes = 0; Nivel = 0; Puntos = 0; Animo = 80.0; Toques = 0.0; Ultima = [Environment]::TickCount
+            Apps = (New-Object System.Collections.ArrayList); Hundida = $false; Respira = 0; RespiraT0 = 0; RespiraDos = $false; Fx = 0; EgoT = 0 }
+    }
+}
+function Mk-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.6 * $script:aj.Volumen / 100.0)) }
+# pone la canción del nivel de emoción actual (si ya está sonando, no la corta)
+function Mk-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or -not $script:mk) { return }
+    $pista = $MkCanciones[[Math]::Min(5, [Math]::Max(0, $script:mk.Nivel))]
+    if ($script:mkMusica -and $script:mkPista -eq $pista) { return }
+    Mk-Musica-Off
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta $pista)); $mp.Volume = (Mk-Volumen); $mp.Play()
+        $script:mkMusica = $mp; $script:mkPista = $pista
+    } catch { $script:mkMusica = $null; $script:mkPista = '' }
+}
+function Mk-Musica-Off {
+    if ($script:mkMusica) { try { $script:mkMusica.Stop(); $script:mkMusica.Close() } catch {}; $script:mkMusica = $null }
+    $script:mkPista = ''
+}
+# cara de reposo: la sombría si está hundida, la normal si no
+function Mk-Base {
+    $a = $script:actores['M']; if (-not $a -or -not $script:mk) { return }
+    $nueva = if ($script:mk.Hundida) { 'sombria' } else { 'main' }
+    if ($a.Base -ne $nueva) { $a.Base = $nueva; if ($a.Hasta -eq 0) { Actor-Pose 'M' $nueva 0 } }
+}
+function Mk-Cara($pose, $ms) {
+    if ($script:mk -and $script:mk.Respira -gt 0) { return }   # mientras respira no cambia de cara
+    Actor-Pose 'M' $pose $ms
+}
+# sube o baja el ánimo; si baja de 30 se hunde (devuelve $true si se acaba de hundir)
+function Mk-Animo($d) {
+    Mk-Reset; $e = $script:mk
+    $e.Animo = [Math]::Max(0.0, [Math]::Min(100.0, $e.Animo + $d))
+    if (-not $e.Hundida -and $e.Animo -lt $MkTiempos.Hundirse) {
+        $e.Hundida = $true; $null = Mk-Base; $null = Actor-Pose 'M' 'sombria' 0
+        $null = Decir-Fijo (Azar $script:skin.Hundida) 'x'
+        return $true
+    }
+    return $false
+}
+# una app abierta = un libro de historia para la planta
+function Mk-App($linea) {
+    Mk-Reset; $e = $script:mk; $k = $script:skin; $ahora = [Environment]::TickCount
+    $e.Ultima = $ahora
+    # ¿demasiado deprisa? se acuerda de cuando exigía demasiado a su equipo
+    [void]$e.Apps.Add($ahora)
+    while ($e.Apps.Count -gt 0 -and ($ahora - $e.Apps[0]) -gt $MkTiempos.PrisaMs) { $e.Apps.RemoveAt(0) }
+    $e.Libros++; $e.Mesa++; $e.Puntos++
+    Sonido 'pagina'
+    Flotante '+1 libro' 466 196 (C 250 232 180) 15 'Palatino Linotype'
+    $dicho = $false
+    if ($e.Apps.Count -ge $MkTiempos.Prisa) {
+        $e.Apps.Clear()
+        if (-not (Mk-Animo -12)) { Mk-Cara 'enfado' 2600; Decir-Fijo (Azar $k.Prisa) 'x' }
+        $dicho = $true
+    } else { [void](Mk-Animo 3) }
+    # la mesa se llena: los coloca en la estantería
+    if ($e.Mesa -ge $MkTiempos.Estante) {
+        $e.Mesa = 0; $e.Estantes++; Sonido 'libro'
+        if (-not $dicho -and -not $e.Hundida) { Mk-Cara 'feliz' 3000; Decir (Azar $k.Estante); $dicho = $true }
+    }
+    # nivel de emoción: cada 3 libros sube uno y cambia la música
+    if ($e.Puntos -ge $MkTiempos.LibrosNivel -and $e.Nivel -lt 5) {
+        $e.Puntos = 0; $e.Nivel++; $e.Fx = 12
+        Sonido 'emocion'; Mk-Musica-On
+        Flotante "EMOCIÓN $($e.Nivel)" 584 110 (C 255 214 110) 18 'Palatino Linotype'
+        if ($e.Nivel -ge 5) { Mk-Realizacion; $dicho = $true }
+        elseif (-not $dicho -and -not $e.Hundida) { Mk-Cara 'decidida' 3000; Decir-Fijo (Azar $k.Emocion) 'x' 1500; $dicho = $true }
+    }
+    if ($e.Nivel -ge 5) { $e.Puntos = 0 }
+    if (-not $dicho) {
+        if ($e.Hundida) { Decir (Azar $k.HundidaApp) }
+        else { Mk-Cara (Azar @('feliz', 'decidida')) 2400; Decir $linea }
+    }
+    $form.Invalidate()
+}
+# nivel de emoción 5: Realización de la Planta de Historia
+function Mk-Realizacion {
+    $e = $script:mk; $e.EgoT = 90; $e.Animo = 100.0
+    if ($e.Hundida) { $e.Hundida = $false; Mk-Base }
+    Sonido 'ego'; Actor-Pose 'M' 'combate' 4200
+    Decir-Fijo (Azar $script:skin.Realizacion) 'x'
+}
+# una app que no aparece: le sienta fatal
+function Mk-Fallo($txt) {
+    Mk-Reset
+    if (Mk-Animo -22) { return }
+    Mk-Cara 'herida' 1600; Decir $txt
+}
+function Mk-Clic {
+    Mk-Reset; $e = $script:mk; $k = $script:skin
+    if ($e.Respira -gt 0) { Decir-Fijo (Azar @('Shhh... respira conmigo. Despacio.', '*Te hace un gesto con la mano: despacio.* Aún no hemos terminado.')) 'x' 0; return }
+    if ($e.Hundida) {
+        # el ejercicio de respiración (el que le enseñó Roland)
+        $ahora = [Environment]::TickCount
+        $e.Respira = $ahora + $MkTiempos.Respira; $e.RespiraT0 = $ahora; $e.RespiraDos = $false
+        Actor-Pose 'M' 'respira' ($MkTiempos.Respira + 200)
+        Sonido 'respira'
+        Decir-Fijo 'Vale... vamos a respirar hondo. Uno, coge aiiire...' 'x' 0
+        $form.Invalidate(); return
+    }
+    $e.Toques += 1.0
+    if ($e.Toques -ge 5.0) {
+        $e.Toques = 2.0
+        if (-not (Mk-Animo -15)) { Mk-Cara 'enfado' 2200; Decir (Azar $k.Pesado) }
+    } elseif ($Rnd.Next(100) -lt 22) {
+        Actor-Pose 'M' 'tropiezo' 1500; Sonido 'tropiezo'
+        $a = $script:actores['M']; if ($a) { $a.Salto = 12 }
+        Decir (Azar $k.Tropiezo)
+    } else {
+        Mk-Cara (Azar @('feliz', 'decidida', 'main')) 2200; Decir (Azar $k.Clic)
+    }
+    $form.Invalidate()
+}
+function Mk-Tick {
+    Mk-Reset; $e = $script:mk; $ahora = [Environment]::TickCount
+    # la música: se repite al acabar, sigue el volumen y se calla si quitas el sonido
+    if (-not $script:aj.Sonido) { Mk-Musica-Off }
+    elseif (-not $script:mkMusica) { Mk-Musica-On }
+    else {
+        try {
+            $mp = $script:mkMusica
+            if ([Math]::Abs($mp.Volume - (Mk-Volumen)) -gt 0.01) { $mp.Volume = (Mk-Volumen) }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    # si no abres nada en un rato, la emoción baja un nivel (y la música se calma)
+    if ($e.Nivel -gt 0 -and ($ahora - $e.Ultima) -gt $MkTiempos.Bajar) { $e.Nivel--; $e.Puntos = 0; $e.Ultima = $ahora; Mk-Musica-On }
+    # los toques se olvidan solos; el ánimo se recupera despacio (si está hundida no: eso solo lo arregla respirar)
+    if ($e.Toques -gt 0.0) { $e.Toques = [Math]::Max(0.0, $e.Toques - 0.015) }
+    if (-not $e.Hundida -and $e.Animo -lt 70.0) { $e.Animo = [Math]::Min(70.0, $e.Animo + 0.01) }
+    # el ejercicio de respiración: a la mitad suelta el aire; al acabar, vuelve a estar bien
+    if ($e.Respira -gt 0) {
+        if (-not $e.RespiraDos -and ($ahora - $e.RespiraT0) -ge $MkTiempos.Respira / 2) { $e.RespiraDos = $true; Sonido 'respira'; Decir-Fijo 'Y dos... suéltalo. Fuuuu...' 'x' 0 }
+        if ($ahora -ge $e.Respira) {
+            $e.Respira = 0; $e.Hundida = $false; $e.Animo = 80.0; $e.Toques = 0.0
+            Mk-Base; Actor-Pose 'M' 'feliz' 3500
+            Decir-Fijo (Azar $script:skin.Recupera) 'x'
+        }
+    }
+    if ($e.Fx -gt 0) { $e.Fx-- }
+    if ($e.EgoT -gt 0) { $e.EgoT--; if ($e.EgoT -eq 0 -and $script:mkEgo) { $script:mkEgo.Dispose(); $script:mkEgo = $null } }
+    # la vela, el círculo de respirar y la carta se mueven: se repinta la escena y la barra de abajo
+    $Z = $script:K
+    Invalidar-Escena
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](410 * $Z), [int](50 * $Z))))
+}
+# la mesa: libros apilados y una vela con forma de patata (le encantan las dos cosas)
+function Mk-Pintar-Mesa($g, $e) {
+    $n = if ($e) { $e.Mesa } else { 0 }
+    for ($i = 0; $i -lt $n; $i++) {
+        $bw = 50 + (($i * 7) % 12); $bx = 452 + (($i * 5) % 9) - 4; $by = 242 - $i * 9
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush($MkLomos[$i % $MkLomos.Count])), [float]$bx, [float]$by, [float]$bw, 9)
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 40 24 10), 1)), [float]$bx, [float]$by, [float]$bw, 9)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 160 250 230 170))), [float]($bx + 6), [float]($by + 3), [float]($bw - 12), 2)
+    }
+    # vela-patata: cuerpo marrón con "ojos" de patata, mecha y una llama que se mueve suave (sin parpadeos)
+    $vx = 556; $vy = 226
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 196 150 90))), $vx, $vy, 30, 26)
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 110 76 40), 1.5)), $vx, $vy, 30, 26)
+    foreach ($q in @(@(8, 9), @(19, 14), @(12, 18))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 140 100 56))), [float]($vx + $q[0]), [float]($vy + $q[1]), 3, 2) }
+    $g.DrawLine((New-Object System.Drawing.Pen((C 40 30 20), 1.5)), [float]($vx + 15), [float]$vy, [float]($vx + 15), [float]($vy - 5))
+    $tl = [Environment]::TickCount / 1000.0; $os = [Math]::Sin($tl * 5.3) * 1.5; $al = 14 + [Math]::Sin($tl * 3.1) * 2
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 60 255 200 90))), [float]($vx + 3), [float]($vy - 22), 24, 24)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 196 80))), [float]($vx + 11 + $os), [float]($vy - 5 - $al), 8, [float]$al)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 246 200))), [float]($vx + 13 + $os), [float]($vy - 1 - $al * 0.6), 4, [float]($al * 0.5))
+}
+
+
+##### FUNCIÓN Transicion-Malkuth — líneas 13592-13667
+function Transicion-Malkuth($final) {
+    $k = $script:skin
+    $script:miPlanta = Cargar-Img $k.IntroPlanta; $script:miAngela = Cargar-Img $k.IntroAngela
+    $script:miFondo = Cargar-Img $k.FondoImg; $script:miMalk = Cargar-Img 'skins\malkuth\malkuth.png'; $script:miEmb = Cargar-Img $k.Emblema
+    $script:iRecursos = @($script:miPlanta, $script:miAngela, $script:miFondo, $script:miMalk, $script:miEmb)
+    $script:miT0 = 0; $script:miHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $MT = $MkIntro
+        $ms = if ($script:miT0 -gt 0) { [Environment]::TickCount - $script:miT0 } else { 0 }
+        $g.Clear((C 24 16 8))
+        if ($ms -lt $MT.Angela -and $script:miPlanta) {
+            # 1) la sala de recepciones de la Planta de Historia, con zoom lento y el emblema de Malkuth
+            [void](Dibujar-Cubriendo $g $script:miPlanta $W $H (1.0 + $ms / 12000.0) 0.5 0.45)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 20 12 4))), 0, 0, $W, $H)
+            if ($script:miEmb) {
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float][Math]::Min(1.0, $ms / 900.0)
+                $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm); $es = 110
+                $g.DrawImage($script:miEmb, (New-Object System.Drawing.Rectangle([int]($W / 2 - $es / 2), [int]($H / 2 - $es / 2 - 30), $es, $es)), 0, 0, $script:miEmb.Width, $script:miEmb.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+            }
+            if ($ms -ge 700) {
+                $al = [int](255 * [Math]::Min(1.0, ($ms - 700) / 500.0))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.55)) 0 0 0))), 0, ($H - 74), $W, 74)
+                Texto-Color $g 'PLANTA DE HISTORIA' 'Palatino Linotype' 24 30 ($H - 70) (ARGB $al 250 232 180) (ARGB $al 40 24 8) 5
+                $g.DrawString('1.ª planta de la Biblioteca  ·  Library of Ruina', (FntP('Palatino Linotype', 11, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((ARGB $al 236 196 106))), 32, [float]($H - 32))
+            }
+        } elseif ($ms -lt $MT.Malkuth -and $script:miAngela) {
+            # 2) Malkuth le planta cara a Angela (escena del episodio 1) con el lema de L Corp
+            [void](Dibujar-Cubriendo $g $script:miAngela $W $H (1.0 + ($ms - $MT.Angela) / 10000.0) 0.62 0.4)
+            $txt = '«Enfrenta el pasado, construye el futuro.»'; $n = [Math]::Min($txt.Length, [int](($ms - $MT.Angela - 300) / 45))
+            if ($n -gt 0) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 0 0 0))), 0, ($H - 56), $W, 56)
+                Texto-Color $g $txt.Substring(0, $n) 'Palatino Linotype' 18 30 ($H - 46) (C 250 242 222) (C 30 20 10) 4
+            }
+        } elseif ($script:miFondo) {
+            # 3) la planta de los diálogos: Malkuth sube desde abajo con su libro y sale su nombre
+            [void](Dibujar-Cubriendo $g $script:miFondo $W $H (1.0 + ($ms - $MT.Malkuth) / 9000.0) 0.5 0.5)
+            Degradado $g 0 0 ($W * 0.62) $H (ARGB 210 30 22 12) (ARGB 0 30 22 12) 0
+            if ($script:miMalk) {
+                $q = [Math]::Min(1.0, ($ms - $MT.Malkuth) / 550.0); $ee = 1 - [Math]::Pow(1 - $q, 3)
+                $nh = $H * 0.98; $nw = $script:miMalk.Width * $nh / $script:miMalk.Height
+                $g.DrawImage($script:miMalk, [float]($W * 0.78 - $nw / 2), [float]($H - $nh + (1 - $ee) * $nh * 0.8 + [Math]::Sin($ms / 450.0) * 2), [float]$nw, [float]$nh)
+            }
+            if ($ms -ge $MT.Nombre) {
+                $q = [Math]::Min(1.0, ($ms - $MT.Nombre) / 400.0); $ee = 1 - [Math]::Pow(1 - $q, 3)
+                Texto-Color $g 'MALKUTH' 'Palatino Linotype' 58 (40 - (1 - $ee) * 320) 60 (C 250 232 180) (C 60 36 12) 10
+                if ($ms -ge $MT.Nombre + 450) { Texto-Color $g 'Bibliotecaria Patrona de la Planta de Historia' 'Palatino Linotype' 15 46 138 (C 236 196 106) (C 30 20 10) 5 }
+                if ($ms -ge $MT.Nombre + 1000) {
+                    $txt = '¡Encantada! ¡Que sea un combate justo!'; $n = [Math]::Min($txt.Length, [int](($ms - $MT.Nombre - 1000) / 55))
+                    Texto-Color $g $txt.Substring(0, $n) 'Segoe UI' 20 48 176 (C 255 255 255) (C 120 70 20) 5
+                }
+            }
+        }
+        # motas doradas de polvo de biblioteca que suben despacio
+        $tt = $ms / 1000.0
+        for ($i = 0; $i -lt 26; $i++) {
+            $px = ($i * 137 + 40) % $W + [Math]::Sin($tt + $i) * 8; $py = $H - (($tt * (18 + ($i % 7) * 4) + $i * 61) % ($H + 20))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB (60 + ($i % 5) * 25) 255 220 140))), [float]$px, [float]$py, [float](2 + $i % 3), [float](2 + $i % 3))
+        }
+        # sale del negro al principio
+        if ($ms -lt 600) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * (1 - $ms / 600.0)), 0, 0, 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $MT = $MkIntro
+        if ($p -eq 1) { $script:miT0 = [Environment]::TickCount; Mk-Reset; Mk-Musica-On }
+        $ms = [Environment]::TickCount - $script:miT0
+        foreach ($ev in @(@(250, 'pagina'), @($MT.Malkuth, 'libro'))) {
+            if ($ms -ge $ev[0] -and -not $script:miHechos.ContainsKey($ev[1])) { $script:miHechos[$ev[1]] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $MT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8795
+    if ($k.Estilo -eq 'gran') { Gran-Tick }
+    if ($k.Estilo -eq 'abismo') { Nn-Tick }
+    if ($k.Estilo -eq 'historia') { Mk-Tick }
+    if ($k.Estilo -eq 'ojo') { Vl-Tick }
+    if ($k.Estilo -eq 'tigre') { Lh-Tick }
+--- línea 20894
+    if ($k.Estilo -ne 'gran') { Gran-Musica-Off }
+    if ($k.Estilo -ne 'teto') { Teto-Musica-Off; Teto-Liberar }
+    if ($k.Estilo -ne 'historia') { Mk-Musica-Off }
+    if ($k.Estilo -ne 'ojo') { Vl-Musica-Off }
+    if ($k.Estilo -ne 'sfoth') { Sh-Musica-Off }
+--- línea 21030
+        if ($k.Estilo -eq 'lobo') { Ag-Reset; $script:ag.FiltroT = 0; $script:ag.Cara = 'main'; $script:ag.CaraHasta = 0 } else { Ag-Liberar }
+        # Malkuth: guarda sus libros, su emoción y su ánimo; al irse se suelta la carta de la Realización
+        if ($k.Estilo -eq 'historia') { Mk-Reset; $script:mk.Respira = 0; $script:mk.EgoT = 0; $script:mk.Ultima = [Environment]::TickCount; Mk-Base } elseif ($script:mkEgo) { $script:mkEgo.Dispose(); $script:mkEgo = $null }
+        # Evil Scary: guarda su distancia y sus contadores; al irse se borra todo y se suelta la cara del susto
+        if ($k.Estilo -eq 'evil') { Es-Reset } else { $script:es = $null; if ($script:esSusto) { $script:esSusto.Dispose(); $script:esSusto = $null } }

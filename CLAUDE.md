@@ -2,6 +2,17 @@
 
 Este proyecto pasa el panel c00lgui (PowerShell, en `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`) a un programa .exe en C#. El nombre "EXE" es provisional.
 
+## Hoja de ruta
+- `FUTURO.md` dice qué se añadirá después del port. Mientras se porta, cuenta su **fase 0**:
+  - Skins como datos: carpeta + JSON + mecánica aparte.
+  - Lista central de acciones.
+  - Que el programa pueda vivir sin la ventana.
+  - Intros que no bloquean la ventana.
+  - Herramientas como extensiones que se instalan y se quitan.
+  - `ajustes.txt` compatible con la versión de PowerShell.
+- No se programa nada de las fases 1-3 hasta terminar el port.
+- Para portar skins: `herramientas_port\INSTRUCCIONES_ESTILOS.md` y `herramientas_port\CHULETA.md`. El código de c00lgui de cada skin ya está recortado en `herramientas_port\estilos_ps\` (sale de `extraer_estilos.ps1`).
+
 ## Reglas
 - Responde al usuario en **español sencillo**. El usuario es gamer, no programador.
 - **No subas nada a GitHub** hasta que el usuario lo pida. Este repo solo tiene commits locales y ningún remoto.

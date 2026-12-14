@@ -1,0 +1,273 @@
+##### ESTILO 'pressure' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Ancho-Texto, ARGB, Azar, C, Decir, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Mostrar-Pagina, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1649
+'pressure' {
+            # un pasillo inundado del Hadal Blacksite (captura del juego), donde Sebastian monta su tienda
+            $g.Clear((C 6 8 12))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.42
+            # aclarar un poco la captura (es muy oscura)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 38 90 170 200))), 0, 0, $W, $H)
+            Degradado $g 0 0 420 $H (ARGB 228 8 10 14) (ARGB 165 8 10 14) 0
+            Degradado $g 420 0 70 $H (ARGB 165 8 10 14) (ARGB 0 8 10 14) 0
+            # luz cálida de su farol detrás de él, y un brillo verde azulado del agua
+            $p = New-Object System.Drawing.Drawing2D.GraphicsPath; $p.AddEllipse(450, 20, 300, 260)
+            $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($p); $pg.CenterColor = (ARGB 70 255 200 110); $pg.SurroundColors = @((ARGB 0 255 200 110))
+            $g.FillPath($pg, $p); $pg.Dispose(); $p.Dispose()
+            Degradado $g 400 150 ($W - 400) ($H - 150) (ARGB 0 40 140 150) (ARGB 70 40 140 150) 90
+            # cables y una lámpara colgando del techo
+            $cab = New-Object System.Drawing.Pen((ARGB 200 20 24 30), 2)
+            $g.DrawBezier($cab, 430, 58, 520, 80, 640, 70, 760, 62); $g.DrawLine($cab, 712, 58, 712, 92)
+            $cab.Dispose()
+            $g.FillPie((New-Object System.Drawing.SolidBrush((C 40 46 54))), 698, 86, 28, 22, 180, 180)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 214 140))), 706, 94, 12, 8)
+            $p = New-Object System.Drawing.Drawing2D.GraphicsPath; $p.AddEllipse(672, 70, 80, 70)
+            $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($p); $pg.CenterColor = (ARGB 120 255 210 140); $pg.SurroundColors = @((ARGB 0 255 210 140))
+            $g.FillPath($pg, $p); $pg.Dispose(); $p.Dispose()
+            # barra metálica con franja de peligro
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 245 8 10 14))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 190 200))), 0, 52, $W, 2)
+            $am = New-Object System.Drawing.SolidBrush((C 255 190 70)); $ng = New-Object System.Drawing.SolidBrush((C 8 10 14))
+            $g.FillRectangle($am, 0, 54, $W, 4)
+            for ($x = -10; $x -lt $W; $x += 14) { $g.FillPolygon($ng, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF($x, 54)), (New-Object System.Drawing.PointF(($x + 6), 54)), (New-Object System.Drawing.PointF(($x + 2), 58)), (New-Object System.Drawing.PointF(($x - 4), 58)))) }
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2304
+'pressure' {
+            # subtítulos del juego: caja oscura con el nombre de quien habla
+            $r = Ruta-Redonda $x $y $w $h 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 215 4 6 8))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 70 190 200), 1.5)), $r); $r.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 190 200))), [float]$x, [float]($y + 6), 3, [float]($h - 12))
+            $t2 = Ruta-Redonda ($x + 10) ($y - 12) 86 16 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 70 190 200))), $t2); $t2.Dispose()
+            $g.DrawString('SEBASTIAN', (FntP('Bahnschrift', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 6 10 14))), ($x + 16), ($y - 12))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10327
+'pressure' { Sonido-De $nombre 'rejilla' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10353
+'pressure' { $p = New-Object System.Drawing.Pen((C 30 60 66), 1); for ($y = 34; $y -lt $H; $y += 6) { $g.DrawLine($p, 0, $y, $W, $y) }; $cab = (C 8 10 14) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10408
+'pressure' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $fx * 16), 70, 190, 200))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10627
+'pressure' {
+            if ($r -lt 52 -and -not $script:modoTienda) { Decir (Azar $k.Respiradero) }
+            elseif ($r -lt 60) { Decir 'Ese parecía un poco distinto de lo normal. Hmm. Me pregunto qué le pasa.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14579
+'pressure' { Decir 'Algo se ha roto. Lo pondré en oferta.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 15026
+'pressure' {
+            # placa metálica con esquinas ámbar; en la tienda muestra el objeto y su precio
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 8 10 14) } else { (C 12 16 20) }))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 36 96 104) } else { (C 20 26 32) }))), 0, 0, $W, $H)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 70 190 200), [float]$Z)), [float]($Z / 2), [float]($Z / 2), [float]($W - $Z), [float]($H - $Z))
+            $esq = New-Object System.Drawing.Pen((C 255 190 70), [float](2 * $Z)); $L = 6 * $Z
+            $g.DrawLines($esq, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$Z, [float]($Z + $L))), (New-Object System.Drawing.PointF([float]$Z, [float]$Z)), (New-Object System.Drawing.PointF([float]($Z + $L), [float]$Z))))
+            $g.DrawLines($esq, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($W - $Z), [float]($H - $Z - $L))), (New-Object System.Drawing.PointF([float]($W - $Z), [float]($H - $Z))), (New-Object System.Drawing.PointF([float]($W - $Z - $L), [float]($H - $Z)))))
+            $esq.Dispose()
+            if ($b.Tag -is [hashtable] -and $b.Tag.Tienda) {
+                $it = $b.Tag.Tienda; $s = $H - 8 * $Z
+                Dibujar-Objeto $g $it.Id (4 * $Z) (4 * $Z) $s
+                $fi = New-Object System.Drawing.StringFormat; $fi.LineAlignment = 'Center'
+                $g.DrawString($it.Nombre, $b.Font, (New-Object System.Drawing.SolidBrush((C 220 240 245))), (New-Object System.Drawing.RectangleF([float]($s + 7 * $Z), 0, [float]($W - $s - 34 * $Z), [float]$H)), $fi)
+                $fd = New-Object System.Drawing.StringFormat; $fd.Alignment = 'Far'; $fd.LineAlignment = 'Center'
+                $g.DrawString("$($it.Precio)", $b.Font, (New-Object System.Drawing.SolidBrush((C 255 190 70))), (New-Object System.Drawing.RectangleF(0, 0, [float]($W - 6 * $Z), [float]$H)), $fd)
+            } else {
+                $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 255 255) } else { (C 220 240 245) }))), $rect, $fmt)
+            }
+        }
+
+##### RAMA del switch en function Lanzar — línea 15124
+'pressure' { $script:investigacion += 2; Flotante '+2' 150 262 (C 120 230 240) 22 'Bahnschrift'; Decir $linea; $form.Invalidate() }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15346
+'pressure' { Transicion-Vent $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20600
+'pressure' {
+                    # mostrador de la tienda, delante de Sebastian
+                    $mx = 426; $my = 222; $mw = $W - $mx
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 92 102 112))), $mx, $my, $mw, 6)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 150 162 172))), $mx, $my, $mw, 2)
+                    $fr = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle($mx, ($my + 6), $mw, 40)), (C 40 46 54), (C 16 20 26), 90)
+                    $g.FillRectangle($fr, $mx, ($my + 6), $mw, 40); $fr.Dispose()
+                    foreach ($rx in @(($mx + 8), ($mx + $mw / 2), ($W - 12))) { foreach ($ry in @(($my + 12), ($my + 30))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 110 120 130))), [float]$rx, [float]$ry, 4, 4) } }
+                    # objetos a la venta encima del mostrador
+                    Dibujar-Objeto $g 'linterna' 436 ($my - 22) 24
+                    Dibujar-Objeto $g 'pilas' 462 ($my - 18) 20
+                    Dibujar-Objeto $g 'botiquin' 704 ($my - 24) 26
+                    Dibujar-Objeto $g 'splorg' 732 ($my - 20) 22
+                    # cartel: se enciende cuando la tienda está abierta
+                    $on = $script:modoTienda -or ([Math]::Floor([Environment]::TickCount / 900) % 2 -eq 0)
+                    $cl = if ($script:modoTienda) { (C 255 190 70) } elseif ($on) { (C 120 200 210) } else { (C 60 90 96) }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 8 10 14))), 520, ($my + 10), 160, 22)
+                    $g.DrawRectangle((New-Object System.Drawing.Pen($cl, 1)), 520, ($my + 10), 160, 22)
+                    $cartel = if ($script:modoTienda) { "SEBASTIAN'S SHOP · OPEN" } else { "SEBASTIAN'S SHOP" }
+                    $tw = Ancho-Texto $cartel 'Bahnschrift' 12
+                    Texto-Contorno $g $cartel 'Bahnschrift' 12 (600 - $tw / 2) ($my + 13) $cl 2
+                    # destello del Flash Beacon y enfado (GET. OUT!)
+                    if ($script:destello -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $script:destello * 22), 255, 255, 240))), 400, 56, ($W - 400), ($H - 56)) }
+                    if ($script:enfadoFx -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]([Math]::Min(1.0, $script:enfadoFx / 10.0) * 120), 200, 0, 0))), 0, 0, $W, $H) }
+                    # investigación y los últimos objetos comprados
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 230 240))), 18, 279, 7, 14); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 220 240 245))), 16, 277, 11, 3)
+                    Texto-Contorno $g "INVESTIGACIÓN  $($script:investigacion)" 'Bahnschrift' 14 32 276 (C 220 240 245) 3
+                    for ($i = 0; $i -lt 5; $i++) {
+                        $sx = 222 + $i * 34
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 160 10 14 18))), $sx, 272, 30, 30)
+                        $g.DrawRectangle((New-Object System.Drawing.Pen((C 70 190 200), 1)), $sx, 272, 30, 30)
+                        if ($i -lt $script:inventario.Count) { Dibujar-Objeto $g $script:inventario[$i] ($sx + 2) 274 26 }
+                    }
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20798
+'pressure' { Sebastian-Clic }
+
+##### SECCIÓN líneas 3335-3404
+# ================= SEBASTIAN SOLACE: SU TIENDA =================
+# Abrir programas da "investigación"; en la tienda se cambia por objetos reales de Pressure.
+$script:modoTienda = $false; $script:investigacion = 10; $script:inventario = New-Object System.Collections.ArrayList
+$script:visitas = 0; $script:comprasVisita = 0; $script:toques = 0; $script:iconosTienda = @{}
+$script:enfadoFx = 0; $script:destello = 0
+$visitasTimer = New-Object System.Windows.Forms.Timer
+$visitasTimer.Interval = 90000
+$visitasTimer.Add_Tick({ $visitasTimer.Stop(); $script:visitas = 0 })
+function Icono-Tienda($it) {
+    if (-not $it.Img) { return $null }
+    if (-not $script:iconosTienda.ContainsKey($it.Id)) { $script:iconosTienda[$it.Id] = Cargar-Img $it.Img }
+    return $script:iconosTienda[$it.Id]
+}
+function Dibujar-Objeto($g, $id, $x, $y, $s) {
+    $it = @($script:skin.Tienda | Where-Object { $_.Id -eq $id })[0]
+    $ic = if ($it) { Icono-Tienda $it } else { $null }
+    if ($ic) { $g.DrawImage($ic, [float]$x, [float]$y, [float]$s, [float]$s); return }
+    # Flash Beacon: no hay dibujo en la wiki, así que es un faro amarillo
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 220 80))), [float]($x + $s * 0.2), [float]($y + $s * 0.15), [float]($s * 0.6), [float]($s * 0.6))
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 64 70))), [float]($x + $s * 0.3), [float]($y + $s * 0.62), [float]($s * 0.4), [float]($s * 0.3))
+}
+function Sebastian-Clic {
+    if ($script:modoTienda) {
+        # tocarle dentro de la tienda: se enfada cada vez más
+        $k = $script:skin; $script:toques++
+        Actor-Golpe 'S'
+        if ($script:toques -ge 7) { Sebastian-Enfado 'Te lo advertí...'; $script:toques = 0 }
+        else { Decir $k.Tocar[[Math]::Min($script:toques - 1, $k.Tocar.Count - 1)] }
+        return
+    }
+    Tienda-Entrar
+}
+function Tienda-Entrar {
+    $k = $script:skin
+    $script:visitas++; $script:comprasVisita = 0; $script:toques = 0
+    $visitasTimer.Stop(); $visitasTimer.Start()
+    $script:modoTienda = $true; $script:modoSkins = $false
+    if ($script:visitas -ge 4) { Sebastian-Enfado (Azar $k.Entrar3); $script:visitas = 2 }
+    elseif ($script:visitas -ge 2) { Decir (Azar $k.Entrar2) }
+    else { Decir (Azar $k.Entrar) }
+    Mostrar-Pagina; $form.Invalidate()
+}
+function Tienda-Salir {
+    $k = $script:skin; $script:modoTienda = $false
+    if ($script:comprasVisita -eq 0) { Decir (Azar $k.SalirSinComprar) } else { Decir (Azar $k.Salir) }
+    Mostrar-Pagina; $form.Invalidate()
+}
+function Tienda-Comprar($it) {
+    $k = $script:skin
+    if ($script:investigacion -lt $it.Precio) { Decir (Azar $k.Pobre); Actor-Golpe 'S'; return }
+    $script:investigacion -= $it.Precio; $script:comprasVisita++
+    [void]$script:inventario.Add($it.Id); while ($script:inventario.Count -gt 5) { $script:inventario.RemoveAt(0) }
+    Sonido 'compra'
+    Flotante "-$($it.Precio)" 150 262 (C 255 190 70) 22 'Bahnschrift'
+    if ($it.Id -eq 'flash') {
+        # le enciende el Flash Beacon en la cara
+        Sonido 'flash'; $script:destello = 12; Actor-Golpe 'S'; Sacudir $form 8
+        Decir (Azar @('¡¡GAAAAAAAH!!', '*GEURH* ...No. Lo. Vuelvas. A. Hacer.'))
+    }
+    elseif ($it.Id -eq 'pilas') { Decir (Azar $k.ComprarPilas) }
+    elseif ($it.Escaso) { Decir (Azar $k.ComprarEscaso) }
+    else { Decir (Azar $k.Comprar) }
+    $form.Invalidate()
+}
+function Sebastian-Enfado($texto) {
+    $script:enfadoFx = 26; Actor-Golpe 'S'; Sacudir $form 14
+    Flotante 'GET. OUT!' 480 90 (C 255 40 40) 42 'Bahnschrift'
+    Decir $texto
+}
+
+
+##### FUNCIÓN Transicion-Vent — líneas 12531-12588
+function Transicion-Vent($final) {
+    $script:vFondo = Cargar-Img $script:skin.IntroImg
+    $script:vTienda = Cargar-Img $script:skin.FondoImg
+    $script:vSeb = Cargar-Img $script:skin.Gif
+    $script:iRecursos = @($script:vFondo, $script:vTienda, $script:vSeb)
+    $script:vLinea = 'SEBASTIAN: ' + (Azar $script:skin.Respiradero)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $cx = $W / 2; $cy = $H / 2
+        if ($p -lt 34) {
+            # dentro del conducto: avanzamos a gatas, con la linterna del casco
+            $z = 1.0 + $p * 0.04; $bob = [Math]::Sin($p * 0.9) * 7
+            if ($script:vFondo) { Imagen-Cubrir $g $script:vFondo (($W - $W * $z) / 2) ((($H - $H * $z) / 2) + $bob) ($W * $z) ($H * $z) 0.5 0.55 } else { $g.Clear((C 20 6 6)) }
+            # paredes del conducto en perspectiva
+            $m = New-Object System.Drawing.SolidBrush((ARGB 235 20 22 26)); $lin = New-Object System.Drawing.Pen((C 60 64 70), 3)
+            $ix = 150 + ($p % 6) * 2; $iy = 70
+            $g.FillPolygon($m, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 0)), (New-Object System.Drawing.PointF($W, 0)), (New-Object System.Drawing.PointF(($W - $ix), $iy)), (New-Object System.Drawing.PointF($ix, $iy))))
+            $g.FillPolygon($m, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, $H)), (New-Object System.Drawing.PointF($W, $H)), (New-Object System.Drawing.PointF(($W - $ix), ($H - $iy))), (New-Object System.Drawing.PointF($ix, ($H - $iy)))))
+            foreach ($q in @(@(0, 0, $ix, $iy), @($W, 0, ($W - $ix), $iy), @(0, $H, $ix, ($H - $iy)), @($W, $H, ($W - $ix), ($H - $iy)))) { $g.DrawLine($lin, [float]$q[0], [float]$q[1], [float]$q[2], [float]$q[3]) }
+            # remaches que pasan
+            for ($i = 0; $i -lt 6; $i++) { $d = (($i * 0.17 + $p * 0.03) % 1.0); $rx = $ix * (1 - $d); $ry = $iy * (1 - $d); $g.DrawLine($lin, [float]$rx, [float]($H - $ry), [float]($W - $rx), [float]($H - $ry)) }
+            $m.Dispose(); $lin.Dispose()
+            # linterna: todo oscuro salvo un círculo de luz
+            $mask = New-Object System.Drawing.Drawing2D.GraphicsPath; $mask.FillMode = 'Alternate'
+            $mask.AddRectangle((New-Object System.Drawing.RectangleF(-10, -10, ($W + 20), ($H + 20)))); $mask.AddEllipse([float]($cx - 170), [float]($cy - 110 + $bob), 340, 220)
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 225 0 0 0))), $mask); $mask.Dispose()
+            Texto-Contorno $g '*Gateando por la ventilación...*' 'Bahnschrift' 16 20 ($H - 34) (C 220 240 245) 3
+        } else {
+            # la tienda al otro lado
+            if ($script:vTienda) { Imagen-Cubrir $g $script:vTienda 0 0 $W $H 0.0 0.45 } else { $g.Clear((C 8 10 14)) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 0 10 16))), 0, 0, $W, $H)
+            # Sebastian se asoma desde la derecha
+            if ($script:vSeb -and $p -ge 40) {
+                $t = [Math]::Min(1.0, ($p - 40) / 10.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $sh = $H * 0.92; $sw = $script:vSeb.Width * $sh / $script:vSeb.Height
+                $g.DrawImage($script:vSeb, [float]($W + 20 - $e * ($sw + 80)), [float]($H - $sh + 8 + [Math]::Sin($p / 3.0) * 3), [float]$sw, [float]$sh)
+            }
+            # la rejilla se abre hacia arriba
+            if ($p -lt 46) {
+                $sube = [Math]::Max(0, ($p - 36) * 34)
+                $rej = New-Object System.Drawing.SolidBrush((C 50 54 60)); $bor = New-Object System.Drawing.Pen((C 22 24 28), 3)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), 0, (0 - $sube), $W, $H)
+                for ($y = 10; $y -lt $H; $y += 22) { $g.FillRectangle($rej, 30, ($y - $sube), ($W - 60), 12); $g.DrawRectangle($bor, 30, ($y - $sube), ($W - 60), 12) }
+                $g.DrawRectangle((New-Object System.Drawing.Pen((C 70 74 80), 10)), 20, (5 - $sube), ($W - 40), ($H - 10))
+                $rej.Dispose(); $bor.Dispose()
+            }
+            if ($p -ge 48) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 215 4 6 8))), 30, ($H - 52), ($W - 60), 40)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 190 200))), 30, ($H - 52), 4, 40)
+                $n = [Math]::Min($script:vLinea.Length, ($p - 48) * 3)
+                $g.DrawString($script:vLinea.Substring(0, $n), (FntP('Bahnschrift', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 235 245 248))), 44, ($H - 46))
+            }
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'conducto' }; if ($p -eq 35) { Sonido 'rejilla' }; if ($p -gt 70) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 76 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8786
+    }
+    if ($k.Estilo -eq 'kaiju') { Kaiju-Particulas }
+    if ($k.Estilo -in @('dod', 'pressure')) { Efectos-Caza }
+    if ($k.Estilo -eq 'teto') { Teto-Tick }
+    if ($k.Estilo -eq 'enfosi') { Enfosi-Tick }

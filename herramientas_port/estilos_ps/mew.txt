@@ -1,0 +1,308 @@
+##### ESTILO 'mew' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Cara, Decir, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1600
+'mew' {
+            # el callejón nocturno de la cinemática de Guillotina, con la farola
+            $g.Clear((C 20 16 18))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.62 0.55
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 50 60 10 20))), 0, 0, $W, $H)
+            Degradado $g 0 0 420 $H (ARGB 225 28 20 24) (ARGB 160 28 20 24) 0
+            Degradado $g 420 0 70 $H (ARGB 160 28 20 24) (ARGB 0 28 20 24) 0
+            Degradado $g 400 210 ($W - 400) ($H - 210) (ARGB 0 14 8 10) (ARGB 200 14 8 10) 90
+            # sombra bajo Guillotina
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), 470, 236, 250, 26)
+            # barra de tinta con arañazos y borde rojo
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 245 28 21 24))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 40 35))), 0, 52, $W, 4)
+            $ar = New-Object System.Drawing.Pen((C 150 60 50), 3); $ar.StartCap = 'Round'; $ar.EndCap = 'Round'
+            for ($i = 0; $i -lt 3; $i++) { $g.DrawLine($ar, ($W - 228 + $i * 12), 10, ($W - 240 + $i * 12), 42) }
+            $ar.Dispose()
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2281
+'mew' {
+            # nota de papel con borde de tinta irregular, como la interfaz de Mewgenics
+            $r2 = New-Object System.Random(5)
+            $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + 2), [float]($y + 1))), (New-Object System.Drawing.PointF([float]($x + $w * 0.5), [float]($y - 2))), (New-Object System.Drawing.PointF([float]($x + $w - 1), [float]($y + 2))), (New-Object System.Drawing.PointF([float]($x + $w + 1), [float]($y + $h - 2))), (New-Object System.Drawing.PointF([float]($x + $w * 0.4), [float]($y + $h + 1))), (New-Object System.Drawing.PointF([float]($x - 1), [float]($y + $h - 1))))
+            $somb = [System.Drawing.PointF[]]@($pts | ForEach-Object { New-Object System.Drawing.PointF(($_.X + 4), ($_.Y + 4)) })
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 14 8 10))), $somb)
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 246 236 210))), $pts)
+            $tinta = New-Object System.Drawing.Pen((C 20 14 16), 3); $tinta.LineJoin = 'Round'
+            $g.DrawPolygon($tinta, $pts); $tinta.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 160 200 60 50))), [float]($x + $w - 40), [float]($y - 8), 30, 12)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10296
+'mew' { Sonido-De $nombre 'golpe' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10346
+'mew' { for ($x = 0; $x -lt $W; $x += 20) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 62 44 52))), $x, 30, 10, $H) }; $cab = (C 28 21 24) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10403
+'mew' { $z = New-Object System.Drawing.Pen((C 200 40 35), 5); $z.StartCap = 'Round'; $z.EndCap = 'Round'; for ($i = 0; $i -lt 3; $i++) { $g.DrawLine($z, (40 + $i * 40), 40, (90 + $i * 40), 150) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10597
+'mew' {
+            if ($r -lt 50 -and $script:gVivo) { Guillotina-Ataque (Azar @('lanza', 'digiere', 'come')) (Azar $k.Idle) }
+            elseif ($r -lt 62 -and $script:gVivo -and $script:gFase2) { Guillotina-Ataque 'barriga' '*Se golpea la barriga. Tiembla todo el callejón.*' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14572
+'mew' { Decir '*Guillotina se ha comido un error. Lo digiere.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14682
+'mew' {
+            # tarjeta de papel con borde de tinta irregular y sombra
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear((C 46 33 40))
+            $r = New-Object System.Random([Math]::Abs($b.Text.GetHashCode()) % 9973)
+            $j = { [float](($r.NextDouble() - 0.5) * 3 * $Z) }
+            $x1 = 2 * $Z; $y1 = 2 * $Z; $x2 = $W - 5 * $Z; $y2 = $H - 5 * $Z
+            $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x1 + (& $j)), [float]($y1 + (& $j)))), (New-Object System.Drawing.PointF([float]($x2 + (& $j)), [float]($y1 + (& $j)))), (New-Object System.Drawing.PointF([float]($x2 + (& $j)), [float]($y2 + (& $j)))), (New-Object System.Drawing.PointF([float]($x1 + (& $j)), [float]($y2 + (& $j)))))
+            $somb = [System.Drawing.PointF[]]@($pts | ForEach-Object { New-Object System.Drawing.PointF(($_.X + 3 * $Z), ($_.Y + 3 * $Z)) })
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 18 10 12))), $somb)
+            $papel = if ($hover) { (C 228 96 72) } else { (C 246 236 210) }
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush($papel)), $pts)
+            $tinta = New-Object System.Drawing.Pen((C 20 14 16), [float](2.5 * $Z)); $tinta.LineJoin = 'Round'
+            $g.DrawPolygon($tinta, $pts); $tinta.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 25 18 20))), (New-Object System.Drawing.RectangleF(0, 0, ($W - 3 * $Z), ($H - 3 * $Z))), $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15103
+'mew' { Guillotina-Ataque 'come' $linea }
+
+##### RAMA del switch en function Lanzar — línea 15191
+'mew' { Decir "*No encuentra $($item.Nombre). Se come la versión web.*" }
+
+##### RAMA del switch en function Lanzar — línea 15231
+'mew' { Decir "*Busca $($item.Nombre) por todas partes. No está. Se enfada.*" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15338
+'mew' { Transicion-Boss $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20665
+'mew' {
+                    # fase 2: el callejón late en rojo
+                    if ($script:gFase2 -and $script:gVivo) {
+                        $al = [int](45 + [Math]::Sin($script:fase * 2) * 30)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 200, 20, 20))), 400, 56, ($W - 400), ($H - 56))
+                    }
+                    # barra de vida de jefa con calavera
+                    $hx = 432; $hy = 62; $hw = 314
+                    $placa = Ruta-Redonda ($hx - 4) ($hy - 3) ($hw + 8) 28 12
+                    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(230, 24, 18, 20))), $placa)
+                    $g.DrawPath((New-Object System.Drawing.Pen((C 120 40 35), 2.5)), $placa); $placa.Dispose()
+                    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 240 228 200))), ($hx), ($hy), 22, 22)
+                    $g.FillEllipse([System.Drawing.Brushes]::Black, ($hx + 5), ($hy + 7), 5, 6); $g.FillEllipse([System.Drawing.Brushes]::Black, ($hx + 12), ($hy + 7), 5, 6)
+                    $g.FillRectangle([System.Drawing.Brushes]::Black, ($hx + 8), ($hy + 16), 6, 2)
+                    $bx = $hx + 28; $bw = $hw - 32
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 22 22))), $bx, ($hy + 3), $bw, 16)
+                    $frac = if ($script:gMax -gt 0) { [Math]::Max(0, $script:gHP) / $script:gMax } else { 0 }
+                    $colVida = if ($script:gFase2) { (C 240 90 30) } else { (C 200 35 35) }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush($colVida)), $bx, ($hy + 3), [int]($bw * $frac), 16)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 255, 255, 255))), $bx, ($hy + 3), [int]($bw * $frac), 5)
+                    $etq = if (-not $script:gVivo) { 'GUILLOTINA  DERROTADA' } elseif ($script:gFase2) { "¡GUILLOTINA FURIOSA!  $($script:gHP)/$($script:gMax)" } else { "GUILLOTINA  $($script:gHP)/$($script:gMax)" }
+                    Texto-Contorno $g $etq 'EdmundMcMillen_INTLv4' 14 ($bx + 6) ($hy + 2) (C 255 250 235) 3
+                    # radio y gatos engullidos
+                    Texto-Contorno $g 'WMEW 99.9' 'EdmundMcMillen_INTLv4' 15 16 277 (C 215 75 60) 3
+                    Texto-Contorno $g "GATOS ENGULLIDOS: $($script:gComidos)" 'EdmundMcMillen_INTLv4' 14 128 278 (C 240 228 200) 3
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20796
+'mew' { Golpe-Guillotina }
+
+##### RAMA del switch en function Construir-UI — línea 21086
+'mew' { Golpe-Guillotina }
+
+##### SECCIÓN líneas 2745-2804
+# ================= GUILLOTINA: VIDA Y FURIA =================
+$script:gHP = 400; $script:gMax = 400; $script:gFase2 = $false; $script:gVivo = $true
+$revTimer = New-Object System.Windows.Forms.Timer
+$revTimer.Interval = 5000
+$revTimer.Add_Tick({
+    $revTimer.Stop()
+    if ($script:skin.Estilo -ne 'mew') { return }
+    $script:gHP = 400; $script:gMax = 400; $script:gFase2 = $false; $script:gVivo = $true
+    if ($script:pb) { $script:pb.Image = (Img-Base) }
+    $a = $script:actores['G']; if ($a) { $a.Visible = $true; $a.Alfa = 1.0; $a.Base = 'main'; Actor-Pose 'G' 'clic' 2600 }
+    Sonido 'intro'; Sacudir $form 10
+    Decir 'WMEW 99.9: ¡Guillotina ha vuelto, buscando venganza!'
+    $form.Invalidate()
+})
+$script:gComidos = 0
+function Golpe-Guillotina {
+    if (-not $script:gVivo) { Decir '*Ya no está. Pero volverá.*'; return }
+    $d = $Rnd.Next(15, 41)
+    $script:gHP -= $d
+    Actor-Golpe 'G'
+    Flotante "-$d" $Rnd.Next(540, 620) $Rnd.Next(90, 130) (C 255 90 70) 32 'EdmundMcMillen_INTLv4'
+    if (-not $script:gFase2 -and $script:gHP -le 200) {
+        # igual que en el juego: se enfurece, cura 50 y gana 100 de vida máxima
+        $script:gFase2 = $true; $script:gHP += 50; $script:gMax += 100
+        $a = $script:actores['G']; if ($a) { $a.Base = 'furiosa' }
+        Sonido 'furia'; Sonido 'intro'; Cara 'clic' 2600; Sacudir $form 14
+        Flotante '¡FURIOSA!' 500 96 (C 255 60 40) 42 'EdmundMcMillen_INTLv4'
+        Decir 'WMEW 99.9: ¡Está FURIOSA! ¡Recupera 50 de vida y crece todavía más!'
+    } elseif ($script:gHP -le 0) {
+        $script:gHP = 0; $script:gVivo = $false
+        Sonido 'muere'
+        if ($script:pb) { $caraTimer.Stop(); $script:pb.Image = $null }
+        $a = $script:actores['G']; if ($a) { $a.Visible = $false }
+        Flotante 'K.O.' 540 110 (C 255 60 50) 48 'EdmundMcMillen_INTLv4'
+        Decir '*Guillotina cae rodando...* ¡La has derrotado! Por ahora.'
+        $revTimer.Start()
+    } else {
+        if ($script:gFase2) { Sonido 'golpef' } else { Sonido 'golpe' }
+        Cara 'herida' 1300
+        Decir "-$d HP. $(Azar $script:skin.Clic)"
+    }
+    $form.Invalidate()
+}
+# ataques y gestos de Guillotina (en reposo o al abrir apps)
+function Guillotina-Ataque($tipo, $texto) {
+    if (-not $script:gVivo -or (Ocupado)) { return }
+    switch ($tipo) {
+        'come' {
+            $script:gComidos++
+            if ($script:gFase2) { Cara 'inhalaf' 2600 } else { Cara 'inhala' 2600 }
+            Sonido 'comer'; Flotante '*ÑAM*' 470 100 (C 255 236 200) 30 'EdmundMcMillen_INTLv4'
+        }
+        'lanza' { Cara 'lanza' 2200; Sonido 'lanza'; Flotante '¡ALLÁ VA!' 520 90 (C 255 236 200) 26 'EdmundMcMillen_INTLv4' }
+        'digiere' { Cara 'digiere' 2600; Sonido 'digiere'; Flotante '*BURP*' 560 110 (C 200 240 140) 28 'EdmundMcMillen_INTLv4' }
+        'barriga' { Cara 'barriga' 2000; Sonido 'barriga'; Sacudir $form 12; Flotante '¡BUM!' 540 150 (C 255 120 60) 40 'EdmundMcMillen_INTLv4' }
+    }
+    if ($texto) { Decir $texto }
+    $form.Invalidate()
+}
+
+
+##### FUNCIÓN Cierre-Mandibula — líneas 11475-11481
+function Cierre-Mandibula($t) {
+    if ($t -lt 0) { return 0.0 }
+    if ($t -lt 220) { $q = $t / 220.0; return $q * $q }
+    if ($t -lt 380) { return 1.0 - 0.45 * (($t - 220) / 160.0) }
+    if ($t -lt 560) { return 0.55 + 0.45 * (($t - 380) / 180.0) }
+    return 1.0
+}
+
+##### FUNCIÓN Dibujar-Mandibula — líneas 11458-11473
+function Dibujar-Mandibula($g, $W, $H, $c) {
+    $n = 9; $tw = $W / $n; $th = 46; $neg = [System.Drawing.Brushes]::Black
+    $modo = $g.SmoothingMode; $g.SmoothingMode = 'None'   # sin suavizado: así no quedan rayas entre los dientes
+    $yb = -$th + $c * ($H / 2 - $th / 2 + $th)          # borde de abajo de la mandíbula de arriba
+    $yt = $H + $th - $c * ($H / 2 - $th / 2 + $th)      # borde de arriba de la mandíbula de abajo
+    $g.FillRectangle($neg, 0, 0, [float]$W, [float][Math]::Max(0, $yb))
+    $g.FillRectangle($neg, 0, [float]$yt, [float]$W, [float][Math]::Max(0, $H - $yt))
+    for ($i = -1; $i -le $n; $i++) {
+        $x = $i * $tw
+        $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x, [float]$yb)), (New-Object System.Drawing.PointF([float]($x + $tw), [float]$yb)), (New-Object System.Drawing.PointF([float]($x + $tw / 2), [float]($yb + $th)))))
+        $x2 = $x + $tw / 2
+        $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x2, [float]$yt)), (New-Object System.Drawing.PointF([float]($x2 + $tw), [float]$yt)), (New-Object System.Drawing.PointF([float]($x2 + $tw / 2), [float]($yt - $th)))))
+    }
+    if ($c -ge 0.999) { $g.FillRectangle($neg, 0, 0, [float]$W, [float]$H) }
+    $g.SmoothingMode = $modo
+}
+
+##### FUNCIÓN Transicion-Boss — líneas 11482-11560
+function Transicion-Boss($final) {
+    $k = $script:skin
+    $script:bFotos = @($k.IntroFotos | ForEach-Object { Cargar-Img $_ } | Where-Object { $_ })
+    $script:bJefa = Cargar-Img $k.IntroJefa; $script:bGui = Cargar-Img $k.IntroGuillotina
+    $script:bCartel = Cargar-Img $k.IntroCartel; $script:bMarco = Cargar-Img $k.IntroMarco
+    $script:iRecursos = @($script:bFotos) + @($script:bJefa, $script:bGui, $script:bCartel, $script:bMarco)
+    $script:bT0 = 0; $script:bHechos = @{}; $script:bAudio = $null; $script:bSaltar = $false
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $T = $GuiTiempos
+        $ms = if ($script:bT0 -gt 0) { [Environment]::TickCount - $script:bT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        # temblor: al cambiar de foto, al aterrizar ella y al caer el cartel
+        $sx = 0; $sy = 0
+        $temblor = ($ms -lt $T.Jefa -and ($ms % $T.CambioFoto) -lt 120) -or ($ms -ge $T.Aterriza -and $ms -lt $T.Aterriza + 450) -or ($ms -ge $T.Cartel -and $ms -lt $T.Cartel + 350)
+        if ($temblor) { $sx = $Rnd.Next(-7, 8); $sy = $Rnd.Next(-5, 6) }
+        $st = $g.Save(); $g.TranslateTransform([float]$sx, [float]$sy)
+        if ($ms -lt $T.Jefa) {
+            # 1) las fotos del callejón pasan rápido, cada una con un poco de zoom
+            if ($script:bFotos.Count -gt 0) {
+                $i = [int][Math]::Floor($ms / $T.CambioFoto) % $script:bFotos.Count; $q = ($ms % $T.CambioFoto) / $T.CambioFoto
+                [void](Dibujar-Cubriendo $g $script:bFotos[$i] $W $H (1.03 + 0.07 * $q) 0.5 0.5)
+            }
+            if (($ms % $T.CambioFoto) -lt 70) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 255, 255, 255))), -10, -10, ($W + 20), ($H + 20)) }
+        } elseif ($script:bJefa) {
+            # 2) el callejón de la jefa, acercándose poco a poco a la farola; ella cae bajo la luz
+            $z = 1.02 + [Math]::Min(1.0, ($ms - $T.Jefa) / 7000.0) * 0.14
+            $m = Dibujar-Cubriendo $g $script:bJefa $W $H $z $GuiFarola.X 0.5
+            if ($script:bGui -and $ms -ge $T.Cae) {
+                $gh = $GuiFarola.Alto * $script:bJefa.Height * $m.S; $gw = $script:bGui.Width * $gh / $script:bGui.Height
+                $cx = $m.X + $GuiFarola.X * $script:bJefa.Width * $m.S; $suelo = $m.Y + $GuiFarola.Suelo * $script:bJefa.Height * $m.S
+                $tc = [Math]::Min(1.0, ($ms - $T.Cae) / [double]($T.Aterriza - $T.Cae)); $caida = (1 - $tc * $tc) * ($suelo + 20)   # ojo: $T son los tiempos (PowerShell no distingue mayúsculas)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](110 * $tc), 0, 0, 0))), [float]($cx - $gw * 0.45), [float]($suelo - 9), [float]($gw * 0.9), 16)
+                $g.DrawImage($script:bGui, [float]($cx - $gw / 2), [float]($suelo - $gh - $caida), [float]$gw, [float]$gh)
+                # polvo al aterrizar
+                if ($ms -ge $T.Aterriza -and $ms -lt $T.Aterriza + 600) {
+                    $q = ($ms - $T.Aterriza) / 600.0
+                    foreach ($dx in @(-1, 1)) { for ($j = 0; $j -lt 3; $j++) { $r = 10 + $q * 22 + $j * 5; $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](120 * (1 - $q)), 200, 200, 200))), [float]($cx + $dx * ($gw * 0.42 + $q * 40 + $j * 14) - $r / 2), [float]($suelo - $r * 0.8), [float]$r, [float]($r * 0.7)) } }
+                }
+            }
+        }
+        # el marco de cables, postes y basura por delante de todo
+        if ($script:bMarco) { [void](Dibujar-Cubriendo $g $script:bMarco $W $H 1.0 0.5 0.5) }
+        $g.Restore($st)
+        # 3) el cartel de papel cae de golpe
+        if ($script:bCartel -and $ms -ge $T.Cartel) {
+            $q = ($ms - $T.Cartel) / 160.0; $esc = 1.0 + 0.9 * [Math]::Max(0.0, 1 - $q)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]([Math]::Min(1.0, $q) * 120), 0, 0, 0))), 0, 0, $W, $H)
+            $ch = $H * 0.74; $cw = $script:bCartel.Width * $ch / $script:bCartel.Height
+            $st = $g.Save(); $g.TranslateTransform([float]($W / 2 + $sx), [float]($H / 2 + $sy)); $g.RotateTransform(-2); $g.ScaleTransform([float]$esc, [float]$esc)
+            $g.DrawImage($script:bCartel, [float](-$cw / 2), [float](-$ch / 2), [float]$cw, [float]$ch)
+            $g.Restore($st)
+        }
+        # 4) la mandíbula se come la pantalla
+        if ($ms -ge $T.Mordisco) { Dibujar-Mandibula $g $W $H (Cierre-Mandibula ($ms - $T.Mordisco)) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $T = $GuiTiempos
+        if ($p -eq 1) {
+            $script:bT0 = [Environment]::TickCount
+            # la radio; se guarda el reproductor para poder pararla si se salta la intro
+            if ($script:aj.Sonido) { $n = $script:reproductores.Count; Sonido 'radio'; if ($script:reproductores.Count -gt $n -or $script:reproductores.Count -ge 12) { $script:bAudio = $script:reproductores[$script:reproductores.Count - 1] } }
+        }
+        $ms = [Environment]::TickCount - $script:bT0
+        foreach ($ev in @(@($T.Aterriza, 'golpe'), @($T.Cartel, 'intro'), @(($T.Mordisco + 220), 'mordisco'), @(($T.Mordisco + 560), 'mordisco2'))) {
+            if ($ms -ge $ev[0] -and -not $script:bHechos.ContainsKey($ev[1])) { $script:bHechos[$ev[1]] = $true; Sonido ($ev[1] -replace '2$', '') }
+        }
+        if ($script:bSaltar -or $ms -ge $T.Fin) {
+            if ($script:bSaltar -and $script:bAudio) { try { $script:bAudio.Stop() } catch {} }
+            if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    # un clic salta la intro
+    $script:iOv.Add_MouseDown({ $script:bSaltar = $true })
+    $script:iOv.Cursor = 'Hand'
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2706
+function Img-Base {
+    if ($script:skin.Estilo -eq 'kaiju' -and $script:kFin -and $script:kGanadora -eq 'Z') { return $null }
+    if ($script:skin.Estilo -eq 'mew') {
+        if (-not $script:gVivo) { return $null }
+        if ($script:gFase2) { return $script:imgs.fase2 }
+--- línea 2751
+$revTimer.Add_Tick({
+    $revTimer.Stop()
+    if ($script:skin.Estilo -ne 'mew') { return }
+    $script:gHP = 400; $script:gMax = 400; $script:gFase2 = $false; $script:gVivo = $true
+    if ($script:pb) { $script:pb.Image = (Img-Base) }
+--- línea 20777
+        }
+    }
+    $ancho = if ($k.Estilo -in @('tele', 'mew', 'oeste', 'culto', 'kaiju', 'femta')) { 4 } else { 3 }
+    $pen = New-Object System.Drawing.Pen($k.Borde, $ancho)
+    $g.DrawRectangle($pen, 1, 1, $W - 3, $H - 3); $pen.Dispose()

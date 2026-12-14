@@ -1,0 +1,249 @@
+##### ESTILO 'todd' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2070
+'todd' {
+            # el escenario del videoclip (la gala del E3): oscurecido detrás de los botones y entero en la escena
+            $g.Clear((C 20 10 10))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 175 12 6 6))), 0, 0, $W, $H)
+            Imagen-Cubrir $g $k.FondoImg 404 56 352 220 0.5 0.45
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 245 245 245), 3)), 404, 56, 352, 220)
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 215 16 12 12))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 245 245 245), 2)), $pan); $pan.Dispose()
+            # barra de arriba: el telón rojo del escenario con sus focos
+            Degradado $g 0 0 $W 52 (C 150 24 24) (C 70 8 10) 90
+            $pl = New-Object System.Drawing.Pen((ARGB 70 0 0 0), 3); for ($x = 6; $x -lt $W; $x += 22) { $g.DrawLine($pl, $x, 0, $x, 50) }; $pl.Dispose()
+            foreach ($fo in @(520, 610, 700)) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 220 240 248 255))), ($fo - 7), 2, 14, 9) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 245 245 245))), 0, 50, $W, 3)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2467
+'todd' {
+            # bocadillo de papel recortado, con el rojo del telón
+            $r = Ruta-Redonda $x $y $w $h 8
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 250 255 255 255))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 150 24 24), 2)), $r); $r.Dispose()
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10317
+'todd' { Sonido-De $nombre 'works' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10371
+'todd' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 110 20 20), (C 24 8 8), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 16 12 12) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10426
+'todd' { Texto-Contorno $g 'IT JUST WORKS' 'Arial Black' 16 14 (140 - (14 - $fx) * 6) (C 245 245 245) 4 ([Math]::Min(255, $fx * 18)) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10681
+'todd' { Td-Gesto; Decir (Azar $k.Idle) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14597
+'todd' { Decir 'Algo se ha roto. ...No es un bug: es una característica. It just works.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14947
+'todd' {
+            # botón de esmoquin: negro con borde blanco de papel; al pasar el ratón, dorado
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 20 10 10) } else { (C 16 12 12) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 5 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 230 190 90) } else { (C 22 20 22) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 245 245 245), [float](1.8 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 20 14 10) } else { (C 245 245 245) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15171
+'todd' { Td-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15217
+'todd' { Decir "¿No tienes $($item.Nombre)? Te abro la web. Dieciséis veces más detalle. It just works." }
+
+##### RAMA del switch en function Lanzar — línea 15258
+'todd' { Td-Bug; Decir "$($item.Nombre) no está. No es un bug: es una característica. Ya lo arreglarán los modders. Gratis." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15373
+'todd' { Transicion-Todd $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20300
+'todd' { Td-Pintar $g $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20826
+'todd' { Td-Clic }
+
+##### SECCIÓN líneas 7171-7296
+# ================= TODD HOWARD (It Just Works, The Chalkeaters): IT JUST WORKS =================
+# Ficha en lore\personajes\Todd Howard.md. La versión parodia del videoclip de The Chalkeaters: una marioneta de papel
+# recortado sobre el escenario del E3. Piezas recortadas del vídeo (skins\todd): cabeza.png, cabeza_habla.png (la mandíbula
+# bajada, como la mueve el vídeo), cuerpo.png (el esmoquin), mano.png y mano_izq.png. Cada pieza va en su palito.
+# - La marioneta se balancea siempre; mientras escribe el bocadillo abre y cierra la boca y da botecitos.
+# - Cada app: sello "IT JUST WORKS" con su voz (works.mp3) y a veces sale un BUG en el escenario (le da igual).
+# - Cada 5 apps relanza Skyrim en una plataforma nueva.
+# - Clic: gesto de presentador con la mano y una frase.
+$TdTiempos = @{ Gesto = 1300; Sello = 1500; Bug = 4200; Edicion = 4200; CadaSkyrim = 5; BugProb = 35; Boca = 130 }
+$TdBugs = @('T-POSE', 'CABALLO EN EL TEJADO', 'GIGANTE AL ESPACIO', 'NPC DENTRO DE LA PARED', 'TEXTURA SIN CARGAR', 'CUBO EN LA CABEZA', 'CARRO VOLADOR', 'NPC DUPLICADO')
+$TdEdiciones = @('Edición Nevera', 'para tu microondas', 'en una calculadora', 'Edición Legendaria Aniversario', 'para Alexa', 'en un test de embarazo', 'VR 2', 'para el reloj de tu abuela')
+$script:td = $null; $script:tdP = $null; $script:tdK = 0
+function Td-Reset { if (-not $script:td) { $script:td = @{ Apps = 0; Bugs = 0; Skyrims = 0; Gesto = 0; Sello = 0; Bug = $null; Edicion = $null; HudClave = '' } } }
+# cada pieza se reescala UNA vez al tamaño con que sale en pantalla (escala de la marioneta x escala del panel) y se guarda
+# con su ancho y alto en coordenadas del panel. Td-Pintar las usa directamente: en PowerShell cada llamada a una función
+# cuesta, y con una función por pieza la escena tardaba el doble.
+$TdEscala = 0.43
+function Td-Piezas {
+    if ($script:tdP -and $script:tdK -eq $script:K) { return $script:tdP }
+    Td-Soltar-Piezas
+    $P = @{}; $f = $TdEscala * $script:K
+    foreach ($n in @('cabeza', 'cabeza_habla', 'cuerpo', 'mano', 'mano_izq')) {
+        $org = Cargar-Img "skins\todd\$n.png"; if (-not $org) { continue }
+        $bmp = New-Object System.Drawing.Bitmap([int][Math]::Max(1, $org.Width * $f), [int][Math]::Max(1, $org.Height * $f), [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+        $gb = [System.Drawing.Graphics]::FromImage($bmp); $gb.InterpolationMode = 'HighQualityBicubic'; $gb.PixelOffsetMode = 'HighQuality'
+        $gb.DrawImage($org, 0, 0, $bmp.Width, $bmp.Height); $gb.Dispose(); $org.Dispose()
+        $P[$n] = @{ I = $bmp; W = [float]($bmp.Width / $script:K); H = [float]($bmp.Height / $script:K) }
+    }
+    $script:tdP = $P; $script:tdK = $script:K
+    return $P
+}
+function Td-Soltar-Piezas { if ($script:tdP) { foreach ($pz in @($script:tdP.Values)) { $pz.I.Dispose() } }; $script:tdP = $null; $script:tdK = 0 }
+function Td-Liberar { Td-Soltar-Piezas; $script:td = $null }
+function Td-Gesto { Td-Reset; $script:td.Gesto = [Environment]::TickCount; Invalidar-Escena }
+function Td-Bug {
+    Td-Reset; $e = $script:td; $e.Bugs++
+    $e.Bug = @{ Txt = (Azar $TdBugs); T0 = [Environment]::TickCount; X = 410 + $Rnd.Next(0, 16); Y = 62 + $Rnd.Next(0, 14) }
+}
+function Td-App($linea) {
+    Td-Reset; $e = $script:td; $k = $script:skin; $ahora = [Environment]::TickCount
+    $e.Apps++; $e.Gesto = $ahora; $e.Sello = $ahora
+    Sonido 'works'
+    if ($e.Apps % $TdTiempos.CadaSkyrim -eq 0) {
+        $e.Skyrims++; $ed = Azar $TdEdiciones
+        $e.Edicion = @{ Txt = "SKYRIM $($ed.ToUpper())"; T0 = $ahora }
+        Decir-Fijo ((Azar $k.Relanzar) -f "Skyrim $ed") 'x' 1500
+    } elseif ($Rnd.Next(100) -lt $TdTiempos.BugProb) { Td-Bug; Decir (Azar $k.Bug) }
+    else { Decir $linea }
+    Invalidar-Escena
+}
+function Td-Clic { Td-Gesto; Decir (Azar $script:skin.Clic) }
+function Td-Tick {
+    Td-Reset; $e = $script:td; $ahora = [Environment]::TickCount
+    if ($e.Bug -and $ahora - $e.Bug.T0 -gt $TdTiempos.Bug) { $e.Bug = $null }
+    if ($e.Edicion -and $ahora - $e.Edicion.T0 -gt $TdTiempos.Edicion) { $e.Edicion = $null }
+    Invalidar-Escena   # la marioneta se mueve siempre
+    $clave = "$($e.Bugs)|$($e.Skyrims)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; $Z = $script:K; $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](410 * $Z), [int](50 * $Z)))) }
+}
+function Td-Pintar($g, $W, $H) {
+    Td-Reset; $e = $script:td; $ahora = [Environment]::TickCount
+    $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'Bilinear'
+    $hablando = $script:twPos -lt $script:twTexto.Length
+    $cx = 600.0
+    $P = Td-Piezas; $Kz = $script:K
+    $cue = $P['cuerpo']; $mD = $P['mano']; $mI = $P['mano_izq']
+    $cab = if ($hablando -and ([Math]::Floor($ahora / $TdTiempos.Boca) % 2 -eq 1)) { $P['cabeza_habla'] } else { $P['cabeza'] }
+    # gesto: la mano que presenta sube en arco hacia la pantalla y vuelve
+    $qg = ($ahora - $e.Gesto) / [double]$TdTiempos.Gesto
+    $gest = if ($e.Gesto -gt 0 -and $qg -ge 0 -and $qg -lt 1) { [Math]::Sin($qg * [Math]::PI) } else { 0.0 }
+    $by = 160 + [Math]::Sin($ahora / 450.0) * 1.5
+    $hb = if ($hablando) { -4 * [Math]::Abs([Math]::Sin($ahora / 160.0)) } else { 1.5 * [Math]::Sin($ahora / 520.0) }
+    $mdx = $cx - 128 - 22 * $gest; $mdy = 196 - 36 * $gest + 2 * [Math]::Sin($ahora / 380.0)
+    $mix = $cx + 50; $miy = 204 + 2 * [Math]::Sin($ahora / 410.0 + 1)
+    # toda la marioneta se mece de lado a lado (solo dentro de la escena)
+    $gs = $g.Save()
+    $g.SetClip((New-Object System.Drawing.RectangleF(404, 56, 352, 220)))
+    $g.TranslateTransform([float][Math]::Round(4 * [Math]::Sin($ahora / 700.0)), 0)
+    # los palitos, detrás de todo
+    $palo = New-Object System.Drawing.Pen((C 245 245 245), 4)
+    if ($mD) { $px = $mdx + $mD.W * 0.83; $g.DrawLine($palo, [float]$px, [float]($mdy + $mD.H - 4), [float]($px + 6), 290) }
+    if ($mI) { $px = $mix + $mI.W * 0.17; $g.DrawLine($palo, [float]$px, [float]($miy + $mI.H - 4), [float]($px - 6), 290) }
+    $palo.Dispose()
+    # cuerpo, cabeza y manos (en píxeles enteros: así se copian sin recalcular)
+    if ($cue) { $g.DrawImage($cue.I, [float]([Math]::Round(($cx - $cue.W / 2) * $Kz) / $Kz), [float]([Math]::Round($by * $Kz) / $Kz), $cue.W, $cue.H) }
+    if ($cab) { $g.DrawImage($cab.I, [float]([Math]::Round(($cx - $cab.W / 2 + 2) * $Kz) / $Kz), [float]([Math]::Round(($by - 102 + $hb) * $Kz) / $Kz), $cab.W, $cab.H) }
+    if ($mI) { $g.DrawImage($mI.I, [float]([Math]::Round($mix * $Kz) / $Kz), [float]([Math]::Round($miy * $Kz) / $Kz), $mI.W, $mI.H) }
+    if ($mD) { $g.DrawImage($mD.I, [float]([Math]::Round($mdx * $Kz) / $Kz), [float]([Math]::Round($mdy * $Kz) / $Kz), $mD.W, $mD.H) }
+    $g.Restore($gs)
+    # sello IT JUST WORKS
+    $qs = $ahora - $e.Sello
+    if ($e.Sello -gt 0 -and $qs -lt $TdTiempos.Sello) {
+        $al = [int](255 * [Math]::Max(0.0, [Math]::Min(1.0, ($TdTiempos.Sello - $qs) / 400.0)))
+        $sc = 1.0 + 0.6 * [Math]::Max(0.0, 1 - $qs / 160.0)
+        $gs = $g.Save(); $g.TranslateTransform(500, 96); $g.RotateTransform(-9); $g.ScaleTransform([float]$sc, [float]$sc)
+        Texto-Contorno $g 'IT JUST WORKS' 'Arial Black' 20 -92 -16 (C 245 245 245) 6 $al
+        $g.Restore($gs)
+    }
+    # el bug: un cartel de aviso que tiembla en el escenario
+    if ($e.Bug) {
+        $dx = if ($script:aj.Epilepsia) { 0 } else { $Rnd.Next(-2, 3) }
+        $txb = "BUG: $($e.Bug.Txt)"; $fb = FntP('Arial Black', 8)
+        $tw = $g.MeasureString($txb, $fb).Width + 10; $bx = [float]($e.Bug.X + $dx)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 20 10 10))), $bx, [float]$e.Bug.Y, [float]$tw, 20)
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 230 50 40), 2)), $bx, [float]$e.Bug.Y, [float]$tw, 20)
+        $g.DrawString($txb, $fb, (New-Object System.Drawing.SolidBrush((C 255 220 80))), [float]($bx + 5), [float]($e.Bug.Y + 3))
+    }
+    # nueva edición de Skyrim: un rótulo abajo en la escena
+    if ($e.Edicion) {
+        $qe = $ahora - $e.Edicion.T0; $q = [Math]::Max(0.0, [Math]::Min(1.0, [Math]::Min($qe / 220.0, ($TdTiempos.Edicion - $qe) / 300.0)))
+        $ry = 228 + 48 * (1 - $q)
+        $gs = $g.Save(); $g.SetClip((New-Object System.Drawing.RectangleF(404, 56, 352, 220)))
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 10 10 12))), 404, [float]$ry, 352, 48)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 230 190 90))), 404, [float]$ry, 352, 3)
+        $g.DrawString('¡NUEVO LANZAMIENTO!', (FntP('Arial Black', 8)), (New-Object System.Drawing.SolidBrush((C 230 190 90))), 412, [float]($ry + 4))
+        $g.DrawString($e.Edicion.Txt, (FntP('Arial Black', 9)), (New-Object System.Drawing.SolidBrush((C 245 245 245))), (New-Object System.Drawing.RectangleF(412, [float]($ry + 20), 340, 24)))
+        $g.Restore($gs)
+    }
+    # abajo a la izquierda: los bugs y los Skyrims que lleva
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 270, 402, 50)))) {
+        Texto-Contorno $g "BUGS: $($e.Bugs)" 'Arial Black' 11 16 280 (C 255 220 80) 3
+        Texto-Contorno $g "SKYRIMS LANZADOS: $($e.Skyrims)" 'Arial Black' 11 130 280 (C 245 245 245) 3
+        $g.DrawString('«It just works.»', (FntP('Segoe UI', 8, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 230 190 90))), 16, 300)
+    }
+}
+
+
+##### FUNCIÓN Transicion-Todd — líneas 14353-14378
+function Transicion-Todd($final) {
+    $script:hwImg = $null; $script:hwIdx = -1; $script:hwT0 = 0; $script:iRecursos = @()
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.InterpolationMode = 'HighQualityBilinear'
+        $k = $script:skin
+        $ms = if ($script:hwT0 -gt 0) { [Environment]::TickCount - $script:hwT0 } else { 0 }
+        $g.Clear((C 10 6 6))
+        # el fotograma que toca según el reloj (se carga solo el que hace falta)
+        $idx = [Math]::Min($k.IntroFotos - 1, [int][Math]::Floor($ms * $k.IntroFps / 1000.0))
+        if ($idx -ne $script:hwIdx) {
+            $nueva = Cargar-Img ('{0}\{1:000}.jpg' -f $k.IntroCarpeta, ($idx + 1))
+            if ($nueva) { if ($script:hwImg) { $script:hwImg.Dispose() }; $script:hwImg = $nueva; $script:hwIdx = $idx; $script:iRecursos = @($nueva) }
+        }
+        if ($script:hwImg) { $ih = $H; $iw = $ih * $script:hwImg.Width / $script:hwImg.Height; $g.DrawImage($script:hwImg, [float]($W / 2 - $iw / 2), 0, [float]$iw, [float]$ih) }
+        $resta = $TdIntro.Fin - $ms
+        if ($resta -lt 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 500.0)))) 10 6 6))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:hwT0 = [Environment]::TickCount; Sonido 'intro' }
+        $ms = [Environment]::TickCount - $script:hwT0
+        if ($ms -gt $TdIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 420 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8803
+    if ($k.Estilo -eq 'baka') { Tb-Tick }
+    if ($k.Estilo -eq 'capri') { Cp-Tick }
+    if ($k.Estilo -eq 'todd') { Td-Tick }
+    if ($k.Estilo -eq 'lobo') { Ag-Tick }
+    if ($k.Estilo -eq 'arana') { Vv-Tick }
+--- línea 20900
+    if ($k.Estilo -ne 'baka') { Tb-Musica-Off }
+    if ($k.Estilo -ne 'capri') { Cp-Liberar }
+    if ($k.Estilo -ne 'todd') { Td-Liberar }
+    if ($k.Estilo -ne 'lobo') { Ag-Musica-Off }
+    if ($k.Estilo -ne 'arana') { Vv-Musica-Off }
+--- línea 21043
+        # Triple Baka: guarda los bakas y los TRIPLE BAKA mientras sea la skin activa
+        if ($k.Estilo -eq 'capri') { Cp-Reset }
+        if ($k.Estilo -eq 'todd') { Td-Reset }
+        if ($k.Estilo -eq 'baka') { Tb-Reset } elseif ($script:tb -or $script:tbImg) { $script:tb = $null; Tb-Liberar }
+        # Artful: guarda sus trucos y aplausos mientras sea la skin activa

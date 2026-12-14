@@ -1,0 +1,314 @@
+##### ESTILO 'abismo' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Gif-Frame, Gif-Info, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen, Yt-Pastilla
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2169
+'abismo' {
+            # su escondite de la 4ª capa (del anime), oscurecido a la izquierda para los botones
+            $g.Clear((C 20 36 24))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.6 0.5
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 40 10 30 14))), 0, 0, $W, $H)
+            # panel de pergamino detrás de los botones
+            $pan = Ruta-Redonda 8 62 394 ($H - 68) 10
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 150 20 34 22))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 150 120 90), 2)), $pan); $pan.Dispose()
+            # barra de arriba: cuero marrón con una cuerda de silbatos de explorador
+            Degradado $g 0 0 $W 52 (C 92 66 46) (C 64 44 30) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 236 170 190))), 0, 50, $W, 3)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 28 20))), 0, 53, $W, 2)
+            $cu = New-Object System.Drawing.Pen((C 200 170 120), 1.5)
+            $g.DrawBezier($cu, 330, 10, 380, 22, 470, 22, 520, 10); $cu.Dispose()
+            $cols = @((C 210 50 50), (C 70 120 210), (C 200 200 220), (C 30 30 34), (C 250 250 250))
+            for ($i = 0; $i -lt 5; $i++) { Dibujar-Silbato $g (346 + $i * 34) (18 + [Math]::Sin(($i + 0.5) / 5.0 * [Math]::PI) * 4) $cols[$i] }
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2493
+'abismo' {
+            # nota de papel de explorador, con una esquina doblada
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 110 0 0 0))), (Ruta-Redonda ($x + 3) ($y + 3) $w $h 6))
+            $r = Ruta-Redonda $x $y $w $h 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 246 236 212))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 120 92 66), 1.6)), $r); $r.Dispose()
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 220 200 168))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $w - 12), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $w), [float]($y + 12))), (New-Object System.Drawing.PointF([float]($x + $w - 12), [float]($y + 12)))))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10308
+'abismo' { Sonido-De $nombre 'brillo' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10364
+'abismo' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 40 70 44), (C 18 34 22), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 78 56 40) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10419
+'abismo' { $p = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(220, $fx * 16), 210, 255, 220), 2); for ($i = 0; $i -lt 6; $i++) { $xx = 20 + $i * 36; $g.DrawLine($p, $xx, ($H - (14 - $fx) * 14), ($xx + 6), ($H - (14 - $fx) * 14 - 40)) }; $p.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10736
+'abismo' {
+            if ($r -lt 30) { Nn-Cara 'sentado' 6000; Decir (Azar $k.Idle) }
+            elseif ($r -lt 42) { Sonido 'burbujas'; Nn-Reset; $script:nn.Vapor = 40; Nn-Cara 'mastica' 3000; Decir (Azar @('*Remueve la olla.* Glup. Glup. Eso es buena señal. Creo.', '*Prueba el estofado con una cuchara larga.* ...le falta algo. Le faltan muchas cosas.', 'Si oyes burbujas, es el estofado. Si oyes otra cosa, no es el estofado. Corre.')) }
+            elseif ($r -lt 52) { Nn-Cara 'triste' 5000; Decir (Azar @('*Mira el muñeco de pájaro un buen rato.* ...lo cosí yo. Para alguien que quería mucho.', 'Mitty decía que todo vuelve al Abismo. Yo no me lo creo del todo. Pero me gusta pensarlo.', 'Algún día cocinaré algo rico de verdad. Por si nos volvemos a ver. Nnaa.')) }
+            elseif ($r -lt 62) { Nn-Cara 'risa' 4000; Decir (Azar @('*Se ríe sola de algo.* Me he acordado de Reg cuando probó mi estofado. Puso una cara...', 'Riko se quedó dormida encima de un libro de setas. Igual que yo. Somos unos sabios.')) }
+            elseif ($r -lt 70) { Nn-Cara 'nnaa' 2000; Sonido 'silbato'; Decir (Azar @('¿Has oído eso? Un silbato. Hay exploradores cerca. Me escondo. *No se esconde.*', '¡Nnaa! *Da un respingo.* ...era una seta cayéndose. Nada.')) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14585
+'abismo' { Decir 'Algo se ha roto. Nnaa. Le pongo una venda y listo.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14856
+'abismo' {
+            # botón de pergamino con borde de cuero; al pasar el ratón, rosa como su ropa
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 78 56 40) } else { (C 32 44 32) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 7 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 236 170 190) } elseif ($enBarra) { (C 64 46 32) } else { (C 246 236 212) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen($(if ($enBarra) { (C 236 170 190) } else { (C 92 70 52) }), [float](2 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($enBarra -and -not $hover) { (C 252 240 214) } else { (C 60 44 34) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15156
+'abismo' { Nn-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15205
+'abismo' { Decir "No tienes $($item.Nombre). Te abro la web. Es como mandar un globo de correo: llega igual, pero más tarde." }
+
+##### RAMA del switch en function Lanzar — línea 15245
+'abismo' { Nn-Cara 'nnaa' 2000; Decir "No encuentro $($item.Nombre). Se habrá caído al Abismo. Lo que cae ahí no vuelve." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15355
+'abismo' { Transicion-Nanachi $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20428
+'abismo' {
+                    $e = $script:nn
+                    # los hilos del campo de fuerza (más fuertes cuando está feliz)
+                    Dibujar-Campo $g 410 58 346 212 $(if ($e -and $e.Fx -gt 0) { 110 } else { 45 })
+                    # su dibujo en la pared: papel con celo y su cara del anime dentro
+                    $dx = 416; $dy = 66; $dw = 156; $dh = 98
+                    $st = $g.Save(); $g.TranslateTransform([float]($dx + $dw / 2), [float]($dy + $dh / 2)); $g.RotateTransform(-3)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), [float](-$dw / 2 + 4), [float](-$dh / 2 + 4), [float]($dw + 8), [float]($dh + 22))
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 246 236 212))), [float](-$dw / 2 - 4), [float](-$dh / 2 - 4), [float]($dw + 8), [float]($dh + 22))
+                    $cara = if ($e -and $e.Cara -and [Environment]::TickCount -lt $e.CaraHasta) { $e.Cara } else { 'chulo' }
+                    $c = Nn-Gif $cara
+                    if ($c) { Gif-Frame $c.Img $c.Info ([Environment]::TickCount); $g.DrawImage($c.Img, [float](-$dw / 2), [float](-$dh / 2), [float]$dw, [float]$dh) }
+                    $g.DrawString('Nanachi ♪', (FntP('Segoe Print', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 120 80 60))), [float](-$dw / 2), [float]($dh / 2))
+                    $celo = New-Object System.Drawing.SolidBrush((ARGB 150 255 240 170))
+                    $g.FillRectangle($celo, [float](-$dw / 2 - 12), [float](-$dh / 2 - 8), 30, 10); $g.FillRectangle($celo, [float]($dw / 2 - 18), [float](-$dh / 2 - 8), 30, 10); $celo.Dispose()
+                    $g.Restore($st)
+                    # el muñeco de pájaro que Nanachi cosió para Mitty, delante de ella
+                    Dibujar-Muneco $g 520 240
+                    # la olla del estofado, con vapor y burbujas
+                    if (-not $script:nnOlla) { $script:nnOlla = Cargar-Img $k.Estofado }
+                    if ($script:nnOlla) { $g.DrawImage($script:nnOlla, 430, 204, 92, 69) }
+                    $t = [Environment]::TickCount / 1000.0; $va = if ($e -and $e.Vapor -gt 0) { 150 } else { 70 }
+                    for ($i = 0; $i -lt 3; $i++) {
+                        $vx = 458 + $i * 16; $vp = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($va, 240, 240, 240), 3); $vp.StartCap = 'Round'; $vp.EndCap = 'Round'
+                        $g.DrawBezier($vp, [float]$vx, 206, [float]($vx + 8 * [Math]::Sin($t * 2 + $i)), 194, [float]($vx - 8 * [Math]::Sin($t * 2 + $i)), 182, [float]$vx, 170); $vp.Dispose()
+                    }
+                    # ingredientes ya echados (puntitos) encima de la olla
+                    if ($e) { for ($i = 0; $i -lt 5; $i++) { $g.FillEllipse((New-Object System.Drawing.SolidBrush($(if ($i -lt $e.Ing) { (C 236 170 190) } else { (ARGB 120 60 44 34) }))), [float](446 + $i * 13), 196, 9, 9) } }
+                    # abajo: estofados servidos, medidor de MULLIDO y la profundidad
+                    $osc = (ARGB 230 64 46 32); $cl = (C 252 240 214)
+                    $ne = if ($e) { $e.Estofados } else { 0 }
+                    Yt-Pastilla $g 16 280 110 24 $osc "🍲  $ne $(if ($ne -eq 1) { 'estofado' } else { 'estofados' })" $cl 8.5
+                    Yt-Pastilla $g 132 280 152 24 $osc $null $null 8
+                    $g.DrawString('MULLIDO', (FntP('Trebuchet MS', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 140, 285)
+                    $mv = if ($e) { $e.Mullido } else { 0 }
+                    $g.FillPath((New-Object System.Drawing.SolidBrush((C 40 28 20))), (Ruta-Redonda 196 287 80 10 5))
+                    if ($mv -gt 1) { $g.FillPath((New-Object System.Drawing.SolidBrush((C 236 170 190))), (Ruta-Redonda 196 287 ([Math]::Max(10.0, 80.0 * $mv / 100.0)) 10 5)) }
+                    Yt-Pastilla $g 290 280 108 24 $osc '⬇ 4ª capa · 7.100 m' $cl 7.5
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20807
+'abismo' { if ($id -eq 'M') { Nn-Mitty } else { Nn-Clic } }
+
+##### SECCIÓN líneas 4630-4735
+# ================= NANACHI (Made in Abyss): ESTOFADO DEL ABISMO Y MULLIDO =================
+# Cada app echa un ingrediente a la olla; con 5, sirve un estofado del Abismo (cada vez le sale un poco mejor).
+# Clic en Nanachi: le acaricias. El medidor MULLIDO sube; si le tocas mucho seguido, se incomoda y se aparta.
+# Su "dibujo" de la pared enseña su cara del anime según lo que pase. Por el fondo suben los hilos del campo de fuerza.
+$script:nn = $null
+function Nn-Reset { if (-not $script:nn) { $script:nn = @{ Ing = 0; Estofados = 0; Mullido = 0.0; Toques = 0.0; Cara = $null; CaraHasta = 0; Fx = 0; Vapor = 0 } } }
+$script:nnCaras = @{}
+function Nn-Gif($n) {
+    if (-not $script:nnCaras.ContainsKey($n)) {
+        $r = $script:skin.Caritas[$n]; $img = if ($r) { Cargar-Img $r } else { $null }
+        $script:nnCaras[$n] = if ($img) { @{ Img = $img; Info = (Gif-Info $img) } } else { $null }
+    }
+    return $script:nnCaras[$n]
+}
+function Nn-Liberar { foreach ($c in @($script:nnCaras.Values)) { if ($c) { $c.Img.Dispose() } }; $script:nnCaras = @{} }
+# pone una cara en su dibujo de la pared durante un rato
+function Nn-Cara($n, $ms) { Nn-Reset; $script:nn.Cara = $n; $script:nn.CaraHasta = [Environment]::TickCount + $ms }
+function Nn-App($linea) {
+    Nn-Reset; $e = $script:nn; $k = $script:skin
+    $ing = $k.Ingredientes[$e.Ing % $k.Ingredientes.Count]; $e.Ing++
+    Sonido 'plof'; $e.Vapor = 30
+    Flotante '+1' 470 190 (C 236 170 190) 18 'Georgia'
+    if ($e.Ing -ge $k.Ingredientes.Count) {
+        # olla llena: se sirve el estofado (y cada vez le sale un poco menos horrible)
+        $e.Ing = 0; $e.Estofados++; Sonido 'sorbo'; Nn-Cara 'mastica' 3500
+        $n = $e.Estofados
+        $txt = if ($n -le 2) { Azar @('Estofado del Abismo. Sabe fatal. Me da igual. Cómetelo.', '*Te pone un cuenco de algo marrón delante sin mirarte.* Nutritivo. Asqueroso. Ambas cosas.', 'Listo. Textura de barro. Si no te gusta, no lo comas. A mí me da lo mismo.') }
+               elseif ($n -le 5) { Azar @('Estofado número ' + $n + '. Esta vez he quitado las espinas. Algunas.', '*Lo prueba primero.* ...mejor que el anterior. Que no es decir mucho. Nnaa.', 'Riko me enseñó a no hervirlo de golpe. Ahora solo sabe un poco a pescado.') }
+               else { Azar @('Estofado número ' + $n + '. Está... bueno. ¿Está bueno? *Lo vuelve a probar.* Nnaa~ ¡Está bueno!', 'He aprendido a cocinar de verdad. Para cuando vuelva a ver a alguien especial. Toma, pruébalo tú primero.', 'Mira cómo brilla el caldo. Esto ya no es estofado del Abismo. Es estofado de Nanachi.') }
+        Decir-Fijo $txt 'abiertos'
+    } else {
+        Nn-Cara $(if ($Rnd.Next(2) -eq 0) { 'chulo' } else { 'sentado' }) 3000
+        Decir "$linea (A la olla, $ing. Por echar algo.)"
+    }
+    $form.Invalidate()
+}
+function Nn-Clic {
+    Nn-Reset; $e = $script:nn; $k = $script:skin
+    $e.Toques += 1.0; $e.Mullido = [Math]::Min(100.0, $e.Mullido + 9.0)
+    Sonido 'brillo'
+    foreach ($i in 0..1) { Flotante (Azar @('✿', '♥', '✦')) (610 + $Rnd.Next(0, 110)) (90 + $Rnd.Next(0, 90)) (@((C 236 170 190), (C 252 240 214), (C 190 230 170))[$Rnd.Next(3)]) 20 'Segoe UI Symbol' }
+    if ($e.Mullido -ge 100.0) {
+        $e.Mullido = 40.0; $e.Toques = 0.0; $e.Fx = 40; Nn-Cara 'feliz' 6000
+        Decir-Fijo (Azar $k.MullidoMax) 'abiertos'
+    } elseif ($e.Toques -ge 4.0) {
+        $e.Toques = 2.0; Nn-Cara 'tapa' 3000
+        $a = $script:actores['N']; if ($a) { $a.Dash = 14 }
+        Decir (Azar $k.Mimos3)
+    } elseif ($e.Toques -ge 2.0) {
+        Nn-Cara 'verguenza' 2500; Decir (Azar $k.Mimos2)
+    } else {
+        Nn-Cara $(if ($Rnd.Next(2) -eq 0) { 'mimos' } else { 'ronroneo' }) 3000; Decir (Azar $k.Mimos1)
+    }
+    $form.Invalidate()
+}
+function Nn-Mitty {
+    Nn-Reset; $k = $script:skin
+    Sonido 'brillo'; Nn-Cara 'feliz' 3500
+    $a = $script:actores['M']; if ($a) { $a.Salto = 10 }
+    foreach ($i in 0..2) { Flotante '♥' (530 + $Rnd.Next(0, 80)) (178 + $Rnd.Next(0, 20)) (C 236 170 190) 18 'Segoe UI Symbol' }
+    Decir (Azar $k.Mitty) 'abiertos'
+    $form.Invalidate()
+}
+function Nn-Tick {
+    Nn-Reset; $e = $script:nn
+    # los toques se olvidan solos (unos 2,5 s cada uno) y el medidor baja muy despacio
+    if ($e.Toques -gt 0.0) { $e.Toques = [Math]::Max(0.0, $e.Toques - 0.02) }
+    if ($e.Mullido -gt 0.0) { $e.Mullido = [Math]::Max(0.0, $e.Mullido - 0.03) }
+    if ($e.Fx -gt 0) { $e.Fx-- }
+    if ($e.Vapor -gt 0) { $e.Vapor-- }
+    # el dibujo de la pared, los hilos del campo de fuerza y el vapor siempre se mueven
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](406 * $Z), [int](56 * $Z), [int](354 * $Z), [int](222 * $Z))))
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](410 * $Z), [int](50 * $Z))))
+}
+# silbato de explorador (los rangos del Abismo): rojo, azul, luna, negro y blanco
+function Dibujar-Silbato($g, $x, $y, $col) {
+    $g.FillPath((New-Object System.Drawing.SolidBrush($col)), (Ruta-Redonda $x $y 8 18 4))
+    $g.DrawPath((New-Object System.Drawing.Pen((C 40 30 24), 1.2)), (Ruta-Redonda $x $y 8 18 4))
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 40 30 24))), [float]($x + 2), [float]($y + 3), 4, 4)
+    $g.DrawLine((New-Object System.Drawing.Pen((C 120 96 70), 1)), [float]($x + 4), [float]$y, [float]($x + 4), [float]($y - 8))
+}
+# el muñeco de pájaro que Nanachi cosió para Mitty (tela verde y rosa)
+function Dibujar-Muneco($g, $x, $y) {
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 90 0 0 0))), [float]($x - 2), [float]($y + 26), 40, 8)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 96 150 96))), [float]$x, [float]$y, 36, 30)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 236 170 190))), [float]($x + 8), [float]($y + 12), 20, 16)
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 230 200 120))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + 32), [float]($y + 10))), (New-Object System.Drawing.PointF([float]($x + 44), [float]($y + 13))), (New-Object System.Drawing.PointF([float]($x + 32), [float]($y + 16)))))
+    $g.FillEllipse([System.Drawing.Brushes]::White, [float]($x + 24), [float]($y + 6), 6, 6); $g.FillEllipse([System.Drawing.Brushes]::Black, [float]($x + 26), [float]($y + 8), 3, 3)
+    $pc = New-Object System.Drawing.Pen((C 60 44 34), 1); $pc.DashStyle = 'Dash'; $g.DrawEllipse($pc, [float]$x, [float]$y, 36, 30); $pc.Dispose()
+}
+# los hilos del campo de fuerza que solo ve Nanachi: líneas suaves que suben despacio
+function Dibujar-Campo($g, $x0, $y0, $w, $h, $alfa) {
+    $t = [Environment]::TickCount / 1000.0
+    for ($i = 0; $i -lt 7; $i++) {
+        $bx = $x0 + 20 + $i * ($w - 40) / 6.0
+        $pts = New-Object System.Collections.ArrayList
+        for ($yy = 0; $yy -le $h; $yy += 12) { [void]$pts.Add((New-Object System.Drawing.PointF([float]($bx + [Math]::Sin(($yy + $t * 40 + $i * 37) / 34.0) * 9), [float]($y0 + $h - $yy)))) }
+        $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 210, 255, 220), 1.4)
+        $g.DrawCurve($pen, [System.Drawing.PointF[]]$pts.ToArray()); $pen.Dispose()
+        # chispitas que suben por cada hilo
+        $py = $y0 + $h - (($t * 22 + $i * 41) % $h)
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $alfa * 3), 230, 255, 235))), [float]($bx + [Math]::Sin(($h - $py + $y0 + $t * 40 + $i * 37) / 34.0) * 9 - 2), [float]($py - 2), 4, 4)
+    }
+}
+
+
+##### FUNCIÓN Transicion-Nanachi — líneas 13520-13587
+function Transicion-Nanachi($final) {
+    $k = $script:skin
+    $script:niCaliz = Cargar-Img 'skins\nanachi\intro_caliz.jpg'; $script:niCapa = Cargar-Img 'skins\nanachi\intro_capa4b.jpg'
+    $script:niEntrada = Cargar-Img 'skins\nanachi\intro_entrada.jpg'; $script:niNana = Cargar-Img 'skins\nanachi\nanachi.png'
+    $script:iRecursos = @($script:niCaliz, $script:niCapa, $script:niEntrada, $script:niNana)
+    $script:niT0 = 0; $script:niHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $T = $NnIntro
+        $ms = if ($script:niT0 -gt 0) { [Environment]::TickCount - $script:niT0 } else { 0 }
+        $g.Clear((C 8 14 10))
+        if ($ms -lt $T.Capa4 -and $script:niCaliz) {
+            # 1) bajamos por el Abismo: la imagen alta se recorre de arriba abajo y van pasando las capas
+            $q = $ms / [double]$T.Capa4
+            [void](Dibujar-Cubriendo $g $script:niCaliz $W $H 1.0 0.5 $q)
+            $i = [Math]::Min(3, [int]($q * 4))
+            $c = $NnCapas[$i]; $al = [int](255 * [Math]::Min(1.0, (($q * 4) % 1.0) * 4))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.55)) 0 0 0))), 0, ($H - 70), $W, 70)
+            Texto-Color $g $c[0] 'Georgia' 22 30 ($H - 66) (ARGB $al 252 240 214) (ARGB $al 0 0 0) 4
+            $g.DrawString("$($c[1])  ·  $($c[2])", (FntP('Georgia', 11, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((ARGB $al 236 170 190))), 32, [float]($H - 32))
+            # profundidad que va bajando
+            $m = [int]($q * 7100)
+            Texto-Color $g ('{0:N0} m' -f $m) 'Consolas' 18 ($W - 150) 20 (C 252 240 214) (C 0 0 0) 4
+        } elseif ($ms -lt $T.Entrada -and $script:niCapa) {
+            # 2) la 4ª capa: cálices gigantes y cascadas, con zoom lento
+            $z = 1.0 + ($ms - $T.Capa4) / 9000.0
+            [void](Dibujar-Cubriendo $g $script:niCapa $W $H $z 0.5 0.5)
+            Texto-Color $g '7.100 m' 'Consolas' 18 ($W - 150) 20 (C 252 240 214) (C 0 0 0) 4
+            Texto-Color $g '4ª capa · Cáliz de los Gigantes' 'Georgia' 18 30 ($H - 50) (C 252 240 214) (C 0 0 0) 4
+        } elseif ($script:niEntrada) {
+            # 3) la entrada del escondite, con su luz verde; los hilos del campo de fuerza aparecen
+            $z = 1.0 + ($ms - $T.Entrada) / 7000.0
+            [void](Dibujar-Cubriendo $g $script:niEntrada $W $H $z 0.5 0.5)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 0 0 0))), 0, 0, $W, $H)
+            Dibujar-Campo $g 0 0 $W $H ([int][Math]::Min(120.0, ($ms - $T.Entrada) / 8.0))
+            if ($ms -ge $T.Nanachi -and $script:niNana) {
+                # Nanachi sube desde abajo y se queda
+                $q = [Math]::Min(1.0, ($ms - $T.Nanachi) / 500.0); $e = 1 - [Math]::Pow(1 - $q, 3)
+                $nh = $H * 0.95; $nw = $script:niNana.Width * $nh / $script:niNana.Height
+                $g.DrawImage($script:niNana, [float]($W * 0.74 - $nw / 2), [float]($H - $nh + (1 - $e) * $nh * 0.8 + [Math]::Sin($ms / 400.0) * 2), [float]$nw, [float]$nh)
+            }
+            if ($ms -ge $T.Nombre) {
+                $q = [Math]::Min(1.0, ($ms - $T.Nombre) / 400.0); $e = 1 - [Math]::Pow(1 - $q, 3)
+                Texto-Color $g 'NANACHI' 'Georgia' 60 (40 - (1 - $e) * 300) 70 (C 252 240 214) (C 60 40 30) 10
+                if ($ms -ge $T.Nombre + 500) { Texto-Color $g 'Made in Abyss' 'Georgia' 18 46 150 (C 236 170 190) (C 30 20 14) 5 }
+                if ($ms -ge $T.Nombre + 1000) {
+                    $txt = 'Nnaa. ...¿qué?'; $n = [Math]::Min($txt.Length, [int](($ms - $T.Nombre - 1000) / 90))
+                    Texto-Color $g $txt.Substring(0, $n) 'Segoe Print' 26 50 186 (C 255 255 255) (C 120 70 80) 6
+                }
+            }
+        }
+        # sale del negro al principio
+        if ($ms -lt 600) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * (1 - $ms / 600.0)), 0, 0, 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $T = $NnIntro
+        if ($p -eq 1) { $script:niT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:niT0
+        foreach ($ev in @(@(0, 'viento'), @(300, 'silbato'), @($T.Nanachi, 'brillo'))) {
+            if ($ms -ge $ev[0] -and -not $script:niHechos.ContainsKey($ev[1])) { $script:niHechos[$ev[1]] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $T.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8794
+    if ($k.Estilo -eq 'punk') { Ky-Tick }
+    if ($k.Estilo -eq 'gran') { Gran-Tick }
+    if ($k.Estilo -eq 'abismo') { Nn-Tick }
+    if ($k.Estilo -eq 'historia') { Mk-Tick }
+    if ($k.Estilo -eq 'ojo') { Vl-Tick }
+--- línea 21020
+        if ($k.Estilo -eq 'gran') { Gran-Reset } else { $script:gr = $null }
+        # Nanachi: se guarda lo que lleva (estofados, mullido); al irse se liberan sus caras y la olla
+        if ($k.Estilo -eq 'abismo') { Nn-Reset } else { Nn-Liberar; if ($script:nnOlla) { $script:nnOlla.Dispose(); $script:nnOlla = $null } }
+        # Velvet: guarda su seda, su hambre y sus capullos mientras se cambia de skin (la trampa se cancela)
+        if ($k.Estilo -eq 'arana') { Vv-Reset; $script:vv.TrampaT = 0; $script:vv.Mueve = -1 }

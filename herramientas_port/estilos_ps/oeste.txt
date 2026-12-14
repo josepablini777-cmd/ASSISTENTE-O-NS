@@ -1,0 +1,486 @@
+##### ESTILO 'oeste' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Cara, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1617
+'oeste' {
+            # duelo al atardecer: cielo morado y naranja, sol enorme, mesetas y cactus a contraluz
+            $g.Clear((C 40 20 14))
+            Pintar-Atardecer $g 400 0 ($W - 400) $H 198 604 50
+            Cactus-Silueta $g 438 206 46 (C 92 30 52)
+            Cactus-Silueta $g 742 250 170 (C 34 12 24)
+            # sombra de Zodiac en el suelo
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 120 50 14 16))), 530, 240, 140, 16)
+            # pared de tablones del saloon detrás de los botones
+            for ($x = 0; $x -lt 400; $x += 40) {
+                $col = if (($x / 40) % 2 -eq 0) { (C 86 48 26) } else { (C 76 42 22) }
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($col)), $x, 52, 40, ($H - 52))
+                $veta = New-Object System.Drawing.Pen((ARGB 60 30 14 6), 1)
+                foreach ($f in @(0.25, 0.55, 0.8)) { $vx = $x + 40 * $f; $g.DrawBezier($veta, [float]$vx, 52, [float]($vx + 3), [float]($H * 0.4), [float]($vx - 3), [float]($H * 0.7), [float]$vx, [float]$H) }
+                $veta.Dispose()
+                $g.DrawLine((New-Object System.Drawing.Pen((C 46 24 10), 2)), $x, 52, $x, $H)
+                foreach ($ny in @(62, ($H - 12))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 40 36 36))), ($x + 17), $ny, 5, 5) }
+            }
+            Degradado $g 0 52 400 ($H - 52) (ARGB 40 0 0 0) (ARGB 150 10 4 0) 90
+            # poste de madera entre el saloon y el desierto
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 96 56 28))), 396, 52, 14, ($H - 52))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 140 90 48))), 398, 52, 3, ($H - 52))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 46 24 10))), 409, 52, 2, ($H - 52))
+            # barra de madera del saloon
+            $mad = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, 52)), (C 104 62 32), (C 72 40 20), 90)
+            $g.FillRectangle($mad, 0, 0, $W, 52); $mad.Dispose()
+            $tabla = New-Object System.Drawing.Pen((C 56 30 14), 1)
+            foreach ($y in @(17, 35)) { $g.DrawLine($tabla, 0, $y, $W, $y) }
+            foreach ($x in @(150, 330, 470, 640)) { $g.DrawLine($tabla, $x, 0, $x, 17); $g.DrawLine($tabla, ($x - 60), 17, ($x - 60), 35); $g.DrawLine($tabla, ($x + 40), 35, ($x + 40), 52) }
+            $tabla.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 36 18 8))), 0, 52, $W, 4)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2292
+'oeste' {
+            # cartel de "se busca" clavado con dos clavos
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 30 14 4))), [float]($x + 4), [float]($y + 4), [float]$w, [float]$h)
+            $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h)), (C 246 232 196), (C 226 200 150), 90)
+            $g.FillRectangle($br, [float]$x, [float]$y, [float]$w, [float]$h); $br.Dispose()
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 150 105 55), 3)), [float]$x, [float]$y, [float]$w, [float]$h)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 120 80 40), 1)), [float]($x + 4), [float]($y + 4), [float]($w - 8), [float]($h - 8))
+            foreach ($nx in @(($x + 10), ($x + $w - 14))) {
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 60 58 62))), [float]$nx, [float]($y + 3), 6, 6)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 170 170 175))), [float]($nx + 1.5), [float]($y + 4), 2, 2)
+            }
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10295
+'oeste' { Sonido-De $nombre 'bang' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10349
+'oeste' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 238 128 62), (C 250 214 150), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $cab = (C 90 52 28) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10401
+'oeste' { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 140 110 70))), ($W - 52), 52, 22, 22); $g.FillEllipse([System.Drawing.Brushes]::Black, ($W - 46), 58, 10, 10) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10612
+'oeste' {
+            if ($r -lt 40 -and $script:balas -gt 0) { [void](Zodiac-Disparo); Decir '¡Algo se ha movido! *BANG* ...era una mosca.' }
+            elseif ($r -lt 52) { Cara 'pose' 3000; Decir '*Posa para nadie en concreto.*' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14575
+'oeste' { Decir '*Le dispara al error. Problema resuelto.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14664
+'oeste' {
+            # cartel de madera con vetas y clavos
+            $g.SmoothingMode = 'AntiAlias'
+            $c1 = if ($hover) { (C 190 126 66) } else { (C 150 96 50) }; $c2 = if ($hover) { (C 150 96 48) } else { (C 110 66 32) }
+            $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, $H)), $c1, $c2, 90)
+            $g.FillRectangle($br, 0, 0, $W, $H); $br.Dispose()
+            $veta = New-Object System.Drawing.Pen((C 92 56 28), [float](1 * $Z))
+            foreach ($f in @(0.26, 0.5, 0.76)) { $y = [float]($H * $f); $g.DrawBezier($veta, [float](4 * $Z), $y, [float]($W * 0.3), [float]($y - 3 * $Z), [float]($W * 0.62), [float]($y + 3 * $Z), [float]($W - 4 * $Z), $y) }
+            $veta.Dispose()
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 48 26 10), [float](2 * $Z))), [float]$Z, [float]$Z, [float]($W - 2 * $Z), [float]($H - 2 * $Z))
+            foreach ($nx in @((7 * $Z), ($W - 7 * $Z))) {
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 60 58 62))), [float]($nx - 2.5 * $Z), [float]($H / 2 - 2.5 * $Z), [float](5 * $Z), [float](5 * $Z))
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 170 170 175))), [float]($nx - 1.2 * $Z), [float]($H / 2 - 1.6 * $Z), [float](1.6 * $Z), [float](1.6 * $Z))
+            }
+            $sombra = New-Object System.Drawing.RectangleF([float](1.5 * $Z), [float](1.5 * $Z), $W, $H)
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 50 28 12))), $sombra, $fmt)
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 252 238 205))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15115
+'oeste' {
+                if (Zodiac-Disparo) { Decir $linea } else { Decir '*click* ...*click* ¡Sin balas! Haz clic en Zodiac para recargar.' }
+            }
+
+##### RAMA del switch en function Lanzar — línea 15194
+'oeste' { Decir "*No encuentra $($item.Nombre) en el saloon. Abre la versión web.*" }
+
+##### RAMA del switch en function Lanzar — línea 15234
+'oeste' { Cara 'vacio' 1800; Decir "¡$($item.Nombre) ha huido del pueblo! Cobarde." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15341
+'oeste' { Transicion-Wanted $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20691
+'oeste' {
+                    # agujeros de bala que se van borrando
+                    foreach ($ag in $script:agujeros2) {
+                        $al = [int][Math]::Min(255, $ag.T * 3)
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]($al * 0.6), 120, 90, 60))), [float]($ag.X - 10), [float]($ag.Y - 10), 20, 20)
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 10, 6, 4))), [float]($ag.X - 5), [float]($ag.Y - 5), 10, 10)
+                        $gr = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($al, 40, 24, 12), 1.5)
+                        foreach ($an in @(20, 110, 200, 290)) { $ra = $an * [Math]::PI / 180; $g.DrawLine($gr, [float]$ag.X, [float]$ag.Y, [float]($ag.X + [Math]::Cos($ra) * 13), [float]($ag.Y + [Math]::Sin($ra) * 13)) }
+                        $gr.Dispose()
+                    }
+                    # buitres en círculos y polvo que se lleva el viento
+                    $tz = [Environment]::TickCount / 1000.0
+                    Dibujar-Buitre $g (478 + [Math]::Cos($tz * 0.55) * 46) (84 + [Math]::Sin($tz * 0.55) * 10) 1.0 ($tz * 4)
+                    Dibujar-Buitre $g (452 + [Math]::Cos($tz * 0.4 + 2) * 30) (130 + [Math]::Sin($tz * 0.4 + 2) * 7) 0.7 ($tz * 4 + 1)
+                    for ($i = 0; $i -lt 9; $i++) {
+                        $px = 410 + (($tz * (30 + $i * 4) + $i * 53) % 350); $py = 196 + (($i * 17) % 56) + [Math]::Sin($tz * 2 + $i) * 4
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 100 255 222 170))), [float]$px, [float]$py, 2.4, 2.4)
+                    }
+                    # planta rodadora
+                    if ($script:tumbX -gt 360) { Dibujar-Rodadora $g $script:tumbX (234 - [Math]::Abs([Math]::Sin($script:tumbX / 28.0)) * 14) 15 ($script:tumbX * 4) }
+                    # duelo: franjas de cine, "¿PREPARADO?" y "DRAW!"
+                    if ($script:duelo) {
+                        $d = $script:duelo
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 230 8 4 6))), 400, 56, ($W - 400), 26)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 230 8 4 6))), 400, 232, ($W - 400), 26)
+                        if ($d.Fase -eq 'espera') {
+                            if ((([Environment]::TickCount / 400) % 2) -lt 1) { Texto-Color $g '¿PREPARADO?' 'EdmundMcMillen_INTLv4' 20 520 58 (C 255 214 120) (C 60 20 10) 4 }
+                            Texto-Color $g 'NO HAGAS CLIC TODAVÍA' 'EdmundMcMillen_INTLv4' 13 506 236 (C 250 236 205) (C 0 0 0) 3
+                        } elseif ($d.Fase -eq 'draw') {
+                            $st = $g.Save(); $g.TranslateTransform(560, 150); $g.RotateTransform(-8); $e = 1.4 - [Math]::Min(0.4, $d.T * 0.1); $g.ScaleTransform([float]$e, [float]$e)
+                            Texto-Color $g 'DRAW!' 'EdmundMcMillen_INTLv4' 64 (-110) (-44) (C 235 46 34) (C 255 220 90) 10
+                            $g.Restore($st)
+                            Texto-Color $g '¡HAZ CLIC EN ZODIAC!' 'EdmundMcMillen_INTLv4' 13 512 236 (C 255 214 120) (C 0 0 0) 3
+                        }
+                    }
+                    # fogonazo del disparo
+                    if ($script:fogonazo -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($script:fogonazo * 30, 255, 240, 180))), 400, 56, ($W - 400), ($H - 56)) }
+                    # tambor del revólver con las 6 balas
+                    $cx = 722; $cy = 94; $rr = 26
+                    $st = $g.Save(); $g.TranslateTransform([float]$cx, [float]$cy); $g.RotateTransform([float]$script:rotTambor)
+                    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 74 72 80))), -$rr, -$rr, (2 * $rr), (2 * $rr))
+                    $g.DrawEllipse((New-Object System.Drawing.Pen((C 28 26 30), 3)), -$rr, -$rr, (2 * $rr), (2 * $rr))
+                    for ($i = 0; $i -lt 6; $i++) {
+                        $an = $i * [Math]::PI / 3; $px = [Math]::Cos($an) * $rr * 0.58; $py = [Math]::Sin($an) * $rr * 0.58; $cr = $rr * 0.3
+                        if ($i -lt $script:balas) {
+                            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 222 178 70))), [float]($px - $cr), [float]($py - $cr), [float](2 * $cr), [float](2 * $cr))
+                            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 196 110 62))), [float]($px - $cr * 0.5), [float]($py - $cr * 0.5), [float]$cr, [float]$cr)
+                        } else { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 18 16 20))), [float]($px - $cr), [float]($py - $cr), [float](2 * $cr), [float](2 * $cr)) }
+                    }
+                    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 40 38 44))), -4, -4, 8, 8)
+                    $g.Restore($st)
+                    # cartuchera de cuero con las 6 balas y el marcador de duelos
+                    $cin = Ruta-Redonda 10 280 150 26 6
+                    $g.FillPath((New-Object System.Drawing.SolidBrush((C 110 60 30))), $cin); $g.DrawPath((New-Object System.Drawing.Pen((C 44 22 8), 2)), $cin); $cin.Dispose()
+                    $cos = New-Object System.Drawing.Pen((ARGB 150 230 190 130), 1); $cos.DashStyle = 'Dash'; $g.DrawLine($cos, 14, 283, 156, 283); $g.DrawLine($cos, 14, 302, 156, 302); $cos.Dispose()
+                    for ($i = 0; $i -lt 6; $i++) {
+                        $bx = 20 + $i * 23
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 82 42 18))), $bx - 2, 285, 16, 17)
+                        if ($i -lt $script:balas) {
+                            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 226 182 74))), $bx, 278, 12, 22)
+                            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 196 110 62))), $bx, 272, 12, 12)
+                            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 255 246 200))), ($bx + 2), 280, 3, 18)
+                        }
+                    }
+                    Texto-Color $g "DUELOS  $($script:duelosG) - $($script:duelosP)" 'EdmundMcMillen_INTLv4' 15 172 283 (C 255 214 120) (C 30 14 6) 4
+                    Texto-Color $g "DISPAROS: $($script:disparos)" 'EdmundMcMillen_INTLv4' 13 300 285 (C 250 236 205) (C 30 14 6) 3
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20797
+'oeste' { Zodiac-Clic }
+
+##### RAMA del switch en function Construir-UI — línea 21097
+'oeste' {
+                    if ($script:balas -lt 6) {
+                        $script:balas = 6; Cara 'recarga' 1500; Sonido 'loco'
+                        Decir '*Recarga el revólver.* Seis balas. Que empiece el baile.'
+                        $form.Invalidate()
+                    } else { Cara 'pose' 3000; Decir (Azar $k.Clic) }
+                }
+
+##### SECCIÓN líneas 2848-2926
+# ================= ZODIAC: REVÓLVER DE 6 BALAS =================
+$script:balas = 6; $script:disparos = 0; $script:rotTambor = 0.0; $script:fogonazo = 0
+$script:agujeros2 = New-Object System.Collections.ArrayList
+function Zodiac-Disparo {
+    if ($script:balas -gt 0) {
+        $script:balas--; $script:disparos++; $script:rotTambor += 60; $script:fogonazo = 4
+        Sonido 'bang'; if ($Rnd.Next(2) -eq 0) { Sonido 'grito' }
+        Cara 'clic' 1300; Sacudir $form 5
+        # agujero de bala en algún sitio del paisaje
+        [void]$script:agujeros2.Add(@{ X = [double]$Rnd.Next(410, 740); Y = [double]$Rnd.Next(70, 240); T = 220 })
+        Flotante '¡BANG!' $Rnd.Next(440, 640) $Rnd.Next(70, 120) (C 255 220 90) 34 'EdmundMcMillen_INTLv4'
+        $form.Invalidate(); return $true
+    }
+    Cara 'vacio' 1800; Sonido 'vacio'
+    Flotante '*click*' 560 100 (C 250 236 205) 24 'EdmundMcMillen_INTLv4'
+    return $false
+}
+# ---- duelo al mediodía: cuando sale "DRAW!", haz clic en Zodiac antes de que dispare ----
+$script:duelo = $null; $script:duelosG = 0; $script:duelosP = 0
+function Zodiac-Duelo {
+    if ($script:duelo -or (Ocupado)) { return }
+    $script:duelo = @{ Fase = 'espera'; T = $Rnd.Next(30, 80); Ini = 0 }
+    Sonido 'viento'; Cara 'pose' 0
+    Decir '¡DUELO! Cuando salga "DRAW!", haz clic en mí. Ni un segundo antes, forastero.'
+    $form.Invalidate()
+}
+function Zodiac-Duelo-Tick {
+    $d = $script:duelo
+    if ($d.Fase -eq 'espera') {
+        $d.T--
+        if ($d.T -le 0) { $d.Fase = 'draw'; $d.T = 0; $d.Ini = [Environment]::TickCount; Sonido 'grito'; Sacudir $form 3 }
+    } elseif ($d.Fase -eq 'draw') {
+        $d.T++
+        # Zodiac desenfunda a los 0,9 segundos
+        if (([Environment]::TickCount - $d.Ini) -gt 900) { Zodiac-Duelo-Fin 'lento' }
+    }
+}
+function Zodiac-Duelo-Fin($como) {
+    $d = $script:duelo; $script:duelo = $null
+    switch ($como) {
+        'gana' {
+            $ms = [Environment]::TickCount - $d.Ini; $script:duelosG++
+            Sonido 'bang'; Sonido 'dolor'; Cara 'muere' 2600; Sacudir $form 6; $script:fogonazo = 4
+            Flotante ("¡GANASTE!  {0:0.00} s" -f ($ms / 1000.0)) 470 90 (C 255 214 90) 30 'EdmundMcMillen_INTLv4'
+            $l = if ($ms -lt 300) { 'Eso ha sido... imposible. ¿Eres un fantasma?' } elseif ($ms -lt 450) { 'Rápido. Muy rápido. Me caigo con estilo.' } else { 'Por los pelos, forastero. Por los pelos.' }
+            Decir-Fijo ("*Cae al suelo muy dramáticamente.* $l")
+        }
+        'lento' {
+            $script:duelosP++; $script:disparos++; $script:fogonazo = 4
+            Sonido 'bang'; Sonido 'loco'; Cara 'clic' 1600; Sacudir $form 8
+            [void]$script:agujeros2.Add(@{ X = [double]$Rnd.Next(420, 520); Y = [double]$Rnd.Next(80, 220); T = 220 })
+            Flotante '¡BANG!' 520 90 (C 255 220 90) 34 'EdmundMcMillen_INTLv4'
+            Decir (Azar @('Demasiado lento, forastero. *Sopla el humo del cañón.*', '*BANG* En el desierto, el lento se queda sin sombrero.', 'Te has dormido. Yo no duermo. Nunca. Por eso estoy así.'))
+        }
+        'trampa' {
+            $script:duelosP++; $script:disparos++; $script:fogonazo = 4
+            Sonido 'bang'; Sonido 'grito'; Cara 'clic' 1600; Sacudir $form 10
+            Flotante '¡TRAMPOSO!' 450 90 (C 235 46 34) 32 'EdmundMcMillen_INTLv4'
+            Decir '¡TRAMPOSO! Aún no había salido DRAW. *BANG* Eso por listo.'
+        }
+    }
+    $form.Invalidate()
+}
+function Zodiac-Clic {
+    $k = $script:skin
+    if ($script:duelo) { if ($script:duelo.Fase -eq 'draw') { Zodiac-Duelo-Fin 'gana' } else { Zodiac-Duelo-Fin 'trampa' }; return }
+    if ($script:balas -eq 6 -and $Rnd.Next(3) -eq 0) { Zodiac-Duelo; return }
+    if ($script:balas -lt 6) {
+        $script:balas = 6; $script:rotTambor += 180
+        Cara 'recarga' 1500; Sonido 'recarga'; Sonido 'recargav'
+        Decir '*Recarga el revólver.* Seis balas. Que empiece el baile.'
+        $form.Invalidate()
+    } else { Cara 'pose' 3000; Sonido 'loco'; Decir (Azar $k.Clic) }
+}
+function Zodiac-Mover {
+    if ($script:duelo) { Zodiac-Duelo-Fin $(if ($script:duelo.Fase -eq 'draw') { 'lento' } else { 'trampa' }); return }
+    if (Zodiac-Disparo) { Decir '¡NO TE MUEVAS! *BANG*' } else { Decir '¡NO TE MUEVAS! *click*... ¿sin balas? Qué vergüenza.' }
+}
+
+
+##### FUNCIÓN Cactus-Silueta — líneas 1518-1524
+function Cactus-Silueta($g, $x, $base, $alto, $col) {
+    $br = New-Object System.Drawing.SolidBrush($col); $t = $alto * 0.17
+    foreach ($pz in @(@(($x - $t / 2), ($base - $alto), $t, $alto), @(($x - $t * 2.1), ($base - $alto * 0.62), ($t * 0.8), ($alto * 0.34)), @(($x - $t * 2.1), ($base - $alto * 0.36), ($t * 1.8), ($t * 0.7)), @(($x + $t * 1.3), ($base - $alto * 0.8), ($t * 0.8), ($alto * 0.4)), @(($x + $t * 0.2), ($base - $alto * 0.48), ($t * 1.8), ($t * 0.7)))) {
+        $p = Ruta-Redonda $pz[0] $pz[1] $pz[2] $pz[3] ($t * 0.4); $g.FillPath($br, $p); $p.Dispose()
+    }
+    $br.Dispose()
+}
+
+##### FUNCIÓN Dibujar-Buitre — líneas 1538-1544
+function Dibujar-Buitre($g, $x, $y, $esc, $fase) {
+    $al = [Math]::Sin($fase) * 3 * $esc
+    $pen = New-Object System.Drawing.Pen((ARGB 220 34 12 26), [float](2.2 * $esc)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+    $g.DrawBezier($pen, [float]($x - 11 * $esc), [float]($y - 2 * $esc + $al), [float]($x - 6 * $esc), [float]($y - 6 * $esc + $al), [float]($x - 3 * $esc), [float]($y - 1 * $esc), [float]$x, [float]($y + 1 * $esc))
+    $g.DrawBezier($pen, [float]($x + 11 * $esc), [float]($y - 2 * $esc + $al), [float]($x + 6 * $esc), [float]($y - 6 * $esc + $al), [float]($x + 3 * $esc), [float]($y - 1 * $esc), [float]$x, [float]($y + 1 * $esc))
+    $pen.Dispose()
+}
+
+##### FUNCIÓN Dibujar-Rodadora — líneas 1526-1536
+function Dibujar-Rodadora($g, $x, $y, $rad, $ang) {
+    $st = $g.Save(); $g.TranslateTransform([float]$x, [float]$y); $g.RotateTransform([float]$ang)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 70 120 70 30))), [float](-$rad), [float](-$rad), [float](2 * $rad), [float](2 * $rad))
+    $r = New-Object System.Random 3
+    foreach ($c in @((C 120 74 34), (C 168 116 58), (C 92 54 24))) {
+        $pen = New-Object System.Drawing.Pen($c, 1.6)
+        for ($i = 0; $i -lt 7; $i++) { $a = $r.Next(0, 360); $rr = $rad * (0.45 + $r.NextDouble() * 0.55); $g.DrawArc($pen, [float](-$rr + $r.Next(-3, 4)), [float](-$rr + $r.Next(-3, 4)), [float](2 * $rr), [float](2 * $rr * (0.7 + $r.NextDouble() * 0.3)), [float]$a, [float](110 + $r.Next(0, 120))) }
+        $pen.Dispose()
+    }
+    $g.Restore($st)
+}
+
+##### FUNCIÓN Pintar-Atardecer — líneas 1469-1516
+function Pintar-Atardecer($g, $x, $y, $w, $h, $hor, $sx, $sr) {
+    $st = $g.Save()
+    $g.SetClip((New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h)))
+    $cielo = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([float]$x, [float]($y - 1), [float]$w, [float]($hor - $y + 2))), [System.Drawing.Color]::Black, [System.Drawing.Color]::Black, [float]90)
+    $cb = New-Object System.Drawing.Drawing2D.ColorBlend(4)
+    $cb.Colors = [System.Drawing.Color[]]@((C 44 20 68), (C 138 38 80), (C 234 96 58), (C 255 198 100)); $cb.Positions = [float[]]@(0, 0.4, 0.78, 1)
+    $cielo.InterpolationColors = $cb
+    $g.FillRectangle($cielo, [float]$x, [float]$y, [float]$w, [float]($hor - $y))
+    # estrellitas que se apagan con el atardecer
+    $r = New-Object System.Random 7
+    for ($i = 0; $i -lt 22; $i++) { $ex = $x + $r.Next(0, [int]$w); $ey = $y + $r.Next(0, [int](($hor - $y) * 0.35)); $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB (60 + $r.Next(0, 120)) 255 236 220))), [float]$ex, [float]$ey, 1.8, 1.8) }
+    # rayos de sol
+    $g.SetClip((New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]($hor - $y))))
+    $rb = New-Object System.Drawing.SolidBrush((ARGB 30 255 230 170))
+    for ($i = 0; $i -lt 18; $i++) {
+        $a1 = [Math]::PI / 180 * ($i * 20 - 5); $a2 = [Math]::PI / 180 * ($i * 20 + 5)
+        $g.FillPolygon($rb, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$sx, [float]$hor)), (New-Object System.Drawing.PointF([float]($sx + 900 * [Math]::Cos($a1)), [float]($hor + 900 * [Math]::Sin($a1)))), (New-Object System.Drawing.PointF([float]($sx + 900 * [Math]::Cos($a2)), [float]($hor + 900 * [Math]::Sin($a2))))))
+    }
+    $rb.Dispose()
+    # resplandor y sol con franjas
+    $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse([float]($sx - $sr * 3), [float]($hor - $sr * 3), [float]($sr * 6), [float]($sr * 6))
+    $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $pg.CenterColor = (ARGB 160 255 226 140); $pg.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 255 160 80))
+    $g.FillPath($pg, $gp); $pg.Dispose(); $gp.Dispose()
+    $sol = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([float]($sx - $sr), [float]($hor - $sr * 1.25), [float]($sr * 2), [float]($sr * 2))), (C 255 246 176), (C 255 128 70), [float]90)
+    $g.FillEllipse($sol, [float]($sx - $sr), [float]($hor - $sr * 1.25), [float]($sr * 2), [float]($sr * 2)); $sol.Dispose()
+    for ($k = 0; $k -lt 4; $k++) { $by = $hor - $sr * 0.12 - $k * $sr * 0.2; $g.FillRectangle($cielo, [float]($sx - $sr - 2), [float]$by, [float]($sr * 2 + 4), [float](1.5 + (3 - $k) * 1.6)) }
+    $cielo.Dispose()
+    $g.SetClip((New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h)))
+    # mesetas lejanas y cercanas
+    $f = { param($fx, $fy) New-Object System.Drawing.PointF([float]($x + $w * $fx), [float]($hor - $fy)) }
+    $lejos = [System.Drawing.PointF[]]@((& $f 0 0), (& $f 0 18), (& $f 0.06 18), (& $f 0.08 34), (& $f 0.22 34), (& $f 0.25 16), (& $f 0.4 16), (& $f 0.44 8), (& $f 0.62 8), (& $f 0.66 28), (& $f 0.7 40), (& $f 0.84 40), (& $f 0.87 22), (& $f 1 22), (& $f 1 0))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 168 62 86))), $lejos)
+    $cerca = [System.Drawing.PointF[]]@((& $f 0 0), (& $f 0 30), (& $f 0.03 30), (& $f 0.05 52), (& $f 0.13 52), (& $f 0.16 30), (& $f 0.2 10), (& $f 0.78 6), (& $f 0.86 14), (& $f 0.9 46), (& $f 0.97 46), (& $f 0.99 24), (& $f 1 24), (& $f 1 0))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 104 34 62))), $cerca)
+    # suelo del desierto
+    $suelo = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF([float]$x, [float]($hor - 1), [float]$w, [float]($y + $h - $hor + 2))), (C 214 110 62), (C 116 46 40), [float]90)
+    $g.FillRectangle($suelo, [float]$x, [float]$hor, [float]$w, [float]($y + $h - $hor)); $suelo.Dispose()
+    $g.DrawLine((New-Object System.Drawing.Pen((ARGB 150 255 214 150), 1.5)), [float]$x, [float]$hor, [float]($x + $w), [float]$hor)
+    for ($i = 0; $i -lt 9; $i++) { $ey = $hor + 6 + $i * $i * 1.6; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 34 80 20 20))), [float]($x + $r.Next(-40, [int]$w)), [float]$ey, [float](60 + $i * 14), [float](2 + $i * 0.5)) }
+    # carretera que se pierde hacia el sol
+    $abajo = $y + $h
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 90 70 24 30))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($sx - 4), [float]$hor)), (New-Object System.Drawing.PointF([float]($sx + 4), [float]$hor)), (New-Object System.Drawing.PointF([float]($sx + $w * 0.5), [float]$abajo)), (New-Object System.Drawing.PointF([float]($sx - $w * 0.5), [float]$abajo))))
+    $raya = New-Object System.Drawing.SolidBrush((ARGB 150 255 214 120))
+    foreach ($t in @(0.08, 0.2, 0.36, 0.58, 0.88)) { $t2 = $t + 0.06 + $t * 0.08; $ya = $hor + ($abajo - $hor) * $t; $yb = $hor + ($abajo - $hor) * [Math]::Min(1, $t2); $wa = 0.6 + $t * 3; $wb = 0.6 + $t2 * 3
+        $g.FillPolygon($raya, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($sx - $wa), [float]$ya)), (New-Object System.Drawing.PointF([float]($sx + $wa), [float]$ya)), (New-Object System.Drawing.PointF([float]($sx + $wb), [float]$yb)), (New-Object System.Drawing.PointF([float]($sx - $wb), [float]$yb)))) }
+    $raya.Dispose()
+    $g.Restore($st)
+}
+
+##### FUNCIÓN Transicion-Wanted — líneas 11838-11954
+function Transicion-Wanted($final) {
+    $script:wpImg = Cargar-Img $script:skin.Cartel
+    $script:wpCielo = $null; $script:wpSil = $null
+    # silueta negra de Zodiac (el mismo dibujo, pintado de negro) para el contraluz
+    if ($script:wpImg) {
+        $sh = 300; $sw = [int]($script:wpImg.Width * $sh / $script:wpImg.Height)
+        $script:wpSil = New-Object System.Drawing.Bitmap($sw, $sh)
+        $gs = [System.Drawing.Graphics]::FromImage($script:wpSil); $gs.InterpolationMode = 'HighQualityBicubic'
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        $cm.Matrix00 = 0; $cm.Matrix11 = 0; $cm.Matrix22 = 0; $cm.Matrix40 = 0.13; $cm.Matrix41 = 0.04; $cm.Matrix42 = 0.08
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $gs.DrawImage($script:wpImg, (New-Object System.Drawing.Rectangle(0, 0, $sw, $sh)), 0, 0, $script:wpImg.Width, $script:wpImg.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $gs.Dispose(); $ia.Dispose()
+    }
+    $script:iRecursos = @($script:wpImg, $script:wpSil)
+    $script:agujeros = New-Object System.Collections.ArrayList
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        # el atardecer se pinta una vez y se reutiliza
+        if (-not $script:wpCielo) {
+            $Z = $script:K
+            $script:wpCielo = New-Object System.Drawing.Bitmap([int]($W * $Z), [int]($H * $Z))
+            $gc = [System.Drawing.Graphics]::FromImage($script:wpCielo); $gc.SmoothingMode = 'AntiAlias'; $gc.ScaleTransform($Z, $Z)
+            Pintar-Atardecer $gc 0 0 $W $H ($H * 0.66) ($W * 0.5) 78
+            Cactus-Silueta $gc 70 ($H - 20) 200 (C 34 12 24)
+            Cactus-Silueta $gc ($W - 90) ($H * 0.66 + 6) 60 (C 92 30 52)
+            $gc.Dispose(); $script:iRecursos += $script:wpCielo
+        }
+        $sx = 0; $sy = 0
+        if (($p -ge 32 -and $p -le 35) -or $p -in @(40, 41, 43, 44, 46, 47)) { $sx = $Rnd.Next(-9, 10); $sy = $Rnd.Next(-6, 7) }
+        $barra = 0
+        if ($p -lt 16) {
+            # 1) plano general: el desierto al atardecer y una planta rodadora
+            $g.DrawImage($script:wpCielo, 0, 0, $W, $H)
+            Dibujar-Rodadora $g (-40 + $p * 34) ($H * 0.82 - [Math]::Abs([Math]::Sin($p * 0.6)) * 22) 22 ($p * 26)
+            $barra = [Math]::Min(46, $p * 8)
+        } elseif ($p -lt 30) {
+            # 2) primer plano de los ojos (como en las pelis del oeste)
+            $g.Clear((C 20 8 10))
+            if ($script:wpImg) {
+                $z = 1 + ($p - 16) * 0.012
+                $sw = 400 / $z; $sh = 112 / $z
+                $src = New-Object System.Drawing.RectangleF([float](405 - $sw / 2), [float](346 - $sh / 2), [float]$sw, [float]$sh)
+                $g.DrawImage($script:wpImg, (New-Object System.Drawing.RectangleF(0, [float]($H * 0.5 - 100), [float]$W, 200)), $src, [System.Drawing.GraphicsUnit]::Pixel)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 60 255 90 30))), 0, 0, $W, $H)
+            }
+            $barra = $H * 0.5 - 100
+        } else {
+            # 3) contraluz delante del sol, "DON'T MOVE!", balazos y cartel
+            $g.DrawImage($script:wpCielo, [float](-14 + $sx), [float](-10 + $sy), [float]($W + 28), [float]($H + 20))
+            if ($script:wpSil) {
+                $ch = $H * 0.86; $cw = $script:wpSil.Width * $ch / $script:wpSil.Height
+                $cx = $W * 0.5 - $cw / 2 + $sx; $cy = $H - $ch - 4 + $sy
+                if ($p -ge 50) { $cx = $cx + [Math]::Min(1.0, ($p - 50) / 6.0) * ($W * 0.2) }
+                $g.DrawImage($script:wpSil, [float]$cx, [float]$cy, [float]$cw, [float]$ch)
+                # al final se le ve en color
+                if ($p -ge 50 -and $script:wpImg) {
+                    $al = [float][Math]::Min(1.0, ($p - 50) / 6.0)
+                    $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = $al
+                    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                    $g.DrawImage($script:wpImg, (New-Object System.Drawing.Rectangle([int]$cx, [int]$cy, [int]$cw, [int]$ch)), 0, 0, $script:wpImg.Width, $script:wpImg.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                    $ia.Dispose()
+                }
+            }
+            if ($p -ge 32 -and $p -lt 50) {
+                $e = [Math]::Max(1.0, 2.2 - ($p - 32) * 0.4)
+                $st = $g.Save(); $g.TranslateTransform([float]($W / 2 + $sx), [float]($H * 0.42 + $sy)); $g.RotateTransform(-10); $g.ScaleTransform([float]$e, [float]$e)
+                Texto-Color $g "DON'T MOVE!" 'EdmundMcMillen_INTLv4' 62 (-185) (-42) (C 235 46 34) (C 255 226 120) 12
+                $g.Restore($st)
+            }
+            # agujeros de bala con el cristal roto
+            foreach ($a in $script:agujeros) {
+                $gr = New-Object System.Drawing.Pen((ARGB 200 255 255 255), 1.4)
+                foreach ($k in 0..7) { $an = ($k * 45 + $a.R) * [Math]::PI / 180; $l = 18 + (($k * 7 + $a.R) % 22); $g.DrawLine($gr, [float]$a.X, [float]$a.Y, [float]($a.X + [Math]::Cos($an) * $l), [float]($a.Y + [Math]::Sin($an) * $l)) }
+                $g.DrawEllipse($gr, [float]($a.X - 11), [float]($a.Y - 11), 22, 22); $gr.Dispose()
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 10 6 6))), [float]($a.X - 5), [float]($a.Y - 5), 10, 10)
+                # humito
+                if ($p -ge $a.P) { $hy = ($p - $a.P) * 2.5; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int][Math]::Max(0, 120 - ($p - $a.P) * 5)) 230 220 210))), [float]($a.X - 6 + [Math]::Sin($p * 0.5) * 3), [float]($a.Y - 14 - $hy), 12, 12) }
+            }
+            if ($p -in @(40, 43, 46)) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 255 244 200))), 0, 0, $W, $H) }
+            # título del cartel
+            if ($p -ge 52) {
+                $t = [Math]::Min(1.0, ($p - 52) / 5.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $tx = -360 + $e * 384
+                Texto-Color $g 'ZODIAC' 'EdmundMcMillen_INTLv4' 76 ($tx + 5) 44 (ARGB 120 40 10 20) (ARGB 120 40 10 20) 14
+                Texto-Color $g 'ZODIAC' 'EdmundMcMillen_INTLv4' 76 $tx 38 (C 255 214 90) (C 60 20 12) 14
+            }
+            if ($p -ge 58) {
+                $t = [Math]::Min(1.0, ($p - 58) / 4.0); $wcin = 330 * $t
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 176 36 34))), 22, 138, [float]$wcin, 34)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 20 22))), 22, 168, [float]$wcin, 4)
+                if ($t -ge 1) { Texto-Color $g 'SE BUSCA  ·  VIVO O MUERTO' 'EdmundMcMillen_INTLv4' 20 34 142 (C 255 236 205) (C 60 10 10) 4 }
+            }
+            if ($p -ge 62) { Texto-Color $g 'RECOMPENSA: 6 BALAS' 'EdmundMcMillen_INTLv4' 18 30 182 (C 255 214 120) (C 40 14 6) 5 }
+        }
+        # franjas de cine
+        if ($barra -gt 0) {
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, [float]$barra)
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, [float]($H - $barra), $W, [float]$barra)
+            if ($p -ge 4 -and $p -lt 16) {
+                $txt = 'EL DESIERTO.  LAS DOCE EN PUNTO.'; $txt = $txt.Substring(0, [Math]::Min($txt.Length, ($p - 4) * 3))
+                $g.DrawString($txt, (FntP('EdmundMcMillen_INTLv4', 13)), (New-Object System.Drawing.SolidBrush((C 255 214 140))), 18, [float]($H - $barra + 12))
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { Sonido 'viento' }
+        if ($p -eq 18) { Sonido 'loco' }
+        if ($p -eq 32) { Sonido 'grito' }
+        if ($p -in @(40, 43, 46)) { Sonido 'bang'; [void]$script:agujeros.Add(@{ X = $Rnd.Next(60, 700); Y = $Rnd.Next(40, 260); R = $Rnd.Next(0, 40); P = $p }) }
+        if ($p -eq 52) { Sonido 'recarga' }
+        if ($p -gt 74) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 80 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8764
+    if ((Ocupado) -or -not $k) { return }
+    $script:fase += 0.14
+    if ($k.Estilo -eq 'oeste') {
+        # planta rodadora cruzando la escena, buitres, polvo, agujeros de bala que se borran, fogonazo y duelo
+        $script:tumbX += 5
+--- línea 20777
+        }
+    }
+    $ancho = if ($k.Estilo -in @('tele', 'mew', 'oeste', 'culto', 'kaiju', 'femta')) { 4 } else { 3 }
+    $pen = New-Object System.Drawing.Pen($k.Borde, $ancho)
+    $g.DrawRectangle($pen, 1, 1, $W - 3, $H - 3); $pen.Dispose()
+--- línea 20847
+    $script:drag = $true; $script:p0 = [System.Windows.Forms.Cursor]::Position; $script:f0 = $form.Location
+    # Zodiac dispara a todo lo que se mueve... incluida la ventana
+    if ($script:skin.Estilo -eq 'oeste' -and -not (Ocupado)) { Zodiac-Mover }
+    if ($script:skin.Estilo -eq 'teto' -and -not (Ocupado) -and ([Environment]::TickCount - $script:tetoArrastre) -gt 8000) {
+        $script:tetoArrastre = [Environment]::TickCount; Sonido 'wheee'; $script:tetoVozT = $script:tetoArrastre

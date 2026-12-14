@@ -1,0 +1,294 @@
+##### ESTILO 'evil' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Ancho-Texto, ARGB, Azar, C, Decir, Decir-Fijo, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen, Yt-Pastilla
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1829
+'evil' {
+            # la baseplate de noche con niebla roja (el mapa de la ronda especial)
+            $g.Clear((C 10 4 6))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            # panel oscuro con borde rojo detrás de los botones
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 215 8 4 6))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 170 20 30), 2)), $pan); $pan.Dispose()
+            # barra de arriba negra con el título "Evil Scary" del juego y la línea roja
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 20 30))), 0, 52, $W, 3)
+            $ti = Cargar-Img $k.TituloImg; if ($ti) { $g.DrawImage($ti, 10, 4, 104, 46); $ti.Dispose() }
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2363
+'evil' {
+            # el cartel de mensaje de Die of Death: caja oscura con borde rojo
+            $r = Ruta-Redonda $x $y $w $h 4
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 225 22 10 12))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 170 20 30), 2)), $r); $r.Dispose()
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10322
+'evil' { Sonido-De $nombre 'medio' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10359
+'evil' { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 6 10))), 0, 30, $W, ($H - 30)); $cab = (C 0 0 0) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10414
+'evil' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(200, $fx * 14), 150, 0, 10))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10666
+'evil' {
+            if ($r -lt 40) { Decir (Azar $k.Idle) }
+            elseif ($r -lt 55) { Es-Reset; Es-Rebote 3.0; Decir '*Bota sin avisar.* ...el sonido ha sido más agudo esta vez.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14590
+'evil' { Decir 'ALGO SE HA ROTO. *Evil Scary bota encima del error. El error desaparece. Tú casi también.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14785
+'evil' {
+            # botón oscuro con borde rojo; al pasar el ratón, rojo sangre
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 0 0 0) } else { (C 8 4 6) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 4 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 150 14 24) } else { (C 22 10 12) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 170 20 30), [float](1.6 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 236 220 220))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15158
+'evil' { Es-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15210
+'evil' { Decir "$($item.Nombre.ToUpper()) NO ESTÁ INSTALADO. ABRIENDO LA WEB. *Evil Scary te mira cargarla. No parpadea. No tiene ojos.*" }
+
+##### RAMA del switch en function Lanzar — línea 15250
+'evil' { Es-Reset; Es-Rebote 3.0; Decir "NO SE ENCUENTRA $($item.Nombre.ToUpper()). *Se lo ha comido. O lo ha atravesado. Da igual.*" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15360
+'evil' { Transicion-Evil $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20339
+'evil' {
+                    $e = $script:es; $ahora = [Environment]::TickCount
+                    $cerca = if ($e) { 1.0 - $e.Vis / 100.0 } else { 0.0 }
+                    # cuanto más cerca, más rojo se pone todo (en modo seguro sin parpadeo)
+                    $pulso = if ($script:aj.Epilepsia) { 0.5 } else { 0.5 + 0.5 * [Math]::Sin($ahora / 260.0) }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](70 * $cerca * $cerca * (0.6 + 0.4 * $pulso)), 160, 0, 10))), 404, 56, ($W - 404), ($H - 56))
+                    # aviso de la alarma y de la carga
+                    if ($e -and $e.Fase -eq 'aviso') {
+                        $on = $script:aj.Epilepsia -or ([int]($ahora / 300) % 2 -eq 0)
+                        if ($on) { $tw = Ancho-Texto '⚠ STALL ⚠' 'Arial Black' 26; Texto-Color $g '⚠ STALL ⚠' 'Arial Black' 26 (580 - $tw / 2) 64 (C 255 210 40) (C 0 0 0) 6 }
+                        Texto-Color $g '¡HAZ CLIC EN ÉL PARA BLOQUEARLO!' 'Arial' 11 470 102 (C 255 255 255) (C 0 0 0) 4
+                    } elseif ($e -and $e.Fase -eq 'carga') {
+                        Texto-Color $g '¡¡CARGA!!' 'Arial Black' 24 516 64 (C 230 30 40) (C 0 0 0) 6
+                    }
+                    # el susto: la cara roja ocupa toda la pantalla (en modo seguro, Sin-Destellos lo apaga)
+                    if ($e -and $e.Fx -gt 0) {
+                        if (-not $script:esSusto) { $script:esSusto = Cargar-Img $k.Susto }
+                        $al = [Math]::Min(1.0, $e.Fx / 10.0)
+                        if ($script:esSusto) {
+                            $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$al
+                            $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                            $z = 1.0 + (1 - $al) * 0.3; $sw = $W * $z; $sh = $sw * $script:esSusto.Height / $script:esSusto.Width; if ($sh -lt $H * $z) { $sh = $H * $z; $sw = $sh * $script:esSusto.Width / $script:esSusto.Height }
+                            $g.DrawImage($script:esSusto, (New-Object System.Drawing.Rectangle([int]($W / 2 - $sw / 2 + $Rnd.Next(-6, 7)), [int]($H / 2 - $sh / 2 + $Rnd.Next(-4, 5)), [int]$sw, [int]$sh)), 0, 0, $script:esSusto.Width, $script:esSusto.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                            $ia.Dispose()
+                        }
+                    }
+                    # abajo: distancia, rebotes, sustos y bloqueos
+                    $osc = (ARGB 235 22 10 12); $cl = (C 236 220 220)
+                    Yt-Pastilla $g 16 280 170 24 $osc $null $null 8
+                    $g.DrawString('DISTANCIA', (FntP('Arial', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 26, 285)
+                    $dv = if ($e) { $e.Vis } else { 100 }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 16 18))), 92, 287, 86, 10)
+                    $colD = if ($dv -lt 30) { (C 230 30 40) } elseif ($dv -lt 60) { (C 230 140 40) } else { (C 120 200 120) }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush($colD)), 92, 287, [float](86 * $dv / 100.0), 10)
+                    $fase = if (-not $e) { '' } elseif ($e.Fase -eq 'aviso') { '⚠ STALL' } elseif ($e.Fase -eq 'carga') { '¡CARGA!' } else { $cada = $(if ($e.Gigante) { 4 } else { 6 }); "rebote $($e.Rebotes % $cada)/$cada" }
+                    Yt-Pastilla $g 190 280 88 24 $osc $fase $cl 8
+                    Yt-Pastilla $g 282 280 116 24 $osc "😱 $(if ($e) { $e.Sustos } else { 0 })   🛡 $(if ($e) { $e.Bloqueos } else { 0 })" $cl 8.5
+                    if ($e -and $e.Gigante) { Texto-Color $g 'GIGANTE' 'Arial Black' 11 690 64 (C 255 210 40) (C 0 0 0) 4 }
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20813
+'evil' { Es-Clic }
+
+##### FUNCIÓN Dibujar-Ronda — líneas 13084-13092
+function Dibujar-Ronda($g, $W, $H, $grande, $abajo, $colGrande, $esc) {
+    $bw = 470 * $esc; $bh = 150 * $esc; $bx = $W / 2 - $bw / 2; $by = $H / 2 - $bh / 2 - 10
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 235 24 18 18))), [float]$bx, [float]$by, [float]$bw, [float]$bh)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 170 20 30), [float](3 * $esc))), [float]$bx, [float]$by, [float]$bw, [float]$bh)
+    $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+    $g.DrawString('SPECIAL ROUND!', (FntP('Arial', [float](17 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 120 20 26))), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 8 * $esc), [float]$bw, [float](30 * $esc))), $fm)
+    $g.DrawString($grande, (FntP('Arial', [float](34 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($colGrande)), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 38 * $esc), [float]$bw, [float](60 * $esc))), $fm)
+    $g.DrawString($abajo, (FntP('Arial', [float](10.5 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 200 200))), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 104 * $esc), [float]$bw, [float](40 * $esc))), $fm)
+}
+
+##### SECCIÓN líneas 8816-8906
+# ================= EVIL SCARY (Die of Death): LA RONDA ESPECIAL =================
+# Como en el juego: se acerca a saltitos ("rebotes"); cada 6 rebotes suena la alarma STALL, STALL y después
+# hace una carga de 8 saltos rápidos. Si llega hasta ti (distancia 0) te da un susto y vuelve al horizonte.
+# Clic en él: PUNCH (lo aleja un poco). Clic durante la alarma o la carga: BLOCK (logro "Lucid Nightmare").
+# Cada app que abres hace ruido y le hace botar hacia ti.
+# Tiempos en milisegundos (cámbialos aquí para que sea más o menos agresivo):
+$EsTiempos = @{ Rebote = 6000; Aviso = 2600; CargaIni = 430; CargaMin = 170; Susto = 1600 }
+$script:es = $null
+function Es-Reset {
+    if (-not $script:es) {
+        # a veces sale gigante (como en el juego): bota menos veces pero más lejos
+        $gig = ($Rnd.Next(10) -eq 0)
+        $script:es = @{ Dist = 100.0; Vis = 100.0; Rebotes = 0; Fase = 'lento'; Prox = [Environment]::TickCount + $EsTiempos.Rebote
+            Cuenta = 0; Paso = $EsTiempos.CargaIni; Sustos = 0; Bloqueos = 0; Fx = 0; Hop = 0; Gigante = $gig }
+    }
+}
+function Es-Sonido-Rebote {
+    $d = $script:es.Dist
+    Sonido $(if ($d -gt 60) { 'lejos' } elseif ($d -gt 30) { 'medio' } else { 'cerca' })
+}
+function Es-Rebote($n) {
+    Es-Reset; $e = $script:es
+    if ($e.Gigante) { $n = $n * 1.6 }
+    $e.Dist = [Math]::Max(0.0, $e.Dist - $n); $e.Hop = 8
+    Es-Sonido-Rebote
+    if ($e.Dist -le 0.0) { Es-Susto }
+}
+function Es-Susto {
+    $e = $script:es; $k = $script:skin
+    $e.Sustos++; $e.Fx = [int]($EsTiempos.Susto / 50); $e.Fase = 'lento'; $e.Rebotes = 0
+    $e.Prox = [Environment]::TickCount + $EsTiempos.Rebote + $EsTiempos.Susto
+    Sonido 'grito'; Sacudir $form 14
+    Decir-Fijo (Azar $k.Atrapado)
+    $e.Dist = 100.0
+}
+function Es-App($linea) { Es-Reset; Es-Rebote 4.0; Decir $linea }
+function Es-Clic {
+    Es-Reset; $e = $script:es; $k = $script:skin
+    if ($e.Fase -in @('aviso', 'carga')) {
+        # BLOCK: justo cuando va a cargar o está cargando
+        $e.Bloqueos++; $e.Dist = 100.0; $e.Fase = 'lento'; $e.Rebotes = 0; $e.Prox = [Environment]::TickCount + $EsTiempos.Rebote
+        Sonido 'violin'
+        Flotante 'LUCID NIGHTMARE' 450 120 (C 255 220 90) 20 'Arial Black'
+        Decir-Fijo (Azar $k.Bloqueo)
+    } else {
+        # PUNCH: lo aleja un poco (no le hace daño: nadie puede)
+        $e.Dist = [Math]::Min(100.0, $e.Dist + 12.0); $e.Hop = 6
+        Flotante 'PUNCH!' (560 + $Rnd.Next(-40, 40)) 130 (C 255 255 255) 18 'Arial Black'
+        Decir (Azar $k.Clic)
+    }
+    $form.Invalidate()
+}
+function Es-Tick {
+    Es-Reset; $e = $script:es; $k = $script:skin; $ahora = [Environment]::TickCount
+    if ($e.Fx -gt 0) { $e.Fx-- }
+    if ($e.Hop -gt 0) { $e.Hop-- }
+    if (-not (Ocupado) -and $ahora -ge $e.Prox) {
+        switch ($e.Fase) {
+            'lento' {
+                $e.Rebotes++; $sustosAntes = $e.Sustos; Es-Rebote 5.0
+                # si este rebote le ha hecho llegar hasta ti, ya se ha reiniciado: no toca alarma
+                if ($e.Sustos -eq $sustosAntes) {
+                    if ($e.Rebotes % $(if ($e.Gigante) { 4 } else { 6 }) -eq 0) {
+                        # la alarma del Airbus: se queda quieto y avisa
+                        $e.Fase = 'aviso'; $e.Prox = $ahora + $EsTiempos.Aviso; Sonido 'stall'; Decir-Fijo (Azar $k.Stall)
+                    } else { $e.Prox = $ahora + $EsTiempos.Rebote }
+                }
+            }
+            'aviso' { $e.Fase = 'carga'; $e.Cuenta = $(if ($e.Gigante) { 4 } else { 8 }); $e.Paso = $EsTiempos.CargaIni; $e.Prox = $ahora; Sonido 'violin' }
+            'carga' {
+                Es-Rebote 7.0
+                if ($e.Fase -eq 'carga') {
+                    $e.Cuenta--; $e.Paso = [Math]::Max($EsTiempos.CargaMin, $e.Paso - 35)
+                    if ($e.Cuenta -le 0) { $e.Fase = 'lento'; $e.Prox = $ahora + $EsTiempos.Rebote } else { $e.Prox = $ahora + $e.Paso }
+                }
+            }
+        }
+    }
+    # se mueve suave hasta su distancia y crece al acercarse (del horizonte hasta tus narices)
+    $e.Vis += ($e.Dist - $e.Vis) * 0.35
+    $a = $script:actores['E']
+    if ($a) {
+        $c = 1.0 - $e.Vis / 100.0
+        $w = (90 + 270 * $c) * $(if ($e.Gigante) { 1.35 } else { 1.0 }); $h = $w * 114.0 / 300.0
+        $suelo = 176 + 104 * $c - [Math]::Sin(($e.Hop / 8.0) * [Math]::PI) * 14
+        $cx = 590 + [Math]::Sin($ahora / 1700.0) * 30 * (1 - $c)
+        $a.Rect = @([int]($cx - $w / 2), [int]($suelo - $h), [int]$w, [int]$h)
+    }
+    $form.Invalidate()
+}
+
+
+##### FUNCIÓN Transicion-Evil — líneas 13093-13154
+function Transicion-Evil($final) {
+    $k = $script:skin
+    $script:eiFondo = Cargar-Img $k.FondoImg; $script:eiSusto = Cargar-Img $k.Susto; $script:eiEvil = Cargar-Img $k.Gif
+    $script:iRecursos = @($script:eiFondo, $script:eiSusto, $script:eiEvil)
+    $script:eiT0 = 0; $script:eiHechos = @{}
+    $script:eiModos = @('???', 'ONE BOUNCE', 'GUNSLINGER', 'DOUBLE TROUBLE', 'DIENATION', '???', 'GOLF', 'FRYBOMBER')
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'; $g.TextRenderingHint = 'AntiAlias'
+        $T = $EsIntro
+        $ms = if ($script:eiT0 -gt 0) { [Environment]::TickCount - $script:eiT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        if ($ms -lt $T.Mensaje) {
+            # 1) el mapa de fondo, muy oscuro, y el cartel de la ronda especial
+            if ($script:eiFondo) {
+                [void](Dibujar-Cubriendo $g $script:eiFondo $W $H 1.05 0.5 0.5)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 0 0 0))), 0, 0, $W, $H)
+            }
+            $esc = [Math]::Min(1.0, 0.6 + $ms / 600.0)
+            if ($ms -lt $T.Revela) {
+                # "???" y una ruleta de modos que va frenando
+                $txt = if ($ms -lt $T.Ruleta) { '???' } else { $i = [int](($ms - $T.Ruleta) / (70 + ($ms - $T.Ruleta) / 18.0)); $script:eiModos[$i % $script:eiModos.Count] }
+                Dibujar-Ronda $g $W $H $txt 'What will it be?' (C 170 170 170) $esc
+            } else {
+                $q = [Math]::Min(1.0, ($ms - $T.Revela) / 250.0); $e2 = 1.25 - 0.25 * $q
+                Dibujar-Ronda $g $W $H 'EVIL SCARY' 'The Evil Scary will eradicate anything in its path.' (C 150 20 28) $e2
+            }
+        } elseif ($ms -lt $T.Susto) {
+            # 2) negro. "IT IS EVIL AND SCARY" y la bola negra botando hacia la cámara
+            if ($script:eiFondo) { [void](Dibujar-Cubriendo $g $script:eiFondo $W $H 1.1 0.5 0.5); $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), 0, 0, $W, $H) }
+            $q = [Math]::Min(1.0, ($ms - $T.Mensaje) / 400.0)
+            $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+            $g.DrawString('IT IS EVIL AND SCARY', (FntP('Arial', 26, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q), 220, 30, 40))), (New-Object System.Drawing.RectangleF(0, 30, $W, 50)), $fm)
+            if ($script:eiEvil -and $ms -ge $T.Bote1) {
+                $n = if ($ms -ge $T.Bote3) { 3 } elseif ($ms -ge $T.Bote2) { 2 } else { 1 }
+                $t0 = @($T.Bote1, $T.Bote2, $T.Bote3)[$n - 1]
+                $salto = [Math]::Sin([Math]::Min(1.0, ($ms - $t0) / 250.0) * [Math]::PI) * 18
+                $ew = @(140, 260, 470)[$n - 1]; $eh = $ew * $script:eiEvil.Height / $script:eiEvil.Width
+                $g.DrawImage($script:eiEvil, [float]($W / 2 - $ew / 2), [float]($H * 0.62 + $n * 25 - $eh - $salto), [float]$ew, [float]$eh)
+            }
+        } else {
+            # 3) el susto (cara roja a toda pantalla, que se apaga)
+            if ($script:eiSusto) {
+                $q = [Math]::Min(1.0, ($ms - $T.Susto) / 1200.0)
+                [void](Dibujar-Cubriendo $g $script:eiSusto $W $H (1.0 + $q * 0.2) 0.5 0.5)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q), 0, 0, 0))), 0, 0, $W, $H)
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $T = $EsIntro
+        if ($p -eq 1) { $script:eiT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:eiT0
+        foreach ($ev in @(@($T.Revela, 'violin'), @($T.Mensaje, 'susto'), @($T.Bote1, 'lejos'), @($T.Bote2, 'medio'), @($T.Bote3, 'cerca'), @($T.Susto, 'grito'))) {
+            if ($ms -ge $ev[0] -and -not $script:eiHechos.ContainsKey($ev[1])) { $script:eiHechos[$ev[1]] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $T.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8808
+    if ($k.Estilo -eq 'clima') { Wg-Tick }
+    if ($k.Estilo -eq 'pintor') { Pr-Tick }
+    if ($k.Estilo -eq 'evil') { Es-Tick }
+    if ($k.Estilo -eq 'niebla') { Sf-Tick }
+    if ($k.Estilo -eq 'knight') { Kn-Tick }
+--- línea 21032
+        if ($k.Estilo -eq 'historia') { Mk-Reset; $script:mk.Respira = 0; $script:mk.EgoT = 0; $script:mk.Ultima = [Environment]::TickCount; Mk-Base } elseif ($script:mkEgo) { $script:mkEgo.Dispose(); $script:mkEgo = $null }
+        # Evil Scary: guarda su distancia y sus contadores; al irse se borra todo y se suelta la cara del susto
+        if ($k.Estilo -eq 'evil') { Es-Reset } else { $script:es = $null; if ($script:esSusto) { $script:esSusto.Dispose(); $script:esSusto = $null } }
+        # Soft Fuzzy Man: guarda su existencia y sus contadores mientras sea la skin activa
+        if ($k.Estilo -eq 'niebla') { Sf-Reset } else { $script:sf = $null }

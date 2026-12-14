@@ -1,0 +1,504 @@
+##### ESTILO 'pop' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 1784
+'pop' {
+            # el escritorio de JOSEPABLINI OS: el fondo de pantalla, la barra de tareas arriba, el Lanzador (los botones)
+            # a la izquierda y la ventana de Pandacord a la derecha (lo que se mueve se pinta en Pc-Pintar)
+            $g.Clear((C 14 10 40))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.45
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 50 0 0 30))), 0, 0, $W, $H)
+            # barra de tareas con el botón de inicio (el logo de Pandacord hace de "orbe")
+            Degradado $g 0 0 $W 52 (ARGB 235 12 10 36) (ARGB 235 44 20 86) 0
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 150 255 190))), 0, 50, $W, 1)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 92 190))), 0, 51, $W, 2)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 90 255 92 190))), 3, 5, 42, 42)
+            $lg = Cargar-Img 'skins\tetra\pandacord.png'; if ($lg) { $g.DrawImage($lg, 6, 8, 36, 36); $lg.Dispose() }
+            # el Lanzador: cristal oscuro con borde de neón
+            $pan = Ruta-Redonda 8 58 394 ($H - 62) 10
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 175 10 8 30))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((ARGB 200 90 230 250), 1.5)), $pan); $pan.Dispose()
+            # la ventana de Pandacord
+            Pc-Ventana $g
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2346
+'pop' {
+            # un mensaje de chat de Pandacord: su foto, su nombre y la hora encima del texto
+            $av = Pc-Img 'skins\tetra\avatar.png'
+            Pc-Circulo $g $av ($x - 40) ($y - 14) 32
+            $g.DrawString('Tetra', (FntP('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 120 200))), [float]($x - 2), [float]($y - 19))
+            $g.DrawString(('hoy a las {0:HH:mm}' -f (Get-Date)), (FntP('Segoe UI', 7)), (New-Object System.Drawing.SolidBrush((C 150 145 170))), [float]($x + 36), [float]($y - 16))
+            if ($script:twTexto -and $script:twPos -lt $script:twTexto.Length) {
+                $g.DrawString('escribiendo...', (FntP('Segoe UI', 7, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 150 255 190))), [float]($x + 214), [float]($y - 16))
+            }
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10304
+'pop' { Sonido-De $nombre 'ping' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10357
+'pop' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 40 14 80), (C 150 40 120), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $p = New-Object System.Drawing.Pen((ARGB 30 0 0 0), 1); for ($y = 30; $y -lt $H; $y += 3) { $g.DrawLine($p, 0, $y, $W, $y) }; $cab = (C 40 12 70) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10412
+'pop' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(200, $fx * 14), 90, 230, 250))), 0, [int]((14 - $fx) * 15), $W, 10) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10642
+'pop' {
+            if ($r -lt 30 -and -not $script:popDND) { [void](Tetra-Mensaje); Decir (Azar @('*Le llega un mensaje. Lo mira. Lo deja en visto.* Luego contesto.', '*Mira el móvil.* Es neems. ...le contesto mañana.', '*Ping.* Uy. Un mensaje. Qué miedo dan los mensajes.')) }
+            elseif ($r -lt 45) { Sonido 'disco'; $script:popBaila = 90; Decir '*Baila un poco de disco sin levantarse mucho del sitio.*' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en function Pintar-Boton — línea 14757
+'pop' {
+            # icono de escritorio de cristal: cuadradito de color con la inicial de la app y su nombre
+            $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 26 16 58) } else { (C 14 12 34) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 8 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 92 190) } else { (C 30 24 62) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen($(if ($hover) { (C 255 255 255) } else { (C 90 230 250) }), [float](1.5 * $Z))), $rr); $rr.Dispose()
+            if (-not $enBarra -and $b.Text.Length -gt 2) {
+                $ic = 16 * $Z; $ix = 7 * $Z; $iy = ($H - $ic) / 2
+                $cols = @((C 255 92 190), (C 90 230 250), (C 150 255 190), (C 255 214 120), (C 180 140 255))
+                $ci = [int][char]$b.Text[0] % $cols.Count
+                $ri = Ruta-Redonda $ix $iy $ic $ic (4 * $Z)
+                $g.FillPath((New-Object System.Drawing.SolidBrush($cols[$ci])), $ri); $ri.Dispose()
+                $fi = New-Object System.Drawing.StringFormat; $fi.Alignment = 'Center'; $fi.LineAlignment = 'Center'
+                $g.DrawString($b.Text.Substring(0, 1).ToUpper(), (New-Object System.Drawing.Font('Segoe UI', [float](7.5 * $Z), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Point)), (New-Object System.Drawing.SolidBrush((C 20 14 40))), (New-Object System.Drawing.RectangleF([float]$ix, [float]$iy, [float]$ic, [float]$ic)), $fi)
+                $rt = New-Object System.Drawing.RectangleF([float]($rect.X + 12 * $Z), [float]$rect.Y, [float]($rect.Width - 12 * $Z), [float]$rect.Height)
+                $g.DrawString($b.Text, $b.Font, [System.Drawing.Brushes]::White, $rt, $fmt)
+            } else { $g.DrawString($b.Text, $b.Font, [System.Drawing.Brushes]::White, $rect, $fmt) }
+        }
+
+##### RAMA del switch en function Lanzar — línea 15132
+'pop' {
+                if (Tetra-Mensaje) { Decir $linea } else { Decir "$linea (Te ha llegado un mensaje, pero estás en No molestar.)" }
+                $form.Invalidate()
+            }
+
+##### RAMA del switch en function Lanzar — línea 15199
+'pop' { Decir "No tienes $($item.Nombre). Te abro la web. Tranqui." }
+
+##### RAMA del switch en function Lanzar — línea 15239
+'pop' { Decir "No encuentro $($item.Nombre). Como esos amigos de 2020. Se fue y ya." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15351
+'pop' { Transicion-Pop $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17155
+'pop' { Tetra-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20229
+'pop' { Pc-Pintar $g $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20803
+'pop' { Tetra-Clic }
+
+##### SECCIÓN líneas 3689-3731
+# ================= TETRA (YonKaGor): MENSAJES Y NO MOLESTAR =================
+# Cada app trae un mensaje de "neems". Cada cuatro clics, Tetra se pone (o se quita) el No molestar.
+$script:popMsgs = 0; $script:popDND = $false; $script:popNoti = $null; $script:popClics = 0; $script:popFx = 0
+$script:popIni = [Environment]::TickCount; $script:peces = New-Object System.Collections.ArrayList
+function Tetra-Mensaje {
+    $script:popMsgs++
+    if ($script:popDND) { return $false }
+    $script:popNoti = @{ T = 80; Txt = (Azar @('hey', '¿sigues ahí?', 'mira esto jaja', '¿una partida?', '¿te acuerdas de 2020?', 'buenas noches :)', '¿has visto mi historia?', 'jajaja', 'te echo de menos', '¿llamada luego?')) }
+    Sonido 'ping'; return $true
+}
+function Tetra-Clic {
+    $a = $script:actores['E']; if ($a) { $a.Salto = 12 }
+    $script:popClics++; $script:popFx = 8
+    if ($script:popClics % 4 -eq 0) {
+        $script:popDND = -not $script:popDND; Sonido 'vhs'
+        if ($script:popDND) { Decir 'No molestar: ACTIVADO. *Se pone los cascos.* No es nada personal.' }
+        else { Decir 'No molestar: desactivado. Ya me pueden escribir. ...igual tardo en contestar.' }
+    } elseif ($Rnd.Next(3) -eq 0) {
+        Sonido 'disco'; $script:popBaila = 90
+        Decir (Azar @('*Se pone a bailar disco en el sitio.* Esto sonaba mucho en 2020.', '*Baila un poco. Se le mueven los pendientes de pez.*', '*Tararea muy bajito.* ...you''re just like pop music...'))
+    } else { Decir (Azar $script:skin.Clic) }
+    $form.Invalidate()
+}
+# su canción ("You're Just Like Pop Music", la versión instrumental oficial) suena de fondo, como la de Gran
+$script:popMusica = $null; $script:popBaila = 0; $script:burbujas = New-Object System.Collections.ArrayList
+function Tetra-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.5 * $script:aj.Volumen / 100.0)) }
+# la instrumental va 4,805 s por detrás del videoclip (medido comparando las dos pistas): así, al acabar la intro,
+# la canción sigue justo por donde iba el vídeo. $desdeMs = milisegundos de la instrumental donde empezar.
+$TetraDesfase = 4805; $TetraIntroDesde = 3800   # la intro empieza en el segundo 3,8 del vídeo (sin el aviso de epilepsia)
+function Tetra-Musica-On($desdeMs) {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:popMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\tetra\cancion.mp3')); $mp.Volume = (Tetra-Volumen)
+        $script:popDesde = 0
+        if ($desdeMs -gt 0) { $mp.Position = [TimeSpan]::FromMilliseconds($desdeMs); $script:popDesde = [double]$desdeMs; $script:popDesdeT = [Environment]::TickCount }
+        $mp.Play()
+        $script:popMusica = $mp
+    } catch { $script:popMusica = $null }
+}
+function Tetra-Musica-Off {
+    if ($script:popMusica) { try { $script:popMusica.Stop(); $script:popMusica.Close() } catch {}; $script:popMusica = $null }
+}
+
+##### SECCIÓN líneas 3732-3909
+# ================= TETRA: PANDACORD (la llamada en el escritorio de JOSEPABLINI OS) =================
+# Ventana de Pandacord (base 760×320): marco 406,56,348,260; recuadro de Tetra 414,104,218,104; el tuyo 638,104,108,104;
+# botones de la llamada en y=214; el chat (el bocadillo) debajo. Tú sales con tu usuario de Windows y su foto.
+$PcVentana = @{ X = 406; Y = 56; W = 348; H = 260 }
+$script:pcImgs = @{}; $script:pcIni = [Environment]::TickCount; $script:pcArranca = $false
+function Pc-Img($ruta) {
+    if (-not $script:pcImgs.ContainsKey($ruta)) { $script:pcImgs[$ruta] = if (Test-Path (Ruta $ruta)) { Cargar-Img $ruta } else { $null } }
+    return $script:pcImgs[$ruta]
+}
+# el nombre del usuario que tiene la sesión abierta en Windows
+function Pc-Usuario {
+    if (-not $script:pcUsuario) { $script:pcUsuario = if ($env:USERNAME) { $env:USERNAME } else { 'usuario' } }
+    return $script:pcUsuario
+}
+# su foto de usuario de Windows: la suya (AccountPictures, que guarda un JPG dentro) o, si no hay, la genérica de Windows
+function Pc-Foto-Usuario {
+    if ($script:pcFotoProbada) { return $script:pcFoto }
+    $script:pcFotoProbada = $true; $script:pcFoto = $null
+    $bytes = @()
+    try {
+        $dc = Join-Path $env:APPDATA 'Microsoft\Windows\AccountPictures'
+        $am = if (Test-Path $dc) { Get-ChildItem $dc -Filter '*.accountpicture-ms' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 } else { $null }
+        if ($am) {
+            $b = [System.IO.File]::ReadAllBytes($am.FullName); $ini = -1; $fin = -1
+            for ($i = 0; $i -lt $b.Length - 2; $i++) { if ($b[$i] -eq 0xFF -and $b[$i + 1] -eq 0xD8 -and $b[$i + 2] -eq 0xFF) { $ini = $i } }
+            if ($ini -ge 0) { for ($i = $b.Length - 2; $i -gt $ini; $i--) { if ($b[$i] -eq 0xFF -and $b[$i + 1] -eq 0xD9) { $fin = $i + 2; break } } }
+            if ($fin -gt $ini) { $bytes = $b[$ini..($fin - 1)] }
+        }
+    } catch {}
+    if (-not $bytes.Count) {
+        try {
+            $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            $dp = Join-Path $env:PUBLIC "AccountPictures\$sid"
+            $f = if (Test-Path $dp) { Get-ChildItem $dp -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 1 } else { $null }
+            if ($f) { $bytes = [System.IO.File]::ReadAllBytes($f.FullName) }
+        } catch {}
+    }
+    if (-not $bytes.Count) { try { $bytes = [System.IO.File]::ReadAllBytes((Join-Path $env:ProgramData 'Microsoft\User Account Pictures\user-192.png')) } catch {} }
+    if ($bytes.Count) { try { $script:pcFoto = [System.Drawing.Image]::FromStream((New-Object System.IO.MemoryStream(, [byte[]]$bytes))) } catch { $script:pcFoto = $null } }
+    return $script:pcFoto
+}
+# una imagen recortada en círculo (si no hay imagen, un círculo con una silueta)
+function Pc-Circulo($g, $img, $x, $y, $d) {
+    $ru = New-Object System.Drawing.Drawing2D.GraphicsPath; $ru.AddEllipse([float]$x, [float]$y, [float]$d, [float]$d)
+    $gs = $g.Save(); $g.SetClip($ru, [System.Drawing.Drawing2D.CombineMode]::Intersect)
+    if ($img) { $sc = [Math]::Max($d / $img.Width, $d / $img.Height); $g.DrawImage($img, [float]($x + ($d - $img.Width * $sc) / 2), [float]($y + ($d - $img.Height * $sc) / 2), [float]($img.Width * $sc), [float]($img.Height * $sc)) }
+    else {
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 120 110 160))), [float]$x, [float]$y, [float]$d, [float]$d)
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 230 230 240))), [float]($x + $d * 0.32), [float]($y + $d * 0.18), [float]($d * 0.36), [float]($d * 0.36))
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 230 230 240))), [float]($x + $d * 0.15), [float]($y + $d * 0.6), [float]($d * 0.7), [float]($d * 0.6))
+    }
+    $g.Restore($gs); $ru.Dispose()
+}
+# la ventana de Pandacord sin lo que se mueve (va en el fondo guardado)
+function Pc-Ventana($g) {
+    $v = $PcVentana; $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAlias'
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), $v.X + 4, $v.Y + 5, $v.W, $v.H)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 34 56))), $v.X, $v.Y, $v.W, $v.H)
+    # barra de título con el logo y los botones de ventana
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 24 20 36))), $v.X, $v.Y, $v.W, 20)
+    $lg = Pc-Img 'skins\tetra\pandacord.png'; if ($lg) { $g.DrawImage($lg, $v.X + 5, $v.Y + 3, 14, 14) }
+    $g.DrawString('Pandacord', (FntP('Segoe UI', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 220 215 235))), [float]($v.X + 22), [float]($v.Y + 3))
+    $gr = New-Object System.Drawing.SolidBrush((C 170 165 190))
+    $g.FillRectangle($gr, $v.X + $v.W - 58, $v.Y + 11, 9, 1.5); $g.DrawRectangle((New-Object System.Drawing.Pen((C 170 165 190), 1.2)), $v.X + $v.W - 38, $v.Y + 6, 8, 8)
+    $px = New-Object System.Drawing.Pen((C 170 165 190), 1.4); $g.DrawLine($px, $v.X + $v.W - 16, $v.Y + 6, $v.X + $v.W - 8, $v.Y + 14); $g.DrawLine($px, $v.X + $v.W - 8, $v.Y + 6, $v.X + $v.W - 16, $v.Y + 14)
+    # cabecera del canal de voz
+    $g.DrawString('🔊', (FntP('Segoe UI Emoji', 8)), (New-Object System.Drawing.SolidBrush((C 170 165 190))), [float]($v.X + 6), [float]($v.Y + 22))
+    $g.DrawString('llamada con Tetra', (FntP('Segoe UI', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 235 232 245))), [float]($v.X + 24), [float]($v.Y + 22))
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 24 20 36))), $v.X, $v.Y + 41, $v.W, 1)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 28 24 42))), $v.X + 4, $v.Y + 44, $v.W - 8, 130)
+    # tu recuadro: tu foto y tu nombre de usuario de Windows
+    $ut = Ruta-Redonda 638 104 108 96 8
+    $g.FillPath((New-Object System.Drawing.SolidBrush((C 74 62 120))), $ut); $ut.Dispose()
+    Pc-Circulo $g (Pc-Foto-Usuario) 666 114 52
+    $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'; $fm.Trimming = 'EllipsisCharacter'; $fm.FormatFlags = 'NoWrap'
+    $g.DrawString((Pc-Usuario), (FntP('Segoe UI', 8, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(640, 172, 104, 16)), $fm)
+    # los botones de la llamada: micro, cámara, compartir pantalla y colgar
+    $bx = @(518, 546, 574, 602)
+    for ($i = 0; $i -lt 4; $i++) {
+        $col = if ($i -eq 3) { (C 237 66 82) } else { (C 62 56 86) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush($col)), [float]($bx[$i] - 11), 203, 22, 22)
+    }
+    $bl = New-Object System.Drawing.SolidBrush((C 240 240 250)); $pb = New-Object System.Drawing.Pen((C 240 240 250), 1.5)
+    $g.FillEllipse($bl, 515, 207, 6, 9); $g.DrawArc($pb, 513, 210, 10, 8, 0, 180); $g.DrawLine($pb, 518, 218, 518, 220)
+    $g.FillRectangle($bl, 539, 210, 10, 8); $g.FillPolygon($bl, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(549, 214)), (New-Object System.Drawing.PointF(554, 210)), (New-Object System.Drawing.PointF(554, 218))))
+    $g.DrawRectangle($pb, 567, 208, 14, 10); $g.DrawLine($pb, 574, 216, 574, 211); $g.DrawLine($pb, 571, 213, 574, 210); $g.DrawLine($pb, 577, 213, 574, 210)
+    $gh = $g.Save(); $g.TranslateTransform(602, 214); $g.RotateTransform(135); $g.FillRectangle($bl, -7, -2, 14, 4); $g.FillEllipse($bl, -8, -3, 5, 6); $g.FillEllipse($bl, 3, -3, 5, 6); $g.Restore($gh)
+    # zona del chat
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 24 20 36))), $v.X, 232, $v.W, 1)
+}
+# lo que se mueve: su recuadro (su "cámara", que baila con la música), el anillo verde cuando habla, el tiempo de
+# llamada, la notificación de un mensaje y el aviso de No molestar
+function Pc-Pintar($g, $W, $H) {
+    $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'; $g.TextRenderingHint = 'AntiAlias'
+    $ahora = [Environment]::TickCount
+    $tx = 414; $ty = 104; $tw = 218; $th = 96
+    $ru = Ruta-Redonda $tx $ty $tw $th 8
+    $gs = $g.Save(); $g.SetClip($ru, [System.Drawing.Drawing2D.CombineMode]::Intersect)
+    $cam = Pc-Img 'skins\tetra\camara.jpg'
+    $bote = if ($script:popBaila -gt 0) { [Math]::Abs([Math]::Sin($ahora / 160.0)) * 6 } else { [Math]::Sin($ahora / 900.0) * 1.2 }
+    if ($cam) { $sc = [Math]::Max(($tw + 12) / $cam.Width, ($th + 12) / $cam.Height); $g.DrawImage($cam, [float]($tx - 6), [float]($ty - 6 - $bote), [float]($cam.Width * $sc), [float]($cam.Height * $sc)) }
+    if ($script:popDND) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 20 14 34))), $tx, $ty, $tw, $th) }
+    if ($script:popFx -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ($script:popFx * 8) 255 92 190))), $tx, $ty, $tw, $th) }
+    $g.Restore($gs)
+    # el anillo verde: habla (se está escribiendo su mensaje) o canta con la música
+    $habla = ($script:twTexto -and $script:twPos -lt $script:twTexto.Length) -or $script:popBaila -gt 0
+    if ($habla -and -not $script:popDND) {
+        $al = [int](170 + 85 * [Math]::Abs([Math]::Sin($ahora / 140.0)))
+        $g.DrawPath((New-Object System.Drawing.Pen((ARGB $al 60 220 120), 3)), $ru)
+    }
+    $ru.Dispose()
+    # su nombre abajo a la izquierda, con el puntito de estado
+    $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 170 0 0 0))), (Ruta-Redonda ($tx + 5) ($ty + $th - 21) $(if ($script:popDND) { 116 } else { 48 }) 16 5))
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush($(if ($script:popDND) { (C 237 66 82) } else { (C 60 220 120) }))), [float]($tx + 9), [float]($ty + $th - 17), 8, 8)
+    $g.DrawString($(if ($script:popDND) { 'Tetra · No molestar' } else { 'Tetra' }), (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($tx + 19), [float]($ty + $th - 21))
+    # notas musicales cuando baila
+    if ($script:popBaila -gt 0) {
+        foreach ($i in 0..2) { $q = (($ahora / 1100.0) + $i / 3.0) % 1.0; Texto-Contorno $g (@('♪', '♫', '♪')[$i]) 'Segoe UI Symbol' 14 ($tx + 150 + $i * 20) ($ty + 70 - $q * 60) (@((C 255 92 190), (C 90 230 250), (C 150 255 190))[$i]) 3 ([int](255 * (1 - $q))) }
+    }
+    # tiempo de llamada
+    $seg = [int](($ahora - $script:pcIni) / 1000)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 60 220 120))), 662, 83, 7, 7)
+    $g.DrawString(('En llamada  {0:00}:{1:00}' -f [Math]::Floor($seg / 60), ($seg % 60)), (FntP('Segoe UI', 7.5)), (New-Object System.Drawing.SolidBrush((C 150 255 190))), 672, 79)
+    # notificación de un mensaje de "neems" (como las de Pandacord)
+    if ($script:popNoti) {
+        # entra desde la derecha y se va por la derecha
+        $n = $script:popNoti; $nx = 556 + $(if ($n.T -gt 74) { ($n.T - 74) * 32 } elseif ($n.T -lt 8) { (8 - $n.T) * 26 } else { 0 })
+        $nr = Ruta-Redonda $nx 62 190 36 6
+        $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 245 24 20 36))), $nr); $g.DrawPath((New-Object System.Drawing.Pen((C 255 92 190), 1.2)), $nr); $nr.Dispose()
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 236 196 140))), [float]($nx + 6), 68, 24, 24)
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 120 80 50))), [float]($nx + 8), 68, 10, 12)
+        $g.DrawString('neems', (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 255 255))), [float]($nx + 34), 63)
+        $g.DrawString($n.Txt, (FntP('Segoe UI', 7.5)), (New-Object System.Drawing.SolidBrush((C 210 205 225))), (New-Object System.Drawing.RectangleF([float]($nx + 34), 77, 152, 16)))
+    }
+    # contador de mensajes en el icono de la barra de tareas
+    if ($script:popMsgs -gt 0) {
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 237 66 82))), 30, 30, 16, 16)
+        $fc = New-Object System.Drawing.StringFormat; $fc.Alignment = 'Center'; $fc.LineAlignment = 'Center'
+        $g.DrawString("$([Math]::Min(99, $script:popMsgs))", (FntP('Segoe UI', 7, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(30, 30, 16, 16)), $fc)
+    }
+}
+function Tetra-Tick {
+    # la canción: se repite al acabar, sigue el volumen y se calla si quitas el sonido (durante el arranque, espera)
+    if ($script:transicion -and $script:pcArranca) { }
+    elseif (-not $script:aj.Sonido) { Tetra-Musica-Off }
+    elseif (-not $script:popMusica) { Tetra-Musica-On }
+    else {
+        try {
+            $mp = $script:popMusica
+            if ([Math]::Abs($mp.Volume - (Tetra-Volumen)) -gt 0.01) { $mp.Volume = (Tetra-Volumen) }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    if ($script:popBaila -gt 0) { $script:popBaila-- }
+    if ($script:popNoti) { $script:popNoti.T--; if ($script:popNoti.T -le 0) { $script:popNoti = $null } }
+    if ($script:popFx -gt 0) { $script:popFx-- }
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](406 * $Z), [int](56 * $Z), [int](350 * $Z), [int](200 * $Z))))
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](20 * $Z), [int](24 * $Z), [int](32 * $Z), [int](26 * $Z))))
+}
+# copia de una imagen pintada de un solo color (para el efecto de colores separados de VHS / glitch)
+function Imagen-Color($img, $col, $alto) {
+    if (-not $img) { return $null }
+    $ancho = [Math]::Max(1, [int]($img.Width * $alto / $img.Height))
+    $b = New-Object System.Drawing.Bitmap($ancho, [int]$alto)
+    $g = [System.Drawing.Graphics]::FromImage($b); $g.InterpolationMode = 'HighQualityBicubic'
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0; $cm.Matrix11 = 0; $cm.Matrix22 = 0; $cm.Matrix40 = $col.R / 255.0; $cm.Matrix41 = $col.G / 255.0; $cm.Matrix42 = $col.B / 255.0
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+    $g.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $ancho, [int]$alto)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $g.Dispose(); $ia.Dispose(); return $b
+}
+# imagen con los colores separados (rojo/cian) como en una tele vieja
+function Dibujar-RGB($g, $img, $c1, $c2, $x, $y, $w, $h, $sep) {
+    if ($c1) { $g.DrawImage($c1, [float]($x - $sep), [float]$y, [float]$w, [float]$h) }
+    if ($c2) { $g.DrawImage($c2, [float]($x + $sep), [float]$y, [float]$w, [float]$h) }
+    if ($img) { $g.DrawImage($img, [float]$x, [float]$y, [float]$w, [float]$h) }
+}
+
+##### FUNCIÓN In-Sonar — líneas 11068-11077
+function In-Sonar($ruta, $vol = 1.0) {
+    if (-not $script:aj.Sonido) { return $null }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer; $mp.Open([Uri](Ruta $ruta))
+        $mp.Volume = [Math]::Max(0.0, [Math]::Min(1.0, $vol * $script:aj.Volumen / 100.0)); $mp.Play()
+        [void]$script:reproductores.Add($mp)
+        if ($script:reproductores.Count -gt 40) { try { $script:reproductores[0].Close() } catch {}; $script:reproductores.RemoveAt(0) }
+        return $mp
+    } catch { return $null }
+}
+
+##### FUNCIÓN Pc-Bandera — líneas 12067-12077
+function Pc-Bandera($g, $cx, $cy, $tam, $ms) {
+    $cols = @((C 255 92 190), (C 90 230 250), (C 150 255 190), (C 255 214 120))
+    for ($i = 0; $i -lt 4; $i++) {
+        $col = $i % 2; $fil = [int][Math]::Floor($i / 2)
+        $x0 = $cx - $tam + $col * ($tam + 3); $y0 = $cy - $tam + $fil * ($tam + 3)
+        $pts = New-Object System.Collections.ArrayList
+        for ($k = 0; $k -le 8; $k++) { $xx = $x0 + $tam * $k / 8.0; [void]$pts.Add((New-Object System.Drawing.PointF([float]$xx, [float]($y0 + [Math]::Sin(($xx - $cx) / 14.0 + $ms / 260.0) * 4)))) }
+        for ($k = 8; $k -ge 0; $k--) { $xx = $x0 + $tam * $k / 8.0; [void]$pts.Add((New-Object System.Drawing.PointF([float]$xx, [float]($y0 + $tam + [Math]::Sin(($xx - $cx) / 14.0 + $ms / 260.0) * 4)))) }
+        $g.FillPolygon((New-Object System.Drawing.SolidBrush($cols[$i])), [System.Drawing.PointF[]]$pts.ToArray())
+    }
+}
+
+##### FUNCIÓN Pc-Cursor — líneas 12050-12053
+function Pc-Cursor($g, $x, $y) {
+    $pt = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x, [float]$y)), (New-Object System.Drawing.PointF([float]$x, [float]($y + 17))), (New-Object System.Drawing.PointF([float]($x + 4.5), [float]($y + 13))), (New-Object System.Drawing.PointF([float]($x + 8), [float]($y + 20))), (New-Object System.Drawing.PointF([float]($x + 10.5), [float]($y + 19))), (New-Object System.Drawing.PointF([float]($x + 7), [float]($y + 12))), (New-Object System.Drawing.PointF([float]($x + 12.5), [float]($y + 12))))
+    $g.FillPolygon([System.Drawing.Brushes]::White, $pt); $g.DrawPolygon((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 1.2)), $pt)
+}
+
+##### FUNCIÓN Pc-Icono — líneas 12055-12065
+function Pc-Icono($g, $x, $y, $tipo, $txt, $sel) {
+    if ($sel) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 110 90 140 255))), [float]($x - 8), [float]($y - 4), 60, 64) }
+    switch ($tipo) {
+        'pc' { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 200 200 210))), $x + 6, $y, 32, 24); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 90 200))), $x + 9, $y + 3, 26, 17); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 170 180))), $x + 14, $y + 25, 16, 6) }
+        'papelera' { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 190 200 215))), $x + 11, $y + 6, 22, 26); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 150 160 180))), $x + 8, $y + 2, 28, 5); foreach ($i in 0..2) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 140 150 170))), $x + 15 + $i * 6, $y + 10, 2, 18) } }
+        'app' { $lg = Pc-Img 'skins\tetra\pandacord.png'; if ($lg) { $g.DrawImage($lg, [float]($x + 4), [float]$y, 36, 36) } }
+    }
+    $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+    $g.DrawString($txt, (FntP('Tahoma', 8)), [System.Drawing.Brushes]::Black, (New-Object System.Drawing.RectangleF([float]($x - 13), [float]($y + 39), 72, 16)), $fm)
+    $g.DrawString($txt, (FntP('Tahoma', 8)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF([float]($x - 14), [float]($y + 38), 72, 16)), $fm)
+}
+
+##### FUNCIÓN Transicion-Pop — líneas 12078-12193
+function Transicion-Pop($final) {
+    $script:pcArranca = $true; $script:piT0 = 0; $script:piHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $PI = $PcIntro; $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = if ($script:piT0 -gt 0) { [Environment]::TickCount - $script:piT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        if ($ms -lt $PI.Logo) {
+            # 1) la BIOS: líneas de texto que van saliendo
+            $fu = FntP('Consolas', 10); $n = [Math]::Min($PcBios.Count, 1 + [int]($ms / 210))
+            for ($i = 0; $i -lt $n; $i++) {
+                $lin = $PcBios[$i]; if ($lin -like '*{0}*') { $mem = [int][Math]::Max(0.0, [Math]::Min(655360.0, 655360 * ($ms - 800) / 700.0)); $lin = $lin -f ($mem - $mem % 1024) }
+                $g.DrawString($lin, $fu, $(if ($i -eq 0) { (New-Object System.Drawing.SolidBrush((C 255 92 190))) } else { [System.Drawing.Brushes]::LightGray }), 18, [float](14 + $i * 17))
+            }
+            if ([int]($ms / 300) % 2 -eq 0) { $g.FillRectangle([System.Drawing.Brushes]::LightGray, 18, [float](18 + $n * 17), 9, 3) }
+            $lg = Pc-Img 'skins\tetra\pandacord.png'; if ($lg) { $g.DrawImage($lg, [float]($W - 90), 14, 70, 70) }
+        } elseif ($ms -lt $PI.Bienvenido) {
+            # 2) el logo de arranque con su barra de carga de tres bloques
+            $q = $ms - $PI.Logo; $a = [int](255 * [Math]::Min(1.0, $q / 500.0))
+            Pc-Bandera $g ($W / 2 - 120) ($H / 2 - 30) 30 $ms
+            $g.DrawString('JOSEPABLINI', (FntP('Arial', 11, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($W / 2 - 74), [float]($H / 2 - 64))
+            $g.DrawString('OS', (FntP('Arial Black', 34)), [System.Drawing.Brushes]::White, [float]($W / 2 - 78), [float]($H / 2 - 50))
+            $g.DrawString('nightcore', (FntP('Arial', 22, ([System.Drawing.FontStyle]::Bold -bor [System.Drawing.FontStyle]::Italic))), (New-Object System.Drawing.SolidBrush((C 255 140 60))), [float]($W / 2 + 4), [float]($H / 2 - 40))
+            $g.DrawString('edition', (FntP('Arial', 9, [System.Drawing.FontStyle]::Italic)), (New-Object System.Drawing.SolidBrush((C 200 200 210))), [float]($W / 2 + 104), [float]($H / 2 - 8))
+            $bx = $W / 2 - 80; $by = $H / 2 + 40
+            $g.DrawPath((New-Object System.Drawing.Pen((C 180 180 190), 1.5)), (Ruta-Redonda $bx $by 160 14 4))
+            $g.SetClip((New-Object System.Drawing.RectangleF([float]($bx + 2), [float]($by + 2), 156, 10)))
+            $pos = (($q / 9.0) % 200) - 40
+            for ($i = 0; $i -lt 3; $i++) { Degradado $g ($bx + $pos + $i * 11) ($by + 2) 9 10 (C 140 200 255) (C 40 90 220) 90 }
+            $g.ResetClip()
+            $g.DrawString('Copyright © JOSEPABLINI Corporation', (FntP('Arial', 7.5)), [System.Drawing.Brushes]::Gray, 14, [float]($H - 22))
+            $g.DrawString('JOSEPABLINI', (FntP('Arial', 9, ([System.Drawing.FontStyle]::Bold -bor [System.Drawing.FontStyle]::Italic))), [System.Drawing.Brushes]::White, [float]($W - 100), [float]($H - 24))
+            if ($q -lt 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255 - $a, 0, 0, 0))), 0, 0, $W, $H) }
+        } elseif ($ms -lt $PI.Escritorio) {
+            # 3) "bienvenido", con tu nombre de usuario
+            Degradado $g 0 0 $W $H (C 40 30 120) (C 90 60 200) 0
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 20 14 70))), 0, 0, $W, 40); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 20 14 70))), 0, $H - 40, $W, 40)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 140 60))), 0, 40, $W, 2); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 170 255))), 0, $H - 42, $W, 2)
+            $g.DrawString('bienvenido', (FntP('Arial', 34, ([System.Drawing.FontStyle]::Bold -bor [System.Drawing.FontStyle]::Italic))), [System.Drawing.Brushes]::White, [float]($W / 2 - 150), [float]($H / 2 - 40))
+            Pc-Circulo $g (Pc-Foto-Usuario) ($W / 2 - 210) ($H / 2 - 36) 48
+            $g.DrawString((Pc-Usuario), (FntP('Arial', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 220 225 255))), [float]($W / 2 - 146), [float]($H / 2 + 14))
+        } else {
+            # 4) el escritorio (y luego Pandacord encima)
+            $fon = Pc-Img 'skins\tetra\escritorio.jpg'
+            if ($fon) { [void](Dibujar-Cubriendo $g $fon $W $H 1.0 0.5 0.45) }
+            Degradado $g 0 0 $W 30 (ARGB 235 12 10 36) (ARGB 235 44 20 86) 0
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 92 190))), 0, 30, $W, 2)
+            $lg = Pc-Img 'skins\tetra\pandacord.png'; if ($lg) { $g.DrawImage($lg, 5, 3, 24, 24) }
+            $g.DrawString('inicio', (FntP('Tahoma', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 32, 7)
+            $g.DrawString((Get-Date -Format 'HH:mm'), (FntP('Tahoma', 9)), [System.Drawing.Brushes]::White, [float]($W - 50), 7)
+            $sel = $ms -ge $PI.Clic1
+            Pc-Icono $g 24 50 'pc' 'Mi PC' $false
+            Pc-Icono $g 24 124 'papelera' 'Papelera' $false
+            Pc-Icono $g 24 198 'app' 'Pandacord' $sel
+            if ($ms -ge $PI.App) {
+                $vw = 300; $vh = 190; $vx = ($W - $vw) / 2; $vy = ($H - $vh) / 2 + 12
+                $q = [Math]::Min(1.0, ($ms - $PI.App) / 220.0); $esc = 0.8 + 0.2 * $q
+                $gs = $g.Save(); $g.TranslateTransform([float]($W / 2), [float]($vy + $vh / 2)); $g.ScaleTransform([float]$esc, [float]$esc); $g.TranslateTransform([float](-$W / 2), [float](-$vy - $vh / 2))
+                $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), (Ruta-Redonda ($vx + 5) ($vy + 6) $vw $vh 10))
+                $g.FillPath((New-Object System.Drawing.SolidBrush((C 40 34 56))), (Ruta-Redonda $vx $vy $vw $vh 10))
+                $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+                if ($ms -lt $PI.Llamada) {
+                    # 5) la pantalla de carga de Pandacord: el logo da saltitos y gira un poco
+                    $tq = $ms - $PI.App
+                    $gl = $g.Save(); $g.TranslateTransform([float]($W / 2), [float]($vy + 70 - [Math]::Abs([Math]::Sin($tq / 180.0)) * 10)); $g.RotateTransform([float]([Math]::Sin($tq / 230.0) * 14))
+                    if ($lg) { $g.DrawImage($lg, -36, -36, 72, 72) }; $g.Restore($gl)
+                    $txt = @('Buscando actualizaciones...', 'Despertando al panda...', 'Iniciando...')[[Math]::Min(2, [int]($tq / 620))]
+                    $g.DrawString($txt, (FntP('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 230 228 240))), (New-Object System.Drawing.RectangleF([float]$vx, [float]($vy + 124), [float]$vw, 20)), $fm)
+                    $g.DrawString('Pandacord', (FntP('Segoe UI', 8)), (New-Object System.Drawing.SolidBrush((C 150 145 170))), (New-Object System.Drawing.RectangleF([float]$vx, [float]($vy + 150), [float]$vw, 20)), $fm)
+                } else {
+                    # 6) llamada entrante de Tetra
+                    $tq = $ms - $PI.Llamada
+                    for ($r = 0; $r -lt 3; $r++) { $qq = (($tq / 1200.0) + $r / 3.0) % 1.0; $d = 70 + $qq * 70; $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB ([int](200 * (1 - $qq))) 60 220 120), 2.5)), [float]($W / 2 - $d / 2), [float]($vy + 56 - $d / 2), [float]$d, [float]$d) }
+                    Pc-Circulo $g (Pc-Img 'skins\tetra\avatar.png') ($W / 2 - 34) ($vy + 22) 68
+                    $g.DrawString('Tetra', (FntP('Segoe UI', 12, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF([float]$vx, [float]($vy + 96), [float]$vw, 22)), $fm)
+                    $est = if ($ms -lt $PI.Acepta) { 'te está llamando...' } else { 'Conectando...' }
+                    $g.DrawString($est, (FntP('Segoe UI', 9)), (New-Object System.Drawing.SolidBrush((C 170 165 190))), (New-Object System.Drawing.RectangleF([float]$vx, [float]($vy + 118), [float]$vw, 18)), $fm)
+                    if ($ms -lt $PI.Acepta) {
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 237 66 82))), [float]($W / 2 - 60), [float]($vy + 144), 34, 34)
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 60 200 110))), [float]($W / 2 + 26), [float]($vy + 144), 34, 34)
+                        $g.DrawString('✕', (FntP('Segoe UI Symbol', 12, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($W / 2 - 52), [float]($vy + 148))
+                        $g.DrawString('✆', (FntP('Segoe UI Symbol', 13, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($W / 2 + 33), [float]($vy + 147))
+                    }
+                }
+                $g.Restore($gs)
+            }
+            # el cursor: va al icono de Pandacord, hace doble clic y luego va a "aceptar"
+            $c0 = @(420, 210); $c1 = @(46, 216); $c2 = @(($W / 2 + 43), (($H - 190) / 2 + 12 + 161))
+            if ($ms -lt $PI.Mueve) { $cx = $c0[0]; $cy = $c0[1] }
+            elseif ($ms -lt $PI.Clic1) { $q = ($ms - $PI.Mueve) / ($PI.Clic1 - 300 - $PI.Mueve); $q = [Math]::Min(1.0, $q); $q = $q * $q * (3 - 2 * $q); $cx = $c0[0] + ($c1[0] - $c0[0]) * $q; $cy = $c0[1] + ($c1[1] - $c0[1]) * $q }
+            elseif ($ms -lt $PI.Mueve2) { $cx = $c1[0]; $cy = $c1[1] }
+            else { $q = [Math]::Min(1.0, ($ms - $PI.Mueve2) / ($PI.Acepta - 300 - $PI.Mueve2)); $q = $q * $q * (3 - 2 * $q); $cx = $c1[0] + ($c2[0] - $c1[0]) * $q; $cy = $c1[1] + ($c2[1] - $c1[1]) * $q }
+            Pc-Cursor $g $cx $cy
+            if ($ms -lt $PI.Escritorio + 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * (1 - ($ms - $PI.Escritorio) / 400.0)), 90, 60, 200))), 0, 0, $W, $H) }
+        }
+        if ($ms -gt $PI.Fin - 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * [Math]::Min(1.0, ($ms - $PI.Fin + 500) / 500.0)), 14, 10, 40))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $PI = $PcIntro
+        if ($p -eq 1) { $script:piT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:piT0; $hh = $script:piHechos
+        $una = { param($clave, $cuando, $ruta, $vol) if ($ms -ge $cuando -and -not $hh.ContainsKey($clave)) { $hh[$clave] = $true; [void](In-Sonar $ruta $vol) } }
+        & $una 'bios' 150 'skins\tetra\bios.wav' 0.6
+        & $una 'inicio' $PI.Bienvenido 'skins\tetra\inicio.wav' 0.9
+        & $una 'c1' $PI.Clic1 'skins\tetra\clic.wav' 0.8
+        & $una 'c2' $PI.Clic2 'skins\tetra\clic.wav' 0.8
+        & $una 'tono1' $PI.Llamada 'skins\tetra\tono.wav' 0.8
+        & $una 'c3' $PI.Acepta 'skins\tetra\clic.wav' 0.8
+        & $una 'unirse' ($PI.Acepta + 120) 'skins\tetra\unirse.wav' 0.9
+        if ($ms -ge $PI.Musica -and -not $hh.ContainsKey('musica')) { $hh['musica'] = $true; Tetra-Intro-Terminar }
+        if ($ms -gt $PI.Fin -and $script:iPaso -lt $script:iTotal - 2) { $script:iPaso = $script:iTotal - 2 }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iDespues = { $script:pcArranca = $false; $script:pcIni = [Environment]::TickCount; Tetra-Intro-Terminar; Decir (Azar $script:skin.Hola) }
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8790
+    if ($k.Estilo -eq 'enfosi') { Enfosi-Tick }
+    if ($k.Estilo -eq 'femta') { Token-Tick }
+    if ($k.Estilo -eq 'pop') { Tetra-Tick }
+    if ($k.Estilo -eq 'pizza') { Kevin-Tick }
+    if ($k.Estilo -eq 'punk') { Ky-Tick }
+--- línea 11434
+    if (-not $script:iOv) { return }
+    $script:bSaltar = $true; $script:grSaltar = $true; $script:ppSaltar = $true
+    if ($script:skin.Estilo -eq 'pop') { Tetra-Intro-Terminar }
+    if ($script:skin.Estilo -eq 'clima') { $script:wiSaltar = $true; Wg-Intro-Terminar }
+    if ($script:skin.Estilo -eq 'pintor') { $script:prSaltarI = $true }
+--- línea 20906
+    if ($k.Estilo -ne 'pintor') { Pr-Musica-Off; Pr-Voz-Off }
+    if ($k.Estilo -ne 'punk') { Ky-Musica-Off }
+    if ($k.Estilo -ne 'pop') { Tetra-Musica-Off; $script:popBaila = 0 }
+    Quitar-Actores
+    if ($script:bmpEscena) { $script:bmpEscena.Dispose(); $script:bmpEscena = $null }

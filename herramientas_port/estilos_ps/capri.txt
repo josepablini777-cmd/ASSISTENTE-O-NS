@@ -1,0 +1,510 @@
+##### ESTILO 'capri' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 2013
+'capri' {
+            # el ciberdeck de Capri: negro con rejilla de neón en perspectiva, columnas de datos y la plataforma del holograma
+            $g.Clear((C 10 8 14))
+            $rn = New-Object System.Random 23
+            $dato = New-Object System.Drawing.SolidBrush((ARGB 38 40 240 140)); $fd = FntP('Consolas', 7)
+            for ($x = 410; $x -lt $W; $x += 14) { $y0 = $rn.Next(40, 140); for ($y = $y0; $y -lt $y0 + $rn.Next(40, 150); $y += 10) { $g.DrawString([string][char]($rn.Next(0x30A0, 0x30FF)), $fd, $dato, [float]$x, [float]$y) } }
+            $dato.Dispose()
+            # rejilla del suelo (en perspectiva, magenta)
+            $hz = 214; $cx = 590
+            $pl = New-Object System.Drawing.Pen((ARGB 90 255 30 110), 1)
+            for ($i = -10; $i -le 10; $i++) { $g.DrawLine($pl, [float]$cx, [float]$hz, [float]($cx + $i * 60), [float]$H) }
+            foreach ($kk in 0..6) { $y = $hz + [Math]::Pow($kk / 6.0, 2) * ($H - $hz); $g.DrawLine($pl, 400, [float]$y, [float]$W, [float]$y) }
+            $pl.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 10 8 14))), 400, [float]$hz, [float]($W - 400), 10)
+            # plataforma del holograma bajo Capri
+            foreach ($r2 in @(@(120, 40), @(86, 70), @(54, 110))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB $r2[1] 40 240 140))), [float]($cx - $r2[0] / 2), [float](270 - $r2[0] / 10), [float]$r2[0], [float]($r2[0] / 5)) }
+            # panel de los botones: oscuro con borde magenta y esquina cortada
+            $pan = New-Object System.Drawing.Drawing2D.GraphicsPath
+            $pan.AddPolygon([System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(8, 60)), (New-Object System.Drawing.PointF(380, 60)), (New-Object System.Drawing.PointF(402, 82)), (New-Object System.Drawing.PointF(402, [float]($H - 6))), (New-Object System.Drawing.PointF(30, [float]($H - 6))), (New-Object System.Drawing.PointF(8, [float]($H - 28)))))
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 225 14 10 20))), $pan); $g.DrawPath((New-Object System.Drawing.Pen((C 255 30 110), 2)), $pan); $pan.Dispose()
+            # cabecera: negra con franja magenta, línea verde y el host
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 6 4 10))), 0, 0, $W, 52)
+            Degradado $g 0 0 ($W * 0.55) 52 (ARGB 150 255 30 110) (ARGB 0 255 30 110) 0
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 240 140))), 0, 50, $W, 2)
+            $g.DrawString("HOST: $((Pc-Usuario).ToUpper())  //  ENLACE NEURAL ACTIVO", (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 60 245 160))), 412, 55)
+            # líneas de barrido (muy suaves)
+            $sl = New-Object System.Drawing.Pen((ARGB 18 255 255 255), 1); for ($y = 54; $y -lt $H; $y += 3) { $g.DrawLine($sl, 400, $y, $W, $y) }; $sl.Dispose()
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2448
+'capri' {
+            # caja de ciberdeck: esquinas cortadas, borde magenta y una línea verde
+            $cut = 9
+            $pp = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $cut), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $w), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $w), [float]($y + $h - $cut))), (New-Object System.Drawing.PointF([float]($x + $w - $cut), [float]($y + $h))), (New-Object System.Drawing.PointF([float]$x, [float]($y + $h))), (New-Object System.Drawing.PointF([float]$x, [float]($y + $cut))))
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 240 12 8 18))), $pp)
+            $g.DrawPolygon((New-Object System.Drawing.Pen((C 255 30 110), 2)), $pp)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 240 140))), [float]($x + $cut + 4), [float]($y - 1), 40, 3)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10316
+'capri' { Sonido-De $nombre 'holo' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10370
+'capri' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 30 8 26), (C 8 6 12), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $pg = New-Object System.Drawing.Pen((ARGB 70 255 30 110), 1); for ($x = 0; $x -lt $W; $x += 20) { $g.DrawLine($pg, $x, ($H - 40), ($W / 2 + ($x - $W / 2) * 2), $H) }; $pg.Dispose(); $cab = (C 6 4 10) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10425
+'capri' { $rn = New-Object System.Random $fx; for ($i = 0; $i -lt 7; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(200, $fx * 14), @(255, 40)[$i % 2], @(30, 240)[$i % 2], @(110, 140)[$i % 2]))), 0, $rn.Next(30, $H), $W, $rn.Next(2, 6)) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10680
+'capri' { if ($r -lt 30) { Cp-Mente } else { Decir (Azar $k.Idle) } }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14596
+'capri' { Sonido 'glitch'; Decir 'Algo se ha roto, choom. No he sido yo. Bueno... una de mis mentes, quizá. Somos muchas.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14927
+'capri' {
+            # botón de ciberdeck: oscuro, esquina cortada, borde magenta; al pasar el ratón, verde neón
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 6 4 10) } else { (C 14 10 20) }))
+            $cut = 7 * $Z
+            $pp = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float](1.5 * $Z), [float](1.5 * $Z))), (New-Object System.Drawing.PointF([float]($W - 2.5 * $Z - $cut), [float](1.5 * $Z))), (New-Object System.Drawing.PointF([float]($W - 2.5 * $Z), [float](1.5 * $Z + $cut))), (New-Object System.Drawing.PointF([float]($W - 2.5 * $Z), [float]($H - 2.5 * $Z))), (New-Object System.Drawing.PointF([float](1.5 * $Z + $cut), [float]($H - 2.5 * $Z))), (New-Object System.Drawing.PointF([float](1.5 * $Z), [float]($H - 2.5 * $Z - $cut))))
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 40 240 140) } else { (C 18 12 26) }))), $pp)
+            $g.DrawPolygon((New-Object System.Drawing.Pen($(if ($hover) { (C 40 240 140) } else { (C 255 30 110) }), [float](1.8 * $Z))), $pp)
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 10 8 14) } else { (C 230 240 235) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15170
+'capri' { Cp-App $item.Nombre $linea }
+
+##### RAMA del switch en function Lanzar — línea 15216
+'capri' { Decir "No tienes $($item.Nombre) instalado, choom. Te lo abro desde la red. La red es mi casa." }
+
+##### RAMA del switch en function Lanzar — línea 15257
+'capri' { Sonido 'glitch'; Decir "$($item.Nombre) no está. Lo he buscado en todo tu disco. Ni rastro. ¿Te lo ha klepeado alguien?" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15372
+'capri' { Transicion-Capri $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20299
+'capri' { Cp-Pintar $g $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20825
+'capri' { Cp-Clic }
+
+##### SECCIÓN líneas 7028-7170
+# ================= CAPRI (Cyberpunk: Edgerunners 2): PROJECT CAPRICORN =================
+# Ficha en lore\personajes\Capri.md. Un biochip experimental de Arasaka: docenas de psiques humanas fundidas en un construct
+# que necesita un "host" para funcionar. Vive en tu PC y tú eres su host. Sprites y animaciones del programa fan
+# Capri Desktop (https://github.com/hawktuahs/capri-cyberpunk, basado en lachydotmcg/capri-desktop).
+# - SINCRONÍA: cada app la "ejecuta" ella (cartel EJECUTANDO » app) y sube; al 100 %, TOMA DE CONTROL: su animación de
+#   screen takeover encima de la escena, glitch en el panel y vuelve a 0. Baja sola si no la usas.
+# - MENTES: a veces habla otra de las psiques que lleva dentro (glitch, un recorte de sus ojos y "MENTE #NN").
+# - Clic en ella: sonríe y sale su holograma (hi_box). Cada 4 clics, glitch y habla otra mente.
+# - Si la dejas sola: a los 45 s se sienta; a los 2 min se duerme. Con un clic o una app, se despierta (wake).
+$CpTiempos = @{ SubeApp = 17; Baja = 0.05; BajaDesde = 20000; Sentarse = 45000; Dormir = 120000; Holo = 2400; Banner = 1700; Toma = 2700; Mente = 2300 }
+$script:cp = $null; $script:cpTiras = @{}
+function Cp-Reset {
+    if (-not $script:cp) { $script:cp = @{ Sync = 0.0; Tomas = 0; Ult = [Environment]::TickCount; Holo = 0; Banner = ''; BannerT = 0; Toma = 0; Mente = $null; Clics = 0; Estado = 'despierta'; HudClave = '' } }
+    foreach ($n in @(@('hi_box', 24), @('screen_takeover', 16), @('box_cutins', 5))) {
+        if (-not $script:cpTiras.ContainsKey($n[0])) { $fr = Cortar-Tira "skins\capri\$($n[0]).png" $n[1] $null; if ($fr) { $script:cpTiras[$n[0]] = $fr } }
+    }
+}
+function Cp-Liberar {
+    foreach ($fr in @($script:cpTiras.Values)) { foreach ($im in $fr) { if ($im) { $im.Dispose() } } }
+    $script:cpTiras = @{}; $script:cp = $null
+}
+# vuelve a estar despierta (si dormía o estaba sentada)
+function Cp-Despertar {
+    $e = $script:cp; $a = $script:actores['C']; $e.Ult = [Environment]::TickCount
+    if ($e.Estado -eq 'despierta') { return $false }
+    $dormia = $e.Estado -eq 'dormida'; $e.Estado = 'despierta'
+    if ($a) { $a.Base = 'main'; if ($dormia) { Actor-Pose 'C' 'wake' 870; Sonido 'glitch' } else { Actor-Pose 'C' 'main' 0 } }
+    if ($dormia) { Decir-Fijo (Azar $script:skin.Despierta) 'x' 800; return $true }
+    return $false
+}
+function Cp-App($nombre, $linea) {
+    Cp-Reset; $e = $script:cp
+    $desperto = Cp-Despertar
+    $e.Sync = [Math]::Min(100.0, $e.Sync + $CpTiempos.SubeApp)
+    $e.Banner = ([string]$nombre).ToUpper(); $e.BannerT = [Environment]::TickCount
+    Sonido 'teclas'
+    if ($e.Sync -ge 100) { Cp-Toma; return }
+    if (-not $desperto) { Actor-Pose 'C' 'grin' 1200; Decir $linea }
+    Invalidar-Escena
+}
+function Cp-Toma {
+    $e = $script:cp; $e.Sync = 0.0; $e.Tomas++; $e.Toma = [Environment]::TickCount
+    Sonido 'toma'; Actor-Pose 'C' 'glitch' 1300
+    if (-not $script:aj.Epilepsia) { Sacudir $form 10 }
+    Decir-Fijo (Azar $script:skin.Toma) 'x' 1500
+    $form.Invalidate()
+}
+# habla otra de las psiques que lleva dentro
+function Cp-Mente {
+    Cp-Reset; $e = $script:cp
+    if ($e.Estado -eq 'dormida') { return }
+    $e.Mente = @{ T0 = [Environment]::TickCount; Num = $Rnd.Next(2, 64); Img = $Rnd.Next(5) }
+    Actor-Pose 'C' 'glitch' 700; Sonido 'glitch'
+    Decir "[MENTE #$('{0:00}' -f $e.Mente.Num)] $(Azar $script:skin.Mentes)"
+    Invalidar-Escena
+}
+function Cp-Clic {
+    Cp-Reset; $e = $script:cp
+    if (Cp-Despertar) { return }
+    $e.Clics++
+    if ($e.Clics % 4 -eq 0) { Cp-Mente; return }
+    $e.Holo = [Environment]::TickCount
+    Sonido 'holo'; Actor-Pose 'C' 'grin' 1800
+    Decir (Azar $script:skin.Clic)
+    Invalidar-Escena
+}
+function Cp-Tick {
+    Cp-Reset; $e = $script:cp; $ahora = [Environment]::TickCount; $a = $script:actores['C']
+    $quieto = $ahora - $e.Ult
+    # la sincronía baja sola si no la usas
+    if ($quieto -gt $CpTiempos.BajaDesde -and $e.Sync -gt 0) { $e.Sync = [Math]::Max(0.0, $e.Sync - $CpTiempos.Baja) }
+    # sola mucho rato: se sienta y luego se duerme
+    if ($a -and -not (Ocupado)) {
+        if ($e.Estado -eq 'despierta' -and $quieto -gt $CpTiempos.Sentarse) { $e.Estado = 'sentada'; $a.Base = 'perch'; Actor-Pose 'C' 'perch' 0; Decir (Azar $script:skin.Sentada) }
+        elseif ($e.Estado -eq 'sentada' -and $quieto -gt $CpTiempos.Dormir) { $e.Estado = 'dormida'; $a.Base = 'sleep'; Actor-Pose 'C' 'sleep' 0; Decir (Azar $script:skin.Duerme) }
+        # parpadea de vez en cuando
+        elseif ($e.Estado -eq 'despierta' -and $a.Pose -eq 'main' -and $Rnd.Next(160) -eq 0) { Actor-Pose 'C' 'parpadeo' 440 }
+    }
+    $activo = ($ahora - $e.Holo -lt $CpTiempos.Holo) -or ($ahora - $e.BannerT -lt $CpTiempos.Banner) -or ($ahora - $e.Toma -lt $CpTiempos.Toma) -or ($e.Mente -and $ahora - $e.Mente.T0 -lt $CpTiempos.Mente)
+    if ($activo) { Invalidar-Escena }
+    if ($activo -or ($ahora - $e.Toma -lt $CpTiempos.Toma + 200)) { $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](34 * $script:K), [int](400 * $script:K), [int](286 * $script:K)))) }
+    $clave = "$([int]$e.Sync)|$($e.Tomas)|$([int]($ahora / 700))"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](276 * $script:K), [int](404 * $script:K), [int](44 * $script:K)))) }
+}
+function Cp-Pintar($g, $W, $H) {
+    $e = $script:cp; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $g.SmoothingMode = 'AntiAlias'
+    $mag = (C 255 30 110); $ver = (C 40 240 140)
+    # cartel EJECUTANDO » APP (arriba de la escena)
+    $qb = $ahora - $e.BannerT
+    if ($e.Banner -and $qb -lt $CpTiempos.Banner) {
+        $al = [int](255 * [Math]::Max(0.0, [Math]::Min(1.0, ($CpTiempos.Banner - $qb) / 400.0)))
+        $dx = if ($qb -lt 200 -and -not $script:aj.Epilepsia) { $Rnd.Next(-6, 7) } else { 0 }
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.85)) 6 4 10))), [float](414 + $dx), 66, 220, 22)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $al 40 240 140))), [float](414 + $dx), 66, 4, 22)
+        $g.DrawString("EJECUTANDO » $($e.Banner)", (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 60 245 160))), [float](422 + $dx), 69)
+    }
+    # el holograma con su cara (hi_box) al hacerle clic
+    $qh = $ahora - $e.Holo
+    $hb = $script:cpTiras['hi_box']
+    if ($hb -and $qh -lt $CpTiempos.Holo) {
+        $al = [Math]::Max(0.0, [Math]::Min(1.0, [Math]::Min($qh / 150.0, ($CpTiempos.Holo - $qh) / 300.0)))
+        $img = $hb[[int][Math]::Floor($qh / 100.0) % $hb.Count]
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$al; $ia.SetColorMatrix($cm)
+        $g.DrawImage($img, (New-Object System.Drawing.Rectangle(410, 92, 128, 108)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+    }
+    # otra mente: un recorte de sus ojos con el número de la psique
+    if ($e.Mente) {
+        $qm = $ahora - $e.Mente.T0; $cu = $script:cpTiras['box_cutins']
+        if ($cu -and $qm -lt $CpTiempos.Mente) {
+            $img = $cu[$e.Mente.Img]; $dx = if ($qm -lt 300 -and -not $script:aj.Epilepsia) { $Rnd.Next(-8, 9) } else { 0 }
+            $g.DrawImage($img, [float](648 + $dx), 70, 102, 68)
+            $g.DrawRectangle((New-Object System.Drawing.Pen($ver, 2)), [float](648 + $dx), 70, 102, 68)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 6 4 10))), 648, 138, 102, 14)
+            $g.DrawString("MENTE #$('{0:00}' -f $e.Mente.Num)", (FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($ver)), 652, 139)
+        }
+    }
+    # TOMA DE CONTROL: su animación encima de la escena y franjas de glitch por todo el panel
+    $qt = $ahora - $e.Toma
+    $st = $script:cpTiras['screen_takeover']
+    if ($st -and $qt -lt $CpTiempos.Toma) {
+        $img = $st[[Math]::Min($st.Count - 1, [int][Math]::Floor($qt / 85.0) % $st.Count)]
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 6 4 10))), 404, 56, 352, 220)
+        $vh = 352 * $img.Height / $img.Width
+        $g.DrawImage($img, 404, [float](166 - $vh / 2), 352, [float]$vh)
+        if (-not $script:aj.Epilepsia) {
+            $rn = New-Object System.Random ([int]($qt / 90))
+            for ($i = 0; $i -lt 6; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 110 (@(255, 40)[$i % 2]) (@(30, 240)[$i % 2]) (@(110, 140)[$i % 2])))), 0, [float]$rn.Next(34, $H), [float]$W, [float]$rn.Next(2, 8)) }
+        }
+        Texto-Color $g 'TOMA DE CONTROL' 'Arial Black' 18 470 240 $mag (C 0 0 0) 5
+    }
+    # abajo a la izquierda: sincronía, tomas y mentes
+    $g.DrawString('SINCRONÍA', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($ver)), 18, 284)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 16 30))), 92, 287, 120, 9)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($e.Sync -ge 80) { $mag } else { $ver }))), 92, 287, [float](120 * $e.Sync / 100.0), 9)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((ARGB 160 255 30 110), 1)), 92, 287, 120, 9)
+    $g.DrawString("$([int]$e.Sync)%", (FntP('Consolas', 8, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 230 240 235))), 216, 285)
+    $g.DrawString("TOMAS x$($e.Tomas)", (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($mag)), 258, 284)
+    $g.DrawString("PSIQUES: $(37 + [int]($ahora / 700) % 3 - 1)", (FntP('Consolas', 7.5)), (New-Object System.Drawing.SolidBrush((C 150 160 155))), 18, 300)
+    $estado = switch ($e.Estado) { 'sentada' { 'EN REPOSO' } 'dormida' { 'DURMIENDO zZ' } default { 'EN LÍNEA' } }
+    $g.DrawString($estado, (FntP('Consolas', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($(if ($e.Estado -eq 'despierta') { $ver } else { (C 150 160 155) }))), 120, 300)
+}
+
+
+##### SECCIÓN líneas 2973-3139
+# ================= PERSONAJES DIBUJADOS EN EL PANEL (skins nuevas) =================
+# Los personajes se pintan directamente sobre el fondo, grandes y con efectos encima.
+# Cada GIF se anima fotograma a fotograma con su propio ritmo.
+$script:actores = [ordered]@{}; $script:actorIds = @()
+$script:flotantes = New-Object System.Collections.ArrayList
+$script:bmpEscena = $null
+function Gif-Info($img) {
+    $n = 1; $del = @(100)
+    try {
+        $dim = New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])
+        $n = $img.GetFrameCount($dim)
+        if ($n -gt 1) {
+            $pi = $img.GetPropertyItem(0x5100); $del = New-Object 'int[]' $n
+            for ($i = 0; $i -lt $n; $i++) { $d = [BitConverter]::ToInt32($pi.Value, $i * 4) * 10; if ($d -lt 20) { $d = 100 }; $del[$i] = $d }
+        }
+    } catch { $n = 1; $del = @(100) }
+    return @{ N = $n; Del = $del }
+}
+function Nuevo-Actor($def) {
+    $imgs = @{ main = (Cargar-Img $def.Gif) }
+    if ($def.Extra) { foreach ($e in $def.Extra.Keys) { $imgs[$e] = Cargar-Img $def.Extra[$e] } }
+    $info = @{}; foreach ($e in @($imgs.Keys)) { if ($imgs[$e]) { $info[$e] = Gif-Info $imgs[$e] } }
+    # animaciones hechas con una tira de fotogramas (PNG con transparencia)
+    $tiras = @{}
+    if ($def.Tiras) {
+        foreach ($e in $def.Tiras.Keys) {
+            $tt = $def.Tiras[$e]; $fr = Cortar-Tira $tt.Archivo $tt.Frames $tt.Orden
+            if ($fr) { $tiras[$e] = $fr; $imgs[$e] = $fr[0]; $del = New-Object 'int[]' $fr.Count; for ($i = 0; $i -lt $fr.Count; $i++) { $del[$i] = $tt.Delay }; $info[$e] = @{ N = $fr.Count; Del = $del } }
+        }
+    }
+    $script:actores[$def.Id] = @{ Id = $def.Id; Imgs = $imgs; Info = $info; Pose = 'main'; Frame = 0; Acc = 0; Hasta = 0; Rect = $def.Rect
+        Visible = $true; Alfa = 1.0; Flash = 0; Temblor = 0; OX = 0; OY = 0; Llenar = [bool]$def.Llenar; Base = 'main'; Tiras = $tiras; Respira = [bool]$def.Respira; Baila = [bool]$def.Baila; Dash = 0; Pixel = [bool]$def.Pixel }
+    $script:actorIds += $def.Id
+}
+function Quitar-Actores {
+    foreach ($a in @($script:actores.Values)) {
+        foreach ($e in @($a.Imgs.Keys)) { if ($a.Imgs[$e] -and -not $a.Tiras.ContainsKey($e)) { $a.Imgs[$e].Dispose() } }
+        foreach ($fr in @($a.Tiras.Values)) { foreach ($im in $fr) { $im.Dispose() } }
+    }
+    $script:actores = [ordered]@{}; $script:actorIds = @(); $script:flotantes.Clear()
+}
+function Cortar-Tira($ruta, $n, $orden) {
+    $t = Cargar-Img $ruta; if (-not $t) { return $null }
+    $w = [int]($t.Width / $n); $h = $t.Height
+    if (-not $orden) { $orden = 0..($n - 1) }
+    $res = New-Object System.Collections.ArrayList
+    foreach ($i in $orden) {
+        $b = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+        $g = [System.Drawing.Graphics]::FromImage($b)
+        $g.DrawImage($t, (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ($i * $w), 0, $w, $h, [System.Drawing.GraphicsUnit]::Pixel)
+        $g.Dispose(); [void]$res.Add($b)
+    }
+    $t.Dispose(); return ,$res.ToArray()
+}
+function Seleccionar-Frame($a) {
+    if ($a.Tiras.ContainsKey($a.Pose)) { $a.Imgs[$a.Pose] = $a.Tiras[$a.Pose][$a.Frame]; return }
+    $img = $a.Imgs[$a.Pose]; $inf = $a.Info[$a.Pose]
+    if ($img -and $inf.N -gt 1) { [void]$img.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])), $a.Frame) }
+}
+function Invalidar-Escena {
+    $Z = $script:K
+    $alto = if ($script:skin -and $script:skin.Alto) { [Math]::Max(200, $script:skin.Alto - 100) } else { 200 }
+    # desde un poco más arriba de la escena, para que los saltos no dejen cabezas cortadas bajo la barra
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](($alto + 22) * $Z))))
+}
+function Actor-Pose($id, $pose, $ms) {
+    $a = $script:actores[$id]; if (-not $a -or -not $a.Imgs[$pose]) { return }
+    $a.Pose = $pose; $a.Frame = 0; $a.Acc = 0
+    Seleccionar-Frame $a
+    $a.Hasta = if ($ms -gt 0) { [Environment]::TickCount + $ms } else { 0 }
+    Invalidar-Escena
+}
+function Actor-Golpe($id) { $a = $script:actores[$id]; if ($a) { $a.Flash = 6; $a.Temblor = 9 } }
+# texto que sube y se desvanece (daño, balidos, corazones...)
+function Flotante($txt, $x, $y, $col, $tam, $fuente) {
+    [void]$script:flotantes.Add(@{ Txt = $txt; X = [double]$x; Y = [double]$y; T = 30; Col = $col; Tam = $tam; F = $(if ($fuente) { $fuente } else { 'Impact' }) })
+}
+function Texto-Contorno($g, $txt, $fuente, $tam, $x, $y, $color, $grosor, $alfa = 255) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF([float]$x, [float]$y)), [System.Drawing.StringFormat]::GenericDefault)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 0, 0, 0), [float]$grosor); $pen.LineJoin = 'Round'
+    $g.DrawPath($pen, $path); $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, $color.R, $color.G, $color.B))), $path)
+    $pen.Dispose(); $path.Dispose()
+}
+function Ancho-Texto($txt, $fuente, $tam) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericDefault)
+    $w = $path.GetBounds().Right; $path.Dispose(); return $w
+}
+function Pintar-Actor($g, $a) {
+    if (-not $a.Visible) { return }
+    $img = $a.Imgs[$a.Pose]; if (-not $img) { return }
+    $r = $a.Rect
+    if ($a.Llenar) {
+        # rellena el recuadro recortando lo que sobra (fotos)
+        $s = [Math]::Max($r[2] / $img.Width, $r[3] / $img.Height)
+        $sw = $r[2] / $s; $sh = $r[3] / $s
+        $src = New-Object System.Drawing.RectangleF([float](($img.Width - $sw) / 2), [float](($img.Height - $sh) / 2), [float]$sw, [float]$sh)
+        $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$r[0], [float]$r[1], [float]$r[2], [float]$r[3])), $src, [System.Drawing.GraphicsUnit]::Pixel)
+        return
+    }
+    $s = [Math]::Min($r[2] / $img.Width, $r[3] / $img.Height)
+    $w = $img.Width * $s; $h = $img.Height * $s
+    $x = $r[0] + ($r[2] - $w) / 2 + $a.OX; $y = $r[1] + $r[3] - $h + $a.OY
+    if ($a.Flash -gt 0 -or $a.Alfa -lt 1) {
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        if ($a.Flash -gt 0) { $b = [float](0.7 * $a.Flash / 6); $cm.Matrix40 = $b; $cm.Matrix41 = $b; $cm.Matrix42 = $b }
+        $cm.Matrix33 = [float]$a.Alfa
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x, [int]$y, [int]$w, [int]$h)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose()
+    } else { $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h))) }
+}
+function Pintar-Actores($g) {
+    $modo = $g.InterpolationMode; $g.InterpolationMode = 'HighQualityBilinear'
+    # los personajes de pixel art (Pixel = $true) se dibujan sin suavizar, nítidos
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Pixel) { $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half' } else { $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default' }
+        Pintar-Actor $g $a
+    }
+    $g.InterpolationMode = $modo; $g.PixelOffsetMode = 'Default'
+}
+function Pintar-Flotantes($g) {
+    foreach ($f in $script:flotantes) {
+        $alfa = [int][Math]::Min(255, $f.T * 22)
+        if ($f.Txt -eq '<3') { Dibujar-Corazon $g $f.X $f.Y $f.Tam $alfa }
+        else { Texto-Contorno $g $f.Txt $f.F $f.Tam $f.X $f.Y $f.Col ([Math]::Max(3, $f.Tam / 5)) $alfa }
+    }
+}
+# hace que la Cara/Cara2 de siempre muevan a los personajes dibujados
+function Cara2($clave, $ms) { if ($script:actorIds.Count -ge 2) { Actor-Pose $script:actorIds[1] $clave $ms } }
+$actTimer = New-Object System.Windows.Forms.Timer
+$actTimer.Interval = 40
+$script:ultimoTick = [Environment]::TickCount
+$actTimer.Add_Tick({
+    Sin-Destellos
+    $ahora = [Environment]::TickCount; $dt = $ahora - $script:ultimoTick; $script:ultimoTick = $ahora
+    if ($dt -gt 200) { $dt = 200 }
+    if ($script:actores.Count -eq 0) { return }
+    $cambio = $false
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Hasta -gt 0 -and $ahora -ge $a.Hasta) { $a.Hasta = 0; $a.Pose = $a.Base; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a; $cambio = $true }
+        $inf = $a.Info[$a.Pose]
+        if ($inf -and $inf.N -gt 1 -and $a.Visible) {
+            $a.Acc += $dt; $avanza = $false
+            while ($a.Acc -ge $inf.Del[$a.Frame]) { $a.Acc -= $inf.Del[$a.Frame]; $a.Frame = ($a.Frame + 1) % $inf.N; $avanza = $true }
+            if ($avanza) { Seleccionar-Frame $a; $cambio = $true }
+        }
+        if ($a.Flash -gt 0) { $a.Flash--; $cambio = $true }
+        if ($a.Temblor -gt 0) { $a.Temblor--; $a.OX = $Rnd.Next(-5, 6) * [Math]::Min(1, $a.Temblor); $a.OY = $Rnd.Next(-3, 4) * [Math]::Min(1, $a.Temblor); $cambio = $true }
+        elseif ($a.Dash -gt 0) { $a.Dash--; $a.OX = - [Math]::Sin(($a.Dash / 14.0) * [Math]::PI) * 80; $cambio = $true }
+        elseif ($a.Salto -gt 0) { $a.Salto--; $a.OX = 0; $a.OY = - [Math]::Sin(($a.Salto / 12.0) * [Math]::PI) * 24; $cambio = $true }
+        elseif ($a.Baila) { $tb = $ahora / 1000.0; $a.OY = - [Math]::Abs([Math]::Sin($tb * 3.4)) * 8; $a.OX = [Math]::Sin($tb * 1.7) * 6; $cambio = $true }
+        elseif ($a.Respira) { $a.OY = [Math]::Sin($ahora / 650.0) * 3; $a.OX = [Math]::Sin($ahora / 1700.0) * 2; $cambio = $true }
+    }
+    if ($script:flotantes.Count -gt 0) {
+        for ($i = $script:flotantes.Count - 1; $i -ge 0; $i--) { $f = $script:flotantes[$i]; $f.T--; $f.Y -= 1.3; if ($f.T -le 0) { $script:flotantes.RemoveAt($i) } }
+        $cambio = $true
+    }
+    if ($cambio) { Invalidar-Escena }
+})
+$script:fuentes = $null
+function Existe-Fuente($n) {
+    if (-not $script:fuentes) { $script:fuentes = @((New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }) }
+    return ($script:fuentes -contains $n)
+}
+
+
+##### FUNCIÓN Transicion-Capri — líneas 14263-14348
+function Transicion-Capri($final) {
+    $script:ciT0 = 0; $script:ciHecho = @{}
+    $script:ciChip = Cargar-Img 'skins\capri\chip.png'
+    $script:ciWake = Cortar-Tira 'skins\capri\wake.png' 13 $null
+    $script:ciToma = Cortar-Tira 'skins\capri\screen_takeover.png' 16 $null
+    $script:ciHola = Cortar-Tira 'skins\capri\hi_box.png' 24 $null
+    $script:iRecursos = @($script:ciChip) + @($script:ciWake) + @($script:ciToma) + @($script:ciHola)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $CI = $CpIntro
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = if ($script:ciT0 -gt 0) { [Environment]::TickCount - $script:ciT0 } else { 0 }
+        $mag = (C 255 30 110); $ver = (C 40 240 140)
+        $g.Clear((C 6 4 10))
+        # rejilla tenue de fondo
+        $pg = New-Object System.Drawing.Pen((ARGB 30 255 30 110), 1); $d = ($ms / 30.0) % 32
+        for ($x = -32; $x -lt $W; $x += 32) { $g.DrawLine($pg, [float]($x + $d), 0, [float]($x + $d), [float]$H) }
+        for ($y = 0; $y -lt $H; $y += 32) { $g.DrawLine($pg, 0, [float]$y, [float]$W, [float]$y) }
+        $pg.Dispose()
+        $fm = FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)
+        if ($ms -lt $CI.Despierta) {
+            # 1) el biochip se enciende y 2) se cargan las psiques
+            $q = [Math]::Min(1.0, $ms / 900.0); $pul = 0.5 + 0.5 * [Math]::Sin($ms / 180.0)
+            $cw = 118 * (1.4 + 0.6 * $q); $ch = 82 * (1.4 + 0.6 * $q)
+            foreach ($rr in @(60, 40, 20)) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](30 + 40 * $pul * $q)) 255 30 110))), [float]($W / 2 - $cw / 2 - $rr), [float](130 - $ch / 2 - $rr * 0.6), [float]($cw + 2 * $rr), [float]($ch + 1.2 * $rr)) }
+            if ($script:ciChip) { $g.DrawImage($script:ciChip, [float]($W / 2 - $cw / 2), [float](130 - $ch / 2), [float]$cw, [float]$ch) }
+            $l1 = 'ARASAKA  //  BIOCHIP EXPERIMENTAL'; $n1 = [int][Math]::Min($l1.Length, [Math]::Max(0, ($ms - 300) / 30))
+            $g.DrawString($l1.Substring(0, $n1), $fm, (New-Object System.Drawing.SolidBrush((C 200 200 210))), 40, 230)
+            if ($ms -gt 1300) { Texto-Color $g 'PROJECT CAPRICORN' 'Arial Black' 22 38 252 $mag (C 0 0 0) 5 }
+            if ($ms -gt $CI.Carga) {
+                $qc = [Math]::Min(1.0, ($ms - $CI.Carga) / 1300.0); $n = [int](37 * $qc)
+                $g.DrawString("FUSIONANDO PSIQUES: $n/37", $fm, (New-Object System.Drawing.SolidBrush($ver)), 430, 230)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 16 30))), 430, 254, 290, 10)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($ver)), 430, 254, [float](290 * $qc), 10)
+                if (-not $script:aj.Epilepsia -and ([int]($ms / 120)) % 5 -eq 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 255 30 110))), 0, [float](($ms * 7) % $H), [float]$W, 6) }
+            }
+        } elseif ($ms -lt $CI.Toma) {
+            # 3) Capri despierta (de silueta blanca a color)
+            $fr = $script:ciWake
+            if ($fr) {
+                $img = $fr[[Math]::Min($fr.Count - 1, [int][Math]::Floor(($ms - $CI.Despierta) / 100.0))]
+                $ih = 300; $iw = $ih * $img.Width / $img.Height
+                $g.DrawImage($img, [float]($W / 2 - $iw / 2), 10, [float]$iw, [float]$ih)
+            }
+            $g.DrawString('CONSTRUCTO EN LÍNEA', $fm, (New-Object System.Drawing.SolidBrush($ver)), 30, 286)
+        } elseif ($ms -lt $CI.Titulo) {
+            # 4) toma la pantalla
+            $fr = $script:ciToma
+            if ($fr) {
+                $img = $fr[[Math]::Min($fr.Count - 1, [int][Math]::Floor(($ms - $CI.Toma) / 95.0))]
+                [void](Dibujar-Cubriendo $g $img $W $H 1.0 0.5 0.5)
+            }
+            if (-not $script:aj.Epilepsia) {
+                $rn = New-Object System.Random ([int]($ms / 80))
+                for ($i = 0; $i -lt 5; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 (@(255, 40)[$i % 2]) (@(30, 240)[$i % 2]) (@(110, 140)[$i % 2])))), 0, [float]$rn.Next(0, $H), [float]$W, [float]$rn.Next(2, 9)) }
+            }
+        } else {
+            # 5) su holograma, el título y su frase
+            $q = $ms - $CI.Titulo
+            $fr = $script:ciHola
+            if ($fr) { $img = $fr[[int][Math]::Floor($q / 100.0) % $fr.Count]; $g.DrawImage($img, 24, 32, 307, 259) }
+            $sx = if ($q -lt 400 -and -not $script:aj.Epilepsia) { $Rnd.Next(-5, 6) } else { 0 }
+            Texto-Color $g 'CAPRI' 'Arial Black' 64 (366 + $sx + 4) 40 $ver (C 0 0 0) 1
+            Texto-Color $g 'CAPRI' 'Arial Black' 64 (366 - $sx) 36 $mag (C 0 0 0) 8
+            $g.DrawString('PROJECT CAPRICORN  ·  CYBERPUNK: EDGERUNNERS', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($ver)), 372, 128)
+            if ($q -gt 600) {
+                $fr2 = '«¿De qué sirve un sistema operativo sin un ordenador que operar?»'
+                $n2 = [int][Math]::Min($fr2.Length, ($q - 600) / 28)
+                $g.DrawString($fr2.Substring(0, $n2), (FntP('Bahnschrift', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 230 240 235))), (New-Object System.Drawing.RectangleF(372, 158, 360, 60)))
+            }
+            if ($q -gt 1600) { $g.DrawString('sprites: Capri Desktop (fan app) · github.com/hawktuahs/capri-cyberpunk', (FntP('Consolas', 7)), (New-Object System.Drawing.SolidBrush((C 140 150 145))), 372, 292) }
+        }
+        $resta = $CI.Fin - $ms
+        if ($resta -lt 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 400.0)))) 6 4 10))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $CI = $CpIntro
+        if ($p -eq 1) { $script:ciT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:ciT0
+        $evs = @(@(100, 'boot', 'boot'), @(1300, 'pulso1', 'pulso'), @($CI.Carga, 'teclas', 'teclas'), @($CI.Despierta, 'glitch1', 'glitch'), @($CI.Toma, 'toma', 'toma'), @($CI.Titulo, 'holo', 'holo'), @($CI.Titulo, 'pulso2', 'pulso'))
+        foreach ($ev in $evs) { if ($ms -ge $ev[0] -and -not $script:ciHecho.ContainsKey($ev[1])) { $script:ciHecho[$ev[1]] = $true; Sonido $ev[2] } }
+        if ($ms -ge $CI.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8802
+    if ($k.Estilo -eq 'mago') { Ar-Tick }
+    if ($k.Estilo -eq 'baka') { Tb-Tick }
+    if ($k.Estilo -eq 'capri') { Cp-Tick }
+    if ($k.Estilo -eq 'todd') { Td-Tick }
+    if ($k.Estilo -eq 'lobo') { Ag-Tick }
+--- línea 20899
+    if ($k.Estilo -ne 'mago') { Ar-Musica-Off }
+    if ($k.Estilo -ne 'baka') { Tb-Musica-Off }
+    if ($k.Estilo -ne 'capri') { Cp-Liberar }
+    if ($k.Estilo -ne 'todd') { Td-Liberar }
+    if ($k.Estilo -ne 'lobo') { Ag-Musica-Off }
+--- línea 21042
+        # Lei Heng: guarda su vida, su fase y sus balas mientras sea la skin activa
+        # Triple Baka: guarda los bakas y los TRIPLE BAKA mientras sea la skin activa
+        if ($k.Estilo -eq 'capri') { Cp-Reset }
+        if ($k.Estilo -eq 'todd') { Td-Reset }
+        if ($k.Estilo -eq 'baka') { Tb-Reset } elseif ($script:tb -or $script:tbImg) { $script:tb = $null; Tb-Liberar }

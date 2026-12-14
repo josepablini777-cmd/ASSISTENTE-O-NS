@@ -1,0 +1,467 @@
+##### ESTILO 'kaiju' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Ancho-Texto, ARGB, Azar, C, Cara, Decir, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 1583
+'kaiju' {
+            # el P Mart de la cinemática de las kaijus (donde se queda atrapada Tracy)
+            $g.Clear((C 30 26 30))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.35 0.75
+            # atardecer: tono cálido sobre la escena
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 60 120 40 20))), 0, 0, $W, $H)
+            Degradado $g 0 0 420 $H (ARGB 228 14 10 16) (ARGB 160 14 10 16) 0
+            Degradado $g 420 0 70 $H (ARGB 160 14 10 16) (ARGB 0 14 10 16) 0
+            Degradado $g 400 210 ($W - 400) ($H - 210) (ARGB 0 8 6 10) (ARGB 200 8 6 10) 90
+            # sombras de las dos en el aparcamiento
+            foreach ($q in @(@(498, 70), @(666, 90))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 110 0 0 0))), [float]($q[0] - $q[1]), 236, [float](2 * $q[1]), 20) }
+            # barra superior negra con franjas de peligro
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 240 12 8 10))), 0, 0, $W, 52)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 200 40))), 0, 52, $W, 6)
+            $neg = New-Object System.Drawing.SolidBrush((C 12 8 10))
+            for ($x = -10; $x -lt $W; $x += 16) { $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF($x, 52)), (New-Object System.Drawing.PointF(($x + 8), 52)), (New-Object System.Drawing.PointF(($x + 2), 58)), (New-Object System.Drawing.PointF(($x - 6), 58)))) }
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2271
+'kaiju' {
+            # caja de radio: WMEW 99.9 en directo
+            $r = Ruta-Redonda $x $y $w $h 10
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 230 14 10 14))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 255 200 40), 2)), $r); $r.Dispose()
+            $t = Ruta-Redonda ($x + 10) ($y - 13) 98 18 8
+            $g.FillPath((New-Object System.Drawing.SolidBrush((C 255 200 40))), $t); $t.Dispose()
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 220 30 30))), ($x + 16), ($y - 9), 9, 9)
+            $g.DrawString('WMEW 99.9', (FntP('EdmundMcMillen_INTLv4', 8)), [System.Drawing.Brushes]::Black, ($x + 28), ($y - 13))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10299
+'kaiju' { Sonido-De $nombre 'pisoton' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10352
+'kaiju' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 40 18 60), (C 220 96 52), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $cab = (C 12 8 10) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10407
+'kaiju' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $fx * 16), 255, 160, 40))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10622
+'kaiju' {
+            if ($r -lt 70) { Kaiju-Ataque (@('P', 'Z')[$Rnd.Next(2)]) }
+            elseif ($r -lt 80) { if ($Rnd.Next(2) -eq 0) { Sonido 'pruge'; Decir 'Pyrophina: ¡GRRRRRAAAARRRGH!' } else { Sonido 'zruge'; Decir 'Zaratana: ¡GRRRR, GRRRRR!' } }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14577
+'kaiju' { Decir 'WMEW 99.9: Una kaiju ha pisado un error. Ya no existe.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14709
+'kaiju' {
+            # cartel de película de monstruos: negro con borde naranja
+            $g.Clear($(if ($enBarra) { (C 12 8 10) } else { (C 26 16 34) }))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 230 90 20) } else { (C 26 18 24) }))), 0, 0, $W, $H)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 255, 200, 60))), [float](2 * $Z), [float](2 * $Z), [float]($W - 4 * $Z), [float](3 * $Z))
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 255 120 30), [float](2 * $Z))), [float]$Z, [float]$Z, [float]($W - 2 * $Z), [float]($H - 2 * $Z))
+            $sombra = New-Object System.Drawing.RectangleF([float](1.5 * $Z), [float](1.5 * $Z), $W, $H)
+            $g.DrawString($b.Text, $b.Font, [System.Drawing.Brushes]::Black, $sombra, $fmt)
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 250 230) } else { (C 255 236 200) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15123
+'kaiju' { Kaiju-Ataque (@('P', 'Z')[$Rnd.Next(2)]) $linea }
+
+##### RAMA del switch en function Lanzar — línea 15196
+'kaiju' { Decir "WMEW 99.9: $($item.Nombre) ha sido aplastado. Abriendo la versión web entre los escombros." }
+
+##### RAMA del switch en function Lanzar — línea 15236
+'kaiju' { Decir "WMEW 99.9: No hay rastro de $($item.Nombre). Probablemente aplastado." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15344
+'kaiju' { Transicion-Kaiju $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20134
+'kaiju' {
+                    Pintar-Particulas $g
+                    Vida-Kaiju $g 'PYROPHINA' $script:kHP.P 420 62 156 (C 240 90 30) $script:kFase.P
+                    Vida-Kaiju $g 'ZARATANA' $script:kHP.Z 590 62 156 (C 150 140 210) $script:kFase.Z
+                    if ([Math]::Floor($script:fase * 1.5) % 2 -eq 0) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 240 30 30))), 16, 283, 10, 10) }
+                    Texto-Contorno $g 'EN DIRECTO' 'EdmundMcMillen_INTLv4' 15 32 277 (C 255 214 60) 3
+                    Texto-Contorno $g "COLLARES  Pyrophina $($script:collares.P)  ·  Zaratana $($script:collares.Z)" 'EdmundMcMillen_INTLv4' 13 140 279 (C 255 236 200) 3
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20794
+'kaiju' { Kaiju-Ataque $id }
+
+##### RAMA del switch en function Construir-UI — línea 21088
+'kaiju' { Kaiju-Ataque 'P' }
+
+##### SECCIÓN líneas 3172-3290
+# ================= PYROPHINA Y ZARATANA: PELEA DE KAIJUS =================
+$script:kHP = @{ P = 1000; Z = 1000 }; $script:kFase = @{ P = $false; Z = $false }; $script:kFin = $false; $script:kGanadora = ''
+$script:collares = @{ P = 0; Z = 0 }
+$script:particulas = New-Object System.Collections.ArrayList
+$kRevTimer = New-Object System.Windows.Forms.Timer
+$kRevTimer.Interval = 7000
+$kRevTimer.Add_Tick({
+    $kRevTimer.Stop()
+    if ($script:skin.Estilo -ne 'kaiju') { return }
+    Kaiju-Reiniciar
+    Sonido 'intro'
+    Decir 'WMEW 99.9: Steven las ha vuelto a invocar. ¡Segundo asalto!'
+    $form.Invalidate()
+})
+function Kaiju-Reiniciar {
+    $script:kHP = @{ P = 1000; Z = 1000 }; $script:kFase = @{ P = $false; Z = $false }; $script:kFin = $false; $script:kGanadora = ''
+    $script:particulas.Clear()
+    foreach ($a in @($script:actores.Values)) { $a.Visible = $true; $a.Alfa = 1.0 }
+    Invalidar-Escena
+}
+function Centro-Kaiju($id) { $a = $script:actores[$id]; if (-not $a) { return @(500, 150) }; return @(($a.Rect[0] + $a.Rect[2] / 2), ($a.Rect[1] + $a.Rect[3] * 0.45)) }
+# una kaiju ataca a la otra ('P' = Pyrophina, 'Z' = Zaratana). Con 500 o menos entran en su fase 2, como en el juego.
+function Kaiju-Ataque($q, $texto) {
+    if (Ocupado) { return }
+    if ($script:kFin) { Decir 'WMEW 99.9: La pelea ha terminado. Steven las está volviendo a invocar...'; return }
+    $obj = if ($q -eq 'P') { 'Z' } else { 'P' }
+    $dmg = $Rnd.Next(45, 111); if ($script:kFase[$q]) { $dmg += 30 }
+    $co = Centro-Kaiju $obj; $ca = Centro-Kaiju $q
+    if ($q -eq 'P') {
+        if ($Rnd.Next(3) -eq 0) {
+            Cara 'fuego' 2600; Sonido 'pfuego'; $msg = "Pyrophina: ¡AAARGH! *Aliento de fuego.* Zaratana pierde $dmg."
+            # chorro de fuego desde la boca de Pyrophina hasta Zaratana
+            for ($i = 0; $i -lt 34; $i++) { $t = $Rnd.NextDouble(); [void]$script:particulas.Add(@{ T = 'f'; D = $i; X = [double]($ca[0] + 40); Y = [double]($ca[1] - 30); VX = ($co[0] - $ca[0] - 40) / 14.0 + ($Rnd.NextDouble() - 0.5) * 2; VY = ($co[1] - $ca[1] + 30) / 14.0 + ($Rnd.NextDouble() - 0.5) * 3; V = 16 }) }
+        }
+        else { Cara 'ataque' 1800; Sonido 'pataque'; $msg = "Pyrophina: *Zarpazo y lanzamiento.* Zaratana pierde $dmg." }
+    } else {
+        if ($Rnd.Next(3) -eq 0) {
+            Cara2 'meteoros' 2600; Sonido 'zmeteoros'; $msg = "Zaratana: *Bombardeo de meteoritos.* Pyrophina pierde $dmg."
+            # meteoritos que caen sobre Pyrophina
+            for ($i = 0; $i -lt 6; $i++) { $tx = $co[0] + $Rnd.Next(-50, 51); [void]$script:particulas.Add(@{ T = 'm'; D = $i * 4; X = [double]($tx - 90); Y = -20.0; VX = 5.0; VY = 9.0; V = [int](($co[1] + 40) / 9) }) }
+        }
+        else { Cara2 'ataque' 1500; Sonido 'zataque'; $msg = "Zaratana: ¡GRRRR, GRRRRR! *Embestida.* Pyrophina pierde $dmg." }
+    }
+    if ($texto) { $msg = "$texto (-$dmg)" }
+    $script:kHP[$obj] = $script:kHP[$obj] - $dmg
+    Actor-Golpe $obj
+    Flotante "-$dmg" ($co[0] - 18) ($co[1] - 70) $(if ($q -eq 'P') { (C 255 150 40) } else { (C 200 190 255) }) 30 'EdmundMcMillen_INTLv4'
+    Sacudir $form 6
+    if ($script:kHP[$obj] -le 0) {
+        $script:kHP[$obj] = 0; $script:kFin = $true; $script:kGanadora = $q; $script:collares[$q]++
+        $script:particulas.Clear()
+        $perd = $script:actores[$obj]; if ($perd) { $perd.Alfa = 0.25; $perd.Hasta = 0; $perd.Pose = 'main' }
+        Flotante 'K.O.' ($co[0] - 30) ($co[1] - 40) (C 255 60 50) 40 'EdmundMcMillen_INTLv4'
+        if ($q -eq 'P') { Cara 'gana' 6500; Sonido 'pgana'; $msg = 'WMEW 99.9: ¡PYROPHINA GANA! Te da las gracias... y su collar.' }
+        else { Cara2 'gana' 6500; Sonido 'zgana'; $msg = 'WMEW 99.9: ¡ZARATANA GANA! Te da las gracias... y su collar.' }
+        $kRevTimer.Stop(); $kRevTimer.Start()
+    } elseif (-not $script:kFase[$obj] -and $script:kHP[$obj] -le 500) {
+        $script:kFase[$obj] = $true
+        if ($obj -eq 'P') { Sonido 'pruge'; $msg = 'WMEW 99.9: ¡Pyrophina está a media vida! ¡Desata la TORMENTA DE FUEGO!' }
+        else { Sonido 'zruge'; $msg = 'WMEW 99.9: ¡Zaratana está a media vida! ¡Desata el METEORNADO!' }
+    }
+    Decir $msg
+    $form.Invalidate()
+}
+# brasas (tormenta de fuego) y meteoritos (meteornado) en el fondo
+function Kaiju-Particulas {
+    $Z = $script:K; $W = [Math]::Max(700, $form.ClientSize.Width / $Z)
+    # tormenta de fuego (brasas) y meteornado (meteoritos) mientras dure la fase 2
+    if (-not $script:kFin) {
+        if ($script:kFase.P -and $Rnd.Next(2) -eq 0) { [void]$script:particulas.Add(@{ T = 'b'; D = 0; X = [double]$Rnd.Next(380, [int]$W); Y = 250.0; VX = ($Rnd.NextDouble() - 0.5) * 2; VY = -1.5 - $Rnd.NextDouble() * 2.5; V = 60 }) }
+        if ($script:kFase.Z -and $Rnd.Next(9) -eq 0) { [void]$script:particulas.Add(@{ T = 'm'; D = 0; X = [double]$Rnd.Next(300, [int]$W - 60); Y = -20.0; VX = 4.0; VY = 7.0; V = 40 }) }
+    }
+    if ($script:particulas.Count -gt 0) {
+        for ($i = $script:particulas.Count - 1; $i -ge 0; $i--) {
+            $p = $script:particulas[$i]
+            if ($p.D -gt 0) { $p.D--; continue }
+            $p.X += $p.VX; $p.Y += $p.VY; $p.V--
+            if ($p.V -le 0 -or $p.Y -gt 330) {
+                if ($p.T -eq 'm' -and $p.Y -gt 60 -and $p.Y -lt 260) { Sonido 'zmeteoro'; for ($j = 0; $j -lt 5; $j++) { [void]$script:particulas.Add(@{ T = 'p'; D = 0; X = $p.X; Y = $p.Y; VX = ($Rnd.NextDouble() - 0.5) * 6; VY = -$Rnd.NextDouble() * 4; V = 10 }) } }
+                $script:particulas.RemoveAt($i)
+            }
+        }
+        Invalidar-Escena
+    }
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](270 * $Z), [int](200 * $Z), [int](30 * $Z))))
+}
+function Pintar-Particulas($g) {
+    foreach ($p in $script:particulas) {
+        if ($p.D -gt 0) { continue }
+        switch ($p.T) {
+            'b' { $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $p.V * 5), 255, (110 + ($p.V % 4) * 30), 30))), [float]$p.X, [float]$p.Y, 4, 4) }
+            'f' {
+                $s = 8 + (16 - $p.V) * 2.2; $al = [Math]::Max(0, [Math]::Min(230, $p.V * 16))
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 255, 90, 20))), [float]($p.X - $s / 2), [float]($p.Y - $s / 2), [float]$s, [float]$s)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 255, 230, 120))), [float]($p.X - $s / 4), [float]($p.Y - $s / 4), [float]($s / 2), [float]($s / 2))
+            }
+            'm' {
+                $g.DrawLine((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(170, 255, 170, 80), 4)), [float]($p.X - $p.VX * 5), [float]($p.Y - $p.VY * 5), [float]$p.X, [float]$p.Y)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 120 112 124))), [float]($p.X - 7), [float]($p.Y - 7), 15, 15)
+                $g.DrawEllipse((New-Object System.Drawing.Pen((C 40 36 44), 2)), [float]($p.X - 7), [float]($p.Y - 7), 15, 15)
+            }
+            'p' { $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(255, $p.V * 25), 150, 140, 150))), [float]$p.X, [float]$p.Y, 6, 6) }
+        }
+    }
+}
+# barra de vida de jefe con nombre, al estilo de Mewgenics
+function Vida-Kaiju($g, $nombre, $hp, $x, $y, $w, $col, $fase2) {
+    $placa = Ruta-Redonda ($x - 2) ($y - 2) ($w + 4) 22 10
+    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 22, 14, 16))), $placa)
+    $g.DrawPath((New-Object System.Drawing.Pen((C 20 10 10), 2.5)), $placa); $placa.Dispose()
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 22 22))), ($x + 3), ($y + 3), ($w - 6), 14)
+    $c = if ($fase2) { [System.Drawing.Color]::FromArgb(255, [Math]::Min(255, $col.R + 30), [Math]::Min(255, $col.G + 50), [Math]::Min(255, $col.B + 20)) } else { $col }
+    $ancho = [int](($w - 6) * [Math]::Max(0, $hp) / 1000)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush($c)), ($x + 3), ($y + 3), $ancho, 14)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 255, 255, 255))), ($x + 3), ($y + 3), $ancho, 5)
+    $txt = if ($hp -le 0) { "$nombre  K.O." } elseif ($fase2) { "¡$nombre!  $hp" } else { "$nombre  $hp" }
+    Texto-Contorno $g $txt 'EdmundMcMillen_INTLv4' 13 ($x + 6) ($y + 1) (C 255 250 235) 3
+}
+
+
+##### SECCIÓN líneas 2973-3139
+# ================= PERSONAJES DIBUJADOS EN EL PANEL (skins nuevas) =================
+# Los personajes se pintan directamente sobre el fondo, grandes y con efectos encima.
+# Cada GIF se anima fotograma a fotograma con su propio ritmo.
+$script:actores = [ordered]@{}; $script:actorIds = @()
+$script:flotantes = New-Object System.Collections.ArrayList
+$script:bmpEscena = $null
+function Gif-Info($img) {
+    $n = 1; $del = @(100)
+    try {
+        $dim = New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])
+        $n = $img.GetFrameCount($dim)
+        if ($n -gt 1) {
+            $pi = $img.GetPropertyItem(0x5100); $del = New-Object 'int[]' $n
+            for ($i = 0; $i -lt $n; $i++) { $d = [BitConverter]::ToInt32($pi.Value, $i * 4) * 10; if ($d -lt 20) { $d = 100 }; $del[$i] = $d }
+        }
+    } catch { $n = 1; $del = @(100) }
+    return @{ N = $n; Del = $del }
+}
+function Nuevo-Actor($def) {
+    $imgs = @{ main = (Cargar-Img $def.Gif) }
+    if ($def.Extra) { foreach ($e in $def.Extra.Keys) { $imgs[$e] = Cargar-Img $def.Extra[$e] } }
+    $info = @{}; foreach ($e in @($imgs.Keys)) { if ($imgs[$e]) { $info[$e] = Gif-Info $imgs[$e] } }
+    # animaciones hechas con una tira de fotogramas (PNG con transparencia)
+    $tiras = @{}
+    if ($def.Tiras) {
+        foreach ($e in $def.Tiras.Keys) {
+            $tt = $def.Tiras[$e]; $fr = Cortar-Tira $tt.Archivo $tt.Frames $tt.Orden
+            if ($fr) { $tiras[$e] = $fr; $imgs[$e] = $fr[0]; $del = New-Object 'int[]' $fr.Count; for ($i = 0; $i -lt $fr.Count; $i++) { $del[$i] = $tt.Delay }; $info[$e] = @{ N = $fr.Count; Del = $del } }
+        }
+    }
+    $script:actores[$def.Id] = @{ Id = $def.Id; Imgs = $imgs; Info = $info; Pose = 'main'; Frame = 0; Acc = 0; Hasta = 0; Rect = $def.Rect
+        Visible = $true; Alfa = 1.0; Flash = 0; Temblor = 0; OX = 0; OY = 0; Llenar = [bool]$def.Llenar; Base = 'main'; Tiras = $tiras; Respira = [bool]$def.Respira; Baila = [bool]$def.Baila; Dash = 0; Pixel = [bool]$def.Pixel }
+    $script:actorIds += $def.Id
+}
+function Quitar-Actores {
+    foreach ($a in @($script:actores.Values)) {
+        foreach ($e in @($a.Imgs.Keys)) { if ($a.Imgs[$e] -and -not $a.Tiras.ContainsKey($e)) { $a.Imgs[$e].Dispose() } }
+        foreach ($fr in @($a.Tiras.Values)) { foreach ($im in $fr) { $im.Dispose() } }
+    }
+    $script:actores = [ordered]@{}; $script:actorIds = @(); $script:flotantes.Clear()
+}
+function Cortar-Tira($ruta, $n, $orden) {
+    $t = Cargar-Img $ruta; if (-not $t) { return $null }
+    $w = [int]($t.Width / $n); $h = $t.Height
+    if (-not $orden) { $orden = 0..($n - 1) }
+    $res = New-Object System.Collections.ArrayList
+    foreach ($i in $orden) {
+        $b = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+        $g = [System.Drawing.Graphics]::FromImage($b)
+        $g.DrawImage($t, (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ($i * $w), 0, $w, $h, [System.Drawing.GraphicsUnit]::Pixel)
+        $g.Dispose(); [void]$res.Add($b)
+    }
+    $t.Dispose(); return ,$res.ToArray()
+}
+function Seleccionar-Frame($a) {
+    if ($a.Tiras.ContainsKey($a.Pose)) { $a.Imgs[$a.Pose] = $a.Tiras[$a.Pose][$a.Frame]; return }
+    $img = $a.Imgs[$a.Pose]; $inf = $a.Info[$a.Pose]
+    if ($img -and $inf.N -gt 1) { [void]$img.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])), $a.Frame) }
+}
+function Invalidar-Escena {
+    $Z = $script:K
+    $alto = if ($script:skin -and $script:skin.Alto) { [Math]::Max(200, $script:skin.Alto - 100) } else { 200 }
+    # desde un poco más arriba de la escena, para que los saltos no dejen cabezas cortadas bajo la barra
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](($alto + 22) * $Z))))
+}
+function Actor-Pose($id, $pose, $ms) {
+    $a = $script:actores[$id]; if (-not $a -or -not $a.Imgs[$pose]) { return }
+    $a.Pose = $pose; $a.Frame = 0; $a.Acc = 0
+    Seleccionar-Frame $a
+    $a.Hasta = if ($ms -gt 0) { [Environment]::TickCount + $ms } else { 0 }
+    Invalidar-Escena
+}
+function Actor-Golpe($id) { $a = $script:actores[$id]; if ($a) { $a.Flash = 6; $a.Temblor = 9 } }
+# texto que sube y se desvanece (daño, balidos, corazones...)
+function Flotante($txt, $x, $y, $col, $tam, $fuente) {
+    [void]$script:flotantes.Add(@{ Txt = $txt; X = [double]$x; Y = [double]$y; T = 30; Col = $col; Tam = $tam; F = $(if ($fuente) { $fuente } else { 'Impact' }) })
+}
+function Texto-Contorno($g, $txt, $fuente, $tam, $x, $y, $color, $grosor, $alfa = 255) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF([float]$x, [float]$y)), [System.Drawing.StringFormat]::GenericDefault)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 0, 0, 0), [float]$grosor); $pen.LineJoin = 'Round'
+    $g.DrawPath($pen, $path); $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, $color.R, $color.G, $color.B))), $path)
+    $pen.Dispose(); $path.Dispose()
+}
+function Ancho-Texto($txt, $fuente, $tam) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericDefault)
+    $w = $path.GetBounds().Right; $path.Dispose(); return $w
+}
+function Pintar-Actor($g, $a) {
+    if (-not $a.Visible) { return }
+    $img = $a.Imgs[$a.Pose]; if (-not $img) { return }
+    $r = $a.Rect
+    if ($a.Llenar) {
+        # rellena el recuadro recortando lo que sobra (fotos)
+        $s = [Math]::Max($r[2] / $img.Width, $r[3] / $img.Height)
+        $sw = $r[2] / $s; $sh = $r[3] / $s
+        $src = New-Object System.Drawing.RectangleF([float](($img.Width - $sw) / 2), [float](($img.Height - $sh) / 2), [float]$sw, [float]$sh)
+        $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$r[0], [float]$r[1], [float]$r[2], [float]$r[3])), $src, [System.Drawing.GraphicsUnit]::Pixel)
+        return
+    }
+    $s = [Math]::Min($r[2] / $img.Width, $r[3] / $img.Height)
+    $w = $img.Width * $s; $h = $img.Height * $s
+    $x = $r[0] + ($r[2] - $w) / 2 + $a.OX; $y = $r[1] + $r[3] - $h + $a.OY
+    if ($a.Flash -gt 0 -or $a.Alfa -lt 1) {
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        if ($a.Flash -gt 0) { $b = [float](0.7 * $a.Flash / 6); $cm.Matrix40 = $b; $cm.Matrix41 = $b; $cm.Matrix42 = $b }
+        $cm.Matrix33 = [float]$a.Alfa
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x, [int]$y, [int]$w, [int]$h)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $ia.Dispose()
+    } else { $g.DrawImage($img, (New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$w, [float]$h))) }
+}
+function Pintar-Actores($g) {
+    $modo = $g.InterpolationMode; $g.InterpolationMode = 'HighQualityBilinear'
+    # los personajes de pixel art (Pixel = $true) se dibujan sin suavizar, nítidos
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Pixel) { $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half' } else { $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default' }
+        Pintar-Actor $g $a
+    }
+    $g.InterpolationMode = $modo; $g.PixelOffsetMode = 'Default'
+}
+function Pintar-Flotantes($g) {
+    foreach ($f in $script:flotantes) {
+        $alfa = [int][Math]::Min(255, $f.T * 22)
+        if ($f.Txt -eq '<3') { Dibujar-Corazon $g $f.X $f.Y $f.Tam $alfa }
+        else { Texto-Contorno $g $f.Txt $f.F $f.Tam $f.X $f.Y $f.Col ([Math]::Max(3, $f.Tam / 5)) $alfa }
+    }
+}
+# hace que la Cara/Cara2 de siempre muevan a los personajes dibujados
+function Cara2($clave, $ms) { if ($script:actorIds.Count -ge 2) { Actor-Pose $script:actorIds[1] $clave $ms } }
+$actTimer = New-Object System.Windows.Forms.Timer
+$actTimer.Interval = 40
+$script:ultimoTick = [Environment]::TickCount
+$actTimer.Add_Tick({
+    Sin-Destellos
+    $ahora = [Environment]::TickCount; $dt = $ahora - $script:ultimoTick; $script:ultimoTick = $ahora
+    if ($dt -gt 200) { $dt = 200 }
+    if ($script:actores.Count -eq 0) { return }
+    $cambio = $false
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Hasta -gt 0 -and $ahora -ge $a.Hasta) { $a.Hasta = 0; $a.Pose = $a.Base; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a; $cambio = $true }
+        $inf = $a.Info[$a.Pose]
+        if ($inf -and $inf.N -gt 1 -and $a.Visible) {
+            $a.Acc += $dt; $avanza = $false
+            while ($a.Acc -ge $inf.Del[$a.Frame]) { $a.Acc -= $inf.Del[$a.Frame]; $a.Frame = ($a.Frame + 1) % $inf.N; $avanza = $true }
+            if ($avanza) { Seleccionar-Frame $a; $cambio = $true }
+        }
+        if ($a.Flash -gt 0) { $a.Flash--; $cambio = $true }
+        if ($a.Temblor -gt 0) { $a.Temblor--; $a.OX = $Rnd.Next(-5, 6) * [Math]::Min(1, $a.Temblor); $a.OY = $Rnd.Next(-3, 4) * [Math]::Min(1, $a.Temblor); $cambio = $true }
+        elseif ($a.Dash -gt 0) { $a.Dash--; $a.OX = - [Math]::Sin(($a.Dash / 14.0) * [Math]::PI) * 80; $cambio = $true }
+        elseif ($a.Salto -gt 0) { $a.Salto--; $a.OX = 0; $a.OY = - [Math]::Sin(($a.Salto / 12.0) * [Math]::PI) * 24; $cambio = $true }
+        elseif ($a.Baila) { $tb = $ahora / 1000.0; $a.OY = - [Math]::Abs([Math]::Sin($tb * 3.4)) * 8; $a.OX = [Math]::Sin($tb * 1.7) * 6; $cambio = $true }
+        elseif ($a.Respira) { $a.OY = [Math]::Sin($ahora / 650.0) * 3; $a.OX = [Math]::Sin($ahora / 1700.0) * 2; $cambio = $true }
+    }
+    if ($script:flotantes.Count -gt 0) {
+        for ($i = $script:flotantes.Count - 1; $i -ge 0; $i--) { $f = $script:flotantes[$i]; $f.T--; $f.Y -= 1.3; if ($f.T -le 0) { $script:flotantes.RemoveAt($i) } }
+        $cambio = $true
+    }
+    if ($cambio) { Invalidar-Escena }
+})
+$script:fuentes = $null
+function Existe-Fuente($n) {
+    if (-not $script:fuentes) { $script:fuentes = @((New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }) }
+    return ($script:fuentes -contains $n)
+}
+
+
+##### FUNCIÓN Transicion-Kaiju — líneas 12435-12484
+function Transicion-Kaiju($final) {
+    $script:tkFondo = Cargar-Img $script:skin.IntroImg
+    $script:tkA = Cargar-Img $script:skin.Cartel; $script:tkB = Cargar-Img $script:skin.Cartel2
+    $script:iRecursos = @($script:tkFondo, $script:tkA, $script:tkB)
+    $script:tkLeyenda = 'WMEW 99.9: "¡OH, DIOS! ¡EL LAGARTO DEL TRUENO SE ESTÁ PELEANDO CON LA TORTUGA ESPACIAL! ¡SALGAN DE AHÍ!"'
+    $script:tkJp = Existe-Fuente 'Yu Gothic'
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $choque = 16
+        $sx = 0; $sy = 0; if ($p -ge $choque -and $p -le $choque + 9) { $sx = $Rnd.Next(-9, 10); $sy = $Rnd.Next(-7, 8) }
+        # la calle de la cinemática, temblando con el choque
+        if ($script:tkFondo) { Imagen-Cubrir $g $script:tkFondo (-12 + $sx) (-8 + $sy) ($W + 24) ($H + 16) 0.5 0.6 } else { $g.Clear((C 60 50 50)) }
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 140, 50, 20))), 0, 0, $W, $H)
+        # antes del choque: aviso de la radio
+        if ($p -lt $choque) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 0, 0, 0))), 0, 0, $W, $H)
+            if (($p % 6) -lt 4) { Texto-Contorno $g '¡ÚLTIMA HORA!' 'EdmundMcMillen_INTLv4' 34 ($W / 2 - 110) 24 (C 255 60 50) 7 }
+        }
+        # las dos entran a la carrera y chocan en el centro
+        $t = [Math]::Min(1.0, $p / [double]$choque); $e = $t * $t
+        if ($script:tkA) { $g.DrawImage($script:tkA, [int](-260 + $e * ($W / 2 - 10) + $sx), [int](34 + $sy), 216, 276) }
+        if ($script:tkB) { $g.DrawImage($script:tkB, [int]($W + 20 - $e * ($W / 2 + 30) + $sx), [int](78 + $sy), 268, 236) }
+        if ($p -ge $choque -and $p -lt $choque + 3) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 255, 250, 230))), 0, 0, $W, $H) }
+        # nubes de polvo del choque
+        if ($p -ge $choque -and $p -lt $choque + 20) {
+            $q = $p - $choque
+            for ($i = 0; $i -lt 10; $i++) { $ang = $i * 36 * [Math]::PI / 180; $d = 20 + $q * 9; $s = 30 + $q * 3; $al = [Math]::Max(0, 200 - $q * 10)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 210, 200, 190))), [float]($W / 2 + [Math]::Cos($ang) * $d * 1.6 - $s / 2), [float](236 + [Math]::Sin($ang) * $d * 0.4 - $s / 2), [float]$s, [float]($s * 0.7)) }
+        }
+        if ($p -ge $choque + 2) {
+            Texto-Contorno $g 'PYROPHINA' 'EdmundMcMillen_INTLv4' 46 16 6 (C 255 120 30) 8
+            Texto-Contorno $g 'ZARATANA' 'EdmundMcMillen_INTLv4' 46 ($W - 20 - (Ancho-Texto 'ZARATANA' 'EdmundMcMillen_INTLv4' 46)) 6 (C 200 190 236) 8
+            $tam = 84 + [Math]::Max(0, $choque + 8 - $p) * 7
+            Texto-Contorno $g 'VS' 'EdmundMcMillen_INTLv4' $tam ($W / 2 - $tam * 0.42) (130 - $tam * 0.6) (C 255 214 60) 9
+        }
+        if ($p -ge $choque + 6 -and $script:tkJp) {
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString('ピロフィナ 対 ザラタナ', (FntP('Yu Gothic', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 236 200))), (New-Object System.Drawing.RectangleF(0, 168, $W, 26)), $fmt)
+        }
+        if ($p -ge 30) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(225, 10, 8, 12))), 0, ($H - 54), $W, 54)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 200 40))), 0, ($H - 54), $W, 3)
+            $n = [Math]::Min($script:tkLeyenda.Length, ($p - 30) * 5)
+            $g.DrawString($script:tkLeyenda.Substring(0, $n), (FntP('TikaFont Adjusted', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 226 120))), (New-Object System.Drawing.RectangleF(14, ($H - 48), ($W - 28), 46)))
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'radio' }; if ($p -eq 8) { Sonido 'pruge' }; if ($p -eq 12) { Sonido 'zruge' }; if ($p -eq 16) { Sonido 'pisoton' }; if ($p -gt 70) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 76 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2705
+# ================= CARAS DEL ASISTENTE =================
+function Img-Base {
+    if ($script:skin.Estilo -eq 'kaiju' -and $script:kFin -and $script:kGanadora -eq 'Z') { return $null }
+    if ($script:skin.Estilo -eq 'mew') {
+        if (-not $script:gVivo) { return $null }
+--- línea 3180
+$kRevTimer.Add_Tick({
+    $kRevTimer.Stop()
+    if ($script:skin.Estilo -ne 'kaiju') { return }
+    Kaiju-Reiniciar
+    Sonido 'intro'
+--- línea 8785
+        $form.Invalidate()
+    }
+    if ($k.Estilo -eq 'kaiju') { Kaiju-Particulas }
+    if ($k.Estilo -in @('dod', 'pressure')) { Efectos-Caza }
+    if ($k.Estilo -eq 'teto') { Teto-Tick }
+--- línea 20099
+            if (-not $script:bmpEscena) { $script:bmpEscena = Fondo-Escena $k $k.Ancho $k.Alto }
+            $g.DrawImage($script:bmpEscena, 0, 0, $k.Ancho, $k.Alto)
+            if ($k.Estilo -eq 'kaiju' -and $script:kFase.P -and -not $script:kFin) {
+                $gl = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(400, 120, ($W - 400), 140)), [System.Drawing.Color]::FromArgb(0, 255, 120, 30), [System.Drawing.Color]::FromArgb(120, 255, 90, 20), 90)
+                $g.FillRectangle($gl, 400, 121, ($W - 400), 138); $gl.Dispose()
+--- línea 20777
+        }
+    }
+    $ancho = if ($k.Estilo -in @('tele', 'mew', 'oeste', 'culto', 'kaiju', 'femta')) { 4 } else { 3 }
+    $pen = New-Object System.Drawing.Pen($k.Borde, $ancho)
+    $g.DrawRectangle($pen, 1, 1, $W - 3, $H - 3); $pen.Dispose()

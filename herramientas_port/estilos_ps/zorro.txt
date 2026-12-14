@@ -1,0 +1,219 @@
+##### ESTILO 'zorro' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2221
+'zorro' {
+            # la casita de Averi: papel pintado a rayas, zócalo de madera y su foto en una polaroid
+            Degradado $g 0 0 $W $H (C 255 246 232) (C 252 232 206) 90
+            for ($x = 0; $x -lt $W; $x += 28) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 245 210 170))), $x, 56, 12, 190) }
+            $pu = New-Object System.Drawing.SolidBrush((ARGB 120 236 150 90))
+            for ($y = 70; $y -lt 236; $y += 28) { for ($x = 20; $x -lt $W; $x += 28) { $g.FillEllipse($pu, $x, $y, 5, 5) } }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 196 128 80))), 0, 238, $W, ($H - 238))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 168 104 62))), 0, 238, $W, 5)
+            $lin = New-Object System.Drawing.Pen((C 176 112 70), 1.5)
+            for ($x = 30; $x -lt $W; $x += 60) { $g.DrawLine($lin, $x, 246, $x, $H) }
+            # panel suave detrás de los botones
+            $pan = Ruta-Redonda 8 60 392 246 22
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 150 255 255 255))), $pan); $g.DrawPath((New-Object System.Drawing.Pen((ARGB 120 230 128 56), 2)), $pan); $pan.Dispose()
+            # polaroid con sombra y celo
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 90 40 10))), 441, 67, 216, 188)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 436, 62, 216, 188)
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 226 210 190), 1)), 436, 62, 216, 188)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 226 190))), 446, 72, 196, 147)
+            foreach ($tx in @(430, 620)) {
+                $st = $g.Save(); $g.TranslateTransform([float]($tx + 20), 64); $g.RotateTransform($(if ($tx -lt 500) { -32 } else { 32 }))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 255 236 150))), -22, -7, 44, 14); $g.Restore($st)
+            }
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString('Averi ♥', (FntP('Segoe Print', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 150 80 40))), (New-Object System.Drawing.RectangleF(436, 220, 216, 28)), $fmt)
+            # barra naranja con lunares
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 230 128 56))), 0, 0, $W, 52)
+            $lu = New-Object System.Drawing.SolidBrush((C 240 148 80))
+            for ($x = 8; $x -lt $W; $x += 26) { $g.FillEllipse($lu, $x, 8, 6, 6); $g.FillEllipse($lu, ($x + 13), 32, 6, 6) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 196 100 40))), 0, 52, $W, 4)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2521
+'zorro' {
+            # nube de diálogo con piquito hacia la foto
+            $r = Ruta-Redonda $x $y $w $h 22
+            $g.FillPath([System.Drawing.Brushes]::White, $r)
+            $g.FillPolygon([System.Drawing.Brushes]::White, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $w * 0.55), [float]($y + 2))), (New-Object System.Drawing.PointF([float]($x + $w * 0.62), [float]($y - 12))), (New-Object System.Drawing.PointF([float]($x + $w * 0.68), [float]($y + 2)))))
+            $g.DrawPath((New-Object System.Drawing.Pen((C 230 128 56), 2.5)), $r); $r.Dispose()
+            $g.DrawLines((New-Object System.Drawing.Pen((C 230 128 56), 2.5)), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $w * 0.55), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $w * 0.62), [float]($y - 12))), (New-Object System.Drawing.PointF([float]($x + $w * 0.68), [float]$y))))
+            $g.FillRectangle([System.Drawing.Brushes]::White, [float]($x + $w * 0.56), [float]($y - 1), [float]($w * 0.11), 4)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10300
+'zorro' { Sonido-De $nombre 'yip' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10355
+'zorro' { $pu = New-Object System.Drawing.SolidBrush((C 250 222 190)); for ($y = 40; $y -lt $H; $y += 18) { for ($x = (($y / 18) % 2) * 9 + 4; $x -lt $W; $x += 18) { $g.FillEllipse($pu, $x, $y, 5, 5) } }; $cab = (C 230 128 56) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10410
+'zorro' { for ($i = 0; $i -lt 3; $i++) { Dibujar-Corazon $g (50 + $i * 60) (150 - (14 - $fx) * 8) 10 ([Math]::Min(255, $fx * 18)) } }
+
+##### RAMA del switch en function Paso-Discusion — línea 10559
+'zorro' { $script:caraModo = 'abiertos' }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10801
+'zorro' {
+            if ($r -lt 60 -and $script:antojo -ge 60) { Decir '¿...huele a pollo? No huele. Pero me apetece un sándwich. (haz clic en mí)' 'serio' }
+            elseif ($r -lt 70) { Sonido 'yip'; Decir (Azar $k.Idle) 'abiertos' }
+            else { Decir (Azar $k.Idle) (@('cerrados', 'abiertos')[$Rnd.Next(2)]) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14578
+'zorro' { Decir '¡Ups! Algo se ha roto... ¡No he sido yo! ...Bueno, quizá.' 'serio' }
+
+##### RAMA del switch en function Pintar-Boton — línea 15017
+'zorro' {
+            # pastilla crema con borde naranja
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 230 128 56) } else { (C 255 243 226) }))
+            $r = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 22 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 214 170) } else { (C 255 250 240) }))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 230 128 56), [float](2 * $Z))), $r); $r.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 110 60 30))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15173
+'zorro' {
+                $script:antojo = [Math]::Min(100, $script:antojo + 5); $form.Invalidate()
+                if ($Rnd.Next(4) -eq 0) { Sonido 'ups'; Decir (Azar $k.Torpe) 'serio' } else { Decir $linea 'abiertos' }
+            }
+
+##### RAMA del switch en function Lanzar — línea 15197
+'zorro' { Decir "¡No encuentro $($item.Nombre)! ...¡Te abro la web! ¿Vale? Vale." 'serio' }
+
+##### RAMA del switch en function Lanzar — línea 15237
+'zorro' { Sonido 'ups'; Decir "¡No encuentro $($item.Nombre) por ningún lado! ¡Lo siento muchísimo!" 'serio' }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15345
+'zorro' { Transicion-Zorro $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20142
+'zorro' {
+                    $g.DrawString('ANTOJO DE SÁNDWICH', (FntP('Trebuchet MS', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 246 230))), 15, 279)
+                    $g.DrawString('ANTOJO DE SÁNDWICH', (FntP('Trebuchet MS', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 110 60 30))), 14, 278)
+                    $marco = Ruta-Redonda 170 281 170 13 10
+                    $g.FillPath((New-Object System.Drawing.SolidBrush((C 255 236 214))), $marco)
+                    if ($script:antojo -gt 0) {
+                        $colA = if ($script:antojo -ge 100) { (C 220 60 60) } else { (C 236 140 60) }
+                        $relleno = Ruta-Redonda 171 282 ([Math]::Max(10, 168 * $script:antojo / 100)) 11 10
+                        $g.FillPath((New-Object System.Drawing.SolidBrush($colA)), $relleno); $relleno.Dispose()
+                    }
+                    $g.DrawPath((New-Object System.Drawing.Pen((C 150 80 40), 2)), $marco); $marco.Dispose()
+                    Dibujar-Sandwich $g 370 274 0.8
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20795
+'zorro' { Averi-Clic }
+
+##### RAMA del switch en function Construir-UI — línea 21089
+'zorro' { Averi-Clic }
+
+##### SECCIÓN líneas 3291-3334
+# ================= AVERI: ANTOJO DE SÁNDWICH Y CORAZONES =================
+$script:antojo = 0
+function Nuevo-Corazon {
+    $a = $script:actores['A']; if (-not $a) { return }
+    $r = $a.Rect
+    Flotante '<3' ($r[0] + $Rnd.Next(20, $r[2] - 20)) ($r[1] + $r[3] - $Rnd.Next(10, 50)) $null $Rnd.Next(9, 15)
+}
+function Dibujar-Corazon($g, $x, $y, $s, $alfa) {
+    $x = [float]$x; $y = [float]$y; $s = [float]$s
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddBezier($x, ($y + $s * 0.3), $x, ($y - $s * 0.3), ($x - $s * 1.1), ($y - $s * 0.3), ($x - $s * 1.1), ($y + $s * 0.35))
+    $p.AddBezier(($x - $s * 1.1), ($y + $s * 0.35), ($x - $s * 1.1), ($y + $s * 0.8), ($x - $s * 0.3), ($y + $s * 1.0), $x, ($y + $s * 1.35))
+    $p.AddBezier($x, ($y + $s * 1.35), ($x + $s * 0.3), ($y + $s * 1.0), ($x + $s * 1.1), ($y + $s * 0.8), ($x + $s * 1.1), ($y + $s * 0.35))
+    $p.AddBezier(($x + $s * 1.1), ($y + $s * 0.35), ($x + $s * 1.1), ($y - $s * 0.3), $x, ($y - $s * 0.3), $x, ($y + $s * 0.3))
+    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, 240, 80, 110))), $p)
+    $g.DrawPath((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 120, 30, 50), 1.5)), $p)
+    $p.Dispose()
+}
+function Dibujar-Sandwich($g, $x, $y, $s) {
+    $w = 32 * $s; $l = $x - $w / 2
+    $lin = New-Object System.Drawing.Pen((C 110 60 30), [float](1.5 * $s))
+    $pan = New-Object System.Drawing.SolidBrush((C 238 196 120))
+    $r = Ruta-Redonda $l ($y + 14 * $s) $w (6 * $s) (4 * $s); $g.FillPath($pan, $r); $g.DrawPath($lin, $r); $r.Dispose()
+    $r = Ruta-Redonda ($l + 1 * $s) ($y + 9 * $s) ($w - 2 * $s) (6 * $s) (4 * $s); $g.FillPath((New-Object System.Drawing.SolidBrush((C 214 140 80))), $r); $g.DrawPath($lin, $r); $r.Dispose()
+    $pts = for ($i = 0; $i -le 8; $i++) { New-Object System.Drawing.PointF([float]($l + $i * $w / 8), [float]($y + 8 * $s + (($i % 2) * 3 - 1.5) * $s)) }
+    $g.DrawLines((New-Object System.Drawing.Pen((C 110 180 70), [float](3 * $s))), [System.Drawing.PointF[]]$pts)
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath; $p.AddArc([float]$l, [float]($y - 4 * $s), [float]$w, [float](22 * $s), 180, 180); $p.CloseFigure()
+    $g.FillPath($pan, $p); $g.DrawPath($lin, $p); $p.Dispose()
+    foreach ($sx in @(0.3, 0.5, 0.7)) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 245 220))), [float]($l + $w * $sx - 1.5 * $s), [float]$y, [float](3 * $s), [float](2 * $s)) }
+    $lin.Dispose(); $pan.Dispose()
+}
+function Averi-Clic {
+    $k = $script:skin
+    if ($script:antojo -ge 40) {
+        $script:antojo = 0; Sonido 'comer'
+        for ($i = 0; $i -lt 4; $i++) { Nuevo-Corazon }
+        Decir (Azar $k.Comer) 'abiertos'
+    } else {
+        Sonido 'yip'; Nuevo-Corazon
+        Decir (Azar $k.Clic) (@('cerrados', 'abiertos')[$Rnd.Next(2)])
+    }
+    $form.Invalidate()
+}
+
+
+##### FUNCIÓN Transicion-Zorro — líneas 12487-12528
+function Transicion-Zorro($final) {
+    $script:tzFoto = Cargar-Img 'skins\averi\feliz.png'
+    $script:iRecursos = @($script:tzFoto)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'
+        $g.Clear((C 255 240 220))
+        # hojas de otoño cayendo
+        $r = New-Object System.Random(4)
+        for ($i = 0; $i -lt 18; $i++) {
+            $x = $r.Next(0, $W); $v = 3 + $r.NextDouble() * 4; $y = (($r.Next(0, $H) + $p * $v) % ($H + 40)) - 20
+            $col = @((C 230 128 56), (C 214 90 40), (C 240 180 70))[$i % 3]
+            $st = $g.Save(); $g.TranslateTransform([float]($x + [Math]::Sin(($p + $i) / 4.0) * 10), [float]$y); $g.RotateTransform([float](($p * 8 + $i * 40) % 360))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush($col)), -8, -4, 16, 8); $g.Restore($st)
+        }
+        # la foto cae y gira
+        $t = [Math]::Min(1.0, $p / 12.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+        $st = $g.Save()
+        $g.TranslateTransform([float]($W / 2), [float](-170 + $e * 310)); $g.RotateTransform([float](-20 + $e * 14))
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(60, 60, 30, 10))), -104, -124, 220, 250)
+        $g.FillRectangle([System.Drawing.Brushes]::White, -110, -130, 220, 250)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 226 190))), -96, -116, 192, 152)
+        if ($script:tzFoto) { $g.DrawImage($script:tzFoto, -96, -116, 192, 152) }
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 220 200 180), 1)), -110, -130, 220, 250)
+        if ($p -ge 14) {
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString('¡Hola! Soy Averi', (FntP('Segoe Print', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 110 60 30))), (New-Object System.Drawing.RectangleF(-108, 46, 216, 40)), $fmt)
+        }
+        $g.Restore($st)
+        # el sándwich cae al lado, rebotando
+        if ($p -ge 20) {
+            $t2 = [Math]::Min(1.0, ($p - 20) / 8.0)
+            $by = -40 + $t2 * 250 - [Math]::Abs([Math]::Sin($t2 * [Math]::PI * 2)) * 30 * (1 - $t2)
+            Dibujar-Sandwich $g ($W / 2 + 170) $by 1.8
+        }
+        if ($p -ge 26) {
+            for ($i = 0; $i -lt 5; $i++) { Dibujar-Corazon $g (($W / 2 - 200) + $i * 100) (240 - ($p - 26) * 5 - ($i % 2) * 24) 12 ([int][Math]::Max(0, 255 - ($p - 26) * 8)) }
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 8) { Sonido 'yip' }; if ($p -eq 26) { Sonido 'corazon' }; if ($p -eq 29) { Sonido 'comer' }; if ($p -gt 50) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 56 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 2596
+    if ($k.Estilo -eq 'lobo') { Ag-Cara-Decir $cara }
+    # Averi cambia de cara según cómo se siente
+    if ($k.Estilo -eq 'zorro') {
+        $pose = switch ($cara) { 'abiertos' { 'feliz' } 'serio' { 'antojo' } default { if ($script:antojo -ge 100) { 'antojo' } else { 'main' } } }
+        Actor-Pose 'A' $pose 0
+--- línea 2956
+    }
+    # a Averi le entran ganas de un sándwich de pollo
+    if ($script:skin.Estilo -eq 'zorro') {
+        $antes = $script:antojo; $script:antojo = [Math]::Min(100, $script:antojo + 3)
+        if ($antes -lt 100 -and $script:antojo -ge 100 -and -not $script:discutiendo) { Decir '¿...huele a pollo? No huele. Pero me apetece un sándwich. (haz clic en mí)' 'serio' }

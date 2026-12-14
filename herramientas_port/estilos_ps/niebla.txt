@@ -1,0 +1,240 @@
+##### ESTILO 'niebla' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen, Yt-Pastilla
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 1899
+'niebla' {
+            # la colina de noche con la casita del vídeo, la luna y los pinos
+            $g.Clear((C 40 16 70))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.55
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 45 70 0 110))), 0, 0, $W, $H)
+            # panel morado translúcido con borde rosa detrás de los botones
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 12
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 175 46 18 80))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 255 90 230), 2)), $pan); $pan.Dispose()
+            # barra de arriba morada con nubecitas rosas
+            Degradado $g 0 0 $W 52 (C 74 28 124) (C 40 14 72) 90
+            $nube = New-Object System.Drawing.SolidBrush((ARGB 60 255 180 240))
+            foreach ($nx in @(330, 470, 610, 700)) { $g.FillEllipse($nube, $nx, 14, 40, 20); $g.FillEllipse($nube, ($nx + 18), 6, 36, 26); $g.FillEllipse($nube, ($nx + 40), 16, 34, 18) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 90 230))), 0, 50, $W, 3)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2401
+'niebla' {
+            # bocadillo morado con borde rosa neón que brilla un poco
+            $r = Ruta-Redonda $x $y $w $h ([Math]::Min(14, $h / 2))
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 225 60 24 100))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((ARGB 70 255 90 230), 5)), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 255 90 230), 1.6)), $r); $r.Dispose()
+        }
+
+##### RAMA del switch en function Wg-Pintar-Fondo — línea 5047
+'niebla' { (C 146 154 178), (C 200 204 218) }
+
+##### RAMA del switch en function Wg-Pintar-Fondo — línea 5079
+'niebla' { 3, (ARGB 150 230 232 240) }
+
+##### RAMA del switch en function Wg-Icono — línea 5130
+'niebla' { for ($i = 0; $i -lt 3; $i++) { $g.DrawLine($pen, [float]($x + (0.12 + 0.06 * ($i % 2)) * $s), [float]($y + (0.3 + 0.2 * $i) * $s), [float]($x + (0.88 - 0.06 * ($i % 2)) * $s), [float]($y + (0.3 + 0.2 * $i) * $s)) } }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10323
+'niebla' { Sonido-De $nombre 'brillo' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10363
+'niebla' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 74 28 124), (C 30 10 56), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 90 30 140) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10418
+'niebla' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(180, $fx * 12), 255, 186, 244))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10731
+'niebla' {
+            if ($r -lt 30) { Actor-Pose 'F' 'brazos' 2200; Decir (Azar $k.Idle) }
+            elseif ($r -lt 42) { Sonido 'puff'; Sf-Niebla 1500 90; Decir '*Suelta una nubecita rosa.* Perdona. Es que me emociono.' }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14591
+'niebla' { Decir 'Algo se ha roto. Yo no he sido: no puedo tocar nada. *Se pone transparente por si acaso.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14847
+'niebla' {
+            # botón morado con borde rosa neón; al pasar el ratón, rosa como él
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 58 22 98) } else { (C 46 18 80) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 9 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 160 245) } else { (C 66 26 112) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 255 90 230), [float](1.6 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 40 10 60) } else { (C 255 225 250) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15159
+'niebla' { Sf-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15211
+'niebla' { Decir "No tienes $($item.Nombre). Te abro la web. Internet es como yo: está en todas partes y no se puede tocar." }
+
+##### RAMA del switch en function Lanzar — línea 15251
+'niebla' { Actor-Pose 'F' 'cara' 1500; Decir "No encuentro $($item.Nombre). Se habrá vuelto niebla. Me pasa a mí también." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15361
+'niebla' { Transicion-Fuzzy $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20407
+'niebla' {
+                    $e = $script:sf
+                    # niebla de siempre, suave, por la escena
+                    Pintar-Niebla $g 404 $W $H 0.35
+                    # niebla espesa (cada 6 apps y al salir de la intro, que se va despejando)
+                    $q = Sf-Espesor
+                    if ($q -gt 0) {
+                        Pintar-Niebla $g 0 $W $H $q
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]($e.NieblaTope * $q), 255, 186, 244))), 0, 0, $W, $H)
+                    }
+                    # abajo: la barra de EXISTENCIA, manos que le han atravesado y sustos/corazones de Orange Cat
+                    $osc = (ARGB 225 50 20 86); $cl = (C 255 225 250)
+                    Yt-Pastilla $g 16 280 196 24 $osc $null $null 8
+                    $g.DrawString('EXISTENCIA', (FntP('Segoe UI', 7.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($cl)), 24, 285)
+                    $ev = if ($e) { $e.Vis } else { 70 }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 10 50))), 100, 287, 104, 10)
+                    $colE = if ($ev -lt 20) { (C 150 120 160) } elseif ($ev -lt 50) { (C 230 140 220) } else { (C 255 120 240) }
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush($colE)), 100, 287, [float](104 * $ev / 100.0), 10)
+                    Yt-Pastilla $g 218 280 86 24 $osc "manos: $(if ($e) { $e.Manos } else { 0 })" $cl 8.5
+                    Yt-Pastilla $g 310 280 88 24 $osc "♥ cat: $(if ($e) { $e.Gato } else { 0 })" $cl 8.5
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20814
+'niebla' { if ($id -eq 'G') { Sf-Gato } else { Sf-Clic } }
+
+##### SECCIÓN líneas 8907-8984
+# ================= SOFT FUZZY MAN (Lemon Demon · Aimkid): NECESITA SENTIR QUE EXISTE =================
+# "I need to feel like I exist": la barra EXISTENCIA baja sola si nadie le hace caso y él se va volviendo transparente.
+# Cada app que abres le hace caso (+12). Clic en él: tu mano le atraviesa. Clic en Orange Cat: se asusta y se sonroja.
+# Cada 6 apps: "step into the mist", la niebla rosa lo llena todo.
+# Tiempos (cámbialos aquí): cada cuántos ms pierde 1 de existencia
+$SfTiempos = @{ Olvido = 2500; CadaNiebla = 6 }
+$script:sf = $null
+function Sf-Reset {
+    if (-not $script:sf) {
+        $script:sf = @{ Existe = 80.0; Vis = 80.0; Apps = 0; Manos = 0; Gato = 0; NieblaHasta = 0; NieblaDur = 1; NieblaTope = 150; Avisado = $false
+            Prox = [Environment]::TickCount + $SfTiempos.Olvido }
+    }
+}
+function Sf-Existir($n) {
+    Sf-Reset; $e = $script:sf
+    $e.Existe = [Math]::Max(0.0, [Math]::Min(100.0, $e.Existe + $n))
+    if ($e.Existe -gt 30) { $e.Avisado = $false }
+}
+# niebla rosa que tapa el panel unos milisegundos y se va despejando; $tope = lo opaca que llega a ser (0-255)
+function Sf-Niebla($ms, $tope) { Sf-Reset; $script:sf.NieblaHasta = [Environment]::TickCount + $ms; $script:sf.NieblaDur = $ms; $script:sf.NieblaTope = $tope }
+# cuánta niebla espesa queda ahora (1 = toda, 0 = nada)
+function Sf-Espesor { $e = $script:sf; if (-not $e) { return 0.0 }; $q = ($e.NieblaHasta - [Environment]::TickCount) / [double]$e.NieblaDur; return [Math]::Max(0.0, [Math]::Min(1.0, $q / 0.6)) }
+function Sf-App($linea) {
+    Sf-Reset; $e = $script:sf; $k = $script:skin
+    $e.Apps++; Sf-Existir 12
+    if ($e.Apps % $SfTiempos.CadaNiebla -eq 0) {
+        Sf-Existir 100; Sf-Niebla 3500 150; Sonido 'viento'; Actor-Pose 'F' 'brazos' 2600
+        Decir-Fijo (Azar $k.Niebla)
+    } else {
+        Sonido 'brillo'; Actor-Pose 'F' 'brazos' 1800; Decir $linea
+    }
+    $form.Invalidate()
+}
+function Sf-Clic {
+    Sf-Reset; $e = $script:sf; $k = $script:skin
+    $e.Manos++; Sf-Existir 5; Sonido 'puff'; Actor-Pose 'F' 'cara' 1300
+    Flotante 'FSSSH~' (600 + $Rnd.Next(-30, 30)) 90 (C 255 190 250) 20 'Segoe Print'
+    Decir (Azar $k.Clic); $form.Invalidate()
+}
+function Sf-Gato {
+    Sf-Reset; $e = $script:sf; $k = $script:skin
+    $e.Gato++; Sonido 'boing'
+    $a = $script:actores['G']; if ($a) { $a.Temblor = 10 }
+    Flotante '<3' (480 + $Rnd.Next(-20, 20)) 110 (C 255 120 200) 14
+    Decir (Azar $k.Gato); $form.Invalidate()
+}
+function Sf-Tick {
+    Sf-Reset; $e = $script:sf; $k = $script:skin; $ahora = [Environment]::TickCount
+    if ($ahora -ge $e.Prox) { $e.Prox = $ahora + $SfTiempos.Olvido; Sf-Existir -1 }
+    if ($e.Existe -lt 15 -and -not $e.Avisado) { $e.Avisado = $true; Decir (Azar $k.Invisible) }
+    # se ve más o menos según lo que existe, y flota de un lado a otro
+    $e.Vis += ($e.Existe - $e.Vis) * 0.1
+    $a = $script:actores['F']
+    if ($a) {
+        $a.Alfa = 0.18 + 0.82 * $e.Vis / 100.0
+        if ($a.Pose -eq 'main') { $a.Rect = @([int](574 + [Math]::Sin($ahora / 2300.0) * 18), [int](64 + [Math]::Sin($ahora / 1300.0) * 6), 176, 210) }
+        else { $a.Rect = @(500, 44, 258, 236) }   # sonrisa y carcajada: de busto y más grandes
+    }
+    $form.Invalidate()
+}
+# nubes de niebla rosa que pasan despacio (de $x0 hasta el borde derecho); $fuerza de 0 a 1 (o más, más espesa)
+function Pintar-Niebla($g, $x0, $W, $H, $fuerza) {
+    if ($fuerza -le 0.01) { return }
+    $t = [Environment]::TickCount / 1000.0
+    for ($i = 0; $i -lt 7; $i++) {
+        $r = 70 + ($i * 37) % 60
+        $span = $W - $x0 + 2 * $r
+        $x = $x0 - $r + (($i * 131 + $t * (8 + $i * 3)) % $span)
+        $y = 60 + ($i * 53) % [Math]::Max(1, $H - 90) + [Math]::Sin($t * 0.7 + $i) * 10
+        $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+        $p.AddEllipse([float]($x - $r * 1.4), [float]($y - $r * 0.7), [float]($r * 2.8), [float]($r * 1.4))
+        $br = New-Object System.Drawing.Drawing2D.PathGradientBrush($p)
+        $br.CenterColor = [System.Drawing.Color]::FromArgb([int][Math]::Min(255, 150 * $fuerza), 255, 180, 240)
+        $br.SurroundColors = [System.Drawing.Color[]]@([System.Drawing.Color]::FromArgb(0, 255, 180, 240))
+        $g.FillPath($br, $p); $br.Dispose(); $p.Dispose()
+    }
+}
+
+
+##### FUNCIÓN Transicion-Fuzzy — líneas 13160-13197
+function Transicion-Fuzzy($final) {
+    $script:fiImg = $null; $script:fiIdx = -1; $script:fiT0 = 0; $script:iRecursos = @()
+    Sf-Reset
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.InterpolationMode = 'HighQualityBilinear'; $g.SmoothingMode = 'AntiAlias'
+        $k = $script:skin; $T = $SfIntro
+        $ms = if ($script:fiT0 -gt 0) { [Environment]::TickCount - $script:fiT0 } else { 0 }
+        $g.Clear((C 82 31 135))
+        # el fotograma que toca según el reloj (se carga solo el que hace falta)
+        $idx = [Math]::Min($k.IntroFotos - 1, [int][Math]::Floor($ms * $k.IntroFps / 1000.0))
+        if ($idx -ne $script:fiIdx) {
+            $nueva = Cargar-Img ('{0}\{1:000}.jpg' -f $k.IntroCarpeta, ($idx + 1))
+            if ($nueva) { if ($script:fiImg) { $script:fiImg.Dispose() }; $script:fiImg = $nueva; $script:fiIdx = $idx; $script:iRecursos = @($nueva) }
+        }
+        if ($script:fiImg) {
+            # el vídeo entero a lo alto (con bandas moradas a los lados); al final, zoom hacia la espiral
+            $z = 1.0; if ($ms -gt $T.Niebla) { $z = 1.0 + [Math]::Pow(($ms - $T.Niebla) / ($T.Fin - $T.Niebla), 2) * 2.5 }
+            $ih = $H * $z; $iw = $ih * $script:fiImg.Width / $script:fiImg.Height
+            $g.DrawImage($script:fiImg, [float]($W / 2 - $iw / 2), [float]($H / 2 - $ih / 2), [float]$iw, [float]$ih)
+        }
+        if ($ms -gt $T.Niebla) {
+            # la niebla rosa lo tapa todo
+            $q = [Math]::Min(1.0, ($ms - $T.Niebla) / ($T.Fin - $T.Niebla - 200))
+            Pintar-Niebla $g 0 $W $H (1.6 * $q)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q * $q), 255, 186, 244))), 0, 0, $W, $H)
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:fiT0 = [Environment]::TickCount; Sonido 'intro' }
+        $ms = [Environment]::TickCount - $script:fiT0
+        if ($ms -gt $SfIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        # en el último paso (también si se salta) el panel queda tapado de niebla y se va despejando
+        if ($script:iPaso -ge $script:iTotal - 1) { Sf-Niebla 1800 255 }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8809
+    if ($k.Estilo -eq 'pintor') { Pr-Tick }
+    if ($k.Estilo -eq 'evil') { Es-Tick }
+    if ($k.Estilo -eq 'niebla') { Sf-Tick }
+    if ($k.Estilo -eq 'knight') { Kn-Tick }
+    if ($k.Estilo -eq 'corrupta') { El-Tick }
+--- línea 21034
+        if ($k.Estilo -eq 'evil') { Es-Reset } else { $script:es = $null; if ($script:esSusto) { $script:esSusto.Dispose(); $script:esSusto = $null } }
+        # Soft Fuzzy Man: guarda su existencia y sus contadores mientras sea la skin activa
+        if ($k.Estilo -eq 'niebla') { Sf-Reset } else { $script:sf = $null }
+        if ($k.Estilo -eq 'knight') { Kn-Reset } else { $script:kn = $null }
+        # Ellie: guarda su rabia y sus contadores mientras sea la skin activa; sus copias de color se hacen al dibujarla

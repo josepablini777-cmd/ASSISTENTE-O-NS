@@ -1,0 +1,323 @@
+##### ESTILO 'baka' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, Ancho-Texto, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Fnt, FntP, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2041
+'baka' {
+            # cuadros rosa pastel como el videoclip, con las tres franjas de color (Neru, Miku y Teto, como salen en el vídeo) arriba
+            $g.Clear((C 255 230 240))
+            $cu = New-Object System.Drawing.SolidBrush((C 255 214 228)); for ($x = 0; $x -lt $W; $x += 32) { for ($y = 0; $y -lt $H; $y += 32) { if ((($x + $y) / 32) % 2 -eq 0) { $g.FillRectangle($cu, $x, $y, 32, 32) } } }; $cu.Dispose()
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 12
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 170 255 255 255))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 230 70 110), 2)), $pan); $pan.Dispose()
+            Degradado $g 0 0 ($W / 3) 52 (C 240 200 40) (C 210 170 30) 90
+            Degradado $g ($W / 3) 0 ($W / 3) 52 (C 50 200 200) (C 40 170 170) 90
+            Degradado $g (2 * $W / 3) 0 ($W / 3 + 1) 52 (C 230 70 110) (C 200 50 90) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 255 255))), 0, 50, $W, 3)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2456
+'baka' {
+            $r = Ruta-Redonda $x $y $w $h 14
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 248 255 255 255))), $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 50 200 200), 2.5)), $r); $r.Dispose()
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10315
+'baka' { Sonido-De $nombre 'pop' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10369
+'baka' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 255 230 240), (C 220 245 245), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 230 70 110) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10424
+'baka' { Texto-Contorno $g 'BAKA!' 'Arial Black' 26 40 (140 - (14 - $fx) * 6) (C 230 70 110) 5 ([Math]::Min(255, $fx * 18)) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10679
+'baka' { Decir (Azar $k.Idle) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14595
+'baka' { Decir 'Neru: algo se ha roto. ha sido miku. BAKA.' }
+
+##### RAMA del switch en function Pintar-Boton — línea 14937
+'baka' {
+            # botón blanco redondeado; el borde cambia de color por filas (Miku, Teto, Neru); al pasar el ratón, rosa
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 230 70 110) } else { (C 255 240 246) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 12 * $Z))
+            $cb = @((C 240 200 40), (C 50 200 200), (C 230 70 110))[[int]($b.Top / [Math]::Max(1, $b.Height + 4)) % 3]
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 230 70 110) } else { (C 255 255 255) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen($cb, [float](2.2 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 255 255) } else { (C 40 40 50) }))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15169
+'baka' { Tb-App $linea }
+
+##### RAMA del switch en function Lanzar — línea 15215
+'baka' { Decir "Miku: ¡No tienes $($item.Nombre)! ¡Baka! Te abro la web." }
+
+##### RAMA del switch en function Lanzar — línea 15256
+'baka' { Decir "Teto: $($item.Nombre) no está. ¿Lo has borrado tú? ¡Baka!" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15371
+'baka' { Transicion-Baka $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17156
+'baka' { Tb-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20298
+'baka' { Tb-Pintar $g $k $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20824
+'baka' { Tb-Clic $id }
+
+##### SECCIÓN líneas 6897-7027
+# ================= TRIPLE BAKA (LamazeP ft. Miku, Teto y Neru): EL BAKA-ÓMETRO =================
+# La canción suena de fondo y la escena enseña trozos del videoclip oficial (skins\triplebaka\<escena>\NNN.jpg, 10 fps, 352x220).
+# Siempre en el orden del vídeo: Neru (amarillo), Miku (cian) y Teto (rosa).
+# - En reposo van rotando los planos de las tres juntas: 'trio' (el baile del principio), 'cuadros' y 'verde'.
+# - Cada app: una de las tres te llama BAKA y sale SU plano: Neru con el móvil ('neru'), Miku enfadada ('miku') y Teto
+#   diciendo "kimi wa baka da naa" ('teto'). Cuando te lo han llamado las tres: ¡TRIPLE BAKA! Primero te señalan las tres
+#   (el final del vídeo, 'senala') y luego la canción vuelve a su principio y bailan sincronizadas con ella.
+# - Clic en la escena: reaccionan, por turnos: Teto le da palmaditas a Miku, Miku se sonroja o Miku se asusta.
+$TbEscenas = @{ trio = 160; cuadros = 66; verde = 59; miku = 36; teto = 21; neru = 20; susto = 13; sonrojo = 20; palmadita = 16; senala = 28 }
+$TbReposo = @('trio', 'cuadros', 'verde')
+$TbReacciones = @('palmadita', 'sonrojo', 'susto')
+$TbChicas = @(
+    @{ Id = 'Neru'; Escena = 'neru'; Lista = 'BakaNeru'; Color = (C 240 200 40); Cara = 'skins\triplebaka\cara_neru.png' }
+    @{ Id = 'Miku'; Escena = 'miku'; Lista = 'BakaMiku'; Color = (C 50 200 200); Cara = 'skins\triplebaka\cara_miku.png' }
+    @{ Id = 'Teto'; Escena = 'teto'; Lista = 'BakaTeto'; Color = (C 230 70 110); Cara = 'skins\triplebaka\cara_teto.png' }
+)
+$script:tb = $null; $script:tbMusica = $null; $script:tbImg = $null; $script:tbClave = ''; $script:tbCaras = @{}
+function Tb-Reset {
+    if (-not $script:tb) {
+        $script:tb = @{ Escena = 'trio'; T0 = [Environment]::TickCount; Fin = [Environment]::TickCount + 16000; Ronda = @{}; Bakas = @{ Miku = 0; Teto = 0; Neru = 0 }; Triples = 0; Pop = $null; Triple = 0; HudClave = ''
+            Reposo = 0; Reaccion = 0; BaileEn = 0 }
+    }
+}
+function Tb-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.5 * $script:aj.Volumen / 100.0)) }
+function Tb-Musica-On($desde = -1) {
+    if (-not $script:aj.Sonido -or $script:musSonando) { return }
+    if (-not $script:tbMusica) {
+        try { $mp = New-Object System.Windows.Media.MediaPlayer; $mp.Open([Uri](Ruta 'skins\triplebaka\cancion.mp3')); $mp.Volume = (Tb-Volumen); $mp.Play(); $script:tbMusica = $mp } catch { $script:tbMusica = $null; return }
+    }
+    if ($desde -ge 0) { try { $script:tbMusica.Position = [TimeSpan]::FromMilliseconds($desde); $script:tbMusica.Play() } catch {} }
+}
+function Tb-Musica-Off { if ($script:tbMusica) { try { $script:tbMusica.Stop(); $script:tbMusica.Close() } catch {}; $script:tbMusica = $null } }
+function Tb-Liberar { if ($script:tbImg) { $script:tbImg.Dispose(); $script:tbImg = $null }; $script:tbClave = ''; foreach ($i in @($script:tbCaras.Values)) { if ($i) { $i.Dispose() } }; $script:tbCaras = @{}; Tb-Musica-Off }
+# milisegundos de la canción (si suena) o del reloj
+function Tb-Ms { if ($script:tbMusica) { try { return $script:tbMusica.Position.TotalMilliseconds } catch {} }; return [Environment]::TickCount }
+function Tb-Escena($nombre, $ms) {
+    $e = $script:tb; $e.Escena = $nombre; $e.T0 = [Environment]::TickCount; $e.Fin = if ($ms -gt 0) { $e.T0 + $ms } else { 0 }
+}
+# el fotograma que toca de una escena (se carga solo el que hace falta)
+function Tb-Foto($escena, $idx) {
+    $clave = "$escena/$idx"
+    if ($clave -ne $script:tbClave) {
+        $nueva = Cargar-Img ('skins\triplebaka\{0}\{1:000}.jpg' -f $escena, ($idx + 1))
+        if ($nueva) { if ($script:tbImg) { $script:tbImg.Dispose() }; $script:tbImg = $nueva; $script:tbClave = $clave }
+    }
+    return $script:tbImg
+}
+function Tb-Invalidar {
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](290 * $Z))))
+}
+# cada app: una de las tres te llama baka (primero las que faltan en la ronda)
+function Tb-App($linea) {
+    Tb-Reset; $e = $script:tb; $k = $script:skin
+    if ($e.Triple -gt 0) { Decir $linea; return }
+    $faltan = @($TbChicas | Where-Object { -not $e.Ronda.ContainsKey($_.Id) })
+    $c = if ($faltan.Count) { $faltan[$Rnd.Next($faltan.Count)] } else { $TbChicas[$Rnd.Next(3)] }
+    $e.Ronda[$c.Id] = $true; $e.Bakas[$c.Id]++
+    $n = $TbEscenas[$c.Escena]; Tb-Escena $c.Escena ([Math]::Max(3000, $n * 100) + $(if ($n -lt 25) { $n * 100 } else { 0 }))
+    Sonido 'pop'
+    $e.Pop = @{ Txt = 'BAKA!'; Col = $c.Color; T0 = [Environment]::TickCount; X = 470 + $Rnd.Next(0, 160) }
+    if ($e.Ronda.Count -ge 3) {
+        # ¡TRIPLE BAKA!: primero te señalan las tres (el final del vídeo); luego la canción vuelve al principio y bailan
+        $ahora = [Environment]::TickCount
+        $e.Ronda = @{}; $e.Triples++; $e.BaileEn = $ahora + 2800; $e.Triple = $ahora + 2800 + 16000
+        Tb-Escena 'senala' 2800
+        Sonido 'triple'
+        $e.Pop = @{ Txt = 'TRIPLE BAKA!'; Col = (C 255 255 255); T0 = $ahora; X = 430 }
+        Decir-Fijo (Azar $k.Triple) 'x'
+    } else { Decir (Azar $k[$c.Lista]) }
+    Tb-Invalidar
+}
+function Tb-Clic($id) {
+    Tb-Reset; $e = $script:tb
+    if ($id -ne 'B' -or $e.Triple -gt 0) { return }
+    $r = $TbReacciones[$e.Reaccion % $TbReacciones.Count]; $e.Reaccion++
+    Tb-Escena $r ($TbEscenas[$r] * 200); Sonido 'pop'; Decir (Azar $script:skin.Clic); Tb-Invalidar
+}
+function Tb-Tick {
+    Tb-Reset; $e = $script:tb; $ahora = [Environment]::TickCount
+    if (-not $script:aj.Sonido) { Tb-Musica-Off }
+    elseif (-not $script:tbMusica) { Tb-Musica-On }
+    else { try { $mp = $script:tbMusica; if ([Math]::Abs($mp.Volume - (Tb-Volumen)) -gt 0.01) { $mp.Volume = (Tb-Volumen) }; if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() } } catch {} }
+    # el baile del TRIPLE BAKA, después de señalarte: la canción vuelve a su principio
+    if ($e.BaileEn -gt 0 -and $ahora -ge $e.BaileEn) { $e.BaileEn = 0; Tb-Musica-On 0; Tb-Escena 'trio' 16000 }
+    # al acabar un plano, el siguiente de reposo (las tres juntas)
+    elseif ($e.Fin -gt 0 -and $ahora -ge $e.Fin) {
+        $rp = if ($e.Escena -in $TbReposo) { $e.Reposo = ($e.Reposo + 1) % $TbReposo.Count; $TbReposo[$e.Reposo] } else { $TbReposo[$e.Reposo] }
+        Tb-Escena $rp ($TbEscenas[$rp] * 100)
+    }
+    if ($e.Triple -gt 0 -and $ahora -ge $e.Triple) { $e.Triple = 0 }
+    if ($e.Pop -and $ahora - $e.Pop.T0 -gt 1500) { $e.Pop = $null }
+    Tb-Invalidar
+    $clave = "$($e.Bakas.Miku)|$($e.Bakas.Teto)|$($e.Bakas.Neru)|$($e.Triples)|$($e.Ronda.Count)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; $Z = $script:K; $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](264 * $Z), [int](410 * $Z), [int](56 * $Z)))) }
+}
+function Tb-Pintar($g, $k, $W, $H) {
+    $e = $script:tb; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $g.SmoothingMode = 'AntiAlias'
+    # la escena del vídeo (el trío va con la canción; las demás en bucle)
+    $n = $TbEscenas[$e.Escena]
+    $idx = if ($e.Escena -eq 'trio' -and $script:tbMusica -and $e.Triple -gt 0) { [Math]::Max(0, [int][Math]::Floor(((Tb-Ms) - 1000) / 100.0)) } else { [int][Math]::Floor(($ahora - $e.T0) / 100.0) }
+    $idx = (($idx % $n) + $n) % $n
+    $img = Tb-Foto $e.Escena $idx
+    if ($img) { $g.DrawImage($img, 404, 56, 352, 220) }
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 255 255 255), 3)), 404, 56, 352, 220)
+    # ¡BAKA! / ¡TRIPLE BAKA! que salta
+    if ($e.Pop) {
+        $q = ($ahora - $e.Pop.T0) / 1500.0; $al = [int](255 * [Math]::Max(0.0, [Math]::Min(1.0, (1 - $q) * 3))); $sc = 1.0 + 0.8 * [Math]::Max(0.0, 1 - $q * 6)
+        $gs = $g.Save(); $g.TranslateTransform([float]$e.Pop.X, 130); $g.RotateTransform(-8); $g.ScaleTransform([float]$sc, [float]$sc)
+        if ($e.Pop.Txt -eq 'TRIPLE BAKA!') {
+            $cols = @((C 240 200 40), (C 50 200 200), (C 230 70 110)); $x = 0; $i = 0
+            foreach ($ch in $e.Pop.Txt.ToCharArray()) { if ($ch -ne ' ') { Texto-Contorno $g "$ch" 'Arial Black' 30 $x -22 $cols[$i % 3] 7 $al; $i++ }; $x += $(if ($ch -eq ' ') { 14 } else { (Ancho-Texto "$ch" 'Arial Black' 30) + 1 }) }
+        } else { Texto-Contorno $g $e.Pop.Txt 'Arial Black' 32 0 -22 $e.Pop.Col 7 $al }
+        $g.Restore($gs)
+    }
+    # abajo: las tres caras con cuántas veces te han llamado baka, encendidas si ya lo han dicho en esta ronda
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 264, 402, 54)))) {
+        for ($i = 0; $i -lt 3; $i++) {
+            $c = $TbChicas[$i]; $x = 14 + $i * 92
+            if (-not $script:tbCaras.ContainsKey($c.Id)) { $script:tbCaras[$c.Id] = Cargar-Img $c.Cara }
+            $im = $script:tbCaras[$c.Id]; $on = $e.Ronda.ContainsKey($c.Id)
+            if ($im) { $g.DrawImage($im, $x, 274, 36, 36) }
+            if (-not $on) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 255 255 255))), $x, 274, 36, 36) }
+            $g.DrawRectangle((New-Object System.Drawing.Pen($c.Color, $(if ($on) { 3 } else { 1.5 }))), $x, 274, 36, 36)
+            Texto-Contorno $g "$($e.Bakas[$c.Id])" 'Arial Black' 13 ($x + 42) 282 $c.Color 3
+        }
+        Texto-Contorno $g "TRIPLE BAKA ×$($e.Triples)" 'Arial Black' 11 280 285 (C 230 70 110) 3
+    }
+}
+
+
+##### FUNCIÓN Transicion-Baka — líneas 14162-14257
+function Transicion-Baka($final) {
+    $script:biT0 = 0; $script:biHechos = @{}
+    $script:biCaras = @(); foreach ($f in $TbFichas) { $script:biCaras += , (Cargar-Img $f.Cara) }
+    $script:iRecursos = @($script:biCaras)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $BT = $TbIntro
+        $ms = if ($script:biT0 -gt 0) { [Environment]::TickCount - $script:biT0 } else { 0 }
+        if ($script:tbMusica) { try { $pm = $script:tbMusica.Position.TotalMilliseconds; if ($pm -gt 0) { $ms = $pm } } catch {} }
+        $cols = @((C 240 200 40), (C 50 200 200), (C 230 70 110))
+        # fondo: cuadros rosa pastel que se mueven en diagonal
+        $g.Clear((C 255 230 240))
+        $cu = New-Object System.Drawing.SolidBrush((C 255 214 228)); $d = ($ms / 40.0) % 64
+        for ($x = -64; $x -lt $W + 64; $x += 32) { for ($y = -64; $y -lt $H + 64; $y += 32) { if (((($x + 64) + ($y + 64)) / 32) % 2 -eq 0) { $g.FillRectangle($cu, [float]($x + $d), [float]($y + $d / 2), 32, 32) } } }
+        $cu.Dispose()
+        # 1) las tres franjas de color barren la pantalla en diagonal y se quedan finas arriba y abajo
+        for ($i = 0; $i -lt 3; $i++) {
+            $q = [Math]::Max(0.0, [Math]::Min(1.0, ($ms - $i * 180) / 700.0))
+            $ancho = if ($ms -lt $BT.Franjas) { 90 } else { [Math]::Max(8.0, 90 - ($ms - $BT.Franjas) / 4.0) }
+            $x0 = $W + 300 - $q * ($W + 900)
+            if ($ms -lt $BT.Franjas + 600) {
+                $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x0 + $i * 100), 0)), (New-Object System.Drawing.PointF([float]($x0 + $i * 100 + $ancho), 0)), (New-Object System.Drawing.PointF([float]($x0 + $i * 100 + $ancho - 160), [float]$H)), (New-Object System.Drawing.PointF([float]($x0 + $i * 100 - 160), [float]$H)))
+                $g.FillPolygon((New-Object System.Drawing.SolidBrush($cols[$i])), $pts)
+            }
+        }
+        if ($ms -ge $BT.Franjas) {
+            $q = [Math]::Min(1.0, ($ms - $BT.Franjas) / 400.0)
+            for ($i = 0; $i -lt 3; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush($cols[$i])), [float]($i * $W / 3), 0, [float]($W / 3 + 1), [float](10 * $q)); $g.FillRectangle((New-Object System.Drawing.SolidBrush($cols[$i])), [float]($i * $W / 3), [float]($H - 10 * $q), [float]($W / 3 + 1), [float](10 * $q)) }
+        }
+        # 2) el vídeo en un marco blanco a la izquierda (el baile, con la canción; al final, te señalan)
+        if ($ms -ge $BT.Franjas - 200) {
+            $q = [Math]::Min(1.0, ($ms - $BT.Franjas + 200) / 450.0); $sc = 0.6 + 0.4 * (1 - [Math]::Pow(1 - $q, 3))
+            $vw = 352 * $sc; $vh = 220 * $sc; $vx = 30 + (352 - $vw) / 2; $vy = ($H - 220) / 2 + (220 - $vh) / 2
+            $img = if ($ms -ge $BT.Final) { Tb-Foto 'senala' ([Math]::Min(27, [int][Math]::Floor(($ms - $BT.Final) / 100.0))) } else { Tb-Foto 'trio' ([Math]::Max(0, [Math]::Min(159, [int][Math]::Floor(($ms - 1000) / 100.0)))) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 60 0 0 0))), [float]($vx + 6), [float]($vy + 7), [float]$vw, [float]$vh)
+            if ($img) { $g.DrawImage($img, [float]$vx, [float]$vy, [float]$vw, [float]$vh) }
+            $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 5)), [float]$vx, [float]$vy, [float]$vw, [float]$vh)
+            if ($ms -lt $BT.Final + 150 -and $ms -ge $BT.Final - 100) { $g.FillRectangle([System.Drawing.Brushes]::White, [float]$vx, [float]$vy, [float]$vw, [float]$vh) }
+        }
+        # 3) las fichas de las tres, en el orden del vídeo (Neru, Miku, Teto), y sus sellos BAKA!
+        $fx = 410; $fw = $W - $fx - 26; $fh = 66; $fy0 = ($H - (3 * $fh + 2 * 12)) / 2
+        if ($ms -lt $BT.Final + 400) {
+            $sale = if ($ms -ge $BT.Final) { ($ms - $BT.Final) / 400.0 } else { 0.0 }
+            for ($i = 0; $i -lt 3; $i++) {
+                $t0 = $BT.Ficha + $i * $BT.FichaCada; if ($ms -lt $t0) { continue }
+                $q = [Math]::Min(1.0, ($ms - $t0) / 420.0); $rebote = [Math]::Sin($q * [Math]::PI) * 0.12
+                $x = $fx + (1 - $q) * ($W - $fx + 40) - $rebote * 60 + $sale * ($W - $fx + 40); $y = $fy0 + $i * ($fh + 12)
+                $f = $TbFichas[$i]
+                $r = Ruta-Redonda $x $y $fw $fh 16
+                $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 245 255 255 255))), $r); $g.DrawPath((New-Object System.Drawing.Pen($f.Col, 4)), $r); $r.Dispose()
+                $cara = $script:biCaras[$i]
+                if ($cara) { $gs = $g.Save(); $cp = New-Object System.Drawing.Drawing2D.GraphicsPath; $cp.AddEllipse([float]($x + 9), [float]($y + 7), 52, 52); $g.SetClip($cp); $g.DrawImage($cara, [float]($x + 9), [float]($y + 7), 52, 52); $g.Restore($gs); $g.DrawEllipse((New-Object System.Drawing.Pen($f.Col, 3)), [float]($x + 9), [float]($y + 7), 52, 52); $cp.Dispose() }
+                Texto-Contorno $g $f.Nombre 'Arial Black' 15 ($x + 72) ($y + 12) $f.Col 5
+                $g.DrawString($f.Sub, (FntP('Arial', 9.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 90 70 90))), [float]($x + 74), [float]($y + 40))
+                # el sello BAKA! de su color, que cae girado encima de la ficha
+                $ts = $BT.Sellos + $i * $BT.SelloCada
+                if ($ms -ge $ts) {
+                    $qs = [Math]::Min(1.0, ($ms - $ts) / 160.0); $esc = 2.2 - 1.2 * $qs
+                    $gs = $g.Save(); $g.TranslateTransform([float]($x + $fw - 50), [float]($y + $fh / 2 + 2)); $g.RotateTransform([float](-14 + $i * 7)); $g.ScaleTransform([float]$esc, [float]$esc)
+                    Texto-Contorno $g 'BAKA!' 'Arial Black' 17 -38 -14 $f.Col 5 ([int](255 * $qs))
+                    $g.Restore($gs)
+                }
+            }
+        }
+        # 4) el título: TRIPLE / BAKA letra a letra con los colores de las tres, y los créditos
+        if ($ms -ge $BT.Titulo) {
+            $i = 0
+            foreach ($linea in @(@('TRIPLE', 0), @('BAKA!', 1))) {
+                $tam = 46; $x = 410 + ($W - 436 - (Ancho-Texto $linea[0] 'Arial Black' $tam)) / 2; $y = $H / 2 - 92 + $linea[1] * 62
+                foreach ($ch in $linea[0].ToCharArray()) {
+                    $tl = $BT.Titulo + $i * 70
+                    if ($ms -ge $tl) { $sube = [Math]::Max(0.0, 1 - ($ms - $tl) / 220.0) * 40; Texto-Contorno $g "$ch" 'Arial Black' $tam $x ($y - $sube) $cols[$i % 3] 8 }
+                    $x += (Ancho-Texto "$ch" 'Arial Black' $tam) + 2; $i++
+                }
+            }
+            if ($ms -gt $BT.Titulo + 900) {
+                $cr = 'LamazeP ft. Akita Neru, Hatsune Miku y Kasane Teto'
+                $g.DrawString($cr, (FntP('Arial', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 120 60 90))), [float](410 + ($W - 436 - (Ancho-Texto $cr 'Arial' 12)) / 2), [float]($H / 2 + 44))
+            }
+        }
+        if ($ms -gt $BT.Fin - 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, ($ms - $BT.Fin + 400) / 400.0))), 255, 255, 255))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $BT = $TbIntro
+        if ($p -eq 1) { $script:biT0 = [Environment]::TickCount; Tb-Reset; Tb-Musica-On 0 }
+        $ms = [Environment]::TickCount - $script:biT0
+        $evs = @(@($BT.Ficha, 'f0', 'pop'), @(($BT.Ficha + $BT.FichaCada), 'f1', 'pop'), @(($BT.Ficha + 2 * $BT.FichaCada), 'f2', 'pop'),
+            @($BT.Sellos, 's0', 'pop'), @(($BT.Sellos + $BT.SelloCada), 's1', 'pop'), @(($BT.Sellos + 2 * $BT.SelloCada), 's2', 'pop'), @($BT.Titulo, 't', 'triple'))
+        foreach ($ev in $evs) { if ($ms -ge $ev[0] -and -not $script:biHechos.ContainsKey($ev[1])) { $script:biHechos[$ev[1]] = $true; Sonido $ev[2] } }
+        if ($ms -gt $BT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 420 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8801
+    if ($k.Estilo -eq 'sfoth') { Sh-Tick }
+    if ($k.Estilo -eq 'mago') { Ar-Tick }
+    if ($k.Estilo -eq 'baka') { Tb-Tick }
+    if ($k.Estilo -eq 'capri') { Cp-Tick }
+    if ($k.Estilo -eq 'todd') { Td-Tick }
+--- línea 20898
+    if ($k.Estilo -ne 'sfoth') { Sh-Musica-Off }
+    if ($k.Estilo -ne 'mago') { Ar-Musica-Off }
+    if ($k.Estilo -ne 'baka') { Tb-Musica-Off }
+    if ($k.Estilo -ne 'capri') { Cp-Liberar }
+    if ($k.Estilo -ne 'todd') { Td-Liberar }
+--- línea 21044
+        if ($k.Estilo -eq 'capri') { Cp-Reset }
+        if ($k.Estilo -eq 'todd') { Td-Reset }
+        if ($k.Estilo -eq 'baka') { Tb-Reset } elseif ($script:tb -or $script:tbImg) { $script:tb = $null; Tb-Liberar }
+        # Artful: guarda sus trucos y aplausos mientras sea la skin activa
+        if ($k.Estilo -eq 'mago') { Ar-Reset; Ar-Base } elseif ($script:ar -or $script:arMuroImg) { $script:ar = $null; Ar-Liberar }

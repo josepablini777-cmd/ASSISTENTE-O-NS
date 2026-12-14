@@ -1,0 +1,574 @@
+##### ESTILO 'ojo' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Golpe, Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Dibujar-Cubriendo, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Ocupado, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Texto-Contorno, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda
+
+##### RAMA del switch en function Fondo-Escena — línea 2145
+'ojo' {
+            # el bar del Pasillo del Pulgar (a la derecha) y la pared de la Casa de las Arañas (detrás de los botones)
+            $g.Clear((C 30 12 14))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.5
+            Degradado $g 0 0 420 $H (ARGB 228 24 8 10) (ARGB 180 24 8 10) 0
+            Degradado $g 420 0 90 $H (ARGB 180 24 8 10) (ARGB 0 24 8 10) 0
+            Degradado $g 400 200 ($W - 400) ($H - 200) (ARGB 0 16 6 6) (ARGB 190 16 6 6) 90
+            # hilos rojos de la Casa de las Arañas cruzando la pared
+            $hilo = New-Object System.Drawing.Pen((ARGB 110 200 30 40), 1.4)
+            $g.DrawBezier($hilo, 0, 96, 140, 60, 260, 150, 410, 72); $g.DrawBezier($hilo, 0, 236, 180, 300, 300, 180, 410, 262); $hilo.Dispose()
+            # panel rojo vino con ribete dorado, como su gabardina
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 6
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 185 46 12 16))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 200 160 90), 2)), $pan); $pan.Dispose()
+            # la mesita del bar para su vaso
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 110 0 0 0))), 426, 270, 96, 12)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 50 24 14))), 470, 270, 8, ($H - 270))
+            Degradado $g 428 262 92 9 (C 110 60 34) (C 54 26 14) 90
+            $g.DrawRectangle((New-Object System.Drawing.Pen((C 200 160 90), 1)), 428, 262, 92, 9)
+            # barra de arriba: rojo vino y negro con un filete dorado y la insignia del Pulgar (círculo con punta de flecha)
+            Degradado $g 0 0 $W 52 (C 74 16 22) (C 26 6 8) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 214 176 100))), 0, 50, $W, 2)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 10 2 4))), 0, 52, $W, 3)
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10310
+'ojo' { Sonido-De $nombre 'choque' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10376
+'ojo' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 74 18 24), (C 20 6 8), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $br.Dispose(); $cab = (C 26 6 8) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10431
+'ojo' { $pt = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([Math]::Min(220, $fx * 16), 255, 140, 40), 5); $g.DrawArc($pt, 20, 40, ($W - 40), ($H - 60), 200, [float]((14 - $fx) * 9)); $pt.Dispose() }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10706
+'ojo' {
+            $e = $script:vl
+            if ($e -and ($e.Calor -gt 0 -or $e.Aturdida -gt 0 -or $e.Ev)) { }
+            elseif ($e -and $e.Copas.Count -ge $VlTiempos.Copas) { Decir (Azar $k.Borracha) }
+            elseif ($e -and -not $e.Vaso -and $r -lt 25) { Decir (Azar $k.VasoVacio) }
+            else { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14603
+'ojo' { Decir 'Tsk. Algo se ha roto. ¡LUCIO! ...Ah, que no está. Cojonudo.' }
+
+##### RAMA del switch en function Lanzar — línea 15163
+'ojo' { Vl-App $linea $item }
+
+##### RAMA del switch en function Lanzar — línea 15223
+'ojo' { Decir "¿No tienes $($item.Nombre)? Patético. Te abro la web, y da gracias." }
+
+##### RAMA del switch en function Lanzar — línea 15263
+'ojo' { Decir "¿$($item.Nombre)? No está. Alguien no ha hecho su trabajo. ¡LUCIO!" }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15365
+'ojo' { Transicion-Valencina $msg }
+
+##### RAMA del switch en function Mus-Devolver-Skin — línea 17157
+'ojo' { Vl-Musica-On }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20293
+'ojo' { Vl-Pintar $g $k $W $H }
+
+##### RAMA del switch en function Clic-Actor — línea 20818
+'ojo' { Vl-Clic $id }
+
+##### SECCIÓN líneas 8378-8734
+# ================= VALENCINA (Limbus Company): EL OJO DE LA PRECOGNICIÓN =================
+# Como en su combate del Canto IX (ficha en lore\personajes\Valencina.md):
+# - Empieza con 30 cargas del OJO DE LA PRECOGNICIÓN (la reliquia Ojo de Odín, herencia de la Famiglia Bognatelli).
+# - Tu clic en ella es un ataque sin oposición: mientras le quede ojo se activa "Precognición": lo ESQUIVA (pierde 1 carga)
+#   y te contraataca con "Sezionatura di Coniglio". Si la acribillas (3 clics en poco más de un segundo) puede fallar
+#   la esquiva: pierde 3 cargas ("¡Mierda!").
+# - Cada app es un choque: gana FUTURO ACELERADO (la espada se calienta), como mucho cargas/3 por turno. Si ya no puede
+#   ganar más, el choque le cuesta 1 carga (pasiva "Sobrecargado"). Si pasas un rato sin abrir nada, se enfría.
+# - A 0 cargas: OJO SOBRECALENTADO (todo se tiñe de rojo). Durante 25 s tus clics sí le dan; con 5 golpes queda ATURDIDA
+#   y se levanta furiosa con Shin ("¡Soy Valencina della Famiglia Bognatelli!"). Si no, el ojo se enfría solo. Vuelve a 30.
+# - HORA DE CAZAR: cada 8 apps marca un botón como presa (la mira roja de "Game Target"); si lo abres, lo despieza con "Disposal".
+# - El vaso de Old Parr con hielo: clic y se lo bebe (el hielo le enfría el ojo: +4 cargas, o −8 s de sobrecalentamiento).
+#   Lucio se lo rellena al rato. Con 3 copas seguidas se le suelta la lengua (*hic*).
+$VlTiempos = @{ Ojo = 30; Rafaga = 3; RafagaMs = 1300; Calor = 25000; GolpesAturdir = 5; Aturdida = 4200; CazaCada = 8
+    Rellenar = 18000; Hielo = 4; CalorHielo = 8000; AcelBaja = 30000; Copas = 3; CopasMs = 120000; MiradaMs = 12000; Esquiva = 700 }
+# sitio de su ojo tapado (debajo del pelo) y de la hoja de la espada en la escena, con el sprite de combate en su sitio
+$VlOjo = @{ X = 645; Y = 116 }
+$VlEspada = @(747, 134, 556, 290)
+$script:vl = $null; $script:vlMusica = $null; $script:vlSinMusica = $false; $script:vlIconos = @{}
+function Vl-Reset {
+    if (-not $script:vl) {
+        $ahora = [Environment]::TickCount
+        $script:vl = @{ Ojo = $VlTiempos.Ojo; Acel = 0; Calor = 0; Golpes = 0; Aturdida = 0; Apps = 0; Presa = ''; UltApp = $ahora
+            Clics = (New-Object System.Collections.ArrayList); Vaso = $true; RellenoT = 0; Copas = (New-Object System.Collections.ArrayList)
+            Ev = $null; Tajo = 0; Disp = $null; Fx = 0; Mira = $false; MiradaT = $ahora; HudClave = '' }
+    }
+}
+# el vaso: lleno o vacío según toque
+function Vl-Actores {
+    $e = $script:vl; $a = $script:actores['G']; if (-not $a -or -not $e) { return }
+    $nueva = if ($e.Vaso) { 'main' } else { 'vacio' }
+    $a.Base = $nueva
+    if ($a.Hasta -eq 0 -and $a.Pose -ne $nueva) { $a.Pose = $nueva; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a }
+}
+function Vl-Liberar {
+    foreach ($im in @($script:vlIconos.Values)) { if ($im) { $im.Dispose() } }
+    $script:vlIconos = @{}; $script:vlSinMusica = $false
+    Vl-Musica-Off
+}
+function Vl-Icono($clave) {
+    if (-not $script:vlIconos.ContainsKey($clave)) { $script:vlIconos[$clave] = Cargar-Img $script:skin[$clave] }
+    return $script:vlIconos[$clave]
+}
+# su tema de jefa (Canto IX Boss 1 Battle Theme 2): suena si está skins\valencina\tema.mp3
+function Vl-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.55 * $script:aj.Volumen / 100.0)) }
+function Vl-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:vlMusica -or $script:vlSinMusica) { return }
+    $ruta = Ruta 'skins\valencina\tema.mp3'
+    if (-not (Test-Path $ruta)) { $script:vlSinMusica = $true; return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri]$ruta); $mp.Volume = (Vl-Volumen); $mp.Play(); $script:vlMusica = $mp
+    } catch { $script:vlMusica = $null }
+}
+function Vl-Musica-Off { if ($script:vlMusica) { try { $script:vlMusica.Stop(); $script:vlMusica.Close() } catch {}; $script:vlMusica = $null } }
+# repinta la escena entera (ella llega hasta abajo del todo)
+function Vl-Invalidar {
+    $Z = $script:K
+    $form.Invalidate((New-Object System.Drawing.Rectangle([int](400 * $Z), [int](34 * $Z), [int](($form.ClientSize.Width / $Z - 400) * $Z), [int](290 * $Z))))
+}
+function Vl-Botones {
+    if (-not $script:grid) { return @() }
+    return @($script:grid.Controls | Where-Object { $_.Tag -and $_.Tag.Nombre })
+}
+# suma o quita cargas del ojo; a 0 se sobrecalienta (devuelve $true si acaba de pasar)
+function Vl-Ojo($d) {
+    $e = $script:vl
+    if ($e.Calor -gt 0) { return $false }
+    $e.Ojo = [int][Math]::Max(0, [Math]::Min($VlTiempos.Ojo, $e.Ojo + $d))
+    $tope = [int][Math]::Floor($e.Ojo / 3); if ($e.Acel -gt $tope) { $e.Acel = $tope }
+    if ($e.Ojo -le 0) { $null = Vl-Calor; return $true }
+    return $false
+}
+function Vl-Calor {
+    $e = $script:vl
+    $e.Calor = [Environment]::TickCount + $VlTiempos.Calor; $e.Golpes = 0; $e.Acel = 0; $e.Fx = 14
+    $null = Sonido 'calor'
+    $null = Flotante 'SOBRECALENTADO' 540 96 (C 255 80 60) 18 'Palatino Linotype'
+    $null = Decir-Fijo (Azar $script:skin.Calor) 'x'
+    $null = Vl-Invalidar
+}
+function Vl-Clic($id) {
+    Vl-Reset; $e = $script:vl; $k = $script:skin; $ahora = [Environment]::TickCount
+    if ($id -eq 'G') { Vl-Beber; return }
+    if ($id -ne 'V') { return }
+    $e.MiradaT = $ahora
+    if ($e.Aturdida -gt 0) { return }
+    if ($e.Calor -gt 0) {
+        # sobrecalentada ya no ve venir nada: el golpe entra
+        $e.Golpes++; Actor-Golpe 'V'; Sonido 'golpe'
+        Flotante "$(12 + $Rnd.Next(0, 19))" (600 + $Rnd.Next(-30, 31)) (90 + $Rnd.Next(0, 40)) (C 255 230 200) 20 'Palatino Linotype'
+        if ($e.Golpes -ge $VlTiempos.GolpesAturdir) {
+            $e.Aturdida = $ahora + $VlTiempos.Aturdida; $e.Calor = 0
+            Sonido 'aturdida'; Flotante 'ATURDIDA' 580 80 (C 255 220 120) 22 'Palatino Linotype'
+            $a = $script:actores['V']; if ($a) { $a.OY = 14; $a.Alfa = 0.75 }
+            Decir-Fijo (Azar $k.Aturdida) 'x'
+        } else { Decir (Azar $k.Golpe) }
+        Vl-Invalidar; return
+    }
+    if ($e.Ev) { return }
+    # ¿la estás acribillando? con 3 clics seguidos puede fallar la esquiva
+    [void]$e.Clics.Add($ahora)
+    while ($e.Clics.Count -gt 0 -and ($ahora - $e.Clics[0]) -gt $VlTiempos.RafagaMs) { $e.Clics.RemoveAt(0) }
+    if ($e.Clics.Count -ge $VlTiempos.Rafaga -and $Rnd.Next(100) -lt 50) {
+        $e.Clics.Clear(); Actor-Golpe 'V'; Sonido 'golpe'
+        Flotante 'FALLO DE ESQUIVA' 540 96 (C 255 120 90) 15 'Palatino Linotype'
+        if (-not (Vl-Ojo -3)) { Decir-Fijo (Azar $k.Falla) 'x' 0 }
+        Vl-Invalidar; return
+    }
+    # Precognición: lo esquiva y contraataca con Sezionatura di Coniglio
+    $dir = if ($Rnd.Next(100) -lt 70) { -1 } else { 1 }
+    $e.Ev = @{ T0 = $ahora; Dir = $dir; Tajo = $false }
+    Sonido 'esquiva'
+    Flotante 'ESQUIVA' (580 + $dir * 40) 66 (C 250 220 150) 16 'Palatino Linotype'
+    if (-not (Vl-Ojo -1)) { if ($Rnd.Next(100) -lt 40) { Decir (Azar $k.Contra) } else { Decir (Azar $k.Esquiva) } }
+    Vl-Invalidar
+}
+# el vaso de Old Parr con hielo
+function Vl-Beber {
+    $e = $script:vl; $k = $script:skin; $ahora = [Environment]::TickCount
+    if (-not $e.Vaso) { Decir (Azar $k.VasoVacio); return }
+    $e.Vaso = $false; $e.RellenoT = $ahora + $VlTiempos.Rellenar; Vl-Actores
+    Sonido 'hielo'
+    [void]$e.Copas.Add($ahora)
+    while ($e.Copas.Count -gt 0 -and ($ahora - $e.Copas[0]) -gt $VlTiempos.CopasMs) { $e.Copas.RemoveAt(0) }
+    if ($e.Calor -gt 0) { $e.Calor = [Math]::Max($ahora + 1500, $e.Calor - $VlTiempos.CalorHielo); Flotante '-8 s DE CALOR' 430 186 (C 160 220 255) 14 'Palatino Linotype' }
+    elseif ($e.Aturdida -eq 0 -and $e.Ojo -lt $VlTiempos.Ojo) { $null = Vl-Ojo $VlTiempos.Hielo; Flotante "+$($VlTiempos.Hielo) OJO" 430 186 (C 160 220 255) 14 'Palatino Linotype' }
+    Decir (Azar $k.Beber)
+    Vl-Invalidar
+}
+# una app abierta = un choque (o la presa, si es la que tiene marcada)
+function Vl-App($linea, $item) {
+    Vl-Reset; $e = $script:vl; $k = $script:skin; $ahora = [Environment]::TickCount
+    $e.UltApp = $ahora; $e.Apps++
+    $nom = if ($item) { "$($item.Nombre)" } else { '' }
+    if ($e.Presa -and $nom -eq $e.Presa) { Vl-Disposal $nom; return }
+    $dicho = $false
+    if ($e.Calor -eq 0 -and $e.Aturdida -eq 0) {
+        $tope = [int][Math]::Floor($e.Ojo / 3)
+        if ($e.Acel -lt $tope) {
+            $e.Acel++; Sonido 'choque'
+            Flotante "FUTURO ACELERADO $($e.Acel)" 430 120 (C 255 170 60) 13 'Palatino Linotype'
+            if ($e.Acel -eq $tope -and $e.Acel -ge 3) { Sonido 'disparo'; Decir-Fijo (Azar $k.Acelera) 'x'; $dicho = $true }
+        } else {
+            Flotante '-1 OJO' 430 120 (C 255 110 80) 14 'Palatino Linotype'
+            if (Vl-Ojo -1) { $dicho = $true }
+            elseif ($Rnd.Next(100) -lt 40) { Decir (Azar $k.Sobrecarga); $dicho = $true }
+        }
+    }
+    if (-not $dicho -and -not $e.Presa -and $e.Calor -eq 0 -and ($e.Apps % $VlTiempos.CazaCada) -eq 0) { $dicho = Vl-Caza }
+    if (-not $dicho) { Decir $linea }
+    Vl-Invalidar
+}
+# HORA DE CAZAR: marca un botón al azar como presa
+function Vl-Caza {
+    $e = $script:vl; $bs = Vl-Botones
+    if ($bs.Count -eq 0) { return $false }
+    $b = $bs[$Rnd.Next($bs.Count)]; $e.Presa = "$($b.Tag.Nombre)"
+    $null = Sonido 'caza'
+    $null = Decir-Fijo ((Azar $script:skin.Caza) -f $e.Presa) 'x'
+    foreach ($c in $bs) { $null = $c.Invalidate() }
+    return $true
+}
+function Vl-Disposal($nom) {
+    $e = $script:vl; $e.Presa = ''; $e.Disp = @{ T0 = [Environment]::TickCount; Nombre = $nom }
+    Sonido 'disposal'
+    Flotante 'DISPOSAL' 440 110 (C 255 60 50) 22 'Palatino Linotype'
+    Decir-Fijo (Azar $script:skin.Disposal) 'x'
+    foreach ($c in (Vl-Botones)) { $c.Invalidate() }
+    Vl-Invalidar
+}
+function Vl-Tick {
+    Vl-Reset; $e = $script:vl; $k = $script:skin; $ahora = [Environment]::TickCount; $Z = $script:K
+    # su música: se repite al acabar, sigue el volumen (más baja con el ojo sobrecalentado) y se calla sin sonido
+    if (-not $script:aj.Sonido) { Vl-Musica-Off }
+    elseif (-not $script:vlMusica) { Vl-Musica-On }
+    else {
+        try {
+            $mp = $script:vlMusica; $vol = (Vl-Volumen) * $(if ($e.Calor -gt 0) { 0.6 } else { 1.0 })
+            if ([Math]::Abs($mp.Volume - $vol) -gt 0.01) { $mp.Volume = $vol }
+            if ($mp.NaturalDuration.HasTimeSpan -and $mp.Position -ge ($mp.NaturalDuration.TimeSpan - [TimeSpan]::FromMilliseconds(120))) { $mp.Position = [TimeSpan]::Zero; $mp.Play() }
+        } catch {}
+    }
+    $escena = $false; $a = $script:actores['V']
+    # la esquiva: se aparta de golpe, se queda un instante y vuelve; a los 140 ms, el contraataque
+    if ($e.Ev) {
+        $q = $ahora - $e.Ev.T0
+        if (-not $e.Ev.Tajo -and $q -ge 140) { $e.Ev.Tajo = $true; $e.Tajo = $ahora; Sonido 'tajo'; Flotante 'SEZIONATURA DI CONIGLIO' 416 150 (C 255 170 60) 12 'Palatino Linotype' }
+        $dx = if ($q -lt 110) { $q / 110.0 } elseif ($q -lt 380) { 1.0 } elseif ($q -lt $VlTiempos.Esquiva) { 1.0 - ($q - 380) / ($VlTiempos.Esquiva - 380.0) } else { 0.0 }
+        $lejos = if ($e.Ev.Dir -lt 0) { 86 } else { 24 }
+        if ($a) { $a.OX = [int]($e.Ev.Dir * $lejos * (1 - [Math]::Pow(1 - $dx, 3))) }
+        if ($q -ge $VlTiempos.Esquiva) { $e.Ev = $null; if ($a) { $a.OX = 0 } }
+        $escena = $true
+    }
+    if ($e.Tajo -gt 0) { if ($ahora - $e.Tajo -gt 420) { $e.Tajo = 0 }; $escena = $true }
+    if ($e.Disp) {
+        $fin = ($ahora - $e.Disp.T0) -gt 1000
+        foreach ($c in (Vl-Botones)) { if ($fin -or "$($c.Tag.Nombre)" -eq $e.Disp.Nombre) { $c.Invalidate() } }
+        if ($fin) { $e.Disp = $null }
+        $escena = $true
+    }
+    # sobrecalentada: si nadie la aturde, el ojo se enfría solo y vuelve a 30
+    if ($e.Calor -gt 0 -and $ahora -ge $e.Calor) { $e.Calor = 0; $e.Ojo = $VlTiempos.Ojo; $e.Golpes = 0; Decir-Fijo (Azar $k.Enfria) 'x'; $escena = $true }
+    # aturdida: se levanta furiosa, con Shin y el ojo frío
+    if ($e.Aturdida -gt 0 -and $ahora -ge $e.Aturdida) {
+        $e.Aturdida = 0; $e.Ojo = $VlTiempos.Ojo; $e.Golpes = 0
+        if ($a) { $a.OY = 0; $a.Alfa = 1.0; $a.Salto = 10 }
+        Sonido 'choque'; Flotante '心 SHIN' 590 70 (C 255 90 70) 22 'Yu Gothic'
+        Decir-Fijo (Azar $k.Levanta) 'x'; $escena = $true
+    }
+    # Lucio le rellena el vaso
+    if (-not $e.Vaso -and $ahora -ge $e.RellenoT) { $e.Vaso = $true; Vl-Actores; Sonido 'hielo'; Decir-Fijo (Azar $k.Lucio) 'x'; $escena = $true }
+    # el Futuro Acelerado se enfría si pasas un rato sin abrir nada
+    if ($e.Acel -gt 0 -and ($ahora - $e.UltApp) -gt $VlTiempos.AcelBaja) { $e.Acel--; $e.UltApp = $ahora }
+    # con el ratón encima, su ojo tapado brilla: ya sabe lo que vas a hacer
+    $mira = $false
+    if ($a -and $e.Calor -eq 0 -and $e.Aturdida -eq 0 -and -not (Ocupado)) {
+        $pt = $form.PointToClient([System.Windows.Forms.Cursor]::Position); $mx = $pt.X / $Z; $my = $pt.Y / $Z; $r = $a.Rect
+        $mira = ($mx -ge $r[0] + 40 -and $mx -le $r[0] + $r[2] - 20 -and $my -ge $r[1] -and $my -le $r[1] + $r[3])
+    }
+    if ($mira -ne $e.Mira) { $e.Mira = $mira; $escena = $true }
+    if ($mira -and ($ahora - $e.MiradaT) -gt $VlTiempos.MiradaMs) { $e.MiradaT = $ahora; if ($Rnd.Next(100) -lt 40) { Decir (Azar $k.Mirada) } }
+    if ($e.Fx -gt 0) { $e.Fx--; $escena = $true }
+    if ($e.Calor -gt 0 -and -not $script:aj.Epilepsia) { $escena = $true }
+    if ($e.Acel -gt 0 -and -not $script:aj.Epilepsia -and ($ahora % 200) -lt 50) { $escena = $true }
+    if ($escena) { Vl-Invalidar }
+    # la barra de abajo (ojo, futuro acelerado, presa): solo cuando cambia algo
+    $seg = if ($e.Calor -gt 0) { [int][Math]::Ceiling(($e.Calor - $ahora) / 1000.0) } else { 0 }
+    $clave = "$($e.Ojo)|$($e.Acel)|$($e.Presa)|$($e.Golpes)|$seg|$($e.Aturdida -gt 0)"
+    if ($clave -ne $e.HudClave) { $e.HudClave = $clave; $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](264 * $Z), [int](410 * $Z), [int](56 * $Z)))) }
+}
+# la presa marcada (mira roja) y los tajos de Disposal, dentro de cada botón (coordenadas del botón, en píxeles)
+function Vl-Efectos-Boton($g, $b) {
+    $e = $script:vl; if (-not $e -or -not $b.Tag) { return }
+    $nom = "$($b.Tag.Nombre)"; $bw = $b.Width; $bh = $b.Height; $Z = $script:K
+    $g.SmoothingMode = 'AntiAlias'
+    if ($e.Presa -and $nom -eq $e.Presa) {
+        $roja = New-Object System.Drawing.Pen((C 230 30 30), [float](2 * $Z))
+        $g.DrawRectangle($roja, [float](1.5 * $Z), [float](1.5 * $Z), [float]($bw - 4 * $Z), [float]($bh - 4 * $Z))
+        $cx = $bw - 16 * $Z; $cy = $bh / 2; $rr = 8 * $Z
+        $g.DrawEllipse($roja, [float]($cx - $rr), [float]($cy - $rr), [float](2 * $rr), [float](2 * $rr))
+        foreach ($v in @(@(-1, 0), @(1, 0), @(0, -1), @(0, 1))) { $g.DrawLine($roja, [float]($cx + $v[0] * $rr * 0.4), [float]($cy + $v[1] * $rr * 0.4), [float]($cx + $v[0] * $rr * 1.5), [float]($cy + $v[1] * $rr * 1.5)) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 230 30 30))), [float]($cx - 1.5 * $Z), [float]($cy - 1.5 * $Z), [float](3 * $Z), [float](3 * $Z))
+        $roja.Dispose()
+    }
+    if ($e.Disp -and $nom -eq $e.Disp.Nombre) {
+        $q = ([Environment]::TickCount - $e.Disp.T0) / 1000.0
+        for ($i = 0; $i -lt 3; $i++) {
+            $qi = ($q - $i * 0.16) / 0.22; if ($qi -le 0) { continue }
+            $alf = [int](255 * [Math]::Max(0.0, 1.0 - ($q - $i * 0.16) / 0.8)); if ($alf -le 0) { continue }
+            $len = [Math]::Min(1.0, $qi); $y0 = $bh * (0.15 + 0.32 * $i); $y1 = $y0 + $bh * 0.35 * $(if ($i % 2) { -1 } else { 1 })
+            $p1 = New-Object System.Drawing.Pen((ARGB $alf 255 60 40), [float](5 * $Z)); $p2 = New-Object System.Drawing.Pen((ARGB $alf 255 240 200), [float](1.5 * $Z))
+            foreach ($pp in @($p1, $p2)) { $g.DrawLine($pp, 0, [float]$y0, [float]($bw * $len), [float]($y0 + ($y1 - $y0) * $len)) }
+            $p1.Dispose(); $p2.Dispose()
+        }
+    }
+}
+# todo lo que se mueve en la escena y la barra del ojo
+function Vl-Pintar($g, $k, $W, $H) {
+    $e = $script:vl; if (-not $e) { return }
+    $ahora = [Environment]::TickCount; $seguro = $script:aj.Epilepsia; $a = $script:actores['V']
+    $g.SmoothingMode = 'AntiAlias'
+    $ox = if ($a) { $a.OX } else { 0 }; $oy = if ($a) { $a.OY } else { 0 }
+    # estela dorada de la esquiva
+    if ($e.Ev -and $a -and $a.Imgs['main']) {
+        $img = $a.Imgs['main']; $r = $a.Rect; $s = [Math]::Min($r[2] / $img.Width, $r[3] / $img.Height); $iw = $img.Width * $s; $ih = $img.Height * $s
+        foreach ($f in @(0.35, 0.7)) {
+            $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float](0.3 * (1 - $f) + 0.08)
+            $cm.Matrix40 = 0.35; $cm.Matrix41 = 0.22; $cm.Matrix42 = 0.0
+            $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+            $gx = $r[0] + ($r[2] - $iw) / 2 + $ox * $f; $gy = $r[1] + $r[3] - $ih
+            $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$gx, [int]$gy, [int]$iw, [int]$ih)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+            $ia.Dispose()
+        }
+    }
+    # la espada se calienta con el Futuro Acelerado (Estilo Palermitano: cuanto más dura el duelo, más fiero)
+    if ($e.Acel -gt 0 -and $a -and $e.Aturdida -eq 0) {
+        $q = [Math]::Min(1.0, $e.Acel / 10.0); $lat = if ($seguro) { 1.0 } else { 0.8 + 0.2 * [Math]::Sin($ahora / 160.0) }
+        $x1 = $VlEspada[0] + $ox; $y1 = $VlEspada[1] + $oy; $x2 = $VlEspada[2] + $ox; $y2 = $VlEspada[3] + $oy
+        $p1 = New-Object System.Drawing.Pen((ARGB ([int](60 + 60 * $q * $lat)) 255 110 20), [float](6 + 10 * $q)); $p1.StartCap = 'Round'; $p1.EndCap = 'Round'
+        $p2 = New-Object System.Drawing.Pen((ARGB ([int](110 + 120 * $q * $lat)) 255 200 110), [float](1.5 + 1.5 * $q))
+        foreach ($pp in @($p1, $p2)) { $g.DrawLine($pp, [float]$x1, [float]$y1, [float]$x2, [float]$y2) }
+        $p1.Dispose(); $p2.Dispose()
+        $chis = New-Object System.Drawing.SolidBrush((ARGB 220 255 190 90))
+        for ($i = 0; $i -lt [int](2 + 7 * $q); $i++) {
+            $u = (($ahora / 1100.0) + $i * 0.173) % 1.0; $v = (($ahora / 700.0) + $i * 0.41) % 1.0
+            $g.FillEllipse($chis, [float]($x1 + ($x2 - $x1) * $u + 4 * [Math]::Sin($i * 3.1)), [float]($y1 + ($y2 - $y1) * $u - 22 * $v), 2.5, 2.5)
+        }
+        $chis.Dispose()
+    }
+    # el contraataque: un tajo naranja en arco hacia los botones
+    if ($e.Tajo -gt 0) {
+        $q = ($ahora - $e.Tajo) / 420.0
+        if ($q -lt 1) {
+            $alf = [int](255 * (1 - $q)); $barr = [float](40 + 120 * [Math]::Min(1.0, $q * 2.5))
+            $p1 = New-Object System.Drawing.Pen((ARGB $alf 255 120 30), [float](16 * (1 - $q) + 3)); $p1.StartCap = 'Round'; $p1.EndCap = 'Triangle'
+            $p2 = New-Object System.Drawing.Pen((ARGB $alf 255 236 190), [float](4 * (1 - $q) + 1))
+            foreach ($pp in @($p1, $p2)) { $g.DrawArc($pp, [float](420 + $ox), 50, 300, 210, [float]150, $barr) }
+            $p1.Dispose(); $p2.Dispose()
+        }
+    }
+    # ojo sobrecalentado: todo rojo (en modo seguro, sin latir)
+    if ($e.Calor -gt 0) {
+        $pul = if ($seguro) { 0.5 } else { 0.5 + 0.5 * [Math]::Sin($ahora / 260.0) }
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](46 + 40 * $pul)) 200 16 16))), 404, 56, ($W - 404), ($H - 56))
+        Degradado $g 404 56 70 ($H - 56) (ARGB 150 110 0 0) (ARGB 0 110 0 0) 0
+        Degradado $g ($W - 70) 56 70 ($H - 56) (ARGB 0 110 0 0) (ARGB 150 110 0 0) 0
+    }
+    # su ojo tapado brilla cuando te ve venir (y al rojo vivo si está sobrecalentado)
+    if ($a -and ($e.Mira -or $e.Ev -or $e.Calor -gt 0) -and $e.Aturdida -eq 0) {
+        $cx = $VlOjo.X + $ox; $cy = $VlOjo.Y + $oy
+        $col = if ($e.Calor -gt 0) { @(255, 40, 30) } else { @(255, 180, 70) }
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 70 $col[0] $col[1] $col[2]))), [float]($cx - 12), [float]($cy - 12), 24, 24)
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 230 $col[0] $col[1] $col[2]))), [float]($cx - 3), [float]($cy - 2), 6, 4)
+        $pb = New-Object System.Drawing.Pen((ARGB 200 255 240 200), 1.2)
+        $g.DrawLine($pb, [float]($cx - 10), [float]$cy, [float]($cx + 10), [float]$cy); $g.DrawLine($pb, [float]$cx, [float]($cy - 7), [float]$cx, [float]($cy + 7)); $pb.Dispose()
+    }
+    # aturdida: estrellitas sobre el sombrero
+    if ($e.Aturdida -gt 0 -and $a) {
+        for ($i = 0; $i -lt 3; $i++) {
+            $an = $ahora / 300.0 + $i * 2.09; $sx = 650 + [Math]::Cos($an) * 30; $sy = 66 + [Math]::Sin($an) * 8
+            Texto-Contorno $g '✦' 'Segoe UI Symbol' 14 $sx $sy (C 255 220 120) 3
+        }
+    }
+    # abajo: el OJO DE LA PRECOGNICIÓN (30 cargas), el FUTURO ACELERADO y la presa
+    if ($g.IsVisible((New-Object System.Drawing.RectangleF(8, 264, 402, 54)))) {
+        $roja = $e.Calor -gt 0
+        $oro = (C 236 196 116); $rojo = (C 240 60 46)
+        $ico = Vl-Icono 'PrecogImg'
+        if ($ico) { $g.DrawImage($ico, 14, 271, 30, 30); $g.DrawRectangle((New-Object System.Drawing.Pen($(if ($roja) { $rojo } else { $oro }), 1.5)), 14, 271, 30, 30) }
+        $f1 = FntP('Palatino Linotype', 7.5, [System.Drawing.FontStyle]::Bold)
+        $seg = if ($roja) { [int][Math]::Ceiling(($e.Calor - $ahora) / 1000.0) } else { 0 }
+        $tit = if ($roja) { "OJO DE LA PRECOGNICIÓN  ·  SOBRECALENTADO  $seg s" } elseif ($e.Aturdida -gt 0) { 'OJO DE LA PRECOGNICIÓN  ·  ATURDIDA' } else { 'OJO DE LA PRECOGNICIÓN' }
+        $g.DrawString($tit, $f1, (New-Object System.Drawing.SolidBrush($(if ($roja) { $rojo } else { $oro }))), 50, 268)
+        $lleno = New-Object System.Drawing.SolidBrush($(if ($roja) { $rojo } else { (C 240 190 90) })); $vacio = New-Object System.Drawing.SolidBrush((ARGB 110 90 60 40))
+        for ($i = 0; $i -lt $VlTiempos.Ojo; $i++) {
+            $px = 54 + $i * 10.2; $py = 291
+            $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$px, [float]($py - 4.5))), (New-Object System.Drawing.PointF([float]($px + 3.6), [float]$py)), (New-Object System.Drawing.PointF([float]$px, [float]($py + 4.5))), (New-Object System.Drawing.PointF([float]($px - 3.6), [float]$py)))
+            $g.FillPolygon($(if ($i -lt $e.Ojo -or $roja) { $lleno } else { $vacio }), $pts)
+        }
+        $lleno.Dispose(); $vacio.Dispose()
+        Texto-Contorno $g "$($e.Ojo)" 'Palatino Linotype' 17 364 277 $(if ($roja) { $rojo } else { $oro }) 3
+        $f2 = FntP('Palatino Linotype', 7.5, [System.Drawing.FontStyle]::Bold)
+        $tope = [int][Math]::Floor($e.Ojo / 3)
+        $g.DrawString("FUTURO ACELERADO  $($e.Acel)/$tope", $f2, (New-Object System.Drawing.SolidBrush((C 255 170 70))), 50, 299)
+        if ($roja -or $e.Aturdida -gt 0) {
+            $g.DrawString('ATURDIMIENTO', $f2, (New-Object System.Drawing.SolidBrush((C 255 220 120))), 196, 299)
+            for ($i = 0; $i -lt $VlTiempos.GolpesAturdir; $i++) {
+                $hecho = $e.Aturdida -gt 0 -or $i -lt $e.Golpes
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($hecho) { (C 255 220 120) } else { (ARGB 90 255 220 120) }))), [float](290 + $i * 14), 302, 11, 7)
+            }
+        } elseif ($e.Presa) {
+            $g.DrawString("⌖ PRESA: $($e.Presa)", $f2, (New-Object System.Drawing.SolidBrush((C 255 90 80))), 196, 299)
+        }
+    }
+}
+
+
+##### SECCIÓN líneas 6881-6896
+# ================= PROELIUM FATALE: la pantalla de Limbus Company al empezar un combate difícil =================
+# El vídeo de verdad (3,9 s) en skins\proelium: 117 fotogramas JPG a 30 fps + proelium.mp3 (sonido 'pf' de cada skin).
+# Lo usan las intros de Valencina y Lei Heng. Se carga solo el fotograma que toca según el reloj.
+$ProeliumFotos = 117; $ProeliumFps = 30; $ProeliumMs = 3900
+$script:pfImg = $null; $script:pfIdx = -1
+function Proelium-Pintar($g, $W, $H, $ms) {
+    $idx = [Math]::Max(0, [Math]::Min($ProeliumFotos - 1, [int][Math]::Floor($ms * $ProeliumFps / 1000.0)))
+    if ($idx -ne $script:pfIdx) {
+        $nueva = Cargar-Img ('skins\proelium\fotos\{0:000}.jpg' -f ($idx + 1))
+        if ($nueva) { if ($script:pfImg) { $script:pfImg.Dispose() }; $script:pfImg = $nueva; $script:pfIdx = $idx }
+    }
+    $g.Clear([System.Drawing.Color]::Black)
+    if ($script:pfImg) { [void](Dibujar-Cubriendo $g $script:pfImg $W $H 1.0 0.5 0.5) }
+}
+function Proelium-Soltar { if ($script:pfImg) { $script:pfImg.Dispose(); $script:pfImg = $null }; $script:pfIdx = -1 }
+
+
+##### FUNCIÓN Transicion-Valencina — líneas 13675-13772
+function Transicion-Valencina($final) {
+    $k = $script:skin
+    $script:viSprite = Cargar-Img $k.IntroImg; $script:viCara = Cargar-Img $k.IntroCara; $script:viFondo = Cargar-Img $k.FondoImg
+    $script:iRecursos = @($script:viSprite, $script:viCara, $script:viFondo)
+    $script:viT0 = 0; $script:viHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $VT = $VlIntro
+        $ms = if ($script:viT0 -gt 0) { [Environment]::TickCount - $script:viT0 } else { 0 }
+        $g.Clear((C 6 2 3))
+        if ($ms -lt $VT.Cara) {
+            # 1) PROELIUM FATALE: el vídeo de verdad de Limbus Company; luego un instante a negro
+            if ($ms -lt $ProeliumMs) { Proelium-Pintar $g $W $H $ms }
+        } elseif ($ms -lt $VT.Ficha) {
+            # 2) su primer plano con el puro; el Ojo de Odín, debajo del pelo
+            $q = ($ms - $VT.Cara) / [double]($VT.Ficha - $VT.Cara)
+            if ($script:viCara) { [void](Dibujar-Cubriendo $g $script:viCara $W $H (1.06 + 0.06 * $q) 0.35 0.45) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 60 120 0 10))), 0, 0, $W, $H)
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, 30); $g.FillRectangle([System.Drawing.Brushes]::Black, 0, ($H - 30), $W, 30)
+            $al = [int](255 * [Math]::Min(1.0, ($ms - $VT.Cara - 300) / 500.0))
+            if ($al -gt 0) { $g.DrawString('OJO DE ODÍN  ·  RELIQUIA DE LA FAMIGLIA BOGNATELLI', (FntP('Palatino Linotype', 8.5, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 214 176 100))), 16, 9) }
+            $txt = '«Te leo como un libro abierto.»'; $n = [Math]::Min($txt.Length, [int](($ms - $VT.Cara - 700) / 50))
+            if ($n -gt 0) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 0 0 0))), 0, ($H - 84), $W, 54)
+                Texto-Color $g $txt.Substring(0, $n) 'Palatino Linotype' 21 30 ($H - 74) (C 246 232 210) (C 60 8 12) 4
+            }
+        } else {
+            # 3) su ficha de jefa: fondo del bar, franjas rojas, ella entra desde la derecha y sale su nombre
+            $q = $ms - $VT.Ficha
+            if ($script:viFondo) { [void](Dibujar-Cubriendo $g $script:viFondo $W $H (1.15 + $q / 30000.0) 0.85 0.5) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 175 14 4 6))), 0, 0, $W, $H)
+            $franja = New-Object System.Drawing.SolidBrush((ARGB 120 150 16 24))
+            foreach ($fx in @(-60, 110, 300)) {
+                $x0 = $fx + $q / 25.0
+                $g.FillPolygon($franja, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x0 + 120), 0)), (New-Object System.Drawing.PointF([float]($x0 + 150), 0)), (New-Object System.Drawing.PointF([float]($x0 + 30), [float]$H)), (New-Object System.Drawing.PointF([float]$x0, [float]$H))))
+            }
+            $franja.Dispose()
+            Degradado $g 0 0 ($W * 0.6) $H (ARGB 200 10 2 4) (ARGB 0 10 2 4) 0
+            if ($script:viSprite) {
+                $qs = [Math]::Min(1.0, $q / 600.0); $es = 1 - [Math]::Pow(1 - $qs, 3)
+                $nh = $H * 1.12; $nw = $script:viSprite.Width * $nh / $script:viSprite.Height
+                $g.DrawImage($script:viSprite, [float]($W * 0.74 - $nw / 2 + (1 - $es) * $W * 0.5), [float]($H - $nh * 0.96 + [Math]::Sin($q / 500.0) * 2), [float]$nw, [float]$nh)
+            }
+            if ($q -ge 250) {
+                $qn = [Math]::Min(1.0, ($q - 250) / 450.0); $en = 1 - [Math]::Pow(1 - $qn, 3)
+                $g.DrawString('THE THUMB NURSEFATHER', (FntP('Palatino Linotype', 10, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 214 176 100))), [float](34 - (1 - $en) * 300), 46)
+                Texto-Color $g 'VALENCINA' 'Palatino Linotype' 60 (30 - (1 - $en) * 360) 62 (C 242 218 160) (C 90 8 12) 9
+                $g.DrawString('LV. 77', (FntP('Palatino Linotype', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 236 90 70))), [float](36 - (1 - $en) * 300), 136)
+            }
+            for ($i = 0; $i -lt $VlRasgos.Count; $i++) {
+                $ti = $q - 800 - $i * 160; if ($ti -lt 0) { continue }
+                $al = [int](255 * [Math]::Min(1.0, $ti / 250.0)); $rx = 36 + (1 - [Math]::Min(1.0, $ti / 250.0)) * -30; $ry = 160 + $i * 19
+                $fr = FntP('Palatino Linotype', 9, [System.Drawing.FontStyle]::Bold); $tx = "◆  $($VlRasgos[$i][0])"
+                $g.DrawString($tx, $fr, (New-Object System.Drawing.SolidBrush((ARGB $al 240 226 200))), [float]$rx, [float]$ry)
+                if ($VlRasgos[$i][1] -and $ti -gt 300) {
+                    $lw = $g.MeasureString($tx, $fr).Width * [Math]::Min(1.0, ($ti - 300) / 200.0)
+                    $g.DrawLine((New-Object System.Drawing.Pen((C 220 40 40), 2)), [float]($rx + 2), [float]($ry + 8), [float]($rx + $lw), [float]($ry + 8))
+                }
+            }
+            if ($ms -ge $VT.Frase) {
+                $txt = '«¡Lucio! ¿Has acabado de limpiar la morralla...? Ja. Lo suponía. Idiota.»'
+                $n = [Math]::Min($txt.Length, [int](($ms - $VT.Frase) / 38))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 190 0 0 0))), 0, ($H - 44), $W, 44)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 30 36))), 0, ($H - 44), 5, 44)
+                $g.DrawString($txt.Substring(0, $n), (FntP('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 246 232 210))), 16, [float]($H - 34))
+            }
+            # al final, un tajo de lado a lado (Sezionatura di Coniglio) y se abre el panel
+            $qf = ($ms - ($VT.Fin - 600)) / 600.0
+            if ($qf -gt 0 -and $qf -lt 1) {
+                $alt = [int](255 * (1 - $qf)); $la = [Math]::Min(1.0, $qf * 3)
+                $p1 = New-Object System.Drawing.Pen((ARGB $alt 255 120 30), 14); $p2 = New-Object System.Drawing.Pen((ARGB $alt 255 250 230), 3)
+                foreach ($pp in @($p1, $p2)) { $g.DrawLine($pp, 0, [float]($H * 0.85), [float]($W * $la), [float]($H * 0.85 - $H * 0.7 * $la)) }
+                $p1.Dispose(); $p2.Dispose()
+            }
+        }
+        # brasas naranjas que suben por toda la pantalla
+        $tt = $ms / 1000.0
+        for ($i = 0; $i -lt 22; $i++) {
+            $px = ($i * 151 + 30) % $W + [Math]::Sin($tt * 1.3 + $i) * 10; $py = $H - (($tt * (26 + ($i % 6) * 9) + $i * 53) % ($H + 20))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB (70 + ($i % 4) * 40) 255 (120 + ($i % 3) * 40) 40))), [float]$px, [float]$py, [float](1.5 + $i % 3), [float](1.5 + $i % 3))
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $VT = $VlIntro
+        if ($p -eq 1) { $script:viT0 = [Environment]::TickCount; Vl-Reset }
+        $ms = [Environment]::TickCount - $script:viT0
+        foreach ($ev in @(@(0, 'pf'), @($VT.Cara, 'choque'), @($VT.Ficha, 'disparo'), @(($VT.Fin - 600), 'tajo'))) {
+            $cl = "$($ev[0])"
+            if ($ms -ge $ev[0] -and -not $script:viHechos.ContainsKey($cl)) { $script:viHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -ge $VT.Ficha -and -not $script:viHechos.ContainsKey('musica')) { $script:viHechos['musica'] = $true; Vl-Musica-On }
+        if ($ms -gt $VT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { Proelium-Soltar; $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8796
+    if ($k.Estilo -eq 'abismo') { Nn-Tick }
+    if ($k.Estilo -eq 'historia') { Mk-Tick }
+    if ($k.Estilo -eq 'ojo') { Vl-Tick }
+    if ($k.Estilo -eq 'tigre') { Lh-Tick }
+    if ($k.Estilo -eq 'capo') { Kc-Tick }
+--- línea 15062
+    # Silix y Pendeja: las balas, explosiones y quemaduras del tanque también se ven encima de los botones
+    if ($k.Estilo -eq 'silix' -and $b.Parent -eq $script:grid) { Sx-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'ojo' -and $b.Parent -eq $script:grid) { Vl-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'mago' -and $b.Parent -eq $script:grid) { Ar-Efectos-Boton $g $b }
+    if ($k.Estilo -eq 'tigre' -and $b.Parent -eq $script:grid) { Lh-Efectos-Boton $g $b }
+--- línea 20895
+    if ($k.Estilo -ne 'teto') { Teto-Musica-Off; Teto-Liberar }
+    if ($k.Estilo -ne 'historia') { Mk-Musica-Off }
+    if ($k.Estilo -ne 'ojo') { Vl-Musica-Off }
+    if ($k.Estilo -ne 'sfoth') { Sh-Musica-Off }
+    if ($k.Estilo -ne 'mago') { Ar-Musica-Off }
+--- línea 21052
+        if ($k.Estilo -eq 'capo') { Kc-Reset; Kc-Actores } else { $script:kc = $null }
+        if ($k.Estilo -eq 'tigre') { Lh-Reset; Lh-Actores } elseif ($script:lh -or $script:lhIconos.Count) { $script:lh = $null; Lh-Liberar }
+        if ($k.Estilo -eq 'ojo') { Vl-Reset; Vl-Actores } elseif ($script:vl -or $script:vlIconos.Count) { $script:vl = $null; Vl-Liberar }
+        if ($k.Estilo -eq 'silix') { Sx-Reset; Sx-Actores } else { $script:sx = $null; if ($script:sxRabia) { $script:sxRabia.Dispose(); $script:sxRabia = $null }; if ($script:sxCaras) { foreach ($im in @($script:sxCaras.Values)) { if ($im) { $im.Dispose() } }; $script:sxCaras = $null }; if ($script:sxHudBmp) { $script:sxHudBmp.Dispose(); $script:sxHudBmp = $null; $script:sxHudClave = '' } }
+        # Dybbuk: guarda su vida y su maná mientras sea la skin activa

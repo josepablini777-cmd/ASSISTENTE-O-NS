@@ -49,6 +49,19 @@ namespace Exe
         public void Sonido(string clave) => Sonidos.De(App.Panel.SkinNombre, clave);
         public static string Azar(IList<string> l) => App.Azar(l);
         public void Invalidar() => App.Panel.Invalidate();
+        // Cara: pose del primer personaje durante ms (en skins con Gif y sin actores, la imagen de esa clave)
+        public void Cara(string clave, int ms)
+        {
+            var p = App.Panel;
+            if (p.ActorIds.Count >= 1) { p.ActorPose(p.ActorIds[0], clave, ms); return; }
+            if (p.Pb == null || !p.Imgs.TryGetValue(clave, out var img)) return;
+            p.Pb.Image = img;
+            var t = new Timer { Interval = Math.Max(1, ms) };
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); if (p.Pb != null && p.Imgs.TryGetValue("main", out var m)) p.Pb.Image = m; };
+            t.Start();
+        }
+        // Pc-Usuario: el nombre del usuario de Windows (algunas skins lo dicen)
+        public static string PcUsuario => string.IsNullOrEmpty(Environment.UserName) ? "usuario" : Environment.UserName;
 
         // ---- ganchos (lo que no se sobrescribe hace lo de 'default' en c00lgui) ----
 

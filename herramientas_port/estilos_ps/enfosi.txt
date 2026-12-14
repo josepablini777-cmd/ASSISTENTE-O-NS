@@ -1,0 +1,461 @@
+##### ESTILO 'enfosi' — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Funciones compartidas que usa (portar como ayudante común si no existen en EXE): Actor-Pose, Ag-Cara, Ag-Cara-Decir, Ag-Reset, ARGB, Azar, C, Decir, Decir-Fijo, Degradado, Doble-Buffer, Familia, Flotante, Fnt, FntP, Imagen-Cubrir, Intro-Overlay, Invalidar-Escena, Pc-Usuario, Ruta, Saltar-Intro, Seleccionar-Frame, Sonido, Sonido-De, Tetra-Intro-Terminar, Tetra-Musica-On, Tetra-Volumen, Texto-Color, Voz-Culto, Voz-Teto, Wg-Intro-Ms, Wg-Intro-Terminar, Wg-Musica-Off, Wg-Musica-On, Wg-Volumen
+##### Funciones generales del panel a las que llama (ya existen o existirán en VentanaPanel/Herramientas; no se copian): Cargar-Img, Ruta-Redonda, Sacudir
+
+##### RAMA del switch en function Fondo-Escena — línea 2187
+'enfosi' {
+            # un mapa del juego (Blibble's Field) de fondo, con la interfaz de Roblox
+            $g.Clear((C 120 170 230))
+            Imagen-Cubrir $g $k.FondoImg 0 0 $W $H 0.5 0.62
+            # panel oscuro translúcido detrás de los botones
+            $pan = Ruta-Redonda 8 60 394 ($H - 66) 10
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 150 15 18 30))), $pan)
+            $g.DrawPath((New-Object System.Drawing.Pen((ARGB 200 255 255 255), 2)), $pan); $pan.Dispose()
+            # barra de arriba amarilla, como el Giggler, y el logo de los Glaggles
+            Degradado $g 0 0 $W 52 (C 255 222 80) (C 250 176 30) 90
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 30 10))), 0, 49, $W, 3)
+            $lg = Cargar-Img $k.Logo; if ($lg) { $g.DrawImage($lg, 262, 8, 118, [float]($lg.Height * 118 / $lg.Width)); $lg.Dispose() }
+            # sombra de la estatua en el suelo
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 90 0 0 0))), 412, 258, 112, 14)
+        }
+
+##### RAMA del switch en function Pintar-Burbuja — línea 2501
+'enfosi' {
+            # bocadillo blanco del chat de Roblox, con piquito hacia la estatua
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 60 0 0 0))), (Ruta-Redonda ($x + 2) ($y + 3) $w $h 12))
+            $r = Ruta-Redonda $x $y $w $h 12
+            $g.FillPath([System.Drawing.Brushes]::White, $r)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 190 190 200), 1.5)), $r); $r.Dispose()
+            $g.FillPolygon([System.Drawing.Brushes]::White, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + 20), [float]($y + 1))), (New-Object System.Drawing.PointF([float]($x + 26), [float]($y - 10))), (New-Object System.Drawing.PointF([float]($x + 40), [float]($y + 1)))))
+        }
+
+##### RAMA del switch en function Abrir-Invitado — línea 10302
+'enfosi' { Sonido-De $nombre 'ding' }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10377
+'enfosi' { $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 30, $W, ($H - 30))), (C 120 180 240), (C 200 230 255), 90); $g.FillRectangle($br, 0, 30, $W, ($H - 30)); $cab = (C 252 200 55) }
+
+##### RAMA del switch en function Pintar-Invitado — línea 10432
+'enfosi' { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(200, $fx * 14), 255, 214, 60))), 0, 0, $W, $H) }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 10647
+'enfosi' {
+            if ($script:ef -and -not $script:ef.W -and -not $script:ef.Cartel -and $r -lt 40) { Enfosi-Llega }
+            elseif (-not $script:ef -or -not $script:ef.W) { Decir (Azar $k.Idle) }
+        }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 14582
+'enfosi' { Decir 'Algo se ha roto. ¿Habrá sido un Enphosian? *Lo mira con desconfianza.*' }
+
+##### RAMA del switch en function Pintar-Boton — línea 15000
+'enfosi' {
+            $g.SmoothingMode = 'AntiAlias'
+            $g.Clear($(if ($enBarra) { (C 252 200 55) } else { (C 34 38 54) }))
+            $rr = Ruta-Redonda (1.5 * $Z) (1.5 * $Z) ($W - 4 * $Z) ($H - 4 * $Z) ([Math]::Min($H - 4 * $Z, 9 * $Z))
+            $g.FillPath((New-Object System.Drawing.SolidBrush($(if ($hover) { (C 255 214 60) } else { (C 255 255 255) }))), $rr)
+            $g.DrawPath((New-Object System.Drawing.Pen((C 25 25 25), [float](2 * $Z))), $rr); $rr.Dispose()
+            $g.DrawString($b.Text, $b.Font, (New-Object System.Drawing.SolidBrush((C 25 25 25))), $rect, $fmt)
+        }
+
+##### RAMA del switch en function Lanzar — línea 15136
+'enfosi' {
+                # cada app trae un Glaggle a la estatua
+                if ($script:ef -and -not $script:ef.W -and -not $script:ef.Banner -and -not $script:ef.Cartel) { Enfosi-Llega }
+                else { if ($script:ef) { $script:ef.Cola++ }; Decir $linea }
+            }
+
+##### RAMA del switch en function Lanzar — línea 15200
+'enfosi' { Decir "No tienes $($item.Nombre). Te abro la web. Mientras, vigila la estatua." }
+
+##### RAMA del switch en function Lanzar — línea 15240
+'enfosi' { Sonido 'buzzer'; Decir "¡$($item.Nombre) no aparece! Como la cara de un Enphosian disfrazado." }
+
+##### RAMA del switch en function Efecto-Entrada — línea 15349
+'enfosi' { Transicion-Enfosi $msg }
+
+##### RAMA del switch en nivel superior (p. ej. $form.Add_Paint) — línea 20522
+'enfosi' {
+                    $e = $script:ef
+                    if ($e) {
+                        # vida de la estatua
+                        $fr = [Math]::Max(0.0, $e.HP / [double]$e.HPMax)
+                        $cv = if ($fr -gt 0.5) { (C 90 200 60) } elseif ($fr -gt 0.25) { (C 240 180 30) } else { (C 230 40 40) }
+                        Texto-Color $g 'ESTATUA' 'Arial Black' 9 410 60 (C 255 255 255) (C 20 20 20) 3
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 0 0 0))), 408, 76, 118, 12)
+                        $g.FillRectangle((New-Object System.Drawing.SolidBrush($cv)), 410, 78, [int](114 * $fr), 8)
+                        $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 1)), 408, 76, 118, 12)
+                        # strikes: tres caritas (una X roja por cada strike)
+                        for ($i = 0; $i -lt 3; $i++) { Dibujar-Carita $g (704 + $i * 22) 74 9 ($i -ge $e.Strikes) }
+                        # vida de los Enphosians descubiertos y de los jefes
+                        if ($e.W -and $e.W.Estado -in @('revelado', 'ataca')) {
+                            $aw = $script:actores['W']
+                            for ($i = 0; $i -lt $e.W.Vida; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 230 40 40))), [float]($e.W.X + 4 + $i * 9), [float]($aw.Rect[1] - 4), 7, 7); $g.DrawRectangle((New-Object System.Drawing.Pen((C 20 20 20), 1)), [float]($e.W.X + 4 + $i * 9), [float]($aw.Rect[1] - 4), 7, 7) }
+                        }
+                        # explosión negra al descubrir un Enphosian
+                        if ($e.Negro -gt 0) {
+                            $q = 16 - $e.Negro
+                            for ($k2 = 0; $k2 -lt 3; $k2++) { $rr = 10 + $q * 6 + $k2 * 10; $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB ([int][Math]::Max(0, 230 - $q * 14)) 0 0 0), 8)), [float]($e.NX - $rr), [float]($e.NY - $rr), [float](2 * $rr), [float](2 * $rr)) }
+                        }
+                        # el Ojo de Enphoso se acerca
+                        if ($e.Ojo -gt 0) {
+                            $q = $e.Ojo; $sz = 40 + $q * 1.15; $al = [float]([Math]::Min(1.0, $q / 20.0) * 0.95)
+                            $ox = 720 - $q * 0.75; $oy = 150
+                            $oj = Enfosi-Img 'ojo.png'
+                            if ($oj) {
+                                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = $al
+                                $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                                $g.DrawImage($oj, (New-Object System.Drawing.Rectangle([int]($ox - $sz / 2), [int]($oy - $sz / 2), [int]$sz, [int]$sz)), 0, 0, $oj.Width, $oj.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+                            }
+                            $tt = Enfosi-Img 'enphoso_titulo.png'
+                            if ($tt -and (([Environment]::TickCount / 350) % 2) -lt 1) { $g.DrawImage($tt, 560, 92, 150, [float]($tt.Height * 150 / $tt.Width)) }
+                        }
+                        # flash rojo de strike
+                        if ($e.Rojo -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int][Math]::Min(200, $e.Rojo * 14)) 220 20 20))), 400, 56, ($W - 400), 218) }
+                        # cartel de oleada
+                        if ($e.Banner) {
+                            $bi = Enfosi-Img $e.Banner.Img
+                            if ($bi) { $q = 55 - $e.Banner.T; $es = if ($q -lt 4) { $q / 4.0 * 1.1 } elseif ($q -lt 7) { 1.1 - ($q - 4) / 30.0 } else { 1.0 }; $bw = 300 * [Math]::Max(0.05, $es); $bh = $bi.Height * $bw / $bi.Width; $g.DrawImage($bi, [float](585 - $bw / 2), [float](150 - $bh / 2), [float]$bw, [float]$bh) }
+                        }
+                        # rango al acabar la oleada, o la pantalla de GAME OVER
+                        if ($e.Cartel) {
+                            $ci = Enfosi-Img $e.Cartel.Img
+                            if ($ci) {
+                                if ($e.Cartel.Img -eq 'gameover.jpg') {
+                                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 0 0 0))), 400, 56, ($W - 400), 218)
+                                    $ch = 210; $cw = $ci.Width * $ch / $ci.Height; $g.DrawImage($ci, [float](585 - $cw / 2), 60, [float]$cw, [float]$ch)
+                                } else {
+                                    $q = $e.Cartel.Max - $e.Cartel.T; $es = [Math]::Max(0.05, [Math]::Min(1.0, $q / 5.0))
+                                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), 400, 56, ($W - 400), 218)
+                                    $cw = 260 * $es; $ch = $ci.Height * $cw / $ci.Width; $g.DrawImage($ci, [float](585 - $cw / 2), [float](160 - $ch / 2), [float]$cw, [float]$ch)
+                                }
+                            }
+                        }
+                        # marcador: oleada, puntos, Bintar
+                        Texto-Color $g "OLEADA $($e.Ola)/7" 'Arial Black' 14 16 284 (C 255 255 255) (C 20 20 20) 4
+                        Texto-Color $g "PUNTOS $($e.Puntos)" 'Arial Black' 12 140 286 (C 255 214 60) (C 20 20 20) 4
+                        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 250 200 40))), 268, 286, 16, 16); $g.DrawEllipse((New-Object System.Drawing.Pen((C 120 80 0), 1.5)), 268, 286, 16, 16)
+                        $g.DrawString('B', (FntP('Arial Black', 7)), (New-Object System.Drawing.SolidBrush((C 120 80 0))), 271, 287)
+                        Texto-Color $g "x$($e.Bintar)" 'Arial Black' 12 288 286 (C 255 255 255) (C 20 20 20) 4
+                        if ($e.Sobber) { Texto-Color $g 'SOBBER' 'Arial Black' 12 336 286 (C 110 150 255) (C 20 20 20) 4 }
+                    }
+                }
+
+##### RAMA del switch en function Clic-Actor — línea 20801
+'enfosi' { Enfosi-Clic $id }
+
+##### SECCIÓN líneas 4410-4629
+# ================= ENFOSI: DEFIENDE LA ESTATUA =================
+# Llegan Glaggles a la estatua. Algunos son Enphosians disfrazados con un fallo (piel de otro color,
+# símbolo falso, sin símbolo o sin cara). Clic en el falso para descubrirlo y acabar con él.
+# Clic en un inocente = strike. Con tres strikes viene el Ojo de Enphoso. Datos de las wikis del juego.
+$script:ef = $null; $script:efImgs = @{}
+function Enfosi-HPMax($ola) { if ($ola -ge 7) { return 10000 } elseif ($ola -ge 4) { return 7500 } else { return 5000 } }
+function Enfosi-Reset {
+    $script:ef = @{ Ola = 1; EnOla = 0; PorOla = 4; Strikes = 0; Puntos = 0; Bintar = 0; HP = 5000; HPMax = 5000; Errores = 0
+        Ojo = 0; Sobber = $false; W = $null; Cola = 0; Auto = 0; Banner = $null; Cartel = $null; Siguiente = $null; Rojo = 0; Negro = 0; NX = 0; NY = 0 }
+    $a = $script:actores['W']; if ($a) { $a.Visible = $false }
+}
+function Enfosi-Img($n) {
+    if (-not $script:efImgs.ContainsKey($n)) { $script:efImgs[$n] = Cargar-Img "skins\enfosi\$n" }
+    return $script:efImgs[$n]
+}
+function Enfosi-Pose($pose) {
+    $a = $script:actores['W']; if (-not $a -or -not $a.Imgs[$pose]) { return }
+    $a.Pose = $pose; $a.Base = $pose; $a.Hasta = 0; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a
+}
+function Enfosi-Cartel($img, $ticks, $siguiente) { $script:ef.Cartel = @{ Img = $img; T = $ticks; Max = $ticks }; $script:ef.Siguiente = $siguiente }
+# un Glaggle nuevo empieza a caminar hacia la estatua
+function Enfosi-Llega {
+    $e = $script:ef; if (-not $e -or $e.W -or $e.Banner -or $e.Cartel) { return }
+    $a = $script:actores['W']; if (-not $a) { return }
+    $e.Auto = 0
+    # el primero de cada oleada es siempre el Glaggle nuevo de esa oleada
+    $tipo = if ($e.EnOla -eq 0) { $EnfosiTipos[$e.Ola - 1] } else { $EnfosiTipos[$Rnd.Next(0, $e.Ola)] }
+    $falso = if ($Rnd.NextDouble() -lt 0.45) { $Rnd.Next(1, 5) } else { 0 }
+    $e.W = @{ Tipo = $tipo; Falso = $falso; Estado = 'anda'; X = 700.0; Vida = $EnfosiVida[$tipo]; Atq = 0; Jefe = $false; Baile = 0 }
+    $e.EnOla++
+    Enfosi-Pose $(if ($falso) { "$tipo$falso" } else { $tipo })
+    $a.Rect = @(700, 148, 74, 120); $a.Visible = $true; $a.Alfa = 1.0; $a.Baila = $false; $a.OY = 0
+    Decir $EnfosiTexto[$tipo]
+    Invalidar-Escena
+}
+function Enfosi-Jefe {
+    $e = $script:ef; $a = $script:actores['W']; if (-not $a) { return }
+    $j = $EnfosiJefes[$e.Ola]
+    $e.W = @{ Tipo = $j[0]; Falso = 0; Estado = 'revelado'; X = 680.0; Vida = $j[2]; Atq = 0; Jefe = $true; Baile = 0 }
+    Enfosi-Pose $j[0]
+    $a.Rect = @(680, 118, 100, 150); $a.Visible = $true; $a.Alfa = 1.0; $a.Baila = $false
+    Sonido 'alarma'; Sacudir $form 8
+    Decir-Fijo $j[3]
+}
+function Enfosi-Clic($id) {
+    $e = $script:ef; if (-not $e) { return }
+    if ($id -eq 'E') {
+        if (-not $e.W -and -not $e.Banner -and -not $e.Cartel) { Enfosi-Llega } else { Decir (Azar $script:skin.Clic) }
+        return
+    }
+    $w = $e.W; if (-not $w) { return }
+    $a = $script:actores['W']
+    switch ($w.Estado) {
+        'anda' {
+            Sonido 'golpe'; if ($a) { $a.Temblor = 6 }
+            if ($w.Falso -eq 0) { Enfosi-Strike } else { Enfosi-Revela 'golpe' }
+        }
+        { $_ -in @('revelado', 'ataca') } {
+            $w.Vida--; Sonido 'golpe'; if ($a) { $a.Flash = 6; $a.Temblor = 6 }
+            if ($w.Vida -le 0) { Enfosi-Muere }
+        }
+        'baila' { Decir '¡Déjalo! Está celebrando que ha llegado a la estatua.' }
+    }
+    $form.Invalidate()
+}
+function Enfosi-Strike {
+    $e = $script:ef; $w = $e.W
+    $e.Strikes++; $e.Errores++; $e.Puntos -= 100; $e.Rojo = 10
+    Sonido 'buzzer'; Sacudir $form 8
+    Flotante 'STRIKE' 470 120 (C 230 30 30) 30 'Arial Black'
+    $w.Estado = 'muere'
+    if ($e.Strikes -ge 3 -and $e.Ojo -eq 0 -and -not $e.Sobber) {
+        $e.Ojo = 1; Sonido 'ojo'
+        Decir-Fijo '¡Tres strikes! El Ojo de Enphoso viene a por ti. No se le puede hacer daño...'
+    } else {
+        Decir-Fijo "¡STRIKE! Era un $($EnfosiNombre[$w.Tipo]) inocente. *Suena un zumbido de error enorme.* (strike $($e.Strikes) de 3)"
+    }
+}
+function Enfosi-Revela($como) {
+    $e = $script:ef; $w = $e.W; $a = $script:actores['W']
+    $w.Estado = if ($como -eq 'estatua') { 'ataca' } else { 'revelado' }
+    Enfosi-Pose "$($w.Tipo)_e"
+    Sonido 'revela'; Sacudir $form 6
+    $e.Negro = 14; $e.NX = $w.X + 37; $e.NY = 200
+    Flotante '¡ENPHOSIAN!' ($w.X - 40) 110 (C 20 20 20) 22 'Arial Black'
+    if ($como -eq 'golpe') { Decir-Fijo "¡Era un Enphosian! El $($EnfosiNombre[$w.Tipo]) $($EnfosiFallo[$w.Falso]). ¡Acaba con él!" 1500 }
+    else { Decir-Fijo "¡Un Enphosian ha llegado a la estatua! El $($EnfosiNombre[$w.Tipo]) $($EnfosiFallo[$w.Falso]). ¡Clic en él, rápido!" 1500 }
+}
+function Enfosi-Muere {
+    $e = $script:ef; $w = $e.W
+    $p = if ($w.Jefe) { 1000 } else { 200 }
+    $e.Puntos += $p; Sonido 'ding'
+    Flotante "+$p" ($w.X) 120 (C 255 214 60) 24 'Arial Black'
+    $w.Estado = 'muere'
+    if ($w.Jefe) { Decir-Fijo "¡Has derrotado a $($EnfosiNombre[$w.Tipo])! +1000 puntos." }
+    else { Decir (Azar @('¡Enphosian eliminado! +200.', '¡Uno menos! La estatua está a salvo... de momento.', '¡Bien visto! Ese no era un Glaggle de verdad.')) }
+}
+function Enfosi-Fin-Glaggle {
+    $e = $script:ef; $w = $e.W; $e.W = $null
+    $a = $script:actores['W']; if ($a) { $a.Visible = $false; $a.Baila = $false }
+    if ($w -and $w.Jefe) { Enfosi-Nueva-Ola; return }
+    if ($e.EnOla -ge $e.PorOla) { Enfosi-Fin-Ola }
+}
+function Enfosi-Fin-Ola {
+    $e = $script:ef
+    $n = $e.Errores + $(if ($e.Sobber) { 3 } else { 0 })
+    $r = @('glaggle', 'awesome', 'basic', 'coulddobetter', 'doingbad', 'enphosed')[[Math]::Min(5, $n)]
+    $nom = @{ glaggle = 'GLAGGLE'; awesome = 'AWESOME'; basic = 'BASIC'; coulddobetter = 'COULD DO BETTER'; doingbad = 'DOING BAD'; enphosed = 'ENPHOSED' }[$r]
+    $e.Bintar += 2; Sonido 'moneda'
+    $sig = if ($e.Ola -in @(2, 4, 6)) { 'jefe' } else { 'ola' }
+    Enfosi-Cartel "rango_$r.png" 60 $sig
+    Decir-Fijo "¡Fin de la oleada $($e.Ola)! Rango: $nom. +2 Bintar."
+}
+function Enfosi-Nueva-Ola {
+    $e = $script:ef
+    if ($e.Ola -ge 7) {
+        Decir-Fijo "¡Has sobrevivido a las 7 oleadas! Puntos: $($e.Puntos). La estatua sigue en pie. Volvemos a empezar."
+        $b = $e.Bintar; Enfosi-Reset; $script:ef.Bintar = $b
+    } else { $e.Ola++ }
+    $e = $script:ef
+    $e.EnOla = 0; $e.Strikes = 0; $e.Errores = 0; $e.Ojo = 0; $e.Sobber = $false
+    $max = Enfosi-HPMax $e.Ola; if ($max -gt $e.HPMax) { $e.HPMax = $max; $e.HP = $max }
+    $t = $EnfosiTipos[$e.Ola - 1]
+    $e.Banner = @{ Img = "$($t)_oleada.png"; T = 55 }
+    Sonido 'ola'
+    if ($e.Ola -gt 1) { Decir-Fijo "Oleada $($e.Ola) de 7: ¡llegan los $($EnfosiNombre[$t])s!" 1000 }
+}
+function Enfosi-Derrota {
+    $e = $script:ef
+    Sonido 'revela'; Sacudir $form 14
+    Enfosi-Cartel 'gameover.jpg' 70 'reset'
+    Decir-Fijo "La estatua ha caído. ENPHOSED. Has llegado a la oleada $($e.Ola) con $($e.Puntos) puntos."
+}
+function Enfosi-Tick {
+    $e = $script:ef; if (-not $e) { return }
+    $a = $script:actores['W']; $est = $script:actores['E']
+    if ($e.Rojo -gt 0) { $e.Rojo-- }
+    if ($e.Negro -gt 0) { $e.Negro-- }
+    if ($e.Banner) { $e.Banner.T--; if ($e.Banner.T -le 0) { $e.Banner = $null } }
+    if ($e.Cartel) {
+        $e.Cartel.T--
+        if ($e.Cartel.T -le 0) {
+            $e.Cartel = $null; $s = $e.Siguiente; $e.Siguiente = $null
+            switch ($s) { 'jefe' { Enfosi-Jefe } 'ola' { Enfosi-Nueva-Ola } 'reset' { $b = $e.Bintar; Enfosi-Reset; $script:ef.Bintar = $b; $script:ef.Banner = @{ Img = 'giggler_oleada.png'; T = 55 }; Sonido 'ola' } }
+        }
+    }
+    $e = $script:ef
+    # el Ojo de Enphoso se acerca; si llega, te convierte en Sobber
+    if ($e.Ojo -gt 0) {
+        $e.Ojo++
+        if ($e.Ojo -ge 170) {
+            $e.Ojo = 0; $e.Sobber = $true; $e.Rojo = 14; Sonido 'revela'; Sacudir $form 12
+            Enfosi-Cartel 'gameover.jpg' 30 $null
+            Decir-Fijo 'El Ojo de Enphoso te ha atrapado. Ahora eres un Sobber hasta que acabe la oleada.'
+        }
+    }
+    # un Glaggle de vez en cuando aunque no abras nada (cada 25 s)
+    if (-not $e.W -and -not $e.Banner -and -not $e.Cartel) {
+        if ($e.Cola -gt 0) { $e.Cola--; Enfosi-Llega } else { $e.Auto++; if ($e.Auto -ge 500) { Enfosi-Llega } }
+    }
+    $w = $e.W
+    if ($w -and $a) {
+        $vel = if ($w.Jefe) { 0.9 } else { $EnfosiVel[$w.Tipo] }
+        switch ($w.Estado) {
+            'anda' {
+                $w.X -= $vel
+                if ($w.X -le 528) {
+                    $w.X = 528
+                    if ($w.Falso -gt 0) { Enfosi-Revela 'estatua' }
+                    else { $w.Estado = 'baila'; $w.Baile = 34; $a.Baila = $true; Decir (Azar @('*El Glaggle llega a la estatua y baila. ¡Yeah!*', '¡Un inocente ha llegado sano y salvo! *Baila de alegría.*', '*Baila delante de la estatua... y explota en confeti.* ¡Era de los buenos!')) }
+                }
+            }
+            'revelado' {
+                $w.X -= $vel * $(if ($w.Tipo -eq 'cheerer') { 2.2 } else { 1.5 })
+                if ($w.X -le 528) { $w.X = 528; $w.Estado = 'ataca' }
+            }
+            'ataca' {
+                $w.Atq++
+                if ($w.Atq % 20 -eq 1) {
+                    $d = if ($w.Jefe) { 300 } else { $EnfosiDanio[$w.Tipo] }
+                    $e.HP -= $d; $e.Errores = [Math]::Max($e.Errores, 1); Sonido 'estatua'
+                    if ($est) { $est.Temblor = 8; $est.Flash = 4 }
+                    Flotante "-$d" 440 110 (C 230 30 30) 22 'Arial Black'
+                    # el Cheerer falso explota contra la estatua (y desaparece)
+                    if ($w.Tipo -eq 'cheerer' -and -not $w.Jefe) { $e.Negro = 16; $e.NX = 520; $e.NY = 200; Sacudir $form 12; $w.Estado = 'muere'; $a.Alfa = 0.2 }
+                    if ($e.HP -le 0) { $e.HP = 0; $e.W = $null; $a.Visible = $false; Enfosi-Derrota; return }
+                }
+            }
+            'baila' {
+                $w.Baile--
+                if ($w.Baile -le 0) {
+                    Sonido 'confeti'; $e.Puntos += 50
+                    foreach ($i in 0..4) { Flotante (Azar @('✦', '★', '●')) ($w.X + $Rnd.Next(-10, 60)) (140 + $Rnd.Next(0, 60)) (@((C 255 214 60), (C 255 90 160), (C 90 200 255), (C 120 230 90), (C 255 255 255))[$i]) 18 'Segoe UI Symbol' }
+                    Enfosi-Fin-Glaggle; Invalidar-Escena; return
+                }
+            }
+            'muere' {
+                $a.Alfa = [Math]::Max(0.0, $a.Alfa - 0.1)
+                if ($a.Alfa -le 0) { Enfosi-Fin-Glaggle; Invalidar-Escena; return }
+            }
+        }
+        $a.Rect = @([int]$w.X, $a.Rect[1], $a.Rect[2], $a.Rect[3])
+    }
+    Invalidar-Escena
+    $form.Invalidate((New-Object System.Drawing.Rectangle(0, [int](276 * $script:K), [int](410 * $script:K), [int](44 * $script:K))))
+}
+# carita de las vidas (como la barra de strikes del juego)
+function Dibujar-Carita($g, $x, $y, $r, $bien) {
+    if ($bien) {
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 214 60))), [float]($x - $r), [float]($y - $r), [float](2 * $r), [float](2 * $r))
+        $p = New-Object System.Drawing.Pen((C 30 30 30), 1.6); $g.DrawEllipse($p, [float]($x - $r), [float]($y - $r), [float](2 * $r), [float](2 * $r))
+        $g.FillEllipse([System.Drawing.Brushes]::Black, [float]($x - $r * 0.4), [float]($y - $r * 0.45), [float]($r * 0.22), [float]($r * 0.42))
+        $g.FillEllipse([System.Drawing.Brushes]::Black, [float]($x + $r * 0.18), [float]($y - $r * 0.45), [float]($r * 0.22), [float]($r * 0.42))
+        $g.DrawArc($p, [float]($x - $r * 0.6), [float]($y - $r * 0.55), [float]($r * 1.2), [float]($r * 1.1), 20, 140); $p.Dispose()
+    } else {
+        $p = New-Object System.Drawing.Pen((C 230 30 30), 3.5); $p.StartCap = 'Round'; $p.EndCap = 'Round'
+        $g.DrawLine($p, [float]($x - $r * 0.8), [float]($y - $r * 0.8), [float]($x + $r * 0.8), [float]($y + $r * 0.8)); $g.DrawLine($p, [float]($x + $r * 0.8), [float]($y - $r * 0.8), [float]($x - $r * 0.8), [float]($y + $r * 0.8)); $p.Dispose()
+    }
+}
+
+
+##### FUNCIÓN Transicion-Enfosi — líneas 12303-12381
+function Transicion-Enfosi($final) {
+    $script:enIn = @{}
+    foreach ($n in @('portada.jpg', 'logo.png', 'ojo.png', 'enphoso_titulo.png', 'giggler_oleada.png', 'gembo_enfosi.png')) { $script:enIn[$n] = Cargar-Img "skins\enfosi\$n" }
+    foreach ($t in $EnfosiTipos) { $script:enIn[$t] = Cargar-Img "skins\enfosi\$t.png" }
+    $script:iRecursos = @($script:enIn.Values)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $sx = 0; $sy = 0; if ($p -ge 44 -and $p -le 50) { $sx = $Rnd.Next(-8, 9); $sy = $Rnd.Next(-6, 7) }
+        if ($p -lt 52) {
+            # portada del juego (un Giggler con un arma y un Enphoso detrás), con un poco de zoom
+            $z = 1 + $p * 0.002
+            $im = $script:enIn['portada.jpg']
+            if ($im) { Imagen-Cubrir $g $im (-$W * ($z - 1) / 2 + $sx) (-$H * ($z - 1) / 2 + $sy) ($W * $z) ($H * $z) 0.5 0.5 }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $(if ($p -lt 14) { 90 } else { 170 }) 10 10 20))), 0, 0, $W, $H)
+            # logo de los Glaggles que cae
+            $lg = $script:enIn['logo.png']
+            if ($lg) {
+                $t = [Math]::Min(1.0, $p / 8.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $lw = 300; $lh = $lg.Height * $lw / $lg.Width
+                $g.DrawImage($lg, [float]($W / 2 - $lw / 2), [float](-$lh + $e * ($lh + 14)), [float]$lw, [float]$lh)
+            }
+            if ($p -ge 14) {
+                # "conoce a tus Glaggles": van entrando en fila
+                Texto-Color $g 'KNOW YOUR GLAGGLES!' 'Arial Black' 20 ($W / 2 - 132) 112 (C 255 255 255) (C 20 20 20) 5
+                for ($i = 0; $i -lt 7; $i++) {
+                    $t2 = [Math]::Min(1.0, [Math]::Max(0.0, ($p - 16 - $i * 2.5) / 6.0)); if ($t2 -le 0) { continue }
+                    $e2 = 1 - [Math]::Pow(1 - $t2, 3)
+                    $tipo = $EnfosiTipos[$i]
+                    $im = if ($tipo -eq 'gembo' -and $p -ge 44) { $script:enIn['gembo_enfosi.png'] } else { $script:enIn[$tipo] }
+                    if (-not $im) { continue }
+                    $ih = 120; $iw = $im.Width * $ih / $im.Height
+                    $x = 48 + $i * 96 + (1 - $e2) * ($W + 100); $y = $H - $ih - 30 + [Math]::Abs([Math]::Sin(($p + $i) * 0.5)) * -6
+                    $g.DrawImage($im, [float]($x + $sx), [float]($y + $sy), [float]$iw, [float]$ih)
+                }
+                # uno de ellos era un Enphosian: explosión negra
+                if ($p -ge 44 -and $p -lt 52) {
+                    $q = $p - 44; $cx = 48 + 3 * 96 + 30; $cy = $H - 90
+                    for ($k = 0; $k -lt 3; $k++) { $rr = 20 + $q * 14 + $k * 16; $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB ([int](220 - $q * 25)) 0 0 0), 10)), [float]($cx - $rr), [float]($cy - $rr), [float](2 * $rr), [float](2 * $rr)) }
+                    Texto-Color $g '¡ENPHOSIAN!' 'Arial Black' 30 ($cx - 110) ($cy - 150) (C 20 20 20) (C 255 255 255) 6
+                }
+            }
+        } elseif ($p -lt 66) {
+            # el Ojo de Enphoso
+            $g.Clear((C 0 0 0))
+            $q = $p - 52; $al = [Math]::Min(1.0, $q / 6.0)
+            $oj = $script:enIn['ojo.png']
+            if ($oj) {
+                $sz = 180 + $q * 8
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$al
+                $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                $g.DrawImage($oj, (New-Object System.Drawing.Rectangle([int]($W / 2 - $sz / 2), [int]($H / 2 - $sz / 2 + 10), [int]$sz, [int]$sz)), 0, 0, $oj.Width, $oj.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                $ia.Dispose()
+            }
+            $ti = $script:enIn['enphoso_titulo.png']
+            if ($ti -and $q -ge 4) { $g.DrawImage($ti, [float]($W / 2 - 150), 14, 300, [float]($ti.Height * 300 / $ti.Width)) }
+        } else {
+            # primera oleada
+            $im = $script:enIn['portada.jpg']; if ($im) { Imagen-Cubrir $g $im 0 0 $W $H 0.5 0.5 }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 10 10 20))), 0, 0, $W, $H)
+            $bn = $script:enIn['giggler_oleada.png']
+            if ($bn) {
+                $q = $p - 66; $e = if ($q -lt 4) { $q / 4.0 * 1.15 } elseif ($q -lt 7) { 1.15 - ($q - 4) / 3.0 * 0.15 } else { 1.0 }
+                $bw = 420 * $e; $bh = $bn.Height * $bw / $bn.Width
+                $g.DrawImage($bn, [float]($W / 2 - $bw / 2), [float]($H / 2 - $bh / 2 - 10), [float]$bw, [float]$bh)
+            }
+            Texto-Color $g 'OLEADA 1 / 7' 'Arial Black' 20 ($W / 2 - 80) ($H - 60) (C 255 255 255) (C 20 20 20) 5
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 2) { Sonido 'ding' }
+        if ($p -eq 44) { Sonido 'revela' }
+        if ($p -eq 52) { Sonido 'ojo' }
+        if ($p -eq 66) { Sonido 'ola' }
+        if ($p -gt 82) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 88 $pintar $alTick $final
+}
+
+##### LÍNEAS SUELTAS que mencionan el estilo (±2 de contexto)
+--- línea 8788
+    if ($k.Estilo -in @('dod', 'pressure')) { Efectos-Caza }
+    if ($k.Estilo -eq 'teto') { Teto-Tick }
+    if ($k.Estilo -eq 'enfosi') { Enfosi-Tick }
+    if ($k.Estilo -eq 'femta') { Token-Tick }
+    if ($k.Estilo -eq 'pop') { Tetra-Tick }
+--- línea 21017
+        # personajes grandes dibujados en el panel y bocadillo transparente encima del dibujo
+        foreach ($def in $k.Actores) { Nuevo-Actor $def }
+        if ($k.Estilo -eq 'enfosi') { Enfosi-Reset } else { $script:ef = $null }
+        if ($k.Estilo -eq 'gran') { Gran-Reset } else { $script:gr = $null }
+        # Nanachi: se guarda lo que lleva (estofados, mullido); al irse se liberan sus caras y la olla
