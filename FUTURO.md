@@ -21,7 +21,7 @@ Antes de añadir algo: *¿esto le ahorra al usuario una web, un programa de pago
 
 ## El paso a C#
 
-- **Codex** (en el PC del usuario, en una carpeta aparte) está pasando c00lgui de PowerShell a **C#**, con calma. Está muy verde, así que todavía se puede cambiar cómo se construye. El usuario le pide a Codex que lea este archivo a mano.
+- **Claude Code** está pasando c00lgui de PowerShell a **C#** en el proyecto **EXE** (`C:\Users\josea\repos\EXE`; el nombre es provisional). Ya están hechos el panel, las 40 skins en su versión básica, el aviso de epilepsia y las 4 herramientas. Lo especial de cada skin se está pasando ahora. El estado al día está en el `CLAUDE.md` de EXE.
 - **Las dos versiones conviven** hasta que la de C# iguale a la de PowerShell. No se borra la de PowerShell antes.
 - **Nada de esta hoja de ruta se programa hasta que el paso a C# esté terminado**, y se hace solo en la versión de C#. En la de PowerShell, solo arreglos pequeños.
 - Quien haga el paso a C# **sí debe tener en cuenta la fase 0** (más abajo) desde ya.
