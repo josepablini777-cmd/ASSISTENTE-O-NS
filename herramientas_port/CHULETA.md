@@ -8,7 +8,7 @@ Everything is in namespace `Exe`. Inside an `Estilo`, `P` is the panel and `K` i
 | PS branch (the header in estilos_ps\<style>.txt says which) | EXE hook to override |
 |---|---|
 | `$form.Add_Paint` (top level) + `Fondo-Escena` + `Pintar-Burbuja` | `PintarEscena(Graphics g, int W, int H)`. `g` is already scaled by `App.K`, so draw at base pixels. The default is `P.PintarGenerico(g, W, H)`, which draws FondoImg at (400,34,W-404,H-38), then actors, the generic bubble and flotantes, then the line at y=52. To reproduce it in your own order, call the pieces: `P.PintarActores(g)`, `P.PintarBurbujaGenerica(g)`, `P.PintarFlotantes(g)`. The panel draws the border itself afterwards (`BordePanel` = width). |
-| `Pintar-Boton` | `bool PintarBoton(Graphics g, Button b, bool hover)`. Return true if you painted it all. `b.Tag` is the `BotonDef` (null for the top-bar and pager buttons). |
+| `Pintar-Boton` | `bool PintarBoton(Graphics g, Button b, bool hover)`. Return true if you painted it all. `b.Tag` is the `BotonDef` of grid app buttons (null for the top bar, the pager and the skins menu). For PS `$enBarra` (top-bar button) use **`EnBarra(b)`**, never `b.Tag == null`. |
 | `Clic-Actor` | `ClicActor(string id)` |
 | `Lanzar` (opening an app button) | `AlAbrirApp(BotonDef b, string linea)`. `linea` is the phrase about to be said. Also `AbreWeb(b)`, `NoEncontrada(b)`, and `DecirHerramienta(linea)`, which returns true if you said it yourself. |
 | `Efecto-Entrada` / arriving at the skin | `Llegar(string prevSkin)`. Default: `Decir(P.MensajeEntrada(prev))`. |

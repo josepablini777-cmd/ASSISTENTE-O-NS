@@ -313,7 +313,7 @@ namespace Exe
             foreach (var item in App.Botones.Skip(Pagina * PorPagina).Take(PorPagina))
             {
                 var b = NuevoBoton(item.Nombre, (j % 3) * 128, (j / 3) * 44, 120, 36);
-                var it = item; b.Click += (s, e) => Seguro(() => Lanzar(it));
+                var it = item; b.Tag = it; b.Click += (s, e) => Seguro(() => Lanzar(it));
                 if (Es.TextoHover) HoverColor(b);
                 Escalar(b); Grid.Controls.Add(b); j++;
             }

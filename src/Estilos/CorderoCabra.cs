@@ -197,7 +197,7 @@ namespace Exe
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height;
-            bool enBarra = b.Tag == null && b.Top < (int)(52 * Z);
+            bool enBarra = EnBarra(b);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(enBarra ? C(14, 8, 10) : C(30, 16, 20));
             using (var r = RutaRedonda(Z, Z, W - 3 * Z, H - 3 * Z, 8 * Z))

@@ -437,7 +437,7 @@ namespace Exe
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height;
-            bool enBarra = b.Tag == null;
+            bool enBarra = EnBarra(b);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(enBarra ? C(14, 18, 24) : C(13, 17, 23));
             using (var br = new SolidBrush(hover ? C(255, 176, 50) : C(20, 27, 36))) g.FillRectangle(br, 1.5f * Z, 1.5f * Z, W - 3 * Z, H - 3 * Z);

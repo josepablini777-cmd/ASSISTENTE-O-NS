@@ -49,6 +49,8 @@ namespace Exe
         public void Sonido(string clave) => Sonidos.De(App.Panel.SkinNombre, clave);
         public static string Azar(IList<string> l) => App.Azar(l);
         public void Invalidar() => App.Panel.Invalidate();
+        // Pintar-Boton: ¿es un botón de la barra de arriba (Ajustes, Skins, _, X)? Misma regla que c00lgui ($enBarra)
+        public bool EnBarra(Button b) => b.Parent == App.Panel && b.Top < (int)(52 * App.K);
         // Cara: pose del primer personaje durante ms (en skins con Gif y sin actores, la imagen de esa clave)
         public void Cara(string clave, int ms)
         {
