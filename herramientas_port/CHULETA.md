@@ -62,3 +62,9 @@ Everything is in namespace `Exe`. Inside an `Estilo`, `P` is the panel and `K` i
 
 ## Shared helpers created by style agents
 Put them in `src\Estilos\Compartido\<Name>.cs`. Before writing one, check whether it already exists there.
+- `Sacudidor.Sacudir(n)` / `Sacudidor.Parar()`: PS `Sacudir $form n`. It already respects safe mode. Use it instead of writing your own.
+
+## Lessons from the first batch
+- **State that survives a skin switch** (HP, counters, hunger, bullets…): c00lgui kept it in `$script:` variables when you changed skin and came back. Keep that state in **`static` fields** of your style class, and don't reset it in `Entrar()`/`Llegar()` unless the PS code does.
+- **Text rendering:** EXE uses the same rendering as PowerShell (`SetCompatibleTextRenderingDefault(true)`), so text wraps and measures as in c00lgui. Don't work around it.
+- **Arrival intros (`Intro-Overlay`):** out of scope. Just say the arrival greeting, as the default `Llegar` does.

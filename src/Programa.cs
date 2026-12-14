@@ -23,7 +23,7 @@ namespace Exe
         {
             try { SetProcessDPIAware(); } catch { }
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetCompatibleTextRenderingDefault(true);   // igual que PowerShell (GDI+): los textos parten las líneas como en c00lgui
             // cualquier error interno se apunta y el panel sigue (nunca la ventana de error de .NET)
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => App.Log("sin atrapar", e.Exception);
