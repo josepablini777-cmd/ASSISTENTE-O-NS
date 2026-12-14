@@ -21,7 +21,56 @@ namespace Exe
 
         public override void Entrar() { Reset(); }
         public override void Salir() { sf = null; }
-        public override void Llegar(string prev) { Decir(P.MensajeEntrada(prev)); Niebla_(1800, 255); }
+        public override void Llegar(string prev)
+        {
+            var msg = P.MensajeEntrada(prev);
+            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            Decir(msg); Niebla_(1800, 255);
+        }
+
+        // ================= Transicion-Fuzzy: el principio de la animación de Aimkid hasta la espiral rosa; la niebla lo tapa todo =================
+        const int SfNiebla = 12000, SfFin = 13600;
+        Image fiImg; int fiIdx = -1, fiT0;
+        class Cierra : IDisposable { public Action A; public void Dispose() { A?.Invoke(); } }
+        public override bool Intro(string msg)
+        {
+            Reset(); fiImg = null; fiIdx = -1; fiT0 = 0;
+            P.IRecursos.Add(new Cierra { A = () => { fiImg?.Dispose(); fiImg = null; } });
+            int fotos = K.I("IntroFotos"), fps = K.I("IntroFps"); string carpeta = K.S("IntroCarpeta");
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.SmoothingMode = SmoothingMode.AntiAlias;
+                int ms = fiT0 > 0 ? Environment.TickCount - fiT0 : 0;
+                g.Clear(C(82, 31, 135));
+                int idx = Math.Min(fotos - 1, (int)Math.Floor(ms * fps / 1000.0));
+                if (idx != fiIdx)
+                {
+                    var nueva = Img(carpeta + "\\" + (idx + 1).ToString("000") + ".jpg");
+                    if (nueva != null) { fiImg?.Dispose(); fiImg = nueva; fiIdx = idx; }
+                }
+                if (fiImg != null)
+                {
+                    double z = 1.0; if (ms > SfNiebla) z = 1.0 + Math.Pow((double)(ms - SfNiebla) / (SfFin - SfNiebla), 2) * 2.5;
+                    double ih = H * z, iw = ih * fiImg.Width / fiImg.Height;
+                    g.DrawImage(fiImg, (float)(W / 2.0 - iw / 2), (float)(H / 2.0 - ih / 2), (float)iw, (float)ih);
+                }
+                if (ms > SfNiebla)
+                {
+                    double q = Math.Min(1.0, (double)(ms - SfNiebla) / (SfFin - SfNiebla - 200));
+                    PintarNiebla(g, 0, W, H, 1.6 * q);
+                    using (var br = new SolidBrush(Color.FromArgb((int)(255 * q * q), 255, 186, 244))) g.FillRectangle(br, 0, 0, W, H);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { fiT0 = Environment.TickCount; Sonido("intro"); }
+                int ms = Environment.TickCount - fiT0;
+                if (ms > SfFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+                if (P.IPaso >= P.ITotal - 1) Niebla_(1800, 255);
+            };
+            P.IntroOverlay(400, pintar, alTick, msg);
+            return true;
+        }
 
         static void Existir(double n)
         {

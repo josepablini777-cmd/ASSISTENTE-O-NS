@@ -73,9 +73,113 @@ namespace Exe
             foreach (var i in carasImg.Values) i?.Dispose();
             carasImg.Clear();
         }
+        // ================= Transicion-Pintor: el ordenador del Blacksite arranca y se abre su programa de dibujo =================
+        class Cierra : IDisposable { public Action A; public void Dispose() { A?.Invoke(); } }
+        const int PiAbre = 5300, PiCara = 5900, PiMueve = 7500, PiTitulo = 8100, PiSub = 8700, PiFrase = 9400, PiGuino = 11000, PiFin = 13600;
+        Image piImg; int piT0; bool piSaltar; readonly HashSet<string> piBandera = new HashSet<string>(); List<Dib> piDib;
+        static readonly (int t, string s, int c)[] PiFilas = {
+            (500, "URBANSHADE · HADAL DIVISION", 0), (1100, "NODO INTERNO Z-779 ............ OK", 0), (1700, "OVERCLOCK: ACTIVADO (NADIE LO HA PEDIDO)", 0),
+            (2300, "MINANDO CRIPTOMONEDA ........ 100%", 1), (2900, "TORRETAS ............ SECUESTRADAS", 1), (3400, "ALTAVOCES .......... SECUESTRADOS", 1),
+            (3900, "NAVEGACIÓN ......... SECUESTRADA", 1), (4500, "ABRIENDO the_p.AI.nter.exe ...", 2) };
+        public override void AlSaltarIntro() { piSaltar = true; }
+        static void PiTexto(Graphics g, string tx, double desde, int ms, double vel, Font f, Color c, float x, float y)
+        {
+            int nc = (int)Math.Min((double)tx.Length, (ms - desde) * vel);
+            using (var b = new SolidBrush(c)) g.DrawString(tx.Substring(0, Math.Max(0, nc)), f, b, x, y);
+        }
+        public override bool Intro(string msg)
+        {
+            Reset();
+            piImg = Img(@"skins\painter\programa.png");
+            piT0 = 0; piSaltar = false; piBandera.Clear();
+            piDib = new List<Dib> { new Dib { N = "sol", SX = 0.06, SY = 0.12, Tam = 0.72, T0 = PiCara + 300 }, new Dib { N = "flor", SX = 0.52, SY = 0.12, Tam = 0.72, T0 = PiCara + 2300 } };
+            P.IRecursos.Add(new Cierra { A = () => { piImg?.Dispose(); piImg = null; } });
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.Clear(Color.Black);
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                int ms = piT0 > 0 ? Environment.TickCount - piT0 : 0;
+                using (var fb = FntP("Consolas", 11, FontStyle.Bold))
+                {
+                    int fi = 0;
+                    foreach (var fl in PiFilas)
+                    {
+                        if (ms < fl.t) break;
+                        var cl = fl.c == 1 ? C(255, 130, 150) : fl.c == 2 ? C(255, 200, 90) : C(200, 210, 255);
+                        PiTexto(g, fl.s, fl.t, ms, 0.06, fb, cl, 28, 30 + fi * 22); fi++;
+                    }
+                    if ((ms / 380) % 2 == 0 && ms < PiAbre) using (var b = new SolidBrush(C(200, 210, 255))) g.DrawString("█", fb, b, 28, 30 + fi * 22);
+                }
+                using (var sl = new Pen(Color.FromArgb(26, 255, 255, 255), 1)) for (int y = 0; y < H; y += 3) g.DrawLine(sl, 0, y, W, y);
+                if (ms >= PiAbre)
+                {
+                    double qf = Math.Min(1.0, (ms - PiAbre) / 1400.0);
+                    using (var br = new SolidBrush(Color.FromArgb((int)(150 + 105 * qf), 0, 110, 110))) g.FillRectangle(br, 0, 0, W, H);
+                    using (var gp = new GraphicsPath())
+                    {
+                        gp.AddEllipse((float)(W * 0.2), -30, (float)(W * 0.85), H + 70);
+                        using (var pgb = new PathGradientBrush(gp) { CenterColor = Color.FromArgb((int)(50 * qf), 200, 255, 255), SurroundColors = new[] { Color.FromArgb(0, 200, 255, 255) } }) g.FillPath(pgb, gp);
+                    }
+                    var img = piImg;
+                    if (img != null)
+                    {
+                        double wc = W * 0.68, xc = (W - wc) / 2, wd = W * 0.56, xd = W - wd - 18;
+                        double qa = Math.Min(1.0, (ms - PiAbre) / 320.0); qa = 1 - Math.Pow(1 - qa, 3);
+                        double qm = Math.Max(0.0, Math.Min(1.0, (ms - PiMueve) / 650.0)); qm = 1 - Math.Pow(1 - qm, 3);
+                        double vw = (wc + (wd - wc) * qm) * (0.55 + 0.45 * qa), vh = vw * img.Height / img.Width;
+                        double vx = (xc + (xd - xc) * qm) + ((wc + (wd - wc) * qm) - vw) / 2, vy = (H - vh) / 2;
+                        using (var br = new SolidBrush(Color.FromArgb(110, 0, 0, 0))) g.FillRectangle(br, (float)(vx + 6), (float)(vy + 7), (float)vw, (float)vh);
+                        g.DrawImage(img, (float)vx, (float)vy, (float)vw, (float)vh);
+                        double ve = vw / 340.0;
+                        float cx = (float)(vx + vw * Canvas[0]), cy = (float)(vy + vh * Canvas[2]), cw = (float)(vw * (Canvas[1] - Canvas[0])), ch = (float)(vh * (Canvas[3] - Canvas[2]));
+                        if (ms >= PiCara)
+                        {
+                            string nom = ms >= PiGuino ? "guino" : ms >= PiCara + 2600 ? "contento" : "sorpresa";
+                            int t0 = ms >= PiGuino ? PiGuino : ms >= PiCara + 2600 ? PiCara + 2600 : PiCara;
+                            PintarCara(g, nom, vx + 253 * ve, vy + 30 * ve, 81 * ve, 51 * ve, (ms - t0) / 200.0, null, ms < PiCara + 2400 ? Math.Abs(Math.Sin(ms / 85.0)) : 0.0, false);
+                            g.SetClip(new RectangleF(cx, cy, cw, ch));
+                            Punta punta = null;
+                            foreach (var d in piDib) if (ms >= d.T0) { var res = DibujarDibujo(g, d, cx, cy, cw, ch, (ms - d.T0) / 1800.0); if (res != null) punta = res; }
+                            g.ResetClip();
+                            if (punta != null) Lapiz(g, punta.X, punta.Y, ve * 1.3); else Flecha(g, cx + cw * 0.88, cy + ch * 0.8);
+                            Herramienta(g, vx, vy, ve, 0);
+                        }
+                    }
+                }
+                if (ms >= PiTitulo)
+                {
+                    using (var ft = FntP("Consolas", 26, FontStyle.Bold))
+                    {
+                        string tx = "the_p.AI.nter"; int nc = (int)Math.Min((double)tx.Length, (ms - PiTitulo) * 0.03); string s2 = tx.Substring(0, nc);
+                        using (var b = new SolidBrush(C(0, 60, 80))) g.DrawString(s2, ft, b, 26, 94);
+                        g.DrawString(s2, ft, Brushes.White, 24, 92);
+                    }
+                }
+                if (ms >= PiSub) using (var f = FntP("Consolas", 10)) PiTexto(g, "Z-779  ·  Hadal Blacksite", PiSub, ms, 0.05, f, C(210, 245, 245), 26, 134);
+                if (ms >= PiFrase) using (var f = FntP("Consolas", 11, FontStyle.Bold)) PiTexto(g, "¡Vámonos, pequeño ordenador!", PiFrase, ms, 0.035, f, C(255, 214, 120), 26, 172);
+                int resta = PiFin - ms;
+                if (resta < 700) using (var br = new SolidBrush(Color.FromArgb((int)(255 * Math.Max(0.0, Math.Min(1.0, 1.0 - resta / 700.0))), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (piT0 == 0) { piT0 = Environment.TickCount; MusicaOn(); Sonido("arranque"); }
+                int ms = Environment.TickCount - piT0;
+                if (ms >= PiAbre && piBandera.Add("abre")) Sonido("blip");
+                if (ms >= PiCara && piBandera.Add("cara")) Reset().Saludado = Hablar("intro", false);
+                foreach (var d in piDib) if (ms >= d.T0 && piBandera.Add("d" + d.N)) Sonido("garabato");
+                if (ms >= PiGuino && piBandera.Add("guino")) Sonido("blip");
+                if (piSaltar || ms >= PiFin) { if (P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1; }
+            };
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            P.IClic = () => { piSaltar = true; };
+            P.IOv.Cursor = Cursors.Hand;
+            return true;
+        }
+
         public override void Llegar(string prev)
         {
             var e = Reset();
+            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(P.MensajeEntrada(prev))) return;
             // la intro es a pantalla completa (fuera del port): su voz de bienvenida sale aquí; si no, el saludo de siempre
             e.Saludado = Hablar("hola", false);
             if (!e.Saludado) Decir(P.MensajeEntrada(prev));

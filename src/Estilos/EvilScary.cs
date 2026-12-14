@@ -28,6 +28,90 @@ namespace Exe
         static Random Rnd_ => App.Rnd;
 
         public override void Entrar() { Reset(); }
+
+        // ================= Transicion-Evil: la pantalla de la RONDA ESPECIAL, sincronizada con el reloj =================
+        class Cierra : IDisposable { public Action A; public void Dispose() { A?.Invoke(); } }
+        const int EiRuleta = 400, EiRevela = 2600, EiMensaje = 5200, EiBote1 = 6600, EiBote2 = 7400, EiBote3 = 8200, EiSusto = 9000, EiFin = 10300;
+        static readonly string[] EiModos = { "???", "ONE BOUNCE", "GUNSLINGER", "DOUBLE TROUBLE", "DIENATION", "???", "GOLF", "FRYBOMBER" };
+        Image eiFondo, eiSusto, eiEvil; int eiT0; readonly System.Collections.Generic.HashSet<string> eiHechos = new System.Collections.Generic.HashSet<string>();
+
+        static void DibujarRonda(Graphics g, int W, int H, string grande, string abajo, Color colGrande, double esc)
+        {
+            float bw = (float)(470 * esc), bh = (float)(150 * esc), bx = W / 2f - bw / 2, by = H / 2f - bh / 2 - 10;
+            using (var br = new SolidBrush(Color.FromArgb(235, 24, 18, 18))) g.FillRectangle(br, bx, by, bw, bh);
+            using (var pen = new Pen(C(170, 20, 30), (float)(3 * esc))) g.DrawRectangle(pen, bx, by, bw, bh);
+            using (var fm = new StringFormat { Alignment = StringAlignment.Center })
+            {
+                using (var f = FntP("Arial", (float)(17 * esc), FontStyle.Bold)) using (var b = new SolidBrush(C(120, 20, 26))) g.DrawString("SPECIAL ROUND!", f, b, new RectangleF(bx, (float)(by + 8 * esc), bw, (float)(30 * esc)), fm);
+                using (var f = FntP("Arial", (float)(34 * esc), FontStyle.Bold)) using (var b = new SolidBrush(colGrande)) g.DrawString(grande, f, b, new RectangleF(bx, (float)(by + 38 * esc), bw, (float)(60 * esc)), fm);
+                using (var f = FntP("Arial", (float)(10.5 * esc), FontStyle.Bold)) using (var b = new SolidBrush(C(200, 200, 200))) g.DrawString(abajo, f, b, new RectangleF(bx, (float)(by + 104 * esc), bw, (float)(40 * esc)), fm);
+            }
+        }
+
+        public override bool Intro(string msg)
+        {
+            eiFondo = Img(K.S("FondoImg")); eiSusto = Img(K.S("Susto")); eiEvil = Img(K.S("Gif"));
+            P.IRecursos.Add(new Cierra { A = () => { eiFondo?.Dispose(); eiSusto?.Dispose(); eiEvil?.Dispose(); eiFondo = eiSusto = eiEvil = null; } });
+            eiT0 = 0; eiHechos.Clear();
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                int ms = eiT0 > 0 ? Environment.TickCount - eiT0 : 0;
+                g.Clear(Color.Black);
+                if (ms < EiMensaje)
+                {
+                    if (eiFondo != null)
+                    {
+                        DibujarCubriendo(g, eiFondo, W, H, 1.05f, 0.5f, 0.5f);
+                        using (var br = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                    }
+                    double esc = Math.Min(1.0, 0.6 + ms / 600.0);
+                    if (ms < EiRevela)
+                    {
+                        string txt = ms < EiRuleta ? "???" : EiModos[(int)((ms - EiRuleta) / (70 + (ms - EiRuleta) / 18.0)) % EiModos.Length];
+                        DibujarRonda(g, W, H, txt, "What will it be?", C(170, 170, 170), esc);
+                    }
+                    else
+                    {
+                        double q = Math.Min(1.0, (ms - EiRevela) / 250.0), e2 = 1.25 - 0.25 * q;
+                        DibujarRonda(g, W, H, "EVIL SCARY", "The Evil Scary will eradicate anything in its path.", C(150, 20, 28), e2);
+                    }
+                }
+                else if (ms < EiSusto)
+                {
+                    if (eiFondo != null) { DibujarCubriendo(g, eiFondo, W, H, 1.1f, 0.5f, 0.5f); using (var br = new SolidBrush(Color.FromArgb(200, 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H); }
+                    double q = Math.Min(1.0, (ms - EiMensaje) / 400.0);
+                    using (var fm = new StringFormat { Alignment = StringAlignment.Center })
+                    using (var f = FntP("Arial", 26, FontStyle.Bold)) using (var b = new SolidBrush(Color.FromArgb((int)(255 * q), 220, 30, 40)))
+                        g.DrawString("IT IS EVIL AND SCARY", f, b, new RectangleF(0, 30, W, 50), fm);
+                    if (eiEvil != null && ms >= EiBote1)
+                    {
+                        int n = ms >= EiBote3 ? 3 : ms >= EiBote2 ? 2 : 1;
+                        int t0 = new[] { EiBote1, EiBote2, EiBote3 }[n - 1];
+                        double salto = Math.Sin(Math.Min(1.0, (ms - t0) / 250.0) * Math.PI) * 18;
+                        double ew = new[] { 140, 260, 470 }[n - 1], eh = ew * eiEvil.Height / eiEvil.Width;
+                        g.DrawImage(eiEvil, (float)(W / 2.0 - ew / 2), (float)(H * 0.62 + n * 25 - eh - salto), (float)ew, (float)eh);
+                    }
+                }
+                else if (eiSusto != null)
+                {
+                    double q = Math.Min(1.0, (ms - EiSusto) / 1200.0);
+                    DibujarCubriendo(g, eiSusto, W, H, (float)(1.0 + q * 0.2), 0.5f, 0.5f);
+                    using (var br = new SolidBrush(Color.FromArgb((int)(255 * q), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) eiT0 = Environment.TickCount;
+                int ms = Environment.TickCount - eiT0;
+                foreach (var ev in new[] { (EiRevela, "violin"), (EiMensaje, "susto"), (EiBote1, "lejos"), (EiBote2, "medio"), (EiBote3, "cerca"), (EiSusto, "grito") })
+                    if (ms >= ev.Item1 && eiHechos.Add(ev.Item2)) Sonido(ev.Item2);
+                if (ms > EiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
+                if (p > P.ITotal - 7) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(400, pintar, alTick, msg);
+            return true;
+        }
         public override void Salir() { es = null; if (susto != null) { susto.Dispose(); susto = null; } Sacudidor.Parar(); }
 
         void SonidoRebote() { double d = es.Dist; Sonido(d > 60 ? "lejos" : d > 30 ? "medio" : "cerca"); }

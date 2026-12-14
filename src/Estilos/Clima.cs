@@ -72,6 +72,76 @@ namespace Exe
         string Fmt(string clave, params object[] a) { var s = Az(clave); try { return string.Format(s, a); } catch { return s; } }
 
         public override void Entrar() { Reset().Pintado = ""; }
+
+        // ================= Transicion-Clima: la intro del videoclip (el reloj es el audio) =================
+        class Cierra : IDisposable { public Action A; public void Dispose() { A?.Invoke(); } }
+        const int WgCorteMs = 4500, WgSegundoDesde = 153000, WgDesfase = 60;
+        Image wiImg; (int n, int[] del) wiInfo; int wiMs, wiT0, wiFin = -1; bool wiSaltar;
+        System.Windows.Media.MediaPlayer wiAudio;
+
+        double WiMs()
+        {
+            if (wiT0 <= 0) return 0;
+            double ms = Environment.TickCount - wiT0;
+            if (wiAudio != null) { try { double pa = wiAudio.Position.TotalMilliseconds; if (pa > 0) ms = pa; } catch { } }
+            return ms;
+        }
+        void WiTerminar()
+        {
+            if (wiFin >= 0 || wiT0 <= 0) return;
+            double ms = Math.Min(WiMs(), wiMs); wiFin = (int)ms;
+            if (wiAudio != null) { try { wiAudio.Stop(); wiAudio.Close(); } catch { } wiAudio = null; }
+            double mv = ms < WgCorteMs ? ms : WgSegundoDesde + (ms - WgCorteMs);
+            musica.Off(); musica.Inicio = TimeSpan.FromMilliseconds(Math.Max(0.0, mv - WgDesfase)); musica.On(); musica.Inicio = TimeSpan.Zero;
+        }
+        public override void AlSaltarIntro() { wiSaltar = true; }
+
+        public override bool Intro(string msg)
+        {
+            wiImg = G.Img(K.S("IntroImg"));
+            wiInfo = wiImg != null ? G.GifInfo(wiImg) : (1, new[] { 100 });
+            wiMs = 0; foreach (var d in wiInfo.del) wiMs += d;
+            wiT0 = 0; wiSaltar = false; wiAudio = null; wiFin = -1;
+            P.IRecursos.Add(wiImg == null ? null : new Cierra { A = () => { var i = wiImg; wiImg = null; i.Dispose(); } });
+            P.IRecursos.Add(new Cierra { A = () => { WiTerminar(); } });
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.Clear(Color.Black);
+                var img = wiImg; if (img == null) return;
+                double ms = WiMs();
+                G.GifFrame(img, wiInfo, (int)Math.Max(0.0, Math.Min(ms, wiMs - 1)));
+                g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                double sc = Math.Max((double)W / img.Width, (double)H / img.Height), cw = img.Width * sc, ch = img.Height * sc;
+                g.DrawImage(img, (float)((W - cw) / 2), (float)((H - ch) / 2), (float)cw, (float)ch);
+                using (var br = new SolidBrush(G.C(170, 40, 48, 86))) g.FillRectangle(br, 0, 0, W, H);
+                double s = Math.Min((double)W / img.Width, (double)H / img.Height), vw = img.Width * s, vh = img.Height * s;
+                g.DrawImage(img, (float)((W - vw) / 2), (float)((H - vh) / 2), (float)vw, (float)vh);
+                double a = 0;
+                if (ms < 300) a = 1 - ms / 300.0;
+                double resta = wiMs - ms; if (resta < 400) a = 1 - resta / 400.0;
+                a = Math.Max(0.0, Math.Min(1.0, a));
+                if (a > 0) using (var br = new SolidBrush(G.C((int)(255 * a), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (wiSaltar || WiMs() >= wiMs) { WiTerminar(); if (P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1; }
+            };
+            wiT0 = Environment.TickCount;
+            if (App.Aj.Sonido)
+            {
+                try
+                {
+                    var mp = new System.Windows.Media.MediaPlayer();
+                    mp.Open(new Uri(App.Ruta(K.S("IntroAudio")))); mp.Volume = Math.Max(0.0, Math.Min(1.0, 0.5 * App.Aj.Volumen / 100.0)); mp.Play();
+                    wiAudio = mp; P.IReproductores.Add(mp);
+                }
+                catch { wiAudio = null; }
+            }
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            P.IClic = () => { wiSaltar = true; };
+            P.IOv.Cursor = Cursors.Hand;
+            return true;
+        }
         public override void Salir()
         {
             musica.Off();
@@ -257,7 +327,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             var e = Reset(); int ahora = Ahora;
-            musica.Tick();
+            if (!P.IntroActiva) musica.Tick();
             if (e.Pedido == null && (e.Consulta == 0 || ahora - e.Consulta > ConsultaMs)) Pedir();
             Revisar();
             if (!e.Avisado && e.Pedido == null && e.Consulta != 0) PrimerParte();
