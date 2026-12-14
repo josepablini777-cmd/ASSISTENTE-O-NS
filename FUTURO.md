@@ -5,6 +5,8 @@ Complementa a `CLAUDE.md`, que explica **cómo está hecho** el código actual. 
 
 > Estado: borrador del 14/12/2026, después de la v7.6. Se va completando según se decide.
 >
+> **Actualizado el 14/12/2026 (noche): el paso a C# está terminado.** Lo que ya está hecho va marcado con ✅. Lo que falta, con ⬜.
+>
 > **Hay dos versiones de este plan:** este archivo (para Claude, con los detalles por dentro) y `c00lgui - el futuro.docx` (para el usuario, en Word y en lenguaje sencillo). Si cambias el plan en uno, cámbialo también en el otro. Las decisiones que el usuario marque en el Word mandan.
 
 ## El rumbo
@@ -21,11 +23,12 @@ Antes de añadir algo: *¿esto le ahorra al usuario una web, un programa de pago
 
 ## El paso a C#
 
-- **Claude Code** está pasando c00lgui de PowerShell a **C#** en el proyecto **EXE** (`C:\Users\josea\repos\EXE`; el nombre es provisional). Ya están hechos el panel, las 40 skins en su versión básica, el aviso de epilepsia y las 4 herramientas. Lo especial de cada skin se está pasando ahora. El estado al día está en el `CLAUDE.md` de EXE.
+- ✅ **Terminado (14/12/2026).** Claude Code pasó c00lgui de PowerShell a **C#** en el proyecto **EXE** (`C:\Users\josea\repos\EXE`; el nombre es provisional; en GitHub, `ASSISTENTE-O-NS`, privado; la versión de PowerShell quedó en `ASSISTENTE-O-NS-legacy`). Están las 40 skins con sus intros, las 4 herramientas y todas las ventanas. El estado al día está en el `CLAUDE.md` de EXE.
 - **Las dos versiones conviven** hasta que la de C# iguale a la de PowerShell. No se borra la de PowerShell antes.
+- ✅ Las fases ya se pueden empezar (el paso a C# está terminado), siempre cuando el usuario lo pida.
 - **Nada de esta hoja de ruta se programa hasta que el paso a C# esté terminado**, y se hace solo en la versión de C#. En la de PowerShell, solo arreglos pequeños.
 - Quien haga el paso a C# **sí debe tener en cuenta la fase 0** (más abajo) desde ya.
-- Las dos comparten las carpetas de datos: `skins\`, `dialogos\`, `lore\`, `archivadas.txt`, y los formatos de `ajustes.txt` y `botones.txt`. Si se añaden ajustes nuevos, que la versión de PowerShell los ignore sin romperse.
+- **Ojo, ya no comparten carpeta:** EXE tiene su propia copia de `skins\`, `dialogos\`, `lore\` y `archivadas.txt` (un cambio en una no lo ve la otra). Los formatos de `ajustes.txt` y `botones.txt` siguen siendo los mismos; los ajustes nuevos de EXE (`AlCerrar`, `SonidosAzar`) la de PowerShell los ignora sin romperse.
 - Objetivo de la versión de C#: que **una skin nueva sea rellenar su carpeta y su JSON**. Es también la base del SDK para modders (punto 16).
 - **Decisión: la versión de PowerShell se jubila cuando la de C# funcione** (todas las skins y herramientas, y que el usuario la use a diario sin problemas).
 - Conviene llevar una lista de lo que ya está pasado a C# (hecho / a medias / pendiente), al estilo de `lore\estado.md`.
@@ -38,7 +41,7 @@ Antes de añadir algo: *¿esto le ahorra al usuario una web, un programa de pago
 - Qué revisar en la lite:
   - **La skin de c00lgui también viene de fuera:** es la estética de c00lkidd (Roblox) y su grupo en `$GruposSkins` es 'c00lkidd'. Para la lite: estética y textos propios, sin referencias a c00lkidd ni a Roblox (o con permiso).
   - **Textos de "hackeo":** "injecting...", "SYSTEM COMPROMISED", "pwned", errores falsos, la ventana que tiembla. En un programa que también cambia el DNS y analiza virus, eso asusta a los revisores y a los antivirus. En la lite, mantener el humor pero sin fingir que es un virus.
-  - **La animación de inactividad** (Arasaka, Lobotomy Corporation, Fortnite, aspirantes de otros juegos) y la intro del logo: sacarlas de la lite o rehacerlas con material propio.
+  - ✅ **La animación de inactividad** (Arasaka, Lobotomy Corporation, Fortnite…) ya no está en la versión de C#: el arranque es el logo de JOSEPABLINI CORPORATION y el vídeo del samurái con el logo c00lgui "AHORA EN C#". Para la lite, revisar ese vídeo (es de Cyberpunk 2077) y el logo.
   - **El descargador de YouTube/Spotify:** muchos sitios no lo aceptan. Según dónde se presente, la lite podría no traerlo, o traerlo como descarga opcional.
   - Sin `.vbs`: un `.exe` de la versión de C#, firmado si se puede.
 - Dónde se presentará: sin decidir (no corre prisa).
@@ -85,21 +88,21 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 
 | Cimiento | Para qué sirve después |
 |---|---|
-| **Skins como datos**: carpeta + JSON (+ mecánica aparte), sin tocar el código para añadir una | #16 SDK para modders |
-| **Lista central de acciones**: cada cosa que hace el panel (abrir un botón, descargar, comprimir, cambiar de skin, saltar intro…) es una "acción" con nombre, que se puede llamar desde cualquier sitio | #3 contar usos, #4 menú del icono, #11 voz, #14 IA/MCP |
-| **El programa puede vivir sin ventana** (la ventana se abre y se cierra, el programa sigue) | #4 segundo plano, #9 personaje en la barra |
-| **Las intros no bloquean la ventana** (capa encima que deja arrastrar) | #5 mover durante las intros |
-| **Extensiones**: cada herramienta (descargador, taller, IA, editor, 7-Zip, escáner, asset ripper…) es una pieza que se instala y se quita. Ajustes → **Descargas** las lista todas | lite, #6, #7, #15, menos espacio |
-| **Ajustes nuevos sin romper los viejos** (`ajustes.txt` compatible con la versión de PowerShell) | todos |
-| Pasar **Iniciar con Windows** (ya existe) | #1 |
+| ⬜ **Skins como datos**: carpeta + JSON (+ mecánica aparte), sin tocar el código para añadir una | #16 SDK para modders |
+| ⬜ **Lista central de acciones**: cada cosa que hace el panel (abrir un botón, descargar, comprimir, cambiar de skin, saltar intro…) es una "acción" con nombre, que se puede llamar desde cualquier sitio | #3 contar usos, #4 menú del icono, #11 voz, #14 IA/MCP |
+| ✅ **El programa puede vivir sin ventana** (la ventana se abre y se cierra, el programa sigue) | #4 segundo plano, #9 personaje en la barra |
+| ✅ **Las intros no bloquean la ventana** (capa encima que deja arrastrar) | #5 mover durante las intros |
+| ◐ **Extensiones** (hecho: Ajustes → Descargas con ver, bajar y borrar; falta: Actualizar, versión, espacio total y Actualizar todo): cada herramienta (descargador, taller, IA, editor, 7-Zip, escáner, asset ripper…) es una pieza que se instala y se quita. Ajustes → **Descargas** las lista todas | lite, #6, #7, #15, menos espacio |
+| ✅ **Ajustes nuevos sin romper los viejos** (`ajustes.txt` compatible con la versión de PowerShell) | todos |
+| ✅ Pasar **Iniciar con Windows** (ya existe) | #1 |
 
 ### Fase 1 · Fáciles (lo primero después del paso a C#)
 
 | # | Idea | Dificultad |
 |---|---|---|
-| 1 | Iniciar con Windows (arrancando escondido junto al reloj) | 🟢 |
-| 4 | Segundo plano con icono junto al reloj | 🟢 |
-| 5 | Mover la ventana durante las intros | 🟢 |
+| 1 | ✅ Iniciar con Windows (arrancando escondido junto al reloj) | 🟢 |
+| 4 | ✅ Segundo plano con icono junto al reloj (falta: "Cambiar de skin" en el menú, el icono de la skin y el globo al acabar una descarga) | 🟢 |
+| 5 | ✅ Mover la ventana durante las intros | 🟢 |
 | 2 | Elegir los kbps del MP3 | 🟢 |
 | 3 | Botones ordenados por uso | 🟢 |
 | 6 | Compresor / extractor (7-Zip) | 🟢 |
@@ -274,3 +277,17 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 
 - ¿Dónde se va a presentar la versión lite? (muy a futuro)
 - ¿Tiene NPU el PC del usuario? (Administrador de tareas → Rendimiento)
+
+## Ideas pequeñas (propuestas el 14/12/2026, sin decidir)
+
+Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuario las elija.
+
+| Idea | Dificultad | Notas |
+|---|---|---|
+| Skin al azar al abrir | 🟢 | casilla en Ajustes |
+| "No molestar" desde el icono del reloj | 🟢 | calla frases y sonidos 1 hora (para jugar) |
+| Cambiar de skin desde el icono del reloj | 🟢 | es lo que le falta al #4 |
+| Tecla para enseñar/esconder el panel | 🟢 | `RegisterHotKey`, por ejemplo Ctrl+Alt+C |
+| Arrastrar un archivo al panel | 🟢 | vídeo/foto → Taller o Editor |
+| README para GitHub | 🟢 | con capturas de las skins |
+| Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |

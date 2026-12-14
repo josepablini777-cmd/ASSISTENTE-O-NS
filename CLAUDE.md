@@ -173,9 +173,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - Escondido, se para todo lo de la skin (`Es.Salir`, timers) y las herramientas siguen.
   - "Abrir al encender" crea `ASSISTENTE-O-NS.lnk` en la carpeta Inicio con `--segundo-plano`.
   - En las pruebas: `Bandeja.Crear(false)` (icono invisible, sin globos) y `EXE_INICIO` (carpeta de Inicio falsa). Nunca toques la carpeta Inicio de verdad.
-- **Pendiente** (fase 0 de `FUTURO.md`; no programes nada de las fases 1-3 sin que el usuario lo pida):
-  - Separar `skins.json` en una carpeta por skin.
-  - Una lista central de acciones.
-  - Limpiar los `catch {}` vacíos.
-  - Medir la RAM y el arranque contra c00lgui (316 MB de media).
-  - Un README para GitHub.
+- **Ajustes > Descargas** (fase 0 "Extensiones", hecho a medias): ver, bajar y borrar el motor y las dos IA. Falta: Actualizar, la versión de cada una, el espacio total y "Actualizar todo".
+- **Kennyoung archivado** (lo pidió el usuario) y casilla "Sonidos que salen solos".
+- **Medido el 14/12/2026** (`pruebas\medir\medir.ps1`: las dos versiones fuera de la pantalla, sin sonido ni intros, skin c00lgui; memoria = la que se ve en el Administrador de tareas):
+  | | c00lgui (PowerShell) | EXE (C#) |
+  |---|---|---|
+  | Sale la ventana | ~1,9 s (5,9 s la primera vez) | ~0,2 s |
+  | Memoria en reposo | ~200 MB | ~58 MB |
+  | Tras pasar por las 40 skins | ~338 MB | ~101 MB |
+  | Con las 4 herramientas abiertas | ~418 MB | ~158 MB |
+
+## Futuro (lo que queda por hacer)
+El plan entero está en **`FUTURO.md`** (para Claude) y en `C:\Users\josea\Downloads\c00lgui - el futuro.docx` (para el usuario, en sencillo). Si cambias el plan en uno, cámbialo en el otro; lo que el usuario marque en el Word manda. Lo hecho está marcado con ✅. **No programes nada de esto sin que el usuario lo pida**, y de uno en uno.
+- **Fase 0 (cimientos que faltan):**
+  - Separar `skins.json` en una carpeta por skin (base del SDK para modders, #16).
+  - Una lista central de acciones (base de #3, del menú del icono, de la voz #11 y de la IA con MCP #14).
+  - Terminar Descargas: Actualizar, versiones, espacio total.
+- **Fase 1 (fáciles):** #2 elegir los kbps del MP3, #3 botones ordenados por uso, #6 compresor/extractor 7-Zip en el Taller, y lo que le falta al #4 (cambiar de skin desde el icono, icono de la skin, globo al acabar una descarga).
+- **Fase 2 (medias):** #7 escáner de virus, #8 DNS sin anuncios, #9 personaje sentado en la barra de tareas, #10 hablar con los personajes con IA, #11 comandos de voz.
+- **Fase 3 (difíciles):** #14 la IA hace cosas en el panel (MCP), #12 IA local, #13 NPU, #15 asset ripper, #16 SDK para modders.
+- **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, "no molestar", tecla rápida, arrastrar archivos al panel, README, copia de seguridad.
+- **Limpieza:** los `catch {}` vacíos (errores que se callan).
