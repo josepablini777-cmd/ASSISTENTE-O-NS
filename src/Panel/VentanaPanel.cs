@@ -377,6 +377,7 @@ namespace Exe
         }
 
         // ================= bocadillo: máquina de escribir =================
+        public bool TextoBloqueado => Environment.TickCount < twBloqueo;
         string twTexto = ""; int twPos, twTick, twInicio, twBloqueo; bool twForzar, textoManual;
         public bool Escribiendo => twPos < twTexto.Length;
         public void Decir(string texto, string cara = null)
