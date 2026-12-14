@@ -75,6 +75,7 @@ namespace Exe
             LlenarRuido(tvRuido);
             pb.Invalidate();
         }
+        public override void AlRomperse() { CorteSenal(10); Decir("¡Bzzzt! Interferencias... ¡ya está!"); }
         void CorteSenal(int ticks)
         {
             if (App.Aj.Epilepsia) return;   // modo seguro: sin estática

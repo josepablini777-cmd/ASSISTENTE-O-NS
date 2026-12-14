@@ -21,6 +21,7 @@ namespace Exe
         public override void AbreWeb(BotonDef b) => Decir($"> {b.Nombre} not found. redirecting to web...");
         public override void NoEncontrada(BotonDef b) => P.Glitch(6, $"> ERROR: {b.Nombre} resisted the hack");
         public override bool DecirHerramienta(string linea) { P.Glitch(3, linea); return true; }
+        public override void AlRomperse() => P.Glitch(8, "> error interceptado. todo bajo control.");
         public override void Idle(int r) { if (r < 50) P.Glitch(6, Azar(K.Idle)); else Decir(Azar(K.Idle)); }
     }
 }

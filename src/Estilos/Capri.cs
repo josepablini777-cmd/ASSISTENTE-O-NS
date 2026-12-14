@@ -134,6 +134,7 @@ namespace Exe
             return true;
         }
 
+        public override void AlRomperse() { Sonido("glitch"); Decir("Algo se ha roto, choom. No he sido yo. Bueno... una de mis mentes, quizá. Somos muchas."); }
         public override void Entrar()
         {
             foreach (var (nom, n) in new[] { ("hi_box", 24), ("screen_takeover", 16), ("box_cutins", 5) })

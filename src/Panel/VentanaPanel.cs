@@ -107,7 +107,7 @@ namespace Exe
         }
 
         // cualquier error de un timer o un clic se apunta y el panel sigue (en c00lgui: el glitch de "error interceptado")
-        public void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("panel", ex); } }
+        public void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("panel", ex); AlgoRoto(); } }
 
         static string LeerSkin()
         {

@@ -26,7 +26,7 @@ namespace Exe
             Application.SetCompatibleTextRenderingDefault(true);   // igual que PowerShell (GDI+): los textos parten las líneas como en c00lgui
             // cualquier error interno se apunta y el panel sigue (nunca la ventana de error de .NET)
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += (s, e) => App.Log("sin atrapar", e.Exception);
+            Application.ThreadException += (s, e) => { App.Log("sin atrapar", e.Exception); App.Panel?.AlgoRoto(); };
             AppDomain.CurrentDomain.UnhandledException += (s, e) => App.Log("sin atrapar (fatal)", e.ExceptionObject as Exception);
             using (var g = Graphics.FromHwnd(IntPtr.Zero)) App.DpiBase = g.DpiX / 96f;
             App.Aj = Ajustes.Cargar();

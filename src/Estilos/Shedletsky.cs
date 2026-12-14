@@ -344,6 +344,7 @@ namespace Exe
         }
         public override void AbreWeb(BotonDef b) => Decir($"¿No tienes {b.Nombre}? Te abro la web. ...Blame John.");
         public override void NoEncontrada(BotonDef b) => Blame();
+        public override void AlRomperse() => Blame();
         void Blame()
         {
             blame = Environment.TickCount; Sonido("boom");

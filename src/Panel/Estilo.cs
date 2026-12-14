@@ -24,7 +24,7 @@ namespace Exe
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class EstiloDeAttribute : Attribute { public string Nombre; public EstiloDeAttribute(string n) { Nombre = n; } }
 
-    public class Estilo
+    public partial class Estilo
     {
         // ---- registro: estilo -> clase ----
         static Dictionary<string, Type> tipos;
