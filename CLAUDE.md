@@ -55,6 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Panel\Discusion.cs` | Discusiones con invitados (clic derecho / idle): ventanita del invitado, charlas de `dialogos\`, efectos |
 | `Panel\Guia.cs` | Guía del panda (la primera vez que se abre) y `AplicarAjustesPanel()` |
 | `Panel\VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs` | Las ventanas de Ajustes |
+| `Panel\Bandeja.cs` | Segundo plano: icono junto al reloj (`Bandeja`, con menú), `Esconder`/`Reaparecer`/`CerrarConX`, arrancar escondido con `--segundo-plano` (lo usa el acceso directo de Inicio) y "solo uno abierto" (`Bandeja.SoyElPrimero`, Mutex + evento) |
 | `Panel\Roto.cs` | "Algo se ha roto": `AlgoRoto()` (como mucho cada 15 s) → `Estilo.AlRomperse()`, con una frase por estilo |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
 | `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |

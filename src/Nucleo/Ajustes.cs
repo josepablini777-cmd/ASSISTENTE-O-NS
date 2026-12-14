@@ -14,6 +14,7 @@ namespace Exe
         public bool Sonido = true; public int Volumen = 100; public bool Invitados = true; public bool Intros = true; public string Charla = "normal";
         public bool Encima = false; public double Tamano = 1.2; public int Opacidad = 100; public bool Posicion = true; public bool Inicio = false; public string X = ""; public string Y = "";
         public bool Guia = false;          // si ya se ha visto la guía del panda
+        public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
         public int AngelaDia = 1;          // día de Lobotomy Corporation en la skin de Angela

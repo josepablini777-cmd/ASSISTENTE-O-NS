@@ -12,10 +12,18 @@ namespace Exe
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
         [STAThread]
-        public static void Main()
+        public static void Main(string[] args)
         {
+            // solo uno abierto: si ya está (por ejemplo escondido junto al reloj), se enseña ese y este se cierra
+            if (!Bandeja.SoyElPrimero()) return;
             Iniciar();
-            Application.Run(App.Panel = new VentanaPanel());
+            var p = App.Panel = new VentanaPanel();
+            Bandeja.Crear();
+            // --segundo-plano = al encender el ordenador: solo el icono junto al reloj, sin aviso ni intro
+            if (Array.IndexOf(args, "--segundo-plano") >= 0) p.EsconderAlArrancar(); else p.Show();
+            var ctx = new ApplicationContext();
+            p.FormClosed += (s, e) => { Bandeja.Quitar(); ctx.ExitThread(); };
+            Application.Run(ctx);
         }
 
         // todo lo de antes de abrir la ventana (las pruebas lo usan sin el Application.Run)

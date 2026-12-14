@@ -56,7 +56,9 @@ namespace Exe
             Barra("Opacidad", "Opacidad", 40, 100);
             Casilla("Siempre encima de las demás ventanas", "Encima");
             Casilla("Recordar dónde dejé la ventana", "Posicion");
-            Casilla("Abrir al encender el ordenador", "Inicio");
+            Casilla("Abrir al encender (escondido junto al reloj)", "Inicio");
+            var alCerrar = Lista("Al pulsar la X", "AlCerrar", new[] { "Esconder junto al reloj", "Salir del todo" }, new object[] { "esconder", "salir" });
+            alCerrar.SelectedIndexChanged += (s, e) => Seguro(() => { Poner("AlCerrar", alCerrar.SelectedIndex == 1 ? "salir" : "esconder"); App.Aj.Guardar(); });
             // personalizar los botones del panel (orden y botones propios) y su tutorial
             var bEd = Boton("Editar botones...", 16, ajY + 6, 170, () => MostrarEditorBotones(), Amarillo);
             var bTu = Boton("Tutorial", 196, ajY + 6, 118, () => MostrarTutorial(), G.C(90, 90, 110));
@@ -168,10 +170,9 @@ namespace Exe
         {
             try
             {
-                var lnk = Path.Combine(CarpetaInicio, "c00lgui.lnk");
+                var lnk = Path.Combine(CarpetaInicio, "ASSISTENTE-O-NS.lnk");   // otro nombre que el de c00lgui, para no pisarse
                 if (si)
                 {
-                    if (File.Exists(lnk)) return;
                     Directory.CreateDirectory(CarpetaInicio);
                     var t = Type.GetTypeFromProgID("WScript.Shell"); object sh = Activator.CreateInstance(t);
                     object a = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
@@ -179,6 +180,7 @@ namespace Exe
                     var exe = Application.ExecutablePath;
                     ta.InvokeMember("TargetPath", BindingFlags.SetProperty, null, a, new object[] { exe });
                     ta.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, a, new object[] { App.Raiz });
+                    ta.InvokeMember("Arguments", BindingFlags.SetProperty, null, a, new object[] { "--segundo-plano" });   // arranca escondido junto al reloj
                     ta.InvokeMember("Save", BindingFlags.InvokeMethod, null, a, null);
                 }
                 else if (File.Exists(lnk)) File.Delete(lnk);

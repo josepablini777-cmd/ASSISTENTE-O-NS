@@ -152,7 +152,7 @@ namespace Exe
             sub.Location = new Point(k.Tiene("TituloImg") ? 166 : xTit + (int)(titulo.PreferredWidth / App.K) + 2, 26);
             foreach (var c in new Control[] { titulo, sub }) { c.MouseDown += RatonAbajo; c.MouseMove += RatonMueve; c.MouseUp += (s, e) => drag = false; }
 
-            var bCerrar = NuevoBoton("X", W - 40, 12, 28, 28); bCerrar.ForeColor = k.BarraBtnTexto; bCerrar.Click += (s, e) => Close();
+            var bCerrar = NuevoBoton("X", W - 40, 12, 28, 28); bCerrar.ForeColor = k.BarraBtnTexto; bCerrar.Click += (s, e) => CerrarConX();
             var bMin = NuevoBoton(k.Fuente == "Impact" ? "–" : "_", W - 74, 12, 28, 28); bMin.ForeColor = k.BarraBtnTexto; bMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
             var bSkins = NuevoBoton("Skins", W - 150, 12, 70, 28); bSkins.ForeColor = k.BarraBtnTexto;
             bSkins.Click += (s, e) => { if (Ocupado) return; ModoSkins = !ModoSkins; if (ModoSkins) PagSkins = PaginaDeSkin(SkinNombre); MostrarPagina(); };
