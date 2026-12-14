@@ -307,6 +307,7 @@ namespace Exe
                 LblPag.Text = $"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})";
                 return;
             }
+            if (Es.MostrarPaginaPropia()) return;
             if (Pagina >= TotalPaginas) Pagina = TotalPaginas - 1;
             int j = 0;
             foreach (var item in App.Botones.Skip(Pagina * PorPagina).Take(PorPagina))
@@ -335,6 +336,7 @@ namespace Exe
         // ================= abrir una app (Lanzar) =================
         public void Lanzar(BotonDef item)
         {
+            if (Es.AntesDeAbrir(item)) return;
             var k = Sk;
             if (item.Abrir.StartsWith("c00lgui:"))
             {

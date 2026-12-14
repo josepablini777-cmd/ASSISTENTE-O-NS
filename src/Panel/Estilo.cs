@@ -82,6 +82,8 @@ namespace Exe
         public virtual bool TextoHover => false;
 
         /// Al abrir una app con éxito (rama de Lanzar). $linea = frase de PorApp o Frases.
+        /// Antes de abrir una app: true = el estilo ya lo ha atendido y no se abre (el primer clic rompe la telaraña de Velvet).
+        public virtual bool AntesDeAbrir(BotonDef b) => false;
         public virtual void AlAbrirApp(BotonDef b, string linea) => Decir(linea);
         /// La app no está instalada y se abre su web.
         public virtual void AbreWeb(BotonDef b) => Decir($"{b.Nombre} no está instalado. Te abro la web. De nada.");
@@ -96,6 +98,9 @@ namespace Exe
         public virtual bool RatonAbajo(PointF p, MouseButtons b) => false;
         /// ¿Hay algo pulsable bajo el ratón? (para poner la mano)
         public virtual bool Pulsable(PointF p) => false;
+
+        /// Mostrar-Pagina: si la skin pone sus propios botones en la cuadrícula (la tienda de Sebastian), los crea y devuelve true.
+        public virtual bool MostrarPaginaPropia() => false;
 
         /// Cada 40 ms mientras la skin está puesta. dt = ms desde la última vez.
         public virtual void Tick(int dt) { }
