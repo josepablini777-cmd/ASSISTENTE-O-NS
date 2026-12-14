@@ -1,5 +1,5 @@
 // c00lgui (Estilo 'dod'): Pursuer, de Die of Death. Bosque de noche, zarpazos, sangre, aullido, acecho invisible (solo se ven
-// sus ojos verdes), presas y estamina. (La intro "Transicion-DoD" es una intro a pantalla completa: fuera de este port.)
+// sus ojos verdes), presas y estamina. Intro "Transicion-DoD": la presentación del juego y su logo.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -32,6 +32,50 @@ namespace Exe
             if (logo != null) { logo.Dispose(); logo = null; }
             Sacudidor.Parar();
             acechando = false; zarpas.Clear(); ondas.Clear(); gotas.Clear(); rojoFx = 0;
+        }
+
+        // ================= la intro (Transicion-DoD) =================
+        public override bool Intro(string msg)
+        {
+            var dGif = Img(K.S("IntroImg")); var dLogo = Img(K.S("TituloImg"));
+            var info = dGif != null ? GifInfo(dGif) : (1, new[] { 100 });
+            int dur = 0; foreach (var d in info.Item2) dur += d;
+            int dFin = (int)(Math.Min(4200, dur) / 45);
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                g.Clear(Color.Black);
+                if (dGif != null)
+                {
+                    int ms = Math.Min(p, dFin) * 45, ac = 0, fr = 0;
+                    for (int i = 0; i < info.Item1; i++) { ac += info.Item2[i]; if (ac > ms) { fr = i; break; } fr = i; }
+                    if (info.Item1 > 1) dGif.SelectActiveFrame(new System.Drawing.Imaging.FrameDimension(dGif.FrameDimensionsList[0]), fr);
+                    ImagenCubrir(g, dGif, 0, 0, W, H, 0.5f, 0.5f);
+                }
+                g.FillRectangle(Brushes.Black, 0, 0, W, 26); g.FillRectangle(Brushes.Black, 0, H - 26, W, 26);
+                if (p >= dFin)
+                {
+                    int q = p - dFin;
+                    using (var b = new SolidBrush(Color.FromArgb(Math.Min(200, q * 25), 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                    if (dLogo != null)
+                    {
+                        double esc = Math.Max(1.0, 2.2 - q * 0.25), lw = 420 * esc, lh = lw * dLogo.Height / dLogo.Width;
+                        int sx = 0; if (q < 6) sx = Rnd.Next(-6, 7);
+                        g.DrawImage(dLogo, (float)(W / 2.0 - lw / 2 + sx), (float)(80 - lh / 2 + 30), (float)lw, (float)lh);
+                    }
+                    const string fr2 = "\"AHH, FRESH MEAT!\"";
+                    if (q >= 5) TextoContorno(g, fr2, "Arial Black", 30, W / 2f - AnchoTexto(fr2, "Arial Black", 30) / 2, 200, C(255, 52, 41), 6);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("intro");
+                if (p == dFin) Sonido("aullido");
+                if (p > dFin + 22) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(dFin + 28, pintar, alTick, msg);
+            P.IRecursos.Add(dGif); P.IRecursos.Add(dLogo);
+            return true;
         }
 
         // ================= la caza =================

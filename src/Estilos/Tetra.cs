@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'pop'): Tetra (YonKaGor). El escritorio de JOSEPABLINI OS con la ventana de Pandacord (la llamada), el Lanzador a la
 // izquierda, mensajes de "neems", No molestar cada cuatro clics, su cámara que baila y la canción de fondo.
-// (La intro "Transicion-Pop" y su BIOS son una intro a pantalla completa: fuera de este port.)
+// Intro "Transicion-Pop": BIOS, logo de arranque, bienvenido, escritorio, Pandacord y la llamada de Tetra.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -116,6 +116,220 @@ namespace Exe
             using (var f = FntP(fam, pt, st)) using (var b = new SolidBrush(c)) g.DrawString(t, f, b, x, y);
         }
 
+        // ================= la intro (Transicion-Pop): el ordenador arranca, BIOS, logo, bienvenido, escritorio, Pandacord y la llamada =================
+        const int PiLogo = 2400, PiBienvenido = 6000, PiEscritorio = 7400, PiMueve = 7700, PiClic1 = 9100, PiClic2 = 9260, PiApp = 9500,
+                  PiLlamada = 11300, PiMueve2 = 12000, PiAcepta = 13100, PiMusica = 13400, PiFin = 14400;
+        static readonly string[] PcBios = { "JOSEPABLINI CORPORATION  BIOS v6.66", "Copyright (C) 2026, JOSEPABLINI Corp.", "", "CPU: Pentium(R) Nightcore @ 166 BPM", "Memoria: {0}K OK",
+            "Detectando unidades... CD-ROM (lleno de CDs)", "Detectando cables de neón... 47 OK", "Detectando nightcore... OK", "", "Arrancando JOSEPABLINI OS..." };
+        int piT0; readonly HashSet<string> piHechos = new HashSet<string>();
+
+        class Cierra : IDisposable { public Action A; public void Dispose() { A?.Invoke(); } }
+
+        // In-Sonar: suena un archivo suelto de la intro (SALTAR lo corta)
+        void InSonar(string ruta, double vol)
+        {
+            if (!App.Aj.Sonido) return;
+            try
+            {
+                var mp = new System.Windows.Media.MediaPlayer(); mp.Open(new Uri(App.Ruta(ruta)));
+                mp.Volume = Math.Max(0.0, Math.Min(1.0, vol * App.Aj.Volumen / 100.0)); mp.Play();
+                P.IReproductores.Add(mp); P.IRecursos.Add(new Cierra { A = () => { try { mp.Close(); } catch { } } });
+            }
+            catch (Exception ex) { App.Log("tetra intro sonido", ex); }
+        }
+        // Tetra-Intro-Terminar: al acabar el arranque (o al saltarlo) empieza la llamada: su canción desde el principio
+        void IntroTerminar() { if (!musica.Activa) musica.On(); }
+
+        static void Cursor(Graphics g, double x, double y)
+        {
+            var pt = new[] { new PointF((float)x, (float)y), new PointF((float)x, (float)(y + 17)), new PointF((float)(x + 4.5), (float)(y + 13)), new PointF((float)(x + 8), (float)(y + 20)),
+                new PointF((float)(x + 10.5), (float)(y + 19)), new PointF((float)(x + 7), (float)(y + 12)), new PointF((float)(x + 12.5), (float)(y + 12)) };
+            g.FillPolygon(Brushes.White, pt); using (var pn = new Pen(Color.Black, 1.2f)) g.DrawPolygon(pn, pt);
+        }
+        void Icono(Graphics g, float x, float y, string tipo, string txt, bool sel)
+        {
+            if (sel) using (var b = new SolidBrush(C(110, 90, 140, 255))) g.FillRectangle(b, x - 8, y - 4, 60, 64);
+            switch (tipo)
+            {
+                case "pc":
+                    using (var b = new SolidBrush(C(200, 200, 210))) g.FillRectangle(b, x + 6, y, 32, 24);
+                    using (var b = new SolidBrush(C(40, 90, 200))) g.FillRectangle(b, x + 9, y + 3, 26, 17);
+                    using (var b = new SolidBrush(C(170, 170, 180))) g.FillRectangle(b, x + 14, y + 25, 16, 6);
+                    break;
+                case "papelera":
+                    using (var b = new SolidBrush(C(190, 200, 215))) g.FillRectangle(b, x + 11, y + 6, 22, 26);
+                    using (var b = new SolidBrush(C(150, 160, 180))) g.FillRectangle(b, x + 8, y + 2, 28, 5);
+                    using (var b = new SolidBrush(C(140, 150, 170))) for (int i = 0; i < 3; i++) g.FillRectangle(b, x + 15 + i * 6, y + 10, 2, 18);
+                    break;
+                case "app": { var lg = PcImg(@"skins\tetra\pandacord.png"); if (lg != null) g.DrawImage(lg, x + 4, y, 36, 36); break; }
+            }
+            using (var fm = new StringFormat { Alignment = StringAlignment.Center }) using (var f = FntP("Tahoma", 8))
+            {
+                g.DrawString(txt, f, Brushes.Black, new RectangleF(x - 13, y + 39, 72, 16), fm);
+                g.DrawString(txt, f, Brushes.White, new RectangleF(x - 14, y + 38, 72, 16), fm);
+            }
+        }
+        // la bandera de JOSEPABLINI OS: cuatro ventanitas de colores que ondean (parodia)
+        static void Bandera(Graphics g, double cx, double cy, double tam, double ms)
+        {
+            var cols = new[] { C(255, 92, 190), C(90, 230, 250), C(150, 255, 190), C(255, 214, 120) };
+            for (int i = 0; i < 4; i++)
+            {
+                int col = i % 2, fil = i / 2;
+                double x0 = cx - tam + col * (tam + 3), y0 = cy - tam + fil * (tam + 3);
+                var pts = new List<PointF>();
+                for (int k = 0; k <= 8; k++) { double xx = x0 + tam * k / 8.0; pts.Add(new PointF((float)xx, (float)(y0 + Math.Sin((xx - cx) / 14.0 + ms / 260.0) * 4))); }
+                for (int k = 8; k >= 0; k--) { double xx = x0 + tam * k / 8.0; pts.Add(new PointF((float)xx, (float)(y0 + tam + Math.Sin((xx - cx) / 14.0 + ms / 260.0) * 4))); }
+                using (var b = new SolidBrush(cols[i])) g.FillPolygon(b, pts.ToArray());
+            }
+        }
+        static void Txt(Graphics g, string t, string fam, double pt, FontStyle st, Brush b, float x, float y) { using (var f = FntP(fam, pt, st)) g.DrawString(t, f, b, x, y); }
+        static void TxtR(Graphics g, string t, string fam, double pt, FontStyle st, Color c, RectangleF r, StringFormat fm)
+        { using (var f = FntP(fam, pt, st)) using (var b = new SolidBrush(c)) g.DrawString(t, f, b, r, fm); }
+
+        public override bool Intro(string msg)
+        {
+            piT0 = 0; piHechos.Clear();
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                double ms = piT0 > 0 ? Environment.TickCount - piT0 : 0;
+                g.Clear(Color.Black);
+                if (ms < PiLogo)
+                {
+                    // 1) la BIOS: líneas de texto que van saliendo
+                    int n = Math.Min(PcBios.Length, 1 + (int)(ms / 210));
+                    using (var fu = FntP("Consolas", 10)) using (var rosa = new SolidBrush(C(255, 92, 190)))
+                    {
+                        for (int i = 0; i < n; i++)
+                        {
+                            string lin = PcBios[i];
+                            if (lin.Contains("{0}")) { int mem = (int)Math.Max(0.0, Math.Min(655360.0, 655360 * (ms - 800) / 700.0)); lin = string.Format(lin, mem - mem % 1024); }
+                            g.DrawString(lin, fu, i == 0 ? (Brush)rosa : Brushes.LightGray, 18, 14 + i * 17);
+                        }
+                    }
+                    if ((int)(ms / 300) % 2 == 0) g.FillRectangle(Brushes.LightGray, 18, 18 + n * 17, 9, 3);
+                    var lg = PcImg(@"skins\tetra\pandacord.png"); if (lg != null) g.DrawImage(lg, W - 90, 14, 70, 70);
+                }
+                else if (ms < PiBienvenido)
+                {
+                    // 2) el logo de arranque con su barra de carga de tres bloques
+                    double q = ms - PiLogo; int a = (int)(255 * Math.Min(1.0, q / 500.0));
+                    Bandera(g, W / 2.0 - 120, H / 2.0 - 30, 30, ms);
+                    Txt(g, "JOSEPABLINI", "Arial", 11, FontStyle.Bold, Brushes.White, W / 2f - 74, H / 2f - 64);
+                    Txt(g, "OS", "Arial Black", 34, FontStyle.Regular, Brushes.White, W / 2f - 78, H / 2f - 50);
+                    using (var b = new SolidBrush(C(255, 140, 60))) Txt(g, "nightcore", "Arial", 22, FontStyle.Bold | FontStyle.Italic, b, W / 2f + 4, H / 2f - 40);
+                    using (var b = new SolidBrush(C(200, 200, 210))) Txt(g, "edition", "Arial", 9, FontStyle.Italic, b, W / 2f + 104, H / 2f - 8);
+                    float bx = W / 2f - 80, by = H / 2f + 40;
+                    using (var pn = new Pen(C(180, 180, 190), 1.5f)) using (var rr = RutaRedonda(bx, by, 160, 14, 4)) g.DrawPath(pn, rr);
+                    g.SetClip(new RectangleF(bx + 2, by + 2, 156, 10));
+                    double pos = ((q / 9.0) % 200) - 40;
+                    for (int i = 0; i < 3; i++) Degradado(g, (float)(bx + pos + i * 11), by + 2, 9, 10, C(140, 200, 255), C(40, 90, 220), 90);
+                    g.ResetClip();
+                    Txt(g, "Copyright © JOSEPABLINI Corporation", "Arial", 7.5, FontStyle.Regular, Brushes.Gray, 14, H - 22);
+                    Txt(g, "JOSEPABLINI", "Arial", 9, FontStyle.Bold | FontStyle.Italic, Brushes.White, W - 100, H - 24);
+                    if (q < 500) using (var b = new SolidBrush(Color.FromArgb(255 - a, 0, 0, 0))) g.FillRectangle(b, 0, 0, W, H);
+                }
+                else if (ms < PiEscritorio)
+                {
+                    // 3) "bienvenido", con tu nombre de usuario
+                    Degradado(g, 0, 0, W, H, C(40, 30, 120), C(90, 60, 200), 0);
+                    using (var b = new SolidBrush(C(20, 14, 70))) { g.FillRectangle(b, 0, 0, W, 40); g.FillRectangle(b, 0, H - 40, W, 40); }
+                    using (var b = new SolidBrush(C(255, 140, 60))) g.FillRectangle(b, 0, 40, W, 2);
+                    using (var b = new SolidBrush(C(120, 170, 255))) g.FillRectangle(b, 0, H - 42, W, 2);
+                    Txt(g, "bienvenido", "Arial", 34, FontStyle.Bold | FontStyle.Italic, Brushes.White, W / 2f - 150, H / 2f - 40);
+                    Circulo(g, FotoUsuario(), W / 2f - 210, H / 2f - 36, 48);
+                    using (var b = new SolidBrush(C(220, 225, 255))) Txt(g, PcUsuario, "Arial", 11, FontStyle.Bold, b, W / 2f - 146, H / 2f + 14);
+                }
+                else
+                {
+                    // 4) el escritorio (y luego Pandacord encima)
+                    var fon = PcImg(@"skins\tetra\escritorio.jpg");
+                    if (fon != null) DibujarCubriendo(g, fon, W, H, 1.0f, 0.5f, 0.45f);
+                    Degradado(g, 0, 0, W, 30, C(235, 12, 10, 36), C(235, 44, 20, 86), 0);
+                    using (var b = new SolidBrush(C(255, 92, 190))) g.FillRectangle(b, 0, 30, W, 2);
+                    var lg = PcImg(@"skins\tetra\pandacord.png"); if (lg != null) g.DrawImage(lg, 5, 3, 24, 24);
+                    Txt(g, "inicio", "Tahoma", 9, FontStyle.Bold, Brushes.White, 32, 7);
+                    Txt(g, DateTime.Now.ToString("HH:mm"), "Tahoma", 9, FontStyle.Regular, Brushes.White, W - 50, 7);
+                    bool sel = ms >= PiClic1;
+                    Icono(g, 24, 50, "pc", "Mi PC", false);
+                    Icono(g, 24, 124, "papelera", "Papelera", false);
+                    Icono(g, 24, 198, "app", "Pandacord", sel);
+                    if (ms >= PiApp)
+                    {
+                        float vw = 300, vh = 190, vx = (W - vw) / 2, vy = (H - vh) / 2 + 12;
+                        double q = Math.Min(1.0, (ms - PiApp) / 220.0), esc = 0.8 + 0.2 * q;
+                        var gs = g.Save(); g.TranslateTransform(W / 2f, vy + vh / 2); g.ScaleTransform((float)esc, (float)esc); g.TranslateTransform(-W / 2f, -vy - vh / 2);
+                        using (var rr = RutaRedonda(vx + 5, vy + 6, vw, vh, 10)) using (var b = new SolidBrush(C(120, 0, 0, 0))) g.FillPath(b, rr);
+                        using (var rr = RutaRedonda(vx, vy, vw, vh, 10)) using (var b = new SolidBrush(C(40, 34, 56))) g.FillPath(b, rr);
+                        using (var fm = new StringFormat { Alignment = StringAlignment.Center })
+                        {
+                            if (ms < PiLlamada)
+                            {
+                                // 5) la pantalla de carga de Pandacord: el logo da saltitos y gira un poco
+                                double tq = ms - PiApp;
+                                var gl = g.Save(); g.TranslateTransform(W / 2f, (float)(vy + 70 - Math.Abs(Math.Sin(tq / 180.0)) * 10)); g.RotateTransform((float)(Math.Sin(tq / 230.0) * 14));
+                                if (lg != null) g.DrawImage(lg, -36, -36, 72, 72);
+                                g.Restore(gl);
+                                string txt = new[] { "Buscando actualizaciones...", "Despertando al panda...", "Iniciando..." }[Math.Min(2, (int)(tq / 620))];
+                                TxtR(g, txt, "Segoe UI", 10, FontStyle.Bold, C(230, 228, 240), new RectangleF(vx, vy + 124, vw, 20), fm);
+                                TxtR(g, "Pandacord", "Segoe UI", 8, FontStyle.Regular, C(150, 145, 170), new RectangleF(vx, vy + 150, vw, 20), fm);
+                            }
+                            else
+                            {
+                                // 6) llamada entrante de Tetra
+                                double tq = ms - PiLlamada;
+                                for (int r = 0; r < 3; r++)
+                                {
+                                    double qq = ((tq / 1200.0) + r / 3.0) % 1.0, d = 70 + qq * 70;
+                                    using (var pn = new Pen(C((int)(200 * (1 - qq)), 60, 220, 120), 2.5f)) g.DrawEllipse(pn, (float)(W / 2.0 - d / 2), (float)(vy + 56 - d / 2), (float)d, (float)d);
+                                }
+                                Circulo(g, PcImg(@"skins\tetra\avatar.png"), W / 2f - 34, vy + 22, 68);
+                                TxtR(g, "Tetra", "Segoe UI", 12, FontStyle.Bold, Color.White, new RectangleF(vx, vy + 96, vw, 22), fm);
+                                TxtR(g, ms < PiAcepta ? "te está llamando..." : "Conectando...", "Segoe UI", 9, FontStyle.Regular, C(170, 165, 190), new RectangleF(vx, vy + 118, vw, 18), fm);
+                                if (ms < PiAcepta)
+                                {
+                                    using (var b = new SolidBrush(C(237, 66, 82))) g.FillEllipse(b, W / 2f - 60, vy + 144, 34, 34);
+                                    using (var b = new SolidBrush(C(60, 200, 110))) g.FillEllipse(b, W / 2f + 26, vy + 144, 34, 34);
+                                    Txt(g, "✕", "Segoe UI Symbol", 12, FontStyle.Bold, Brushes.White, W / 2f - 52, vy + 148);
+                                    Txt(g, "✆", "Segoe UI Symbol", 13, FontStyle.Bold, Brushes.White, W / 2f + 33, vy + 147);
+                                }
+                            }
+                        }
+                        g.Restore(gs);
+                    }
+                    // el cursor: va al icono de Pandacord, hace doble clic y luego va a "aceptar"
+                    double[] c0 = { 420, 210 }, c1 = { 46, 216 }, c2 = { W / 2.0 + 43, (H - 190) / 2.0 + 12 + 161 };
+                    double cx, cy, qc;
+                    if (ms < PiMueve) { cx = c0[0]; cy = c0[1]; }
+                    else if (ms < PiClic1) { qc = Math.Min(1.0, (ms - PiMueve) / (PiClic1 - 300 - PiMueve)); qc = qc * qc * (3 - 2 * qc); cx = c0[0] + (c1[0] - c0[0]) * qc; cy = c0[1] + (c1[1] - c0[1]) * qc; }
+                    else if (ms < PiMueve2) { cx = c1[0]; cy = c1[1]; }
+                    else { qc = Math.Min(1.0, (ms - PiMueve2) / (PiAcepta - 300 - PiMueve2)); qc = qc * qc * (3 - 2 * qc); cx = c1[0] + (c2[0] - c1[0]) * qc; cy = c1[1] + (c2[1] - c1[1]) * qc; }
+                    Cursor(g, cx, cy);
+                    if (ms < PiEscritorio + 400) using (var b = new SolidBrush(Color.FromArgb((int)(255 * (1 - (ms - PiEscritorio) / 400.0)), 90, 60, 200))) g.FillRectangle(b, 0, 0, W, H);
+                }
+                if (ms > PiFin - 500) using (var b = new SolidBrush(Color.FromArgb((int)(255 * Math.Min(1.0, (ms - PiFin + 500) / 500.0)), 14, 10, 40))) g.FillRectangle(b, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) piT0 = Environment.TickCount;
+                int ms = Environment.TickCount - piT0;
+                Action<string, int, string, double> una = (clave, cuando, ruta, vol) => { if (ms >= cuando && piHechos.Add(clave)) InSonar(ruta, vol); };
+                una("bios", 150, @"skins\tetra\bios.wav", 0.6);
+                una("inicio", PiBienvenido, @"skins\tetra\inicio.wav", 0.9);
+                una("c1", PiClic1, @"skins\tetra\clic.wav", 0.8);
+                una("c2", PiClic2, @"skins\tetra\clic.wav", 0.8);
+                una("tono1", PiLlamada, @"skins\tetra\tono.wav", 0.8);
+                una("c3", PiAcepta, @"skins\tetra\clic.wav", 0.8);
+                una("unirse", PiAcepta + 120, @"skins\tetra\unirse.wav", 0.9);
+                if (ms >= PiMusica && piHechos.Add("musica")) IntroTerminar();
+                if (ms > PiFin && P.IPaso < P.ITotal - 2) P.IPaso = P.ITotal - 2;
+            };
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            P.IDespues = () => { pcIni = Environment.TickCount; IntroTerminar(); Decir(Azar(K.Hola)); };
+            return true;
+        }
+
         // ================= mensajes y clics =================
         bool Mensaje()
         {
@@ -162,7 +376,7 @@ namespace Exe
             while (acc >= 50)
             {
                 acc -= 50;
-                musica.Tick();
+                if (!P.Transicion || musica.Activa) musica.Tick();
                 if (popBaila > 0) popBaila--;
                 if (popNoti != null) { popNoti.T--; if (popNoti.T <= 0) popNoti = null; }
                 if (popFx > 0) popFx--;

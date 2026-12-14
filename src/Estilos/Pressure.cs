@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'pressure'): Sebastian Solace, el vendedor de Pressure. Pasillo inundado del Hadal Blacksite, mostrador, tienda
 // (los objetos ocupan la cuadrícula de botones), investigación al abrir apps, enfado y destello del Flash Beacon.
-// (La intro "Transicion-Vent" es una intro a pantalla completa: fuera de este port.)
+// Intro "Transicion-Vent": gateamos por la ventilación y se abre la rejilla de su tienda.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -59,6 +59,74 @@ namespace Exe
             // Flash Beacon: no hay dibujo en la wiki, así que es un faro amarillo
             using (var b = new SolidBrush(C(255, 220, 80))) g.FillEllipse(b, x + s * 0.2f, y + s * 0.15f, s * 0.6f, s * 0.6f);
             using (var b = new SolidBrush(C(60, 64, 70))) g.FillRectangle(b, x + s * 0.3f, y + s * 0.62f, s * 0.4f, s * 0.3f);
+        }
+
+        // ================= la intro (Transicion-Vent) =================
+        public override bool Intro(string msg)
+        {
+            var vFondo = Img(K.S("IntroImg")); var vTienda = Img(K.S("FondoImg")); var vSeb = Img(K.S("Gif"));
+            string linea = "SEBASTIAN: " + Azar(K.L("Respiradero"));
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                float cx = W / 2f, cy = H / 2f;
+                if (p < 34)
+                {
+                    double z = 1.0 + p * 0.04, bob = Math.Sin(p * 0.9) * 7;
+                    if (vFondo != null) ImagenCubrir(g, vFondo, (float)((W - W * z) / 2), (float)((H - H * z) / 2 + bob), (float)(W * z), (float)(H * z), 0.5f, 0.55f); else g.Clear(C(20, 6, 6));
+                    float ix = 150 + (p % 6) * 2, iy = 70;
+                    using (var m = new SolidBrush(C(235, 20, 22, 26))) using (var lin = new Pen(C(60, 64, 70), 3))
+                    {
+                        g.FillPolygon(m, new[] { new PointF(0, 0), new PointF(W, 0), new PointF(W - ix, iy), new PointF(ix, iy) });
+                        g.FillPolygon(m, new[] { new PointF(0, H), new PointF(W, H), new PointF(W - ix, H - iy), new PointF(ix, H - iy) });
+                        g.DrawLine(lin, 0, 0, ix, iy); g.DrawLine(lin, W, 0, W - ix, iy); g.DrawLine(lin, 0, H, ix, H - iy); g.DrawLine(lin, W, H, W - ix, H - iy);
+                        for (int i = 0; i < 6; i++) { double d = (i * 0.17 + p * 0.03) % 1.0; float rx = (float)(ix * (1 - d)), ry = (float)(iy * (1 - d)); g.DrawLine(lin, rx, H - ry, W - rx, H - ry); }
+                    }
+                    using (var mask = new GraphicsPath(FillMode.Alternate))
+                    {
+                        mask.AddRectangle(new RectangleF(-10, -10, W + 20, H + 20)); mask.AddEllipse((float)(cx - 170), (float)(cy - 110 + bob), 340, 220);
+                        using (var b = new SolidBrush(C(225, 0, 0, 0))) g.FillPath(b, mask);
+                    }
+                    TextoContorno(g, "*Gateando por la ventilación...*", "Bahnschrift", 16, 20, H - 34, C(220, 240, 245), 3);
+                }
+                else
+                {
+                    if (vTienda != null) ImagenCubrir(g, vTienda, 0, 0, W, H, 0.0f, 0.45f); else g.Clear(C(8, 10, 14));
+                    using (var b = new SolidBrush(C(90, 0, 10, 16))) g.FillRectangle(b, 0, 0, W, H);
+                    if (vSeb != null && p >= 40)
+                    {
+                        double t = Math.Min(1.0, (p - 40) / 10.0), e = 1 - Math.Pow(1 - t, 3);
+                        double sh = H * 0.92, sw = vSeb.Width * sh / vSeb.Height;
+                        g.DrawImage(vSeb, (float)(W + 20 - e * (sw + 80)), (float)(H - sh + 8 + Math.Sin(p / 3.0) * 3), (float)sw, (float)sh);
+                    }
+                    if (p < 46)
+                    {
+                        float sube = Math.Max(0, (p - 36) * 34);
+                        using (var rej = new SolidBrush(C(50, 54, 60))) using (var bor = new Pen(C(22, 24, 28), 3))
+                        {
+                            using (var b = new SolidBrush(C(200, 0, 0, 0))) g.FillRectangle(b, 0, 0 - sube, W, H);
+                            for (int y = 10; y < H; y += 22) { g.FillRectangle(rej, 30, y - sube, W - 60, 12); g.DrawRectangle(bor, 30, y - sube, W - 60, 12); }
+                        }
+                        using (var pn = new Pen(C(70, 74, 80), 10)) g.DrawRectangle(pn, 20, 5 - sube, W - 40, H - 10);
+                    }
+                    if (p >= 48)
+                    {
+                        using (var b = new SolidBrush(C(215, 4, 6, 8))) g.FillRectangle(b, 30, H - 52, W - 60, 40);
+                        using (var b = new SolidBrush(C(70, 190, 200))) g.FillRectangle(b, 30, H - 52, 4, 40);
+                        int n = Math.Min(linea.Length, (p - 48) * 3);
+                        using (var f = FntP("Bahnschrift", 12, FontStyle.Bold)) using (var b = new SolidBrush(C(235, 245, 248))) g.DrawString(linea.Substring(0, n), f, b, 44, H - 46);
+                    }
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("conducto");
+                if (p == 35) Sonido("rejilla");
+                if (p > 70) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(76, pintar, alTick, msg);
+            P.IRecursos.Add(vFondo); P.IRecursos.Add(vTienda); P.IRecursos.Add(vSeb);
+            return true;
         }
 
         // ================= tienda =================

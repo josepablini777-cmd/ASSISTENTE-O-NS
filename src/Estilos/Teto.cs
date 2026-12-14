@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'teto'): Kasane Teto, BIRDBRAIN. El videoclip (fotos de skins\teto\<escena>\NNN.jpg a 10 fps) en un marco blanco,
 // pajaritos que se posan en el borde (el quinto es BIRDBRAIN), voz según lo que dice, canción de fondo y botones blancos y rojos.
-// (La intro "Transicion-Teto" es una intro a pantalla completa: fuera de este port.)
+// Intro "Transicion-Teto": el videoclip entero en un marco blanco con la canción, la bandada y el cartel final.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -44,7 +44,7 @@ namespace Exe
         public override void Entrar() { }
         public override void Salir()
         {
-            musica.Off();
+            musica.Off(); if (tiImg != null) { tiImg.Dispose(); tiImg = null; }
             if (tetoImg != null) { tetoImg.Dispose(); tetoImg = null; }
             tetoClave = ""; tv = null;
             pajaros.Clear(); birdbrains = 0;
@@ -61,7 +61,120 @@ namespace Exe
                 if (h >= 6 && h < 13) m = "¡Good morning! ...es \"buenos días\" en inglés. ¡Buenos días!";
                 else if (h >= 21 || h < 6) m = "¡Good night! ...ah, no, que acabas de llegar. ¡Buenas noches igual! ¿No deberías dormir?";
             }
-            Decir(string.IsNullOrEmpty(m) ? P.MensajeEntrada(prev) : m);
+            var msg = string.IsNullOrEmpty(m) ? P.MensajeEntrada(prev) : m;
+            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            Decir(msg);
+        }
+
+        // ================= la intro (Transicion-Teto) =================
+        // el videoclip entero en un marco blanco sobre el rosa de rayas, con la canción (fotos en skins\teto\intro\NNN.jpg, 100 ms cada una)
+        const int TiPaso = 100, TiSalto = 5920, TiEstribillo = 37380, TiTitulo = 12600, TiFin = 15600, TiFotos = 159, TiMW = 512, TiMH = 288;
+        int tiT0; Image tiImg; string tiClave = ""; bool tiSalto;
+
+        Image IntroFoto(int idx)
+        {
+            string clave = idx.ToString();
+            if (clave != tiClave)
+            {
+                var nueva = Img(@"skins\teto\intro\" + idx.ToString("000") + ".jpg");
+                if (nueva != null) { if (tiImg != null) tiImg.Dispose(); tiImg = nueva; tiClave = clave; }
+            }
+            return tiImg;
+        }
+        // milisegundos de la intro según la canción (después del salto, la canción va por el estribillo)
+        double IntroMs()
+        {
+            double ms = tiT0 > 0 ? Environment.TickCount - tiT0 : 0;
+            if (musica.Activa)
+            {
+                double pm = musica.Posicion.TotalMilliseconds;
+                if (pm >= TiEstribillo - 500) ms = TiSalto + (pm - TiEstribillo); else if (pm > 100 && pm < TiSalto + 400) ms = pm;
+            }
+            return ms;
+        }
+
+        public override bool Intro(string msg)
+        {
+            tiT0 = 0; tiClave = ""; tiSalto = false;
+            if (tiImg != null) { tiImg.Dispose(); tiImg = null; }
+            var r = new Random(11);
+            var bandada = new List<double[]>();   // D, Y, V, E, F
+            for (int i = 0; i < 18; i++) bandada.Add(new[] { r.Next(0, 500), 10 + r.Next(0, 290), 1.05 + r.NextDouble() * 0.35, 1.3 + r.NextDouble() * 1.0, r.NextDouble() * 6 });
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                double ms = IntroMs();
+                Degradado(g, 0, 0, W, H, C(253, 228, 232), C(246, 204, 212), 90);
+                using (var ray = new Pen(C(90, 255, 255, 255), 16))
+                {
+                    double d = (ms / 25.0) % 46;
+                    for (int x = -H - 60; x < W; x += 46) g.DrawLine(ray, (float)(x + d), 0, (float)(x + H + d), H);
+                }
+                double q = Math.Min(1.0, ms / 500.0), sc = 0.85 + 0.15 * (1 - Math.Pow(1 - q, 3));
+                double vw = TiMW * sc, vh = TiMH * sc, vx = (W - vw) / 2, vy = (H - vh) / 2;
+                using (var b = new SolidBrush(C(70, 150, 20, 40))) g.FillRectangle(b, (float)(vx + 7), (float)(vy + 8), (float)vw, (float)vh);
+                var img = IntroFoto(Math.Max(0, Math.Min(TiFotos, (int)Math.Floor(ms / TiPaso))));
+                if (img != null) g.DrawImage(img, (float)vx, (float)vy, (float)vw, (float)vh);
+                using (var pn = new Pen(Color.White, 6)) g.DrawRectangle(pn, (float)vx, (float)vy, (float)vw, (float)vh);
+                if (ms < 400) using (var b = new SolidBrush(C((int)(255 * (1 - ms / 400.0)), 253, 228, 232))) g.FillRectangle(b, 0, 0, W, H);
+                // la bandada cruza justo en el salto al estribillo
+                double qb = ms - (TiSalto - 700);
+                if (qb > 0 && qb < 2200)
+                    foreach (var b in bandada)
+                    {
+                        double x = -90 + (qb - b[0]) * b[2];
+                        if (x < -90 || x > W + 90) continue;
+                        Pajarito(g, (float)x, (float)(b[1] + Math.Sin(qb / 90.0 + b[4]) * 8), (float)b[3], true, qb / 55.0 + b[4], 1);
+                    }
+                // al final: su nombre, la pegatina y los créditos
+                if (ms >= TiTitulo)
+                {
+                    double qq0 = ms - TiTitulo, tt = Math.Min(1.0, qq0 / 600.0), e = 1 - Math.Pow(1 - tt, 3), nx = -420 + e * 440;
+                    foreach (var lin in new[] { Tuple.Create("KASANE", 150), Tuple.Create("TETO", 212) })
+                        using (var path = new GraphicsPath())
+                        {
+                            path.AddString(lin.Item1, Familia("Arial Black"), 0, 56, new PointF((float)nx, lin.Item2), StringFormat.GenericDefault);
+                            using (var m = new Matrix()) using (var sombra = (GraphicsPath)path.Clone())
+                            {
+                                m.Translate(5, 6); sombra.Transform(m);
+                                using (var b = new SolidBrush(C(110, 120, 20, 40))) g.FillPath(b, sombra);
+                            }
+                            using (var pb = new Pen(Color.White, 12) { LineJoin = LineJoin.Round }) g.DrawPath(pb, path);
+                            using (var b = new SolidBrush(C(214, 40, 64))) g.FillPath(b, path);
+                        }
+                    if (qq0 >= 700)
+                    {
+                        double qq = (qq0 - 700) / 100.0, esc = qq < 3 ? Math.Max(0.05, qq / 3.0 * 1.2) : qq < 6 ? 1.2 - (qq - 3) / 3.0 * 0.2 : 1.0;
+                        var st = g.Save(); g.TranslateTransform(W - 150, 70); g.RotateTransform(7); g.ScaleTransform((float)esc, (float)esc);
+                        using (var rp = RutaRedonda(-118, -30, 236, 60, 30)) g.FillPath(Brushes.White, rp);
+                        using (var rp = RutaRedonda(-112, -24, 224, 48, 24)) using (var b = new SolidBrush(C(246, 204, 60))) g.FillPath(b, rp);
+                        float tw2 = AnchoTexto("BIRDBRAIN", "Arial Black", 26);
+                        TextoContorno(g, "BIRDBRAIN", "Arial Black", 26, -tw2 / 2, -17, C(176, 24, 48), 1);
+                        g.Restore(st);
+                    }
+                    if (qq0 >= 1300)
+                    {
+                        const string cr = "Jamie Paige ft. OK Glass";
+                        TextoContorno(g, cr, "Arial Black", 13, W - AnchoTexto(cr, "Arial Black", 13) - 26, H - 40, C(255, 255, 255), 4, (int)(255 * Math.Min(1.0, (qq0 - 1300) / 400.0)));
+                    }
+                }
+                double resta = TiFin - ms;
+                if (resta < 450) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 450.0))), 255, 255, 255))) g.FillRectangle(b, 0, 0, W, H);
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) { tiT0 = Environment.TickCount; musica.On(); musica.Posicion = TimeSpan.Zero; }
+                int reloj = Environment.TickCount - tiT0;
+                if (reloj >= TiSalto && !tiSalto)
+                {
+                    tiSalto = true; Sonido("pio");
+                    if (musica.Activa) musica.Posicion = TimeSpan.FromMilliseconds(TiEstribillo + (reloj - TiSalto));
+                }
+                if (IntroMs() >= TiFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+            };
+            P.IntroOverlay(2000, pintar, alTick, msg);
+            P.IDespues = () => { if (tiImg != null) { tiImg.Dispose(); tiImg = null; } tiClave = ""; Decir(msg, "abiertos"); };
+            return true;
         }
 
         // ================= el videoclip =================

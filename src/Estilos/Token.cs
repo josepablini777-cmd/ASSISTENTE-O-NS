@@ -1,6 +1,6 @@
 // c00lgui (Estilo 'femta'): Token (femtanyl). Ciudad roja con puntos de imprenta, vinilo, pegatinas blancas con sombra roja,
 // cada app es una ficha, palabras de canciones que saltan, HYPE y modo BREAKCORE.
-// (La intro "Transicion-Token" es una intro a pantalla completa: fuera de este port.)
+// Intro "Transicion-Token": la ficha cae, el logo en llamas, cortes con las portadas y el cartel final.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -35,6 +35,104 @@ namespace Exe
             if (logo != null) { logo.Dispose(); logo = null; }
             Sacudidor.Parar();
             tkCd = 1;
+        }
+
+        // ================= la intro (Transicion-Token) =================
+        public override bool Intro(string msg)
+        {
+            var port = new Image[8];
+            for (int i = 1; i <= 8; i++) port[i - 1] = Img(@"skins\token\portada" + i + ".jpg");
+            var fuego = Img(K.S("Logo"));
+            Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                var rn = new Random(p * 31 + 7);
+                var rojo = C(230, 20, 40);
+                if (p < 12)
+                {
+                    g.Clear(C(6, 4, 6));
+                    for (int i = 0; i < 260; i++) using (var b = new SolidBrush(C(rn.Next(40, 160), 255, 255, 255))) g.FillRectangle(b, rn.Next(0, W), rn.Next(0, H), rn.Next(1, 4), 1);
+                    if (p % 4 < 3) TextoColor(g, "INSERT TOKEN", "Consolas", 34, W / 2f - 128, H / 2f - 64, C(255, 255, 255), rojo, 4);
+                    using (var b = new SolidBrush(C(60, 60, 66))) g.FillRectangle(b, W / 2f - 34, H / 2f + 34, 68, 10);
+                    g.FillRectangle(Brushes.Black, W / 2f - 22, H / 2f + 37, 44, 4);
+                    if (p < 9)
+                    {
+                        float cy = -30 + p * ((H / 2f + 34) / 8f);
+                        using (var b = new SolidBrush(C(255, 206, 70))) g.FillEllipse(b, W / 2f - 14, cy, 28, 28);
+                        using (var pn = new Pen(C(160, 110, 20), 2)) g.DrawEllipse(pn, W / 2f - 14, cy, 28, 28);
+                        TextoColor(g, "T", "Arial Black", 14, W / 2f - 6, cy + 4, C(160, 110, 20), C(255, 230, 140), 1);
+                    }
+                    using (var f = FntP("Consolas", 12, FontStyle.Bold)) g.DrawString(p >= 9 ? "CREDIT 01" : "CREDIT 00", f, Brushes.White, W - 120, H - 28);
+                }
+                else if (p < 24)
+                {
+                    g.Clear(p == 12 || p == 13 ? C(120, 0, 14) : C(6, 4, 6));
+                    if (fuego != null)
+                    {
+                        double e = Math.Max(1.0, 1.6 - (p - 12) * 0.12), lh = H * 0.8 * e, lw = fuego.Width * lh / fuego.Height;
+                        g.DrawImage(fuego, (float)(W / 2.0 - lw / 2 + rn.Next(-5, 6)), (float)(H / 2.0 - lh / 2 + rn.Next(-4, 5)), (float)lw, (float)lh);
+                    }
+                    for (int i = 0; i < 5; i++) using (var b = new SolidBrush(C(120, 230, 20, 40))) g.FillRectangle(b, 0, rn.Next(0, H), W, rn.Next(1, 5));
+                }
+                else if (p < 52)
+                {
+                    int c = (p - 24) / 3; var rc = new Random(c * 7 + 3);
+                    g.Clear(c % 2 == 0 ? C(6, 4, 6) : C(70, 0, 10));
+                    var im = port[c % 8];
+                    if (im != null)
+                    {
+                        int lado = 190 + rc.Next(0, 70);
+                        var st = g.Save(); g.TranslateTransform((float)(W * 0.62 + rc.Next(-60, 60)), H / 2f + rc.Next(-20, 20)); g.RotateTransform(rc.Next(-9, 10));
+                        using (var b = new SolidBrush(rojo)) g.FillRectangle(b, -lado / 2f + 6, -lado / 2f + 6, lado + 12, lado + 12);
+                        g.FillRectangle(Brushes.White, -lado / 2f - 6, -lado / 2f - 6, lado + 12, lado + 12);
+                        g.DrawImage(im, -lado / 2f, -lado / 2f, lado, lado);
+                        g.Restore(st);
+                    }
+                    string pal = Canciones[c % 8];
+                    var st2 = g.Save(); g.TranslateTransform(rc.Next(20, 120), rc.Next(50, H - 80)); g.RotateTransform(rc.Next(-10, 11));
+                    TextoColor(g, pal, "Arial Black", 26 + rc.Next(0, 12), 0, 0, C(255, 255, 255), rojo, 6);
+                    g.Restore(st2);
+                    using (var sl = new Pen(C(60, 0, 0, 0), 1)) for (int y = 0; y < H; y += 3) g.DrawLine(sl, 0, y, W, y);
+                }
+                else
+                {
+                    g.Clear(C(6, 4, 6));
+                    double cx = W * 0.7, cy = H * 0.5, rot = p * 3;
+                    using (var br = new SolidBrush(C(90, 230, 20, 40)))
+                        for (int i = 0; i < 14; i++)
+                        {
+                            double a1 = Math.PI / 180 * (rot + i * 25.7 - 6), a2 = Math.PI / 180 * (rot + i * 25.7 + 6);
+                            g.FillPolygon(br, new[] { new PointF((float)cx, (float)cy), new PointF((float)(cx + 900 * Math.Cos(a1)), (float)(cy + 900 * Math.Sin(a1))), new PointF((float)(cx + 900 * Math.Cos(a2)), (float)(cy + 900 * Math.Sin(a2))) });
+                        }
+                    var im = port[0];
+                    if (im != null)
+                    {
+                        float lado = H * 0.78f;
+                        var st = g.Save(); g.TranslateTransform((float)cx, (float)cy); g.RotateTransform(-4);
+                        using (var b = new SolidBrush(rojo)) g.FillRectangle(b, -lado / 2 + 8, -lado / 2 + 8, lado + 14, lado + 14);
+                        g.FillRectangle(Brushes.White, -lado / 2 - 7, -lado / 2 - 7, lado + 14, lado + 14);
+                        g.DrawImage(im, -lado / 2 + rn.Next(-2, 3), -lado / 2, lado, lado);
+                        g.Restore(st);
+                    }
+                    double t = Math.Min(1.0, (p - 52) / 5.0), e2 = 1 - Math.Pow(1 - t, 3);
+                    TextoColor(g, "TOKEN", "Arial Black", 78, (float)(-380 + e2 * 404), 56, C(255, 255, 255), rojo, 10);
+                    if (p >= 56) TextoColor(g, "femtanyl", "Consolas", 26, 30, 160, C(255, 60, 70), C(0, 0, 0), 4);
+                    if (p >= 59) TextoColor(g, "T0K3N 1NS3RT3D", "Consolas", 16, 32, 200, C(255, 255, 255), C(0, 0, 0), 3);
+                }
+            };
+            Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
+            {
+                if (p == 1) Sonido("glitch");
+                if (p == 9) Sonido("moneda");
+                if (p == 12) Sonido("golpe");
+                if (p == 24) Sonido("breakcore");
+                if (p == 52) Sonido("golpe");
+                if (p > 68) ov.Top -= ov.Height / 5;
+            };
+            P.IntroOverlay(74, pintar, alTick, msg);
+            foreach (var i in port) P.IRecursos.Add(i);
+            P.IRecursos.Add(fuego);
+            return true;
         }
 
         void NuevaPalabra() { tkPal.Add(new Palabra { Txt = Azar(Palabras), X = Rnd.Next(416, 620), Y = Rnd.Next(70, 230), T = 24, Rot = Rnd.Next(-14, 15) }); }
