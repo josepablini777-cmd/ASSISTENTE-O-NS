@@ -1,0 +1,96 @@
+##### INTRO del estilo 'clima' = Transicion-Clima — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Gif-Frame, Gif-Info
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, Cargar-Img, Intro-Overlay, Ruta
+
+##### Wg-Volumen — líneas 4784-4784
+function Wg-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.5 * $script:aj.Volumen / 100.0)) }
+
+##### Wg-Musica-On — líneas 4785-4795
+function Wg-Musica-On($desdeMs) {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:wgMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\weathergirl\cancion.mp3')); $mp.Volume = (Wg-Volumen)
+        $script:wgDesde = 0
+        if ($desdeMs -gt 0) { $mp.Position = [TimeSpan]::FromMilliseconds($desdeMs); $script:wgDesde = [double]$desdeMs; $script:wgDesdeT = [Environment]::TickCount }
+        $mp.Play()
+        $script:wgMusica = $mp
+    } catch { $script:wgMusica = $null }
+}
+
+##### Wg-Musica-Off — líneas 4796-4798
+function Wg-Musica-Off {
+    if ($script:wgMusica) { try { $script:wgMusica.Stop(); $script:wgMusica.Close() } catch {}; $script:wgMusica = $null }
+}
+
+##### Transicion-Clima — líneas 5267-5313
+# --- Weathergirl: la intro del videoclip (FLAVOR FOLEY presents... sobre el cielo nublado, y luego el titular del parte
+#     y la tele con "weathergirl", feat. Eleanor Forte, MV by ippo.tsk). Va como la de Tetra: el reloj es el audio. ---
+function Transicion-Clima($final) {
+    $script:wiIntro = Cargar-Img $script:skin.IntroImg
+    $script:wiInfo = if ($script:wiIntro) { Gif-Info $script:wiIntro } else { @{ N = 1; Del = @(100) } }
+    $script:wiMs = 0; foreach ($d in $script:wiInfo.Del) { $script:wiMs += $d }
+    $script:wiT0 = 0; $script:wiSaltar = $false; $script:wgIntroAudio = $null; $script:wiFin = -1
+    $script:iRecursos = @($script:wiIntro)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.Clear([System.Drawing.Color]::Black)
+        $img = $script:wiIntro; if (-not $img) { return }
+        $ms = Wg-Intro-Ms
+        Gif-Frame $img $script:wiInfo ([int][Math]::Max(0.0, [Math]::Min([double]$ms, [double]($script:wiMs - 1))))
+        $g.InterpolationMode = 'HighQualityBilinear'
+        # detrás, el mismo fotograma ampliado y teñido del azul grisáceo del vídeo rellena los lados
+        $sc = [Math]::Max([double]($W / $img.Width), [double]($H / $img.Height)); $cw = $img.Width * $sc; $ch = $img.Height * $sc
+        $g.DrawImage($img, [float](($W - $cw) / 2), [float](($H - $ch) / 2), [float]$cw, [float]$ch)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 40 48 86))), 0, 0, $W, $H)
+        $s = [Math]::Min([double]($W / $img.Width), [double]($H / $img.Height)); $vw = $img.Width * $s; $vh = $img.Height * $s
+        $g.DrawImage($img, [float](($W - $vw) / 2), [float](($H - $vh) / 2), [float]$vw, [float]$vh)
+        $a = 0.0
+        if ($ms -lt 300) { $a = 1 - $ms / 300.0 }
+        $resta = $script:wiMs - $ms; if ($resta -lt 400) { $a = 1 - $resta / 400.0 }
+        $a = [Math]::Max(0.0, [Math]::Min(1.0, $a))
+        if ($a -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * $a)) 0 0 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($script:wiSaltar -or (Wg-Intro-Ms) -ge $script:wiMs) {
+            Wg-Intro-Terminar
+            if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        }
+    }
+    # el vídeo y su audio arrancan a la vez
+    $script:wiT0 = [Environment]::TickCount
+    if ($script:aj.Sonido) {
+        try {
+            $mp = New-Object System.Windows.Media.MediaPlayer
+            $mp.Open([Uri](Ruta $script:skin.IntroAudio)); $mp.Volume = (Wg-Volumen); $mp.Play()
+            $script:wgIntroAudio = $mp
+        } catch { $script:wgIntroAudio = $null }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iOv.Add_MouseDown({ $script:wiSaltar = $true })
+    $script:iOv.Cursor = 'Hand'
+}
+
+##### Wg-Intro-Ms — líneas 5314-5322
+# milisegundos de intro: manda el audio; si no hay sonido (o aún no ha arrancado), el reloj del sistema
+function Wg-Intro-Ms {
+    if ($script:wiT0 -le 0) { return 0 }
+    $ms = [Environment]::TickCount - $script:wiT0
+    if ($script:wgIntroAudio) {
+        try { $pa = $script:wgIntroAudio.Position.TotalMilliseconds; if ($pa -gt 0) { $ms = $pa } } catch {}
+    }
+    return [double]$ms
+}
+
+##### Wg-Intro-Terminar — líneas 5323-5330
+# fin de la intro (o SALTAR): se calla el audio del vídeo y la instrumental sigue por el mismo punto de la canción
+function Wg-Intro-Terminar {
+    if ($script:wiFin -ge 0 -or $script:wiT0 -le 0) { return }
+    $ms = [Math]::Min([double](Wg-Intro-Ms), [double]$script:wiMs); $script:wiFin = $ms
+    if ($script:wgIntroAudio) { try { $script:wgIntroAudio.Stop(); $script:wgIntroAudio.Close() } catch {}; $script:wgIntroAudio = $null }
+    $mv = if ($ms -lt $WgIntro.CorteMs) { $ms } else { $WgIntro.SegundoDesde + ($ms - $WgIntro.CorteMs) }
+    Wg-Musica-Off; Wg-Musica-On ([Math]::Max(0.0, [double]($mv - $WgIntro.Desfase)))
+}
+

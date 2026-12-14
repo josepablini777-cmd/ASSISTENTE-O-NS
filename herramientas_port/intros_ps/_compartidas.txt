@@ -1,0 +1,134 @@
+##### FUNCIONES DE INTRO COMPARTIDAS (las usa más de una intro)
+##### usada por 6 intros
+##### Gif-Info — líneas 2972-2990
+
+# ================= PERSONAJES DIBUJADOS EN EL PANEL (skins nuevas) =================
+# Los personajes se pintan directamente sobre el fondo, grandes y con efectos encima.
+# Cada GIF se anima fotograma a fotograma con su propio ritmo.
+$script:actores = [ordered]@{}; $script:actorIds = @()
+$script:flotantes = New-Object System.Collections.ArrayList
+$script:bmpEscena = $null
+function Gif-Info($img) {
+    $n = 1; $del = @(100)
+    try {
+        $dim = New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])
+        $n = $img.GetFrameCount($dim)
+        if ($n -gt 1) {
+            $pi = $img.GetPropertyItem(0x5100); $del = New-Object 'int[]' $n
+            for ($i = 0; $i -lt $n; $i++) { $d = [BitConverter]::ToInt32($pi.Value, $i * 4) * 10; if ($d -lt 20) { $d = 100 }; $del[$i] = $d }
+        }
+    } catch { $n = 1; $del = @(100) }
+    return @{ N = $n; Del = $del }
+}
+
+##### usada por 12 intros
+##### Texto-Contorno — líneas 3050-3056
+function Texto-Contorno($g, $txt, $fuente, $tam, $x, $y, $color, $grosor, $alfa = 255) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF([float]$x, [float]$y)), [System.Drawing.StringFormat]::GenericDefault)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 0, 0, 0), [float]$grosor); $pen.LineJoin = 'Round'
+    $g.DrawPath($pen, $path); $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, $color.R, $color.G, $color.B))), $path)
+    $pen.Dispose(); $path.Dispose()
+}
+
+##### usada por 9 intros
+##### Ancho-Texto — líneas 3057-3061
+function Ancho-Texto($txt, $fuente, $tam) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddString($txt, (Familia $fuente), 0, [float]$tam, (New-Object System.Drawing.PointF(0, 0)), [System.Drawing.StringFormat]::GenericDefault)
+    $w = $path.GetBounds().Right; $path.Dispose(); return $w
+}
+
+##### usada por 5 intros
+##### Gif-Frame — líneas 4075-4082
+# elige el fotograma de un GIF según el tiempo (para las intros)
+function Gif-Frame($img, $info, $ms) {
+    if (-not $img -or $info.N -le 1) { return }
+    $tot = 0; foreach ($d in $info.Del) { $tot += $d }
+    $t = $ms % $tot; $i = 0
+    while ($i -lt $info.N - 1 -and $t -ge $info.Del[$i]) { $t -= $info.Del[$i]; $i++ }
+    [void]$img.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($img.FrameDimensionsList[0])), $i)
+}
+
+##### usada por 2 intros
+##### Proelium-Pintar — líneas 6880-6894
+
+# ================= PROELIUM FATALE: la pantalla de Limbus Company al empezar un combate difícil =================
+# El vídeo de verdad (3,9 s) en skins\proelium: 117 fotogramas JPG a 30 fps + proelium.mp3 (sonido 'pf' de cada skin).
+# Lo usan las intros de Valencina y Lei Heng. Se carga solo el fotograma que toca según el reloj.
+$ProeliumFotos = 117; $ProeliumFps = 30; $ProeliumMs = 3900
+$script:pfImg = $null; $script:pfIdx = -1
+function Proelium-Pintar($g, $W, $H, $ms) {
+    $idx = [Math]::Max(0, [Math]::Min($ProeliumFotos - 1, [int][Math]::Floor($ms * $ProeliumFps / 1000.0)))
+    if ($idx -ne $script:pfIdx) {
+        $nueva = Cargar-Img ('skins\proelium\fotos\{0:000}.jpg' -f ($idx + 1))
+        if ($nueva) { if ($script:pfImg) { $script:pfImg.Dispose() }; $script:pfImg = $nueva; $script:pfIdx = $idx }
+    }
+    $g.Clear([System.Drawing.Color]::Black)
+    if ($script:pfImg) { [void](Dibujar-Cubriendo $g $script:pfImg $W $H 1.0 0.5 0.5) }
+}
+
+##### usada por 2 intros
+##### Proelium-Soltar — líneas 6895-6895
+function Proelium-Soltar { if ($script:pfImg) { $script:pfImg.Dispose(); $script:pfImg = $null }; $script:pfIdx = -1 }
+
+##### usada por 2 intros
+##### Dy-Img — líneas 9079-9086
+# dibuja una imagen con transparencia (0..1)
+function Dy-Img($g, $img, $x, $y, $iw, $ih, $alfa) {
+    if (-not $img -or $alfa -le 0) { return }
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float][Math]::Min(1.0, $alfa)
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+    $g.DrawImage($img, (New-Object System.Drawing.Rectangle([int]$x, [int]$y, [int]$iw, [int]$ih)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $ia.Dispose()
+}
+
+##### usada por 2 intros
+##### Sx-Flecha — líneas 9525-9548
+
+# --- Silix y Pendeja: vídeo cutre de ALERTA (alarma, sirenas, "ALERTA DE PROYECTARSE" y cuenta atrás), un misil que se estrella,
+#     una ardilla que grita y se desintegra, el canal y el Discord de su creador con un montón de flechas y círculos rojos,
+#     y al final, como en Forsaken: la frase en negro y "This round's assistant is..." con cada una ---
+# Va sincronizada con el reloj. Momentos (en milisegundos):
+$SxIntro = @{ Silbido = 1700; Misil = 2600; Boom = 3500; Ardilla = 4800; Creador = 6200; Zoom = 8900; Glitch = 10000; Frase = 10600; Silix = 12600; Pendeja = 15300; Fin = 18000 }
+# la frase del principio de Forsaken (la de su dibujo)
+$SxFrase = 'Ojalá te caiga un misil hoy.'
+# flecha roja gigante con borde blanco: la punta en (px, py) y la cola hacia el ángulo $ang
+function Sx-Flecha($g, $px, $py, $ang, $lar, $esc) {
+    $vx = [Math]::Cos($ang); $vy = [Math]::Sin($ang); $nx = -$vy; $ny = $vx
+    $anc = 6.5 * $esc; $pun = 19 * $esc; $lar = $lar * $esc
+    $bx = $px + $vx * $pun; $by = $py + $vy * $pun; $ex = $px + $vx * $lar; $ey = $py + $vy * $lar
+    $fl = [System.Drawing.PointF[]]@(
+        (New-Object System.Drawing.PointF([float]$px, [float]$py)),
+        (New-Object System.Drawing.PointF([float]($bx + $nx * $anc * 2.2), [float]($by + $ny * $anc * 2.2))),
+        (New-Object System.Drawing.PointF([float]($bx + $nx * $anc), [float]($by + $ny * $anc))),
+        (New-Object System.Drawing.PointF([float]($ex + $nx * $anc), [float]($ey + $ny * $anc))),
+        (New-Object System.Drawing.PointF([float]($ex - $nx * $anc), [float]($ey - $ny * $anc))),
+        (New-Object System.Drawing.PointF([float]($bx - $nx * $anc), [float]($by - $ny * $anc))),
+        (New-Object System.Drawing.PointF([float]($bx - $nx * $anc * 2.2), [float]($by - $ny * $anc * 2.2))))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 235 20 20))), $fl)
+    $g.DrawPolygon((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 2.5)), $fl)
+}
+
+##### usada por 2 intros
+##### Sx-Circulo — líneas 9549-9555
+# círculo rojo pintado a mano (dos vueltas un poco torcidas); $q = cuánto se ha dibujado (0..1)
+function Sx-Circulo($g, $cx, $cy, $rx, $ry, $q) {
+    $pc = New-Object System.Drawing.Pen((C 235 20 20), 4.5); $pc.StartCap = 'Round'; $pc.EndCap = 'Round'
+    $g.DrawArc($pc, [float]($cx - $rx), [float]($cy - $ry), [float]($rx * 2), [float]($ry * 2), -100, [float](360 * $q))
+    if ($q -ge 1) { $g.DrawArc($pc, [float]($cx - $rx * 0.94), [float]($cy - $ry * 1.08), [float]($rx * 1.9), [float]($ry * 2.12), -70, 150) }
+    $pc.Dispose()
+}
+
+##### usada por 2 intros
+##### Sx-Sirena — líneas 9556-9564
+# sirena de policía (roja y azul) con sus rayos girando
+function Sx-Sirena($g, $cx, $cy, $ms) {
+    $col = if (([int][Math]::Floor($ms / 180.0)) % 2 -eq 0) { (C 255 30 30) } else { (C 40 90 255) }
+    $ang = $ms / 3.0
+    foreach ($d in @(0, 180)) { $g.FillPie((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, $col.R, $col.G, $col.B))), [float]($cx - 170), [float]($cy - 170), 340, 340, [float]($ang + $d), 40) }
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 40 40 44))), [float]($cx - 34), [float]($cy + 14), 68, 16)
+    $g.FillPie((New-Object System.Drawing.SolidBrush($col)), [float]($cx - 28), [float]($cy - 26), 56, 80, 180, 180)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 180 255 255 255))), [float]($cx - 14), [float]($cy - 14), 10, 16)
+}
+

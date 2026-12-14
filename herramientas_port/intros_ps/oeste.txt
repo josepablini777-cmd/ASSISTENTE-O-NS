@@ -1,0 +1,126 @@
+##### INTRO del estilo 'oeste' = Transicion-Wanted — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cactus-Silueta, Cargar-Img, Dibujar-Rodadora, FntP, Intro-Overlay, Pintar-Atardecer, Sonido, Texto-Color
+
+##### Transicion-Wanted — líneas 11836-11954
+
+# --- duelo al atardecer: plano general, primer plano de los ojos, "DON'T MOVE!", tres balazos y su cartel ---
+function Transicion-Wanted($final) {
+    $script:wpImg = Cargar-Img $script:skin.Cartel
+    $script:wpCielo = $null; $script:wpSil = $null
+    # silueta negra de Zodiac (el mismo dibujo, pintado de negro) para el contraluz
+    if ($script:wpImg) {
+        $sh = 300; $sw = [int]($script:wpImg.Width * $sh / $script:wpImg.Height)
+        $script:wpSil = New-Object System.Drawing.Bitmap($sw, $sh)
+        $gs = [System.Drawing.Graphics]::FromImage($script:wpSil); $gs.InterpolationMode = 'HighQualityBicubic'
+        $cm = New-Object System.Drawing.Imaging.ColorMatrix
+        $cm.Matrix00 = 0; $cm.Matrix11 = 0; $cm.Matrix22 = 0; $cm.Matrix40 = 0.13; $cm.Matrix41 = 0.04; $cm.Matrix42 = 0.08
+        $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+        $gs.DrawImage($script:wpImg, (New-Object System.Drawing.Rectangle(0, 0, $sw, $sh)), 0, 0, $script:wpImg.Width, $script:wpImg.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+        $gs.Dispose(); $ia.Dispose()
+    }
+    $script:iRecursos = @($script:wpImg, $script:wpSil)
+    $script:agujeros = New-Object System.Collections.ArrayList
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        # el atardecer se pinta una vez y se reutiliza
+        if (-not $script:wpCielo) {
+            $Z = $script:K
+            $script:wpCielo = New-Object System.Drawing.Bitmap([int]($W * $Z), [int]($H * $Z))
+            $gc = [System.Drawing.Graphics]::FromImage($script:wpCielo); $gc.SmoothingMode = 'AntiAlias'; $gc.ScaleTransform($Z, $Z)
+            Pintar-Atardecer $gc 0 0 $W $H ($H * 0.66) ($W * 0.5) 78
+            Cactus-Silueta $gc 70 ($H - 20) 200 (C 34 12 24)
+            Cactus-Silueta $gc ($W - 90) ($H * 0.66 + 6) 60 (C 92 30 52)
+            $gc.Dispose(); $script:iRecursos += $script:wpCielo
+        }
+        $sx = 0; $sy = 0
+        if (($p -ge 32 -and $p -le 35) -or $p -in @(40, 41, 43, 44, 46, 47)) { $sx = $Rnd.Next(-9, 10); $sy = $Rnd.Next(-6, 7) }
+        $barra = 0
+        if ($p -lt 16) {
+            # 1) plano general: el desierto al atardecer y una planta rodadora
+            $g.DrawImage($script:wpCielo, 0, 0, $W, $H)
+            Dibujar-Rodadora $g (-40 + $p * 34) ($H * 0.82 - [Math]::Abs([Math]::Sin($p * 0.6)) * 22) 22 ($p * 26)
+            $barra = [Math]::Min(46, $p * 8)
+        } elseif ($p -lt 30) {
+            # 2) primer plano de los ojos (como en las pelis del oeste)
+            $g.Clear((C 20 8 10))
+            if ($script:wpImg) {
+                $z = 1 + ($p - 16) * 0.012
+                $sw = 400 / $z; $sh = 112 / $z
+                $src = New-Object System.Drawing.RectangleF([float](405 - $sw / 2), [float](346 - $sh / 2), [float]$sw, [float]$sh)
+                $g.DrawImage($script:wpImg, (New-Object System.Drawing.RectangleF(0, [float]($H * 0.5 - 100), [float]$W, 200)), $src, [System.Drawing.GraphicsUnit]::Pixel)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 60 255 90 30))), 0, 0, $W, $H)
+            }
+            $barra = $H * 0.5 - 100
+        } else {
+            # 3) contraluz delante del sol, "DON'T MOVE!", balazos y cartel
+            $g.DrawImage($script:wpCielo, [float](-14 + $sx), [float](-10 + $sy), [float]($W + 28), [float]($H + 20))
+            if ($script:wpSil) {
+                $ch = $H * 0.86; $cw = $script:wpSil.Width * $ch / $script:wpSil.Height
+                $cx = $W * 0.5 - $cw / 2 + $sx; $cy = $H - $ch - 4 + $sy
+                if ($p -ge 50) { $cx = $cx + [Math]::Min(1.0, ($p - 50) / 6.0) * ($W * 0.2) }
+                $g.DrawImage($script:wpSil, [float]$cx, [float]$cy, [float]$cw, [float]$ch)
+                # al final se le ve en color
+                if ($p -ge 50 -and $script:wpImg) {
+                    $al = [float][Math]::Min(1.0, ($p - 50) / 6.0)
+                    $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = $al
+                    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                    $g.DrawImage($script:wpImg, (New-Object System.Drawing.Rectangle([int]$cx, [int]$cy, [int]$cw, [int]$ch)), 0, 0, $script:wpImg.Width, $script:wpImg.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                    $ia.Dispose()
+                }
+            }
+            if ($p -ge 32 -and $p -lt 50) {
+                $e = [Math]::Max(1.0, 2.2 - ($p - 32) * 0.4)
+                $st = $g.Save(); $g.TranslateTransform([float]($W / 2 + $sx), [float]($H * 0.42 + $sy)); $g.RotateTransform(-10); $g.ScaleTransform([float]$e, [float]$e)
+                Texto-Color $g "DON'T MOVE!" 'EdmundMcMillen_INTLv4' 62 (-185) (-42) (C 235 46 34) (C 255 226 120) 12
+                $g.Restore($st)
+            }
+            # agujeros de bala con el cristal roto
+            foreach ($a in $script:agujeros) {
+                $gr = New-Object System.Drawing.Pen((ARGB 200 255 255 255), 1.4)
+                foreach ($k in 0..7) { $an = ($k * 45 + $a.R) * [Math]::PI / 180; $l = 18 + (($k * 7 + $a.R) % 22); $g.DrawLine($gr, [float]$a.X, [float]$a.Y, [float]($a.X + [Math]::Cos($an) * $l), [float]($a.Y + [Math]::Sin($an) * $l)) }
+                $g.DrawEllipse($gr, [float]($a.X - 11), [float]($a.Y - 11), 22, 22); $gr.Dispose()
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 10 6 6))), [float]($a.X - 5), [float]($a.Y - 5), 10, 10)
+                # humito
+                if ($p -ge $a.P) { $hy = ($p - $a.P) * 2.5; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int][Math]::Max(0, 120 - ($p - $a.P) * 5)) 230 220 210))), [float]($a.X - 6 + [Math]::Sin($p * 0.5) * 3), [float]($a.Y - 14 - $hy), 12, 12) }
+            }
+            if ($p -in @(40, 43, 46)) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 255 244 200))), 0, 0, $W, $H) }
+            # título del cartel
+            if ($p -ge 52) {
+                $t = [Math]::Min(1.0, ($p - 52) / 5.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $tx = -360 + $e * 384
+                Texto-Color $g 'ZODIAC' 'EdmundMcMillen_INTLv4' 76 ($tx + 5) 44 (ARGB 120 40 10 20) (ARGB 120 40 10 20) 14
+                Texto-Color $g 'ZODIAC' 'EdmundMcMillen_INTLv4' 76 $tx 38 (C 255 214 90) (C 60 20 12) 14
+            }
+            if ($p -ge 58) {
+                $t = [Math]::Min(1.0, ($p - 58) / 4.0); $wcin = 330 * $t
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 176 36 34))), 22, 138, [float]$wcin, 34)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 120 20 22))), 22, 168, [float]$wcin, 4)
+                if ($t -ge 1) { Texto-Color $g 'SE BUSCA  ·  VIVO O MUERTO' 'EdmundMcMillen_INTLv4' 20 34 142 (C 255 236 205) (C 60 10 10) 4 }
+            }
+            if ($p -ge 62) { Texto-Color $g 'RECOMPENSA: 6 BALAS' 'EdmundMcMillen_INTLv4' 18 30 182 (C 255 214 120) (C 40 14 6) 5 }
+        }
+        # franjas de cine
+        if ($barra -gt 0) {
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, [float]$barra)
+            $g.FillRectangle([System.Drawing.Brushes]::Black, 0, [float]($H - $barra), $W, [float]$barra)
+            if ($p -ge 4 -and $p -lt 16) {
+                $txt = 'EL DESIERTO.  LAS DOCE EN PUNTO.'; $txt = $txt.Substring(0, [Math]::Min($txt.Length, ($p - 4) * 3))
+                $g.DrawString($txt, (FntP('EdmundMcMillen_INTLv4', 13)), (New-Object System.Drawing.SolidBrush((C 255 214 140))), 18, [float]($H - $barra + 12))
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { Sonido 'viento' }
+        if ($p -eq 18) { Sonido 'loco' }
+        if ($p -eq 32) { Sonido 'grito' }
+        if ($p -in @(40, 43, 46)) { Sonido 'bang'; [void]$script:agujeros.Add(@{ X = $Rnd.Next(60, 700); Y = $Rnd.Next(40, 260); R = $Rnd.Next(0, 40); P = $p }) }
+        if ($p -eq 52) { Sonido 'recarga' }
+        if ($p -gt 74) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 80 $pintar $alTick $final
+}
+

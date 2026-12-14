@@ -1,0 +1,62 @@
+##### INTRO del estilo 'tele' = Transicion-Estatica — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): Doble-Buffer, FntP, Nuevo-Ruido
+
+##### Transicion-Estatica — líneas 10952-11006
+
+# ================= TRANSICIÓN: ESTÁTICA DE TELE (Static Miku) =================
+$script:sPaso = 0
+$sTimer = New-Object System.Windows.Forms.Timer
+$sTimer.Interval = 45
+$sTimer.Add_Tick({
+    $script:sPaso++
+    Llenar-Ruido $script:sRuido
+    $ov = $script:sOv
+    if ($script:sPaso -gt 24) {
+        # la tele "se enciende" desde una línea en el centro
+        $W = $ov.Width; $H = $ov.Height
+        $banda = [int]($H * ($script:sPaso - 24) / 8)
+        $reg = New-Object System.Drawing.Region((New-Object System.Drawing.Rectangle(0, 0, $W, $H)))
+        $reg.Exclude((New-Object System.Drawing.Rectangle(0, [int](($H - $banda) / 2), $W, $banda)))
+        $viejo = $ov.Region; $ov.Region = $reg; if ($viejo) { $viejo.Dispose() }
+    }
+    if ($script:sPaso -ge 33) {
+        $sTimer.Stop()
+        $form.Controls.Remove($ov); $ov.Dispose(); $script:sRuido.Dispose()
+        $script:transicion = $false
+        Decir $script:sFinal
+        return
+    }
+    $ov.Invalidate()
+})
+
+function Transicion-Estatica($final) {
+    $script:transicion = $true
+    $ov = New-Object System.Windows.Forms.Panel
+    $ov.Location = New-Object System.Drawing.Point(0, 0)
+    $ov.Size = $form.ClientSize
+    $ov.BackColor = [System.Drawing.Color]::Black
+    Doble-Buffer $ov
+    $script:sRuido = Nuevo-Ruido 120 64
+    $ov.Add_Paint({
+        $g = $_.Graphics; $g.ScaleTransform($script:K, $script:K)
+        $W = [int]($this.Width / $script:K); $H = [int]($this.Height / $script:K)
+        $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
+        $g.DrawImage($script:sRuido, (New-Object System.Drawing.Rectangle(0, 0, $W, $H)))
+        if ($script:sPaso % 10 -lt 7) {
+            $g.DrawString('CH 03', (FntP('Consolas', 20, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::Lime, ($W - 120), 12)
+        }
+        $g.DrawString('▶ STATIC', (FntP('Consolas', 13, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 14, ($H - 36))
+        if ($script:sPaso -gt 24) {
+            $banda = [int]($H * ($script:sPaso - 24) / 8)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, [int](($H - $banda) / 2) - 3, $W, 3)
+            $g.FillRectangle([System.Drawing.Brushes]::White, 0, [int](($H + $banda) / 2), $W, 3)
+        }
+    })
+    $form.Controls.Add($ov); $ov.BringToFront()
+    $script:sOv = $ov; $script:sPaso = 0; $script:sFinal = $final
+    try { if ($script:aj.Sonido) { [System.Media.SystemSounds]::Asterisk.Play() } } catch {}
+    $sTimer.Start()
+}
+

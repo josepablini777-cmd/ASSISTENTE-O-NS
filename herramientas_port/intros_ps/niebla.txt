@@ -1,0 +1,89 @@
+##### INTRO del estilo 'niebla' = Transicion-Fuzzy — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): C, Cargar-Img, Intro-Overlay, Sonido
+
+##### Sf-Reset — líneas 8906-8919
+
+# ================= SOFT FUZZY MAN (Lemon Demon · Aimkid): NECESITA SENTIR QUE EXISTE =================
+# "I need to feel like I exist": la barra EXISTENCIA baja sola si nadie le hace caso y él se va volviendo transparente.
+# Cada app que abres le hace caso (+12). Clic en él: tu mano le atraviesa. Clic en Orange Cat: se asusta y se sonroja.
+# Cada 6 apps: "step into the mist", la niebla rosa lo llena todo.
+# Tiempos (cámbialos aquí): cada cuántos ms pierde 1 de existencia
+$SfTiempos = @{ Olvido = 2500; CadaNiebla = 6 }
+$script:sf = $null
+function Sf-Reset {
+    if (-not $script:sf) {
+        $script:sf = @{ Existe = 80.0; Vis = 80.0; Apps = 0; Manos = 0; Gato = 0; NieblaHasta = 0; NieblaDur = 1; NieblaTope = 150; Avisado = $false
+            Prox = [Environment]::TickCount + $SfTiempos.Olvido }
+    }
+}
+
+##### Sf-Niebla — líneas 8925-8926
+# niebla rosa que tapa el panel unos milisegundos y se va despejando; $tope = lo opaca que llega a ser (0-255)
+function Sf-Niebla($ms, $tope) { Sf-Reset; $script:sf.NieblaHasta = [Environment]::TickCount + $ms; $script:sf.NieblaDur = $ms; $script:sf.NieblaTope = $tope }
+
+##### Pintar-Niebla — líneas 8967-8983
+# nubes de niebla rosa que pasan despacio (de $x0 hasta el borde derecho); $fuerza de 0 a 1 (o más, más espesa)
+function Pintar-Niebla($g, $x0, $W, $H, $fuerza) {
+    if ($fuerza -le 0.01) { return }
+    $t = [Environment]::TickCount / 1000.0
+    for ($i = 0; $i -lt 7; $i++) {
+        $r = 70 + ($i * 37) % 60
+        $span = $W - $x0 + 2 * $r
+        $x = $x0 - $r + (($i * 131 + $t * (8 + $i * 3)) % $span)
+        $y = 60 + ($i * 53) % [Math]::Max(1, $H - 90) + [Math]::Sin($t * 0.7 + $i) * 10
+        $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+        $p.AddEllipse([float]($x - $r * 1.4), [float]($y - $r * 0.7), [float]($r * 2.8), [float]($r * 1.4))
+        $br = New-Object System.Drawing.Drawing2D.PathGradientBrush($p)
+        $br.CenterColor = [System.Drawing.Color]::FromArgb([int][Math]::Min(255, 150 * $fuerza), 255, 180, 240)
+        $br.SurroundColors = [System.Drawing.Color[]]@([System.Drawing.Color]::FromArgb(0, 255, 180, 240))
+        $g.FillPath($br, $p); $br.Dispose(); $p.Dispose()
+    }
+}
+
+##### Transicion-Fuzzy — líneas 13155-13197
+
+# --- Soft Fuzzy Man: el principio de la animación de Aimkid (con su audio) hasta que la espiral rosa llena la pantalla
+#     (12,2 s, justo antes del cambio de escena); de ahí la niebla rosa lo tapa todo y el panel sale de la niebla ---
+# Los fotogramas están en skins\softfuzzy\intro (001.jpg, 002.jpg...), a 18 por segundo. Momentos (en milisegundos):
+$SfIntro = @{ Niebla = 12000; Fin = 13600 }
+function Transicion-Fuzzy($final) {
+    $script:fiImg = $null; $script:fiIdx = -1; $script:fiT0 = 0; $script:iRecursos = @()
+    Sf-Reset
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.InterpolationMode = 'HighQualityBilinear'; $g.SmoothingMode = 'AntiAlias'
+        $k = $script:skin; $T = $SfIntro
+        $ms = if ($script:fiT0 -gt 0) { [Environment]::TickCount - $script:fiT0 } else { 0 }
+        $g.Clear((C 82 31 135))
+        # el fotograma que toca según el reloj (se carga solo el que hace falta)
+        $idx = [Math]::Min($k.IntroFotos - 1, [int][Math]::Floor($ms * $k.IntroFps / 1000.0))
+        if ($idx -ne $script:fiIdx) {
+            $nueva = Cargar-Img ('{0}\{1:000}.jpg' -f $k.IntroCarpeta, ($idx + 1))
+            if ($nueva) { if ($script:fiImg) { $script:fiImg.Dispose() }; $script:fiImg = $nueva; $script:fiIdx = $idx; $script:iRecursos = @($nueva) }
+        }
+        if ($script:fiImg) {
+            # el vídeo entero a lo alto (con bandas moradas a los lados); al final, zoom hacia la espiral
+            $z = 1.0; if ($ms -gt $T.Niebla) { $z = 1.0 + [Math]::Pow(($ms - $T.Niebla) / ($T.Fin - $T.Niebla), 2) * 2.5 }
+            $ih = $H * $z; $iw = $ih * $script:fiImg.Width / $script:fiImg.Height
+            $g.DrawImage($script:fiImg, [float]($W / 2 - $iw / 2), [float]($H / 2 - $ih / 2), [float]$iw, [float]$ih)
+        }
+        if ($ms -gt $T.Niebla) {
+            # la niebla rosa lo tapa todo
+            $q = [Math]::Min(1.0, ($ms - $T.Niebla) / ($T.Fin - $T.Niebla - 200))
+            Pintar-Niebla $g 0 $W $H (1.6 * $q)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q * $q), 255, 186, 244))), 0, 0, $W, $H)
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:fiT0 = [Environment]::TickCount; Sonido 'intro' }
+        $ms = [Environment]::TickCount - $script:fiT0
+        if ($ms -gt $SfIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        # en el último paso (también si se salta) el panel queda tapado de niebla y se va despejando
+        if ($script:iPaso -ge $script:iTotal - 1) { Sf-Niebla 1800 255 }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+

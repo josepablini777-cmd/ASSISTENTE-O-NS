@@ -1,0 +1,113 @@
+##### INTRO del estilo 'capri' = Transicion-Capri — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, FntP, Intro-Overlay, Sonido, Texto-Color
+
+##### Cortar-Tira — líneas 3014-3026
+function Cortar-Tira($ruta, $n, $orden) {
+    $t = Cargar-Img $ruta; if (-not $t) { return $null }
+    $w = [int]($t.Width / $n); $h = $t.Height
+    if (-not $orden) { $orden = 0..($n - 1) }
+    $res = New-Object System.Collections.ArrayList
+    foreach ($i in $orden) {
+        $b = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppPArgb)
+        $g = [System.Drawing.Graphics]::FromImage($b)
+        $g.DrawImage($t, (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ($i * $w), 0, $w, $h, [System.Drawing.GraphicsUnit]::Pixel)
+        $g.Dispose(); [void]$res.Add($b)
+    }
+    $t.Dispose(); return ,$res.ToArray()
+}
+
+##### Transicion-Capri — líneas 14258-14348
+
+# --- intro de Capri (~10,6 s, por el reloj): el biochip de Arasaka se enciende ("PROJECT CAPRICORN"), se cargan las
+#     psiques fusionadas, Capri despierta (su animación wake: de silueta blanca a color, con glitch), toma la pantalla
+#     (screen takeover) y sale su holograma con el título CAPRI y su frase. Sprites del programa fan capri-cyberpunk. ---
+$CpIntro = @{ Carga = 2300; Despierta = 3800; Toma = 5200; Titulo = 7000; Fin = 10600 }
+function Transicion-Capri($final) {
+    $script:ciT0 = 0; $script:ciHecho = @{}
+    $script:ciChip = Cargar-Img 'skins\capri\chip.png'
+    $script:ciWake = Cortar-Tira 'skins\capri\wake.png' 13 $null
+    $script:ciToma = Cortar-Tira 'skins\capri\screen_takeover.png' 16 $null
+    $script:ciHola = Cortar-Tira 'skins\capri\hi_box.png' 24 $null
+    $script:iRecursos = @($script:ciChip) + @($script:ciWake) + @($script:ciToma) + @($script:ciHola)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $CI = $CpIntro
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = if ($script:ciT0 -gt 0) { [Environment]::TickCount - $script:ciT0 } else { 0 }
+        $mag = (C 255 30 110); $ver = (C 40 240 140)
+        $g.Clear((C 6 4 10))
+        # rejilla tenue de fondo
+        $pg = New-Object System.Drawing.Pen((ARGB 30 255 30 110), 1); $d = ($ms / 30.0) % 32
+        for ($x = -32; $x -lt $W; $x += 32) { $g.DrawLine($pg, [float]($x + $d), 0, [float]($x + $d), [float]$H) }
+        for ($y = 0; $y -lt $H; $y += 32) { $g.DrawLine($pg, 0, [float]$y, [float]$W, [float]$y) }
+        $pg.Dispose()
+        $fm = FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)
+        if ($ms -lt $CI.Despierta) {
+            # 1) el biochip se enciende y 2) se cargan las psiques
+            $q = [Math]::Min(1.0, $ms / 900.0); $pul = 0.5 + 0.5 * [Math]::Sin($ms / 180.0)
+            $cw = 118 * (1.4 + 0.6 * $q); $ch = 82 * (1.4 + 0.6 * $q)
+            foreach ($rr in @(60, 40, 20)) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](30 + 40 * $pul * $q)) 255 30 110))), [float]($W / 2 - $cw / 2 - $rr), [float](130 - $ch / 2 - $rr * 0.6), [float]($cw + 2 * $rr), [float]($ch + 1.2 * $rr)) }
+            if ($script:ciChip) { $g.DrawImage($script:ciChip, [float]($W / 2 - $cw / 2), [float](130 - $ch / 2), [float]$cw, [float]$ch) }
+            $l1 = 'ARASAKA  //  BIOCHIP EXPERIMENTAL'; $n1 = [int][Math]::Min($l1.Length, [Math]::Max(0, ($ms - 300) / 30))
+            $g.DrawString($l1.Substring(0, $n1), $fm, (New-Object System.Drawing.SolidBrush((C 200 200 210))), 40, 230)
+            if ($ms -gt 1300) { Texto-Color $g 'PROJECT CAPRICORN' 'Arial Black' 22 38 252 $mag (C 0 0 0) 5 }
+            if ($ms -gt $CI.Carga) {
+                $qc = [Math]::Min(1.0, ($ms - $CI.Carga) / 1300.0); $n = [int](37 * $qc)
+                $g.DrawString("FUSIONANDO PSIQUES: $n/37", $fm, (New-Object System.Drawing.SolidBrush($ver)), 430, 230)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 16 30))), 430, 254, 290, 10)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($ver)), 430, 254, [float](290 * $qc), 10)
+                if (-not $script:aj.Epilepsia -and ([int]($ms / 120)) % 5 -eq 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 255 30 110))), 0, [float](($ms * 7) % $H), [float]$W, 6) }
+            }
+        } elseif ($ms -lt $CI.Toma) {
+            # 3) Capri despierta (de silueta blanca a color)
+            $fr = $script:ciWake
+            if ($fr) {
+                $img = $fr[[Math]::Min($fr.Count - 1, [int][Math]::Floor(($ms - $CI.Despierta) / 100.0))]
+                $ih = 300; $iw = $ih * $img.Width / $img.Height
+                $g.DrawImage($img, [float]($W / 2 - $iw / 2), 10, [float]$iw, [float]$ih)
+            }
+            $g.DrawString('CONSTRUCTO EN LÍNEA', $fm, (New-Object System.Drawing.SolidBrush($ver)), 30, 286)
+        } elseif ($ms -lt $CI.Titulo) {
+            # 4) toma la pantalla
+            $fr = $script:ciToma
+            if ($fr) {
+                $img = $fr[[Math]::Min($fr.Count - 1, [int][Math]::Floor(($ms - $CI.Toma) / 95.0))]
+                [void](Dibujar-Cubriendo $g $img $W $H 1.0 0.5 0.5)
+            }
+            if (-not $script:aj.Epilepsia) {
+                $rn = New-Object System.Random ([int]($ms / 80))
+                for ($i = 0; $i -lt 5; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 (@(255, 40)[$i % 2]) (@(30, 240)[$i % 2]) (@(110, 140)[$i % 2])))), 0, [float]$rn.Next(0, $H), [float]$W, [float]$rn.Next(2, 9)) }
+            }
+        } else {
+            # 5) su holograma, el título y su frase
+            $q = $ms - $CI.Titulo
+            $fr = $script:ciHola
+            if ($fr) { $img = $fr[[int][Math]::Floor($q / 100.0) % $fr.Count]; $g.DrawImage($img, 24, 32, 307, 259) }
+            $sx = if ($q -lt 400 -and -not $script:aj.Epilepsia) { $Rnd.Next(-5, 6) } else { 0 }
+            Texto-Color $g 'CAPRI' 'Arial Black' 64 (366 + $sx + 4) 40 $ver (C 0 0 0) 1
+            Texto-Color $g 'CAPRI' 'Arial Black' 64 (366 - $sx) 36 $mag (C 0 0 0) 8
+            $g.DrawString('PROJECT CAPRICORN  ·  CYBERPUNK: EDGERUNNERS', (FntP('Consolas', 9, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($ver)), 372, 128)
+            if ($q -gt 600) {
+                $fr2 = '«¿De qué sirve un sistema operativo sin un ordenador que operar?»'
+                $n2 = [int][Math]::Min($fr2.Length, ($q - 600) / 28)
+                $g.DrawString($fr2.Substring(0, $n2), (FntP('Bahnschrift', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 230 240 235))), (New-Object System.Drawing.RectangleF(372, 158, 360, 60)))
+            }
+            if ($q -gt 1600) { $g.DrawString('sprites: Capri Desktop (fan app) · github.com/hawktuahs/capri-cyberpunk', (FntP('Consolas', 7)), (New-Object System.Drawing.SolidBrush((C 140 150 145))), 372, 292) }
+        }
+        $resta = $CI.Fin - $ms
+        if ($resta -lt 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 400.0)))) 6 4 10))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $CI = $CpIntro
+        if ($p -eq 1) { $script:ciT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:ciT0
+        $evs = @(@(100, 'boot', 'boot'), @(1300, 'pulso1', 'pulso'), @($CI.Carga, 'teclas', 'teclas'), @($CI.Despierta, 'glitch1', 'glitch'), @($CI.Toma, 'toma', 'toma'), @($CI.Titulo, 'holo', 'holo'), @($CI.Titulo, 'pulso2', 'pulso'))
+        foreach ($ev in $evs) { if ($ms -ge $ev[0] -and -not $script:ciHecho.ContainsKey($ev[1])) { $script:ciHecho[$ev[1]] = $true; Sonido $ev[2] } }
+        if ($ms -ge $CI.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+}
+

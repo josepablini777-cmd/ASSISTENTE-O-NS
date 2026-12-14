@@ -1,0 +1,59 @@
+##### INTRO del estilo 'knight' = Transicion-Knight — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Gif-Frame, Gif-Info
+##### Funciones generales a las que llama (ver CHULETA.md): C, Cargar-Img, FntP, Intro-Overlay, Sonido
+
+##### Transicion-Knight — líneas 13198-13249
+
+# --- Roaring Knight: entrada de combate de Deltarune ("* The Roaring Knight appeared."), el Knight levanta la espada y ruge ---
+# Va sincronizada con el reloj. Momentos (en milisegundos):
+$KnIntro = @{ Texto = 500; Rugido = 3000; Fin = 4700 }
+function Transicion-Knight($final) {
+    $script:kiEnt = Cargar-Img 'skins\knight\entrada.gif'; $script:kiRoar = Cargar-Img 'skins\knight\roar.gif'
+    $script:kiInfo = @{ e = (Gif-Info $script:kiEnt); r = (Gif-Info $script:kiRoar) }
+    $script:iRecursos = @($script:kiEnt, $script:kiRoar); $script:kiT0 = 0; $script:kiHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $T = $KnIntro
+        $ms = if ($script:kiT0 -gt 0) { [Environment]::TickCount - $script:kiT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        $pg = New-Object System.Drawing.Pen((C 52 18 82), 1); $desp = ($ms / 50) % 32
+        for ($x = - 32 + $desp; $x -lt $W; $x += 32) { $g.DrawLine($pg, [float]$x, 0, [float]$x, $H) }
+        for ($y = - 32 + $desp; $y -lt $H; $y += 32) { $g.DrawLine($pg, 0, [float]$y, $W, [float]$y) }
+        $rug = $ms -ge $T.Rugido
+        if ($rug) {
+            # el rugido: rayos de luz roja
+            $q = [Math]::Max(0.0, 1 - ($ms - $T.Rugido) / 1500.0)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](150 * $q), 200, 0, 20))), 0, 0, $W, $H)
+            $pr = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb([int](230 * $q), 255, 70, 70), 5)
+            for ($i = 0; $i -lt 14; $i++) { $a = $i * [Math]::PI / 7 + $ms / 600.0; $g.DrawLine($pr, [float]($W * 0.62), 120, [float]($W * 0.62 + [Math]::Cos($a) * 700), [float](120 + [Math]::Sin($a) * 700)) }
+            $pr.Dispose()
+        }
+        $img = if ($rug) { $script:kiRoar } else { $script:kiEnt }; $inf = if ($rug) { $script:kiInfo.r } else { $script:kiInfo.e }
+        if ($img) {
+            # la entrada se ve una vez (no en bucle); el rugido sí se repite
+            $mm = if ($rug) { $ms } else { $tot = 0; foreach ($d in $inf.Del) { $tot += $d }; [Math]::Min($ms, $tot - 1) }
+            Gif-Frame $img $inf $mm
+            $g.InterpolationMode = 'NearestNeighbor'; $g.PixelOffsetMode = 'Half'
+            $s = if ($rug) { 1.5 } else { 0.95 }; $iw = $img.Width * $s; $ih = $img.Height * $s
+            $g.DrawImage($img, [float]($W * 0.62 - $iw / 2), [float](($H - 90) - $ih), [float]$iw, [float]$ih)
+            $g.InterpolationMode = 'HighQualityBilinear'; $g.PixelOffsetMode = 'Default'
+        }
+        # cuadro de texto de abajo, letra a letra
+        $txt = '* The Roaring Knight appeared.'
+        $n = [Math]::Max(0, [Math]::Min($txt.Length, [int](($ms - $T.Texto) / 45)))
+        $g.FillRectangle([System.Drawing.Brushes]::Black, 30, ($H - 82), ($W - 60), 66)
+        $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)), 30, ($H - 82), ($W - 60), 66)
+        $g.DrawString($txt.Substring(0, $n), (FntP('Consolas', 18, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, 50, ($H - 66))
+        if ($ms -gt $T.Fin - 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int][Math]::Min(255, ($ms - $T.Fin + 500) / 2), 0, 0, 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:kiT0 = [Environment]::TickCount; Sonido 'encuentro' }
+        $ms = [Environment]::TickCount - $script:kiT0
+        if ($ms -ge $KnIntro.Rugido -and -not $script:kiHechos.r) { $script:kiHechos.r = $true; Sonido 'rugido' }
+        if ($ms -gt $KnIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+

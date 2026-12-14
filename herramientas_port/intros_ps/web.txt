@@ -1,0 +1,90 @@
+##### INTRO del estilo 'web' = Transicion-Web — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): C, Escalar, Fnt
+
+##### Transicion-Web — líneas 10869-10951
+
+# ================= TRANSICIÓN: CARGAR PÁGINA WEB (SeaDrive) =================
+$script:wPaso = 0; $script:wProg = 0
+$wTimer = New-Object System.Windows.Forms.Timer
+$wTimer.Interval = 40
+$wTimer.Add_Tick({
+    $script:wPaso++; $p = $script:wPaso
+    $url = $script:skin.Url
+    $script:urlLbl.Text = $url.Substring(0, [Math]::Min($url.Length, $p * 2))
+    if ($p -gt 16) {
+        $paso = $Rnd.Next(0, 7)
+        if ($script:wProg -gt 60 -and $script:wProg -lt 72) { $paso = $Rnd.Next(0, 2) }   # se "atasca" un poco, como las webs de verdad
+        $script:wProg = [Math]::Min(100, $script:wProg + $paso)
+    }
+    $script:wBar.Width = [int](3 * $script:wProg * $script:K)
+    $spin = '◐◓◑◒'[$p % 4]
+    if ($p -le 16) { $etapa = 'Conectando con seadrive.howto...' }
+    elseif ($script:wProg -lt 30) { $etapa = 'Descargando seadrive.gif (37 KB)...' }
+    elseif ($script:wProg -lt 60) { $etapa = 'Cargando sarcasmo.js...' }
+    elseif ($script:wProg -lt 85) { $etapa = 'Aplicando estilos.css...' }
+    else { $etapa = 'Casi listo... (mentira)' }
+    $script:wMsg.Text = "$spin  $etapa"
+    if ($script:wProg -ge 100) {
+        $script:wFin++
+        if ($script:wFin -gt 6) {
+            $wTimer.Stop()
+            $form.Controls.Remove($script:wOv); $script:wOv.Dispose()
+            $script:urlLbl.Text = $url
+            $script:transicion = $false
+            Decir $script:wFinal
+        }
+    }
+})
+
+function Transicion-Web($final) {
+    $script:transicion = $true
+    $W = [int]($form.ClientSize.Width / $script:K); $H = [int]($form.ClientSize.Height / $script:K)
+    $ov = New-Object System.Windows.Forms.Panel
+    $ov.Location = New-Object System.Drawing.Point(3, 89)
+    $ov.Size = New-Object System.Drawing.Size(($W - 6), ($H - 89 - 11))
+    $ov.BackColor = [System.Drawing.Color]::White
+    $ow = $ov.Width
+
+    $t1 = New-Object System.Windows.Forms.Label
+    $t1.Text = 'seadrive.howto'
+    $t1.Font = Fnt('Segoe UI Light', 22)
+    $t1.ForeColor = (C 40 130 200)
+    $t1.TextAlign = 'MiddleCenter'
+    $t1.Location = New-Object System.Drawing.Point(0, 30)
+    $t1.Size = New-Object System.Drawing.Size($ow, 50)
+
+    $script:wMsg = New-Object System.Windows.Forms.Label
+    $wMsg.Font = Fnt('Segoe UI Symbol', 9)
+    $wMsg.ForeColor = (C 110 110 110)
+    $wMsg.TextAlign = 'MiddleCenter'
+    $wMsg.Location = New-Object System.Drawing.Point(0, 90)
+    $wMsg.Size = New-Object System.Drawing.Size($ow, 24)
+
+    $barO = New-Object System.Windows.Forms.Panel
+    $barO.BackColor = (C 222 230 238)
+    $barO.Location = New-Object System.Drawing.Point([int](($ow - 300) / 2), 122)
+    $barO.Size = New-Object System.Drawing.Size(300, 12)
+    $script:wBar = New-Object System.Windows.Forms.Panel
+    $wBar.BackColor = (C 40 130 200)
+    $wBar.Location = New-Object System.Drawing.Point(0, 0)
+    $wBar.Size = New-Object System.Drawing.Size(0, 12)
+    $barO.Controls.Add($wBar)
+
+    $pie = New-Object System.Windows.Forms.Label
+    $pie.Text = '© HowTo Corp.  ·  Tu asistente favorito (no tienes otro)'
+    $pie.Font = Fnt('Segoe UI', 8)
+    $pie.ForeColor = (C 160 160 160)
+    $pie.TextAlign = 'MiddleCenter'
+    $pie.Location = New-Object System.Drawing.Point(0, ($ov.Height - 26))
+    $pie.Size = New-Object System.Drawing.Size($ow, 20)
+
+    $ov.Controls.AddRange(@($t1, $wMsg, $barO, $pie))
+    Escalar $ov
+    $form.Controls.Add($ov); $ov.BringToFront()
+    $script:urlLbl.Text = ''
+    $script:wOv = $ov; $script:wPaso = 0; $script:wProg = 0; $script:wFin = 0; $script:wFinal = $final
+    $wTimer.Start()
+}
+

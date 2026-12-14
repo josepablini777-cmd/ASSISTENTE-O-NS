@@ -1,0 +1,162 @@
+##### INTRO del estilo 'teto' = Transicion-Teto — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Decir, Degradado, Familia, Intro-Overlay, Ruta, Ruta-Redonda, Sonido
+
+##### Teto-Volumen — líneas 3471-3482
+
+# ================= KASANE TETO: PAJARITOS (BIRDBRAIN) =================
+# La escena es el videoclip de BIRDBRAIN (skins\teto\<escena>\NNN.jpg, 352x220, 10 fps; las monta scratchpad\bb\montar2.py):
+# - en reposo, 'baila': Teto bailando por la ciudad (los planos seguidos, en bucle);
+# - cada app atrae a un pajarito y Teto lo busca mirando al cielo ('mira', un trozo de 1,5 s distinto cada vez);
+# - al quinto pájaro: ¡BIRDBRAIN! con su cara de susto y el cartel ('titulo', como al principio del vídeo);
+# - clic: se ríe o te habla ('risa', por turnos).
+# Los pájaros se posan en el borde del vídeo. De fondo suena BIRDBRAIN (skins\teto\cancion.mp3).
+$TetoEscenas = @{ baila = 187; mira = 75; titulo = 15; risa = 44 }
+$TetoTrozos = @{ mira = @(1, 16, 31, 46, 61); risa = @(1, 16, 31) }
+$script:tetoMusica = $null; $script:tv = $null; $script:tetoImg = $null; $script:tetoClave = ''
+function Teto-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.42 * $script:aj.Volumen / 100.0)) }
+
+##### Teto-Musica-On — líneas 3483-3489
+function Teto-Musica-On($desdeMs = -1) {
+    if (-not $script:aj.Sonido -or $script:musSonando) { return }
+    if (-not $script:tetoMusica) {
+        try { $mp = New-Object System.Windows.Media.MediaPlayer; $mp.Open([Uri](Ruta 'skins\teto\cancion.mp3')); $mp.Volume = (Teto-Volumen); $mp.Play(); $script:tetoMusica = $mp } catch { $script:tetoMusica = $null; return }
+    }
+    if ($desdeMs -ge 0) { try { $script:tetoMusica.Position = [TimeSpan]::FromMilliseconds($desdeMs); $script:tetoMusica.Play() } catch {} }
+}
+
+##### Dibujar-Pajaro — líneas 3614-3635
+# paloma dibujada: cuerpo gris, cuello brillante, pico naranja; aletea si vuela
+function Dibujar-Pajaro($g, $x, $y, $esc, $vuela, $fase, $dir) {
+    $st = $g.Save()
+    $g.TranslateTransform([float]$x, [float]$y); $g.ScaleTransform([float]($esc * $dir), [float]$esc)
+    $gris = New-Object System.Drawing.SolidBrush((C 150 160 178)); $oscuro = New-Object System.Drawing.SolidBrush((C 104 112 132))
+    $g.FillPolygon($oscuro, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(-9, -5)), (New-Object System.Drawing.PointF(-17, -8)), (New-Object System.Drawing.PointF(-16, -1))))
+    $g.FillEllipse($gris, -11, -10, 21, 12)
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 110 176 160))), 4, -11, 7, 6)
+    $g.FillEllipse($oscuro, 6, -17, 10, 9)
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 240 150 40))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(15, -14)), (New-Object System.Drawing.PointF(20, -12)), (New-Object System.Drawing.PointF(15, -11))))
+    $g.FillEllipse([System.Drawing.Brushes]::Black, 11, -15, 2.6, 2.6)
+    if ($vuela) {
+        $al = [Math]::Sin($fase) * 11
+        $g.FillPolygon($oscuro, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(-6, -7)), (New-Object System.Drawing.PointF(4, -7)), (New-Object System.Drawing.PointF(-4, [float](-8 - $al)))))
+    } else {
+        $g.FillEllipse($oscuro, -7, -8, 13, 7)
+        $pata = New-Object System.Drawing.Pen((C 220 90 70), 1.6)
+        $g.DrawLine($pata, -2, 1, -2, 6); $g.DrawLine($pata, 3, 1, 3, 6); $pata.Dispose()
+    }
+    $gris.Dispose(); $oscuro.Dispose()
+    $g.Restore($st)
+}
+
+##### Teto-Intro-Foto — líneas 12625-12639
+
+# --- Teto: la intro (~15,6 s): el videoclip ENTERO (16:9, sin recortar) en un marco blanco sobre el rosa de rayas, con la
+#     canción. Fotos en skins\teto\intro\NNN.jpg (512x288, una cada 100 ms): 000-059 = el principio del vídeo (0-5,9 s:
+#     el huerto, Teto, su cara de susto con el cartel BIRDBRAIN y la gallina) y 060-159 = el estribillo (37,4-47,3 s:
+#     Teto bailando por la ciudad). Entre los dos, una bandada cruza el marco y la canción salta al estribillo (por eso
+#     no hay más cortes que los del propio vídeo). Al final, KASANE TETO, la pegatina BIRDBRAIN y los créditos. ---
+$TetoIntro = @{ Paso = 100; Salto = 5920; Estribillo = 37380; Titulo = 12600; Fin = 15600; Fotos = 159; MX = 124; MY = 14; MW = 512; MH = 288 }
+function Teto-Intro-Foto($idx) {
+    $clave = "$idx"
+    if ($clave -ne $script:tiClave) {
+        $nueva = Cargar-Img ('skins\teto\intro\{0:000}.jpg' -f $idx)
+        if ($nueva) { if ($script:tiImg) { $script:tiImg.Dispose() }; $script:tiImg = $nueva; $script:tiClave = $clave }
+    }
+    return $script:tiImg
+}
+
+##### Teto-Intro-Ms — líneas 12640-12650
+# milisegundos de la intro según la canción (después del salto, la canción va por el estribillo)
+function Teto-Intro-Ms {
+    $ms = if ($script:tiT0 -gt 0) { [Environment]::TickCount - $script:tiT0 } else { 0 }
+    if ($script:tetoMusica) {
+        try {
+            $pm = $script:tetoMusica.Position.TotalMilliseconds
+            if ($pm -ge $TetoIntro.Estribillo - 500) { $ms = $TetoIntro.Salto + ($pm - $TetoIntro.Estribillo) } elseif ($pm -gt 100 -and $pm -lt $TetoIntro.Salto + 400) { $ms = $pm }
+        } catch {}
+    }
+    return $ms
+}
+
+##### Transicion-Teto — líneas 12651-12728
+function Transicion-Teto($final) {
+    $script:tiT0 = 0; $script:tiImg = $null; $script:tiClave = ''; $script:tiHecho = @{}
+    $r = New-Object System.Random 11
+    $script:tBandada = @(for ($i = 0; $i -lt 18; $i++) { @{ D = $r.Next(0, 500); Y = 10 + $r.Next(0, 290); V = 1.05 + $r.NextDouble() * 0.35; E = 1.3 + $r.NextDouble() * 1.0; F = $r.NextDouble() * 6 } })
+    $pintar = {
+        param($g, $W, $H, $p)
+        $TI = $TetoIntro
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = Teto-Intro-Ms
+        # fondo: el rosa del panel con rayas que se mueven y las franjas de sus medias abajo
+        Degradado $g 0 0 $W $H (C 253 228 232) (C 246 204 212) 90
+        $ray = New-Object System.Drawing.Pen((ARGB 90 255 255 255), 16)
+        $d = ($ms / 25.0) % 46
+        for ($x = -$H - 60; $x -lt $W; $x += 46) { $g.DrawLine($ray, [float]($x + $d), 0, [float]($x + $H + $d), [float]$H) }
+        $ray.Dispose()
+        # el vídeo entero en un marco blanco (con sombra), que entra creciendo
+        $q = [Math]::Min(1.0, $ms / 500.0); $sc = 0.85 + 0.15 * (1 - [Math]::Pow(1 - $q, 3))
+        $vw = $TI.MW * $sc; $vh = $TI.MH * $sc; $vx = ($W - $vw) / 2; $vy = ($H - $vh) / 2
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 150 20 40))), [float]($vx + 7), [float]($vy + 8), [float]$vw, [float]$vh)
+        $img = Teto-Intro-Foto ([Math]::Max(0, [Math]::Min($TI.Fotos, [int][Math]::Floor($ms / $TI.Paso))))
+        if ($img) { $g.DrawImage($img, [float]$vx, [float]$vy, [float]$vw, [float]$vh) }
+        $g.DrawRectangle((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 6)), [float]$vx, [float]$vy, [float]$vw, [float]$vh)
+        if ($ms -lt 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - $ms / 400.0))) 253 228 232))), 0, 0, $W, $H) }
+        # la bandada cruza de un lado a otro justo en el salto al estribillo
+        $qb = $ms - ($TI.Salto - 700)
+        if ($qb -gt 0 -and $qb -lt 2200) {
+            foreach ($b in $script:tBandada) {
+                $x = -90 + ($qb - $b.D) * $b.V
+                if ($x -lt -90 -or $x -gt $W + 90) { continue }
+                Dibujar-Pajaro $g $x ($b.Y + [Math]::Sin($qb / 90.0 + $b.F) * 8) $b.E $true ($qb / 55.0 + $b.F) 1
+            }
+        }
+        # al final: su nombre a la izquierda, la pegatina y los créditos
+        if ($ms -ge $TI.Titulo) {
+            $q = $ms - $TI.Titulo
+            $tt = [Math]::Min(1.0, $q / 600.0); $e = 1 - [Math]::Pow(1 - $tt, 3)
+            $nx = -420 + $e * 440
+            foreach ($lin in @(@('KASANE', 150), @('TETO', 212))) {
+                $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+                $path.AddString($lin[0], (Familia 'Arial Black'), 0, 56, (New-Object System.Drawing.PointF([float]$nx, [float]$lin[1])), [System.Drawing.StringFormat]::GenericDefault)
+                $m = New-Object System.Drawing.Drawing2D.Matrix; $m.Translate(5, 6); $sombra = $path.Clone(); $sombra.Transform($m)
+                $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 110 120 20 40))), $sombra)
+                $pb = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 12); $pb.LineJoin = 'Round'; $g.DrawPath($pb, $path)
+                $g.FillPath((New-Object System.Drawing.SolidBrush((C 214 40 64))), $path)
+                $pb.Dispose(); $sombra.Dispose(); $path.Dispose()
+            }
+            if ($q -ge 700) {
+                $qq = ($q - 700) / 100.0; $esc = if ($qq -lt 3) { [Math]::Max(0.05, $qq / 3.0 * 1.2) } elseif ($qq -lt 6) { 1.2 - ($qq - 3) / 3.0 * 0.2 } else { 1.0 }
+                $st = $g.Save(); $g.TranslateTransform([float]($W - 150), 70); $g.RotateTransform(7); $g.ScaleTransform([float]$esc, [float]$esc)
+                $g.FillPath((New-Object System.Drawing.SolidBrush((C 255 255 255))), (Ruta-Redonda (-118) (-30) 236 60 30))
+                $rp = Ruta-Redonda (-112) (-24) 224 48 24; $g.FillPath((New-Object System.Drawing.SolidBrush((C 246 204 60))), $rp); $rp.Dispose()
+                $tw2 = Ancho-Texto 'BIRDBRAIN' 'Arial Black' 26
+                Texto-Contorno $g 'BIRDBRAIN' 'Arial Black' 26 (-$tw2 / 2) (-17) (C 176 24 48) 1
+                $g.Restore($st)
+            }
+            if ($q -ge 1300) {
+                $cr = 'Jamie Paige ft. OK Glass'
+                Texto-Contorno $g $cr 'Arial Black' 13 ($W - (Ancho-Texto $cr 'Arial Black' 13) - 26) ($H - 40) (C 255 255 255) 4 ([int](255 * [Math]::Min(1.0, ($q - 1300) / 400.0)))
+            }
+        }
+        $resta = $TI.Fin - $ms
+        if ($resta -lt 450) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 450.0)))) 255 255 255))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $TI = $TetoIntro
+        if ($p -eq 1) { $script:tiT0 = [Environment]::TickCount; Teto-Musica-On 0 }
+        $reloj = [Environment]::TickCount - $script:tiT0
+        # en el salto, la canción pasa al estribillo (la bandada lo tapa)
+        if ($reloj -ge $TI.Salto -and -not $script:tiHecho.ContainsKey('salto')) {
+            $script:tiHecho['salto'] = $true; Sonido 'pio'
+            if ($script:tetoMusica) { try { $script:tetoMusica.Position = [TimeSpan]::FromMilliseconds($TI.Estribillo + ($reloj - $TI.Salto)) } catch {} }
+        }
+        if ((Teto-Intro-Ms) -ge $TI.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iDespues = { if ($script:tiImg) { $script:tiImg.Dispose(); $script:tiImg = $null }; $script:tiClave = ''; Decir $script:iFinal 'abiertos' }
+}
+

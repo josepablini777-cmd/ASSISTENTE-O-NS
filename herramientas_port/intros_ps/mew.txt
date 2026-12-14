@@ -1,0 +1,115 @@
+##### INTRO del estilo 'mew' = Transicion-Boss — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): Cargar-Img, Dibujar-Cubriendo, Intro-Overlay, Sonido
+
+##### Dibujar-Mandibula — líneas 11457-11473
+# la mandíbula: dientes negros que bajan desde arriba y suben desde abajo (c = 0 abierta, 1 cerrada)
+function Dibujar-Mandibula($g, $W, $H, $c) {
+    $n = 9; $tw = $W / $n; $th = 46; $neg = [System.Drawing.Brushes]::Black
+    $modo = $g.SmoothingMode; $g.SmoothingMode = 'None'   # sin suavizado: así no quedan rayas entre los dientes
+    $yb = -$th + $c * ($H / 2 - $th / 2 + $th)          # borde de abajo de la mandíbula de arriba
+    $yt = $H + $th - $c * ($H / 2 - $th / 2 + $th)      # borde de arriba de la mandíbula de abajo
+    $g.FillRectangle($neg, 0, 0, [float]$W, [float][Math]::Max(0, $yb))
+    $g.FillRectangle($neg, 0, [float]$yt, [float]$W, [float][Math]::Max(0, $H - $yt))
+    for ($i = -1; $i -le $n; $i++) {
+        $x = $i * $tw
+        $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x, [float]$yb)), (New-Object System.Drawing.PointF([float]($x + $tw), [float]$yb)), (New-Object System.Drawing.PointF([float]($x + $tw / 2), [float]($yb + $th)))))
+        $x2 = $x + $tw / 2
+        $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x2, [float]$yt)), (New-Object System.Drawing.PointF([float]($x2 + $tw), [float]$yt)), (New-Object System.Drawing.PointF([float]($x2 + $tw / 2), [float]($yt - $th)))))
+    }
+    if ($c -ge 0.999) { $g.FillRectangle($neg, 0, 0, [float]$W, [float]$H) }
+    $g.SmoothingMode = $modo
+}
+
+##### Cierre-Mandibula — líneas 11474-11481
+# cuánto está cerrada la mandíbula: muerde, se abre un poco y vuelve a morder
+function Cierre-Mandibula($t) {
+    if ($t -lt 0) { return 0.0 }
+    if ($t -lt 220) { $q = $t / 220.0; return $q * $q }
+    if ($t -lt 380) { return 1.0 - 0.45 * (($t - 220) / 160.0) }
+    if ($t -lt 560) { return 0.55 + 0.45 * (($t - 380) / 180.0) }
+    return 1.0
+}
+
+##### Transicion-Boss — líneas 11482-11560
+function Transicion-Boss($final) {
+    $k = $script:skin
+    $script:bFotos = @($k.IntroFotos | ForEach-Object { Cargar-Img $_ } | Where-Object { $_ })
+    $script:bJefa = Cargar-Img $k.IntroJefa; $script:bGui = Cargar-Img $k.IntroGuillotina
+    $script:bCartel = Cargar-Img $k.IntroCartel; $script:bMarco = Cargar-Img $k.IntroMarco
+    $script:iRecursos = @($script:bFotos) + @($script:bJefa, $script:bGui, $script:bCartel, $script:bMarco)
+    $script:bT0 = 0; $script:bHechos = @{}; $script:bAudio = $null; $script:bSaltar = $false
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $T = $GuiTiempos
+        $ms = if ($script:bT0 -gt 0) { [Environment]::TickCount - $script:bT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        # temblor: al cambiar de foto, al aterrizar ella y al caer el cartel
+        $sx = 0; $sy = 0
+        $temblor = ($ms -lt $T.Jefa -and ($ms % $T.CambioFoto) -lt 120) -or ($ms -ge $T.Aterriza -and $ms -lt $T.Aterriza + 450) -or ($ms -ge $T.Cartel -and $ms -lt $T.Cartel + 350)
+        if ($temblor) { $sx = $Rnd.Next(-7, 8); $sy = $Rnd.Next(-5, 6) }
+        $st = $g.Save(); $g.TranslateTransform([float]$sx, [float]$sy)
+        if ($ms -lt $T.Jefa) {
+            # 1) las fotos del callejón pasan rápido, cada una con un poco de zoom
+            if ($script:bFotos.Count -gt 0) {
+                $i = [int][Math]::Floor($ms / $T.CambioFoto) % $script:bFotos.Count; $q = ($ms % $T.CambioFoto) / $T.CambioFoto
+                [void](Dibujar-Cubriendo $g $script:bFotos[$i] $W $H (1.03 + 0.07 * $q) 0.5 0.5)
+            }
+            if (($ms % $T.CambioFoto) -lt 70) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 255, 255, 255))), -10, -10, ($W + 20), ($H + 20)) }
+        } elseif ($script:bJefa) {
+            # 2) el callejón de la jefa, acercándose poco a poco a la farola; ella cae bajo la luz
+            $z = 1.02 + [Math]::Min(1.0, ($ms - $T.Jefa) / 7000.0) * 0.14
+            $m = Dibujar-Cubriendo $g $script:bJefa $W $H $z $GuiFarola.X 0.5
+            if ($script:bGui -and $ms -ge $T.Cae) {
+                $gh = $GuiFarola.Alto * $script:bJefa.Height * $m.S; $gw = $script:bGui.Width * $gh / $script:bGui.Height
+                $cx = $m.X + $GuiFarola.X * $script:bJefa.Width * $m.S; $suelo = $m.Y + $GuiFarola.Suelo * $script:bJefa.Height * $m.S
+                $tc = [Math]::Min(1.0, ($ms - $T.Cae) / [double]($T.Aterriza - $T.Cae)); $caida = (1 - $tc * $tc) * ($suelo + 20)   # ojo: $T son los tiempos (PowerShell no distingue mayúsculas)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](110 * $tc), 0, 0, 0))), [float]($cx - $gw * 0.45), [float]($suelo - 9), [float]($gw * 0.9), 16)
+                $g.DrawImage($script:bGui, [float]($cx - $gw / 2), [float]($suelo - $gh - $caida), [float]$gw, [float]$gh)
+                # polvo al aterrizar
+                if ($ms -ge $T.Aterriza -and $ms -lt $T.Aterriza + 600) {
+                    $q = ($ms - $T.Aterriza) / 600.0
+                    foreach ($dx in @(-1, 1)) { for ($j = 0; $j -lt 3; $j++) { $r = 10 + $q * 22 + $j * 5; $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](120 * (1 - $q)), 200, 200, 200))), [float]($cx + $dx * ($gw * 0.42 + $q * 40 + $j * 14) - $r / 2), [float]($suelo - $r * 0.8), [float]$r, [float]($r * 0.7)) } }
+                }
+            }
+        }
+        # el marco de cables, postes y basura por delante de todo
+        if ($script:bMarco) { [void](Dibujar-Cubriendo $g $script:bMarco $W $H 1.0 0.5 0.5) }
+        $g.Restore($st)
+        # 3) el cartel de papel cae de golpe
+        if ($script:bCartel -and $ms -ge $T.Cartel) {
+            $q = ($ms - $T.Cartel) / 160.0; $esc = 1.0 + 0.9 * [Math]::Max(0.0, 1 - $q)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]([Math]::Min(1.0, $q) * 120), 0, 0, 0))), 0, 0, $W, $H)
+            $ch = $H * 0.74; $cw = $script:bCartel.Width * $ch / $script:bCartel.Height
+            $st = $g.Save(); $g.TranslateTransform([float]($W / 2 + $sx), [float]($H / 2 + $sy)); $g.RotateTransform(-2); $g.ScaleTransform([float]$esc, [float]$esc)
+            $g.DrawImage($script:bCartel, [float](-$cw / 2), [float](-$ch / 2), [float]$cw, [float]$ch)
+            $g.Restore($st)
+        }
+        # 4) la mandíbula se come la pantalla
+        if ($ms -ge $T.Mordisco) { Dibujar-Mandibula $g $W $H (Cierre-Mandibula ($ms - $T.Mordisco)) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $T = $GuiTiempos
+        if ($p -eq 1) {
+            $script:bT0 = [Environment]::TickCount
+            # la radio; se guarda el reproductor para poder pararla si se salta la intro
+            if ($script:aj.Sonido) { $n = $script:reproductores.Count; Sonido 'radio'; if ($script:reproductores.Count -gt $n -or $script:reproductores.Count -ge 12) { $script:bAudio = $script:reproductores[$script:reproductores.Count - 1] } }
+        }
+        $ms = [Environment]::TickCount - $script:bT0
+        foreach ($ev in @(@($T.Aterriza, 'golpe'), @($T.Cartel, 'intro'), @(($T.Mordisco + 220), 'mordisco'), @(($T.Mordisco + 560), 'mordisco2'))) {
+            if ($ms -ge $ev[0] -and -not $script:bHechos.ContainsKey($ev[1])) { $script:bHechos[$ev[1]] = $true; Sonido ($ev[1] -replace '2$', '') }
+        }
+        if ($script:bSaltar -or $ms -ge $T.Fin) {
+            if ($script:bSaltar -and $script:bAudio) { try { $script:bAudio.Stop() } catch {} }
+            if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    # un clic salta la intro
+    $script:iOv.Add_MouseDown({ $script:bSaltar = $true })
+    $script:iOv.Cursor = 'Hand'
+}
+

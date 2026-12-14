@@ -1,0 +1,134 @@
+##### INTRO del estilo 'gran' = Transicion-Gran — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Decir, Dibujar-Cubriendo, Familia, FntP, Intro-Overlay, Ruta, Texto-Color
+
+##### Gran-Volumen — líneas 4090-4090
+function Gran-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.7 * $script:aj.Volumen / 100.0)) }
+
+##### Gran-Musica-On — líneas 4091-4102
+function Gran-Musica-On($desdeCero, $desdeMs = 0) {
+    if (-not $script:aj.Sonido -or $script:musSonando) { return }
+    if ($script:grMusica -and -not $desdeCero) { return }
+    Gran-Musica-Off
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\gran\cancion.mp3')); $mp.Volume = (Gran-Volumen)
+        if ($desdeMs -gt 0) { $mp.Position = [TimeSpan]::FromMilliseconds($desdeMs) }
+        $mp.Play()
+        $script:grMusica = $mp
+    } catch { $script:grMusica = $null }
+}
+
+##### Gran-Musica-Off — líneas 4103-4105
+function Gran-Musica-Off {
+    if ($script:grMusica) { try { $script:grMusica.Stop(); $script:grMusica.Close() } catch {}; $script:grMusica = $null }
+}
+
+##### Gran-Intro-Foto — líneas 12199-12217
+# --- Gran: la intro (~19 s, con el instrumental de THE ANTIHUMAN desde su segundo 8, para que la música fuerte entre
+#     justo en los planos rápidos). Fotos en skins\gran\intro\NNN.jpg (una cada 80 ms, 760x320; las monta
+#     scratchpad\gr\montar.py) y skins\gran\mano\NNN.jpg (su intro del vídeo, 400x225, una cada 83 ms):
+#     1) la torre del Ringmaster (THE RINGMASTER), con zoom lento, que se rompe en glitch;
+#     2) el cartel amarillo "ANTIHUMAN Inc. busca una cura." (como en el vídeo), que pasa a "¿...una cura?";
+#     3) con el golpe de la música, planos rápidos (uno por medio pulso) de lo que hizo Gran: el paciente le pide su
+#        dosis, la toma, se vuelve verde y se transforma (vídeo de THE ANTIHUMAN), con rótulos;
+#     4) la sonrisa verde: "Tranquilo. Solo tienes que firmar aquí.";
+#     5) Gran aparece en el remolino de pintura y te da la mano, con su nombre al lado. Un clic la salta. ---
+$GrIntro = @{ Paso = 80; Cartel = 4000; Duda = 6000; Golpe = 6880; Medio = 418; Sonrisa = 11060; Mano = 12732; ManoFotos = 72; ManoPaso = 83; Nombre = 14600; Fin = 18900; Musica = 8000 }
+$GrRotulos = @{ 0 = '¿ME RECETAS ALGO?'; 2 = 'FURY MIX'; 4 = 'UNA DOSIS MÁS'; 6 = 'METAMORFOSIS'; 8 = 'YA NO ERES HUMANO' }
+function Gran-Intro-Foto($carpeta, $idx) {
+    $clave = "$carpeta/$idx"
+    if ($clave -ne $script:grFotoClave) {
+        $nueva = Cargar-Img ('skins\gran\{0}\{1:000}.jpg' -f $carpeta, $idx)
+        if ($nueva) { if ($script:grFoto) { $script:grFoto.Dispose() }; $script:grFoto = $nueva; $script:grFotoClave = $clave }
+    }
+    return $script:grFoto
+}
+
+##### Transicion-Gran — líneas 12218-12301
+function Transicion-Gran($final) {
+    $script:grT0 = 0; $script:grSaltar = $false; $script:grFoto = $null; $script:grFotoClave = ''
+    $script:grFondo = Cargar-Img $script:skin.FondoImg
+    $script:iRecursos = @($script:grFondo)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $GI = $GrIntro
+        $g.Clear([System.Drawing.Color]::Black); $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = if ($script:grT0 -gt 0) { [Environment]::TickCount - $script:grT0 } else { 0 }
+        if ($script:grMusica) { try { $pm = $script:grMusica.Position.TotalMilliseconds - $GI.Musica; if ($pm -gt 200) { $ms = $pm } } catch {} }
+        $verde = (C 32 208 44)
+        if ($ms -lt $GI.Cartel) {
+            # 1) la torre del Ringmaster, acercándose poco a poco
+            $img = Gran-Intro-Foto 'intro' ([int][Math]::Floor($ms / $GI.Paso))
+            if ($img) { [void](Dibujar-Cubriendo $g $img $W $H (1.0 + 0.1 * $ms / $GI.Cartel) 0.5 0.4) }
+            if ($ms -lt 700) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - $ms / 700.0))) 0 0 0))), 0, 0, $W, $H) }
+        } elseif ($ms -lt $GI.Golpe) {
+            # 2) el cartel amarillo de ANTIHUMAN Inc.
+            $g.Clear((C 236 190 40))
+            $rn = New-Object System.Random(7); $mota = New-Object System.Drawing.SolidBrush((ARGB 18 90 60 0))
+            for ($i = 0; $i -lt 260; $i++) { $g.FillRectangle($mota, [float]$rn.Next(0, $W), [float]$rn.Next(0, $H), 2, 2) }
+            $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
+            $f1 = FntP('Georgia', 21, [System.Drawing.FontStyle]::Italic); $f2 = FntP('Georgia', 21)
+            $col = New-Object System.Drawing.SolidBrush((C 40 30 10))
+            $g.DrawString('ANTIHUMAN Inc.', $f1, $col, (New-Object System.Drawing.RectangleF(0, [float]($H / 2 - 38), [float]$W, 40)), $sf)
+            $linea = if ($ms -ge $GI.Duda) { '¿busca una cura?' } else { 'busca una cura.' }
+            $n = if ($ms -ge $GI.Duda) { $linea.Length } else { [int][Math]::Min($linea.Length, [Math]::Max(0, ($ms - $GI.Cartel - 500) / 55)) }
+            $g.DrawString($linea.Substring(0, $n), $f2, $col, (New-Object System.Drawing.RectangleF(0, [float]($H / 2 + 4), [float]$W, 40)), $sf)
+            $sf.Dispose(); $mota.Dispose()
+        } elseif ($ms -lt $GI.Mano) {
+            # 3) y 4) los planos rápidos con la música fuerte, y la sonrisa verde
+            $img = Gran-Intro-Foto 'intro' ([Math]::Min(158, [int][Math]::Floor($ms / $GI.Paso)))
+            $corte = [int][Math]::Floor(($ms - $GI.Golpe) / $GI.Medio); $enCorte = ($ms - $GI.Golpe) % $GI.Medio
+            $dx = if ($ms -lt $GI.Sonrisa -and $enCorte -lt 70 -and -not $script:aj.Epilepsia) { $Rnd.Next(-10, 11) } else { 0 }
+            if ($img) { $g.DrawImage($img, [float]$dx, 0, [float]$W, [float]$H) }
+            if ($ms -lt $GI.Sonrisa) {
+                if ($enCorte -lt 50 -and -not $script:aj.Epilepsia) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 255 255 255))), 0, 0, $W, $H) }
+                if ($GrRotulos.ContainsKey($corte)) {
+                    $tx = $GrRotulos[$corte]; $tam = 30; $tw = Ancho-Texto $tx 'Arial Black' $tam
+                    Texto-Color $g $tx 'Arial Black' $tam ($W / 2 - $tw / 2) ($H - 74) $verde (C 0 0 0) 7
+                }
+            } else {
+                $tx = 'Tranquilo. Solo tienes que firmar aquí.'
+                $n = [int][Math]::Min($tx.Length, [Math]::Max(0, ($ms - $GI.Sonrisa - 150) / 32))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), 0, [float]($H - 52), [float]$W, 40)
+                $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
+                $g.DrawString($tx.Substring(0, $n), (FntP('Bahnschrift', 15, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 255 205))), (New-Object System.Drawing.RectangleF(0, [float]($H - 46), [float]$W, 30)), $sf)
+                $sf.Dispose()
+            }
+        } else {
+            # 5) Gran te da la mano: el remolino de pintura detrás, su vídeo a la derecha y su nombre a la izquierda
+            if ($script:grFondo) { [void](Dibujar-Cubriendo $g $script:grFondo $W $H 1.0 0.5 0.5) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 170 0 0 0))), 0, 0, $W, $H)
+            $q = $ms - $GI.Mano
+            $img = Gran-Intro-Foto 'mano' ([Math]::Min($GI.ManoFotos, 1 + [int][Math]::Floor($q / $GI.ManoPaso)))
+            $vh = $H; $vw = $vh * 400 / 225; $vx = $W - $vw
+            if ($img) { $g.DrawImage($img, [float]$vx, 0, [float]$vw, [float]$vh) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($verde)), [float]($vx - 3), 0, 3, [float]$H)
+            if ($q -lt 300) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - $q / 300.0))) 32 208 44))), 0, 0, $W, $H) }
+            if ($ms -ge $GI.Nombre) {
+                $e2 = 1 - [Math]::Pow(1 - [Math]::Min(1.0, ($ms - $GI.Nombre) / 450.0), 3); $nx = -180 + 196 * $e2
+                Texto-Color $g 'GRAN' 'Arial Black' 40 $nx ($H / 2 - 62) $verde (C 0 0 0) 6
+                $g.DrawString('farmacéutico', (FntP('Bahnschrift', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 255 205))), [float]($nx + 4), [float]($H / 2 - 4))
+                $g.DrawString('ANTIHUMAN Inc.', (FntP('Bahnschrift', 11)), (New-Object System.Drawing.SolidBrush((C 150 200 155))), [float]($nx + 4), [float]($H / 2 + 18))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush($verde)), [float]($nx + 4), [float]($H / 2 + 44), [float](120 * $e2), 3)
+            }
+        }
+        # se funde a negro al final
+        $resta = $GI.Fin - $ms
+        if ($resta -lt 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 500.0)))) 0 0 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:grT0 = [Environment]::TickCount; Gran-Musica-On $true $GrIntro.Musica }
+        $ms = [Environment]::TickCount - $script:grT0
+        if ($script:grSaltar -or $ms -ge $GrIntro.Fin) {
+            if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+        }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iOv.Add_MouseDown({ $script:grSaltar = $true })
+    $script:iOv.Cursor = 'Hand'
+    $script:iDespues = { if ($script:grFoto) { $script:grFoto.Dispose(); $script:grFoto = $null }; $script:grFotoClave = ''; Decir $script:iFinal 'abiertos' }
+}
+

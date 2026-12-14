@@ -1,0 +1,37 @@
+##### INTRO del estilo 'todd' = Transicion-Todd — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Intro-Overlay, Sonido
+
+##### Transicion-Todd — líneas 14349-14378
+# --- Todd Howard: PROVISIONAL (el usuario la cambiará). El principio del videoclip "It Just Works" con su audio: el
+#     presentador ("Please welcome: the game director of Bethesda Game Studios"), el logo del E3 y el título IT JUST WORKS
+#     hasta que Todd sale al escenario. Fotogramas en skins\todd\intro (001.jpg...), 15 por segundo; audio intro.mp3. ---
+$TdIntro = @{ Fin = 16000 }
+function Transicion-Todd($final) {
+    $script:hwImg = $null; $script:hwIdx = -1; $script:hwT0 = 0; $script:iRecursos = @()
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.InterpolationMode = 'HighQualityBilinear'
+        $k = $script:skin
+        $ms = if ($script:hwT0 -gt 0) { [Environment]::TickCount - $script:hwT0 } else { 0 }
+        $g.Clear((C 10 6 6))
+        # el fotograma que toca según el reloj (se carga solo el que hace falta)
+        $idx = [Math]::Min($k.IntroFotos - 1, [int][Math]::Floor($ms * $k.IntroFps / 1000.0))
+        if ($idx -ne $script:hwIdx) {
+            $nueva = Cargar-Img ('{0}\{1:000}.jpg' -f $k.IntroCarpeta, ($idx + 1))
+            if ($nueva) { if ($script:hwImg) { $script:hwImg.Dispose() }; $script:hwImg = $nueva; $script:hwIdx = $idx; $script:iRecursos = @($nueva) }
+        }
+        if ($script:hwImg) { $ih = $H; $iw = $ih * $script:hwImg.Width / $script:hwImg.Height; $g.DrawImage($script:hwImg, [float]($W / 2 - $iw / 2), 0, [float]$iw, [float]$ih) }
+        $resta = $TdIntro.Fin - $ms
+        if ($resta -lt 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1 - $resta / 500.0)))) 10 6 6))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { $script:hwT0 = [Environment]::TickCount; Sonido 'intro' }
+        $ms = [Environment]::TickCount - $script:hwT0
+        if ($ms -gt $TdIntro.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 420 $pintar $alTick $final
+}
+

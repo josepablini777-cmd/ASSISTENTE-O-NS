@@ -1,0 +1,150 @@
+##### INTRO del estilo 'arana' = Transicion-Velvet — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, FntP, Intro-Overlay, Ruta, Sonido, Texto-Color, Texto-Marcado
+
+##### Vv-Reset — líneas 6199-6213
+
+# ================= VELVET (Gunsaw): LA GUARIDA, LA SEDA, EL HAMBRE Y EL ABRACITO =================
+# SEDA (0-8): se recarga sola despacio. Escupir una telaraña sobre un botón gasta 2 (el botón queda atrapado y el
+# primer clic la rompe: Velvet-Escupir y $script:telarana, como antes). HAMBRE (0-100): sube sola y con cada app
+# (cada app es una especie de Gunsaw que se acerca a la telaraña). Al llegar a 100 envuelve al visitante en un CAPULLO
+# que cuelga de la telaraña (se ven hasta 5) y el hambre vuelve a 0. Con mucha hambre le brillan los seis ojos.
+# Clic en Velvet: sube la CONFIANZA (te pide un "abracito"); al llegar a 100 el abrazo es una TRAMPA: se abalanza,
+# la telaraña lo cubre todo y... "era broma, cielo". Clic en un capullo: algo se mueve dentro.
+$VvTiempos = @{ SedaMax = 8; SedaRegen = 0.005; Escupir = 2; HambreApp = 14; HambreSola = 0.008; Confianza = 18; Trampa = 80; TrampaFin = 34 }
+# dónde cuelgan los capullos (x del hilo, y de la punta de abajo)
+$VvCapullos = @(@(432, 128), @(470, 160), @(508, 118), @(452, 206), @(496, 196))
+$script:vv = $null; $script:vvMusica = $null
+function Vv-Reset {
+    if (-not $script:vv) { $script:vv = @{ Seda = 6.0; Hambre = 30.0; Confianza = 0.0; Capullos = 0; Visitas = 0; TrampaT = 0; Mueve = -1; MueveT = 0; Fx = 0 } }
+}
+
+##### Vv-Volumen — líneas 6214-6214
+function Vv-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.6 * $script:aj.Volumen / 100.0)) }
+
+##### Vv-Musica-On — líneas 6215-6222
+function Vv-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:vvMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\velvet\creeps.mp3')); $mp.Volume = (Vv-Volumen); $mp.Play()
+        $script:vvMusica = $mp
+    } catch { $script:vvMusica = $null }
+}
+
+##### Vv-Red — líneas 6317-6334
+# una telaraña en abanico colgada de un punto (radios del ángulo a1 al a2, en grados; 90 = hacia abajo)
+function Vv-Red($g, $cx, $cy, $radio, $col, $n, $a1, $a2, $anillos) {
+    $pen = New-Object System.Drawing.Pen($col, 1.1)
+    $pts = @()
+    for ($i = 0; $i -lt $n; $i++) {
+        $an = ($a1 + ($a2 - $a1) * $i / ($n - 1)) * [Math]::PI / 180
+        $pts += , @([Math]::Cos($an), [Math]::Sin($an))
+        $g.DrawLine($pen, [float]$cx, [float]$cy, [float]($cx + [Math]::Cos($an) * $radio), [float]($cy + [Math]::Sin($an) * $radio))
+    }
+    for ($r = 1; $r -le $anillos; $r++) {
+        $f = $r / [double]($anillos + 0.4)
+        for ($i = 0; $i -lt $n - 1; $i++) {
+            $p1 = $pts[$i]; $p2 = $pts[$i + 1]; $cmb = $f * (0.92 + 0.08 * (($i + $r) % 2))
+            $g.DrawLine($pen, [float]($cx + $p1[0] * $radio * $f), [float]($cy + $p1[1] * $radio * $f), [float]($cx + $p2[0] * $radio * $cmb), [float]($cy + $p2[1] * $radio * $cmb))
+        }
+    }
+    $pen.Dispose()
+}
+
+##### Transicion-Velvet — líneas 11561-11653
+
+# --- inicio de jornada en L Corp ---
+# --- intro de Velvet: pantalla de carga de Gunsaw con su ficha de especie, una telaraña que cubre la pantalla y ella bajando por su hilo ---
+# La música es la suya (Night of the Creeps): empieza con la intro y sigue sonando después.
+$VvIntro = @{ Ficha = 1500; Red = 4900; Baja = 6200; Nombre = 7300; Fin = 9800 }
+function Transicion-Velvet($final) {
+    $k = $script:skin
+    $script:viCarga = Cargar-Img $k.Carga; $script:viVel = Cargar-Img 'skins\velvet\velvet.png'
+    $script:iRecursos = @($script:viCarga, $script:viVel)
+    $script:viT0 = 0; $script:viHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'; $g.TextRenderingHint = 'AntiAlias'
+        $VT = $VvIntro; $k = $script:skin
+        $ms = if ($script:viT0 -gt 0) { [Environment]::TickCount - $script:viT0 } else { 0 }
+        $g.Clear((C 12 5 10))
+        $blanco = New-Object System.Drawing.SolidBrush((C 222 218 226))
+        if ($ms -lt $VT.Red) {
+            # 1) la pantalla de carga de Gunsaw: su ilustración en blanco y el título; 2) su ficha de especie
+            $lin = New-Object System.Drawing.Pen((ARGB 18 255 255 255), 1); for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($lin, 0, $y, $W, $y) }; $lin.Dispose()
+            if ($script:viCarga) {
+                $ch = $H * 0.9; $cw = $script:viCarga.Width * $ch / $script:viCarga.Height
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float][Math]::Min(1.0, $ms / 700.0)
+                $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                $g.DrawImage($script:viCarga, (New-Object System.Drawing.Rectangle([int]($W - $cw - 30), [int](($H - $ch) / 2), [int]$cw, [int]$ch)), 0, 0, $script:viCarga.Width, $script:viCarga.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia); $ia.Dispose()
+            }
+            $n = [Math]::Min(6, [Math]::Max(0, [int](($ms - 150) / 80)))
+            Texto-Color $g ('GUNSAW'.Substring(0, $n)) 'Consolas' 30 26 14 (C 230 30 50) (C 20 4 8) 4
+            if ($ms -lt $VT.Ficha) {
+                $g.DrawString(('cargando' + ('.' * ([int]($ms / 300) % 4))), (FntP('Consolas', 10)), (New-Object System.Drawing.SolidBrush((C 150 140 156))), 30, 64)
+            } else {
+                $g.DrawString('VELVET', (FntP('Consolas', 20, [System.Drawing.FontStyle]::Bold)), $blanco, 28, 56)
+                $f9 = FntP('Consolas', 9)
+                $lineas = @($k.IntroLineas)
+                for ($i = 0; $i -lt $lineas.Count; $i++) {
+                    $t0 = $VT.Ficha + 300 + $i * 380; if ($ms -lt $t0) { break }
+                    $nn = [Math]::Min($lineas[$i].Length, [int](($ms - $t0) / 12))
+                    $g.DrawString($lineas[$i].Substring(0, $nn), $f9, $blanco, 30, [float](96 + $i * 16))
+                }
+                $tStats = $VT.Ficha + 300 + $lineas.Count * 380
+                if ($ms -ge $tStats) {
+                    $j = 0; foreach ($s in @($k.IntroStats) + @($k.IntroPie)) { Texto-Marcado $g $s $f9 30 (200 + $j * 16); $j++ }
+                }
+            }
+        } else {
+            # 3) una telaraña crece desde arriba y cubre la pantalla
+            $q = [Math]::Min(1.0, ($ms - $VT.Red) / 1200.0)
+            Vv-Red $g ($W * 0.6) 0 ($H * 1.5 * $q) (ARGB 190 230 225 235) 13 8 172 ([Math]::Max(1, [int](8 * $q)))
+            Vv-Red $g 0 0 ($H * 0.8 * $q) (ARGB 120 230 225 235) 6 0 90 ([Math]::Max(1, [int](5 * $q)))
+            # 4) Velvet baja por su hilo, se para y le brillan los ojos
+            if ($ms -ge $VT.Baja -and $script:viVel) {
+                $q2 = [Math]::Min(1.0, ($ms - $VT.Baja) / 900.0); $ee = 1 - [Math]::Pow(1 - $q2, 3)
+                $vh = $H * 0.92; $vw = $script:viVel.Width * $vh / $script:viVel.Height
+                $vx = $W * 0.74 - $vw / 2 + [Math]::Sin($ms / 700.0) * 3; $vy = (1 - $ee) * (- $vh) + $ee * ($H - $vh)
+                $g.DrawLine((New-Object System.Drawing.Pen((ARGB 200 230 225 235), 1.5)), [float]($vx + $vw * 0.47), 0, [float]($vx + $vw * 0.47), [float]($vy + $vh * 0.06))
+                $g.DrawImage($script:viVel, [float]$vx, [float]$vy, [float]$vw, [float]$vh)
+                $al = [Math]::Max(0.0, [Math]::Min(1.0, ($ms - $VT.Baja - 900) / 400.0))
+                if ($al -gt 0) {
+                    foreach ($o in $k.Ojos) {
+                        $ox = $vx + $o[0] * $vw; $oy = $vy + $o[1] * $vh; $rad = 12 * $o[2]
+                        $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse([float]($ox - $rad), [float]($oy - $rad), [float](2 * $rad), [float](2 * $rad))
+                        $brillo = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $brillo.CenterColor = (ARGB ([int](230 * $al)) 255 40 60); $brillo.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 255 0 30))
+                        $g.FillPath($brillo, $gp); $brillo.Dispose(); $gp.Dispose()
+                    }
+                }
+            }
+            if ($ms -ge $VT.Nombre) {
+                $q = [Math]::Min(1.0, ($ms - $VT.Nombre) / 400.0); $ee = 1 - [Math]::Pow(1 - $q, 3)
+                Texto-Color $g 'VELVET' 'Consolas' 54 (36 - (1 - $ee) * 320) 60 (C 236 228 232) (C 140 10 30) 8
+                if ($ms -ge $VT.Nombre + 450) { Texto-Color $g 'Arachnid  ·  14/14 species  ·  Gunsaw' 'Consolas' 13 42 132 (C 230 60 80) (C 20 4 8) 4 }
+                if ($ms -ge $VT.Nombre + 1000) {
+                    $txt = 'Hola, cielo... ¿te has perdido?'; $n = [Math]::Min($txt.Length, [int](($ms - $VT.Nombre - 1000) / 60))
+                    Texto-Color $g $txt.Substring(0, $n) 'Segoe UI' 19 44 170 (C 255 255 255) (C 90 10 30) 5
+                }
+            }
+        }
+        $blanco.Dispose()
+        # sale del negro al principio
+        if ($ms -lt 400) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * (1 - $ms / 400.0)), 0, 0, 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $VT = $VvIntro
+        if ($p -eq 1) { $script:viT0 = [Environment]::TickCount; Vv-Reset; Vv-Musica-On }
+        $ms = [Environment]::TickCount - $script:viT0
+        foreach ($ev in @(@($VT.Red, 'escupe'), @($VT.Baja, 'siseo'), @(($VT.Baja + 900), 'latido'))) {
+            if ($ms -ge $ev[0] -and -not $script:viHechos.ContainsKey($ev[1])) { $script:viHechos[$ev[1]] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $VT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+

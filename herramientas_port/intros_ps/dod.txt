@@ -1,0 +1,43 @@
+##### INTRO del estilo 'dod' = Transicion-DoD — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Gif-Info, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): C, Cargar-Img, Familia, Imagen-Cubrir, Intro-Overlay, Sonido
+
+##### Transicion-DoD — líneas 12589-12624
+
+# --- Pursuer: la animación de presentación del juego y su logo ---
+function Transicion-DoD($final) {
+    $script:dGif = Cargar-Img $script:skin.IntroImg
+    $script:dLogo = Cargar-Img $script:skin.TituloImg
+    $script:iRecursos = @($script:dGif, $script:dLogo)
+    $script:dInfo = if ($script:dGif) { Gif-Info $script:dGif } else { @{ N = 1; Del = @(100) } }
+    $script:dDur = 0; foreach ($d in $script:dInfo.Del) { $script:dDur += $d }
+    $script:dFin = [int]([Math]::Min(4200, $script:dDur) / 45)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $g.Clear([System.Drawing.Color]::Black)
+        if ($script:dGif) {
+            # fotograma que toca según el tiempo
+            $ms = [Math]::Min($p, $script:dFin) * 45; $acc = 0; $fr = 0
+            for ($i = 0; $i -lt $script:dInfo.N; $i++) { $acc += $script:dInfo.Del[$i]; if ($acc -gt $ms) { $fr = $i; break }; $fr = $i }
+            if ($script:dInfo.N -gt 1) { [void]$script:dGif.SelectActiveFrame((New-Object System.Drawing.Imaging.FrameDimension($script:dGif.FrameDimensionsList[0])), $fr) }
+            Imagen-Cubrir $g $script:dGif 0 0 $W $H 0.5 0.5
+        }
+        # bandas de cine
+        $g.FillRectangle([System.Drawing.Brushes]::Black, 0, 0, $W, 26); $g.FillRectangle([System.Drawing.Brushes]::Black, 0, ($H - 26), $W, 26)
+        if ($p -ge $script:dFin) {
+            $q = $p - $script:dFin
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([Math]::Min(200, $q * 25), 0, 0, 0))), 0, 0, $W, $H)
+            if ($script:dLogo) {
+                $esc = [Math]::Max(1.0, 2.2 - $q * 0.25); $lw = 420 * $esc; $lh = $lw * $script:dLogo.Height / $script:dLogo.Width
+                $sx = 0; if ($q -lt 6) { $sx = $Rnd.Next(-6, 7) }
+                $g.DrawImage($script:dLogo, [float]($W / 2 - $lw / 2 + $sx), [float](80 - $lh / 2 + 30), [float]$lw, [float]$lh)
+            }
+            if ($q -ge 5) { Texto-Contorno $g '"AHH, FRESH MEAT!"' 'Arial Black' 30 ($W / 2 - (Ancho-Texto '"AHH, FRESH MEAT!"' 'Arial Black' 30) / 2) 200 (C 255 52 41) 6 }
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'intro' }; if ($p -eq $script:dFin) { Sonido 'aullido' }; if ($p -gt $script:dFin + 22) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay ($script:dFin + 28) $pintar $alTick $final
+}
+

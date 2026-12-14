@@ -1,0 +1,96 @@
+##### INTRO del estilo 'kaiju' = Transicion-Kaiju — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): C, Cargar-Img, Familia, FntP, Imagen-Cubrir, Intro-Overlay, Sonido
+
+##### Existe-Fuente — líneas 3104-3138
+$actTimer = New-Object System.Windows.Forms.Timer
+$actTimer.Interval = 40
+$script:ultimoTick = [Environment]::TickCount
+$actTimer.Add_Tick({
+    Sin-Destellos
+    $ahora = [Environment]::TickCount; $dt = $ahora - $script:ultimoTick; $script:ultimoTick = $ahora
+    if ($dt -gt 200) { $dt = 200 }
+    if ($script:actores.Count -eq 0) { return }
+    $cambio = $false
+    foreach ($a in @($script:actores.Values)) {
+        if ($a.Hasta -gt 0 -and $ahora -ge $a.Hasta) { $a.Hasta = 0; $a.Pose = $a.Base; $a.Frame = 0; $a.Acc = 0; Seleccionar-Frame $a; $cambio = $true }
+        $inf = $a.Info[$a.Pose]
+        if ($inf -and $inf.N -gt 1 -and $a.Visible) {
+            $a.Acc += $dt; $avanza = $false
+            while ($a.Acc -ge $inf.Del[$a.Frame]) { $a.Acc -= $inf.Del[$a.Frame]; $a.Frame = ($a.Frame + 1) % $inf.N; $avanza = $true }
+            if ($avanza) { Seleccionar-Frame $a; $cambio = $true }
+        }
+        if ($a.Flash -gt 0) { $a.Flash--; $cambio = $true }
+        if ($a.Temblor -gt 0) { $a.Temblor--; $a.OX = $Rnd.Next(-5, 6) * [Math]::Min(1, $a.Temblor); $a.OY = $Rnd.Next(-3, 4) * [Math]::Min(1, $a.Temblor); $cambio = $true }
+        elseif ($a.Dash -gt 0) { $a.Dash--; $a.OX = - [Math]::Sin(($a.Dash / 14.0) * [Math]::PI) * 80; $cambio = $true }
+        elseif ($a.Salto -gt 0) { $a.Salto--; $a.OX = 0; $a.OY = - [Math]::Sin(($a.Salto / 12.0) * [Math]::PI) * 24; $cambio = $true }
+        elseif ($a.Baila) { $tb = $ahora / 1000.0; $a.OY = - [Math]::Abs([Math]::Sin($tb * 3.4)) * 8; $a.OX = [Math]::Sin($tb * 1.7) * 6; $cambio = $true }
+        elseif ($a.Respira) { $a.OY = [Math]::Sin($ahora / 650.0) * 3; $a.OX = [Math]::Sin($ahora / 1700.0) * 2; $cambio = $true }
+    }
+    if ($script:flotantes.Count -gt 0) {
+        for ($i = $script:flotantes.Count - 1; $i -ge 0; $i--) { $f = $script:flotantes[$i]; $f.T--; $f.Y -= 1.3; if ($f.T -le 0) { $script:flotantes.RemoveAt($i) } }
+        $cambio = $true
+    }
+    if ($cambio) { Invalidar-Escena }
+})
+$script:fuentes = $null
+function Existe-Fuente($n) {
+    if (-not $script:fuentes) { $script:fuentes = @((New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name }) }
+    return ($script:fuentes -contains $n)
+}
+
+##### Transicion-Kaiju — líneas 12433-12484
+
+# --- la calle del pueblo: la radio avisa y las dos kaijus chocan ---
+function Transicion-Kaiju($final) {
+    $script:tkFondo = Cargar-Img $script:skin.IntroImg
+    $script:tkA = Cargar-Img $script:skin.Cartel; $script:tkB = Cargar-Img $script:skin.Cartel2
+    $script:iRecursos = @($script:tkFondo, $script:tkA, $script:tkB)
+    $script:tkLeyenda = 'WMEW 99.9: "¡OH, DIOS! ¡EL LAGARTO DEL TRUENO SE ESTÁ PELEANDO CON LA TORTUGA ESPACIAL! ¡SALGAN DE AHÍ!"'
+    $script:tkJp = Existe-Fuente 'Yu Gothic'
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $choque = 16
+        $sx = 0; $sy = 0; if ($p -ge $choque -and $p -le $choque + 9) { $sx = $Rnd.Next(-9, 10); $sy = $Rnd.Next(-7, 8) }
+        # la calle de la cinemática, temblando con el choque
+        if ($script:tkFondo) { Imagen-Cubrir $g $script:tkFondo (-12 + $sx) (-8 + $sy) ($W + 24) ($H + 16) 0.5 0.6 } else { $g.Clear((C 60 50 50)) }
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, 140, 50, 20))), 0, 0, $W, $H)
+        # antes del choque: aviso de la radio
+        if ($p -lt $choque) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(150, 0, 0, 0))), 0, 0, $W, $H)
+            if (($p % 6) -lt 4) { Texto-Contorno $g '¡ÚLTIMA HORA!' 'EdmundMcMillen_INTLv4' 34 ($W / 2 - 110) 24 (C 255 60 50) 7 }
+        }
+        # las dos entran a la carrera y chocan en el centro
+        $t = [Math]::Min(1.0, $p / [double]$choque); $e = $t * $t
+        if ($script:tkA) { $g.DrawImage($script:tkA, [int](-260 + $e * ($W / 2 - 10) + $sx), [int](34 + $sy), 216, 276) }
+        if ($script:tkB) { $g.DrawImage($script:tkB, [int]($W + 20 - $e * ($W / 2 + 30) + $sx), [int](78 + $sy), 268, 236) }
+        if ($p -ge $choque -and $p -lt $choque + 3) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(220, 255, 250, 230))), 0, 0, $W, $H) }
+        # nubes de polvo del choque
+        if ($p -ge $choque -and $p -lt $choque + 20) {
+            $q = $p - $choque
+            for ($i = 0; $i -lt 10; $i++) { $ang = $i * 36 * [Math]::PI / 180; $d = 20 + $q * 9; $s = 30 + $q * 3; $al = [Math]::Max(0, 200 - $q * 10)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($al, 210, 200, 190))), [float]($W / 2 + [Math]::Cos($ang) * $d * 1.6 - $s / 2), [float](236 + [Math]::Sin($ang) * $d * 0.4 - $s / 2), [float]$s, [float]($s * 0.7)) }
+        }
+        if ($p -ge $choque + 2) {
+            Texto-Contorno $g 'PYROPHINA' 'EdmundMcMillen_INTLv4' 46 16 6 (C 255 120 30) 8
+            Texto-Contorno $g 'ZARATANA' 'EdmundMcMillen_INTLv4' 46 ($W - 20 - (Ancho-Texto 'ZARATANA' 'EdmundMcMillen_INTLv4' 46)) 6 (C 200 190 236) 8
+            $tam = 84 + [Math]::Max(0, $choque + 8 - $p) * 7
+            Texto-Contorno $g 'VS' 'EdmundMcMillen_INTLv4' $tam ($W / 2 - $tam * 0.42) (130 - $tam * 0.6) (C 255 214 60) 9
+        }
+        if ($p -ge $choque + 6 -and $script:tkJp) {
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString('ピロフィナ 対 ザラタナ', (FntP('Yu Gothic', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 236 200))), (New-Object System.Drawing.RectangleF(0, 168, $W, 26)), $fmt)
+        }
+        if ($p -ge 30) {
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(225, 10, 8, 12))), 0, ($H - 54), $W, 54)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 200 40))), 0, ($H - 54), $W, 3)
+            $n = [Math]::Min($script:tkLeyenda.Length, ($p - 30) * 5)
+            $g.DrawString($script:tkLeyenda.Substring(0, $n), (FntP('TikaFont Adjusted', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 226 120))), (New-Object System.Drawing.RectangleF(14, ($H - 48), ($W - 28), 46)))
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'radio' }; if ($p -eq 8) { Sonido 'pruge' }; if ($p -eq 12) { Sonido 'zruge' }; if ($p -eq 16) { Sonido 'pisoton' }; if ($p -gt 70) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 76 $pintar $alTick $final
+}
+

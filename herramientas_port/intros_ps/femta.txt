@@ -1,0 +1,95 @@
+##### INTRO del estilo 'femta' = Transicion-Token — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, FntP, Intro-Overlay, Sonido, Texto-Color
+
+##### Transicion-Token — líneas 11955-12042
+
+# --- INSERT TOKEN: la ficha cae en la recreativa, el logo en llamas, cortes con las portadas oficiales y el cartel final ---
+function Transicion-Token($final) {
+    $script:tkPort = @(for ($i = 1; $i -le 8; $i++) { Cargar-Img "skins\token\portada$i.jpg" })
+    $script:tkFuego = Cargar-Img $script:skin.Logo
+    $script:iRecursos = @($script:tkPort) + @($script:tkFuego)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $rn = New-Object System.Random ($p * 31 + 7)
+        if ($p -lt 12) {
+            # 1) estática y "INSERT TOKEN"; la ficha cae por la ranura
+            $g.Clear((C 6 4 6))
+            for ($i = 0; $i -lt 260; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $rn.Next(40, 160) 255 255 255))), $rn.Next(0, $W), $rn.Next(0, $H), $rn.Next(1, 4), 1) }
+            if ($p % 4 -lt 3) { Texto-Color $g 'INSERT TOKEN' 'Consolas' 34 ($W / 2 - 128) ($H / 2 - 64) (C 255 255 255) (C 230 20 40) 4 }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 60 60 66))), ($W / 2 - 34), ($H / 2 + 34), 68, 10)
+            $g.FillRectangle([System.Drawing.Brushes]::Black, ($W / 2 - 22), ($H / 2 + 37), 44, 4)
+            if ($p -lt 9) {
+                $cy = -30 + $p * (($H / 2 + 34) / 8.0)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 206 70))), [float]($W / 2 - 14), [float]$cy, 28, 28)
+                $g.DrawEllipse((New-Object System.Drawing.Pen((C 160 110 20), 2)), [float]($W / 2 - 14), [float]$cy, 28, 28)
+                Texto-Color $g 'T' 'Arial Black' 14 ($W / 2 - 6) ($cy + 4) (C 160 110 20) (C 255 230 140) 1
+            }
+            $cred = if ($p -ge 9) { 'CREDIT 01' } else { 'CREDIT 00' }
+            $g.DrawString($cred, (FntP('Consolas', 12, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, ($W - 120), ($H - 28))
+        } elseif ($p -lt 24) {
+            # 2) el logo de femtanyl en llamas, temblando
+            $g.Clear($(if ($p -in @(12, 13)) { (C 120 0 14) } else { (C 6 4 6) }))
+            if ($script:tkFuego) {
+                $e = [Math]::Max(1.0, 1.6 - ($p - 12) * 0.12)
+                $lh = $H * 0.8 * $e; $lw = $script:tkFuego.Width * $lh / $script:tkFuego.Height
+                $g.DrawImage($script:tkFuego, [float]($W / 2 - $lw / 2 + $rn.Next(-5, 6)), [float]($H / 2 - $lh / 2 + $rn.Next(-4, 5)), [float]$lw, [float]$lh)
+            }
+            for ($i = 0; $i -lt 5; $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 230 20 40))), 0, $rn.Next(0, $H), $W, $rn.Next(1, 5)) }
+        } elseif ($p -lt 52) {
+            # 3) cortes rápidos: una portada oficial y una palabra cada pocos fotogramas
+            $c = [int](($p - 24) / 3); $rc = New-Object System.Random ($c * 7 + 3)
+            $g.Clear($(if ($c % 2 -eq 0) { (C 6 4 6) } else { (C 70 0 10) }))
+            $im = $script:tkPort[$c % 8]
+            if ($im) {
+                $lado = 190 + $rc.Next(0, 70)
+                $st = $g.Save(); $g.TranslateTransform([float]($W * 0.62 + $rc.Next(-60, 60)), [float]($H / 2 + $rc.Next(-20, 20))); $g.RotateTransform([float]$rc.Next(-9, 10))
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 230 20 40))), [float](-$lado / 2 + 6), [float](-$lado / 2 + 6), [float]($lado + 12), [float]($lado + 12))
+                $g.FillRectangle([System.Drawing.Brushes]::White, [float](-$lado / 2 - 6), [float](-$lado / 2 - 6), [float]($lado + 12), [float]($lado + 12))
+                $g.DrawImage($im, [float](-$lado / 2), [float](-$lado / 2), [float]$lado, [float]$lado)
+                $g.Restore($st)
+            }
+            $pal = $TokenCanciones[$c % 8]
+            $st = $g.Save(); $g.TranslateTransform([float]$rc.Next(20, 120), [float]$rc.Next(50, [int]($H - 80))); $g.RotateTransform([float]$rc.Next(-10, 11))
+            Texto-Color $g $pal 'Arial Black' (26 + $rc.Next(0, 12)) 0 0 (C 255 255 255) (C 230 20 40) 6
+            $g.Restore($st)
+            $sl = New-Object System.Drawing.Pen((ARGB 60 0 0 0), 1); for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($sl, 0, $y, $W, $y) }; $sl.Dispose()
+        } else {
+            # 4) cartel final: rayos rojos, la portada de AND IM GONE y su nombre
+            $g.Clear((C 6 4 6))
+            $cx = $W * 0.7; $cy = $H * 0.5; $rot = $p * 3
+            $br = New-Object System.Drawing.SolidBrush((ARGB 90 230 20 40))
+            for ($i = 0; $i -lt 14; $i++) {
+                $a1 = [Math]::PI / 180 * ($rot + $i * 25.7 - 6); $a2 = [Math]::PI / 180 * ($rot + $i * 25.7 + 6)
+                $g.FillPolygon($br, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$cx, [float]$cy)), (New-Object System.Drawing.PointF([float]($cx + 900 * [Math]::Cos($a1)), [float]($cy + 900 * [Math]::Sin($a1)))), (New-Object System.Drawing.PointF([float]($cx + 900 * [Math]::Cos($a2)), [float]($cy + 900 * [Math]::Sin($a2))))))
+            }
+            $br.Dispose()
+            $im = $script:tkPort[0]
+            if ($im) {
+                $lado = $H * 0.78
+                $st = $g.Save(); $g.TranslateTransform([float]$cx, [float]$cy); $g.RotateTransform(-4)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 230 20 40))), [float](-$lado / 2 + 8), [float](-$lado / 2 + 8), [float]($lado + 14), [float]($lado + 14))
+                $g.FillRectangle([System.Drawing.Brushes]::White, [float](-$lado / 2 - 7), [float](-$lado / 2 - 7), [float]($lado + 14), [float]($lado + 14))
+                $g.DrawImage($im, [float](-$lado / 2 + $rn.Next(-2, 3)), [float](-$lado / 2), [float]$lado, [float]$lado)
+                $g.Restore($st)
+            }
+            $t = [Math]::Min(1.0, ($p - 52) / 5.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+            Texto-Color $g 'TOKEN' 'Arial Black' 78 (-380 + $e * 404) 56 (C 255 255 255) (C 230 20 40) 10
+            if ($p -ge 56) { Texto-Color $g 'femtanyl' 'Consolas' 26 30 160 (C 255 60 70) (C 0 0 0) 4 }
+            if ($p -ge 59) { Texto-Color $g 'T0K3N 1NS3RT3D' 'Consolas' 16 32 200 (C 255 255 255) (C 0 0 0) 3 }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) { Sonido 'glitch' }
+        if ($p -eq 9) { Sonido 'moneda' }
+        if ($p -eq 12) { Sonido 'golpe' }
+        if ($p -eq 24) { Sonido 'breakcore' }
+        if ($p -eq 52) { Sonido 'golpe' }
+        if ($p -gt 68) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 74 $pintar $alTick $final
+}
+

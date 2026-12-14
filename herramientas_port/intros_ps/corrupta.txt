@@ -1,0 +1,208 @@
+##### INTRO del estilo 'corrupta' = Transicion-Ellie — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Dy-Img, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, Familia, Intro-Overlay, Sonido
+
+##### Imagen-Color — líneas 3892-3903
+# copia de una imagen pintada de un solo color (para el efecto de colores separados de VHS / glitch)
+function Imagen-Color($img, $col, $alto) {
+    if (-not $img) { return $null }
+    $ancho = [Math]::Max(1, [int]($img.Width * $alto / $img.Height))
+    $b = New-Object System.Drawing.Bitmap($ancho, [int]$alto)
+    $g = [System.Drawing.Graphics]::FromImage($b); $g.InterpolationMode = 'HighQualityBicubic'
+    $cm = New-Object System.Drawing.Imaging.ColorMatrix
+    $cm.Matrix00 = 0; $cm.Matrix11 = 0; $cm.Matrix22 = 0; $cm.Matrix40 = $col.R / 255.0; $cm.Matrix41 = $col.G / 255.0; $cm.Matrix42 = $col.B / 255.0
+    $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+    $g.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $ancho, [int]$alto)), 0, 0, $img.Width, $img.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+    $g.Dispose(); $ia.Dispose(); return $b
+}
+
+##### Revolver — líneas 10781-10825
+            if ($e -and $e.Respira -gt 0) { }
+            elseif ($e -and $e.Hundida) { Decir (Azar $k.HundidaIdle) }
+            elseif ($r -lt 30) { Mk-Cara 'decidida' 4000; Decir (Azar $k.Idle) }
+            elseif ($r -lt 40) { Actor-Pose 'M' 'tropiezo' 1500; Sonido 'tropiezo'; Decir (Azar $k.Tropiezo) }
+            elseif ($r -lt 54) { Mk-Cara 'feliz' 4000; Decir (Azar $k.Aficiones) }
+            elseif ($r -lt 62) { Mk-Cara 'sombria' 4500; Decir (Azar $k.Recuerdos) }
+            else { Decir (Azar $k.Idle) }
+        }
+        'punk' {
+            $e = $script:ky
+            if ($e -and $r -lt 60) { Decir (Azar $k[('Idle' + $e.Escena.Substring(0, 1).ToUpper() + $e.Escena.Substring(1))]) }
+            else { Decir (Azar $k.Idle) }
+        }
+        'pizza' {
+            if ($r -lt 52 -and -not $script:pzQueso -and $script:pzFx -le 0) { if (-not (Kevin-Queso)) { Decir (Azar $k.Idle) } }
+            elseif ($r -lt 62) { Actor-Pose 'V' 'mermelada' 2700; Decir (Azar @('*Saca un bote de mermelada.* Esta tampoco se toca. Ni la pizza ni la mermelada.', '*Abraza su mermelada.* Don''t touch my jelly. Es la regla número tres.', 'Mermelada de fresa. Mía. Como todo lo que está en este Paint.')) }
+            elseif ($r -lt 70) { Actor-Pose 'V' 'piensa' 2600; Decir (Azar $k.Idle) }
+            elseif ($r -lt 76) { Sonido 'baile'; Actor-Pose 'V' 'baile' 4300; Decir '*Se pone a bailar solo.* ¡Nadie me mira! ...tú me miras. Da igual.' }
+            else { Decir (Azar $k.Idle) }
+        }
+        'zorro' {
+            if ($r -lt 60 -and $script:antojo -ge 60) { Decir '¿...huele a pollo? No huele. Pero me apetece un sándwich. (haz clic en mí)' 'serio' }
+            elseif ($r -lt 70) { Sonido 'yip'; Decir (Azar $k.Idle) 'abiertos' }
+            else { Decir (Azar $k.Idle) (@('cerrados', 'abiertos')[$Rnd.Next(2)]) }
+        }
+        default { Decir (Azar $k.Idle) }
+    }
+})
+
+# ================= GLITCH (c00lgui) =================
+$CharsGlitch = '#@$%&!?01/\|<>{}[]~^*=+'.ToCharArray()
+$ErroresGlitch = @(
+    'FATAL ERROR 0x0000C00L'
+    'MEMORY CORRUPTED AT 0xDEADBEEF'
+    'gui.exe has stopped responding'
+    'T E A M   C 0 0 L K I D D'
+    'ERR: reality.dll not found'
+    '!!!! SYSTEM COMPROMISED !!!!'
+    'stack overflow // stack overflow //'
+)
+function Revolver([string]$t) {
+    $a = $t.ToCharArray()
+    for ($i = 0; $i -lt $a.Length; $i++) { if ($Rnd.Next(100) -lt 40) { $a[$i] = $CharsGlitch[$Rnd.Next($CharsGlitch.Length)] } }
+    return -join $a
+}
+
+##### Transicion-Ellie — líneas 13375-13514
+
+# --- Ellie: vídeo cutre de "ALERTA". Sirena y luces rojas ("⚠ ALERTA ⚠ SELF INSERT DETECTADO"), ¡BUM!, sale el usuario de Ale
+#     en grande con un círculo rojo pintado a mano y una flecha gigante señalándolo, otro ¡BUM! con zoom, glitch y aparece Ellie ---
+# Va sincronizada con el reloj. Momentos (en milisegundos):
+$ElIntro = @{ Boom1 = 3300; Circulo = 3800; Flecha = 4400; Boom2 = 5700; Glitch = 6900; Ellie = 7500; Fin = 9800 }
+function Transicion-Ellie($final) {
+    $k = $script:skin
+    $script:liUser = Cargar-Img $k.Usuario; $script:liFondo = Cargar-Img $k.FondoImg; $script:liCuerpo = Cargar-Img $k.Gif
+    $script:liRojo = if ($script:liCuerpo) { Imagen-Color $script:liCuerpo (C 255 30 90) 300 } else { $null }
+    $script:liCian = if ($script:liCuerpo) { Imagen-Color $script:liCuerpo (C 60 230 255) 300 } else { $null }
+    $script:iRecursos = @($script:liUser, $script:liFondo, $script:liCuerpo, $script:liRojo, $script:liCian)
+    $script:liT0 = 0; $script:liHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.TextRenderingHint = 'AntiAlias'
+        $ET = $ElIntro
+        $ms = if ($script:liT0 -gt 0) { [Environment]::TickCount - $script:liT0 } else { 0 }
+        $fmc = New-Object System.Drawing.StringFormat; $fmc.Alignment = 'Center'
+        if ($ms -lt $ET.Boom1) {
+            # 1) la alarma: fondo rojo que late, dos focos de sirena girando y cinta de peligro arriba y abajo
+            $lat = 0.5 + 0.5 * [Math]::Sin($ms / 140.0)
+            $g.Clear([System.Drawing.Color]::FromArgb(255, [int](70 + 90 * $lat), 0, [int](8 + 10 * $lat)))
+            $ang = $ms / 6.0
+            foreach ($desf in @(0, 180)) { $g.FillPie((New-Object System.Drawing.SolidBrush((ARGB 70 255 220 200))), [float]($W / 2 - 700), [float]($H / 2 - 700), 1400, 1400, [float]($ang + $desf), 40) }
+            $amar = New-Object System.Drawing.SolidBrush((C 255 210 0)); $neg = [System.Drawing.Brushes]::Black
+            foreach ($cy in @(0, ($H - 30))) {
+                $g.FillRectangle($amar, 0, $cy, $W, 30)
+                $desp = ($ms / 12) % 40
+                for ($x = -40 + $desp; $x -lt $W + 40; $x += 40) { $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x, [float]$cy)), (New-Object System.Drawing.PointF([float]($x + 20), [float]$cy)), (New-Object System.Drawing.PointF([float]($x + 5), [float]($cy + 30))), (New-Object System.Drawing.PointF([float]($x - 15), [float]($cy + 30))))) }
+            }
+            $amar.Dispose()
+            if (([int]($ms / 380)) % 2 -eq 0) {
+                $tw = Ancho-Texto 'ALERTA' 'Impact' 64
+                Texto-Contorno $g 'ALERTA' 'Impact' 64 ($W / 2 - $tw / 2) ($H * 0.22) (C 255 230 40) 9
+                # dos señales de peligro (triángulo amarillo con "!") a los lados
+                foreach ($tx0 in @(($W / 2 - $tw / 2 - 86), ($W / 2 + $tw / 2 + 18))) {
+                    $tri = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($tx0 + 34), [float]($H * 0.24))), (New-Object System.Drawing.PointF([float]($tx0 + 68), [float]($H * 0.24 + 62))), (New-Object System.Drawing.PointF([float]$tx0, [float]($H * 0.24 + 62))))
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 255 230 40))), $tri)
+                    $g.DrawPolygon((New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 5)), $tri)
+                    $g.FillRectangle([System.Drawing.Brushes]::Black, [float]($tx0 + 30), [float]($H * 0.24 + 20), 8, 24)
+                    $g.FillEllipse([System.Drawing.Brushes]::Black, [float]($tx0 + 29), [float]($H * 0.24 + 48), 10, 9)
+                }
+            }
+            $tw = Ancho-Texto 'SELF INSERT DETECTADO' 'Impact' 30
+            Texto-Contorno $g 'SELF INSERT DETECTADO' 'Impact' 30 ($W / 2 - $tw / 2) ($H * 0.58) (C 255 255 255) 6
+        } elseif ($ms -lt $ET.Glitch) {
+            # 2) el vídeo cutre: el usuario de Ale en grande, un círculo rojo a mano, una flecha gigante y zoom con ¡BUM!
+            $g.Clear((C 14 10 18))
+            $vig = New-Object System.Drawing.Drawing2D.GraphicsPath; $vig.AddEllipse([float](-$W * 0.2), [float](-$H * 0.4), [float]($W * 1.4), [float]($H * 1.8))
+            $pg = New-Object System.Drawing.Drawing2D.PathGradientBrush($vig); $pg.CenterColor = (C 70 40 80); $pg.SurroundColors = @((C 14 10 18))
+            $g.FillPath($pg, $vig); $pg.Dispose(); $vig.Dispose()
+            $sx = 0; $sy = 0
+            foreach ($bt in @($ET.Boom1, $ET.Boom2)) { if ($ms -ge $bt -and $ms -lt $bt + 350) { $sx = $Rnd.Next(-10, 11); $sy = $Rnd.Next(-8, 9) } }
+            $st = $g.Save()
+            if ($script:liUser) {
+                $sc = ($W * 0.82) / $script:liUser.Width; $uw = $script:liUser.Width * $sc; $uh = $script:liUser.Height * $sc
+                $ux = $W / 2 - $uw / 2; $uy = $H * 0.52 - $uh / 2
+                $acx = $ux + 22 * $sc; $acy = $uy + 21.5 * $sc; $rad = 17 * $sc
+                # zoom lento y, en el segundo ¡BUM!, zoom de golpe a la foto
+                $z = 1.0 + ($ms - $ET.Boom1) / 30000.0
+                if ($ms -ge $ET.Boom2) { $z = 1.0 + 1.1 * [Math]::Min(1.0, ($ms - $ET.Boom2) / 160.0) }
+                $g.TranslateTransform([float]($acx + $sx), [float]($acy + $sy)); $g.ScaleTransform([float]$z, [float]$z); $g.TranslateTransform([float](-$acx), [float](-$acy))
+                $g.InterpolationMode = 'NearestNeighbor'
+                $g.DrawImage($script:liUser, [float]$ux, [float]$uy, [float]$uw, [float]$uh)
+                $g.InterpolationMode = 'HighQualityBicubic'
+                # el círculo rojo, dibujado a mano (dos vueltas un poco torcidas)
+                if ($ms -ge $ET.Circulo) {
+                    $q = [Math]::Min(1.0, ($ms - $ET.Circulo) / 450.0)
+                    $pc = New-Object System.Drawing.Pen((C 235 20 20), 7); $pc.StartCap = 'Round'; $pc.EndCap = 'Round'
+                    $g.DrawArc($pc, [float]($acx - $rad * 1.6), [float]($acy - $rad * 1.45), [float]($rad * 3.2), [float]($rad * 2.9), -100, [float](360 * $q))
+                    if ($q -ge 1) { $g.DrawArc($pc, [float]($acx - $rad * 1.5), [float]($acy - $rad * 1.55), [float]($rad * 3.1), [float]($rad * 3.0), -80, 140) }
+                    $pc.Dispose()
+                }
+                # la flecha gigante, entrando desde abajo a la derecha
+                if ($ms -ge $ET.Flecha) {
+                    $q = [Math]::Min(1.0, ($ms - $ET.Flecha) / 220.0)
+                    $px = $acx + $rad * 1.5 + (1 - $q) * 300; $py = $acy + $rad * 1.2 + (1 - $q) * 200
+                    $vx = 0.83; $vy = 0.56; $lar = 210; $anc = 22; $pun = 46
+                    $nx = -$vy; $ny = $vx
+                    $bx = $px + $vx * $pun; $by = $py + $vy * $pun; $ex = $px + $vx * $lar; $ey = $py + $vy * $lar
+                    $fl = [System.Drawing.PointF[]]@(
+                        (New-Object System.Drawing.PointF([float]$px, [float]$py)),
+                        (New-Object System.Drawing.PointF([float]($bx + $nx * $anc * 2.2), [float]($by + $ny * $anc * 2.2))),
+                        (New-Object System.Drawing.PointF([float]($bx + $nx * $anc), [float]($by + $ny * $anc))),
+                        (New-Object System.Drawing.PointF([float]($ex + $nx * $anc), [float]($ey + $ny * $anc))),
+                        (New-Object System.Drawing.PointF([float]($ex - $nx * $anc), [float]($ey - $ny * $anc))),
+                        (New-Object System.Drawing.PointF([float]($bx - $nx * $anc), [float]($by - $ny * $anc))),
+                        (New-Object System.Drawing.PointF([float]($bx - $nx * $anc * 2.2), [float]($by - $ny * $anc * 2.2))))
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 235 20 20))), $fl)
+                    $g.DrawPolygon((New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)), $fl)
+                }
+            }
+            $g.Restore($st)
+            # los textos del vídeo
+            $tw = Ancho-Texto 'SELF INSERT DE ALE' 'Impact' 42
+            Texto-Contorno $g 'SELF INSERT DE ALE' 'Impact' 42 ($W / 2 - $tw / 2 + $sx) 12 (C 255 230 40) 7
+            $pie = if ($ms -ge $ET.Boom2) { 'ALE, ¿ERES TÚ?' } else { '(100% real, no fake)' }
+            $tw = Ancho-Texto $pie 'Impact' 24
+            Texto-Contorno $g $pie 'Impact' 24 ($W / 2 - $tw / 2) ($H - 46) (C 255 255 255) 5
+            if ($ms -ge $ET.Boom2 -and $ms -lt $ET.Boom2 + 120) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 255 255 255))), 0, 0, $W, $H) }
+        } else {
+            # 3) glitch y aparece Ellie, partida en rosa y cian, con su nombre corrompiéndose
+            $g.Clear((C 16 6 16))
+            if ($script:liFondo) { [void](Dibujar-Cubriendo $g $script:liFondo $W $H 1.0 0.85 0.5) }
+            if ($ms -ge $ET.Ellie -and $script:liCuerpo) {
+                $q = [Math]::Min(1.0, ($ms - $ET.Ellie) / 1800.0)
+                $ih = $H * 0.96; $iw = $script:liCuerpo.Width * $ih / $script:liCuerpo.Height
+                $ix = $W * 0.72 - $iw / 2; $iy = $H - $ih
+                $sep = 14 * (1 - $q) + 2
+                Dy-Img $g $script:liRojo ($ix - $sep) $iy $iw $ih 0.6
+                Dy-Img $g $script:liCian ($ix + $sep) $iy $iw $ih 0.6
+                $g.DrawImage($script:liCuerpo, [float]$ix, [float]$iy, [float]$iw, [float]$ih)
+                $nom = if ($ms -lt $ET.Ellie + 900) { Revolver 'ELLIE VELÁZQUEZ' } else { 'ELLIE VELÁZQUEZ' }
+                Texto-Contorno $g $nom 'Arial Black' 34 (30 - 3) ($H * 0.36) (C 90 230 255) 1 160
+                Texto-Contorno $g $nom 'Arial Black' 34 (30 + 3) ($H * 0.36) (C 255 40 90) 1 160
+                Texto-Contorno $g $nom 'Arial Black' 34 30 ($H * 0.36) (C 255 236 244) 6
+                if ($ms -ge $ET.Ellie + 600) {
+                    Texto-Contorno $g 'HUMANA CORRUPTA  ·  20 AÑOS' 'Arial Black' 14 34 ($H * 0.36 + 52) (C 255 92 170) 3
+                    Texto-Contorno $g "SELF INSERT DE ALE  ·  ALE'S VERSION" 'Arial Black' 11 34 ($H * 0.36 + 76) (C 90 230 255) 3
+                }
+            }
+            # bandas y bloques de glitch (más al principio)
+            $fuerza = [Math]::Max(0.0, 1 - ($ms - $ET.Glitch) / 1300.0)
+            $cols = @((C 255 40 80), (C 90 230 255), (C 255 230 60), (C 150 80 255), (C 255 255 255))
+            for ($i = 0; $i -lt [int](4 + 40 * $fuerza); $i++) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](120 + 120 * $fuerza), $cols[$Rnd.Next(5)].R, $cols[$Rnd.Next(5)].G, $cols[$Rnd.Next(5)].B))), [float]$Rnd.Next(-40, [int]$W), [float]$Rnd.Next(0, [int]$H), [float]$Rnd.Next(10, [int](40 + 300 * $fuerza)), [float]$Rnd.Next(3, 14)) }
+            if ($ms -gt $ET.Fin - 500) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int][Math]::Min(255, ($ms - $ET.Fin + 500) / 2), 0, 0, 0))), 0, 0, $W, $H) }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $ET = $ElIntro
+        if ($p -eq 1) { $script:liT0 = [Environment]::TickCount; Sonido 'sirena' }
+        $ms = [Environment]::TickCount - $script:liT0
+        foreach ($ev in @(@($ET.Boom1, 'b1', 'boom'), @($ET.Flecha, 'f', 'tele'), @($ET.Boom2, 'b2', 'boom'), @($ET.Glitch, 'g', 'glitch'), @($ET.Ellie, 'e', 'tele'))) {
+            if ($ms -ge $ev[0] -and -not $script:liHechos.ContainsKey($ev[1])) { $script:liHechos[$ev[1]] = $true; Sonido $ev[2] }
+        }
+        if ($ms -gt $ET.Fin -and $script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 }
+    }
+    Intro-Overlay 600 $pintar $alTick $final
+}
+

@@ -1,0 +1,79 @@
+##### INTRO del estilo 'zorro' = Transicion-Zorro — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): C, Cargar-Img, FntP, Intro-Overlay, Ruta-Redonda, Sonido
+
+##### Dibujar-Corazon — líneas 3298-3308
+function Dibujar-Corazon($g, $x, $y, $s, $alfa) {
+    $x = [float]$x; $y = [float]$y; $s = [float]$s
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddBezier($x, ($y + $s * 0.3), $x, ($y - $s * 0.3), ($x - $s * 1.1), ($y - $s * 0.3), ($x - $s * 1.1), ($y + $s * 0.35))
+    $p.AddBezier(($x - $s * 1.1), ($y + $s * 0.35), ($x - $s * 1.1), ($y + $s * 0.8), ($x - $s * 0.3), ($y + $s * 1.0), $x, ($y + $s * 1.35))
+    $p.AddBezier($x, ($y + $s * 1.35), ($x + $s * 0.3), ($y + $s * 1.0), ($x + $s * 1.1), ($y + $s * 0.8), ($x + $s * 1.1), ($y + $s * 0.35))
+    $p.AddBezier(($x + $s * 1.1), ($y + $s * 0.35), ($x + $s * 1.1), ($y - $s * 0.3), $x, ($y - $s * 0.3), $x, ($y + $s * 0.3))
+    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb($alfa, 240, 80, 110))), $p)
+    $g.DrawPath((New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb($alfa, 120, 30, 50), 1.5)), $p)
+    $p.Dispose()
+}
+
+##### Dibujar-Sandwich — líneas 3309-3321
+function Dibujar-Sandwich($g, $x, $y, $s) {
+    $w = 32 * $s; $l = $x - $w / 2
+    $lin = New-Object System.Drawing.Pen((C 110 60 30), [float](1.5 * $s))
+    $pan = New-Object System.Drawing.SolidBrush((C 238 196 120))
+    $r = Ruta-Redonda $l ($y + 14 * $s) $w (6 * $s) (4 * $s); $g.FillPath($pan, $r); $g.DrawPath($lin, $r); $r.Dispose()
+    $r = Ruta-Redonda ($l + 1 * $s) ($y + 9 * $s) ($w - 2 * $s) (6 * $s) (4 * $s); $g.FillPath((New-Object System.Drawing.SolidBrush((C 214 140 80))), $r); $g.DrawPath($lin, $r); $r.Dispose()
+    $pts = for ($i = 0; $i -le 8; $i++) { New-Object System.Drawing.PointF([float]($l + $i * $w / 8), [float]($y + 8 * $s + (($i % 2) * 3 - 1.5) * $s)) }
+    $g.DrawLines((New-Object System.Drawing.Pen((C 110 180 70), [float](3 * $s))), [System.Drawing.PointF[]]$pts)
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath; $p.AddArc([float]$l, [float]($y - 4 * $s), [float]$w, [float](22 * $s), 180, 180); $p.CloseFigure()
+    $g.FillPath($pan, $p); $g.DrawPath($lin, $p); $p.Dispose()
+    foreach ($sx in @(0.3, 0.5, 0.7)) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 255 245 220))), [float]($l + $w * $sx - 1.5 * $s), [float]$y, [float](3 * $s), [float](2 * $s)) }
+    $lin.Dispose(); $pan.Dispose()
+}
+
+##### Transicion-Zorro — líneas 12485-12528
+
+# --- la polaroid de Averi cae entre hojas de otoño ---
+function Transicion-Zorro($final) {
+    $script:tzFoto = Cargar-Img 'skins\averi\feliz.png'
+    $script:iRecursos = @($script:tzFoto)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'
+        $g.Clear((C 255 240 220))
+        # hojas de otoño cayendo
+        $r = New-Object System.Random(4)
+        for ($i = 0; $i -lt 18; $i++) {
+            $x = $r.Next(0, $W); $v = 3 + $r.NextDouble() * 4; $y = (($r.Next(0, $H) + $p * $v) % ($H + 40)) - 20
+            $col = @((C 230 128 56), (C 214 90 40), (C 240 180 70))[$i % 3]
+            $st = $g.Save(); $g.TranslateTransform([float]($x + [Math]::Sin(($p + $i) / 4.0) * 10), [float]$y); $g.RotateTransform([float](($p * 8 + $i * 40) % 360))
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush($col)), -8, -4, 16, 8); $g.Restore($st)
+        }
+        # la foto cae y gira
+        $t = [Math]::Min(1.0, $p / 12.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+        $st = $g.Save()
+        $g.TranslateTransform([float]($W / 2), [float](-170 + $e * 310)); $g.RotateTransform([float](-20 + $e * 14))
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(60, 60, 30, 10))), -104, -124, 220, 250)
+        $g.FillRectangle([System.Drawing.Brushes]::White, -110, -130, 220, 250)
+        $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 226 190))), -96, -116, 192, 152)
+        if ($script:tzFoto) { $g.DrawImage($script:tzFoto, -96, -116, 192, 152) }
+        $g.DrawRectangle((New-Object System.Drawing.Pen((C 220 200 180), 1)), -110, -130, 220, 250)
+        if ($p -ge 14) {
+            $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
+            $g.DrawString('¡Hola! Soy Averi', (FntP('Segoe Print', 13, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 110 60 30))), (New-Object System.Drawing.RectangleF(-108, 46, 216, 40)), $fmt)
+        }
+        $g.Restore($st)
+        # el sándwich cae al lado, rebotando
+        if ($p -ge 20) {
+            $t2 = [Math]::Min(1.0, ($p - 20) / 8.0)
+            $by = -40 + $t2 * 250 - [Math]::Abs([Math]::Sin($t2 * [Math]::PI * 2)) * 30 * (1 - $t2)
+            Dibujar-Sandwich $g ($W / 2 + 170) $by 1.8
+        }
+        if ($p -ge 26) {
+            for ($i = 0; $i -lt 5; $i++) { Dibujar-Corazon $g (($W / 2 - 200) + $i * 100) (240 - ($p - 26) * 5 - ($i % 2) * 24) 12 ([int][Math]::Max(0, 255 - ($p - 26) * 8)) }
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 8) { Sonido 'yip' }; if ($p -eq 26) { Sonido 'corazon' }; if ($p -eq 29) { Sonido 'comer' }; if ($p -gt 50) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 56 $pintar $alTick $final
+}
+

@@ -1,0 +1,130 @@
+##### INTRO del estilo 'sfoth' = Transicion-Shed — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, Familia, FntP, Intro-Overlay, Ruta, Sonido
+
+##### Sh-Reset — líneas 7498-7517
+
+# ================= SHEDLETSKY (Roblox): SWORD FIGHTS ON THE HEIGHTS =================
+# Ficha en lore\personajes\Shedletsky.md. Su música: "Dueling Winds (Remix)", de la banda sonora de Phighting!.
+# - Cada app que abres es un RETADOR (un noob con espada) que viene corriendo a por él: duelo a lo SFOTH. Casi siempre
+#   gana él (KO, el noob se rompe en piezas); a veces le dan a él (−30 de vida).
+# - Marcador clásico de Roblox arriba a la derecha: KOs y WOs (veces que le han tumbado).
+# - Cada 5 KOs aparece 1x1x1x1, su archienemigo de FORSAKEN, con la Venomshank. Se acerca despacio: haz clic en
+#   Shedletsky para su SLASH (como su habilidad de FORSAKEN): si está cerca lo aturde 3 s. Tres aturdimientos y se va
+#   (logro "Blame John!"). Si llega hasta él, le envenena (−30).
+# - POLLO FRITO (clic en el muslo): +5 al momento y +25 poco a poco; 2 por vida, como en FORSAKEN.
+# - A 0 de vida se rompe en piezas (WO) y reaparece a los 3 s con el campo de fuerza.
+# - Si algo falla: sello gigante de "BLAME JOHN." con un petardazo.
+$ShTiempos = @{ Max = 100; Slash = 5000; Aturde = 3000; Respawn = 3000; Escudo = 3000; Cura = 10000; Retador = 650; Enemigo = 640; CadaKOs = 5 }
+$script:sh = $null; $script:shMusica = $null
+function Sh-Reset {
+    if (-not $script:sh) {
+        $script:sh = @{ HP = 100.0; KOs = 0; WOs = 0; Racha = 0; Noob = $null; Malo = $null; Pollo = 2; Cura = $null; SlashT = 0; Muerto = 0; Escudo = 0
+            Piezas = (New-Object System.Collections.ArrayList); Blame = 0; Logro = 0; Kill = ''; Ult = [Environment]::TickCount; Num = 0; HudClave = '' }
+    }
+}
+
+##### Sh-Volumen — líneas 7522-7522
+function Sh-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.45 * $script:aj.Volumen / 100.0)) }
+
+##### Sh-Musica-On — líneas 7523-7526
+function Sh-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:shMusica) { return }
+    try { $mp = New-Object System.Windows.Media.MediaPlayer; $mp.Open([Uri](Ruta 'skins\shedletsky\musica.mp3')); $mp.Volume = (Sh-Volumen); $mp.Play(); $script:shMusica = $mp } catch { $script:shMusica = $null }
+}
+
+##### Transicion-Shed — líneas 13773-13864
+
+# --- intro de Shedletsky: la pantalla de carga del Roblox clásico ("Sword Fights on the Heights IV, por Shedletsky"),
+#     el mapa de SFOTH con su título, su avatar clásico de "I ♥ Fried Chicken" con sus datos de admin y, al final,
+#     él con la espada (FORSAKEN) y un sello gigante de BLAME JOHN. Suena su música desde el principio. ---
+$ShIntro = @{ Mapa = 2600; Clasico = 5800; Blame = 8800; Fin = 11600 }
+function Transicion-Shed($final) {
+    $k = $script:skin
+    $script:siMapa = Cargar-Img $k.IntroMapa; $script:siClasico = Cargar-Img 'skins\shedletsky\clasico.png'; $script:siTajo = Cargar-Img 'skins\shedletsky\tajo.png'
+    $script:iRecursos = @($script:siMapa, $script:siClasico, $script:siTajo)
+    $script:siT0 = 0; $script:siHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ST = $ShIntro
+        $ms = if ($script:siT0 -gt 0) { [Environment]::TickCount - $script:siT0 } else { 0 }
+        if ($ms -lt $ST.Mapa) {
+            # 1) cargando el juego, como en el Roblox de 2008
+            $g.Clear((C 46 46 46))
+            $q = [Math]::Min(1.0, $ms / [double]($ST.Mapa - 300))
+            $cx = $W / 2; $cy = $H / 2 - 20
+            if ($script:siMapa) { $g.DrawImage($script:siMapa, (New-Object System.Drawing.Rectangle([int]($cx - 150), [int]($cy - 98), 132, 74))); $g.DrawRectangle([System.Drawing.Pens]::White, [int]($cx - 150), [int]($cy - 98), 132, 74) }
+            $g.DrawString('Sword Fights on the Heights IV', (FntP('Arial', 12, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($cx - 8), [float]($cy - 96))
+            $g.DrawString('por Shedletsky', (FntP('Arial', 9)), (New-Object System.Drawing.SolidBrush((C 200 200 200))), [float]($cx - 8), [float]($cy - 72))
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 30 30))), [float]($cx - 150), [float]($cy + 10), 300, 10)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 160 255))), [float]($cx - 150), [float]($cy + 10), [float](300 * $q), 10)
+            $txt = if ($q -lt 0.4) { 'Conectando con el servidor...' } elseif ($q -lt 0.8) { 'Cargando ladrillos...' } else { 'Uniéndose a la partida...' }
+            $g.DrawString($txt, (FntP('Arial', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($cx - 150), [float]($cy + 26))
+            for ($i = 0; $i -lt 8; $i++) {
+                $an = $i * [Math]::PI / 4 + $ms / 160.0; $al = 60 + 24 * (($i + [int]($ms / 120)) % 8)
+                $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([Math]::Min(255, $al)) 255 255 255))), [float]($cx + 132 + [Math]::Cos($an) * 9), [float]($cy + 30 + [Math]::Sin($an) * 9), 4, 4)
+            }
+        } elseif ($ms -lt $ST.Clasico) {
+            # 2) el mapa de SFOTH con su título
+            $q = ($ms - $ST.Mapa) / [double]($ST.Clasico - $ST.Mapa)
+            if ($script:siMapa) { [void](Dibujar-Cubriendo $g $script:siMapa $W $H (1.05 + 0.18 * $q) 0.5 0.4) }
+            if ($ms - $ST.Mapa -lt 200) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - ($ms - $ST.Mapa) / 200.0))) 0 0 0))), 0, 0, $W, $H) }
+            $al = [int](255 * [Math]::Min(1.0, [Math]::Max(0.0, ($ms - $ST.Mapa - 300) / 400.0)))
+            if ($al -gt 0) {
+                Texto-Contorno $g 'SWORD FIGHTS' 'Arial Black' 44 40 60 (C 255 255 255) 8 $al
+                Texto-Contorno $g 'ON THE HEIGHTS IV' 'Arial Black' 34 44 112 (C 255 214 70) 7 $al
+            }
+        } elseif ($ms -lt $ST.Blame) {
+            # 3) su avatar clásico y sus datos de admin
+            $q = $ms - $ST.Clasico
+            $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Rectangle(0, 0, $W, $H)), (C 110 170 230), (C 230 240 250), 90); $g.FillRectangle($br, 0, 0, $W, $H); $br.Dispose()
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 80 160 70))), 0, ($H - 40), $W, 40)
+            if ($script:siClasico) {
+                $es = 1 - [Math]::Pow(1 - [Math]::Min(1.0, $q / 500.0), 3); $nh = $H * 0.86; $nw = $script:siClasico.Width * $nh / $script:siClasico.Height
+                $g.DrawImage($script:siClasico, [float]($W * 0.26 - $nw / 2), [float]($H - 30 - $nh + (1 - $es) * 200), [float]$nw, [float]$nh)
+            }
+            $lineas = @(@('Shedletsky', 30), @('John James Shedletsky, III', 13), @('Admin y Director Creativo de Roblox (2006-2014)', 12), @('El cuarto ingeniero que contrató Roblox', 12), @('Creador de Sword Fights on the Heights', 12), @('Campeón del concurso anual de comer pollo', 12))
+            $yy = 40
+            for ($i = 0; $i -lt $lineas.Count; $i++) {
+                $ti = $q - 300 - $i * 300; if ($ti -lt 0) { break }
+                $al = [int](255 * [Math]::Min(1.0, $ti / 250.0))
+                if ($i -eq 0) { Texto-Contorno $g $lineas[$i][0] 'Arial Black' 30 ($W * 0.48) $yy (C 255 255 255) 6 $al; $yy += 50 }
+                else { Texto-Contorno $g $lineas[$i][0] 'Arial' 13 ($W * 0.48) $yy (C 255 255 255) 4 $al; $yy += 26 }
+            }
+        } else {
+            # 4) con la espada, y el sello de BLAME JOHN
+            $q = $ms - $ST.Blame
+            if ($script:siMapa) { [void](Dibujar-Cubriendo $g $script:siMapa $W $H 1.3 0.6 0.3) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 0 0 0))), 0, 0, $W, $H)
+            if ($q -lt 150) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - $q / 150.0))) 255 255 255))), 0, 0, $W, $H) }
+            if ($script:siTajo) { $nh = $H * 1.0; $nw = $script:siTajo.Width * $nh / $script:siTajo.Height; $g.DrawImage($script:siTajo, [float]($W * 0.72 - $nw / 2), [float]($H - $nh + 8), [float]$nw, [float]$nh) }
+            if ($q -gt 500) {
+                $qs = [Math]::Min(1.0, ($q - 500) / 160.0); $sc = 2.2 - 1.2 * $qs
+                $gs = $g.Save(); $g.TranslateTransform([float]($W * 0.3), [float]($H * 0.5)); $g.RotateTransform(-12); $g.ScaleTransform([float]$sc, [float]$sc)
+                $al = [int](255 * $qs)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int]($al * 0.4)) 255 255 255))), -160, -46, 320, 92)
+                $pr = New-Object System.Drawing.Pen((ARGB $al 210 30 30), 6); $g.DrawRectangle($pr, -160, -46, 320, 92); $g.DrawRectangle($pr, -150, -36, 300, 72); $pr.Dispose()
+                $g.DrawString('BLAME JOHN.', (FntP('Georgia', 28, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB $al 210 30 30))), -146, -28)
+                $g.Restore($gs)
+            }
+            $qf = ($ms - ($ST.Fin - 400)) / 400.0
+            if ($qf -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Min(1.0, $qf))) 0 0 0))), 0, 0, $W, $H) }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $ST = $ShIntro
+        if ($p -eq 1) { $script:siT0 = [Environment]::TickCount; Sh-Reset; Sh-Musica-On }
+        $ms = [Environment]::TickCount - $script:siT0
+        foreach ($ev in @(@($ST.Mapa, 'espada'), @($ST.Clasico, 'ko'), @($ST.Blame, 'tajo'), @(($ST.Blame + 600), 'boom'))) {
+            $cl = "$($ev[0])"
+            if ($ms -ge $ev[0] -and -not $script:siHechos.ContainsKey($cl)) { $script:siHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $ST.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+

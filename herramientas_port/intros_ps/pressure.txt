@@ -1,0 +1,67 @@
+##### INTRO del estilo 'pressure' = Transicion-Vent — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, Azar, C, Cargar-Img, Familia, FntP, Imagen-Cubrir, Intro-Overlay, Sonido
+
+##### Transicion-Vent — líneas 12529-12588
+
+# --- Sebastian: gateamos por la ventilación, se abre la rejilla y aparece su tienda ---
+function Transicion-Vent($final) {
+    $script:vFondo = Cargar-Img $script:skin.IntroImg
+    $script:vTienda = Cargar-Img $script:skin.FondoImg
+    $script:vSeb = Cargar-Img $script:skin.Gif
+    $script:iRecursos = @($script:vFondo, $script:vTienda, $script:vSeb)
+    $script:vLinea = 'SEBASTIAN: ' + (Azar $script:skin.Respiradero)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $cx = $W / 2; $cy = $H / 2
+        if ($p -lt 34) {
+            # dentro del conducto: avanzamos a gatas, con la linterna del casco
+            $z = 1.0 + $p * 0.04; $bob = [Math]::Sin($p * 0.9) * 7
+            if ($script:vFondo) { Imagen-Cubrir $g $script:vFondo (($W - $W * $z) / 2) ((($H - $H * $z) / 2) + $bob) ($W * $z) ($H * $z) 0.5 0.55 } else { $g.Clear((C 20 6 6)) }
+            # paredes del conducto en perspectiva
+            $m = New-Object System.Drawing.SolidBrush((ARGB 235 20 22 26)); $lin = New-Object System.Drawing.Pen((C 60 64 70), 3)
+            $ix = 150 + ($p % 6) * 2; $iy = 70
+            $g.FillPolygon($m, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 0)), (New-Object System.Drawing.PointF($W, 0)), (New-Object System.Drawing.PointF(($W - $ix), $iy)), (New-Object System.Drawing.PointF($ix, $iy))))
+            $g.FillPolygon($m, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, $H)), (New-Object System.Drawing.PointF($W, $H)), (New-Object System.Drawing.PointF(($W - $ix), ($H - $iy))), (New-Object System.Drawing.PointF($ix, ($H - $iy)))))
+            foreach ($q in @(@(0, 0, $ix, $iy), @($W, 0, ($W - $ix), $iy), @(0, $H, $ix, ($H - $iy)), @($W, $H, ($W - $ix), ($H - $iy)))) { $g.DrawLine($lin, [float]$q[0], [float]$q[1], [float]$q[2], [float]$q[3]) }
+            # remaches que pasan
+            for ($i = 0; $i -lt 6; $i++) { $d = (($i * 0.17 + $p * 0.03) % 1.0); $rx = $ix * (1 - $d); $ry = $iy * (1 - $d); $g.DrawLine($lin, [float]$rx, [float]($H - $ry), [float]($W - $rx), [float]($H - $ry)) }
+            $m.Dispose(); $lin.Dispose()
+            # linterna: todo oscuro salvo un círculo de luz
+            $mask = New-Object System.Drawing.Drawing2D.GraphicsPath; $mask.FillMode = 'Alternate'
+            $mask.AddRectangle((New-Object System.Drawing.RectangleF(-10, -10, ($W + 20), ($H + 20)))); $mask.AddEllipse([float]($cx - 170), [float]($cy - 110 + $bob), 340, 220)
+            $g.FillPath((New-Object System.Drawing.SolidBrush((ARGB 225 0 0 0))), $mask); $mask.Dispose()
+            Texto-Contorno $g '*Gateando por la ventilación...*' 'Bahnschrift' 16 20 ($H - 34) (C 220 240 245) 3
+        } else {
+            # la tienda al otro lado
+            if ($script:vTienda) { Imagen-Cubrir $g $script:vTienda 0 0 $W $H 0.0 0.45 } else { $g.Clear((C 8 10 14)) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 0 10 16))), 0, 0, $W, $H)
+            # Sebastian se asoma desde la derecha
+            if ($script:vSeb -and $p -ge 40) {
+                $t = [Math]::Min(1.0, ($p - 40) / 10.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $sh = $H * 0.92; $sw = $script:vSeb.Width * $sh / $script:vSeb.Height
+                $g.DrawImage($script:vSeb, [float]($W + 20 - $e * ($sw + 80)), [float]($H - $sh + 8 + [Math]::Sin($p / 3.0) * 3), [float]$sw, [float]$sh)
+            }
+            # la rejilla se abre hacia arriba
+            if ($p -lt 46) {
+                $sube = [Math]::Max(0, ($p - 36) * 34)
+                $rej = New-Object System.Drawing.SolidBrush((C 50 54 60)); $bor = New-Object System.Drawing.Pen((C 22 24 28), 3)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), 0, (0 - $sube), $W, $H)
+                for ($y = 10; $y -lt $H; $y += 22) { $g.FillRectangle($rej, 30, ($y - $sube), ($W - 60), 12); $g.DrawRectangle($bor, 30, ($y - $sube), ($W - 60), 12) }
+                $g.DrawRectangle((New-Object System.Drawing.Pen((C 70 74 80), 10)), 20, (5 - $sube), ($W - 40), ($H - 10))
+                $rej.Dispose(); $bor.Dispose()
+            }
+            if ($p -ge 48) {
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 215 4 6 8))), 30, ($H - 52), ($W - 60), 40)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 70 190 200))), 30, ($H - 52), 4, 40)
+                $n = [Math]::Min($script:vLinea.Length, ($p - 48) * 3)
+                $g.DrawString($script:vLinea.Substring(0, $n), (FntP('Bahnschrift', 12, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 235 245 248))), 44, ($H - 46))
+            }
+        }
+    }
+    $alTick = { param($ov, $p) if ($p -eq 1) { Sonido 'conducto' }; if ($p -eq 35) { Sonido 'rejilla' }; if ($p -gt 70) { $ov.Top -= [int]($ov.Height / 5) } }
+    Intro-Overlay 76 $pintar $alTick $final
+}
+

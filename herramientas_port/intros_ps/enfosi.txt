@@ -1,0 +1,87 @@
+##### INTRO del estilo 'enfosi' = Transicion-Enfosi — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Imagen-Cubrir, Intro-Overlay, Sonido, Texto-Color
+
+##### Transicion-Enfosi — líneas 12302-12381
+# --- Enfosi: la portada del juego, "conoce a tus Glaggles", uno se revela, el Ojo de Enphoso y la primera oleada ---
+function Transicion-Enfosi($final) {
+    $script:enIn = @{}
+    foreach ($n in @('portada.jpg', 'logo.png', 'ojo.png', 'enphoso_titulo.png', 'giggler_oleada.png', 'gembo_enfosi.png')) { $script:enIn[$n] = Cargar-Img "skins\enfosi\$n" }
+    foreach ($t in $EnfosiTipos) { $script:enIn[$t] = Cargar-Img "skins\enfosi\$t.png" }
+    $script:iRecursos = @($script:enIn.Values)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $sx = 0; $sy = 0; if ($p -ge 44 -and $p -le 50) { $sx = $Rnd.Next(-8, 9); $sy = $Rnd.Next(-6, 7) }
+        if ($p -lt 52) {
+            # portada del juego (un Giggler con un arma y un Enphoso detrás), con un poco de zoom
+            $z = 1 + $p * 0.002
+            $im = $script:enIn['portada.jpg']
+            if ($im) { Imagen-Cubrir $g $im (-$W * ($z - 1) / 2 + $sx) (-$H * ($z - 1) / 2 + $sy) ($W * $z) ($H * $z) 0.5 0.5 }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB $(if ($p -lt 14) { 90 } else { 170 }) 10 10 20))), 0, 0, $W, $H)
+            # logo de los Glaggles que cae
+            $lg = $script:enIn['logo.png']
+            if ($lg) {
+                $t = [Math]::Min(1.0, $p / 8.0); $e = 1 - [Math]::Pow(1 - $t, 3)
+                $lw = 300; $lh = $lg.Height * $lw / $lg.Width
+                $g.DrawImage($lg, [float]($W / 2 - $lw / 2), [float](-$lh + $e * ($lh + 14)), [float]$lw, [float]$lh)
+            }
+            if ($p -ge 14) {
+                # "conoce a tus Glaggles": van entrando en fila
+                Texto-Color $g 'KNOW YOUR GLAGGLES!' 'Arial Black' 20 ($W / 2 - 132) 112 (C 255 255 255) (C 20 20 20) 5
+                for ($i = 0; $i -lt 7; $i++) {
+                    $t2 = [Math]::Min(1.0, [Math]::Max(0.0, ($p - 16 - $i * 2.5) / 6.0)); if ($t2 -le 0) { continue }
+                    $e2 = 1 - [Math]::Pow(1 - $t2, 3)
+                    $tipo = $EnfosiTipos[$i]
+                    $im = if ($tipo -eq 'gembo' -and $p -ge 44) { $script:enIn['gembo_enfosi.png'] } else { $script:enIn[$tipo] }
+                    if (-not $im) { continue }
+                    $ih = 120; $iw = $im.Width * $ih / $im.Height
+                    $x = 48 + $i * 96 + (1 - $e2) * ($W + 100); $y = $H - $ih - 30 + [Math]::Abs([Math]::Sin(($p + $i) * 0.5)) * -6
+                    $g.DrawImage($im, [float]($x + $sx), [float]($y + $sy), [float]$iw, [float]$ih)
+                }
+                # uno de ellos era un Enphosian: explosión negra
+                if ($p -ge 44 -and $p -lt 52) {
+                    $q = $p - 44; $cx = 48 + 3 * 96 + 30; $cy = $H - 90
+                    for ($k = 0; $k -lt 3; $k++) { $rr = 20 + $q * 14 + $k * 16; $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB ([int](220 - $q * 25)) 0 0 0), 10)), [float]($cx - $rr), [float]($cy - $rr), [float](2 * $rr), [float](2 * $rr)) }
+                    Texto-Color $g '¡ENPHOSIAN!' 'Arial Black' 30 ($cx - 110) ($cy - 150) (C 20 20 20) (C 255 255 255) 6
+                }
+            }
+        } elseif ($p -lt 66) {
+            # el Ojo de Enphoso
+            $g.Clear((C 0 0 0))
+            $q = $p - 52; $al = [Math]::Min(1.0, $q / 6.0)
+            $oj = $script:enIn['ojo.png']
+            if ($oj) {
+                $sz = 180 + $q * 8
+                $cm = New-Object System.Drawing.Imaging.ColorMatrix; $cm.Matrix33 = [float]$al
+                $ia = New-Object System.Drawing.Imaging.ImageAttributes; $ia.SetColorMatrix($cm)
+                $g.DrawImage($oj, (New-Object System.Drawing.Rectangle([int]($W / 2 - $sz / 2), [int]($H / 2 - $sz / 2 + 10), [int]$sz, [int]$sz)), 0, 0, $oj.Width, $oj.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+                $ia.Dispose()
+            }
+            $ti = $script:enIn['enphoso_titulo.png']
+            if ($ti -and $q -ge 4) { $g.DrawImage($ti, [float]($W / 2 - 150), 14, 300, [float]($ti.Height * 300 / $ti.Width)) }
+        } else {
+            # primera oleada
+            $im = $script:enIn['portada.jpg']; if ($im) { Imagen-Cubrir $g $im 0 0 $W $H 0.5 0.5 }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 10 10 20))), 0, 0, $W, $H)
+            $bn = $script:enIn['giggler_oleada.png']
+            if ($bn) {
+                $q = $p - 66; $e = if ($q -lt 4) { $q / 4.0 * 1.15 } elseif ($q -lt 7) { 1.15 - ($q - 4) / 3.0 * 0.15 } else { 1.0 }
+                $bw = 420 * $e; $bh = $bn.Height * $bw / $bn.Width
+                $g.DrawImage($bn, [float]($W / 2 - $bw / 2), [float]($H / 2 - $bh / 2 - 10), [float]$bw, [float]$bh)
+            }
+            Texto-Color $g 'OLEADA 1 / 7' 'Arial Black' 20 ($W / 2 - 80) ($H - 60) (C 255 255 255) (C 20 20 20) 5
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 2) { Sonido 'ding' }
+        if ($p -eq 44) { Sonido 'revela' }
+        if ($p -eq 52) { Sonido 'ojo' }
+        if ($p -eq 66) { Sonido 'ola' }
+        if ($p -gt 82) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 88 $pintar $alTick $final
+}
+

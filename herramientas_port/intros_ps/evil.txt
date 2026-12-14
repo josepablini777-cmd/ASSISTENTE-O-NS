@@ -1,0 +1,86 @@
+##### INTRO del estilo 'evil' = Transicion-Evil — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, FntP, Intro-Overlay, Sonido
+
+##### Dibujar-Ronda — líneas 13078-13092
+
+# --- Evil Scary: la pantalla de la RONDA ESPECIAL del juego ("SPECIAL ROUND! ???" -> "EVIL SCARY"),
+#     luego "IT IS EVIL AND SCARY" y la bola negra botando hacia la cámara hasta el susto ---
+# Va sincronizada con el reloj. Momentos (en milisegundos):
+$EsIntro = @{ Ruleta = 400; Revela = 2600; Mensaje = 5200; Bote1 = 6600; Bote2 = 7400; Bote3 = 8200; Susto = 9000; Fin = 10300 }
+# el cartel de "SPECIAL ROUND!" de Die of Death: caja oscura con borde rojo y tres líneas de texto
+function Dibujar-Ronda($g, $W, $H, $grande, $abajo, $colGrande, $esc) {
+    $bw = 470 * $esc; $bh = 150 * $esc; $bx = $W / 2 - $bw / 2; $by = $H / 2 - $bh / 2 - 10
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 235 24 18 18))), [float]$bx, [float]$by, [float]$bw, [float]$bh)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 170 20 30), [float](3 * $esc))), [float]$bx, [float]$by, [float]$bw, [float]$bh)
+    $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+    $g.DrawString('SPECIAL ROUND!', (FntP('Arial', [float](17 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 120 20 26))), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 8 * $esc), [float]$bw, [float](30 * $esc))), $fm)
+    $g.DrawString($grande, (FntP('Arial', [float](34 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush($colGrande)), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 38 * $esc), [float]$bw, [float](60 * $esc))), $fm)
+    $g.DrawString($abajo, (FntP('Arial', [float](10.5 * $esc), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 200 200 200))), (New-Object System.Drawing.RectangleF([float]$bx, [float]($by + 104 * $esc), [float]$bw, [float](40 * $esc))), $fm)
+}
+
+##### Transicion-Evil — líneas 13093-13154
+function Transicion-Evil($final) {
+    $k = $script:skin
+    $script:eiFondo = Cargar-Img $k.FondoImg; $script:eiSusto = Cargar-Img $k.Susto; $script:eiEvil = Cargar-Img $k.Gif
+    $script:iRecursos = @($script:eiFondo, $script:eiSusto, $script:eiEvil)
+    $script:eiT0 = 0; $script:eiHechos = @{}
+    $script:eiModos = @('???', 'ONE BOUNCE', 'GUNSLINGER', 'DOUBLE TROUBLE', 'DIENATION', '???', 'GOLF', 'FRYBOMBER')
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'; $g.TextRenderingHint = 'AntiAlias'
+        $T = $EsIntro
+        $ms = if ($script:eiT0 -gt 0) { [Environment]::TickCount - $script:eiT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        if ($ms -lt $T.Mensaje) {
+            # 1) el mapa de fondo, muy oscuro, y el cartel de la ronda especial
+            if ($script:eiFondo) {
+                [void](Dibujar-Cubriendo $g $script:eiFondo $W $H 1.05 0.5 0.5)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 150 0 0 0))), 0, 0, $W, $H)
+            }
+            $esc = [Math]::Min(1.0, 0.6 + $ms / 600.0)
+            if ($ms -lt $T.Revela) {
+                # "???" y una ruleta de modos que va frenando
+                $txt = if ($ms -lt $T.Ruleta) { '???' } else { $i = [int](($ms - $T.Ruleta) / (70 + ($ms - $T.Ruleta) / 18.0)); $script:eiModos[$i % $script:eiModos.Count] }
+                Dibujar-Ronda $g $W $H $txt 'What will it be?' (C 170 170 170) $esc
+            } else {
+                $q = [Math]::Min(1.0, ($ms - $T.Revela) / 250.0); $e2 = 1.25 - 0.25 * $q
+                Dibujar-Ronda $g $W $H 'EVIL SCARY' 'The Evil Scary will eradicate anything in its path.' (C 150 20 28) $e2
+            }
+        } elseif ($ms -lt $T.Susto) {
+            # 2) negro. "IT IS EVIL AND SCARY" y la bola negra botando hacia la cámara
+            if ($script:eiFondo) { [void](Dibujar-Cubriendo $g $script:eiFondo $W $H 1.1 0.5 0.5); $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), 0, 0, $W, $H) }
+            $q = [Math]::Min(1.0, ($ms - $T.Mensaje) / 400.0)
+            $fm = New-Object System.Drawing.StringFormat; $fm.Alignment = 'Center'
+            $g.DrawString('IT IS EVIL AND SCARY', (FntP('Arial', 26, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q), 220, 30, 40))), (New-Object System.Drawing.RectangleF(0, 30, $W, 50)), $fm)
+            if ($script:eiEvil -and $ms -ge $T.Bote1) {
+                $n = if ($ms -ge $T.Bote3) { 3 } elseif ($ms -ge $T.Bote2) { 2 } else { 1 }
+                $t0 = @($T.Bote1, $T.Bote2, $T.Bote3)[$n - 1]
+                $salto = [Math]::Sin([Math]::Min(1.0, ($ms - $t0) / 250.0) * [Math]::PI) * 18
+                $ew = @(140, 260, 470)[$n - 1]; $eh = $ew * $script:eiEvil.Height / $script:eiEvil.Width
+                $g.DrawImage($script:eiEvil, [float]($W / 2 - $ew / 2), [float]($H * 0.62 + $n * 25 - $eh - $salto), [float]$ew, [float]$eh)
+            }
+        } else {
+            # 3) el susto (cara roja a toda pantalla, que se apaga)
+            if ($script:eiSusto) {
+                $q = [Math]::Min(1.0, ($ms - $T.Susto) / 1200.0)
+                [void](Dibujar-Cubriendo $g $script:eiSusto $W $H (1.0 + $q * 0.2) 0.5 0.5)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](255 * $q), 0, 0, 0))), 0, 0, $W, $H)
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $T = $EsIntro
+        if ($p -eq 1) { $script:eiT0 = [Environment]::TickCount }
+        $ms = [Environment]::TickCount - $script:eiT0
+        foreach ($ev in @(@($T.Revela, 'violin'), @($T.Mensaje, 'susto'), @($T.Bote1, 'lejos'), @($T.Bote2, 'medio'), @($T.Bote3, 'cerca'), @($T.Susto, 'grito'))) {
+            if ($ms -ge $ev[0] -and -not $script:eiHechos.ContainsKey($ev[1])) { $script:eiHechos[$ev[1]] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $T.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 400 $pintar $alTick $final
+}
+

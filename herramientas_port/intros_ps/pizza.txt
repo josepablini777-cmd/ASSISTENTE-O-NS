@@ -1,0 +1,177 @@
+##### INTRO del estilo 'pizza' = Transicion-Pizza — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Gif-Frame, Gif-Info
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Degradado, Familia, FntP, Intro-Overlay, Sonido, Texto-Color
+
+##### Dibujar-Trozo — líneas 3910-3928
+# ================= KEVIN (Don't Touch My Pizza): SU PIZZA =================
+# Cada app que abres es un trozo que se come. Si tocas la pizza, se enfada: cuchillo y pistola,
+# luego "I'm going to bite you" y a la tercera, motosierra y fuego. A veces aparece queso azul:
+# ese sí lo puedes quitar (haz clic en la pizza) y te lo agradece.
+$script:pzTrozos = 8; $script:pzComidas = 0; $script:pzEnfado = 0.0; $script:pzQueso = $false; $script:pzFx = 0
+$script:pzReparto = 0; $script:pzGrito = $null; $script:pzLluvia = New-Object System.Collections.ArrayList
+$PizzaX = 452; $PizzaY = 224; $PizzaR = 30
+$script:pzRect = @(498, 90, 248, 172); $script:pzLienzo = @(414, 90, 334, 172)
+function Dibujar-Trozo($g, $x, $y, $s, $ang) {
+    # un trozo de pizza: triángulo de queso con borde de masa y pepperoni
+    $st = $g.Save(); $g.TranslateTransform([float]$x, [float]$y); $g.RotateTransform([float]$ang); $g.ScaleTransform([float]($s / 20.0), [float]($s / 20.0))
+    $pts = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 12)), (New-Object System.Drawing.PointF(-10, -9)), (New-Object System.Drawing.PointF(10, -9)))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 255 206 84))), $pts)
+    $g.DrawPolygon((New-Object System.Drawing.Pen((C 120 60 20), 1.2)), $pts)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 210 140 60))), -11, -12, 22, 5)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 120 60 20), 1.2)), -11, -12, 22, 5)
+    foreach ($q in @(@(-4, -3), @(3, -2), @(0, 4))) { $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 210 40 40))), [float]($q[0] - 2.2), [float]($q[1] - 2.2), 4.4, 4.4) }
+    $g.Restore($st)
+}
+
+##### Dibujar-Pizza — líneas 3929-3966
+function Dibujar-Pizza($g, $cx, $cy, $r, $trozos, $queso) {
+    # plato
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 60 0 0 0))), [float]($cx - $r - 6), [float]($cy - $r * 0.25 + $r), [float](2 * $r + 12), [float]($r * 0.5))
+    $g.FillEllipse([System.Drawing.Brushes]::White, [float]($cx - $r - 7), [float]($cy - $r - 7), [float](2 * $r + 14), [float](2 * $r + 14))
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 30 30 30), 2)), [float]($cx - $r - 7), [float]($cy - $r - 7), [float](2 * $r + 14), [float](2 * $r + 14))
+    $g.DrawEllipse((New-Object System.Drawing.Pen((C 180 190 200), 1)), [float]($cx - $r - 3), [float]($cy - $r - 3), [float](2 * $r + 6), [float](2 * $r + 6))
+    if ($trozos -le 0) { return }
+    $masa = New-Object System.Drawing.SolidBrush((C 214 146 64)); $queso1 = New-Object System.Drawing.SolidBrush((C 255 206 84))
+    $tinta = New-Object System.Drawing.Pen((C 30 30 30), 1.6)
+    for ($i = 0; $i -lt $trozos; $i++) {
+        $a0 = -90 + $i * 45
+        $g.FillPie($masa, [float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r), [float]$a0, 45)
+        $g.FillPie($queso1, [float]($cx - $r + 5), [float]($cy - $r + 5), [float](2 * $r - 10), [float](2 * $r - 10), [float]$a0, 45)
+        $g.DrawPie($tinta, [float]($cx - $r), [float]($cy - $r), [float](2 * $r), [float](2 * $r), [float]$a0, 45)
+        # pepperoni
+        foreach ($q in @(@(0.55, 14), @(0.75, 32))) {
+            $an = ($a0 + $q[1]) * [Math]::PI / 180; $px = $cx + [Math]::Cos($an) * $r * $q[0]; $py = $cy + [Math]::Sin($an) * $r * $q[0]
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((C 206 40 40))), [float]($px - 3.5), [float]($py - 3.5), 7, 7)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB 120 255 140 120))), [float]($px - 2), [float]($py - 2.5), 3, 2)
+        }
+    }
+    $masa.Dispose(); $queso1.Dispose(); $tinta.Dispose()
+    if ($queso) {
+        # queso azul encima y olor que sube
+        $azul = New-Object System.Drawing.SolidBrush((C 120 160 210)); $vena = New-Object System.Drawing.SolidBrush((C 50 80 150))
+        foreach ($q in @(@(-12, -6), @(8, -12), @(4, 8), @(-6, 12), @(14, 4))) {
+            $g.FillEllipse($azul, [float]($cx + $q[0] - 6), [float]($cy + $q[1] - 5), 12, 10)
+            $g.FillEllipse($vena, [float]($cx + $q[0] - 2), [float]($cy + $q[1] - 2), 3, 3)
+        }
+        $azul.Dispose(); $vena.Dispose()
+        $olor = New-Object System.Drawing.Pen((ARGB 200 110 190 60), 2.5)
+        for ($i = 0; $i -lt 3; $i++) {
+            $ox = $cx - 14 + $i * 14; $f = $script:fase * 2 + $i
+            $g.DrawBezier($olor, [float]$ox, [float]($cy - $r - 6), [float]($ox + 8 * [Math]::Sin($f)), [float]($cy - $r - 16), [float]($ox - 8 * [Math]::Sin($f)), [float]($cy - $r - 26), [float]$ox, [float]($cy - $r - 36))
+        }
+        $olor.Dispose()
+    }
+}
+
+##### Transicion-Pizza — líneas 12729-12837
+
+# --- Kevin: se abre Paint, se dibuja la pizza, "DON'T TOUCH MY PIZZA" palabra a palabra, fuego y su cartel ---
+function Transicion-Pizza($final) {
+    $script:kvCanta = Cargar-Img 'skins\kevin\canta.gif'; $script:kvFuego = Cargar-Img 'skins\kevin\fuego.gif'; $script:kvFeliz = Cargar-Img 'skins\kevin\feliz_t.gif'
+    $script:kvInfo = @{ C = (Gif-Info $script:kvCanta); F = (Gif-Info $script:kvFuego); H = (Gif-Info $script:kvFeliz) }
+    $script:iRecursos = @($script:kvCanta, $script:kvFuego, $script:kvFeliz)
+    $r = New-Object System.Random 8
+    $script:kvLluvia = @(for ($i = 0; $i -lt 18; $i++) { @{ X = $r.Next(0, 760); D = $r.Next(0, 30); V = 6 + $r.Next(0, 6); A = $r.Next(0, 360) } })
+    $script:pzMusica = $null
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ms = $p * 45
+        if ($p -lt 16) {
+            # 1) escritorio de Windows: se abre Paint y un lápiz dibuja la pizza
+            $g.Clear((C 0 128 128))
+            $e = [Math]::Min(1.0, ($p + 1) / 6.0); $e = 1 - [Math]::Pow(1 - $e, 3)
+            $pw = 520 * $e; $ph = 250 * $e; $px = $W / 2 - $pw / 2; $py = $H / 2 - $ph / 2
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 212 208 200))), [float]$px, [float]$py, [float]$pw, [float]$ph)
+            if ($e -gt 0.9) {
+                Degradado $g $px $py $pw 20 (C 10 36 106) (C 166 202 240) 0
+                $g.DrawString('kevin.png - Paint', (FntP('Tahoma', 9, [System.Drawing.FontStyle]::Bold)), [System.Drawing.Brushes]::White, [float]($px + 6), [float]($py + 3))
+                $g.FillRectangle([System.Drawing.Brushes]::White, [float]($px + 6), [float]($py + 26), [float]($pw - 12), [float]($ph - 32))
+                $cx = $W / 2; $cy = $py + 26 + ($ph - 32) / 2; $rr = 70
+                $ang = [Math]::Min(360, [Math]::Max(0, ($p - 5) * 40))
+                if ($ang -ge 360) {
+                    Dibujar-Pizza $g $cx $cy $rr 8 $false
+                } elseif ($ang -gt 0) {
+                    $g.DrawArc((New-Object System.Drawing.Pen((C 20 20 20), 4)), [float]($cx - $rr), [float]($cy - $rr), [float](2 * $rr), [float](2 * $rr), -90, [float]$ang)
+                    # el lápiz
+                    $an = (-90 + $ang) * [Math]::PI / 180; $lx = $cx + [Math]::Cos($an) * $rr; $ly = $cy + [Math]::Sin($an) * $rr
+                    $st = $g.Save(); $g.TranslateTransform([float]$lx, [float]$ly); $g.RotateTransform(-40)
+                    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 200 40))), 0, -5, 46, 10); $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 140 160))), 46, -5, 10, 10)
+                    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 240 210 160))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, -5)), (New-Object System.Drawing.PointF(0, 5)), (New-Object System.Drawing.PointF(-12, 0))))
+                    $g.Restore($st)
+                }
+                $g.DrawString('nyanwolf presenta...', (FntP('Comic Sans MS', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 30 100 240))), [float]($px + 14), [float]($py + 30))
+            }
+        } elseif ($p -lt 48) {
+            # 2) Kevin canta y las palabras caen de golpe: DON'T / TOUCH / MY / PIZZA
+            $g.Clear([System.Drawing.Color]::White)
+            foreach ($t in $script:kvLluvia) { $y = ($p - 16 - $t.D) * $t.V - 30; if ($y -gt -30 -and $y -lt $H + 30) { Dibujar-Trozo $g $t.X $y 26 ($t.A + $p * 9) } }
+            if ($script:kvCanta) {
+                Gif-Frame $script:kvCanta $script:kvInfo.C $ms
+                $kh = $H * 0.98; $kw = $script:kvCanta.Width * $kh / $script:kvCanta.Height
+                $g.DrawImage($script:kvCanta, [float]($W - $kw + 30), [float]($H - $kh), [float]$kw, [float]$kh)
+            }
+            $pal = @(@("DON'T", 18, (C 70 200 40)), @('TOUCH', 24, (C 30 100 240)), @('MY', 30, (C 255 110 200)), @('PIZZA', 36, (C 230 40 40)))
+            $sx = 0; $sy = 0
+            if ($p -lt 42 -and (($p - 18) % 6) -lt 2 -and $p -ge 18) { $sx = $Rnd.Next(-8, 9); $sy = $Rnd.Next(-6, 7) }
+            for ($i = 0; $i -lt 4; $i++) {
+                $q = $p - $pal[$i][1]; if ($q -lt 0) { continue }
+                $esc = if ($q -lt 3) { 2.2 - $q * 0.4 } else { 1.0 }
+                $st = $g.Save(); $g.TranslateTransform([float](40 + $sx + $i * 6), [float](30 + $i * 66 + $sy)); $g.RotateTransform(-4); $g.ScaleTransform([float]$esc, [float]$esc)
+                Texto-Color $g $pal[$i][0] 'Impact' 56 0 0 $pal[$i][2] (C 20 20 20) 10
+                $g.Restore($st)
+            }
+        } elseif ($p -lt 76) {
+            # 3) ¡FUEGO! (lo que pasa si la tocas)
+            $g.Clear((C 40 0 0))
+            if ($script:kvFuego) {
+                Gif-Frame $script:kvFuego $script:kvInfo.F (($p - 48) * 45)
+                $s = [Math]::Max($W / $script:kvFuego.Width, $H / $script:kvFuego.Height) * 1.04
+                $fw = $script:kvFuego.Width * $s; $fh = $script:kvFuego.Height * $s
+                $g.DrawImage($script:kvFuego, [float]($W / 2 - $fw / 2 + $Rnd.Next(-4, 5)), [float]($H / 2 - $fh / 2 + $Rnd.Next(-4, 5)), [float]$fw, [float]$fh)
+            }
+            if ($p % 4 -lt 3) {
+                $txt = '¡¡NO TOQUES MI PIZZA!!'; $tw = Ancho-Texto $txt 'Impact' 44
+                Texto-Color $g $txt 'Impact' 44 ($W / 2 - $tw / 2 + $Rnd.Next(-3, 4)) ($H - 74) (C 255 230 60) (C 20 0 0) 9
+            }
+        } else {
+            # 4) cartel final: arcoíris de 2010, Kevin feliz y su nombre letra a letra
+            $g.Clear([System.Drawing.Color]::White)
+            $arco = @((C 255 40 40), (C 255 150 30), (C 255 225 50), (C 90 210 80), (C 40 140 255), (C 140 70 220))
+            for ($i = 0; $i -lt $arco.Count; $i++) {
+                $pts = New-Object System.Collections.ArrayList
+                for ($x = 0; $x -le $W; $x += 20) { [void]$pts.Add((New-Object System.Drawing.PointF([float]$x, [float](150 + $i * 16 + [Math]::Sin($x / 60.0 + $p * 0.5) * 8)))) }
+                $g.DrawLines((New-Object System.Drawing.Pen($arco[$i], 16)), [System.Drawing.PointF[]]$pts.ToArray())
+            }
+            foreach ($t in $script:kvLluvia) { $a = $t.A + $p * 6; $rx = $W * 0.68 + [Math]::Cos(($t.A + $p * 5) * [Math]::PI / 180) * (150 + $t.D * 3); $ry = $H * 0.5 + [Math]::Sin(($t.A + $p * 5) * [Math]::PI / 180) * (90 + $t.D); Dibujar-Trozo $g $rx $ry 22 $a }
+            if ($script:kvFeliz) {
+                Gif-Frame $script:kvFeliz $script:kvInfo.H (($p - 76) * 45)
+                $kh = $H * 0.95; $kw = $script:kvFeliz.Width * $kh / $script:kvFeliz.Height
+                $kx = $W * 0.68 - $kw / 2
+                $g.DrawImage($script:kvFeliz, [float]$kx, [float]($H - $kh), [float]$kw, [float]$kh)
+            }
+            $letras = 'KEVIN'.ToCharArray(); $cols = @((C 70 200 40), (C 30 100 240), (C 255 110 200), (C 255 206 84), (C 230 40 40))
+            for ($i = 0; $i -lt $letras.Count; $i++) {
+                $q = $p - 78 - $i * 2; if ($q -lt 0) { continue }
+                $by = 40 - [Math]::Max(0, 30 - $q * 8) - [Math]::Abs([Math]::Sin(($p + $i) * 0.6)) * 6
+                Texto-Color $g ([string]$letras[$i]) 'Comic Sans MS' 72 (30 + $i * 62) $by $cols[$i] (C 20 20 20) 10
+            }
+            if ($p -ge 90) { Texto-Color $g "don't touch my pizza  ·  nyanwolf" 'Comic Sans MS' 16 34 ($H - 56) (C 20 20 20) (C 255 255 255) 6 }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        if ($p -eq 1) {
+            if ($script:aj.Sonido) { $n = $script:reproductores.Count; Sonido 'polka'; if ($script:reproductores.Count -gt $n -or $script:reproductores.Count -ge 12) { $script:pzMusica = $script:reproductores[$script:reproductores.Count - 1] } }
+        }
+        if ($p -eq 18 -or $p -eq 24 -or $p -eq 30 -or $p -eq 36) { Sonido 'nam' }
+        if ($p -eq 48) { Sonido 'grito' }
+        if ($p -eq 76) { Sonido 'ding' }
+        # la música se apaga poco a poco al final
+        if ($p -ge 100 -and $script:pzMusica) { try { $script:pzMusica.Volume = $script:pzMusica.Volume * 0.72; if ($p -ge 111) { $script:pzMusica.Stop(); $script:pzMusica = $null } } catch {} }
+        if ($p -gt 106) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 112 $pintar $alTick $final
+}
+

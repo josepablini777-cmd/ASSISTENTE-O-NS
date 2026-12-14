@@ -1,0 +1,134 @@
+##### INTRO del estilo 'boneyard' = Transicion-Dybbuk — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Ancho-Texto, Dy-Img, Gif-Frame, Gif-Info, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, Familia, Intro-Overlay, Sonido
+
+##### Dy-Asoma — líneas 13250-13263
+
+# --- Dybbuk: "Them Kitty Bones" (la canción del Boneyard). La cámara entra por la puerta del cementerio, Dybbuk se asoma
+#     detrás de las lápidas, todo se queda a oscuras ("Ni la Muerte puede atraparme..."), sale su presentación de jefe
+#     y un lametazo gigante limpia la pantalla ---
+# Va sincronizada con el reloj (la música es un trozo de 18 s de la canción). Momentos (en milisegundos):
+$DyIntro = @{ Titulo = 700; Asoma1 = 3200; Colina = 6300; Asoma2 = 7900; Asoma3 = 10000; Oscuro = 12700; Jefe = 14200; Lengua = 16900; Fin = 18100 }
+# Dybbuk se asoma: sube desde abajo, mira y vuelve a esconderse (se dibuja antes del marco de lápidas, que lo tapa por abajo)
+function Dy-Asoma($g, $cx, $base, $alto, $tt, $dur) {
+    $img = $script:yiAsoma; if (-not $img -or $tt -lt 0 -or $tt -gt $dur) { return }
+    Gif-Frame $img $script:yiAsomaInf $tt
+    $sube = [Math]::Min(1.0, [Math]::Min($tt / 260.0, ($dur - $tt) / 260.0))
+    $iw = $img.Width * $alto / $img.Height
+    $g.DrawImage($img, [float]($cx - $iw / 2), [float]($base - $alto * $sube), [float]$iw, [float]$alto)
+}
+
+##### Transicion-Dybbuk — líneas 13264-13374
+function Transicion-Dybbuk($final) {
+    $k = $script:skin
+    $script:yiPuerta = Cargar-Img $k.IntroPuerta; $script:yiColina = Cargar-Img $k.IntroColina; $script:yiJefe = Cargar-Img $k.IntroJefe
+    $script:yiMarco = Cargar-Img $k.IntroMarco; $script:yiAsoma = Cargar-Img $k.IntroAsoma; $script:yiLapida = Cargar-Img $k.Lapida; $script:yiWisp = Cargar-Img $k.Wisp
+    $script:yiAsomaInf = Gif-Info $script:yiAsoma
+    $script:iRecursos = @($script:yiPuerta, $script:yiColina, $script:yiJefe, $script:yiMarco, $script:yiAsoma, $script:yiLapida, $script:yiWisp)
+    $script:yiT0 = 0; $script:yiHechos = @{}
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'; $g.TextRenderingHint = 'AntiAlias'
+        $YT = $DyIntro
+        $ms = if ($script:yiT0 -gt 0) { [Environment]::TickCount - $script:yiT0 } else { 0 }
+        $g.Clear([System.Drawing.Color]::Black)
+        if ($ms -lt $YT.Oscuro) {
+            if ($ms -lt $YT.Colina) {
+                # 1) la puerta del cementerio: la cámara avanza despacio por el camino
+                if ($script:yiPuerta) { [void](Dibujar-Cubriendo $g $script:yiPuerta $W $H (1.0 + ($ms / $YT.Colina) * 0.22) 0.5 0.6) }
+                Dy-Asoma $g ($W * 0.78) ($H * 0.98) ($H * 0.42) ($ms - $YT.Asoma1) 1900
+            } else {
+                # 2) la colina del jefe bajo la luna, con fuegos fatuos flotando
+                if ($script:yiColina) { [void](Dibujar-Cubriendo $g $script:yiColina $W $H (1.10 - (($ms - $YT.Colina) / ($YT.Oscuro - $YT.Colina)) * 0.08) 0.5 0.5) }
+                if ($script:yiWisp) {
+                    foreach ($q in @(@(0.18, 0.0), @(0.47, 2.1), @(0.83, 4.2))) {
+                        $fx = $W * $q[0] + [Math]::Sin($ms / 900.0 + $q[1]) * 18; $fy = $H * 0.42 + [Math]::Sin($ms / 500.0 + $q[1]) * 12
+                        Dy-Img $g $script:yiWisp $fx $fy 26 40 0.75
+                    }
+                }
+                Dy-Asoma $g ($W * 0.17) ($H * 0.98) ($H * 0.54) ($ms - $YT.Asoma2) 1800
+                Dy-Asoma $g ($W * 0.80) ($H * 0.98) ($H * 0.46) ($ms - $YT.Asoma3) 2300
+            }
+            # el marco de árboles y lápidas negras por delante de todo
+            if ($script:yiMarco) { [void](Dibujar-Cubriendo $g $script:yiMarco $W $H 1.0 0.5 0.62) }
+            # cartel del capítulo, como en el mapa del juego
+            if ($ms -ge $YT.Titulo -and $ms -lt $YT.Titulo + 4600) {
+                $tq = $ms - $YT.Titulo; $al = [Math]::Min(1.0, [Math]::Min($tq / 500.0, (4600 - $tq) / 600.0))
+                if ($script:yiLapida) { Dy-Img $g $script:yiLapida 22 18 56 64 $al }
+                Texto-Contorno $g 'CAPÍTULO 3' 'EdmundMcMillen_INTLv4' 14 88 24 (C 150 172 186) 3 ([int](255 * $al))
+                Texto-Contorno $g 'THE BONEYARD' 'EdmundMcMillen_INTLv4' 30 86 42 (C 236 234 226) 5 ([int](255 * $al))
+            }
+            # "¡Cucú!" cuando se asoma por tercera vez
+            if ($ms -ge $YT.Asoma3 + 300 -and $ms -lt $YT.Asoma3 + 2000) { Texto-Contorno $g '¡Cucú!' 'EdmundMcMillen_INTLv4' 26 ($W * 0.80 - 100) ($H * 0.40) (C 236 234 226) 5 }
+            # se apaga la luz
+            if ($ms -gt $YT.Oscuro - 700) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int][Math]::Min(255, ($ms - $YT.Oscuro + 700) * 255 / 700), 0, 0, 0))), 0, 0, $W, $H) }
+        } elseif ($ms -lt $YT.Jefe) {
+            # 3) a oscuras: la frase letra a letra y dos ojos que se abren
+            $frase = 'Ni la Muerte puede atraparme...'
+            $n = [Math]::Max(0, [Math]::Min($frase.Length, [int](($ms - $YT.Oscuro - 150) / 32)))
+            $tw = Ancho-Texto $frase 'EdmundMcMillen_INTLv4' 22
+            Texto-Contorno $g $frase.Substring(0, $n) 'EdmundMcMillen_INTLv4' 22 ($W / 2 - $tw / 2) ($H * 0.66) (C 236 234 226) 3
+            $ab = [Math]::Max(0.0, [Math]::Min(1.0, ($ms - $YT.Oscuro - 500) / 400.0))
+            foreach ($ox in @(-38, 38)) { $g.FillEllipse([System.Drawing.Brushes]::WhiteSmoke, [float]($W / 2 + $ox - 22), [float]($H * 0.40 - 10 * $ab), 44, [float](20 * $ab)); $g.FillRectangle([System.Drawing.Brushes]::Black, [float]($W / 2 + $ox - 2), [float]($H * 0.40 - 9 * $ab), 4, [float](18 * $ab)) }
+        } else {
+            # 4) la presentación del jefe, como en el juego: rayos, su arte de jefe y su nombre
+            $tq = $ms - $YT.Jefe
+            $sx = 0; $sy = 0; if ($tq -lt 450) { $sx = $Rnd.Next(-8, 9); $sy = $Rnd.Next(-6, 7) }
+            $st = $g.Save(); $g.TranslateTransform([float]$sx, [float]$sy)
+            $g.Clear((C 46 50 60))
+            $rayo = New-Object System.Drawing.SolidBrush((C 60 66 80)); $cx = $W * 0.66; $cy = $H * 0.55
+            for ($i = 0; $i -lt 12; $i++) {
+                $a1 = $i * [Math]::PI / 6 + $tq / 2400.0; $a2 = $a1 + [Math]::PI / 12
+                $g.FillPolygon($rayo, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$cx, [float]$cy)), (New-Object System.Drawing.PointF([float]($cx + [Math]::Cos($a1) * 1200), [float]($cy + [Math]::Sin($a1) * 1200))), (New-Object System.Drawing.PointF([float]($cx + [Math]::Cos($a2) * 1200), [float]($cy + [Math]::Sin($a2) * 1200)))))
+            }
+            $rayo.Dispose()
+            # el arte entra desde la derecha con un pequeño rebote
+            $q = [Math]::Min(1.0, $tq / 380.0); $ease = 1 + 2.2 * [Math]::Pow($q - 1, 3) + 1.2 * [Math]::Pow($q - 1, 2)
+            if ($script:yiJefe) {
+                $ih = $H * 0.96; $iw = $script:yiJefe.Width * $ih / $script:yiJefe.Height
+                $bob = [Math]::Sin($tq / 380.0) * 4
+                $g.DrawImage($script:yiJefe, [float]($W * 0.66 - $iw / 2 + (1 - $ease) * $W * 0.7), [float]($H - $ih + 6 + $bob), [float]$iw, [float]$ih)
+            }
+            # la franja de tinta con el nombre, desde la izquierda
+            $q2 = [Math]::Min(1.0, [Math]::Max(0.0, ($tq - 150) / 320.0)); $ox = (1 - $q2) * -480
+            $g.FillPolygon((New-Object System.Drawing.SolidBrush((ARGB 235 18 18 22))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$ox, [float]($H * 0.30))), (New-Object System.Drawing.PointF([float]($ox + 430), [float]($H * 0.26))), (New-Object System.Drawing.PointF([float]($ox + 400), [float]($H * 0.70))), (New-Object System.Drawing.PointF([float]$ox, [float]($H * 0.73)))))
+            Texto-Contorno $g 'DYBBUK' 'EdmundMcMillen_INTLv4' 62 ($ox + 26) ($H * 0.30) (C 236 234 226) 8
+            Texto-Contorno $g 'JEFE  ·  THE BONEYARD' 'EdmundMcMillen_INTLv4' 15 ($ox + 32) ($H * 0.53) (C 226 128 146) 4
+            if ($tq -gt 900) { Texto-Contorno $g '"¡Pilla pilla! ¡Te toca!"' 'EdmundMcMillen_INTLv4' 13 ($ox + 32) ($H * 0.61) (C 150 172 186) 3 }
+            $g.Restore($st)
+            if ($tq -lt 140) { $g.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int](200 * (1 - $tq / 140.0)), 255, 255, 255))), 0, 0, $W, $H) }
+            # 5) el lametazo: una lengua gigante cruza la pantalla de derecha a izquierda
+            if ($ms -ge $YT.Lengua) {
+                $lq = [Math]::Min(1.0, ($ms - $YT.Lengua) / 750.0); $lq = 1 - (1 - $lq) * (1 - $lq)
+                $alto = $H + 120; $punta = $W + 40 - $lq * ($W + $alto * 0.7)
+                # la punta redonda con borde de tinta y, detrás, el resto de la lengua (tapa la otra mitad del borde)
+                $rosa = New-Object System.Drawing.SolidBrush((C 222 120 138))
+                $g.FillEllipse($rosa, [float]$punta, [float](-60), [float]($alto * 0.7), [float]$alto)
+                $g.DrawEllipse((New-Object System.Drawing.Pen((C 22 22 26), 6)), [float]$punta, [float](-60), [float]($alto * 0.7), [float]$alto)
+                $g.FillRectangle($rosa, [float]($punta + $alto * 0.35), [float](-70), [float]($W + 100), [float]($alto + 20)); $rosa.Dispose()
+                $surco = New-Object System.Drawing.Pen((C 186 82 104), 7); $surco.StartCap = 'Round'
+                $g.DrawLine($surco, [float]($punta + 90), [float]($H / 2), [float]($W + 60), [float]($H / 2)); $surco.Dispose()
+                $brillo = New-Object System.Drawing.SolidBrush((ARGB 120 255 230 236))
+                $g.FillEllipse($brillo, [float]($punta + 40), [float]($H * 0.22), 90, 40); $brillo.Dispose()
+                $pap = New-Object System.Drawing.SolidBrush((C 204 100 120)); $rn = New-Object System.Random 7
+                for ($i = 0; $i -lt 26; $i++) { $g.FillEllipse($pap, [float]($punta + 70 + $rn.Next(0, [int]($W + 60))), [float]($rn.Next(20, [int]($H - 20))), 7, 6) }
+                $pap.Dispose()
+            }
+        }
+    }
+    $alTick = {
+        param($ov, $p)
+        $YT = $DyIntro
+        if ($p -eq 1) { $script:yiT0 = [Environment]::TickCount; Sonido 'intro' }
+        $ms = [Environment]::TickCount - $script:yiT0
+        foreach ($ev in @(@($YT.Asoma1, 'a1', 'flip'), @($YT.Asoma2, 'a2', 'flip'), @($YT.Asoma3, 'a3', 'flip'), @($YT.Jefe, 'jefe', 'zombie'), @($YT.Lengua, 'lengua', 'lame'))) {
+            if ($ms -ge $ev[0] -and -not $script:yiHechos.ContainsKey($ev[1])) { $script:yiHechos[$ev[1]] = $true; Sonido $ev[2] }
+        }
+        if ($ms -gt $YT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        # al final la pantalla (llena de lengua) se va hacia arriba y aparece el panel
+        if ($p -gt $script:iTotal - 7) { $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 600 $pintar $alTick $final
+}
+

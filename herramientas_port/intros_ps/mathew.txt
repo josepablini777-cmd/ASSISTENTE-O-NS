@@ -1,0 +1,187 @@
+##### INTRO del estilo 'mathew' = Transicion-Mathew — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): Sx-Circulo, Sx-Flecha, Sx-Sirena, Texto-Contorno
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, C, Cargar-Img, Dibujar-Cubriendo, Familia, FntP, Intro-Overlay, Sonido
+
+##### Mw-Explosion — líneas 13865-13901
+
+# --- intro de Mathew (self insert de joselitoo79): todo exagerado a propósito ---
+# 1) ALARMA: luces rojas, sirenas, cinta de peligro y "⚠ ALERTA DE AUTOINSERT ⚠", con explosiones.
+# 2) EL USUARIO: su Discord (joselitoo79) en grande con un montón de flechas rojas y círculos señalándolo.
+# 3) EL VÍDEO: "Homelander Meets The Tung", editado: el Tung es Mathew (skins\mathew\video, 15 fps + video.mp3).
+# 4) MATHEW: explosión gigante, cae él, su nombre letra a letra con explosiones detrás y fuegos artificiales.
+# Va por el reloj; un clic la salta.
+$MwIntro = @{ Usuario = 3200; Video = 7800; Final = 24700; Fin = 30200 }
+$MwVideo = @{ Fotos = 254; Fps = 15 }
+$script:mwImg = $null; $script:mwIdx = -1
+# una explosión: bola de fuego que crece, onda expansiva, chispas y humo ($q de 0 a 1)
+function Mw-Explosion($g, $x, $y, $r, $q, $sem) {
+    if ($q -lt 0 -or $q -gt 1) { return }
+    $al = 1 - $q; $rg = New-Object System.Random(1000 + $sem)
+    # humo que sube y se abre
+    for ($i = 0; $i -lt 7; $i++) {
+        $an = $rg.NextDouble() * 6.283; $dd = $r * (0.3 + 0.9 * $q) * $rg.NextDouble(); $rr = $r * (0.35 + 0.5 * $q) * (0.7 + 0.5 * $rg.NextDouble())
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](120 * $al)) 50 40 38))), [float]($x + [Math]::Cos($an) * $dd - $rr), [float]($y + [Math]::Sin($an) * $dd - $rr - $r * 0.8 * $q), [float](2 * $rr), [float](2 * $rr))
+    }
+    # la bola de fuego: muchas bolas que crecen, de rojo oscuro (fuera) a amarillo blanco (dentro)
+    $cap = @(@(1.0, 190, 40, 10), @(0.78, 245, 100, 20), @(0.55, 255, 170, 40), @(0.32, 255, 235, 140))
+    foreach ($c in $cap) {
+        $alc = [int](245 * $al * $(if ($c[0] -lt 0.5) { [Math]::Max(0.0, 1 - $q * 1.6) } else { 1.0 }))
+        if ($alc -le 0) { continue }
+        for ($i = 0; $i -lt 9; $i++) {
+            $an = $i * 0.698 + $sem; $dd = $r * 0.45 * $c[0] * (0.5 + 0.5 * [Math]::Sin($i * 2.3 + $sem)) * (0.6 + 0.8 * [Math]::Sqrt($q))
+            $rr = $r * 0.55 * $c[0] * (0.7 + 0.6 * [Math]::Sqrt($q)) * (0.75 + 0.35 * (($i * 7 + $sem) % 5) / 5.0)
+            $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB $alc $c[1] $c[2] $c[3]))), [float]($x + [Math]::Cos($an) * $dd - $rr), [float]($y + [Math]::Sin($an) * $dd * 0.8 - $rr - $r * 0.3 * $q), [float](2 * $rr), [float](2 * $rr))
+        }
+    }
+    # onda expansiva y chispas que salen disparadas
+    if ($q -lt 0.6) { $ro = $r * (0.6 + 3.0 * $q); $g.DrawEllipse((New-Object System.Drawing.Pen((ARGB ([int](180 * (1 - $q / 0.6))) 255 240 210), 3)), [float]($x - $ro), [float]($y - $ro * 0.45), [float](2 * $ro), [float](0.9 * $ro)) }
+    for ($i = 0; $i -lt 16; $i++) {
+        $an = $rg.NextDouble() * 6.283; $v = $r * (1.2 + 1.6 * $rg.NextDouble()); $px = $x + [Math]::Cos($an) * $v * $q; $py = $y + [Math]::Sin($an) * $v * $q + 60 * $q * $q
+        $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * $al)) 255 (180 + $i * 4) 60))), [float]($px - 2), [float]($py - 2), 4, 4)
+    }
+}
+
+##### Mw-Cinta — líneas 13902-13910
+# franjas de cinta de peligro (amarilla y negra) que se desplazan
+function Mw-Cinta($g, $y, $W, $alto, $ms) {
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 210 0))), 0, [float]$y, $W, [float]$alto)
+    $neg = New-Object System.Drawing.SolidBrush((C 20 20 20)); $off = ($ms / 8.0) % 40
+    for ($x = -60; $x -lt $W + 40; $x += 40) {
+        $g.FillPolygon($neg, [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]($x + $off), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $off + 20), [float]$y)), (New-Object System.Drawing.PointF([float]($x + $off + 20 - $alto), [float]($y + $alto))), (New-Object System.Drawing.PointF([float]($x + $off - $alto), [float]($y + $alto)))))
+    }
+    $neg.Dispose()
+}
+
+##### Transicion-Mathew — líneas 13911-14040
+function Transicion-Mathew($final) {
+    $k = $script:skin
+    $script:miDisc = Cargar-Img $k.DiscordImg; $script:miFur = Cargar-Img $k.Gif; $script:miFondo = Cargar-Img $k.FondoImg
+    $script:iRecursos = @($script:miDisc, $script:miFur, $script:miFondo)
+    $script:mwT0 = 0; $script:mwHechos = @{}; $script:mwIdx = -1
+    # las explosiones de toda la intro: (ms, x, y, radio) en proporción de la pantalla
+    $script:mwBooms = @(@(900, 0.2, 0.35, 70), @(1500, 0.8, 0.6, 80), @(2200, 0.5, 0.5, 110), @(2700, 0.12, 0.75, 60), @(2900, 0.88, 0.25, 60),
+        @(3250, 0.5, 0.5, 140), @(5300, 0.15, 0.3, 70), @(5600, 0.85, 0.7, 70), @(6900, 0.5, 0.5, 120), @(7400, 0.25, 0.75, 90), @(7500, 0.75, 0.25, 90),
+        @(24700, 0.5, 0.55, 190), @(24900, 0.2, 0.4, 90), @(25000, 0.8, 0.4, 90), @(26300, 0.1, 0.25, 50), @(26450, 0.32, 0.25, 50), @(26600, 0.5, 0.25, 50),
+        @(26750, 0.68, 0.25, 50), @(26900, 0.9, 0.25, 50), @(27400, 0.5, 0.3, 120), @(28200, 0.15, 0.7, 70), @(28500, 0.85, 0.7, 70))
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $MT = $MwIntro
+        $ms = if ($script:mwT0 -gt 0) { [Environment]::TickCount - $script:mwT0 } else { 0 }
+        # temblor de pantalla justo después de cada explosión gorda
+        $tb = 0.0; foreach ($b in $script:mwBooms) { $d = $ms - $b[0]; if ($d -ge 0 -and $d -lt 350 -and $b[3] -ge 80) { $tb = [Math]::Max($tb, (1 - $d / 350.0) * $b[3] / 10.0) } }
+        $gs0 = $g.Save(); if ($tb -gt 0) { $g.TranslateTransform([float]($Rnd.NextDouble() * 2 - 1) * $tb, [float]($Rnd.NextDouble() * 2 - 1) * $tb) }
+        $g.Clear((C 10 2 2))
+        if ($ms -lt $MT.Usuario) {
+            # 1) ALARMA
+            $par = ([int][Math]::Floor($ms / 220.0)) % 2 -eq 0
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush($(if ($par) { (C 150 0 0) } else { (C 40 0 0) }))), -20, -20, ($W + 40), ($H + 40))
+            Sx-Sirena $g 70 70 $ms; Sx-Sirena $g ($W - 70) 70 ($ms + 180); Sx-Sirena $g 70 ($H - 60) ($ms + 90); Sx-Sirena $g ($W - 70) ($H - 60) ($ms + 270)
+            Mw-Cinta $g 0 $W 26 $ms; Mw-Cinta $g ($H - 26) $W 26 (-$ms)
+            $esc = 1.0 + 0.08 * [Math]::Sin($ms / 90.0)
+            $gs = $g.Save(); $g.TranslateTransform([float]($W / 2), [float]($H / 2 - 30)); $g.ScaleTransform([float]$esc, [float]$esc)
+            Texto-Contorno $g '⚠ ALERTA DE AUTOINSERT ⚠' 'Arial Black' 34 -300 -26 $(if ($par) { (C 255 255 255) } else { (C 255 230 0) }) 8
+            $g.Restore($gs)
+            if ($ms -gt 1100) {
+                $tx = 'SE HA DETECTADO UN FURRY EN EL PANEL'; $fs = FntP('Arial Black', 13); $tw = $g.MeasureString($tx, $fs).Width
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 200 0 0 0))), [float](($W - $tw) / 2 - 10), [float]($H / 2 + 22), [float]($tw + 20), 30)
+                $g.DrawString($tx, $fs, (New-Object System.Drawing.SolidBrush((C 255 230 0))), [float](($W - $tw) / 2), [float]($H / 2 + 26))
+            }
+            if ($ms -gt 2000) { Texto-Contorno $g 'NIVEL DE AMENAZA: MÁXIMO' 'Arial Black' 14 ($W / 2 - 130) ($H / 2 + 62) (C 255 255 255) 4 }
+        } elseif ($ms -lt $MT.Video) {
+            # 2) EL USUARIO, con flechas por todas partes
+            $q = $ms - $MT.Usuario
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 4 4))), -20, -20, ($W + 40), ($H + 40))
+            for ($i = 0; $i -lt 14; $i++) { $an = $ms / 900.0 + $i * [Math]::PI / 7; $g.FillPie((New-Object System.Drawing.SolidBrush((ARGB 40 255 40 40))), [float]($W / 2 - 600), [float]($H / 2 - 600), 1200, 1200, [float]($an * 180 / [Math]::PI), 12) }
+            $cw = 420; $ch = 78; $zoom = 1.0 + 0.6 * [Math]::Max(0.0, 1 - $q / 250.0) + $(if ($q -gt 2400 -and $q -lt 2700) { 0.25 * (1 - ($q - 2400) / 300.0) } else { 0 })
+            $gs = $g.Save(); $g.TranslateTransform([float]($W / 2), [float]($H / 2)); $g.ScaleTransform([float]$zoom, [float]$zoom)
+            if ($script:miDisc) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 30 31 34))), [float](-$cw / 2 - 8), [float](-$ch / 2 - 8), [float]($cw + 16), [float]($ch + 16)); $g.DrawImage($script:miDisc, [float](-$cw / 2), [float](-$ch / 2), [float]$cw, [float]$ch) }
+            $g.Restore($gs)
+            # círculos rojos alrededor del nombre
+            if ($q -gt 500) { Sx-Circulo $g ($W / 2 + 30) ($H / 2 - 8) 150 36 ([Math]::Min(1.0, ($q - 500) / 400.0)) }
+            if ($q -gt 1400) { Sx-Circulo $g ($W / 2 + 26) ($H / 2 - 6) 170 52 ([Math]::Min(1.0, ($q - 1400) / 400.0)) }
+            # flechas: cada vez más, desde todas partes, apuntando al nombre
+            $n = [Math]::Min(40, [int]($q / 90))
+            for ($i = 0; $i -lt $n; $i++) {
+                $an = $i * 2.399 + 0.3; $dist = 120 + ($i * 37) % 140
+                $tx = $W / 2 + 30 + [Math]::Cos($an) * 70; $ty = $H / 2 - 8 + [Math]::Sin($an) * 26
+                $px = $tx + [Math]::Cos($an) * ($dist - 100); $py = $ty + [Math]::Sin($an) * ($dist - 100) * 0.6
+                $bote = 6 * [Math]::Sin($ms / 110.0 + $i)
+                Sx-Flecha $g ($px + [Math]::Cos($an) * $bote) ($py + [Math]::Sin($an) * $bote) $an (60 + ($i % 5) * 14) (0.7 + ($i % 3) * 0.25)
+            }
+            if ($q -gt 1000) { Texto-Contorno $g '100% REAL NO FAKE' 'Arial Black' 22 30 26 (C 255 230 0) 6 }
+            if ($q -gt 1800) { Texto-Contorno $g '¡¿ES ÉL?!' 'Arial Black' 30 ($W - 230) ($H - 74) (C 255 255 255) 7 }
+            if ($q -gt 2400) { Texto-Contorno $g 'joselitoo79' 'Arial Black' 18 30 ($H - 52) (C 255 80 80) 5 }
+        } elseif ($ms -lt $MT.Final) {
+            # 3) EL VÍDEO (Homelander conoce a Mathew)
+            $vm = $ms - $MT.Video
+            $idx = [Math]::Min($MwVideo.Fotos - 1, [int][Math]::Floor($vm * $MwVideo.Fps / 1000.0))
+            if ($idx -ne $script:mwIdx) {
+                $nueva = Cargar-Img ('skins\mathew\video\{0:000}.jpg' -f ($idx + 1))
+                if ($nueva) { if ($script:mwImg) { $script:mwImg.Dispose() }; $script:mwImg = $nueva; $script:mwIdx = $idx }
+            }
+            $g.Clear([System.Drawing.Color]::Black)
+            if ($script:mwImg) {
+                # el vídeo entero (4:3) en el centro; a los lados, el mismo vídeo ampliado y oscurecido
+                [void](Dibujar-Cubriendo $g $script:mwImg $W $H 1.0 0.5 0.5)
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 175 0 0 0))), -20, -20, ($W + 40), ($H + 40))
+                $vw = $H * $script:mwImg.Width / $script:mwImg.Height
+                $g.DrawImage($script:mwImg, [float](($W - $vw) / 2), 0, [float]$vw, [float]$H)
+                $g.DrawRectangle((New-Object System.Drawing.Pen((C 255 210 120), 2)), [float](($W - $vw) / 2), 0, [float]$vw, [float]$H)
+            }
+        } else {
+            # 4) MATHEW
+            $q = $ms - $MT.Final
+            if ($script:miFondo) { [void](Dibujar-Cubriendo $g $script:miFondo $W $H (1.2 + $q / 40000.0) 0.5 0.5) }
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 90 40 10 0))), -20, -20, ($W + 40), ($H + 40))
+            for ($i = 0; $i -lt 18; $i++) { $an = $ms / 1400.0 + $i * [Math]::PI / 9; $g.FillPie((New-Object System.Drawing.SolidBrush((ARGB 50 255 240 190))), [float]($W * 0.3 - 700), [float]($H * 0.55 - 700), 1400, 1400, [float]($an * 180 / [Math]::PI), 8) }
+            if ($script:miFur) {
+                $qs = [Math]::Min(1.0, $q / 500.0); $cae = (1 - $qs) * (1 - $qs)
+                $nh = $H * 1.02; $nw = $script:miFur.Width * $nh / $script:miFur.Height
+                $g.DrawImage($script:miFur, [float]($W * 0.3 - $nw * 0.38), [float]($H - $nh - $cae * $H * 1.2 + 6), [float]$nw, [float]$nh)
+            }
+            $letras = 'MATHEW'
+            for ($i = 0; $i -lt $letras.Length; $i++) {
+                $ti = $q - 1600 - $i * 150; if ($ti -lt 0) { continue }
+                $sc = 1.0 + 1.5 * [Math]::Max(0.0, 1 - $ti / 180.0)
+                $gs = $g.Save(); $g.TranslateTransform([float]($W * 0.52 + $i * 52), [float]($H * 0.42)); $g.ScaleTransform([float]$sc, [float]$sc)
+                Texto-Contorno $g ([string]$letras[$i]) 'Arial Black' 64 -22 -40 (C 255 140 30) 10
+                $g.Restore($gs)
+            }
+            if ($q -gt 2800) { Texto-Contorno $g 'self insert de joselitoo79' 'Arial Black' 15 ($W * 0.53) ($H * 0.42 + 52) (C 255 255 255) 5 }
+            # fuegos artificiales
+            if ($q -gt 3000) {
+                for ($f = 0; $f -lt 4; $f++) {
+                    $fq = (($q - 3000 + $f * 350) % 1400) / 1400.0; $fx = $W * (0.55 + 0.11 * $f); $fy = $H * (0.12 + 0.05 * ($f % 2))
+                    for ($i = 0; $i -lt 14; $i++) { $an = $i * [Math]::PI / 7; $dd = 50 * $fq; $g.FillEllipse((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * (1 - $fq))) @(255, 120, 255, 90)[$f] @(80, 220, 220, 255)[$f] @(80, 255, 80, 120)[$f]))), [float]($fx + [Math]::Cos($an) * $dd), [float]($fy + [Math]::Sin($an) * $dd + 20 * $fq * $fq), 4, 4) }
+                }
+            }
+            $qf = ($ms - ($MT.Fin - 500)) / 500.0
+            if ($qf -gt 0) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Min(1.0, $qf))) 255 255 255))), -20, -20, ($W + 40), ($H + 40)) }
+        }
+        # las explosiones (encima de todo menos durante el vídeo)
+        if ($ms -lt $MT.Video -or $ms -ge $MT.Final) {
+            for ($i = 0; $i -lt $script:mwBooms.Count; $i++) { $b = $script:mwBooms[$i]; Mw-Explosion $g ($W * $b[1]) ($H * $b[2]) $b[3] (($ms - $b[0]) / 900.0) $i }
+        }
+        # destello blanco en las explosiones gordas
+        foreach ($b in $script:mwBooms) { $d = $ms - $b[0]; if ($b[3] -ge 110 -and $d -ge 0 -and $d -lt 200) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](230 * (1 - $d / 200.0))) 255 255 240))), -20, -20, ($W + 40), ($H + 40)) } }
+        $g.Restore($gs0)
+    }
+    $alTick = {
+        param($ov, $p)
+        $MT = $MwIntro
+        if ($p -eq 1) { $script:mwT0 = [Environment]::TickCount; Sonido 'sirena'; Sonido 'alarma' }
+        $ms = [Environment]::TickCount - $script:mwT0
+        $evs = @(@(1600, 'alarma'), @($MT.Usuario, 'golpe'), @(($MT.Usuario + 900), 'flecha'), @(($MT.Usuario + 1800), 'flecha'), @(($MT.Usuario + 3000), 'subida'), @($MT.Video, 'video'), @(($MT.Final + 1600), 'golpe'), @(($MT.Final + 2800), 'tada'))
+        foreach ($b in $script:mwBooms) { $evs += , @($b[0], $(if ($b[3] -ge 110) { 'boom' } else { 'explosion' })) }
+        foreach ($ev in $evs) {
+            $cl = "$($ev[0])$($ev[1])"
+            if ($ms -ge $ev[0] -and -not $script:mwHechos.ContainsKey($cl)) { $script:mwHechos[$cl] = $true; Sonido $ev[1] }
+        }
+        if ($ms -gt $MT.Fin -and $script:iPaso -lt $script:iTotal - 7) { $script:iPaso = $script:iTotal - 7 }
+        if ($p -gt $script:iTotal - 7) { if ($script:mwImg) { $script:mwImg.Dispose(); $script:mwImg = $null }; $ov.Top -= [int]($ov.Height / 5) }
+    }
+    Intro-Overlay 800 $pintar $alTick $final
+}
+

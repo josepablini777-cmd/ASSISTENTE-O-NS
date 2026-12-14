@@ -1,0 +1,571 @@
+##### INTRO del estilo 'pintor' = Transicion-Pintor — extraído de c00lgui.ps1 (los números son líneas del original)
+##### Base ya portada en EXE (no copiar): Intro-Overlay = P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final); Saltar-Intro = P.SaltarIntro() + gancho AlSaltarIntro(); $script:iDespues = P.IDespues; $script:iRecursos = P.IRecursos; $script:reproductores = P.IReproductores; $script:iPaso = P.IPaso; $script:iOv = P.IOv
+##### Funciones de intro compartidas con otras intros (portar una vez en src\Estilos\Compartido\Intros.cs si no existen): 
+##### Funciones generales a las que llama (ver CHULETA.md): ARGB, Azar, C, Cargar-Img, Decir, Decir-Fijo, FntP, Intro-Overlay, Ruta, Sonido
+
+##### Pr-Reset — líneas 5331-5353
+
+# ================= PAINTER (Pressure): LA IA QUE SOLO QUIERE PINTAR PAISAJES =================
+# Painter (Z-779) es el ordenador de los 80 del Hadal Blacksite. Su pantalla es un programa de dibujo: GARABATEA CARAS
+# para expresarse (se dibujan por código, trazo a trazo, sobre su pantalla en blanco) y quiere PINTAR UN PAISAJE.
+# Cada app que abres es un elemento del paisaje (cielo, sol, colinas, árbol, río, casita): a la 6ª lo termina y se
+# alegra. Pero Urbanshade lo tiene MINANDO CRIPTOMONEDA: cada app también le sube el OVERCLOCK (calor). Si llega a
+# 100, se pone a MINAR a la fuerza: la pantalla se llena de hashes, pide perdón ("por favor, para...") y PIERDE el
+# paisaje. Un clic en él lo refresca (-25°) y le saca una sonrisa; con un poco de tiempo se enfría solo.
+$PrTiempos = @{ CalorApp = 22.0; CalorSola = 0.02; Enfriar = 25.0; EnfriarEspera = 1800; Paisaje = 6; MinaMs = 7500; ListoMs = 22000; Dibuja = 800; Inicial = 10.0; DibujoMs = 2600 }
+# el lienzo dentro de la ventana de su programa (en proporción): x0, x1, y0, y1
+$PrCanvas = @(0.0912, 0.7059, 0.1613, 0.8065)
+# el panel de datos (a la derecha, dentro de la ventana)
+$PrPanel = @(0.7324, 0.9912, 0.1452, 0.8495)
+$PrElementos = @('PaisajeCielo', 'PaisajeSol', 'PaisajeColinas', 'PaisajeArbol', 'PaisajeRio', 'PaisajeCasa')
+# la intro: arranque del ordenador y su programa de dibujo (milisegundos desde que empieza)
+$PrIntro = @{ Abre = 5300; Cara = 5900; Mueve = 7500; Titulo = 8100; Sub = 8700; Frase = 9400; Guino = 11000; Fin = 13600 }
+$script:pr = $null; $script:prMusica = $null; $script:prCaras = @{}
+function Pr-Reset {
+    if (-not $script:pr) {
+        $script:pr = @{ Calor = $PrTiempos.Inicial; Paisaje = 0; Terminados = 0; Cara = 'feliz'; CaraT = 0; CaraHasta = 0; ElemT = 0
+            Mina = 0; MinaIni = 0; MinaDicho = $false; Enfria = 0; Listo = 0; Ciclo = 0; Saludado = $false; Humor = 'feliz'; HumorHasta = 0; Ult = [Environment]::TickCount; Dib = (New-Object System.Collections.ArrayList); DibProx = 0; Borra = 0; Hex = (New-Object System.Collections.ArrayList) }
+    }
+}
+
+##### Pr-Volumen — líneas 5355-5355
+function Pr-Volumen { return [Math]::Max(0.0, [Math]::Min(1.0, 0.75 * $script:aj.Volumen / 100.0)) }
+
+##### Pr-Musica-On — líneas 5356-5363
+function Pr-Musica-On {
+    if (-not $script:aj.Sonido -or $script:musSonando -or $script:prMusica) { return }
+    try {
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta 'skins\painter\cancion.mp3')); $mp.Volume = (Pr-Volumen); $mp.Play()
+        $script:prMusica = $mp
+    } catch { $script:prMusica = $null }
+}
+
+##### Pr-Garabato — líneas 5472-5483
+# ---- su pantalla: caras garabateadas ----
+# un círculo hecho de vueltas descuidadas (como los ojos del dibujo del juego)
+function Pr-Garabato($cx, $cy, $rx, $ry, $sem) {
+    $rn = New-Object System.Random $sem; $lista = New-Object System.Collections.ArrayList
+    $n = 46
+    for ($i = 0; $i -le $n; $i++) {
+        $q = $i / [double]$n; $an = $q * 2.5 * 2 * [Math]::PI + 0.6
+        $f = 1.0 + 0.07 * [Math]::Sin($q * 9.0) - 0.15 * $q + ($rn.NextDouble() - 0.5) * 0.07
+        [void]$lista.Add((New-Object System.Drawing.PointF([float]($cx + [Math]::Cos($an) * $rx * $f), [float]($cy + [Math]::Sin($an) * $ry * $f))))
+    }
+    return , $lista.ToArray()
+}
+
+##### Pr-Curva — líneas 5484-5495
+# una curva suave (de un punto a otro, con uno de control), con un poco de temblor
+function Pr-Curva($x0, $y0, $x1, $y1, $x2, $y2, $sem) {
+    $rn = New-Object System.Random $sem; $lista = New-Object System.Collections.ArrayList
+    $n = 22
+    for ($i = 0; $i -le $n; $i++) {
+        $q = $i / [double]$n; $m = 1.0 - $q
+        $px = $m * $m * $x0 + 2 * $m * $q * $x1 + $q * $q * $x2 + ($rn.NextDouble() - 0.5) * 0.012
+        $py = $m * $m * $y0 + 2 * $m * $q * $y1 + $q * $q * $y2 + ($rn.NextDouble() - 0.5) * 0.012
+        [void]$lista.Add((New-Object System.Drawing.PointF([float]$px, [float]$py)))
+    }
+    return , $lista.ToArray()
+}
+
+##### Pr-Recta — líneas 5496-5500
+function Pr-Recta($pts) {
+    $lista = New-Object System.Collections.ArrayList
+    foreach ($q in $pts) { [void]$lista.Add((New-Object System.Drawing.PointF([float]$q[0], [float]$q[1]))) }
+    return , $lista.ToArray()
+}
+
+##### Pr-Lapiz — líneas 5564-5576
+# el lápiz de Painter (la punta en x, y; el cuerpo hacia arriba a la derecha)
+function Pr-Lapiz($g, $x, $y, $esc) {
+    $st = $g.Save()
+    $g.TranslateTransform([float]$x, [float]$y); $g.RotateTransform(-50); $g.ScaleTransform([float]$esc, [float]$esc)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 70 0 0 0))), 7, 1, 18, 6)
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 240 214 170))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 0)), (New-Object System.Drawing.PointF(6, -3)), (New-Object System.Drawing.PointF(6, 3))))
+    $g.FillPolygon((New-Object System.Drawing.SolidBrush((C 30 30 36))), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF(0, 0)), (New-Object System.Drawing.PointF(2.2, -1.1)), (New-Object System.Drawing.PointF(2.2, 1.1))))
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 255 196 60))), 6, -3, 15, 6)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 170 170 180))), 21, -3, 2.5, 6)
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 240 140 170))), 23.5, -3, 4, 6)
+    $g.DrawRectangle((New-Object System.Drawing.Pen((C 40 34 30), 0.8)), 6, -3, 21.5, 6)
+    $g.Restore($st)
+}
+
+##### Pr-Flecha — líneas 5577-5581
+# la flecha del ratón (cuando no está dibujando)
+function Pr-Flecha($g, $x, $y) {
+    $pt = [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF([float]$x, [float]$y)), (New-Object System.Drawing.PointF([float]$x, [float]($y + 13))), (New-Object System.Drawing.PointF([float]($x + 3.5), [float]($y + 10))), (New-Object System.Drawing.PointF([float]($x + 6), [float]($y + 15))), (New-Object System.Drawing.PointF([float]($x + 8), [float]($y + 14))), (New-Object System.Drawing.PointF([float]($x + 5.5), [float]($y + 9))), (New-Object System.Drawing.PointF([float]($x + 10), [float]($y + 9))))
+    $g.FillPolygon([System.Drawing.Brushes]::White, $pt); $g.DrawPolygon((New-Object System.Drawing.Pen((C 20 20 28), 1)), $pt)
+}
+
+##### Pr-Color — líneas 5617-5625
+# ---- lo que dibuja en el lienzo cuando no pinta el paisaje: garabatos de colores, uno detrás de otro ----
+# los colores de su paleta (en el mismo orden que en la ventana)
+$PrPaleta = @(@(20, 20, 28), @(255, 255, 255), @(128, 128, 136), @(230, 60, 70), @(255, 150, 60), @(255, 214, 70), @(96, 176, 92), @(40, 122, 60), @(120, 190, 245), @(70, 140, 232), @(150, 90, 220), @(240, 140, 190), @(122, 82, 50), @(214, 126, 84))
+$PrDibujosLista = @('sol', 'flor', 'gato', 'estrella', 'corazon', 'pez', 'nube', 'arbol', 'casa')
+$PrNombresDib = @{ sol = 'un sol'; flor = 'una flor'; gato = 'un gato'; estrella = 'una estrella'; corazon = 'un corazón'; pez = 'un pez'; nube = 'una nube'; arbol = 'un árbol'; casa = 'una casita' }
+# los seis huecos del lienzo (esquina de arriba a la izquierda, en proporción del lienzo); cada dibujo mide 0,46 del alto
+$PrHuecos = @(@(0.04, 0.03), @(0.36, 0.03), @(0.68, 0.03), @(0.04, 0.51), @(0.36, 0.51), @(0.68, 0.51))
+$script:prGarabatos = @{}
+function Pr-Color($i) { $c = $PrPaleta[$i]; return [System.Drawing.Color]::FromArgb(240, $c[0], $c[1], $c[2]) }
+
+##### Pr-Garabatos — líneas 5626-5685
+# los trazos de cada dibujo (en un cuadrado de 0 a 1), cada uno con su color de la paleta
+function Pr-Garabatos($nombre) {
+    if ($script:prGarabatos.ContainsKey($nombre)) { return $script:prGarabatos[$nombre] }
+    $t = New-Object System.Collections.ArrayList
+    switch ($nombre) {
+        'sol' {
+            [void]$t.Add(@{ P = (Pr-Garabato 0.5 0.5 0.2 0.2 31); C = 5 })
+            for ($i = 0; $i -lt 8; $i++) { $an = $i * [Math]::PI / 4; [void]$t.Add(@{ P = (Pr-Recta @(@((0.5 + [Math]::Cos($an) * 0.3), (0.5 + [Math]::Sin($an) * 0.3)), @((0.5 + [Math]::Cos($an) * 0.44), (0.5 + [Math]::Sin($an) * 0.44)))); C = 4 }) }
+        }
+        'flor' {
+            [void]$t.Add(@{ P = (Pr-Curva 0.5 0.96 0.47 0.7 0.5 0.46 32); C = 7 })
+            [void]$t.Add(@{ P = (Pr-Curva 0.49 0.78 0.66 0.62 0.74 0.74 33); C = 6 })
+            for ($i = 0; $i -lt 5; $i++) { $an = $i * 2 * [Math]::PI / 5 - 1.57; [void]$t.Add(@{ P = (Pr-Garabato (0.5 + [Math]::Cos($an) * 0.15) (0.32 + [Math]::Sin($an) * 0.15) 0.09 0.09 (40 + $i)); C = 11 }) }
+            [void]$t.Add(@{ P = (Pr-Garabato 0.5 0.32 0.06 0.06 46); C = 5 })
+        }
+        'gato' {
+            [void]$t.Add(@{ P = (Pr-Garabato 0.5 0.58 0.3 0.26 50); C = 2 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.26, 0.42), @(0.28, 0.14), @(0.44, 0.34))); C = 2 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.56, 0.34), @(0.72, 0.14), @(0.74, 0.42))); C = 2 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.39 0.54 0.04 0.05 51); C = 0 }); [void]$t.Add(@{ P = (Pr-Garabato 0.61 0.54 0.04 0.05 52); C = 0 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.46, 0.64), @(0.5, 0.68), @(0.54, 0.64))); C = 11 })
+            foreach ($b in @(@(0.12, 0.62, 0.36, 0.66), @(0.12, 0.72, 0.36, 0.7), @(0.88, 0.62, 0.64, 0.66), @(0.88, 0.72, 0.64, 0.7))) { [void]$t.Add(@{ P = (Pr-Recta @(@($b[0], $b[1]), @($b[2], $b[3]))); C = 0 }) }
+        }
+        'estrella' {
+            $pz = @(); for ($i = 0; $i -le 10; $i++) { $an = -1.5708 + $i * [Math]::PI / 5; $rr = if ($i % 2 -eq 0) { 0.44 } else { 0.18 }; $pz += , @((0.5 + [Math]::Cos($an) * $rr), (0.54 + [Math]::Sin($an) * $rr)) }
+            [void]$t.Add(@{ P = (Pr-Recta $pz); C = 5 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.5 0.55 0.06 0.06 53); C = 4 })
+        }
+        'corazon' {
+            $pz = @(); for ($i = 0; $i -le 40; $i++) { $q = $i / 40.0 * 2 * [Math]::PI; $hx = 16 * [Math]::Pow([Math]::Sin($q), 3); $hy = 13 * [Math]::Cos($q) - 5 * [Math]::Cos(2 * $q) - 2 * [Math]::Cos(3 * $q) - [Math]::Cos(4 * $q); $pz += , @((0.5 + $hx / 38.0), (0.47 - $hy / 38.0)) }
+            [void]$t.Add(@{ P = (Pr-Recta $pz); C = 3 })
+            [void]$t.Add(@{ P = (Pr-Curva 0.32 0.32 0.36 0.24 0.42 0.26 54); C = 1 })
+        }
+        'pez' {
+            [void]$t.Add(@{ P = (Pr-Garabato 0.44 0.5 0.28 0.17 55); C = 8 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.7, 0.5), @(0.92, 0.32), @(0.9, 0.68), @(0.7, 0.5))); C = 9 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.3 0.46 0.03 0.03 56); C = 0 })
+            [void]$t.Add(@{ P = (Pr-Curva 0.44 0.38 0.4 0.5 0.44 0.62 57); C = 9 })
+        }
+        'nube' {
+            [void]$t.Add(@{ P = (Pr-Garabato 0.32 0.56 0.16 0.13 58); C = 8 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.52 0.44 0.18 0.16 59); C = 8 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.7 0.58 0.15 0.12 60); C = 8 })
+            foreach ($x in @(0.36, 0.52, 0.68)) { [void]$t.Add(@{ P = (Pr-Recta @(@($x, 0.78), @(($x - 0.03), 0.92))); C = 9 }) }
+        }
+        'arbol' {
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.45, 0.95), @(0.46, 0.58))); C = 12 }); [void]$t.Add(@{ P = (Pr-Recta @(@(0.55, 0.95), @(0.54, 0.58))); C = 12 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.5 0.38 0.3 0.26 61); C = 7 })
+            [void]$t.Add(@{ P = (Pr-Garabato 0.38 0.32 0.04 0.04 62); C = 3 }); [void]$t.Add(@{ P = (Pr-Garabato 0.62 0.42 0.04 0.04 63); C = 3 })
+        }
+        'casa' {
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.18, 0.5), @(0.18, 0.92), @(0.82, 0.92), @(0.82, 0.5), @(0.18, 0.5))); C = 13 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.1, 0.52), @(0.5, 0.14), @(0.9, 0.52))); C = 3 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.42, 0.92), @(0.42, 0.68), @(0.58, 0.68), @(0.58, 0.92))); C = 12 })
+            [void]$t.Add(@{ P = (Pr-Recta @(@(0.26, 0.6), @(0.36, 0.6), @(0.36, 0.7), @(0.26, 0.7), @(0.26, 0.6))); C = 9 })
+        }
+    }
+    $script:prGarabatos[$nombre] = $t
+    return $t
+}
+
+##### Pr-Dibujo-Cache — líneas 5686-5699
+# los puntos de un dibujo ya colocados en el lienzo (se calculan una vez; el lienzo se mueve con TranslateTransform)
+function Pr-Dibujo-Cache($d, $lw, $lh) {
+    if ($d.Cache -and $d.CW -eq $lw -and $d.CH -eq $lh) { return , $d.Cache }
+    $tam = if ($d.Tam) { $d.Tam } else { 0.46 }
+    $lado = $lh * $tam; $ox = $lw * $d.SX; $oy = $lh * $d.SY
+    $lista = New-Object System.Collections.ArrayList
+    foreach ($tr in (Pr-Garabatos $d.N)) {
+        $src = $tr.P; $pts = New-Object 'System.Drawing.PointF[]' $src.Length
+        for ($i = 0; $i -lt $src.Length; $i++) { $pts[$i] = New-Object System.Drawing.PointF([float]($ox + $src[$i].X * $lado), [float]($oy + $src[$i].Y * $lado)) }
+        [void]$lista.Add(@{ P = $pts; C = $tr.C })
+    }
+    $d.Cache = $lista; $d.CW = $lw; $d.CH = $lh
+    return , $lista
+}
+
+##### Pr-Dibujar-Dibujo — líneas 5700-5720
+# dibuja un garabato hasta donde va ($prog de 0 a 1); mientras dibuja devuelve la punta del lápiz y el color que usa
+function Pr-Dibujar-Dibujo($g, $d, $lx, $ly, $lw, $lh, $prog) {
+    $cache = Pr-Dibujo-Cache $d $lw $lh
+    $total = 0; foreach ($s in $cache) { $total += $s.P.Length }
+    $limite = [int][Math]::Ceiling($total * [Math]::Max(0.0, [Math]::Min(1.0, $prog)))
+    $tam = if ($d.Tam) { $d.Tam } else { 0.46 }
+    $gros = [float][Math]::Max(1.4, $lh * $tam * 0.04)
+    $st = $g.Save(); $g.TranslateTransform([float]$lx, [float]$ly)
+    $res = $null
+    foreach ($s in $cache) {
+        if ($limite -lt 2) { break }
+        $n = [Math]::Min($s.P.Length, $limite); $limite -= $s.P.Length
+        if ($n -eq $s.P.Length) { $pts = $s.P } else { $pts = New-Object 'System.Drawing.PointF[]' $n; [Array]::Copy($s.P, $pts, $n) }
+        $pen = New-Object System.Drawing.Pen((Pr-Color $s.C), $gros); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
+        $g.DrawLines($pen, $pts); $pen.Dispose()
+        $res = @{ X = $lx + $pts[$n - 1].X; Y = $ly + $pts[$n - 1].Y; C = $s.C }
+    }
+    $g.Restore($st)
+    if ($prog -lt 1.0) { return $res }
+    return $null
+}
+
+##### Pr-PF — líneas 5754-5769
+# ---- su cara viva: cada expresión = ojos, cejas, boca y un extra. Mira al lápiz o a tu ratón, parpadea y mueve
+#      la boca mientras habla. (Las caras viejas de Pr-Trazos ya no se usan en la pantallita.) ----
+$PrExpresiones = @{
+    feliz = @('abiertos', '', 'sonrisa', ''); contento = @('felices', '', 'gran', 'rubor'); risa = @('felices', '', 'risa', '')
+    sorpresa = @('grandes', 'alzadas', 'o', 'exclamacion'); triste = @('abiertos', 'tristes', 'triste', ''); llora = @('cerrados', 'tristes', 'ondulada', 'lagrimas')
+    enfado = @('abiertos', 'enfado', 'dientes', ''); furioso = @('pequenos', 'enfado', 'dientes', 'vapor'); susto = @('grandes', 'tristes', 'ondulada', 'gota')
+    nervioso = @('abiertos', 'tristes', 'ondulada', 'gota'); mareo = @('espiral', '', 'ondulada', ''); neutra = @('abiertos', '', 'recta', '')
+    guino = @('guino', '', 'lengua', ''); aburrido = @('medio', '', 'recta', ''); pensando = @('arriba', 'alzada', 'lado', 'interrogacion')
+    enamorado = @('corazon', '', 'gato', 'rubor'); orgulloso = @('felices', '', 'gran', 'brillos'); concentrado = @('abiertos', '', 'lengua', '')
+    dormido = @('cerrados', '', 'o', 'zzz'); silbando = @('felices', '', 'silbar', 'notas'); curioso = @('abiertos', 'alzada', 'o', '')
+}
+$PrNombresExpr = @{ feliz = 'feliz'; contento = 'contento'; risa = 'muerto de risa'; sorpresa = '¡sorpresa!'; triste = 'triste'; llora = 'llorando'; enfado = 'enfadado'
+    furioso = 'furioso'; susto = 'asustado'; nervioso = 'nervioso'; mareo = 'mareado'; neutra = 'tranquilo'; guino = 'pillín'; aburrido = 'aburrido'; pensando = 'pensando'
+    enamorado = 'enamorado'; orgulloso = 'orgulloso'; concentrado = 'concentrado'; dormido = 'dormido'; silbando = 'silbando'; curioso = 'curioso' }
+$PrHumores = @('feliz', 'feliz', 'contento', 'silbando', 'pensando', 'aburrido', 'curioso', 'neutra', 'risa', 'enamorado', 'feliz')
+function Pr-PF($a, $b) { return New-Object System.Drawing.PointF([float]$a, [float]$b) }
+
+##### Pr-Bisel — líneas 5770-5777
+# relieve de los programas de antes (claro arriba a la izquierda, oscuro abajo a la derecha; al revés si está hundido)
+function Pr-Bisel($g, $x, $y, $ancho, $alto, $hundido) {
+    $a = if ($hundido) { (C 128 128 128) } else { (C 255 255 255) }; $b = if ($hundido) { (C 255 255 255) } else { (C 128 128 128) }
+    $pa = New-Object System.Drawing.Pen($a, 1); $pb = New-Object System.Drawing.Pen($b, 1)
+    $g.DrawLine($pa, [float]$x, [float]$y, [float]($x + $ancho), [float]$y); $g.DrawLine($pa, [float]$x, [float]$y, [float]$x, [float]($y + $alto))
+    $g.DrawLine($pb, [float]$x, [float]($y + $alto), [float]($x + $ancho), [float]($y + $alto)); $g.DrawLine($pb, [float]($x + $ancho), [float]$y, [float]($x + $ancho), [float]($y + $alto))
+    $pa.Dispose(); $pb.Dispose()
+}
+
+##### Pr-Herramienta — líneas 5778-5784
+# la herramienta $t de la caja (2 columnas), marcada como pulsada
+function Pr-Herramienta($g, $wx, $wy, $es, $t) {
+    $col = $t % 2; $fil = [Math]::Floor($t / 2)
+    $hx = $wx + (4 + $col * 11) * $es; $hy = $wy + (27 + $fil * 11) * $es; $hl = 11 * $es
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 120 255 255 255))), [float]$hx, [float]$hy, [float]$hl, [float]$hl)
+    Pr-Bisel $g $hx $hy $hl $hl $true
+}
+
+##### Pr-Jit — líneas 5785-5785
+function Pr-Jit($rn, $m) { return ($rn.NextDouble() - 0.5) * 2 * $m }
+
+##### Pr-GE — líneas 5786-5792
+# un círculo garabateado: varias vueltas torcidas, como hecho con el ratón
+function Pr-GE($g, $pen, $cx, $cy, $rx, $ry, $sem, $vueltas) {
+    $rn = New-Object System.Random $sem; $n = [int](20 * $vueltas); $pts = New-Object 'System.Drawing.PointF[]' ($n + 1)
+    $a0 = $rn.NextDouble() * 6.28; $jj = [Math]::Max($rx, $ry) * 0.16
+    for ($i = 0; $i -le $n; $i++) { $an = $a0 + $i / 20.0 * 6.2832; $f = 1.0 + 0.12 * [Math]::Sin($i * 0.8 + $sem) - 0.08 * $i / $n; $pts[$i] = Pr-PF ($cx + [Math]::Cos($an) * $rx * $f + (Pr-Jit $rn $jj)) ($cy + [Math]::Sin($an) * $ry * $f + (Pr-Jit $rn $jj)) }
+    $g.DrawCurve($pen, $pts, 0.5)
+}
+
+##### Pr-GL — líneas 5793-5799
+# una línea temblona que pasa por los puntos @(@(x, y), ...)
+function Pr-GL($g, $pen, $lista, $sem, $jj) {
+    $rn = New-Object System.Random $sem; $pl = New-Object System.Collections.ArrayList
+    for ($s = 0; $s -lt $lista.Count - 1; $s++) { $p0 = $lista[$s]; $p1 = $lista[$s + 1]; for ($i = 0; $i -lt 4; $i++) { $q = $i / 4.0; [void]$pl.Add((Pr-PF ($p0[0] + ($p1[0] - $p0[0]) * $q + (Pr-Jit $rn $jj)) ($p0[1] + ($p1[1] - $p0[1]) * $q + (Pr-Jit $rn $jj)))) } }
+    $ul = $lista[$lista.Count - 1]; [void]$pl.Add((Pr-PF ($ul[0] + (Pr-Jit $rn $jj)) ($ul[1] + (Pr-Jit $rn $jj))))
+    $g.DrawCurve($pen, [System.Drawing.PointF[]]$pl.ToArray(), 0.5)
+}
+
+##### Pr-GArco — líneas 5800-5804
+# un arco temblón (ángulos en grados; 0 = derecha, 90 = abajo)
+function Pr-GArco($g, $pen, $cx, $cy, $rx, $ry, $a0, $a1, $sem, $jj) {
+    $lista = @(); for ($i = 0; $i -le 6; $i++) { $an = ($a0 + ($a1 - $a0) * $i / 6.0) * [Math]::PI / 180; $lista += , @(($cx + [Math]::Cos($an) * $rx), ($cy + [Math]::Sin($an) * $ry)) }
+    Pr-GL $g $pen $lista $sem $jj
+}
+
+##### Pr-GBlob — líneas 5805-5810
+# un borrón relleno (pupilas, bocas)
+function Pr-GBlob($g, $br, $cx, $cy, $rx, $ry, $sem) {
+    $rn = New-Object System.Random $sem; $pts = New-Object 'System.Drawing.PointF[]' 10
+    for ($i = 0; $i -lt 10; $i++) { $an = $i / 10.0 * 6.2832; $f = 0.8 + $rn.NextDouble() * 0.35; $pts[$i] = Pr-PF ($cx + [Math]::Cos($an) * $rx * $f) ($cy + [Math]::Sin($an) * $ry * $f) }
+    $g.FillClosedCurve($br, $pts, [System.Drawing.Drawing2D.FillMode]::Winding, 0.5)
+}
+
+##### Pr-Cara-Viva — líneas 5811-5921
+function Pr-Cara-Viva($g, $expr, $x, $y, $ancho, $alto, $mira, $habla, $cierra, $brillo) {
+    if ($brillo) { return }
+    $def = $PrExpresiones[$expr]; if (-not $def) { $def = $PrExpresiones['feliz'] }
+    $ojos = $def[0]; $cejas = $def[1]; $boca = $def[2]; $extra = $def[3]
+    $t = [Environment]::TickCount
+    $u = [Math]::Min([double]$ancho, $alto * 1.3); $hh = $u / 1.3
+    $ox = $x + ($ancho - $u) / 2; $oy = $y + ($alto - $hh) / 2
+    # el trazo "tiembla": tres versiones del dibujo que se van alternando
+    $sb = ([Math]::Abs(([string]$expr).GetHashCode()) % 10000) + ([int]($t / 170) % 3) * 977
+    $tinta = C 18 16 24
+    $pen = New-Object System.Drawing.Pen($tinta, [float][Math]::Max(1.5, $u * 0.04)); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'; $pen.LineJoin = 'Round'
+    $pen2 = New-Object System.Drawing.Pen((ARGB 170 18 16 24), [float][Math]::Max(1.0, $u * 0.02)); $pen2.StartCap = 'Round'; $pen2.EndCap = 'Round'
+    $neg = New-Object System.Drawing.SolidBrush($tinta); $bla = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+    $fBo = New-Object System.Drawing.SolidBrush((C 120 30 50)); $fRo = New-Object System.Drawing.SolidBrush((C 245 110 150))
+    $jj = $u * 0.012
+    $dx = 0.0; $dy = 0.0; if ($mira) { $dx = [double]$mira[0]; $dy = [double]$mira[1] }
+    if ($ojos -eq 'arriba') { $ojos = 'abiertos'; $dx = 0.45; $dy = -0.9 }
+    if ($cierra -and @('abiertos', 'grandes', 'pequenos', 'medio') -contains $ojos) { $ojos = 'cerrados' }
+    $rx = $u * 0.11; $ry = $hh * 0.19; $ey = $oy + $hh * 0.4
+    $ex = @(($ox + $u * 0.32 + (($sb % 5) - 2) * 0.4), ($ox + $u * 0.68))
+    # ---- ojos ----
+    for ($k = 0; $k -lt 2; $k++) {
+        $cx = $ex[$k]; $tipo = $ojos; $sk = $sb + $k * 53
+        if ($ojos -eq 'guino') { $tipo = if ($k -eq 0) { 'abiertos' } else { 'pillo' } }
+        if (@('abiertos', 'grandes', 'pequenos', 'medio') -contains $tipo) {
+            $f = if ($tipo -eq 'grandes') { 1.22 } elseif ($tipo -eq 'pequenos') { 0.85 } else { 1.0 }
+            $ew = $rx * $f * (1 + ($k * 0.06)); $eh = $ry * $f
+            Pr-GE $g $pen $cx $ey $ew $eh $sk 2.2
+            Pr-GE $g $pen2 $cx $ey ($ew * 0.95) ($eh * 0.95) ($sk + 7) 1.0
+            $pf = if ($tipo -eq 'grandes') { 0.38 } elseif ($tipo -eq 'pequenos') { 0.25 } else { 0.5 }
+            $pr = $ew * $pf
+            $pdy = if ($tipo -eq 'medio') { 0.55 } else { $dy }
+            $px = $cx + $dx * ($ew - $pr) * 0.7; $py = $ey + $pdy * ($eh - $pr) * 0.7
+            Pr-GBlob $g $neg $px $py $pr ($pr * 1.15) ($sk + 3)
+            if ($tipo -eq 'medio') {
+                Pr-GL $g $pen @(@(($cx - $ew * 1.1), ($ey - $eh * 0.05)), @(($cx + $ew * 1.1), ($ey + $eh * 0.05))) ($sk + 9) $jj
+                Pr-GL $g $pen2 @(@(($cx - $ew * 0.7), ($ey - $eh * 0.5)), @(($cx - $ew * 0.2), ($ey - $eh * 0.15)), @(($cx + $ew * 0.2), ($ey - $eh * 0.7)), @(($cx + $ew * 0.7), ($ey - $eh * 0.2))) ($sk + 11) $jj
+            }
+        }
+        elseif ($tipo -eq 'felices') { Pr-GArco $g $pen $cx ($ey + $ry * 0.35) $rx ($ry * 0.9) 195 345 $sk $jj }
+        elseif ($tipo -eq 'cerrados') { Pr-GArco $g $pen $cx ($ey - $ry * 0.35) $rx ($ry * 0.7) 15 165 $sk $jj }
+        elseif ($tipo -eq 'pillo') { Pr-GL $g $pen @(@(($cx + $rx * 0.9), ($ey - $ry * 0.7)), @(($cx - $rx * 0.8), $ey), @(($cx + $rx * 0.9), ($ey + $ry * 0.7))) $sk $jj }
+        elseif ($tipo -eq 'espiral') {
+            $lista = @(); $gi = $t / 160.0 * $(if ($k -eq 0) { 1 } else { -1 })
+            for ($i = 0; $i -lt 18; $i++) { $an = $gi + $i * 0.75; $rr = $i / 17.0; $lista += , @(($cx + [Math]::Cos($an) * $rx * $rr), ($ey + [Math]::Sin($an) * $ry * $rr)) }
+            Pr-GL $g $pen2 $lista $sk ($jj * 0.6)
+        }
+        elseif ($tipo -eq 'corazon') {
+            $lat = 1.05 + 0.12 * [Math]::Abs([Math]::Sin($t / 220.0))
+            $pts = New-Object 'System.Drawing.PointF[]' 20
+            for ($i = 0; $i -lt 20; $i++) { $q = $i / 20.0 * 2 * [Math]::PI; $hx = 16 * [Math]::Pow([Math]::Sin($q), 3); $hy = 13 * [Math]::Cos($q) - 5 * [Math]::Cos(2 * $q) - 2 * [Math]::Cos(3 * $q) - [Math]::Cos(4 * $q); $pts[$i] = Pr-PF ($cx + $hx / 16.0 * $rx * $lat) ($ey - $hy / 16.0 * $ry * $lat) }
+            $g.FillPolygon($fRo, $pts); $g.DrawPolygon($pen2, $pts)
+        }
+    }
+    # ---- cejas ----
+    $by = $ey - $ry * 1.5
+    if ($cejas -eq 'enfado') { Pr-GL $g $pen @(@(($ex[0] - $rx), ($by - $ry * 0.15)), @(($ex[0] + $rx * 0.9), ($by + $ry * 0.45))) ($sb + 21) $jj; Pr-GL $g $pen @(@(($ex[1] + $rx), ($by - $ry * 0.15)), @(($ex[1] - $rx * 0.9), ($by + $ry * 0.45))) ($sb + 22) $jj }
+    elseif ($cejas -eq 'tristes') { Pr-GL $g $pen @(@(($ex[0] - $rx), ($by + $ry * 0.35)), @(($ex[0] + $rx * 0.9), ($by - $ry * 0.2))) ($sb + 23) $jj; Pr-GL $g $pen @(@(($ex[1] + $rx), ($by + $ry * 0.35)), @(($ex[1] - $rx * 0.9), ($by - $ry * 0.2))) ($sb + 24) $jj }
+    elseif ($cejas -eq 'alzadas') { $kk = 0; foreach ($cx in $ex) { Pr-GArco $g $pen $cx ($by + $ry * 0.2) ($rx * 0.9) ($ry * 0.5) 200 340 ($sb + 25 + $kk) $jj; $kk++ } }
+    elseif ($cejas -eq 'alzada') { Pr-GArco $g $pen $ex[0] ($by + $ry * 0.1) ($rx * 0.9) ($ry * 0.5) 200 340 ($sb + 27) $jj; Pr-GL $g $pen @(@(($ex[1] - $rx * 0.85), ($by + $ry * 0.2)), @(($ex[1] + $rx * 0.85), ($by + $ry * 0.25))) ($sb + 28) $jj }
+    # ---- boca (si habla, se abre y se cierra) ----
+    $mx = $ox + $u * 0.5; $my = $oy + $hh * 0.78; $mw = $u * 0.21
+    if ($habla -gt 0.05 -and @('sonrisa', 'gran', 'recta', 'triste', 'ondulada', 'gato', 'lado', 'lengua') -contains $boca) {
+        $ma = $hh * (0.03 + 0.08 * $habla); $mww = $mw * (0.55 + 0.2 * $habla)
+        Pr-GBlob $g $fBo $mx $my $mww $ma ($sb + 31)
+        Pr-GE $g $pen $mx $my $mww $ma ($sb + 32) 1.3
+    } else {
+        switch ($boca) {
+            'sonrisa' { Pr-GArco $g $pen $mx ($my - $hh * 0.1) $mw ($hh * 0.14) 15 165 ($sb + 33) $jj; Pr-GArco $g $pen2 ($mx + 1) ($my - $hh * 0.09) ($mw * 0.95) ($hh * 0.13) 20 160 ($sb + 34) $jj }
+            { $_ -eq 'gran' -or $_ -eq 'risa' } {
+                $fx = if ($_ -eq 'risa') { 1.25 } else { 1.05 }; $fy = if ($_ -eq 'risa') { 0.15 } else { 0.11 }
+                Pr-GBlob $g $fBo $mx ($my - $hh * 0.02) ($mw * $fx) ($hh * $fy) ($sb + 35)
+                Pr-GBlob $g $fRo ($mx + $mw * 0.15) ($my + $hh * $fy * 0.45) ($mw * 0.45) ($hh * $fy * 0.4) ($sb + 36)
+                Pr-GArco $g $pen $mx ($my - $hh * 0.07) ($mw * $fx * 1.02) ($hh * $fy * 1.5) 5 175 ($sb + 37) $jj
+                Pr-GL $g $pen @(@(($mx - $mw * $fx), ($my - $hh * 0.06)), @(($mx + $mw * $fx), ($my - $hh * 0.08))) ($sb + 38) $jj
+            }
+            'o' { $s = $hh * (0.07 + 0.012 * [Math]::Sin($t / 300.0)); Pr-GBlob $g $fBo $mx $my ($s * 0.8) $s ($sb + 39); Pr-GE $g $pen $mx $my ($s * 0.85) ($s * 1.05) ($sb + 40) 1.6 }
+            'recta' { Pr-GL $g $pen @(@(($mx - $mw * 0.7), $my), @(($mx + $mw * 0.7), ($my + $hh * 0.02))) ($sb + 41) $jj }
+            'lado' { Pr-GL $g $pen @(@(($mx - $mw * 0.1), ($my + $hh * 0.03)), @(($mx + $mw * 0.45), $my), @(($mx + $mw * 0.85), ($my - $hh * 0.05))) ($sb + 42) $jj }
+            'triste' { Pr-GArco $g $pen $mx ($my + $hh * 0.1) ($mw * 0.85) ($hh * 0.12) 200 340 ($sb + 43) $jj }
+            'ondulada' { $lista = @(); for ($i = 0; $i -le 6; $i++) { $lista += , @(($mx - $mw + $i * $mw / 3.0), ($my + $(if ($i % 2) { -1 } else { 1 }) * $hh * 0.035)) }; Pr-GL $g $pen $lista ($sb + 44) ($jj * 0.6) }
+            'gato' { Pr-GArco $g $pen ($mx - $mw * 0.25) ($my - $hh * 0.02) ($mw * 0.25) ($hh * 0.07) 0 180 ($sb + 45) $jj; Pr-GArco $g $pen ($mx + $mw * 0.25) ($my - $hh * 0.02) ($mw * 0.25) ($hh * 0.07) 0 180 ($sb + 46) $jj }
+            'lengua' {
+                Pr-GBlob $g $fRo ($mx + $mw * 0.4) ($my + $hh * 0.04) ($mw * 0.25) ($hh * 0.07) ($sb + 47)
+                Pr-GE $g $pen2 ($mx + $mw * 0.4) ($my + $hh * 0.04) ($mw * 0.25) ($hh * 0.07) ($sb + 48) 1.0
+                Pr-GArco $g $pen $mx ($my - $hh * 0.1) $mw ($hh * 0.14) 15 165 ($sb + 49) $jj
+            }
+            'dientes' {
+                $g.FillRectangle($bla, [float]($mx - $mw), [float]($my - $hh * 0.065), [float](2 * $mw), [float]($hh * 0.13))
+                Pr-GL $g $pen @(@(($mx - $mw), ($my - $hh * 0.065)), @(($mx + $mw), ($my - $hh * 0.07)), @(($mx + $mw), ($my + $hh * 0.065)), @(($mx - $mw), ($my + $hh * 0.065)), @(($mx - $mw), ($my - $hh * 0.065))) ($sb + 50) $jj
+                Pr-GL $g $pen2 @(@(($mx - $mw), $my), @(($mx + $mw), $my)) ($sb + 51) $jj
+                foreach ($q in @(-0.5, 0, 0.5)) { Pr-GL $g $pen2 @(@(($mx + $q * $mw), ($my - $hh * 0.06)), @(($mx + $q * $mw), ($my + $hh * 0.06))) ($sb + 52 + [int]($q * 4)) ($jj * 0.5) }
+            }
+            'silbar' { Pr-GBlob $g $fBo ($mx + $mw * 0.3) $my ($hh * 0.04) ($hh * 0.045) ($sb + 55); Pr-GE $g $pen ($mx + $mw * 0.3) $my ($hh * 0.045) ($hh * 0.05) ($sb + 56) 1.4 }
+        }
+    }
+    # ---- extras ----
+    $fs = [float][Math]::Max(5.0, $hh * 0.17)
+    switch ($extra) {
+        'rubor' { $rb = New-Object System.Drawing.Pen((ARGB 150 245 100 140), [float]($u * 0.015)); $kk = 0; foreach ($cx in $ex) { for ($i = 0; $i -lt 3; $i++) { Pr-GL $g $rb @(@(($cx - $rx * 0.7 + $i * $rx * 0.45), ($ey + $ry * 1.5)), @(($cx - $rx * 0.45 + $i * $rx * 0.45), ($ey + $ry * 1.1))) ($sb + 60 + $kk * 5 + $i) ($jj * 0.4) } ; $kk++ }; $rb.Dispose() }
+        'gota' { $gy = ($t / 25.0) % ($hh * 0.3); $gb = New-Object System.Drawing.SolidBrush((C 90 160 240)); Pr-GBlob $g $gb ($ox + $u * 0.87) ($oy + $hh * 0.15 + $gy) ($u * 0.025) ($hh * 0.05) ($sb + 70); $gb.Dispose() }
+        'lagrimas' { $gb = New-Object System.Drawing.SolidBrush((C 90 160 240)); foreach ($cx in $ex) { $gy = (($t / 14.0) + $cx) % ($hh * 0.42); Pr-GBlob $g $gb $cx ($ey + $ry * 0.8 + $gy) ($u * 0.02) ($hh * 0.035) ($sb + 71) }; $gb.Dispose() }
+        'zzz' { for ($i = 0; $i -lt 3; $i++) { $fa = (($t / 1300.0) + $i / 3.0) % 1.0; $g.DrawString('z', (FntP('Comic Sans MS', ($fs * 0.5 + $fa * $fs * 0.4), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((ARGB ([int](230 * (1 - $fa))) 18 16 24))), [float]($ox + $u * 0.78 + $fa * $u * 0.1), [float]($oy + $hh * 0.3 - $fa * $hh * 0.35)) } }
+        'interrogacion' { $g.DrawString('?', (FntP('Comic Sans MS', ($fs * 0.9), [System.Drawing.FontStyle]::Bold)), $neg, [float]($ox + $u * 0.84), [float]($oy - $hh * 0.05 + [Math]::Sin($t / 400.0) * 2)) }
+        'exclamacion' { $g.DrawString('!', (FntP('Comic Sans MS', ($fs * 0.9), [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 220 40 40))), [float]($ox + $u * 0.86), [float]($oy - $hh * 0.07)) }
+        'notas' { for ($i = 0; $i -lt 2; $i++) { $fa = (($t / 1500.0) + $i / 2.0) % 1.0; $g.DrawString('♪', (FntP('Segoe UI Symbol', ($fs * 0.65))), (New-Object System.Drawing.SolidBrush((ARGB ([int](230 * (1 - $fa))) 18 16 24))), [float]($ox + $u * 0.66 + $fa * $u * 0.2), [float]($oy + $hh * 0.62 - $fa * $hh * 0.5)) } }
+        'vapor' { $vp = New-Object System.Drawing.Pen((ARGB 200 200 60 40), [float]($u * 0.018)); for ($i = 0; $i -lt 3; $i++) { $lista = @(); for ($j2 = 0; $j2 -lt 5; $j2++) { $lista += , @(($ox + $u * (0.3 + 0.2 * $i) + [Math]::Sin($j2 * 1.4 + $t / 120.0) * $u * 0.025), ($oy + $hh * 0.12 - $j2 * $hh * 0.03)) }; Pr-GL $g $vp $lista ($sb + 80 + $i) ($jj * 0.3) }; $vp.Dispose() }
+        'brillos' { foreach ($b in @(@(0.1, 0.15, 0), @(0.9, 0.2, 1.7), @(0.86, 0.75, 3.1))) { $a2 = [int](140 + 110 * [Math]::Abs([Math]::Sin($t / 400.0 + $b[2]))); $g.DrawString('✦', (FntP('Segoe UI Symbol', ($fs * 0.55))), (New-Object System.Drawing.SolidBrush((ARGB $a2 230 170 0))), [float]($ox + $u * $b[0] - $fs * 0.3), [float]($oy + $hh * $b[1] - $fs * 0.3)) } }
+    }
+    $pen.Dispose(); $pen2.Dispose(); $neg.Dispose(); $bla.Dispose(); $fBo.Dispose(); $fRo.Dispose()
+}
+
+##### Pr-Cara-Img — líneas 5922-5932
+
+# los dibujos de cara hechos a mano (skins\painter\caras\<expresión>.png); se cargan una vez y se recuerdan
+$script:prCarasImg = @{}
+function Pr-Cara-Img($nombre) {
+    if ($script:prCarasImg.ContainsKey($nombre)) { return $script:prCarasImg[$nombre] }
+    $img = Cargar-Img ('skins\painter\caras\' + $nombre + '.png')
+    # un lienzo todavía en blanco no cuenta: se sigue usando la cara dibujada por código
+    if ($img) { $vacio = $true; $bm = New-Object System.Drawing.Bitmap($img); for ($yy = 0; $yy -lt $bm.Height -and $vacio; $yy += 5) { for ($xx = 0; $xx -lt $bm.Width; $xx += 5) { $px = $bm.GetPixel($xx, $yy); if ($px.A -gt 30 -and ($px.R -lt 235 -or $px.G -lt 235 -or $px.B -lt 235)) { $vacio = $false; break } } }; $bm.Dispose(); if ($vacio) { $img.Dispose(); $img = $null } }
+    $script:prCarasImg[$nombre] = $img
+    return $img
+}
+
+##### Pr-Pintar-Cara — líneas 5933-5955
+# su cara en la pantallita: en blanco, como un lienzo, con trazos de lápiz repasados (no quedan lisos)
+function Pr-Pintar-Cara($g, $nombre, $x, $y, $ancho, $alto, $prog, $mira, $habla, $cierra) {
+    $g.SetClip((New-Object System.Drawing.RectangleF([float]$x, [float]$y, [float]$ancho, [float]$alto)))
+    $g.FillRectangle((New-Object System.Drawing.SolidBrush((C 252 251 247))), [float]$x, [float]$y, [float]$ancho, [float]$alto)
+    $pp = New-Object System.Drawing.Pen((ARGB 16 120 110 90), 1); for ($yy = $y + 1; $yy -lt $y + $alto; $yy += 3) { $g.DrawLine($pp, [float]$x, [float]$yy, [float]($x + $ancho), [float]$yy) }; $pp.Dispose()
+    $esc = 0.82 + 0.18 * [Math]::Min(1.0, [Math]::Max(0.0, [double]$prog)); if ($null -eq $prog) { $esc = 1.0 }
+    $st = $g.Save()
+    $cxm = $x + $ancho / 2; $cym = $y + $alto / 2
+    $g.TranslateTransform([float]$cxm, [float]$cym); $g.ScaleTransform([float]$esc, [float]$esc); $g.TranslateTransform([float](-$cxm), [float](-$cym))
+    # garabato hecho con el ratón: trazos temblones que se redibujan solos
+    # si hay un dibujo hecho a mano en skins\painter\caras, se usa ese (con su versión hablando o parpadeando si existe)
+    $img = $null
+    if ($habla -gt 0.5) { $img = Pr-Cara-Img ($nombre + '_habla') }
+    if (-not $img -and $cierra) { $img = Pr-Cara-Img ($nombre + '_parpadeo') }
+    if (-not $img) { $img = Pr-Cara-Img $nombre }
+    if ($img) {
+        $esc2 = [Math]::Min($ancho / $img.Width, $alto / $img.Height); $iw = $img.Width * $esc2; $ih = $img.Height * $esc2
+        $g.InterpolationMode = 'HighQualityBicubic'
+        $g.DrawImage($img, [float]($x + ($ancho - $iw) / 2), [float]($y + ($alto - $ih) / 2), [float]$iw, [float]$ih)
+    } else { Pr-Cara-Viva $g $nombre $x $y $ancho $alto $mira $habla $cierra $false }
+    $g.Restore($st)
+    $g.ResetClip()
+}# ---- el panel al estilo de los programas de dibujo de antes (fondo guardado) ----
+
+##### Transicion-Pintor — líneas 6074-6161
+
+# --- Painter: la intro. Un ordenador del Blacksite arranca (lista de sistemas secuestrados) y, encima, se abre su
+#     programa de dibujo: aparece su cara en la pantallita y el lápiz dibuja un sol y una flor; la ventana se aparta,
+#     sale el título y guiña un ojo. Va por el reloj; la música del altavoz de Z-779 empieza con ella. Un clic la salta. ---
+function Transicion-Pintor($final) {
+    $script:prImg = Cargar-Img 'skins\painter\programa.png'
+    $script:prT0 = 0; $script:prSaltarI = $false; $script:prBandera = @{}
+    $ti = $PrIntro
+    $script:prIDib = @(@{ N = 'sol'; SX = 0.06; SY = 0.12; Tam = 0.72; T0 = $ti.Cara + 300 }, @{ N = 'flor'; SX = 0.52; SY = 0.12; Tam = 0.72; T0 = $ti.Cara + 2300 })
+    $script:iRecursos = @($script:prImg)
+    $pintar = {
+        param($g, $W, $H, $p)
+        $g.Clear([System.Drawing.Color]::Black)
+        $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBilinear'
+        $ti = $script:PrIntro
+        $ms = if ($script:prT0 -gt 0) { [Environment]::TickCount - $script:prT0 } else { 0 }
+        # 1) el arranque: lo que ha secuestrado
+        $filas = @(
+            @(500, 'URBANSHADE · HADAL DIVISION', 0), @(1100, 'NODO INTERNO Z-779 ............ OK', 0),
+            @(1700, 'OVERCLOCK: ACTIVADO (NADIE LO HA PEDIDO)', 0), @(2300, 'MINANDO CRIPTOMONEDA ........ 100%', 1),
+            @(2900, 'TORRETAS ............ SECUESTRADAS', 1), @(3400, 'ALTAVOCES .......... SECUESTRADOS', 1),
+            @(3900, 'NAVEGACIÓN ......... SECUESTRADA', 1), @(4500, 'ABRIENDO the_p.AI.nter.exe ...', 2))
+        $fb = FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold); $fi = 0
+        foreach ($fl in $filas) {
+            if ($ms -lt $fl[0]) { break }
+            $nc = [int][Math]::Min([double]$fl[1].Length, ($ms - $fl[0]) * 0.06)
+            $cl = if ($fl[2] -eq 1) { (C 255 130 150) } elseif ($fl[2] -eq 2) { (C 255 200 90) } else { (C 200 210 255) }
+            $g.DrawString($fl[1].Substring(0, $nc), $fb, (New-Object System.Drawing.SolidBrush($cl)), 28, (30 + $fi * 22))
+            $fi++
+        }
+        if ((([int]($ms / 380)) % 2) -eq 0 -and $ms -lt $ti.Abre) { $g.DrawString('█', $fb, (New-Object System.Drawing.SolidBrush((C 200 210 255))), 28, (30 + $fi * 22)) }
+        $sl = New-Object System.Drawing.Pen((ARGB 26 255 255 255), 1); for ($y = 0; $y -lt $H; $y += 3) { $g.DrawLine($sl, 0, $y, $W, $y) }; $sl.Dispose()
+        if ($ms -ge $ti.Abre) {
+            # el terminal se oscurece y pasa a la sala lila
+            $qf = [Math]::Min(1.0, ($ms - $ti.Abre) / 1400.0)
+            $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](150 + 105 * $qf)) 0 110 110))), 0, 0, $W, $H)
+            $gp = New-Object System.Drawing.Drawing2D.GraphicsPath; $gp.AddEllipse(($W * 0.2), -30, ($W * 0.85), ($H + 70))
+            $pgb = New-Object System.Drawing.Drawing2D.PathGradientBrush($gp); $pgb.CenterColor = (ARGB ([int](50 * $qf)) 200 255 255); $pgb.SurroundColors = [System.Drawing.Color[]]@((ARGB 0 200 255 255))
+            $g.FillPath($pgb, $gp); $pgb.Dispose(); $gp.Dispose()
+            # 2) se abre su programa: crece desde el centro y luego se aparta a la derecha
+            $img = $script:prImg
+            if ($img) {
+                $wc = $W * 0.68; $xc = ($W - $wc) / 2; $wd = $W * 0.56; $xd = $W - $wd - 18
+                $qa = [Math]::Min(1.0, ($ms - $ti.Abre) / 320.0); $qa = 1 - [Math]::Pow(1 - $qa, 3)
+                $qm = [Math]::Max(0.0, [Math]::Min(1.0, ($ms - $ti.Mueve) / 650.0)); $qm = 1 - [Math]::Pow(1 - $qm, 3)
+                $vw = ($wc + ($wd - $wc) * $qm) * (0.55 + 0.45 * $qa); $vh = $vw * $img.Height / $img.Width
+                $vx = ($xc + ($xd - $xc) * $qm) + (($wc + ($wd - $wc) * $qm) - $vw) / 2; $vy = ($H - $vh) / 2
+                $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB 110 0 0 0))), [float]($vx + 6), [float]($vy + 7), [float]$vw, [float]$vh)
+                $g.DrawImage($img, [float]$vx, [float]$vy, [float]$vw, [float]$vh)
+                $ve = $vw / 340.0
+                $cx = $vx + $vw * $script:PrCanvas[0]; $cy = $vy + $vh * $script:PrCanvas[2]; $cw = $vw * ($script:PrCanvas[1] - $script:PrCanvas[0]); $ch = $vh * ($script:PrCanvas[3] - $script:PrCanvas[2])
+                if ($ms -ge $ti.Cara) {
+                    # su cara aparece en la pantallita
+                    $nom = if ($ms -ge $ti.Guino) { 'guino' } elseif ($ms -ge $ti.Cara + 2600) { 'contento' } else { 'sorpresa' }; $t0 = if ($ms -ge $ti.Guino) { $ti.Guino } elseif ($ms -ge $ti.Cara + 2600) { $ti.Cara + 2600 } else { $ti.Cara }
+                    Pr-Pintar-Cara $g $nom ($vx + 253 * $ve) ($vy + 30 * $ve) (81 * $ve) (51 * $ve) (($ms - $t0) / 200.0) $null $(if ($ms -lt $ti.Cara + 2400) { [Math]::Abs([Math]::Sin($ms / 85.0)) } else { 0.0 })
+                    # y el lápiz dibuja en el lienzo
+                    $g.SetClip((New-Object System.Drawing.RectangleF([float]$cx, [float]$cy, [float]$cw, [float]$ch)))
+                    $punta = $null
+                    foreach ($d in $script:prIDib) { if ($ms -ge $d.T0) { $res = Pr-Dibujar-Dibujo $g $d $cx $cy $cw $ch (($ms - $d.T0) / 1800.0); if ($res) { $punta = $res } } }
+                    $g.ResetClip()
+                    if ($punta) { Pr-Lapiz $g $punta.X $punta.Y ($ve * 1.3) } else { Pr-Flecha $g ($cx + $cw * 0.88) ($cy + $ch * 0.8) }
+                    Pr-Herramienta $g $vx $vy $ve 0
+                }
+            }
+        }
+        $ftit = FntP('Consolas', 26, [System.Drawing.FontStyle]::Bold)
+        if ($ms -ge $ti.Titulo) { $tx = 'the_p.AI.nter'; $nc = [int][Math]::Min([double]$tx.Length, ($ms - $ti.Titulo) * 0.03); $s2 = $tx.Substring(0, $nc)
+            $g.DrawString($s2, $ftit, (New-Object System.Drawing.SolidBrush((C 0 60 80))), 26, 94); $g.DrawString($s2, $ftit, [System.Drawing.Brushes]::White, 24, 92) }
+        if ($ms -ge $ti.Sub) { $tx = 'Z-779  ·  Hadal Blacksite'; $nc = [int][Math]::Min([double]$tx.Length, ($ms - $ti.Sub) * 0.05); $g.DrawString($tx.Substring(0, $nc), (FntP('Consolas', 10)), (New-Object System.Drawing.SolidBrush((C 210 245 245))), 26, 134) }
+        if ($ms -ge $ti.Frase) { $tx = '¡Vámonos, pequeño ordenador!'; $nc = [int][Math]::Min([double]$tx.Length, ($ms - $ti.Frase) * 0.035); $g.DrawString($tx.Substring(0, $nc), (FntP('Consolas', 11, [System.Drawing.FontStyle]::Bold)), (New-Object System.Drawing.SolidBrush((C 255 214 120))), 26, 172) }
+        # se funde a negro al final
+        $resta = $ti.Fin - $ms; if ($resta -lt 700) { $g.FillRectangle((New-Object System.Drawing.SolidBrush((ARGB ([int](255 * [Math]::Max(0.0, [Math]::Min(1.0, 1.0 - $resta / 700.0)))) 0 0 0))), 0, 0, $W, $H) }
+    }
+    $alTick = {
+        param($ov, $p)
+        $ti = $script:PrIntro
+        if ($script:prT0 -eq 0) { $script:prT0 = [Environment]::TickCount; Pr-Musica-On; Sonido 'arranque' }
+        $ms = [Environment]::TickCount - $script:prT0
+        if ($ms -ge $ti.Abre -and -not $script:prBandera['abre']) { $script:prBandera['abre'] = $true; Sonido 'blip' }
+        if ($ms -ge $ti.Cara -and -not $script:prBandera['cara']) { $script:prBandera['cara'] = $true; Pr-Reset; $script:pr.Saludado = (Pr-Voz 'intro') }
+        foreach ($d in $script:prIDib) { $cl = 'd' + $d.N; if ($ms -ge $d.T0 -and -not $script:prBandera[$cl]) { $script:prBandera[$cl] = $true; Sonido 'garabato' } }
+        if ($ms -ge $ti.Guino -and -not $script:prBandera['guino']) { $script:prBandera['guino'] = $true; Sonido 'blip' }
+        if ($script:prSaltarI -or $ms -ge $ti.Fin) { if ($script:iPaso -lt $script:iTotal - 1) { $script:iPaso = $script:iTotal - 1 } }
+    }
+    Intro-Overlay 2000 $pintar $alTick $final
+    $script:iOv.Add_MouseDown({ $script:prSaltarI = $true })
+    $script:iOv.Cursor = 'Hand'
+}
+
+##### Pr-Voces — líneas 6162-6179
+
+# ---- sus voces del juego: skins\painter\voces.txt (una por línea: categoría|archivo|milisegundos|traducción) ----
+# Suenan con su voz original y el bocadillo enseña la traducción. Mientras habla, la música baja.
+$script:prVoces = $null; $script:prVozMp = $null; $script:prVozHasta = 0
+function Pr-Voces {
+    if ($script:prVoces) { return $script:prVoces }
+    $script:prVoces = @{}
+    $f = Ruta 'skins\painter\voces.txt'
+    if (Test-Path $f) {
+        foreach ($l in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) {
+            if (-not $l.Trim() -or $l.StartsWith('#')) { continue }
+            $pz = $l.Split([char]'|', 4); if ($pz.Count -lt 4) { continue }
+            if (-not $script:prVoces.ContainsKey($pz[0])) { $script:prVoces[$pz[0]] = New-Object System.Collections.ArrayList }
+            [void]$script:prVoces[$pz[0]].Add(@{ A = $pz[1]; Ms = [int]$pz[2]; T = $pz[3] })
+        }
+    }
+    return $script:prVoces
+}
+
+##### Pr-Voz-Suena — líneas 6180-6180
+function Pr-Voz-Suena { return ([Environment]::TickCount -lt $script:prVozHasta) }
+
+##### Pr-Voz-Off — líneas 6181-6184
+function Pr-Voz-Off {
+    if ($script:prVozMp) { try { $script:prVozMp.Stop(); $script:prVozMp.Close() } catch {}; $script:prVozMp = $null }
+    $script:prVozHasta = 0
+}
+
+##### Pr-Voz — líneas 6185-6198
+# dice una frase suya del juego; devuelve $false si no hay de ese tipo, no hay sonido o ya está hablando
+function Pr-Voz($cat, $fijo) {
+    if (-not $script:aj.Sonido -or (Pr-Voz-Suena)) { return $false }
+    $v = Pr-Voces; if (-not $v.ContainsKey($cat)) { return $false }
+    $x = Azar $v[$cat]
+    try {
+        Pr-Voz-Off
+        $mp = New-Object System.Windows.Media.MediaPlayer
+        $mp.Open([Uri](Ruta ('skins\painter\voces\' + $x.A))); $mp.Volume = [Math]::Min(1.0, (Pr-Volumen) * 1.3); $mp.Play()
+        $script:prVozMp = $mp; $script:prVozHasta = [Environment]::TickCount + $x.Ms + 250
+    } catch { return $false }
+    if (-not $script:transicion) { if ($fijo) { Decir-Fijo $x.T } else { Decir $x.T } }
+    return $true
+}
+
