@@ -1,90 +1,170 @@
-# EXE: c00lgui portado a C# (.exe)
+# ASSISTENTE-O-NS (EXE): c00lgui en C#
 
-Este proyecto pasa el panel c00lgui (PowerShell, en `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`) a un programa .exe en C#. El nombre "EXE" es provisional.
+Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 4 herramientas (descargador, música, taller, editor).
 
-## Hoja de ruta
-- `FUTURO.md` dice qué se añadirá después del port. Mientras se porta, cuenta su **fase 0**:
-  - Skins como datos: carpeta + JSON + mecánica aparte.
-  - Lista central de acciones.
-  - Que el programa pueda vivir sin la ventana.
-  - Intros que no bloquean la ventana.
-  - Herramientas como extensiones que se instalan y se quitan.
-  - `ajustes.txt` compatible con la versión de PowerShell.
-- No se programa nada de las fases 1-3 hasta terminar el port.
-- Para portar skins: `herramientas_port\INSTRUCCIONES_ESTILOS.md` y `herramientas_port\CHULETA.md`. El código de c00lgui de cada skin ya está recortado en `herramientas_port\estilos_ps\` (sale de `extraer_estilos.ps1`).
+- Es el port a C# de **c00lgui**, que estaba en PowerShell: `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`, unas 21.000 líneas en un solo archivo. En GitHub, la versión antigua está en `ASSISTENTE-O-NS-legacy`.
+- La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **privado**.
+- El port está terminado: las 40 skins, sus intros, las herramientas y las ventanas.
+- Ahora se hacen cambios nuevos que pide el usuario. Por ejemplo, el arranque del samurái, que **ya no copia** c00lgui.
 
 ## Reglas
-- Responde al usuario en **español sencillo**. El usuario es gamer, no programador.
-- GitHub: este repo es `josepablini777-cmd/ASSISTENTE-O-NS` (**privado**). El c00lgui antiguo está en `ASSISTENTE-O-NS-legacy` (público). **Haz push solo cuando el usuario lo pida.**
-- c00lgui.ps1 es la **referencia**: hay que leerla y copiar cómo se comporta. **No la toques.**
-- Haz las pruebas **fuera de la pantalla**: las ventanas van en X = -5000. No abras nunca ventanas en medio de la pantalla del usuario.
-- Para solo los procesos que hayas arrancado tú.
-- Privacidad: no pongas el correo ni datos personales del usuario en commits ni en peticiones a internet.
-- Los archivos `.cs` van en UTF-8. `compilar.ps1` y los demás `.ps1` van en UTF-8 con BOM y CRLF.
-- No instales el .NET SDK sin el permiso del usuario. Se compila con el Roslyn que trae Unity.
+- **El usuario.** Escríbele en **español sencillo**. Es gamer, no programador.
+  - Explícale qué ha cambiado y qué lo verá en pantalla, no el código.
+  - Dale un porcentaje o un estado claro cuando pregunte cómo va.
+- **GitHub.** **Haz push solo cuando el usuario lo pida.** Los commits locales sí, cuando termines algo que funcione.
+  - Termina el commit con `Co-Authored-By` si el sistema lo pide.
+- **c00lgui.ps1 es la referencia** de cómo se comporta todo. Léelo por rangos de líneas (`sed -n 'A,Bp'`, `grep -n`), **nunca entero**. **No lo modifiques.**
+- **Pruebas fuera de la pantalla.** Todas las ventanas van en X = -5000. Nunca abras ventanas en medio de la pantalla del usuario.
+  - El usuario puede tener `EXE.exe` abierto. Para solo los procesos que hayas arrancado tú.
+- **Sus archivos.** `skin.txt`, `ajustes.txt`, `botones.txt` y `archivadas.txt` son del usuario. Toda prueba hace copia de ellos y los deja como estaban.
+- **Privacidad.** No pongas su correo ni datos personales en commits ni en peticiones a internet.
+- **Codificación.** Los `.cs` van en UTF-8. Los `.ps1` van en UTF-8 **con BOM** y CRLF: sin BOM, Windows PowerShell 5.1 no lee los acentos.
+- **Herramientas que no hay.** No instales el .NET SDK sin permiso del usuario; se compila con el Roslyn de Unity.
+  - No hay Python en este PC.
+  - ffmpeg está en `C:\Users\josea\repos\ASSISTENTE-O-NS\herramientas\ffmpeg\`.
+- **Comprobar con los ojos.** Después de cambiar algo visual, haz capturas en una prueba y **míralas** antes de decir que está bien.
+  - Las pruebas van con el sonido apagado. Avisa al usuario de que el audio lo tiene que comprobar él.
 
-## Compilar y probar
+## Compilar
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1                      # -> EXE.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1                      # -> EXE.exe (en la raíz)
 powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas\bin\X.exe -Extra pruebas\X.cs -Main Exe.Pruebas.X
 ```
-- Compilador: `csc.dll` de Unity 2021.3.38f1 (Roslyn 3.9, **C# 9 como máximo**). Se ejecuta con su propio `dotnet.exe`.
-- Las referencias son de **.NET Framework 4.7.1** y el programa corre en el 4.8.1 de Windows, así que no hay que instalar nada.
-- Se puede usar WinForms, System.Drawing, WPF (MediaPlayer, MediaElement), System.Net.Http y System.Web.Extensions (`JavaScriptSerializer`).
-- No hay NuGet. No hay `System.Text.Json`.
-- Para probar, crea un `pruebas\Prueba<Cosa>.cs` con su propio `Main` y compílalo con su propio `-Salida`. Usa uno distinto por agente para que no choquen.
-- `pruebas\PruebaPanel.cs` es el ejemplo: monta las 40 skins fuera de la pantalla y guarda capturas en `%TEMP%\exe_pruebas`.
-- Los errores no fatales se guardan en `%TEMP%\exe_errores.txt` con `App.Log`.
+- `-ExecutionPolicy Bypass` es obligatorio, porque los scripts están desactivados en este PC.
+- Desde Bash, usa `/` en las rutas: `pruebas/bin/X.exe`. Bash se come las `\`.
+- **Compilador:** `csc.dll` de Unity 2021.3.38f1, que es Roslyn 3.9. Eso significa **C# 9 como máximo**. Lo ejecuta su propio `dotnet.exe`.
+- **Plataforma:** referencias de **.NET Framework 4.7.1**. Corre en el 4.8.1 de Windows, así que no hay que instalar nada.
+- **Librerías disponibles:** WinForms, System.Drawing (GDI+), WPF (`MediaPlayer`, `MediaElement`, `ElementHost`), System.Net.Http y `JavaScriptSerializer` (System.Web.Extensions).
+- **No hay** NuGet ni `System.Text.Json`.
+- Los warnings que ya existen (unos 4) son normales. Solo cuentan los ` error `.
 
-## Estructura (`src\`)
-| Carpeta / archivo | Qué hay |
+## Mapa del código (`src\`, unos 68 archivos)
+| Archivo | Qué hay |
 |---|---|
-| `Programa.cs` | `Main` e `Iniciar()`: DPI, ajustes, fuentes, skins y botones |
-| `Nucleo\App.cs` | Estado global: `App.Raiz`, `App.Skins`, `App.Aj` (ajustes), `App.K` (escala), `App.Panel`, `App.Log`, `App.Azar` |
-| `Nucleo\Datos.cs` | `Json`, ayudantes `D.*`, la clase `Skin` (envuelve el diccionario de la skin) y `Cargador` |
-| `Nucleo\Ajustes.cs` | `ajustes.txt` y `botones.txt`, con el mismo formato que c00lgui |
-| `Nucleo\Graficos.cs` | Clase `G`: fuentes (`Fnt` ya escalada, `FntP` para pintar), colores, imágenes, GIF, texto con contorno |
-| `Nucleo\Sonidos.cs` | Sonidos de la skin |
-| `Panel\VentanaPanel.cs` | Ventana principal: botones, páginas, menú de skins, personajes (`Actor`), texto a máquina, glitch, idle |
-| `Panel\Estilo.cs` | Clase base de los estilos de skin y sus ganchos (hooks) |
-| `Panel\VentanaAjustes.cs` | Ventana de ajustes (todavía es un stub) |
-| `Estilos\*.cs` | Un archivo por skin portada: `[EstiloDe("nombre")] class X : Estilo` |
-| `Herramientas\Comun.cs` | Lo que comparten las herramientas: `Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`, `Gratis`, `Medio` |
-| `Herramientas\Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` | Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` |
+| `Programa.cs` | `Main` e `Iniciar()`: DPI, ajustes, fuentes, skins y botones. Pone el texto GDI+ con `SetCompatibleTextRenderingDefault(true)`, igual que PowerShell, y conecta los errores sin atrapar a `App.Log` + `AlgoRoto()` |
+| `Nucleo\App.cs` | Estado global: `App.Raiz` (carpeta con `skins\` y `dialogos\`), `App.Skins`, `App.OrdenSkins`, `App.Aj` (ajustes), `App.K` (escala), `App.Panel`, `App.Log`, `App.Azar`, `App.Rnd` |
+| `Nucleo\Datos.cs` | `Json`, ayudantes `D.*`, la clase `Skin` (envuelve el diccionario de la skin: `K.Estilo`, `K.Clic`, `K.Idle`, `K.L("lista")`, `K.S("clave")`...) y `Cargador` |
+| `Nucleo\Ajustes.cs` | `ajustes.txt` y `botones.txt`, con el **mismo formato que c00lgui** |
+| `Nucleo\Graficos.cs` | Clase `G`: fuentes (`Fnt` ya escalada para controles, `FntP` para pintar), `C()`, `Img`, `GifFrame`, `ImagenCubrir`, `DibujarCubriendo`, `Degradado`, `TextoContorno`, `AnchoTexto`, `DobleBuffer`, `Escalar` |
+| `Nucleo\Sonidos.cs` | `Sonidos.De(skin, clave)` reproduce un sonido de la skin; `Sonidos.Callar()`. Ya mira si el sonido está activado |
+| `Panel\VentanaPanel.cs` | Ventana principal: botones, páginas, menú de skins, `AplicarSkin`, `Construir`, personajes (`Actor`), texto a máquina (`Decir`, `DecirFijo`), `Glitch`, idle, `Seguro(...)`. Es `partial` y sigue en los archivos de abajo |
+| `Panel\Estilo.cs` | Clase base de los estilos de skin y sus ganchos (ver más abajo) |
+| `Panel\Aviso.cs` | Aviso de epilepsia al abrir y `Arranque()` |
+| `Panel\Logo.cs` | Logo JOSEPABLINI CORPORATION (`LogoInicio`) y vídeo del samurái con el logo c00lgui "AHORA EN C#" (`TransicionSamurai`) |
+| `Panel\Intro.cs` | La base de todas las intros: `IntroOverlay`, `SaltarIntro`, `IntroQuitar` |
+| `Panel\Discusion.cs` | Discusiones con invitados (clic derecho / idle): ventanita del invitado, charlas de `dialogos\`, efectos |
+| `Panel\Guia.cs` | Guía del panda (la primera vez que se abre) y `AplicarAjustesPanel()` |
+| `Panel\VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs` | Las ventanas de Ajustes |
+| `Panel\Roto.cs` | "Algo se ha roto": `AlgoRoto()` (como mucho cada 15 s) → `Estilo.AlRomperse()`, con una frase por estilo |
+| `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
+| `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |
+| `Herramientas\` | `Comun.cs` (`Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`...), `Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` + `EditorLienzo.cs`. Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` |
+
+## Cómo funciona
+**Arranque**
+1. Al abrir sale `MostrarAviso()`.
+2. CONTINUAR llama a `Arranque()`.
+3. Si `Aj.Intros && !Aj.Epilepsia` → `LogoInicio()` (130 pasos) → `TransicionSamurai()` → `Es.Llegar(null)` (la intro de la skin).
+4. Si no, va directo a `Es.Llegar(null)`.
+5. Si `!Aj.Guia`, arranca la guía del panda.
+
+**Cambiar de skin**
+- `AplicarSkin(nombre)` llama a `Es.Salir()`, después `Construir()` (que cierra cualquier discusión), luego `Es.Entrar()` y por último `Es.Llegar(prev)`.
+- `AplicarSkin` **no hace nada mientras el panel está `Ocupado`**, por ejemplo durante una intro.
+
+**Intros (`Intro.cs`)**
+- Se arrancan con `P.IntroOverlay(total, pintar(g,W,H,paso), alTick(ov,paso), final)`. Es un panel negro encima de todo con un botón SALTAR.
+- Cada paso dura 45 ms. `g` ya está escalado, así que se pinta a tamaño base.
+- La ventana se puede arrastrar durante la intro. Un clic sin moverla llama a `IClic`.
+- Al acabar se ejecuta `IDespues`; si no hay, se dice `final`. `IRecursos` se liberan al acabar.
+- `IReproductores` (MediaPlayer) se paran al pulsar SALTAR. SALTAR salta al último paso y llama a `Es.AlSaltarIntro()`, salvo si `IDelPanel` está en true, que es el caso del logo y del samurái.
+- La mayoría de las intros van **por reloj** (`Environment.TickCount` o la posición del audio), no por número de paso. Al terminar fuerzan `IPaso = ITotal - 2`.
+- `IntroActiva` dice si hay una intro en pantalla.
+
+**Estilo (los ganchos de cada skin)**
+- Al montar y quitar la skin: `Entrar()`, `Salir()`.
+- Al llegar: `Llegar(prev)` (por defecto: `Intro(msg)` si hay intros, si no saluda), `Intro(msg)`, `AlSaltarIntro()`.
+- Dibujo: `PintarEscena(g,W,H)`, `PintarBoton(g,b,hover)`, `TextoHover`, `BordePanel`.
+- Botones y apps: `AntesDeAbrir(b)`, `AlAbrirApp(b,linea)`, `AbreWeb(b)`, `NoEncontrada(b)`, `DecirHerramienta(linea)`, `MostrarPaginaPropia()`.
+- Ratón y personajes: `ClicActor(id)`, `RatonAbajo(p,boton)`, `Pulsable(p)`.
+- Tiempo y reacciones: `Tick(dt)` (cada 40 ms), `Idle(r)`, `AlDecir(texto,cara)`, `AlMover()`, `AlRomperse()`.
+- Ayudantes que tiene a mano: `P` (el panel), `K` (la skin), `Decir`, `DecirFijo`, `Sonido(clave)`, `Azar`, `Invalidar`, `Cara(clave,ms)`, `PcUsuario`, `EnBarra(boton)`.
+
+## Lecciones aprendidas (léelas antes de tocar nada)
+- **`App.Panel = this`** es la **primera línea** del constructor de `VentanaPanel`. Si no, el `Tema` de las herramientas se queda en rojo.
+- **Botones del panel**
+  - Para saber si un botón es de la barra de arriba, usa `EnBarra(b)`.
+  - Los botones de apps llevan su `BotonDef` en `b.Tag`.
+- **Música de skin:** siempre por `Compartido\MusicaFondo`.
+  - No suena si el sonido está apagado ni si `Musica.Sonando` (la del usuario).
+  - Durante una intro, protege el `musica.Tick()` para que la canción no empiece antes de tiempo: `if (!P.Transicion || musica.Activa) musica.Tick();` (ver `Tetra.cs`, `Clima.cs`).
+- **Estado que sobrevive al cambiar de skin:** en c00lgui eran variables `$script:`. Aquí van en campos `static` (ver Guillotina, Zodiac, Mikaela, Dune).
+- **Errores:** usa `Seguro(() => ...)` en los eventos. Si algo falla, lo apunta en `%TEMP%\exe_errores.txt` y el personaje lo comenta.
+- **Diseño a tamaño base:** todo usa los mismos píxeles que c00lgui y se escala una sola vez.
+  - Controles: `G.Escalar`. Fuentes de controles: `G.Fnt`.
+  - Al pintar con `ScaleTransform(App.K)`: fuentes con `G.FntP`.
+- **`[int]` de PowerShell redondea**, no trunca. Para copiar cálculos usa `Math.Round` (en `Logo.cs` es `Ri()`).
+- **Nombres prohibidos:** la ventana es `VentanaPanel` (no `Panel`, choca con WinForms) y el gancho es `AlAbrirApp` (no `App`). El espacio de nombres es `Exe`; las pruebas van en `Exe.Pruebas`.
+
+## Pruebas
+- Cada cosa tiene su `pruebas\Prueba<Cosa>.cs`, con su propio `Main`. Ejemplos útiles:
+  - `PruebaPanel`: las 40 skins.
+  - `PruebaIntrosA`…`H`: intros por grupos.
+  - `PruebaSamurai`: el arranque.
+  - `PruebaDiscusion`, `PruebaAjustes`, `PruebaRoto`.
+  - `PruebaDescargador`, `PruebaMusica`, `PruebaTaller`, `PruebaEditor`.
+- **El patrón**
+  1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
+  2. `Programa.Iniciar()`.
+  3. Poner `App.Aj.Sonido = false; App.Aj.Guia = true;` (si no, la guía del panda se abre y bloquea).
+  4. Crear `new VentanaPanel { StartPosition = Manual, Location = (-5000, 100) }`.
+  5. Usar un `Timer` que pulse CONTINUAR del aviso y espere a `!p.Ocupado && !p.IntroActiva` antes de cada paso.
+  6. Al final: `Application.Run(p)` y restaurar los archivos en el `finally`.
+- **Capturas:** `p.IOv.DrawToBitmap(...)` (o del panel) a la mitad de tamaño, en `%TEMP%\exe_pruebas\<cosa>\`. Las de referencia de c00lgui están en `%TEMP%\c00lgui_diagnostico\`.
+- **Resultado:** "0 errores internos" significa que `%TEMP%\exe_errores.txt` no existe al acabar. Bórralo al empezar.
+- **Subagentes:** pueden trabajar en paralelo **si cada uno tiene sus propios archivos**. Cada uno usa su propia prueba y su propio `-Salida`.
+  - Pásales `herramientas_port\INSTRUCCIONES_ESTILOS.md` o `INSTRUCCIONES_INTROS.md` y `CHULETA.md` (la equivalencia de nombres PS → EXE).
+  - El código de c00lgui ya está recortado por skin en `herramientas_port\estilos_ps\` e `intros_ps\`.
 
 ## Datos
-- `datos\skins.json` se genera con `herramientas_port\exportar_skins.ps1`, que lee el c00lgui.ps1 actual. Contiene 40 skins y 7 grupos. Los colores van como "#AARRGGBB".
-- `skins\`, `dialogos\`, `lore\` y `archivadas.txt` están copiados de c00lgui.
-- `skin.txt`, `ajustes.txt` y `botones.txt` se crean al usar el programa. Haz copia de ellos antes de una prueba y déjalos como estaban después.
+- `datos\skins.json`: las 40 skins y 7 grupos. Los colores van como `"#AARRGGBB"`. Se generó con `herramientas_port\exportar_skins.ps1` a partir de c00lgui.ps1.
+- `skins\<skin>\`: imágenes, GIF, sonidos y fotogramas de intros. `skins\logo\` es el arranque, y `skins\logo\samurai\` tiene 150 fotogramas JPG a 15 fps + `samurai.mp3`.
+- `dialogos\` (charlas y opiniones), `lore\`, `archivadas.txt`.
+- **Copia para el usuario:** `C:\Users\josea\Downloads\ASSISTENTE-O-NS\` (EXE.exe + datos + skins..., sin código). Si cambias el programa y el usuario lo va a probar desde ahí, actualiza esa copia.
 
-## Convenciones al portar
-- Todo se diseña al **tamaño base** de c00lgui (los mismos píxeles) y se escala una sola vez:
-  - Controles: `G.Escalar(control)`.
-  - Fuentes de controles: `G.Fnt(...)`.
-  - Al pintar con `g.ScaleTransform(App.K, App.K)`: fuentes con `G.FntP(...)`.
-- Cada skin con comportamiento propio es un `Estilo` en `src\Estilos\`. Sobrescribe solo los ganchos que necesite (`PintarEscena`, `Tick`, `ClicActor`, `Idle`, `AlAbrirApp`...). Se registra sola por su atributo. `Hacker.cs` es el ejemplo.
-- Herramientas:
-  - Usa `Tema.TC` y `Tema.TCL` para el color de acento, `HBoton.Nuevo` para los botones y `Motor.Yt`, `Motor.Ff` y `Motor.Fp` para yt-dlp, ffmpeg y ffprobe.
-  - Las rutas de `Motor` salen de `herramientas\`. La variable de entorno `EXE_MOTOR` cambia esa carpeta en las pruebas. Las herramientas de c00lgui están en `C:\Users\josea\repos\ASSISTENTE-O-NS\herramientas`.
-  - Registra cada ventana con `Herramientas.Registrar`.
-  - Para que el personaje hable, usa `App.Panel.Decir(...)`.
-- Nombres que no se pueden usar:
-  - La ventana principal se llama `VentanaPanel`, no `Panel`, para no chocar con WinForms.
-  - El gancho para abrir una app es `AlAbrirApp`, no `App`.
-- Espacio de nombres: `Exe`. Las pruebas van en `Exe.Pruebas`.
+## Cómo hacer cosas típicas
+- **Cambiar algo de una skin:**
+  1. Busca su estilo en `datos\skins.json`.
+  2. Abre su archivo con `grep -l 'EstiloDe("x")'`.
+  3. Cambia el gancho que toque.
+  4. Prueba con capturas.
+- **Una intro nueva para una skin:**
+  1. `public override bool Intro(string msg) { P.IntroOverlay(...); return true; }`.
+  2. Los recursos van en `P.IRecursos` y los sonidos en `P.IReproductores`.
+  3. Respeta `App.Aj.Sonido`.
+- **Una skin nueva:**
+  1. Añádela a `skins.json` con sus recursos en `skins\<nombre>\`.
+  2. Si hace algo propio, crea `src\Estilos\<Nombre>.cs` con `[EstiloDe("estilo")]`. Se registra solo.
+- **Cambiar el arranque:** está en `Panel\Logo.cs` (y `Aviso.cs` → `Arranque`).
 
 ## Estado
-- Hecho (todo con su prueba en `pruebas\`, 0 errores internos):
-  - Núcleo, panel, menú de skins y los estilos de las 40 skins (`src\Estilos\`).
-  - Aviso de epilepsia → logo JOSEPABLINI CORPORATION → vídeo "Wake the fuck up, samurai" con el logo c00lgui "AHORA EN C#" (sustituye a la animación de la inactividad de c00lgui) → intro de la skin (`Panel\Aviso.cs`, `Logo.cs`, `Intro.cs`). En modo seguro o sin intros solo saluda.
-  - Las intros de las 40 skins (`Intro(msg)` en cada estilo; compartidas en `Estilos\Compartido\Intros.cs`).
-  - Discusiones con invitados (`Panel\Discusion.cs`).
-  - Guía del panda, Ajustes, skins archivadas, editor de botones y tutorial (`Panel\Guia.cs`, `VentanaAjustes.cs`, `Archivadas.cs`, `EditorBotones.cs`, `Tutorial.cs`).
-  - "Algo se ha roto": el personaje comenta los fallos internos (`Panel\Roto.cs`, gancho `Estilo.AlRomperse`).
-  - Las 4 herramientas: descargador (con Spotify), música (AUTOMIX), taller (IA para quitar fondos) y editor multipista.
-- Sin probar todavía:
-  - Todo el sonido (las pruebas van con el sonido apagado).
-  - Instalar el motor desde GitHub y las instalaciones de IA.
-  - Arrastrar el panel con un invitado al lado; el botón "Probar" del editor de botones.
-- Ojo: "Abrir al encender" crea `c00lgui.lnk` en Inicio apuntando al EXE; si ya existe el de c00lgui no lo toca (igual que c00lgui).
-- Falta (fase 0 de FUTURO.md): separar `skins.json` en una carpeta por skin, lista central de acciones, limpiar los `catch {}` vacíos, medir la RAM.
+- **Hecho** (todo con su prueba, 0 errores internos):
+  - Las 40 skins con sus estilos e intros.
+  - Arranque: aviso → logo → samurái → intro de la skin.
+  - Discusiones, guía del panda, Ajustes, archivadas, editor de botones, tutorial y "Algo se ha roto".
+  - Las 4 herramientas.
+- **Cambiado a propósito respecto a c00lgui:**
+  - La animación de la inactividad (la torre de Arasaka, las cámaras, la oficina) **se ha quitado**. En su lugar va el vídeo del samurái con el logo c00lgui "AHORA EN C#".
+  - "Algo se ha roto" solo se dice una vez cada 15 s.
+- **Sin probar:**
+  - El sonido en general (lo comprueba el usuario).
+  - Instalar el motor desde GitHub y la IA.
+  - Arrastrar el panel con un invitado.
+  - El botón "Probar" del editor de botones.
+- **Ojo:** "Abrir al encender" crea `c00lgui.lnk` en la carpeta Inicio apuntando al EXE. Si ya existe el de c00lgui, no lo toca.
+- **Pendiente** (fase 0 de `FUTURO.md`; no programes nada de las fases 1-3 sin que el usuario lo pida):
+  - Separar `skins.json` en una carpeta por skin.
+  - Una lista central de acciones.
+  - Limpiar los `catch {}` vacíos.
+  - Medir la RAM y el arranque contra c00lgui (316 MB de media).
+  - Un README para GitHub.
