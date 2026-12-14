@@ -28,21 +28,17 @@ namespace Exe
         readonly Dictionary<string, int> bakas = new Dictionary<string, int> { { "Miku", 0 }, { "Teto", 0 }, { "Neru", 0 } };
         int triples, triple, reposo, reaccion, baileEn;
         string popTxt; Color popCol; int popT0, popX;
-        System.Windows.Media.MediaPlayer musica; Image img; string clave = "";
+        readonly MusicaFondo musica = new MusicaFondo("skins\\triplebaka\\cancion.mp3", 0.5); Image img; string clave = "";
         readonly Dictionary<string, Image> caras = new Dictionary<string, Image>();
 
-        double Volumen => Math.Max(0.0, Math.Min(1.0, 0.5 * App.Aj.Volumen / 100.0));
         void MusicaOn(int desde = -1)
         {
             if (!App.Aj.Sonido || Musica.Sonando) return;
-            if (musica == null)
-            {
-                try { var mp = new System.Windows.Media.MediaPlayer(); mp.Open(new Uri(App.Ruta("skins\\triplebaka\\cancion.mp3"))); mp.Volume = Volumen; mp.Play(); musica = mp; } catch { musica = null; return; }
-            }
-            if (desde >= 0) { try { musica.Position = TimeSpan.FromMilliseconds(desde); musica.Play(); } catch { } }
+            musica.On();
+            if (desde >= 0 && musica.Activa) { musica.Posicion = TimeSpan.FromMilliseconds(desde); if (musica.Reproductor != null) { try { musica.Reproductor.Play(); } catch { } } }
         }
-        void MusicaOff() { if (musica != null) { try { musica.Stop(); musica.Close(); } catch { } musica = null; } }
-        double Ms() { if (musica != null) { try { return musica.Position.TotalMilliseconds; } catch { } } return Environment.TickCount; }
+        void MusicaOff() { musica.Off(); }
+        double Ms() { if (musica.Activa) return musica.Posicion.TotalMilliseconds; return Environment.TickCount; }
 
         public override void Entrar() { MusicaOn(); }
         public override void Salir()
@@ -101,16 +97,8 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (musica == null) MusicaOn();
-            else
-            {
-                try
-                {
-                    var mp = musica; if (Math.Abs(mp.Volume - Volumen) > 0.01) mp.Volume = Volumen;
-                    if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
-                }
-                catch { }
-            }
+            else if (!musica.Activa) MusicaOn();
+            else musica.Tick();
             if (baileEn > 0 && ahora >= baileEn) { baileEn = 0; MusicaOn(0); Escena("trio", 16000); }
             else if (fin > 0 && ahora >= fin)
             {
@@ -160,7 +148,7 @@ namespace Exe
         {
             int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
             int n = Escenas[escena];
-            int idx = escena == "trio" && musica != null && triple > 0 ? Math.Max(0, (int)Math.Floor((Ms() - 1000) / 100.0)) : (int)Math.Floor((ahora - t0) / 100.0);
+            int idx = escena == "trio" && musica.Activa && triple > 0 ? Math.Max(0, (int)Math.Floor((Ms() - 1000) / 100.0)) : (int)Math.Floor((ahora - t0) / 100.0);
             idx = ((idx % n) + n) % n;
             var im = Foto(escena, idx);
             if (im != null) g.DrawImage(im, 404, 56, 352, 220);

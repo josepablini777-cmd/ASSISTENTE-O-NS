@@ -16,14 +16,14 @@ namespace Exe
         public override bool TextoHover => true;
 
         class Hit { public int X, Y, T = 14; }
-        bool snApuntando; int snCarga; Point snPos = new Point(95, 75);
-        readonly List<Hit> hits = new List<Hit>();
-        int flash, hitsTotal, dew, lanzadas;
+        // estado que sobrevive al cambio de skin (script-level en c00lgui)
+        static bool snApuntando; static int snCarga; static Point snPos = new Point(95, 75);
+        static readonly List<Hit> hits = new List<Hit>();
+        static int flash, hitsTotal, dew, lanzadas;
         Timer fxTimer, snTimer, humoTimer;
 
         public override void Entrar()
         {
-            snApuntando = false; snCarga = 0; snPos = new Point(95, 75); hits.Clear(); flash = 0; hitsTotal = 0; dew = 0; lanzadas = 0;
             fxTimer = new Timer { Interval = 40 }; fxTimer.Tick += (s, e) => P.Seguro(FxTick);
             snTimer = new Timer { Interval = 100 }; snTimer.Tick += (s, e) => P.Seguro(SnTick);
             humoTimer = new Timer { Interval = 3000 }; humoTimer.Tick += (s, e) => { humoTimer.Stop(); P.Opacity = P.OpacidadBase; };

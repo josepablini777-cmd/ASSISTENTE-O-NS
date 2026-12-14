@@ -19,16 +19,16 @@ namespace Exe
         class Agujero { public double X, Y; public int T = 220; }
         class Duelo { public string Fase = "espera"; public int T, Ini; }
 
-        int balas = 6, disparos, fogonazo, duelosG, duelosP, acc;
-        float rotTambor, tumbX, fase;
-        readonly List<Agujero> agujeros = new List<Agujero>();
-        Duelo duelo;
+        // estado que sobrevive al cambio de skin ($script:balas, disparos, rotTambor, fogonazo, agujeros2, duelo, duelosG/P de c00lgui)
+        static int balas = 6, disparos, fogonazo, duelosG, duelosP; int acc;
+        static float rotTambor, tumbX, fase;
+        static readonly List<Agujero> agujeros = new List<Agujero>();
+        static Duelo duelo;
         Bitmap fondoCache; Size fondoTam;
 
         public override void Entrar()
         {
-            balas = 6; disparos = 0; fogonazo = 0; rotTambor = 0; tumbX = 0; fase = 0; acc = 0; duelosG = 0; duelosP = 0;
-            agujeros.Clear(); duelo = null;
+            acc = 0;
         }
         public override void Salir()
         {

@@ -26,9 +26,9 @@ namespace Exe.Pruebas
             }
             L("captura " + n + "  bocadillo='" + p.Status.Text + "'");
         }
-        static object Priv(object o, string campo) => o.GetType().GetField(campo, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).GetValue(o);
-        static void Priv(object o, string campo, object v) => o.GetType().GetField(campo, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).SetValue(o, v);
-        static void Llama(object o, string m, params object[] a) => o.GetType().GetMethod(m, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).Invoke(o, a);
+        static object Priv(object o, string campo) => o.GetType().GetField(campo, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static).GetValue(o);
+        static void Priv(object o, string campo, object v) => o.GetType().GetField(campo, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static).SetValue(o, v);
+        static void Llama(object o, string m, params object[] a) => o.GetType().GetMethod(m, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static).Invoke(o, a);
         static void Mouse(Control c, string ev, MouseButtons b) =>
             typeof(Control).GetMethod(ev, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, new object[] { new MouseEventArgs(b, 1, 60, 50, 0) });
         static BotonDef Boton() => App.Botones.First(x => !x.Abrir.StartsWith("c00lgui:"));

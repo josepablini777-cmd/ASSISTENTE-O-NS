@@ -15,14 +15,15 @@ namespace Exe
         public override int BordePanel => 4;
         const string FuenteE = "EdmundMcMillen_INTLv4";
 
-        int hp = 400, hpMax = 400, comidos; bool fase2, vivo = true;
-        float fase; int acc;
+        // estado que sobrevive al cambio de skin (los $script:gHP, gMax, gFase2, gVivo, gComidos de c00lgui)
+        static int hp = 400, hpMax = 400, comidos; static bool fase2, vivo = true;
+        static float fase; int acc;
         Timer revTimer;
         Image fondo;
 
         public override void Entrar()
         {
-            hp = 400; hpMax = 400; fase2 = false; vivo = true; comidos = 0; fase = 0; acc = 0;
+            acc = 0;
             fondo = Img(K.S("FondoImg"));
             revTimer = new Timer { Interval = 5000 };
             revTimer.Tick += (s, e) => P.Seguro(Revivir);

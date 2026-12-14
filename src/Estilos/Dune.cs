@@ -17,12 +17,13 @@ namespace Exe
     {
         public override bool TextoHover => true;
 
-        float hambre, fase; int salto, acc;
+        // estado que sobrevive al cambio de skin ($script:hambre, salto, fase de c00lgui)
+        static float hambre, fase; static int salto; int acc;
         Timer hambreTimer;
 
         public override void Entrar()
         {
-            hambre = 0; salto = 0; fase = 0; acc = 0;
+            acc = 0;
             hambreTimer = new Timer { Interval = 4000 };
             hambreTimer.Tick += (s, e) => P.Seguro(HambreTick);
             hambreTimer.Start();

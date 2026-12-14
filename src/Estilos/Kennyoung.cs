@@ -30,7 +30,7 @@ namespace Exe
         static string escena = "tranquilo", antes; static int cambioT, ult = Environment.TickCount, rotas, fx, flash;
         static double energia = 70.0, compania = 60.0, agobio = 0.0, amp = 0.0;
         static readonly Dictionary<string, double> posiciones = new Dictionary<string, double>();
-        static System.Windows.Media.MediaPlayer mus, musVieja; static string musNom = ""; static double desde, fade = 1.0; static int desdeT;
+        static MusicaFondo mus, musVieja; static string musNom = ""; static double desde, fade = 1.0; static int desdeT;
 
         readonly Dictionary<string, Image> imgs = new Dictionary<string, Image>();
         Bitmap fondoBmp; int fondoW, fondoH; int acc;
@@ -51,7 +51,7 @@ namespace Exe
         // ================= música =================
         static void MusicaOff()
         {
-            foreach (var m in new[] { mus, musVieja }) if (m != null) { try { m.Stop(); m.Close(); } catch { } }
+            foreach (var m in new[] { mus, musVieja }) if (m != null) m.Off();
             mus = null; musVieja = null; musNom = "";
         }
         // cambia de canción con un fundido; cada canción sigue por donde se dejó
@@ -60,22 +60,18 @@ namespace Exe
             if (desdeMs == null && mus != null && musNom == nombre) return;
             if (mus != null)
             {
-                try { posiciones[musNom] = mus.Position.TotalMilliseconds; } catch { }
-                if (musVieja != null) { try { musVieja.Stop(); musVieja.Close(); } catch { } }
+                posiciones[musNom] = mus.Posicion.TotalMilliseconds;
+                if (musVieja != null) musVieja.Off();
                 musVieja = mus; mus = null;
             }
             musNom = nombre;
             if (!App.Aj.Sonido || Musica.Sonando) return;
-            try
-            {
-                var mp = new System.Windows.Media.MediaPlayer();
-                mp.Open(new Uri(App.Ruta(@"skins\kennyoung\musica\" + nombre + ".mp3"))); mp.Volume = 0.0;
-                double d = desdeMs ?? (posiciones.TryGetValue(nombre, out var pp) ? pp : 0);
-                desde = 0;
-                if (d > 0) { mp.Position = TimeSpan.FromMilliseconds(d); desde = d; desdeT = Environment.TickCount; }
-                mp.Play(); mus = mp; fade = 0.0;
-            }
-            catch { mus = null; }
+            double d = desdeMs ?? (posiciones.TryGetValue(nombre, out var pp) ? pp : 0);
+            desde = 0;
+            var m = new MusicaFondo(@"skins\kennyoung\musica\" + nombre + ".mp3", 0.45) { Factor = 0.0 };
+            if (d > 0) { m.Inicio = TimeSpan.FromMilliseconds(d); desde = d; desdeT = Environment.TickCount; }
+            m.On();
+            if (m.Activa) { mus = m; fade = 0.0; } else mus = null;
         }
 
         // ================= ánimo =================
@@ -172,28 +168,24 @@ namespace Exe
             else if (!P.Transicion && musNom != Escenas[escena].Musica) PonerMusica(Escenas[escena].Musica, null);
             if (mus != null)
             {
-                try
+                if (fade < 1.0) fade = Math.Min(1.0, fade + 0.05);
+                mus.Factor = fade;
+                if (desde > 0)
                 {
-                    var mp = mus;
-                    if (fade < 1.0) fade = Math.Min(1.0, fade + 0.05);
-                    double vt = Vol * fade; if (Math.Abs(mp.Volume - vt) > 0.01) mp.Volume = vt;
-                    if (desde > 0)
+                    int pasado = ahora - desdeT;
+                    if (pasado > 3000) desde = 0;
+                    else if (mus.Duracion != null)
                     {
-                        int pasado = ahora - desdeT;
-                        if (pasado > 3000) desde = 0;
-                        else if (mp.NaturalDuration.HasTimeSpan)
-                        {
-                            double quiero = desde + pasado;
-                            if (Math.Abs(mp.Position.TotalMilliseconds - quiero) > 250.0) mp.Position = TimeSpan.FromMilliseconds(quiero);
-                        }
+                        double quiero = desde + pasado;
+                        if (Math.Abs(mus.Posicion.TotalMilliseconds - quiero) > 250.0) mus.Posicion = TimeSpan.FromMilliseconds(quiero);
                     }
-                    if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(150)) { mp.Position = TimeSpan.Zero; mp.Play(); }
                 }
-                catch { }
+                mus.Tick();
             }
             if (musVieja != null)
             {
-                try { double v = musVieja.Volume - 0.03; if (v <= 0) { musVieja.Stop(); musVieja.Close(); musVieja = null; } else musVieja.Volume = v; } catch { musVieja = null; }
+                musVieja.Factor -= 0.07;
+                if (musVieja.Factor <= 0) { musVieja.Off(); musVieja = null; } else musVieja.Tick();
             }
             if (amp > 0) amp = Math.Max(0.0, amp - 0.4);
             if (fx > 0) { fx--; if (fx % 8 == 0) Sacudidor.Sacudir(3); }

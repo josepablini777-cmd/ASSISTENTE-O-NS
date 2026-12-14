@@ -7,15 +7,45 @@ namespace Exe
 {
     public class MusicaFondo
     {
-        readonly string rel; readonly double basev; MediaPlayer mp;
+        string rel; double basev; MediaPlayer mp;
         public MusicaFondo(string rutaRelativa, double volumenBase) { rel = rutaRelativa; basev = volumenBase; }
         public bool Activa => mp != null;
-        double Vol => Math.Max(0.0, Math.Min(1.0, basev * App.Aj.Volumen / 100.0));
+        public double Factor = 1.0;   // multiplicador del volumen (p. ej. más baja en un momento del juego, fundidos)
+        double Vol => Math.Max(0.0, Math.Min(1.0, basev * Factor * App.Aj.Volumen / 100.0));
+
+        public string Ruta => rel;
+        public double Base { get { return basev; } set { basev = value; } }
+        public bool Repetir = true;                 // false: no vuelve a empezar al acabar
+        public TimeSpan Inicio = TimeSpan.Zero;     // posición con la que arranca On()
+        public MediaPlayer Reproductor => mp;       // para casos raros (puede ser null)
+        /// el volumen que debería tener ahora
+        public double VolumenActual => Vol;
+        public TimeSpan Posicion
+        {
+            get { try { return mp != null ? mp.Position : TimeSpan.Zero; } catch { return TimeSpan.Zero; } }
+            set { try { if (mp != null) mp.Position = value; } catch { } }
+        }
+        public TimeSpan? Duracion
+        {
+            get { try { return mp != null && mp.NaturalDuration.HasTimeSpan ? (TimeSpan?)mp.NaturalDuration.TimeSpan : null; } catch { return null; } }
+        }
+        public void Reiniciar() { if (mp != null) { try { mp.Position = TimeSpan.Zero; mp.Play(); } catch { } } }
+        /// cambia de canción: misma ruta = no hace nada; si no, para la actual y arranca la nueva (si procede)
+        public void Cambiar(string rutaRelativa)
+        {
+            if (rutaRelativa == rel && mp != null) return;
+            Off(); rel = rutaRelativa; On();
+        }
 
         public void On()
         {
             if (!App.Aj.Sonido || Musica.Sonando || mp != null) return;
-            try { var m = new MediaPlayer(); m.Open(new Uri(App.Ruta(rel))); m.Volume = Vol; m.Play(); mp = m; }
+            try
+            {
+                var m = new MediaPlayer(); m.Open(new Uri(App.Ruta(rel))); m.Volume = Vol;
+                if (Inicio > TimeSpan.Zero) m.Position = Inicio;
+                m.Play(); mp = m;
+            }
             catch { mp = null; }
         }
         public void Off()
@@ -30,7 +60,7 @@ namespace Exe
             try
             {
                 if (Math.Abs(mp.Volume - Vol) > 0.01) mp.Volume = Vol;
-                if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
+                if (Repetir && mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
             }
             catch { }
         }

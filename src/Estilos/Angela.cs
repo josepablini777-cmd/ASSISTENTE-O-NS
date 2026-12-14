@@ -24,7 +24,7 @@ namespace Exe
         static string CaraAct = "main";
         static Brecha Bre;
         static Trabajo Ultimo;
-        static System.Windows.Media.MediaPlayer musica; static string pista = "";
+        static readonly MusicaFondo musica = new MusicaFondo("skins\\angela\\neutral1.mp3", 0.55);
 
         const int Fusion = 4, FinDia = 100, FiltroMax = 44, Trompeta2 = 25000, Trompeta3 = 50000, Conejo = 90000;
         static readonly string[] Neutral = { "neutral1", "neutral1", "neutral1", "neutral2", "neutral2", "neutral3", "neutral3", "neutral4", "neutral4", "neutral4", "neutral4" };
@@ -65,21 +65,9 @@ namespace Exe
         {
             if (!App.Aj.Sonido || Musica.Sonando) return;   // no suena encima del reproductor (como $script:musSonando)
             string p = (Bre != null && Trompeta > 0) ? Aviso[Math.Min(3, Trompeta)] : Neutral[Math.Min(10, Math.Max(0, Nivel))];
-            if (musica != null && pista == p) return;
-            MusicaOff();
-            try
-            {
-                var mp = new System.Windows.Media.MediaPlayer();
-                mp.Open(new Uri(App.Ruta("skins\\angela\\" + p + ".mp3"))); mp.Volume = Volumen; mp.Play();
-                musica = mp; pista = p;
-            }
-            catch { musica = null; pista = ""; }
+            musica.Cambiar("skins\\angela\\" + p + ".mp3");
         }
-        static void MusicaOff()
-        {
-            if (musica != null) { try { musica.Stop(); musica.Close(); } catch { } musica = null; }
-            pista = "";
-        }
+        static void MusicaOff() { musica.Off(); }
 
         // ================= caras =================
         void CaraAg(string c, int ms)
@@ -235,17 +223,8 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (musica == null) MusicaOn();
-            else
-            {
-                try
-                {
-                    var mp = musica;
-                    if (Math.Abs(mp.Volume - Volumen) > 0.01) mp.Volume = Volumen;
-                    if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
-                }
-                catch { }
-            }
+            else if (!musica.Activa) MusicaOn();
+            else musica.Tick();
             if (Bre != null)
             {
                 int dur = ahora - Bre.T0;

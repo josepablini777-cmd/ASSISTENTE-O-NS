@@ -57,7 +57,8 @@ namespace Exe
         static readonly Dictionary<string, List<Trazo>> garabatos = new Dictionary<string, List<Trazo>>();
         static readonly Dictionary<string, Image> carasImg = new Dictionary<string, Image>();
         static Dictionary<string, List<Voz>> voces;
-        static System.Windows.Media.MediaPlayer musica, vozMp;
+        static readonly MusicaFondo musica = new MusicaFondo(@"skins\painter\cancion.mp3", 0.75);
+        static System.Windows.Media.MediaPlayer vozMp;
         static int vozHasta;
         static int Ahora => Environment.TickCount;
         static Pr Reset() { if (pr == null) pr = new Pr(); return pr; }
@@ -83,10 +84,9 @@ namespace Exe
         // ================= música y voces =================
         void MusicaOn()
         {
-            if (!App.Aj.Sonido || Musica.Sonando || musica != null) return;
-            try { var m = new System.Windows.Media.MediaPlayer(); m.Open(new Uri(App.Ruta(@"skins\painter\cancion.mp3"))); m.Volume = Volumen; m.Play(); musica = m; } catch { musica = null; }
+            musica.On();
         }
-        static void MusicaOff() { if (musica != null) { try { musica.Stop(); musica.Close(); } catch { } musica = null; } }
+        static void MusicaOff() { musica.Off(); }
         static void VozOff() { if (vozMp != null) { try { vozMp.Stop(); vozMp.Close(); } catch { } vozMp = null; } vozHasta = 0; }
         static Dictionary<string, List<Voz>> Voces()
         {
@@ -205,16 +205,8 @@ namespace Exe
         {
             var e = Reset(); int ahora = Ahora;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (musica == null) MusicaOn();
-            else
-            {
-                try
-                {
-                    double vt = Volumen * (VozSuena ? 0.3 : 1.0); if (Math.Abs(musica.Volume - vt) > 0.01) musica.Volume = vt;
-                    if (musica.NaturalDuration.HasTimeSpan && musica.Position >= musica.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { musica.Position = TimeSpan.Zero; musica.Play(); }
-                }
-                catch { }
-            }
+            else if (!musica.Activa) MusicaOn();
+            else { musica.Factor = VozSuena ? 0.3 : 1.0; musica.Tick(); }   // baja cuando habla
             e.Ciclo++;
             if (!e.Saludado && !P.Ocupado) { e.Saludado = true; Hablar("hola", false); }
             if (ahora < e.Mina)

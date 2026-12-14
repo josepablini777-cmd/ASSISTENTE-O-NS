@@ -16,7 +16,7 @@ namespace Exe
         // estado que sobrevive al cambio de skin (el $script:vv de c00lgui)
         static double Seda = 6.0, Hambre = 30.0, Confianza = 0.0;
         static int Capullos, Visitas, TrampaT, Mueve = -1, MueveT, Fx;
-        static System.Windows.Media.MediaPlayer musica;
+        static readonly MusicaFondo musica = new MusicaFondo("skins\\velvet\\creeps.mp3", 0.6);
         static BotonDef telarana; static int telas;
         static Timer telTimer;
 
@@ -36,21 +36,8 @@ namespace Exe
             TrampaT = 0; Mueve = -1;
         }
 
-        void MusicaOn()
-        {
-            if (!App.Aj.Sonido || musica != null) return;
-            try
-            {
-                var mp = new System.Windows.Media.MediaPlayer();
-                mp.Open(new Uri(App.Ruta("skins\\velvet\\creeps.mp3"))); mp.Volume = Volumen; mp.Play();
-                musica = mp;
-            }
-            catch { musica = null; }
-        }
-        static void MusicaOff()
-        {
-            if (musica != null) { try { musica.Stop(); musica.Close(); } catch { } musica = null; }
-        }
+        void MusicaOn() { musica.On(); }
+        static void MusicaOff() { musica.Off(); }
         static string Fmt(string f, params object[] a) { try { return string.Format(f ?? "", a); } catch { return f; } }
 
         // ================= telarañas sobre botones =================
@@ -161,17 +148,8 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (musica == null) MusicaOn();
-            else
-            {
-                try
-                {
-                    var mp = musica;
-                    if (Math.Abs(mp.Volume - Volumen) > 0.01) mp.Volume = Volumen;
-                    if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
-                }
-                catch { }
-            }
+            else if (!musica.Activa) MusicaOn();
+            else musica.Tick();
             if (Seda < SedaMax) Seda = Math.Min(SedaMax, Seda + SedaRegen);
             if (TrampaT == 0 && Hambre < 100.0) Hambre = Math.Min(99.9, Hambre + HambreSola);
             if (Confianza > 0.0) Confianza = Math.Max(0.0, Confianza - 0.03);

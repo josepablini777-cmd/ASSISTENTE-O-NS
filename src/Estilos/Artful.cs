@@ -33,18 +33,14 @@ namespace Exe
         string bannerTxt; int bannerT0;
         readonly List<Conf> confeti = new List<Conf>();
         string hudClave = "";
-        System.Windows.Media.MediaPlayer musica; string pista = "";
+        readonly MusicaFondo musica = new MusicaFondo("skins\\artful\\tema.mp3", 0.5);
 
-        double Volumen => Math.Max(0.0, Math.Min(1.0, 0.5 * App.Aj.Volumen / 100.0));
         void MusicaOn()
         {
             if (!App.Aj.Sonido || Musica.Sonando) return;
-            string p = show > 0 ? "skins\\artful\\showtime.mp3" : "skins\\artful\\tema.mp3";
-            if (musica != null && pista == p) return;
-            MusicaOff();
-            try { var mp = new System.Windows.Media.MediaPlayer(); mp.Open(new Uri(App.Ruta(p))); mp.Volume = Volumen; mp.Play(); musica = mp; pista = p; } catch { musica = null; }
+            musica.Cambiar(show > 0 ? "skins\\artful\\showtime.mp3" : "skins\\artful\\tema.mp3");
         }
-        void MusicaOff() { if (musica != null) { try { musica.Stop(); musica.Close(); } catch { } musica = null; } pista = ""; }
+        void MusicaOff() { musica.Off(); }
 
         void Base()
         {
@@ -115,16 +111,8 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             if (!App.Aj.Sonido) MusicaOff();
-            else if (musica == null) MusicaOn();
-            else
-            {
-                try
-                {
-                    var mp = musica; if (Math.Abs(mp.Volume - Volumen) > 0.01) mp.Volume = Volumen;
-                    if (mp.NaturalDuration.HasTimeSpan && mp.Position >= mp.NaturalDuration.TimeSpan - TimeSpan.FromMilliseconds(120)) { mp.Position = TimeSpan.Zero; mp.Play(); }
-                }
-                catch { }
-            }
+            else if (!musica.Activa) MusicaOn();
+            else musica.Tick();
             bool anim = false;
             if (show > 0)
             {
