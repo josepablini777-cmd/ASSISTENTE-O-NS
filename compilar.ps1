@@ -30,6 +30,7 @@ $out = $(if ([IO.Path]::IsPathRooted($Salida)) { $Salida } else { Join-Path $R $
 [void](New-Item -ItemType Directory -Force (Split-Path $out))
 $args2 = @('-nologo', '-nostdlib+', "-target:$(if ($Consola) { 'exe' } else { 'winexe' })", '-langversion:9', '-optimize+', '-debug:portable', '-utf8output', '-nowarn:1701,1702,8632',
     "-out:$out") + @($dlls | ForEach-Object { "-r:$_" })
+$args2 += "-pathmap:$R=."  # sin rutas de este PC dentro del .exe
 if ($Main) { $args2 += "-main:$Main" }
 if (Test-Path "$R\icono.ico") { $args2 += "-win32icon:$R\icono.ico" }
 $rsp = Join-Path $env:TEMP "exe_csc_$PID.rsp"
