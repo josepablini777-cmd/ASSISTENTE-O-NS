@@ -119,6 +119,7 @@ namespace Exe
         // ================= montar la skin (Construir-UI) =================
         public void Construir()
         {
+            FinDiscusion(true);   // cambio de skin: la ventanita del invitado se cierra ya (Fin-Discusion $true)
             try { Es?.Salir(); } catch (Exception ex) { App.Log("Salir " + SkinNombre, ex); }
             Sk = App.Skins[SkinNombre];
             Es = Estilo.Crear(Sk.Estilo);
@@ -660,9 +661,7 @@ namespace Exe
             if (r < 38) { IniciarDiscusion(); return; }                  // discute con otro asistente
             Es.Idle(r);
         }
-        // TODO (fase 1): la ventanita del invitado y las charlas de _charlas.json (Iniciar-Discusion, Abrir-Invitado...).
-        // De momento el personaje dice su opinión de otra skin.
-        public virtual void IniciarDiscusion() { if (!Ocupado) Decir(OpinionAzar(), "abiertos"); }
+        // IniciarDiscusion (clic derecho, idle): src\Panel\Discusion.cs
 
         // ================= ratón: arrastrar el panel y clics en la escena =================
         bool drag; Point p0, f0;
