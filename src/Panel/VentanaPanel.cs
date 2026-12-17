@@ -351,6 +351,13 @@ namespace Exe
             }
             var linea = App.Azar(k.PorApp(item.Nombre));
             if (string.IsNullOrEmpty(linea)) linea = App.Azar(k.Frases);
+            // "El botón YouTube del panel abre aquí" (≡ del navegador mini): sin anuncios, dentro de c00lgui
+            if (App.Aj.YtPanel && YouTube.EsYouTube(Environment.ExpandEnvironmentVariables(item.Abrir)))
+            {
+                YouTube.Mostrar(Environment.ExpandEnvironmentVariables(item.Abrir));
+                Es.AlAbrirApp(item, linea);
+                return;
+            }
             try
             {
                 Process.Start(new ProcessStartInfo(Environment.ExpandEnvironmentVariables(item.Abrir)) { UseShellExecute = true });

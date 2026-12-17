@@ -25,6 +25,9 @@ namespace Exe
         public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal"; public string TalZip = "zip"; public int TalTrozo = 0;
         public string FonArchivo = ""; public bool FonActivo = false; public string FonModo = "cubrir"; public int FonVelocidad = 100; public bool FonPausar = true; public string FonRecientes = "";
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
+        // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
+        // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
+        public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)

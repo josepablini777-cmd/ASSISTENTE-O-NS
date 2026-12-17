@@ -25,6 +25,9 @@ $refDir = $(if ($ref) { $ref.FullName } else { "$env:SystemRoot\Microsoft.NET\Fr
 $wpf = $(if ($ref) { $refDir } else { "$refDir\WPF" })
 $dlls = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms', 'System.Web.Extensions', 'System.Xml', 'System.Net.Http', 'Microsoft.CSharp') | ForEach-Object { "$refDir\$_.dll" }
 $dlls += @('PresentationCore', 'PresentationFramework', 'WindowsBase', 'WindowsFormsIntegration', 'System.Xaml') | ForEach-Object { "$wpf\$_.dll" }
+$dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem') | ForEach-Object { "$refDir\$_.dll" }
+# el navegador mini de YouTube (WebView2 de Microsoft): sus DLL van junto a EXE.exe y solo se cargan al abrirlo
+$dlls += @('Microsoft.Web.WebView2.Core', 'Microsoft.Web.WebView2.WinForms') | ForEach-Object { "$R\$_.dll" }
 $fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { (Resolve-Path $_).Path })
 $out = $(if ([IO.Path]::IsPathRooted($Salida)) { $Salida } else { Join-Path $R $Salida })
 [void](New-Item -ItemType Directory -Force (Split-Path $out))
@@ -40,4 +43,7 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 & $csc[0] $csc[1] -noconfig "@$rsp"
 $cod = $LASTEXITCODE; Remove-Item $rsp -ErrorAction SilentlyContinue
 if ($cod -ne 0) { Write-Host "FALLO al compilar ($cod)"; exit $cod }
+# las DLL de WebView2 tienen que estar junto al .exe (las pruebas van en otra carpeta)
+$dest = Split-Path $out
+if ((Resolve-Path $dest).Path -ne (Resolve-Path $R).Path) { foreach ($d in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll') { Copy-Item "$R\$d" $dest -Force } }
 "compilado: $out  ($([Math]::Round((Get-Item $out).Length / 1KB)) KB, $([Math]::Round($sw.Elapsed.TotalSeconds, 1)) s, $($fuentes.Count) archivos)"

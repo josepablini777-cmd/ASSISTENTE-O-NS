@@ -1,6 +1,6 @@
 # ASSISTENTE-O-NS (EXE): c00lgui en C#
 
-Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 7 herramientas (descargador, música, taller, editor, fondo animado, escáner de virus y DNS sin anuncios).
+Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 8 herramientas (descargador, música, taller, editor, fondo animado, escáner de virus, DNS sin anuncios y YouTube sin anuncios).
 
 - Es el port a C# de **c00lgui**, que estaba en PowerShell: `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`, unas 21.000 líneas en un solo archivo. En GitHub, la versión antigua está en `ASSISTENTE-O-NS-legacy`.
 - La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **público** (desde el 14/12/2026). Todo lo que se sube lo puede ver cualquiera: nada personal en commits ni archivos.
@@ -64,6 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Herramientas\FondoFuentes.cs` | Lo que se pone de fondo: `FuenteFondo` (base), `Animacion` (GIF/imagen, cuadros ya preparados) y `VideoFondo` (MP4 con ffmpeg: `-stream_loop -1`, cuadros BGRA por la salida, un hilo los lee a su ritmo; en pausa deja de leer y ffmpeg se para). La vista previa abre el vídeo pequeño (640x360); al ponerlo de fondo se abre al tamaño de la pantalla (`Grande`) |
 | `Herramientas\Escaner.cs` | Escáner de virus: Defender (`MpCmdRun -Scan -ScanType 3 -File x -DisableRemediation`, sin admin) + VirusTotal por huella (SHA-256, `GET /api/v3/files/{sha}`, clave en `VtClave`, 4 por minuto, caché 7 días en `vt_cache.txt`). Nunca sube archivos. En pruebas, `EXE_VT_URL` = servidor falso |
 | `Herramientas\SinAnuncios.cs` | DNS sin anuncios: un PowerShell como administrador (runas) que guarda cómo estaba (`dns_copia.txt`, solo la primera vez), cambia el DNS de los adaptadores con puerta de enlace, comprueba que internet va (si no, lo deja como estaba) y mira si bloquea doubleclick.net. "COMO ESTABA" restaura la copia. En pruebas, `EXE_DNS_SIMULAR` (sin admin, -WhatIf). La clase NO se llama `Dns` (chocaría con System.Net.Dns) |
+| `Herramientas\YouTube.cs` + `YouTubeVista.cs` | YouTube sin anuncios: navegador mini con **WebView2** (el motor de Edge que trae Windows). Solo YouTube y el inicio de sesión de Google; lo demás se abre en el navegador normal (`Permitido`, `AbrirFuera`). **Capa 1:** uBlock Origin Lite, que se baja solo de GitHub (`releases/latest`, el `.chromium.zip`) a `%LOCALAPPDATA%\ASSISTENTE-O-NS\youtube\ubol\<versión>` y se mira si hay nueva cada 7 días (`YtMirado`). **Capa 2:** `YouTube.Script` (JSON.parse / Response.json / ytInitialPlayerResponse sin `adPlacements`..., CSS de los huecos, vigía que salta el anuncio, quita el aviso de bloqueador, H.264 opcional) + `WebResourceRequested` corta las webs de anuncios (`Cortar`). Minimizado → `MemoryUsageTargetLevel.Low`. Ajustes `Yt*`; `YtPanel` = el botón YouTube del panel abre aquí (en `Lanzar`). En pruebas: `EXE_YT_DIR`, `EXE_YT_MUDO`, `EXE_YT_PRUEBA` (fuera de la pantalla y los enlaces de fuera no se abren) |
 | `Panel\Soltar.cs` | Arrastrar archivos al panel: menú con Taller / Editor / Poner de fondo / Buscar virus. `ActivarSoltar` engancha los controles según aparecen (ControlAdded) |
 | `Nucleo\NoMolestar.cs` | "No molestar" del icono del reloj: `App.Sonido` (= ajuste Sonido y no "no molestar"), sin idle ni globos |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
@@ -114,6 +115,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Skins archivadas:** no salen en el menú, ni en charlas, ni en las opiniones al azar de las demás (`OpinionAzar`). Conservan sus frases.
 - **Sonido de las skins:** mira `App.Sonido`, no `App.Aj.Sonido` (este último es solo el ajuste; `App.Sonido` también respeta "No molestar").
 - **Fondo animado:** necesita `app.manifest` (Windows 8+); sin él, Windows no pinta la ventana detrás de los iconos en 24H2. Nunca mandes 0x052C con (0xD, 0): rompe otros fondos animados. En pruebas, `EXE_FONDO_PRUEBA` la deja enganchada pero fuera de la pantalla. El usuario ya tiene un fondo de vídeo con mpv: la ventana avisa de "otro fondo animado".
+- **WebView2 (YouTube sin anuncios):** sus 3 DLL (`Microsoft.Web.WebView2.Core.dll`, `.WinForms.dll`, `WebView2Loader.dll`, del paquete NuGet `Microsoft.Web.WebView2` 1.0.4402.50; licencia en `WebView2-LICENSE.txt`) van **junto a EXE.exe** y en el repo; `compilar.ps1` las referencia y las copia junto a las pruebas. Solo `YouTubeVista.cs` usa sus tipos (los campos son `Control`/`object`), así el programa abre aunque falten. Es de 64 bits (`WebView2Loader` x64). uBlock (GPL) **no** va en el repo: se baja al abrir. Medido el 18/12/2026 (mismo vídeo, memoria del Administrador de tareas): mini sin uBlock ~484 MB, con uBlock ~559 MB, Edge ~505 MB, Brave ~482 MB; minimizado baja a ~360 MB. Para medir WebView2 usa `GetProcessInfos()` o `Get-Process msedgewebview2` (Win32_Process no ve todos sus procesos).
 - **Errores:** usa `Seguro(() => ...)` en los eventos. Si algo falla, lo apunta en `%TEMP%\exe_errores.txt` y el personaje lo comenta.
 - **Diseño a tamaño base:** todo usa los mismos píxeles que c00lgui y se escala una sola vez.
   - Controles: `G.Escalar`. Fuentes de controles: `G.Fnt`.
@@ -133,6 +135,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaNovedades` (kbps del MP3, botones por uso, ZIP / 7Z y EXTRAER con el 7-Zip del PC, 7-Zip en Descargas, menú de skins y globo del icono).
   - `PruebaFondo` (No molestar y el fondo animado enganchado de verdad al escritorio, pero fuera de la pantalla).
   - `PruebaEscudo` (arrastrar al panel, vídeo de fondo, escáner con un VirusTotal falso en 127.0.0.1, DNS simulado). Nunca pruebes el DNS de verdad ni con un virus de prueba (EICAR): lo hace el usuario.
+  - `PruebaYouTube` (navegador mini: entra en YouTube de verdad, sin sonido y fuera de la pantalla; baja uBlock a una carpeta de prueba; mira las dos capas por separado, enlaces de fuera, H.264, buscar, minimizar y que al cerrar no quede nada). Necesita internet.
   - `PruebaMedir` + `pruebas\medir\medir.ps1`: tiempo de arranque y memoria contra c00lgui.
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
@@ -192,6 +195,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Ajustes > Descargas** (fase 0 "Extensiones", hecho a medias): ver, bajar y borrar el motor y las dos IA. Falta: Actualizar, la versión de cada una, el espacio total y "Actualizar todo".
 - **No molestar** (icono del reloj: 30 min / 1 h / 2 h / hasta que lo quite) y **fondo animado** (botón Fondos), 17/12/2026. Sin comprobar con los ojos en el escritorio de verdad (lo mira el usuario).
 - **Vídeos de fondo, arrastrar al panel, escáner de virus y DNS sin anuncios** (18/12/2026). Sin probar de verdad: cambiar el DNS (necesita administrador: lo prueba el usuario) y VirusTotal real (falta su clave).
+- **YouTube sin anuncios** (navegador mini, 18/12/2026): `PruebaYouTube` 0 fallos (con uBlock y solo con la capa de c00lgui, el vídeo suena sin anuncio). Sin probar: iniciar sesión con Google, la pantalla completa y el sonido (lo mira el usuario).
 - **Kennyoung archivado** (lo pidió el usuario) y casilla "Sonidos que salen solos".
 - **Medido el 14/12/2026** (`pruebas\medir\medir.ps1`: las dos versiones fuera de la pantalla, sin sonido ni intros, skin c00lgui; memoria = la que se ve en el Administrador de tareas):
   | | c00lgui (PowerShell) | EXE (C#) |
