@@ -14,6 +14,8 @@ namespace Exe
         public static readonly Random Rnd = new Random();
         public static float K = 1.2f;              // escala de la pantalla × tamaño elegido (como $script:K)
         public static float DpiBase = 1f;
+        // ¿puede sonar algo de las skins? (el ajuste Sonido, y que no esté puesto "No molestar")
+        public static bool Sonido => Aj.Sonido && !NoMolestar.Activo;
         public static Ajustes Aj;
         public static Dictionary<string, Skin> Skins;      // en el orden del archivo
         public static List<string> OrdenSkins;

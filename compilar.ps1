@@ -33,6 +33,7 @@ $args2 = @('-nologo', '-nostdlib+', "-target:$(if ($Consola) { 'exe' } else { 'w
 $args2 += "-pathmap:$R=."  # sin rutas de este PC dentro del .exe
 if ($Main) { $args2 += "-main:$Main" }
 if (Test-Path "$R\icono.ico") { $args2 += "-win32icon:$R\icono.ico" }
+if (Test-Path "$R\app.manifest") { $args2 += "-win32manifest:$R\app.manifest" }   # Windows 8+ (para el fondo animado)
 $rsp = Join-Path $env:TEMP "exe_csc_$PID.rsp"
 [IO.File]::WriteAllLines($rsp, @($args2 + $fuentes | ForEach-Object { '"' + $_ + '"' }))
 $sw = [Diagnostics.Stopwatch]::StartNew()

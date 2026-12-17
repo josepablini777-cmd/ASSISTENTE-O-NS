@@ -210,7 +210,7 @@ namespace Exe
         // dice una frase suya del juego; false si no hay de ese tipo, no hay sonido o ya está hablando
         bool Hablar(string cat, bool fijo)
         {
-            if (!App.Aj.Sonido || VozSuena) return false;
+            if (!App.Sonido || VozSuena) return false;
             var v = Voces(); if (!v.ContainsKey(cat)) return false;
             var x = v[cat][Rnd.Next(v[cat].Count)];
             try
@@ -308,7 +308,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             var e = Reset(); int ahora = Ahora;
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) MusicaOn();
             else { musica.Factor = VozSuena ? 0.3 : 1.0; musica.Tick(); }   // baja cuando habla
             e.Ciclo++;

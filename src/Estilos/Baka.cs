@@ -33,7 +33,7 @@ namespace Exe
 
         void MusicaOn(int desde = -1)
         {
-            if (!App.Aj.Sonido || Musica.Sonando) return;
+            if (!App.Sonido || Musica.Sonando) return;
             musica.On();
             if (desde >= 0 && musica.Activa) { musica.Posicion = TimeSpan.FromMilliseconds(desde); if (musica.Reproductor != null) { try { musica.Reproductor.Play(); } catch { } } }
         }
@@ -211,7 +211,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             int ahora = Environment.TickCount;
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) { if (biT0 == 0) MusicaOn(); }   // durante la intro no empieza antes de tiempo
             else musica.Tick();
             if (baileEn > 0 && ahora >= baileEn) { baileEn = 0; MusicaOn(0); Escena("trio", 16000); }

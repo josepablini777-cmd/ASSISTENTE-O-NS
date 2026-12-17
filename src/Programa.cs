@@ -21,6 +21,7 @@ namespace Exe
             Bandeja.Crear();
             // --segundo-plano = al encender el ordenador: solo el icono junto al reloj, sin aviso ni intro
             if (Array.IndexOf(args, "--segundo-plano") >= 0) p.EsconderAlArrancar(); else p.Show();
+            Escritorio.AlArrancar();   // si había un fondo animado puesto, vuelve
             var ctx = new ApplicationContext();
             p.FormClosed += (s, e) => { Bandeja.Quitar(); ctx.ExitThread(); };
             Application.Run(ctx);

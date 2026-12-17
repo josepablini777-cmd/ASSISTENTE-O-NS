@@ -44,7 +44,7 @@ namespace Exe
         // música: la canción del nivel de emoción actual (si ya suena, no la corta)
         void MusicaOn()
         {
-            if (!App.Aj.Sonido || Musica.Sonando) return;
+            if (!App.Sonido || Musica.Sonando) return;
             string p = Canciones[Math.Min(5, Math.Max(0, e.Nivel))];
             if (musica != null && pista == p) return;
             MusicaOff(); musica = new MusicaFondo(p, 0.6); musica.On(); pista = p;
@@ -167,7 +167,7 @@ namespace Exe
         {
             int ahora = Environment.TickCount;
             // la música: se repite al acabar, sigue el volumen y se calla si quitas el sonido
-            if (!App.Aj.Sonido) MusicaOff(); else if (musica == null) MusicaOn(); else musica.Tick();
+            if (!App.Sonido) MusicaOff(); else if (musica == null) MusicaOn(); else musica.Tick();
             // si no abres nada en un rato, la emoción baja un nivel (y la música se calma)
             if (e.Nivel > 0 && ahora - e.Ultima > Bajar) { e.Nivel--; e.Puntos = 0; e.Ultima = ahora; MusicaOn(); }
             // los toques se olvidan solos; el ánimo se recupera despacio (si está hundida no)

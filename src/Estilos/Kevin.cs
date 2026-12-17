@@ -503,7 +503,7 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1 && App.Aj.Sonido && !Musica.Sonando) PzPolka();
+                if (p == 1 && App.Sonido && !Musica.Sonando) PzPolka();
                 if (p == 18 || p == 24 || p == 30 || p == 36) Sonido("nam");
                 if (p == 48) Sonido("grito");
                 if (p == 76) Sonido("ding");

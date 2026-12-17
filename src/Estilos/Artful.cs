@@ -37,7 +37,7 @@ namespace Exe
 
         void MusicaOn()
         {
-            if (!App.Aj.Sonido || Musica.Sonando) return;
+            if (!App.Sonido || Musica.Sonando) return;
             musica.Cambiar(show > 0 ? "skins\\artful\\showtime.mp3" : "skins\\artful\\tema.mp3");
         }
         void MusicaOff() { musica.Off(); }
@@ -230,7 +230,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             int ahora = Environment.TickCount;
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) { if (!aiGuardia) MusicaOn(); }
             else musica.Tick();
             bool anim = false;

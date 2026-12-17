@@ -150,7 +150,7 @@ namespace Exe
         // ================= música =================
         void MusicaOn()
         {
-            if (!App.Aj.Sonido || Musica.Sonando) return;   // no suena encima del reproductor (como $script:musSonando)
+            if (!App.Sonido || Musica.Sonando) return;   // no suena encima del reproductor (como $script:musSonando)
             string p = (Bre != null && Trompeta > 0) ? Aviso[Math.Min(3, Trompeta)] : Neutral[Math.Min(10, Math.Max(0, Nivel))];
             musica.Cambiar("skins\\angela\\" + p + ".mp3");
         }
@@ -309,7 +309,7 @@ namespace Exe
         void Paso()
         {
             int ahora = Environment.TickCount;
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) MusicaOn();
             else musica.Tick();
             if (Bre != null)

@@ -655,7 +655,7 @@ namespace Exe
         // ================= frases sueltas, discusiones =================
         void IdleTick()
         {
-            if (Ocupado || ModoSkins || Discutiendo) return;
+            if (Ocupado || ModoSkins || Discutiendo || NoMolestar.Activo) return;
             Sonidos.Azar = true;
             try { IdleReaccion(); } finally { Sonidos.Azar = false; }
         }

@@ -65,7 +65,7 @@ namespace Exe
                 musVieja = mus; mus = null;
             }
             musNom = nombre;
-            if (!App.Aj.Sonido || Musica.Sonando) return;
+            if (!App.Sonido || Musica.Sonando) return;
             double d = desdeMs ?? (posiciones.TryGetValue(nombre, out var pp) ? pp : 0);
             desde = 0;
             var m = new MusicaFondo(@"skins\kennyoung\musica\" + nombre + ".mp3", 0.45) { Factor = 0.0 };
@@ -164,7 +164,7 @@ namespace Exe
                 if (quiere != escena && (ahora - cambioT) > CambioMin) Cambiar(quiere);
             }
             // la música: la de su escena (con fundido), sigue el volumen y se repite al acabar
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!P.Transicion && musNom != Escenas[escena].Musica) PonerMusica(Escenas[escena].Musica, null);
             if (mus != null)
             {

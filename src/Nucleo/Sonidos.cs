@@ -12,7 +12,7 @@ namespace Exe
         public static int Ultimo;   // cuándo sonó el último (algunas skins no hablan encima de otro sonido)
         // true mientras pasa algo que ha salido solo (frase suelta, charla que ha empezado sola): con el ajuste SonidosAzar apagado, no suena
         public static bool Azar;
-        public static bool Mudo => !App.Aj.Sonido || (Azar && !App.Aj.SonidosAzar);
+        public static bool Mudo => !App.Sonido || (Azar && !App.Aj.SonidosAzar);
         public static void Sistema(SystemSound s) { if (Mudo) return; try { s.Play(); } catch { } }
 
         public static void De(string skin, string clave)

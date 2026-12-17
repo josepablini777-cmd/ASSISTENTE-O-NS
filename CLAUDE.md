@@ -1,6 +1,6 @@
 # ASSISTENTE-O-NS (EXE): c00lgui en C#
 
-Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 4 herramientas (descargador, música, taller, editor).
+Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 5 herramientas (descargador, música, taller, editor y fondo animado).
 
 - Es el port a C# de **c00lgui**, que estaba en PowerShell: `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`, unas 21.000 líneas en un solo archivo. En GitHub, la versión antigua está en `ASSISTENTE-O-NS-legacy`.
 - La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **público** (desde el 14/12/2026). Todo lo que se sube lo puede ver cualquiera: nada personal en commits ni archivos.
@@ -60,6 +60,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Panel\Roto.cs` | "Algo se ha roto": `AlgoRoto()` (como mucho cada 15 s) → `Estilo.AlRomperse()`, con una frase por estilo |
 | `Panel\Descargas.cs` | Ajustes > Descargas: motor de vídeos (yt-dlp, ffmpeg, deno) e IA "fondo" (Taller) y "voz" (Editor). Ver si están y cuánto ocupan, bajarlos (abre la herramienta que lo instala: `Descargador.InstalarMotor()`, `Taller.InstalarKit(kit)`) o borrarlos (segundo clic para confirmar; la base de Python de `herramientas\ia` se va con la última IA). En pruebas, `EXE_MOTOR` apunta a una carpeta falsa |
 | `Panel\PorUso.cs` + `Nucleo\Usos.cs` | Botones ordenados por uso (ajuste `OrdenBotones` = mano/uso). Los clics van a `usos.txt` (por días, solo cuentan 30). `BotonesEnOrden()` da el orden; el nuevo solo se aplica con el ratón fuera del panel (`RevisarOrden`, cada segundo) |
+| `Herramientas\Fondo.cs` + `FondoEscritorio.cs` | Fondo animado ("wallpap3r", como Wallpaper Engine): un GIF o imagen detrás de los iconos del escritorio. `Fondo` = la ventana; `Escritorio` = la ventana hija pegada al escritorio (ver el comentario de arriba del archivo: Progman, 0x052C, 24H2); `Animacion` = los cuadros del GIF ya preparados. Se recuerda en `FonActivo`/`FonArchivo` y vuelve al arrancar (`Escritorio.AlArrancar`). Se pausa si no se ve (`MotivoParaPausar`) |
+| `Nucleo\NoMolestar.cs` | "No molestar" del icono del reloj: `App.Sonido` (= ajuste Sonido y no "no molestar"), sin idle ni globos |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
 | `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |
 | `Herramientas\` | `Comun.cs` (`Herramientas`, `Tema`, `HBoton`, `Motor`, `Util`...), `Descargador.cs`, `Musica.cs`, `Taller.cs`, `Editor.cs` + `EditorLienzo.cs`. Cada herramienta es una clase estática con `Mostrar(...)` y `CerrarTodo()` . `Siete.cs`: 7-Zip para el Taller (ZIP / 7Z y EXTRAER): usa el del PC si lo hay; si no, lo baja de GitHub (versión fija 26.06 con su SHA-256) a `herramientas\7zip` |
@@ -106,6 +108,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Estado que sobrevive al cambiar de skin:** en c00lgui eran variables `$script:`. Aquí van en campos `static` (ver Guillotina, Zodiac, Mikaela, Dune).
 - **Sonidos que salen solos:** el ajuste `SonidosAzar` los apaga. "Salir solo" = mientras `Sonidos.Azar` es true: lo pone `IdleTick` (frases sueltas, `Es.Idle`, glitch) y las charlas que empezaron por idle. Todo sonido pasa por `Sonidos.De`, `Sonidos.Archivo` o `Sonidos.Sistema` (los de Windows), que lo miran con `Sonidos.Mudo`. No llames a `SystemSounds...Play()` directamente.
 - **Skins archivadas:** no salen en el menú, ni en charlas, ni en las opiniones al azar de las demás (`OpinionAzar`). Conservan sus frases.
+- **Sonido de las skins:** mira `App.Sonido`, no `App.Aj.Sonido` (este último es solo el ajuste; `App.Sonido` también respeta "No molestar").
+- **Fondo animado:** necesita `app.manifest` (Windows 8+); sin él, Windows no pinta la ventana detrás de los iconos en 24H2. Nunca mandes 0x052C con (0xD, 0): rompe otros fondos animados. En pruebas, `EXE_FONDO_PRUEBA` la deja enganchada pero fuera de la pantalla. El usuario ya tiene un fondo de vídeo con mpv: la ventana avisa de "otro fondo animado".
 - **Errores:** usa `Seguro(() => ...)` en los eventos. Si algo falla, lo apunta en `%TEMP%\exe_errores.txt` y el personaje lo comenta.
 - **Diseño a tamaño base:** todo usa los mismos píxeles que c00lgui y se escala una sola vez.
   - Controles: `G.Escalar`. Fuentes de controles: `G.Fnt`.
@@ -123,6 +127,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaDescargador`, `PruebaMusica`, `PruebaTaller`, `PruebaEditor`.
   - `PruebaDescargas` (Ajustes > Descargas, sonidos que salen solos, archivadas).
   - `PruebaNovedades` (kbps del MP3, botones por uso, ZIP / 7Z y EXTRAER con el 7-Zip del PC, 7-Zip en Descargas, menú de skins y globo del icono).
+  - `PruebaFondo` (No molestar y el fondo animado enganchado de verdad al escritorio, pero fuera de la pantalla).
   - `PruebaMedir` + `pruebas\medir\medir.ps1`: tiempo de arranque y memoria contra c00lgui.
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
@@ -180,6 +185,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - **`EXE_UNICO`** da otro nombre al candado de "solo uno abierto". Ponlo en toda prueba que llame a `Bandeja.SoyElPrimero()`: si no, choca con el programa que el usuario tenga abierto (y le saca el panel en la pantalla).
   - El menú del icono tiene "Cambiar de skin" (un submenú por grupo, sin las archivadas; `SkinDesdeBandeja`). Con el panel escondido, lo que acaba (descargas, taller) sale en un globo (`Bandeja.Globo`, desde `Gratis.Avisar`).
 - **Ajustes > Descargas** (fase 0 "Extensiones", hecho a medias): ver, bajar y borrar el motor y las dos IA. Falta: Actualizar, la versión de cada una, el espacio total y "Actualizar todo".
+- **No molestar** (icono del reloj: 30 min / 1 h / 2 h / hasta que lo quite) y **fondo animado** (botón Fondos), 17/12/2026. Sin comprobar con los ojos en el escritorio de verdad (lo mira el usuario).
 - **Kennyoung archivado** (lo pidió el usuario) y casilla "Sonidos que salen solos".
 - **Medido el 14/12/2026** (`pruebas\medir\medir.ps1`: las dos versiones fuera de la pantalla, sin sonido ni intros, skin c00lgui; memoria = la que se ve en el Administrador de tareas):
   | | c00lgui (PowerShell) | EXE (C#) |
@@ -198,5 +204,6 @@ El plan entero está en **`FUTURO.md`** (para Claude) y en `C:\Users\josea\Downl
 - **Fase 1: hecha** (#1, #2 kbps del MP3, #3 botones por uso, #4, #5, #6 ZIP / 7Z y EXTRAER). Solo le falta al #4 que el icono sea el de la skin.
 - **Fase 2 (medias):** #7 escáner de virus, #8 DNS sin anuncios, #9 personaje sentado en la barra de tareas, #10 hablar con los personajes con IA, #11 comandos de voz.
 - **Fase 3 (difíciles):** #14 la IA hace cosas en el panel (MCP), #12 IA local, #13 NPU, #15 asset ripper, #16 SDK para modders.
-- **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, "no molestar", tecla rápida, arrastrar archivos al panel, README, copia de seguridad.
+- **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, tecla rápida, arrastrar archivos al panel, copia de seguridad. Hechas: "no molestar", README.
+- **Fondo animado, siguiente paso posible:** vídeos (MP4) de fondo; ahora solo GIF e imágenes.
 - **Limpieza:** los `catch {}` vacíos (errores que se callan).

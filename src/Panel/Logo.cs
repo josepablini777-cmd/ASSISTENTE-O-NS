@@ -175,7 +175,7 @@ namespace Exe
                 if (p == 1)
                 {
                     smT0 = Environment.TickCount;
-                    if (App.Aj.Sonido)
+                    if (App.Sonido)
                         try
                         {
                             smAudio = new System.Windows.Media.MediaPlayer();
@@ -259,7 +259,7 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { try { if (App.Aj.Sonido) new System.Media.SoundPlayer(App.Ruta(@"skins\logo\logo.wav")).Play(); } catch { } }
+                if (p == 1) { try { if (App.Sonido) new System.Media.SoundPlayer(App.Ruta(@"skins\logo\logo.wav")).Play(); } catch { } }
             };
             IntroOverlay(130, pintar, alTick, ""); IDelPanel = true;
         }

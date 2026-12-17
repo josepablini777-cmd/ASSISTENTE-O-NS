@@ -39,7 +39,7 @@ namespace Exe
 
         public void On()
         {
-            if (!App.Aj.Sonido || Musica.Sonando || mp != null) return;
+            if (!App.Sonido || Musica.Sonando || mp != null) return;
             try
             {
                 var m = new MediaPlayer(); m.Open(new Uri(App.Ruta(rel))); m.Volume = Vol;
@@ -55,7 +55,7 @@ namespace Exe
         /// llamar cada tick: arranca, ajusta el volumen, repite al acabar, o se calla
         public void Tick()
         {
-            if (!App.Aj.Sonido) { Off(); return; }
+            if (!App.Sonido) { Off(); return; }
             if (mp == null) { On(); return; }
             try
             {

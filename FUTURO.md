@@ -285,8 +285,9 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | Idea | Dificultad | Notas |
 |---|---|---|
 | Skin al azar al abrir | 🟢 | casilla en Ajustes |
-| "No molestar" desde el icono del reloj | 🟢 | calla frases y sonidos 1 hora (para jugar) |
+| ✅ "No molestar" desde el icono del reloj | 🟢 | hecho: 30 min, 1 h, 2 h o hasta que lo quites |
+| ✅ Fondo animado (como Wallpaper Engine) | 🟡 | hecho: GIF e imágenes detrás de los iconos, se pausa si no se ve; falta: vídeos |
 | Tecla para enseñar/esconder el panel | 🟢 | `RegisterHotKey`, por ejemplo Ctrl+Alt+C |
 | Arrastrar un archivo al panel | 🟢 | vídeo/foto → Taller o Editor |
-| README para GitHub | 🟢 | con capturas de las skins |
+| ✅ README para GitHub | 🟢 | hecho (v8.0) |
 | Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |

@@ -128,7 +128,7 @@ namespace Exe
         // In-Sonar: suena un archivo suelto de la intro (SALTAR lo corta)
         void InSonar(string ruta, double vol)
         {
-            if (!App.Aj.Sonido) return;
+            if (!App.Sonido) return;
             try
             {
                 var mp = new System.Windows.Media.MediaPlayer(); mp.Open(new Uri(App.Ruta(ruta)));

@@ -76,7 +76,18 @@ namespace Exe
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
             // la primera vez sale el aviso de epilepsia (por el evento Shown) y luego el arranque; si no, solo saluda
-            if (!primera) Decir(MensajeEntrada(null), "abiertos");
+            if (!primera) Decir(NoMolestar.Activo ? FraseNoMolestar() : MensajeEntrada(null), "abiertos");
+        }
+
+        public string TextoBocadillo => twTexto ?? "";   // la última frase (para las pruebas)
+        public static string FraseNoMolestar() => $"No molestar {NoMolestar.Hasta}: ni hablo solo ni hago ruido. Lo quitas desde el icono del reloj.";
+
+        /// al poner "No molestar": corta la charla y lo que esté sonando (la música de la skin se calla sola en su Tick)
+        public void CallarYa()
+        {
+            if (Discutiendo) FinDiscusion(true);
+            Sonidos.Callar();
+            if (!Escondido && !Ocupado) Decir(FraseNoMolestar());
         }
 
         /// cambiar de skin desde el menú del icono. Escondido: se pone y se enseña el panel; a la vista: como en el menú Skins
@@ -115,16 +126,31 @@ namespace Exe
             skins.DropDownItems.Add("...");
             skins.DropDownOpening += (s, e) => Seguro(() => LlenarSkins(skins));
             m.Items.Add(skins);
+            // no molestar: un rato sin frases sueltas, charlas que empiezan solas, sonidos ni globos
+            var nm = new ToolStripMenuItem("No molestar");
+            foreach (var (txt, min) in new[] { ("30 minutos", 30), ("1 hora", 60), ("2 horas", 120), ("Hasta que lo quite", 0) })
+            { var mm = min; nm.DropDownItems.Add(txt, null, (s, e) => Seguro(() => NoMolestar.Poner(mm))); }
+            nm.DropDownItems.Add(new ToolStripSeparator());
+            var quitarNm = new ToolStripMenuItem("Quitar", null, (s, e) => Seguro(NoMolestar.Quitar));
+            nm.DropDownItems.Add(quitarNm);
+            nm.DropDownOpening += (s, e) => quitarNm.Enabled = NoMolestar.Activo;
+            m.Opening += (s, e) => { nm.Checked = NoMolestar.Activo; nm.Text = NoMolestar.Activo ? "No molestar (" + NoMolestar.Hasta + ")" : "No molestar"; };
+            m.Items.Add(nm);
+            NoMolestarMenu = nm;
+            NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? "ASSISTENTE-O-NS · no molestar" : "ASSISTENTE-O-NS"; };
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
             m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
             m.Items.Add("Editor", null, (s, e) => Seguro(() => Editor.Mostrar()));
+            m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Salir", null, (s, e) => App.Panel?.Salir());
             ni.ContextMenuStrip = m;
             ni.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) App.Panel?.Reaparecer(); };
         }
+
+        public static ToolStripMenuItem NoMolestarMenu;   // para las pruebas
 
         static void LlenarSkins(ToolStripMenuItem menu)
         {
@@ -148,7 +174,7 @@ namespace Exe
         public static void Globo(string texto)
         {
             var p = App.Panel;
-            if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido) return;
+            if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido || NoMolestar.Activo) return;
             UltimoGlobo = texto;
             if (ni == null || !ni.Visible) return;
             try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
@@ -157,7 +183,7 @@ namespace Exe
 
         public static void AvisarUnaVez(string texto)
         {
-            if (ni == null || avisado || !ni.Visible) return;
+            if (ni == null || avisado || !ni.Visible || NoMolestar.Activo) return;
             avisado = true;
             try { ni.ShowBalloonTip(4000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
         }

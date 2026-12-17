@@ -731,7 +731,7 @@ namespace Exe
         static void CallarSkins() => LlamarEstilo("MusicaOff");
         static void DevolverSkin()
         {
-            if (!Aj.Sonido || sonando || App.Panel == null || App.Panel.Transicion) return;
+            if (!App.Sonido || sonando || App.Panel == null || App.Panel.Transicion) return;
             LlamarEstilo("MusicaOn");
         }
 

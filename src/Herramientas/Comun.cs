@@ -33,6 +33,7 @@ namespace Exe
                 case "descargador": Descargador.Mostrar(); return "Descargador de vídeos abierto. Pega un enlace y dale a DESCARGAR.";
                 case "musica": Musica.Mostrar(); return Musica.Sonando ? "Ahí tienes el reproductor. Sigue sonando lo tuyo." : "Reproductor de música abierto. Elige una carpeta y dale al ▶.";
                 case "editor": Editor.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
+                case "fondos": Fondo.Mostrar(); return "Fondo animado: elige un GIF y ponlo detrás de los iconos del escritorio.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
         }
@@ -47,6 +48,7 @@ namespace Exe
                 (() => Musica.Ventana, Musica.Mostrar),
                 (() => Taller.Ventana, () => Taller.Mostrar()),
                 (() => Editor.V, () => Editor.Mostrar()),
+                (() => Fondo.Ventana, Fondo.Mostrar),
             };
             foreach (var (ventana, mostrar) in lista)
             {
@@ -70,7 +72,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo })
+            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, Fondo.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }

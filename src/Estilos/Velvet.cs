@@ -270,7 +270,7 @@ namespace Exe
         void Paso()
         {
             int ahora = Environment.TickCount;
-            if (!App.Aj.Sonido) MusicaOff();
+            if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) MusicaOn();
             else musica.Tick();
             if (Seda < SedaMax) Seda = Math.Min(SedaMax, Seda + SedaRegen);

@@ -127,7 +127,7 @@ namespace Exe
                 if (wiSaltar || WiMs() >= wiMs) { WiTerminar(); if (P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1; }
             };
             wiT0 = Environment.TickCount;
-            if (App.Aj.Sonido)
+            if (App.Sonido)
             {
                 try
                 {
