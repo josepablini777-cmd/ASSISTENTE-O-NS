@@ -111,8 +111,8 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 
 | # | Idea | Dificultad | Depende de |
 |---|---|---|---|
-| 7 | Escáner de virus | 🟡 | 6 (combo) |
-| 8 | DNS que bloquea anuncios (tipo AdGuard) | 🟡 | – |
+| 7 | ✅ Escáner de virus (Defender + VirusTotal por huella) | 🟡 | 6 (combo) |
+| 8 | ✅ DNS que bloquea anuncios (método A, con COMO ESTABA) | 🟡 | – |
 | 9 | Personaje sentado encima de la barra de tareas | 🟡 | 4 |
 | 10 | Hablar con los personajes con IA por API | 🟡 | – |
 | 11 | Comandos de voz | 🟡 | lista de acciones |
@@ -286,8 +286,8 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 |---|---|---|
 | Skin al azar al abrir | 🟢 | casilla en Ajustes |
 | ✅ "No molestar" desde el icono del reloj | 🟢 | hecho: 30 min, 1 h, 2 h o hasta que lo quites |
-| ✅ Fondo animado (como Wallpaper Engine) | 🟡 | hecho: GIF e imágenes detrás de los iconos, se pausa si no se ve; falta: vídeos |
+| ✅ Fondo animado (como Wallpaper Engine) | 🟡 | hecho: GIF e imágenes detrás de los iconos, se pausa si no se ve; hecho también con vídeos MP4 |
 | Tecla para enseñar/esconder el panel | 🟢 | `RegisterHotKey`, por ejemplo Ctrl+Alt+C |
-| Arrastrar un archivo al panel | 🟢 | vídeo/foto → Taller o Editor |
 | ✅ README para GitHub | 🟢 | hecho (v8.0) |
+| ✅ Arrastrar un archivo al panel | 🟢 | hecho: menú Taller / Editor / Poner de fondo / Buscar virus |
 | Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |

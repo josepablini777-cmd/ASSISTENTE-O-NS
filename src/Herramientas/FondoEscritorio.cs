@@ -30,117 +30,6 @@ using System.Windows.Forms;
 
 namespace Exe
 {
-    // ---------------- un GIF (o una imagen) listo para pintar ----------------
-    public class Animacion : IDisposable
-    {
-        public string Ruta;
-        public int W, H, Cuadros;
-        public int[] Ms;                 // cuánto dura cada cuadro
-        public long Bytes;               // memoria de los cuadros guardados
-        public bool EnVivo;              // demasiado grande para guardar todos los cuadros: se sacan del GIF al vuelo
-        public bool Liberada { get; private set; }
-        readonly List<Bitmap> cache = new List<Bitmap>();
-        Image gif; MemoryStream datos; int actualVivo = -1;
-        const long Tope = 350L << 20;    // como mucho ~350 MB de cuadros en memoria
-
-        public static readonly string[] Validas = { ".gif", ".png", ".jpg", ".jpeg", ".jfif", ".bmp", ".tif", ".tiff" };
-
-        public static Animacion Cargar(string ruta)
-        {
-            var a = new Animacion { Ruta = ruta };
-            a.datos = new MemoryStream(File.ReadAllBytes(ruta));   // en memoria: el archivo no se queda bloqueado
-            a.gif = Image.FromStream(a.datos);
-            a.W = a.gif.Width; a.H = a.gif.Height;
-            int n = 1;
-            try { if (a.gif.FrameDimensionsList.Contains(FrameDimension.Time.Guid)) n = Math.Max(1, a.gif.GetFrameCount(FrameDimension.Time)); } catch { }
-            a.Cuadros = n;
-            a.Ms = new int[n];
-            int[] cent = null;
-            try
-            {
-                var pi = a.gif.GetPropertyItem(0x5100);   // tiempos del GIF, en centésimas, 4 bytes por cuadro
-                cent = new int[n];
-                for (int i = 0; i < n && i * 4 + 3 < pi.Value.Length; i++) cent[i] = BitConverter.ToInt32(pi.Value, i * 4);
-            }
-            catch { }
-            // como los navegadores: 0 o 1 centésima = 10 centésimas (si no, hay GIF que irían a toda pastilla)
-            for (int i = 0; i < n; i++) { int c = cent != null ? cent[i] : 10; a.Ms[i] = (c <= 1 ? 10 : c) * 10; }
-            long porCuadro = (long)a.W * a.H * 4;
-            a.EnVivo = n > 1 && porCuadro * n > Tope;
-            if (!a.EnVivo)
-            {
-                for (int i = 0; i < n; i++) { a.Seleccionar(i); a.cache.Add(a.Copia()); }
-                a.Bytes = porCuadro * n;
-                a.gif.Dispose(); a.gif = null; a.datos.Dispose(); a.datos = null;   // ya no hacen falta
-            }
-            else a.Bytes = porCuadro;
-            return a;
-        }
-        void Seleccionar(int i) { if (Cuadros > 1) gif.SelectActiveFrame(FrameDimension.Time, i); }
-        // copia en 32bppPArgb: el formato que GDI+ pinta más rápido
-        Bitmap Copia()
-        {
-            var b = new Bitmap(W, H, PixelFormat.Format32bppPArgb);
-            using (var g = Graphics.FromImage(b)) { g.CompositingMode = CompositingMode.SourceCopy; g.DrawImage(gif, 0, 0, W, H); }
-            return b;
-        }
-        Bitmap vivo;
-        public Image Cuadro(int i)
-        {
-            i = Math.Max(0, Math.Min(Cuadros - 1, i));
-            if (!EnVivo) return cache[i];
-            if (i != actualVivo) { Seleccionar(i); vivo?.Dispose(); vivo = Copia(); actualVivo = i; }
-            return vivo;
-        }
-        public double Segundos => Ms.Sum() / 1000.0;
-        public void Dispose()
-        {
-            Liberada = true;
-            foreach (var b in cache) b.Dispose();
-            cache.Clear(); vivo?.Dispose(); vivo = null;
-            gif?.Dispose(); gif = null; datos?.Dispose(); datos = null;
-        }
-
-        /// dónde va la imagen dentro de un hueco, según el ajuste: cubrir / ajustar / estirar / centrar
-        public static (RectangleF dst, RectangleF src) Encajar(int w, int h, RectangleF hueco, string modo)
-        {
-            var src = new RectangleF(0, 0, w, h);
-            switch (modo)
-            {
-                case "estirar": return (hueco, src);
-                case "centrar": return (new RectangleF(hueco.X + (hueco.Width - w) / 2f, hueco.Y + (hueco.Height - h) / 2f, w, h), src);
-                case "ajustar":
-                {
-                    float k = Math.Min(hueco.Width / w, hueco.Height / h);
-                    float ww = w * k, hh = h * k;
-                    return (new RectangleF(hueco.X + (hueco.Width - ww) / 2f, hueco.Y + (hueco.Height - hh) / 2f, ww, hh), src);
-                }
-                default:   // cubrir: llena el hueco y recorta lo que sobra (por el centro)
-                {
-                    float k = Math.Max(hueco.Width / w, hueco.Height / h);
-                    float sw = hueco.Width / k, sh = hueco.Height / k;
-                    return (hueco, new RectangleF((w - sw) / 2f, (h - sh) / 2f, sw, sh));
-                }
-            }
-        }
-
-        /// pinta el cuadro i en el hueco (fondo negro alrededor)
-        public void Pintar(Graphics g, int i, RectangleF hueco, string modo)
-        {
-            if (Liberada || Cuadros == 0) return;
-            var (dst, src) = Encajar(W, H, hueco, modo);
-            // primero negro (las partes transparentes del GIF se ven negras, no basura) y encima el cuadro
-            g.CompositingMode = CompositingMode.SourceCopy;
-            using (var b = new SolidBrush(Color.Black)) g.FillRectangle(b, hueco);
-            g.CompositingMode = CompositingMode.SourceOver;
-            g.PixelOffsetMode = PixelOffsetMode.Half;
-            // GIF pequeño ampliado mucho (pixel art): sin suavizar; si no, suavizado rápido
-            bool pixel = Math.Min(dst.Width / Math.Max(1f, src.Width), dst.Height / Math.Max(1f, src.Height)) >= 3f;
-            g.InterpolationMode = pixel ? InterpolationMode.NearestNeighbor : InterpolationMode.Bilinear;
-            g.DrawImage(Cuadro(i), dst, src, GraphicsUnit.Pixel);
-        }
-    }
-
     // ---------------- la ventana pegada al escritorio ----------------
     public static class Escritorio
     {
@@ -176,6 +65,7 @@ namespace Exe
         class Lienzo : Control
         {
             public IntPtr PadreReal; public bool Capa;
+            public const string Titulo = "c00lgui fondo animado";
             public Lienzo()
             {
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.OptimizedDoubleBuffer, true);
@@ -187,6 +77,7 @@ namespace Exe
                 {
                     var cp = base.CreateParams;
                     cp.Parent = PadreReal;
+                    cp.Caption = Titulo;
                     cp.Style = 0x40000000 | 0x10000000 | 0x04000000 | 0x02000000;   // WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN
                     cp.ExStyle = 0x08000000 | 0x00000080 | (Capa ? 0x00080000 : 0);  // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED
                     return cp;
@@ -212,8 +103,9 @@ namespace Exe
         static Lienzo lz;
         static IntPtr progman, defview, padre;
         public static bool Elevado { get; private set; }       // escritorio de Windows 11 24H2+
-        public static Animacion Anim { get; private set; }
-        static int cuadro; static double acumulado; static readonly Stopwatch reloj = new Stopwatch();
+        public static FuenteFondo Fuente { get; private set; }   // el GIF, la imagen o el vídeo puesto
+        public static Animacion Anim => Fuente as Animacion;
+        static readonly Stopwatch reloj = new Stopwatch();
         static Timer tAnim, tVigilar;
         static bool pausado;
         public static string MotivoPausa = "";
@@ -227,30 +119,40 @@ namespace Exe
         static bool Prueba => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_FONDO_PRUEBA"));
         public static double MsPintar;                         // cuánto tardó el último cuadro en pintarse (para medir)
 
-        /// pone el GIF o la imagen de fondo. Devuelve false si no se puede (Error dice por qué).
-        public static bool Poner(string ruta, Animacion yaCargada = null)
+        /// el tamaño más grande al que hace falta un vídeo: el monitor más grande
+        public static Size TamMax => Prueba ? new Size(640, 360) : new Size(Screen.AllScreens.Max(s => s.Bounds.Width), Screen.AllScreens.Max(s => s.Bounds.Height));
+
+        /// pone el GIF, la imagen o el vídeo de fondo. Devuelve false si no se puede (Error dice por qué).
+        public static bool Poner(string ruta, FuenteFondo yaCargada = null)
         {
             Error = "";
             try
             {
                 if (string.IsNullOrEmpty(ruta) || !File.Exists(ruta)) { Error = "No encuentro el archivo."; return false; }
-                if (!Animacion.Validas.Contains(Path.GetExtension(ruta).ToLowerInvariant())) { Error = "Ese formato no vale: usa GIF, PNG o JPG."; return false; }
-                Animacion nueva;
-                if (Anim != null && string.Equals(Anim.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = Anim;
-                else if (yaCargada != null && !yaCargada.Liberada && string.Equals(yaCargada.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = yaCargada;   // la de la vista previa: no se carga dos veces
+                bool video = FuenteFondo.EsVideo(ruta);
+                if (!video && !Animacion.Validas.Contains(Path.GetExtension(ruta).ToLowerInvariant())) { Error = "Ese formato no vale: usa GIF, PNG, JPG o un vídeo MP4."; return false; }
+                FuenteFondo nueva;
+                var max = TamMax;
+                if (Fuente != null && !Fuente.Liberada && string.Equals(Fuente.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = Fuente;
+                // la de la vista previa: no se carga dos veces (un vídeo, solo si ya está al tamaño de la pantalla)
+                else if (yaCargada != null && !yaCargada.Liberada && string.Equals(yaCargada.Ruta, ruta, StringComparison.OrdinalIgnoreCase)
+                         && (!(yaCargada is VideoFondo vp) || vp.Grande)) nueva = yaCargada;
                 else
                 {
-                    try { nueva = Animacion.Cargar(ruta); }
+                    try { nueva = FuenteFondo.Abrir(ruta, max.Width, max.Height); if (nueva is VideoFondo vg) vg.Grande = true; }
+                    catch (VideoFondo.FaltaMotor) { Error = "Para vídeos hace falta el motor (ffmpeg): instálalo en Ajustes > Descargas."; return false; }
+                    catch (FormatException) { Error = "No he podido abrir ese archivo (¿está roto?)."; return false; }
                     catch (Exception ex) { App.Log("fondo cargar", ex); Error = "No he podido abrir ese archivo (¿está roto?)."; return false; }
                 }
-                if (!Activo && !Enganchar()) { if (nueva != Anim && nueva != yaCargada) nueva.Dispose(); return false; }
-                if (nueva != Anim) { var vieja = Anim; Anim = nueva; vieja?.Dispose(); }
-                cuadro = 0; acumulado = 0; reloj.Restart();
+                if (!Activo && !Enganchar()) { if (nueva != Fuente && nueva != yaCargada) nueva.Dispose(); return false; }
+                if (nueva != Fuente) { var vieja = Fuente; Fuente = nueva; if (vieja != null && !Fondo.EnPrevia(vieja)) vieja.Dispose(); }
+                Fuente.Pausar(false);
+                reloj.Restart();
                 if (tAnim == null) { tAnim = new Timer { Interval = 15 }; tAnim.Tick += (s, e) => Avanzar(); }
                 if (tVigilar == null) { tVigilar = new Timer { Interval = 1000 }; tVigilar.Tick += (s, e) => { try { Vigilar(); } catch (Exception ex) { App.Log("fondo vigilar", ex); } }; }
                 tVigilar.Start();
                 pausado = false; MotivoPausa = "";
-                if (Anim.Cuadros > 1) tAnim.Start(); else tAnim.Stop();
+                if (Fuente.SeMueve) tAnim.Start(); else tAnim.Stop();
                 lz.Invalidate();
                 App.Aj.FonArchivo = ruta; App.Aj.FonActivo = true; App.Aj.Guardar();
                 Avisar();
@@ -264,11 +166,12 @@ namespace Exe
         {
             tAnim?.Stop(); tVigilar?.Stop();
             Soltar();
-            if (olvidar) { var a = Anim; Anim = null; if (a != null && !Fondo.EnPrevia(a)) a.Dispose(); App.Aj.FonActivo = false; App.Aj.Guardar(); }
+            if (olvidar) { var a = Fuente; Fuente = null; if (a != null && !Fondo.EnPrevia(a)) a.Dispose(); App.Aj.FonActivo = false; App.Aj.Guardar(); }
+            else Fuente?.Pausar(true);
             Avisar();
         }
         /// al cerrar el programa: se quita pero se recuerda para la próxima vez
-        public static void CerrarTodo() { if (Activo) Quitar(false); if (Anim != null && !Fondo.EnPrevia(Anim)) Anim.Dispose(); Anim = null; }
+        public static void CerrarTodo() { if (Activo) Quitar(false); if (Fuente != null && !Fondo.EnPrevia(Fuente)) Fuente.Dispose(); Fuente = null; }
 
         static void Soltar()
         {
@@ -349,29 +252,23 @@ namespace Exe
 
         static void PintarEn(Graphics g, Control c)
         {
-            var a = Anim;
+            var a = Fuente;
             if (a == null) { g.Clear(Color.Black); return; }
             var t = Stopwatch.StartNew();
-            foreach (var h in Huecos(c)) a.Pintar(g, cuadro, h, App.Aj.FonModo);
+            foreach (var h in Huecos(c)) a.Pintar(g, h, App.Aj.FonModo);
             MsPintar = t.Elapsed.TotalMilliseconds;
         }
 
         /// para las pruebas y la vista previa: el cuadro actual pintado en un hueco cualquiera
-        public static void PintarPrevia(Graphics g, Rectangle hueco) { var a = Anim; if (a != null) a.Pintar(g, cuadro, hueco, App.Aj.FonModo); }
-        public static int CuadroActual => cuadro;
+        public static void PintarPrevia(Graphics g, Rectangle hueco) { var a = Fuente; if (a != null) a.Pintar(g, hueco, App.Aj.FonModo); }
+        public static int CuadroActual => Fuente?.Version ?? 0;
 
         // ===== animación =====
         static void Avanzar()
         {
-            var a = Anim; if (a == null || !Activo || pausado) return;
-            double vel = Math.Max(0.25, App.Aj.FonVelocidad / 100.0);
-            acumulado += reloj.Elapsed.TotalMilliseconds * vel; reloj.Restart();
-            int antes = cuadro;
-            // si el PC va lento se saltan cuadros (no se queda atrás)
-            int vueltas = 0;
-            while (acumulado >= a.Ms[cuadro] && vueltas++ < a.Cuadros) { acumulado -= a.Ms[cuadro]; cuadro = (cuadro + 1) % a.Cuadros; }
-            if (acumulado > 2000) acumulado = 0;
-            if (cuadro != antes) lz.Invalidate();
+            var a = Fuente; if (a == null || !Activo || pausado) return;
+            double ms = reloj.Elapsed.TotalMilliseconds; reloj.Restart();
+            if (a.Avanzar(ms, Math.Max(0.25, App.Aj.FonVelocidad / 100.0))) lz.Invalidate();
         }
         /// cambio de ajuste (modo, velocidad): repintar ya
         public static void Refrescar() { if (Activo) lz.Invalidate(); }
@@ -396,7 +293,8 @@ namespace Exe
             if (p != pausado)
             {
                 pausado = p; MotivoPausa = motivo;
-                if (pausado) tAnim.Stop(); else if (Anim != null && Anim.Cuadros > 1) { reloj.Restart(); tAnim.Start(); }
+                Fuente?.Pausar(pausado);
+                if (pausado) tAnim.Stop(); else if (Fuente != null && Fuente.SeMueve) { reloj.Restart(); tAnim.Start(); }
                 Avisar();
             }
         }
@@ -440,7 +338,7 @@ namespace Exe
                 var cls = Clase(c);
                 if (cls == "SHELLDLL_DefView" || cls == "WorkerW" || !IsWindowVisible(c)) continue;
                 var t = Titulo(c);
-                l.Add(t.Length > 0 ? t : cls);
+                l.Add(t == Lienzo.Titulo ? "otro c00lgui abierto" : t.Length > 0 ? t : cls.StartsWith("WindowsForms") ? "otro programa" : cls);
             }
             return l;
         }

@@ -117,7 +117,7 @@ namespace Exe.Pruebas
                                 Fondo.Ventana.Left = -5000;
                                 Foto(Fondo.Ventana, "1_vacia");
                                 Fondo.Elegir(video);
-                                Ok(Fondo.Aviso.Contains("vídeos"), "un MP4: «" + Fondo.Aviso + "»");
+                                Ok(Fondo.Aviso.Contains("roto"), "un MP4 roto: «" + Fondo.Aviso + "»");
                                 Fondo.Elegir(gif);
                                 Ok(Fondo.RutaPrevia == gif && Fondo.Aviso == "", "un GIF va a la vista previa");
                                 espera = Environment.TickCount + 1200;
@@ -163,7 +163,7 @@ namespace Exe.Pruebas
                                 using (var g = Graphics.FromImage(b))
                                 {
                                     var sw = Stopwatch.StartNew();
-                                    for (int i = 0; i < 40; i++) Escritorio.Anim.Pintar(g, i % Escritorio.Anim.Cuadros, new RectangleF(0, 0, 1920, 1080), "cubrir");
+                                    for (int i = 0; i < 40; i++) { Escritorio.Anim.Indice = i % Escritorio.Anim.Cuadros; Escritorio.Anim.Pintar(g, new RectangleF(0, 0, 1920, 1080), "cubrir"); }
                                     L($"pintar un cuadro a 1920x1080: {sw.Elapsed.TotalMilliseconds / 40:0.0} ms (GIF de {Escritorio.Anim.W}x{Escritorio.Anim.H}, {Escritorio.Anim.Cuadros} cuadros, {Escritorio.Anim.Bytes >> 20} MB en memoria)");
                                 }
                                 L("¿pausaría ahora? " + (Escritorio.MotivoParaPausar() is string m && m != "" ? m : "no, se ve el escritorio"));

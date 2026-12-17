@@ -1,11 +1,11 @@
 // =====================================================================
-//  FONDO ANIMADO ("c00lgui wallpap3r"): pon un GIF (o una imagen) de fondo de escritorio, detrás de los iconos,
+//  FONDO ANIMADO ("c00lgui wallpap3r"): pon un GIF, una imagen o un vídeo de fondo de escritorio, detrás de los iconos,
 //  como Wallpaper Engine. Esta es la ventana; lo que se pega al escritorio está en FondoEscritorio.cs.
 //   - ELEGIR o arrastrar un archivo -> vista previa animada -> PONER DE FONDO.
 //   - AJUSTE (cubrir / ajustar / estirar / centrar) y VELOCIDAD cambian el fondo puesto en el momento.
 //   - PAUSAR SI NO SE VE: con un juego a pantalla completa o todo tapado de ventanas, el GIF se para (no gasta).
 //   - Se recuerda: al abrir el programa (o al encender el PC, si arranca con Windows) vuelve a ponerse.
-//   - Los vídeos aún no: se pasan a GIF con el Taller.
+//   - Vídeos (MP4, WEBM...): con ffmpeg (FondoFuentes.cs, VideoFondo), sin sonido, como mucho a 30 cuadros por segundo.
 // =====================================================================
 using System;
 using System.Collections.Generic;
@@ -27,8 +27,8 @@ namespace Exe
         static Button bGo, bPausa;
         static readonly List<Button> bModo = new List<Button>(), bVel = new List<Button>();
         static readonly List<Control> miniaturas = new List<Control>();
-        static Animacion prev;           // lo que se ve en la vista previa (puede ser el mismo objeto que el fondo puesto)
-        static int pCuadro; static double pAcum; static readonly System.Diagnostics.Stopwatch pReloj = new System.Diagnostics.Stopwatch();
+        static FuenteFondo prev;         // lo que se ve en la vista previa (puede ser el mismo objeto que el fondo puesto)
+        static int pVersion = -1; static readonly System.Diagnostics.Stopwatch pReloj = new System.Diagnostics.Stopwatch();
         static Timer tPrev;
         static string aviso = "";        // mensaje de abajo (errores, "los vídeos aún no"...)
         static Point? arrastre;
@@ -36,16 +36,17 @@ namespace Exe
         static readonly Dictionary<string, Bitmap> minis = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
         static readonly (string modo, string txt)[] Modos = { ("cubrir", "CUBRIR"), ("ajustar", "AJUSTAR"), ("estirar", "ESTIRAR"), ("centrar", "CENTRAR") };
         static readonly (int vel, string txt)[] Vels = { (50, "0.5x"), (100, "1x"), (200, "2x") };
-        static readonly string[] Videos = { ".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v", ".wmv" };
+
         static bool enganchado;
 
         public static string RutaPrevia => prev?.Ruta;   // para las pruebas
+        public static FuenteFondo Previa => prev;
         public static string Aviso => aviso;
 
         public static void Mostrar()
         {
             if (!enganchado) { Escritorio.Cambio += () => { if (Ventana != null && !Ventana.IsDisposed) Refrescar(); }; enganchado = true; }
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); tPrev?.Start(); Refrescar(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); tPrev?.Start(); PausarPrevia(false); Refrescar(); return; }
             saliendo = false;
             Tema.Recolorear();
             var f = new Form
@@ -131,8 +132,8 @@ namespace Exe
             // la vista previa empieza con lo que hay puesto (o con el último elegido)
             if (prev == null)
             {
-                if (Escritorio.Anim != null) prev = Escritorio.Anim;
-                else if (File.Exists(App.Aj.FonArchivo)) { try { prev = Animacion.Cargar(App.Aj.FonArchivo); } catch { } }
+                if (Escritorio.Fuente != null) prev = Escritorio.Fuente;
+                else if (File.Exists(App.Aj.FonArchivo)) { try { prev = FuenteFondo.Abrir(App.Aj.FonArchivo, 640, 360); } catch { } }
             }
             pReloj.Restart(); tPrev.Start();
             aviso = "";
@@ -140,7 +141,9 @@ namespace Exe
             f.Show();
         }
 
-        static void Esconder() { Ventana?.Hide(); tPrev?.Stop(); }
+        static void Esconder() { Ventana?.Hide(); tPrev?.Stop(); PausarPrevia(true); }
+        // un vídeo de la vista previa no gasta con la ventana cerrada (el del fondo puesto no se toca)
+        static void PausarPrevia(bool si) { if (prev != null && prev != Escritorio.Fuente) prev.Pausar(si); }
         static void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("fondo", ex); } }
 
         public static void CerrarTodo()
@@ -148,7 +151,7 @@ namespace Exe
             tPrev?.Stop();
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
             Ventana = null;
-            if (prev != null && prev != Escritorio.Anim) prev.Dispose();
+            if (prev != null && prev != Escritorio.Fuente) prev.Dispose();
             prev = null;
             foreach (var b in minis.Values) b.Dispose();
             minis.Clear();
@@ -160,8 +163,8 @@ namespace Exe
         {
             using (var d = new OpenFileDialog
             {
-                Title = "Elige un GIF o una imagen para el fondo",
-                Filter = "GIF e imágenes|*.gif;*.png;*.jpg;*.jpeg;*.jfif;*.bmp;*.tif;*.tiff|Todos los archivos|*.*"
+                Title = "Elige un GIF, una imagen o un vídeo para el fondo",
+                Filter = "GIF, imágenes y vídeos|*.gif;*.png;*.jpg;*.jpeg;*.jfif;*.bmp;*.tif;*.tiff;*.mp4;*.webm;*.mov;*.mkv;*.avi;*.m4v;*.wmv|Todos los archivos|*.*"
             })
             {
                 try { var c = Path.GetDirectoryName(App.Aj.FonArchivo); if (!string.IsNullOrEmpty(c) && Directory.Exists(c)) d.InitialDirectory = c; } catch { }
@@ -173,21 +176,24 @@ namespace Exe
         public static void Elegir(string ruta)
         {
             var ext = Path.GetExtension(ruta ?? "").ToLowerInvariant();
-            if (Videos.Contains(ext)) { aviso = "Los vídeos aún no. Pásalo a GIF en el Taller (botón GIF) y ponlo aquí."; Refrescar(); return; }
             if (ext == ".webp") { aviso = "WEBP no vale. Pásalo a GIF o PNG en el Taller y ponlo aquí."; Refrescar(); return; }
-            if (!Animacion.Validas.Contains(ext)) { aviso = "Ese formato no vale: usa GIF, PNG o JPG."; Refrescar(); return; }
+            if (!Animacion.Validas.Contains(ext) && !FuenteFondo.EsVideo(ruta)) { aviso = "Ese formato no vale: usa GIF, PNG, JPG o un vídeo MP4."; Refrescar(); return; }
             if (!File.Exists(ruta)) { aviso = "No encuentro ese archivo."; Refrescar(); return; }
-            Animacion nueva;
-            if (Escritorio.Anim != null && string.Equals(Escritorio.Anim.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = Escritorio.Anim;
+            FuenteFondo nueva;
+            var f = Escritorio.Fuente;
+            if (f != null && !f.Liberada && string.Equals(f.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = f;
             else
             {
                 var antes = Cursor.Current; Cursor.Current = Cursors.WaitCursor;
-                try { nueva = Animacion.Cargar(ruta); }
+                // un vídeo en la vista previa va pequeño (gasta poco); al ponerlo de fondo se abre al tamaño de la pantalla
+                try { nueva = FuenteFondo.Abrir(ruta, 640, 360); }
+                catch (VideoFondo.FaltaMotor) { aviso = "Para vídeos hace falta el motor (ffmpeg): instálalo en Ajustes > Descargas."; Refrescar(); return; }
+                catch (FormatException) { aviso = "No he podido abrir ese archivo (¿está roto?)."; Refrescar(); return; }
                 catch (Exception ex) { App.Log("fondo elegir", ex); aviso = "No he podido abrir ese archivo (¿está roto?)."; Refrescar(); return; }
                 finally { Cursor.Current = antes; }
             }
-            if (prev != null && prev != nueva && prev != Escritorio.Anim) prev.Dispose();
-            prev = nueva; pCuadro = 0; pAcum = 0; pReloj.Restart();
+            if (prev != null && prev != nueva && prev != Escritorio.Fuente) prev.Dispose();
+            prev = nueva; pVersion = -1; pReloj.Restart();
             aviso = "";
             Refrescar();
         }
@@ -198,14 +204,17 @@ namespace Exe
             if (prev == null) { Elegir(); return; }
             if (EsElPuesto) { Escritorio.Quitar(); aviso = "Fondo quitado: vuelve el de Windows."; Refrescar(); return; }
             if (!Escritorio.Poner(prev.Ruta, prev)) { aviso = Escritorio.Error; Refrescar(); return; }
-            prev = Escritorio.Anim;   // el mismo objeto: no se carga dos veces
+            var vieja = prev;
+            prev = Escritorio.Fuente;   // el mismo objeto que el fondo (un vídeo de la vista previa se cambia por el grande)
+            if (vieja != prev) vieja.Dispose();
             AnadirReciente(prev.Ruta);
             aviso = "";
             Refrescar();
             Gratis.Avisar("Fondo animado puesto detrás de los iconos. Wallpaper Engine cuesta dinero; este no.");
         }
-        public static bool EnPrevia(Animacion a) => a != null && a == prev;
-        static bool EsElPuesto => Escritorio.Activo && prev != null && prev == Escritorio.Anim;
+        public static bool EnPrevia(FuenteFondo a) => a != null && a == prev;
+        static bool EsElPuesto => Escritorio.Activo && prev != null && prev == Escritorio.Fuente;
+        public static bool EsVideo(string ruta) => FuenteFondo.EsVideo(ruta);
 
         static void PonerModo(string m) { App.Aj.FonModo = m; App.Aj.Guardar(); Escritorio.Refrescar(); Refrescar(); }
         static void PonerVel(int v) { App.Aj.FonVelocidad = v; App.Aj.Guardar(); Refrescar(); }
@@ -222,6 +231,7 @@ namespace Exe
         static Bitmap Mini(string ruta)
         {
             if (minis.TryGetValue(ruta, out var b)) return b;
+            if (FuenteFondo.EsVideo(ruta)) { try { b = VideoFondo.Miniatura(ruta, 168, 94); } catch { b = null; } minis[ruta] = b; return b; }
             try
             {
                 using (var ms = new MemoryStream(File.ReadAllBytes(ruta)))
@@ -245,19 +255,18 @@ namespace Exe
         static void AvanzarPrevia()
         {
             var a = prev; if (a == null || Ventana == null || !Ventana.Visible) return;
-            if (a.Cuadros <= 1) { pReloj.Restart(); return; }
-            pAcum += pReloj.Elapsed.TotalMilliseconds * Math.Max(0.25, App.Aj.FonVelocidad / 100.0); pReloj.Restart();
-            int antes = pCuadro, v = 0;
-            while (pAcum >= a.Ms[pCuadro] && v++ < a.Cuadros) { pAcum -= a.Ms[pCuadro]; pCuadro = (pCuadro + 1) % a.Cuadros; }
-            if (pAcum > 2000) pAcum = 0;
-            if (pCuadro != antes) previa?.Invalidate();
+            double ms = pReloj.Elapsed.TotalMilliseconds; pReloj.Restart();
+            // si es el fondo puesto y se está moviendo, lo mueve el escritorio (si no, iría el doble de rápido)
+            bool loMueveElFondo = a == Escritorio.Fuente && Escritorio.Activo && !Escritorio.Pausado;
+            if (!loMueveElFondo) a.Avanzar(ms, Math.Max(0.25, App.Aj.FonVelocidad / 100.0));
+            if (a.Version != pVersion) previa?.Invalidate();
         }
 
         static void PintarPrevia(Graphics g, Size tam)
         {
             g.Clear(Color.Black);
             var a = prev;
-            if (a != null) { a.Pintar(g, pCuadro, new RectangleF(0, 0, tam.Width, tam.Height), App.Aj.FonModo); g.CompositingMode = CompositingMode.SourceOver; }
+            if (a != null) { pVersion = a.Version; a.Pintar(g, new RectangleF(0, 0, tam.Width, tam.Height), App.Aj.FonModo); g.CompositingMode = CompositingMode.SourceOver; }
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             float W = tam.Width / App.K, H = tam.Height / App.K;
@@ -268,12 +277,12 @@ namespace Exe
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center })
                 {
                     g.DrawString("ARRASTRA AQUÍ UN GIF", f1, br, W / 2, H / 2 - 30, sf);
-                    g.DrawString("o una imagen (PNG, JPG) · o pulsa ELEGIR", f2, gr, W / 2, H / 2 + 6, sf);
+                    g.DrawString("o una imagen (PNG, JPG) o un vídeo (MP4) · o pulsa ELEGIR", f2, gr, W / 2, H / 2 + 6, sf);
                 }
                 return;
             }
             // etiqueta: qué es y si está puesto
-            var txt = $"{a.W}×{a.H}" + (a.Cuadros > 1 ? $" · {a.Cuadros} cuadros · {a.Segundos:0.#} s" : " · imagen fija");
+            var txt = a.Info;
             if (EsElPuesto) txt = "PUESTO DE FONDO · " + txt;
             using (var f = G.FntP("Consolas", 8, FontStyle.Bold))
             {
@@ -320,9 +329,9 @@ namespace Exe
                 g.DrawString("RECIENTES", fp, gris, 16, 539);
                 // abajo: cómo está el fondo, y avisos
                 string l1, l2 = "";
-                if (Escritorio.Activo && Escritorio.Anim != null)
+                if (Escritorio.Activo && Escritorio.Fuente != null)
                 {
-                    l1 = "PUESTO: " + Path.GetFileName(Escritorio.Anim.Ruta);
+                    l1 = "PUESTO: " + Path.GetFileName(Escritorio.Fuente.Ruta);
                     l2 = Escritorio.Pausado ? "En pausa: " + Escritorio.MotivoPausa + " (no gasta nada)." : "Moviéndose detrás de los iconos.";
                 }
                 else l1 = "Ningún fondo puesto: se ve el de Windows.";

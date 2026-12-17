@@ -144,6 +144,8 @@ namespace Exe
             m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
             m.Items.Add("Editor", null, (s, e) => Seguro(() => Editor.Mostrar()));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
+            m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
+            m.Items.Add("DNS sin anuncios", null, (s, e) => Seguro(SinAnuncios.Mostrar));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Salir", null, (s, e) => App.Panel?.Salir());
             ni.ContextMenuStrip = m;

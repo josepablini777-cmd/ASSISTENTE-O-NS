@@ -1,6 +1,6 @@
 # ASSISTENTE-O-NS (EXE): c00lgui en C#
 
-Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 5 herramientas (descargador, música, taller, editor y fondo animado).
+Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen intros. También abre apps y trae 7 herramientas (descargador, música, taller, editor, fondo animado, escáner de virus y DNS sin anuncios).
 
 - Es el port a C# de **c00lgui**, que estaba en PowerShell: `C:\Users\josea\repos\ASSISTENTE-O-NS\c00lgui.ps1`, unas 21.000 líneas en un solo archivo. En GitHub, la versión antigua está en `ASSISTENTE-O-NS-legacy`.
 - La carpeta local se llama `EXE` (es un nombre provisional). En GitHub es `josepablini777-cmd/ASSISTENTE-O-NS`, un repo **público** (desde el 14/12/2026). Todo lo que se sube lo puede ver cualquiera: nada personal en commits ni archivos.
@@ -17,7 +17,7 @@ Panel de escritorio con skins de personajes, que hablan, reaccionan y tienen int
 - **c00lgui.ps1 es la referencia** de cómo se comporta todo. Léelo por rangos de líneas (`sed -n 'A,Bp'`, `grep -n`), **nunca entero**. **No lo modifiques.**
 - **Pruebas fuera de la pantalla.** Todas las ventanas van en X = -5000. Nunca abras ventanas en medio de la pantalla del usuario.
   - El usuario puede tener `EXE.exe` abierto. Para solo los procesos que hayas arrancado tú.
-- **Sus archivos.** `skin.txt`, `ajustes.txt`, `botones.txt`, `archivadas.txt` y `usos.txt` son del usuario. Toda prueba hace copia de ellos y los deja como estaban.
+- **Sus archivos.** `skin.txt`, `ajustes.txt`, `botones.txt`, `archivadas.txt`, `usos.txt`, `vt_cache.txt` y `dns_copia.txt` son del usuario. Toda prueba hace copia de ellos y los deja como estaban.
 - **Privacidad.** No pongas su correo ni datos personales en commits ni en peticiones a internet.
 - **Codificación.** Los `.cs` van en UTF-8. Los `.ps1` van en UTF-8 **con BOM** y CRLF: sin BOM, Windows PowerShell 5.1 no lee los acentos.
 - **Herramientas que no hay.** No instales el .NET SDK sin permiso del usuario; se compila con el Roslyn de Unity.
@@ -61,6 +61,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 | `Panel\Descargas.cs` | Ajustes > Descargas: motor de vídeos (yt-dlp, ffmpeg, deno) e IA "fondo" (Taller) y "voz" (Editor). Ver si están y cuánto ocupan, bajarlos (abre la herramienta que lo instala: `Descargador.InstalarMotor()`, `Taller.InstalarKit(kit)`) o borrarlos (segundo clic para confirmar; la base de Python de `herramientas\ia` se va con la última IA). En pruebas, `EXE_MOTOR` apunta a una carpeta falsa |
 | `Panel\PorUso.cs` + `Nucleo\Usos.cs` | Botones ordenados por uso (ajuste `OrdenBotones` = mano/uso). Los clics van a `usos.txt` (por días, solo cuentan 30). `BotonesEnOrden()` da el orden; el nuevo solo se aplica con el ratón fuera del panel (`RevisarOrden`, cada segundo) |
 | `Herramientas\Fondo.cs` + `FondoEscritorio.cs` | Fondo animado ("wallpap3r", como Wallpaper Engine): un GIF o imagen detrás de los iconos del escritorio. `Fondo` = la ventana; `Escritorio` = la ventana hija pegada al escritorio (ver el comentario de arriba del archivo: Progman, 0x052C, 24H2); `Animacion` = los cuadros del GIF ya preparados. Se recuerda en `FonActivo`/`FonArchivo` y vuelve al arrancar (`Escritorio.AlArrancar`). Se pausa si no se ve (`MotivoParaPausar`) |
+| `Herramientas\FondoFuentes.cs` | Lo que se pone de fondo: `FuenteFondo` (base), `Animacion` (GIF/imagen, cuadros ya preparados) y `VideoFondo` (MP4 con ffmpeg: `-stream_loop -1`, cuadros BGRA por la salida, un hilo los lee a su ritmo; en pausa deja de leer y ffmpeg se para). La vista previa abre el vídeo pequeño (640x360); al ponerlo de fondo se abre al tamaño de la pantalla (`Grande`) |
+| `Herramientas\Escaner.cs` | Escáner de virus: Defender (`MpCmdRun -Scan -ScanType 3 -File x -DisableRemediation`, sin admin) + VirusTotal por huella (SHA-256, `GET /api/v3/files/{sha}`, clave en `VtClave`, 4 por minuto, caché 7 días en `vt_cache.txt`). Nunca sube archivos. En pruebas, `EXE_VT_URL` = servidor falso |
+| `Herramientas\SinAnuncios.cs` | DNS sin anuncios: un PowerShell como administrador (runas) que guarda cómo estaba (`dns_copia.txt`, solo la primera vez), cambia el DNS de los adaptadores con puerta de enlace, comprueba que internet va (si no, lo deja como estaba) y mira si bloquea doubleclick.net. "COMO ESTABA" restaura la copia. En pruebas, `EXE_DNS_SIMULAR` (sin admin, -WhatIf). La clase NO se llama `Dns` (chocaría con System.Net.Dns) |
+| `Panel\Soltar.cs` | Arrastrar archivos al panel: menú con Taller / Editor / Poner de fondo / Buscar virus. `ActivarSoltar` engancha los controles según aparecen (ControlAdded) |
 | `Nucleo\NoMolestar.cs` | "No molestar" del icono del reloj: `App.Sonido` (= ajuste Sonido y no "no molestar"), sin idle ni globos |
 | `Estilos\*.cs` | Un archivo por skin: `[EstiloDe("estilo")] class X : Estilo`. El nombre del estilo es el `Estilo` de la skin en `skins.json`, por ejemplo `lobo` = Angela o `capo` = Kalo. Para encontrar el archivo: `grep -l 'EstiloDe("lobo")' src/Estilos/*.cs` |
 | `Estilos\Compartido\` | `Sacudidor` (temblor del panel), `MusicaFondo` (música de skin), `Limbus`, `Intros` (dibujos compartidos entre intros: PROELIUM, hexágonos, sirenas y flechas...) |
@@ -128,6 +132,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaDescargas` (Ajustes > Descargas, sonidos que salen solos, archivadas).
   - `PruebaNovedades` (kbps del MP3, botones por uso, ZIP / 7Z y EXTRAER con el 7-Zip del PC, 7-Zip en Descargas, menú de skins y globo del icono).
   - `PruebaFondo` (No molestar y el fondo animado enganchado de verdad al escritorio, pero fuera de la pantalla).
+  - `PruebaEscudo` (arrastrar al panel, vídeo de fondo, escáner con un VirusTotal falso en 127.0.0.1, DNS simulado). Nunca pruebes el DNS de verdad ni con un virus de prueba (EICAR): lo hace el usuario.
   - `PruebaMedir` + `pruebas\medir\medir.ps1`: tiempo de arranque y memoria contra c00lgui.
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
@@ -186,6 +191,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - El menú del icono tiene "Cambiar de skin" (un submenú por grupo, sin las archivadas; `SkinDesdeBandeja`). Con el panel escondido, lo que acaba (descargas, taller) sale en un globo (`Bandeja.Globo`, desde `Gratis.Avisar`).
 - **Ajustes > Descargas** (fase 0 "Extensiones", hecho a medias): ver, bajar y borrar el motor y las dos IA. Falta: Actualizar, la versión de cada una, el espacio total y "Actualizar todo".
 - **No molestar** (icono del reloj: 30 min / 1 h / 2 h / hasta que lo quite) y **fondo animado** (botón Fondos), 17/12/2026. Sin comprobar con los ojos en el escritorio de verdad (lo mira el usuario).
+- **Vídeos de fondo, arrastrar al panel, escáner de virus y DNS sin anuncios** (18/12/2026). Sin probar de verdad: cambiar el DNS (necesita administrador: lo prueba el usuario) y VirusTotal real (falta su clave).
 - **Kennyoung archivado** (lo pidió el usuario) y casilla "Sonidos que salen solos".
 - **Medido el 14/12/2026** (`pruebas\medir\medir.ps1`: las dos versiones fuera de la pantalla, sin sonido ni intros, skin c00lgui; memoria = la que se ve en el Administrador de tareas):
   | | c00lgui (PowerShell) | EXE (C#) |
@@ -205,5 +211,5 @@ El plan entero está en **`FUTURO.md`** (para Claude) y en `C:\Users\josea\Downl
 - **Fase 2 (medias):** #7 escáner de virus, #8 DNS sin anuncios, #9 personaje sentado en la barra de tareas, #10 hablar con los personajes con IA, #11 comandos de voz.
 - **Fase 3 (difíciles):** #14 la IA hace cosas en el panel (MCP), #12 IA local, #13 NPU, #15 asset ripper, #16 SDK para modders.
 - **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, tecla rápida, arrastrar archivos al panel, copia de seguridad. Hechas: "no molestar", README.
-- **Fondo animado, siguiente paso posible:** vídeos (MP4) de fondo; ahora solo GIF e imágenes.
+- **Hechos de la fase 2:** #7 escáner de virus (sin: subir archivos a VirusTotal, vigilar Descargas, clic derecho del Explorador) y #8 DNS (método A; sin DNS cifrado ni el filtro propio del método C).
 - **Limpieza:** los `catch {}` vacíos (errores que se callan).

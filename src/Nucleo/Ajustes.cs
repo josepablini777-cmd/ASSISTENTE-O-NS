@@ -24,6 +24,7 @@ namespace Exe
         public string MusCarpeta = ""; public int MusVolumen = 70; public bool MusAleatorio = false; public string MusRepetir = "todas"; public string MusUltCarpeta = ""; public int MusFundido = 6; public bool MusIgualar = true;
         public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal"; public string TalZip = "zip"; public int TalTrozo = 0;
         public string FonArchivo = ""; public bool FonActivo = false; public string FonModo = "cubrir"; public int FonVelocidad = 100; public bool FonPausar = true; public string FonRecientes = "";
+        public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
 
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
@@ -75,6 +76,8 @@ namespace Exe
             new BotonDef("Taller", "c00lgui:taller"),
             new BotonDef("Editor", "c00lgui:editor"),
             new BotonDef("Fondos", "c00lgui:fondos"),
+            new BotonDef("Escáner", "c00lgui:escaner"),
+            new BotonDef("Sin anuncios", "c00lgui:dns"),
             new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
             new BotonDef("Excel", "excel.exe", "https://www.office.com/launch/excel"),
             new BotonDef("PowerPoint", "powerpnt.exe", "https://www.office.com/launch/powerpoint"),

@@ -96,6 +96,7 @@ namespace Exe
             };
             SkinNombre = LeerSkin();
             Construir();
+            ActivarSoltar(this);   // arrastrar archivos al panel (Soltar.cs)
             if (App.Aj.Posicion && int.TryParse(App.Aj.X, out var x) && int.TryParse(App.Aj.Y, out var y))
             {
                 var r = new Rectangle(x, y, Width, Height);

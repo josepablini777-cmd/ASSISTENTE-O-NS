@@ -1,0 +1,54 @@
+// Arrastrar archivos al panel: sale un menú con lo que se puede hacer con ellos
+//   Abrir en el Taller (cualquier archivo o carpeta) · Abrir en el Editor (vídeo y audio)
+//   Poner de fondo (GIF, imagen o vídeo) · Buscar virus (cualquiera, también varios a la vez)
+// Los controles del panel se rehacen al cambiar de skin (Construir): ControlAdded los engancha según aparecen.
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    public partial class VentanaPanel
+    {
+        public static readonly string[] ExtVideo = { ".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".flv", ".m4v", ".ts" };
+        public static readonly string[] ExtAudio = { ".mp3", ".wav", ".flac", ".m4a", ".ogg", ".opus", ".aac", ".wma" };
+        public ContextMenuStrip MenuSoltar;   // el último menú (para las pruebas)
+
+        void ActivarSoltar(Control c)
+        {
+            if (c.AllowDrop) return;   // ya enganchado
+            c.AllowDrop = true;
+            c.DragEnter += (s, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy; };
+            c.DragDrop += (s, e) =>
+            {
+                if (!(e.Data.GetData(DataFormats.FileDrop) is string[] a) || a.Length == 0) return;
+                // el menú después de soltar (si no, Windows sigue a mitad del arrastre)
+                BeginInvoke(new Action(() => Seguro(() => SoltarArchivos(a).Show(Cursor.Position))));
+            };
+            c.ControlAdded += (s, e) => ActivarSoltar(e.Control);
+            foreach (Control h in c.Controls) ActivarSoltar(h);
+        }
+
+        /// el menú de qué hacer con lo que se ha soltado
+        public ContextMenuStrip SoltarArchivos(string[] rutas)
+        {
+            var m = new ContextMenuStrip();
+            var r = rutas[0];
+            var ext = Path.GetExtension(r).ToLowerInvariant();
+            bool carpeta = Directory.Exists(r);
+            string nombre = carpeta ? Path.GetFileName(r.TrimEnd('\\')) : Path.GetFileName(r);
+            var titulo = rutas.Length > 1 ? $"{rutas.Length} archivos" : nombre;
+            m.Items.Add(new ToolStripLabel(titulo) { Font = new System.Drawing.Font(m.Font, System.Drawing.FontStyle.Bold) });
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
+            if (!carpeta && (ExtVideo.Contains(ext) || ExtAudio.Contains(ext)))
+                m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { Editor.Mostrar(r); Decir("Al Editor: " + nombre); }));
+            if (!carpeta && (Animacion.Validas.Contains(ext) || FuenteFondo.EsVideo(r)))
+                m.Items.Add("Poner de fondo", null, (s, e) => Seguro(() => { Fondo.Mostrar(); Fondo.Elegir(r); }));
+            m.Items.Add(rutas.Length > 1 || carpeta ? "Buscar virus (todo)" : "Buscar virus", null, (s, e) => Seguro(() => Escaner.Mostrar(rutas)));
+            MenuSoltar = m;
+            return m;
+        }
+    }
+}
