@@ -27,6 +27,8 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado)
+        public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");
@@ -74,13 +76,14 @@ namespace Exe
         public static readonly BotonDef[] DeSerie =
         {
             new BotonDef("YouTube", "https://www.youtube.com"),
+            new BotonDef("Browser integrado", "c00lgui:youtube"),
             new BotonDef("Descargar vídeos", "c00lgui:descargador"),
             new BotonDef("Música", "c00lgui:musica"),
             new BotonDef("Taller", "c00lgui:taller"),
             new BotonDef("Editor", "c00lgui:editor"),
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
-            new BotonDef("Sin anuncios", "c00lgui:dns"),
+            new BotonDef("Anti-anuncios PC", "c00lgui:dns"),
             new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
             new BotonDef("Excel", "excel.exe", "https://www.office.com/launch/excel"),
             new BotonDef("PowerPoint", "powerpnt.exe", "https://www.office.com/launch/powerpoint"),
@@ -101,6 +104,26 @@ namespace Exe
         static string Archivo => App.Ruta("botones.txt");
 
         public static List<BotonDef> Cargar()
+        {
+            var l0 = CargarArchivo();
+            // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
+            if (App.Aj != null && App.Aj.BotonesV < 1)
+            {
+                if (File.Exists(Archivo))
+                {
+                    foreach (var b in l0) if (b.Abrir == "c00lgui:dns" && b.Nombre == "Sin anuncios") b.Nombre = "Anti-anuncios PC";
+                    if (!l0.Any(b => b.Abrir == "c00lgui:youtube"))
+                    {
+                        int i = l0.FindIndex(b => b.Abrir.Contains("youtube.com"));
+                        l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Browser integrado", "c00lgui:youtube"));
+                    }
+                    Guardar(l0);
+                }
+                App.Aj.BotonesV = 1; App.Aj.Guardar();
+            }
+            return l0;
+        }
+        static List<BotonDef> CargarArchivo()
         {
             if (!File.Exists(Archivo)) return DeSerie.Select(b => b.Copia()).ToList();
             var l = new List<BotonDef>();

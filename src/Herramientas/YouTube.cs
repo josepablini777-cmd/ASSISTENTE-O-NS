@@ -35,7 +35,11 @@ namespace Exe
         static Control cuerpo;
         static TextBox tBuscar;
         static Control marcoBuscar;
-        static Button bAtras, bAdel, bInicio, bRecargar, bMenu, bMin, bMax, bCerrar, bArreglar;
+        static Button bAtras, bAdel, bInicio, bRecargar, bMenu, bMin, bMax, bCerrar, bArreglar, bBuscar, bAyuda;
+        static Control ayuda;             // la tarjeta "cómo va" (la primera vez sale sola)
+        static Label zonaEstado;           // invisible, encima del estado: para su explicación al pasar el ratón
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
         static bool completa, maxim;
         static Rectangle antes;
         static bool trabajandoUb;
@@ -120,15 +124,24 @@ namespace Exe
             bAdel = HBoton.Nuevo("▶", 0, 0, 10, 10, () => Vista?.Adelante(), 10);
             bInicio = HBoton.Nuevo("⌂", 0, 0, 10, 10, () => Vista?.Ir(Inicio), 12);
             bRecargar = HBoton.Nuevo("⟳", 0, 0, 10, 10, () => Vista?.Recargar(), 12);
-            bMenu = HBoton.Nuevo("≡", 0, 0, 10, 10, () => Opciones(), 12);
+            bMenu = HBoton.Nuevo("OPCIONES ▾", 0, 0, 10, 10, () => Opciones(), 8.5);
+            bAyuda = HBoton.Nuevo("¿CÓMO VA?", 0, 0, 10, 10, () => MostrarAyuda(!ayuda.Visible), 8.5);
+            bBuscar = HBoton.Nuevo("BUSCAR", 0, 0, 10, 10, () => Buscar(tBuscar.Text), 8.5);
             bMin = HBoton.Nuevo("_", 0, 0, 10, 10, () => Ventana.WindowState = FormWindowState.Minimized, 10);
             bMax = HBoton.Nuevo("□", 0, 0, 10, 10, Maximizar, 10);
             bCerrar = HBoton.Nuevo("X", 0, 0, 10, 10, () => Ventana.Close(), 10);
             bArreglar = HBoton.Nuevo("BAJARLO DE MICROSOFT", 0, 0, 10, 10, () => AbrirFuera("https://developer.microsoft.com/microsoft-edge/webview2/"), 9);
             bArreglar.Visible = false;
             var tt = new ToolTip();
-            tt.SetToolTip(bAtras, "Atrás"); tt.SetToolTip(bAdel, "Adelante"); tt.SetToolTip(bInicio, "Inicio de YouTube"); tt.SetToolTip(bRecargar, "Recargar");
-            tt.SetToolTip(bMenu, "Opciones"); tt.SetToolTip(bMin, "Minimizar"); tt.SetToolTip(bMax, "Maximizar"); tt.SetToolTip(bCerrar, "Cerrar");
+            tt.AutoPopDelay = 15000; tt.InitialDelay = 300;
+            tt.SetToolTip(bAtras, "Atrás (vídeo anterior)"); tt.SetToolTip(bAdel, "Adelante"); tt.SetToolTip(bInicio, "Ir a la portada de YouTube"); tt.SetToolTip(bRecargar, "Recargar la página (F5)");
+            tt.SetToolTip(bMenu, "Ajustes del navegador: protecciones, vídeo ligero, pausar al minimizar…");
+            tt.SetToolTip(bAyuda, "Explica cómo funciona todo esto");
+            tt.SetToolTip(bBuscar, "Buscar en YouTube (o pulsa Enter)");
+            tt.SetToolTip(bMin, "Minimizar (gasta menos memoria)"); tt.SetToolTip(bMax, "Maximizar"); tt.SetToolTip(bCerrar, "Cerrar del todo");
+            zonaEstado = new Label { BackColor = Color.Transparent, Text = "" };
+            zonaEstado.MouseDown += (s, e) => MostrarAyuda(true);
+            tt.SetToolTip(zonaEstado, "Las 2 protecciones contra anuncios:\n  1) uBlock Origin Lite (la principal)\n  2) la de c00lgui (por si la 1 falla)\nVerde = las dos van. Amarillo = solo la de c00lgui.\nDebajo: cuántos anuncios se han quitado.");
             marcoBuscar = new System.Windows.Forms.Panel { BackColor = Tema.TC(255) };
             var dentro = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1) };
             tBuscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 10) };
@@ -141,8 +154,11 @@ namespace Exe
             };
             cuerpo = new System.Windows.Forms.Panel { BackColor = Color.Black };
             cuerpo.Paint += (s, e) => Seguro(() => PintarCuerpo(e.Graphics));
-            f.Controls.AddRange(new Control[] { bAtras, bAdel, bInicio, bRecargar, marcoBuscar, bMenu, bMin, bMax, bCerrar, cuerpo });
+            f.Controls.AddRange(new Control[] { bAtras, bAdel, bInicio, bRecargar, marcoBuscar, bBuscar, zonaEstado, bAyuda, bMenu, bMin, bMax, bCerrar, cuerpo });
             cuerpo.Controls.Add(bArreglar);
+            ayuda = CrearAyuda();
+            cuerpo.Controls.Add(ayuda);
+            tBuscar.HandleCreated += (s, e) => SendMessage(tBuscar.Handle, 0x1501, (IntPtr)1, "Busca o pega un enlace…");   // texto de pista
             f.Paint += (s, e) => Seguro(() => PintarBarra(e.Graphics));
             f.Resize += (s, e) => Seguro(() => { Colocar(); if (Vista != null) Vista.Minimizado(f.WindowState == FormWindowState.Minimized); });
             f.ResizeEnd += (s, e) => Guardar();
@@ -169,6 +185,7 @@ namespace Exe
             maxim = completa = false;
             Colocar();
             f.Show();
+            if (!App.Aj.YtAyuda) MostrarAyuda(true);
             _ = Arrancar(string.IsNullOrEmpty(url) ? Inicio : url);
         }
 
@@ -216,6 +233,7 @@ namespace Exe
             v.PantallaCompleta += si => Seguro(() => PantallaCompleta(si));
             Vista = v;
             await v.Iniciar(cuerpo, Path.Combine(Dir, "datos"), url, ub, ub == null ? null : Path.GetFileName(ub));
+            if (AyudaVisible) ayuda.BringToFront();   // la ayuda, siempre encima del vídeo
         }
 
         public static void Buscar(string t)
@@ -300,7 +318,7 @@ namespace Exe
             catch (Exception ex)
             {
                 App.Log("youtube ublock", ex);
-                Estado = UBlockLocal() == null ? "no se pudo bajar uBlock (sigue la capa de c00lgui). Prueba ≡ > Buscar actualización." : "no se pudo mirar si hay uBlock nuevo";
+                Estado = UBlockLocal() == null ? "no se pudo bajar uBlock (sigue la protección de c00lgui). Prueba OPCIONES > Actualizar uBlock." : "no se pudo mirar si hay uBlock nuevo";
             }
             finally { trabajandoUb = false; Repintar(); }
         }
@@ -308,16 +326,34 @@ namespace Exe
         // ---------- menú ≡ ----------
         static void Opciones()
         {
-            var m = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false };
-            ToolStripMenuItem Op(string t, bool marcado, Action a) { var i = new ToolStripMenuItem(t) { Checked = marcado }; i.Click += (s, e) => Seguro(a); m.Items.Add(i); return i; }
-            Op("uBlock Origin Lite (capa 1)", App.Aj.YtUblock, () => { App.Aj.YtUblock = !App.Aj.YtUblock; App.Aj.Guardar(); if (Vista != null) _ = Vista.UBlockSiNo(App.Aj.YtUblock); });
-            Op("H.264: menos trabajo para PCs viejos (hasta 1080p)", App.Aj.YtH264, () => { App.Aj.YtH264 = !App.Aj.YtH264; App.Aj.Guardar(); if (Vista != null) _ = Vista.CambiarScript(); });
-            Op("Pausar el vídeo al minimizar", App.Aj.YtPausar, () => { App.Aj.YtPausar = !App.Aj.YtPausar; App.Aj.Guardar(); });
-            Op("El botón YouTube del panel abre aquí", App.Aj.YtPanel, () => { App.Aj.YtPanel = !App.Aj.YtPanel; App.Aj.Guardar(); });
+            var m = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false, ShowItemToolTips = true };
+            ToolStripMenuItem Op(string t, bool marcado, string expl, Action a)
+            {
+                var i = new ToolStripMenuItem(t) { Checked = marcado, ToolTipText = expl }; i.Click += (s, e) => Seguro(a); m.Items.Add(i); return i;
+            }
+            void Titulo(string t) => m.Items.Add(new ToolStripLabel(t) { ForeColor = Color.Gray, Font = new Font(m.Font, FontStyle.Bold) });
+            Titulo("PROTECCIÓN (la de c00lgui siempre va)");
+            Op("Usar también uBlock Origin Lite (recomendado)", App.Aj.YtUblock,
+                "La protección principal. Si alguna cosa de YouTube va rara, quítala un momento: la de c00lgui sigue quitando anuncios.",
+                () => { App.Aj.YtUblock = !App.Aj.YtUblock; App.Aj.Guardar(); if (Vista != null) _ = Vista.UBlockSiNo(App.Aj.YtUblock); });
+            Op("Actualizar uBlock ahora", false, "c00lgui ya lo mira solo cada semana. Esto lo mira ya.", () => _ = BajarUBlock(UBlockLocal() != null));
             m.Items.Add(new ToolStripSeparator());
-            Op("Buscar actualización de uBlock", false, () => _ = BajarUBlock(UBlockLocal() != null));
-            Op("Abrir esta página en el navegador normal", false, () => AbrirFuera(Vista?.Direccion));
-            Op("Cerrar sesión y borrar lo de YouTube de este PC", false, BorrarDatos);
+            Titulo("VÍDEO");
+            Op("Vídeo ligero, para PCs viejos o portátiles", App.Aj.YtH264,
+                "Pide los vídeos en H.264: el PC trabaja menos y gasta menos batería. Máximo 1080p.",
+                () => { App.Aj.YtH264 = !App.Aj.YtH264; App.Aj.Guardar(); if (Vista != null) _ = Vista.CambiarScript(); });
+            Op("Pausar el vídeo al minimizar", App.Aj.YtPausar,
+                "Sin marcar, sigue sonando minimizado (va bien para escuchar música).",
+                () => { App.Aj.YtPausar = !App.Aj.YtPausar; App.Aj.Guardar(); });
+            m.Items.Add(new ToolStripSeparator());
+            Titulo("PANEL");
+            Op("Que el botón «YouTube» del panel abra aquí", App.Aj.YtPanel,
+                "Sin marcar, el botón YouTube abre tu navegador de siempre (con anuncios). El botón «Browser integrado» abre siempre aquí.",
+                () => { App.Aj.YtPanel = !App.Aj.YtPanel; App.Aj.Guardar(); });
+            m.Items.Add(new ToolStripSeparator());
+            Op("Abrir este vídeo en mi navegador de siempre", false, "Por si quieres compartirlo o guardarlo en marcadores.", () => AbrirFuera(Vista?.Direccion));
+            Op("Cerrar sesión y borrar el historial de aquí", false, "Solo de este navegador: tu navegador de siempre no se toca.", BorrarDatos);
+            Op("¿Cómo va todo esto?", false, null, () => MostrarAyuda(true));
             m.Closed += (s, e) => Ventana?.BeginInvoke((Action)(() => m.Dispose()));
             m.Show(bMenu, new Point(bMenu.Width - m.PreferredSize.Width, bMenu.Height));
         }
@@ -360,14 +396,73 @@ namespace Exe
             bCerrar.Bounds = new Rectangle(derecha - G.Z(30), by, G.Z(30), bh); derecha -= G.Z(34);
             bMax.Bounds = new Rectangle(derecha - G.Z(30), by, G.Z(30), bh); derecha -= G.Z(34);
             bMin.Bounds = new Rectangle(derecha - G.Z(30), by, G.Z(30), bh); derecha -= G.Z(44);
-            bMenu.Bounds = new Rectangle(derecha - G.Z(34), by, G.Z(34), bh); derecha -= G.Z(40);
-            int wb = Math.Max(G.Z(150), Math.Min(G.Z(460), derecha - x - G.Z(260)));
+            bMenu.Bounds = new Rectangle(derecha - G.Z(92), by, G.Z(92), bh); derecha -= G.Z(98);
+            bAyuda.Bounds = new Rectangle(derecha - G.Z(86), by, G.Z(86), bh); derecha -= G.Z(94);
+            int wb = Math.Max(G.Z(150), Math.Min(G.Z(420), derecha - x - G.Z(76) - G.Z(212)));
             marcoBuscar.Bounds = new Rectangle(x, by, wb, bh);
+            bBuscar.Bounds = new Rectangle(marcoBuscar.Right + G.Z(4), by, G.Z(68), bh);
+            zonaEstado.Bounds = new Rectangle(EstadoX, by, Math.Max(0, bAyuda.Left - G.Z(8) - EstadoX), bh);
             cuerpo.Bounds = new Rectangle(m, hb, W - 2 * m, H - hb - m);
             bArreglar.Bounds = new Rectangle((cuerpo.Width - G.Z(240)) / 2, cuerpo.Height / 2 + G.Z(30), G.Z(240), G.Z(34));
+            int aw = Math.Min(G.Z(AW), cuerpo.Width - G.Z(20)), ah = Math.Min(G.Z(AH), cuerpo.Height - G.Z(20));
+            ayuda.Bounds = new Rectangle((cuerpo.Width - aw) / 2, Math.Max(G.Z(10), (cuerpo.Height - ah) / 3), aw, ah);
             f.Invalidate();
         }
-        static int EstadoX => marcoBuscar == null ? 0 : marcoBuscar.Right + G.Z(12);
+        static int EstadoX => bBuscar == null ? 0 : bBuscar.Right + G.Z(12);
+
+        // ---------- la ayuda ("¿CÓMO VA?") ----------
+        const int AW = 600, AH = 400;
+        static readonly (string t, string d)[] Pasos =
+        {
+            ("Buscar", "Escribe arriba lo que quieras ver (o pega un enlace de YouTube) y pulsa Enter o BUSCAR."),
+            ("Sin anuncios, solo", "No tienes que hacer nada: los anuncios se quitan solos con 2 protecciones, uBlock Origin Lite y la de c00lgui. Si un día YouTube rompe una, queda la otra."),
+            ("Cómo saber que va", "Arriba en verde: «Sin anuncios (2 protecciones)». Debajo, cuántos anuncios se han quitado. En amarillo solo va la de c00lgui."),
+            ("Solo YouTube", "Los enlaces de otras webs se abren en tu navegador de siempre. Puedes iniciar sesión con tu cuenta de YouTube como siempre."),
+            ("OPCIONES", "Vídeo ligero para PCs viejos, pausar al minimizar y que el botón «YouTube» del panel también abra aquí."),
+            ("Ligero", "Minimizado gasta mucha menos memoria. Al cerrarlo con la X se cierra del todo: no se queda nada abierto por detrás."),
+        };
+        static Control CrearAyuda()
+        {
+            var p = new System.Windows.Forms.Panel { BackColor = Color.FromArgb(12, 12, 12), Visible = false };
+            G.DobleBuffer(p);
+            var ok = HBoton.Nuevo("ENTENDIDO", 0, 0, 10, 10, () => MostrarAyuda(false), 9);
+            p.Controls.Add(ok);
+            p.Resize += (s, e) => ok.Bounds = new Rectangle(p.Width - G.Z(140), p.Height - G.Z(48), G.Z(124), G.Z(34));
+            p.Paint += (s, e) => Seguro(() =>
+            {
+                var g = e.Graphics; float K = App.K; float W = p.Width / K, H = p.Height / K;
+                g.ScaleTransform(K, K); g.TextRenderingHint = TextRenderingHint.AntiAlias;
+                var acento = Tema.TC(255);
+                using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
+                using (var ft = G.FntP("Arial", 12, FontStyle.Bold)) using (var fn = G.FntP("Arial", 9, FontStyle.Bold)) using (var fd = G.FntP("Arial", 8.5f))
+                using (var br = new SolidBrush(acento)) using (var claro = new SolidBrush(Color.FromArgb(225, 225, 225))) using (var gris = new SolidBrush(Color.FromArgb(150, 150, 150)))
+                using (var num = new SolidBrush(Tema.Txt))
+                {
+                    g.DrawString("CÓMO VA EL BROWSER INTEGRADO", ft, br, 18, 14);
+                    g.DrawString("YouTube sin anuncios, dentro de c00lgui", fd, gris, 20, 36);
+                    float y = 64;
+                    for (int i = 0; i < Pasos.Length; i++)
+                    {
+                        g.FillEllipse(br, 20, y, 20, 20);
+                        var n = (i + 1).ToString(); var sz = g.MeasureString(n, fn);
+                        g.DrawString(n, fn, num, 30 - sz.Width / 2, y + 10 - sz.Height / 2);
+                        g.DrawString(Pasos[i].t, fn, claro, 50, y);
+                        var r = new RectangleF(50, y + 17, W - 70, 40);
+                        g.DrawString(Pasos[i].d, fd, gris, r);
+                        y += 17 + g.MeasureString(Pasos[i].d, fd, (int)(W - 70)).Height + 9;
+                    }
+                }
+            });
+            return p;
+        }
+        public static bool AyudaVisible => ayuda != null && ayuda.Visible;
+        public static void MostrarAyuda(bool si)
+        {
+            if (ayuda == null) return;
+            ayuda.Visible = si;
+            if (si) { ayuda.BringToFront(); ayuda.Invalidate(); }
+            else if (!App.Aj.YtAyuda) { App.Aj.YtAyuda = true; App.Aj.Guardar(); }
+        }
 
         static void PintarBarra(Graphics g)
         {
@@ -389,17 +484,17 @@ namespace Exe
                 g.DrawString(nombre, ft, sombra, 12, ty - 4);
                 g.DrawString(nombre, ft, br, 10, ty - 6);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("y0utube", fs, os, Math.Min(10 + wt, 160), 17);
-                // el estado: las dos capas y lo quitado
-                float ex = EstadoX / K, ew = bMenu.Left / K - 8 - ex;
+
+                // el estado: las dos protecciones y lo quitado
+                float ex = EstadoX / K, ew = bAyuda.Left / K - 8 - ex;
                 if (ew < 40) return;
                 string l1; Brush c1;
                 if (Vista == null || !Vista.Listo) { l1 = Problema != "" ? "no disponible" : "abriendo…"; c1 = gris; }
-                else if (Vista.UBlockActivo) { l1 = "uBlock ✔  ·  capa c00lgui ✔"; c1 = verde; }
-                else { l1 = (App.Aj.YtUblock ? "uBlock —" : "uBlock apagado") + "  ·  capa c00lgui ✔"; c1 = amarillo; }
+                else if (Vista.UBlockActivo) { l1 = "✔ Sin anuncios (2 protecciones)"; c1 = verde; }
+                else { l1 = "✔ Sin anuncios (1 protección)"; c1 = amarillo; }
                 g.DrawString(l1, fb, c1, new RectangleF(ex, 9, ew, 14), sf);
                 string l2 = Estado != "" ? Estado : Vista == null ? "" :
-                    "quitados aquí: " + (Vista.Quitados + Vista.Bloqueados) + "   ·   en total: " + App.Aj.YtQuitados;
+                    "anuncios quitados: " + (Vista.Quitados + Vista.Bloqueados) + " ahora · " + App.Aj.YtQuitados + " en total";
                 g.DrawString(l2, fp, Estado != "" ? amarillo : gris, new RectangleF(ex, 25, ew, 14), sf);
             }
         }

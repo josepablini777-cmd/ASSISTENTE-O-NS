@@ -35,8 +35,8 @@ namespace Exe
                 case "editor": Editor.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
                 case "fondos": Fondo.Mostrar(); return "Fondo animado: elige un GIF o un vídeo y ponlo detrás de los iconos del escritorio.";
                 case "escaner": Escaner.Mostrar(); return "Escáner de virus abierto. Arrastra archivos o carpetas: los mira el antivirus de Windows y VirusTotal (solo la huella).";
-                case "dns": SinAnuncios.Mostrar(); return "DNS sin anuncios: elige uno y Windows te pedirá permiso. COMO ESTABA lo deshace.";
-                case "youtube": YouTube.Mostrar(ruta); return "YouTube sin anuncios: busca arriba y a disfrutar. En ≡ puedes hacer que el botón YouTube abra aquí.";
+                case "dns": SinAnuncios.Mostrar(); return "Anti-anuncios para todo el PC: elige uno y Windows te pedirá permiso. COMO ESTABA lo deshace.";
+                case "youtube": YouTube.Mostrar(ruta); return "Browser integrado: YouTube sin anuncios. Busca arriba o pega un enlace y pulsa Enter.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
         }

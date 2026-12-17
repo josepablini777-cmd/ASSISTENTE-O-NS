@@ -21,6 +21,16 @@ namespace Exe.Pruebas
         static int fallos;
         static void L(string t) { lock (log) { log.Add(DateTime.Now.ToString("HH:mm:ss ") + t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); } }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLA ") + t); }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+        // foto de lo que se ve de verdad (también el vídeo de WebView2), aunque esté fuera de la pantalla
+        static void FotoReal(Form f, string n)
+        {
+            using (var b = new Bitmap(f.Width, f.Height))
+            {
+                using (var g = Graphics.FromImage(b)) { var hdc = g.GetHdc(); PrintWindow(f.Handle, hdc, 2); g.ReleaseHdc(hdc); }
+                b.Save(Path.Combine(Sal, n + ".png"));
+            }
+        }
         static byte[] Copia(string p) => File.Exists(p) ? File.ReadAllBytes(p) : null;
         static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); else if (File.Exists(p)) File.Delete(p); }
         const string Video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
@@ -82,13 +92,35 @@ namespace Exe.Pruebas
                 Ok(YouTube.HayKit, "las DLL de WebView2 están junto al exe");
                 L("WebView2 Runtime: " + YouTube.Runtime());
 
+                // ===== los botones del panel =====
+                var nombres = p.Grid.Controls.OfType<Button>().Where(x => x.Tag is BotonDef).Select(x => ((BotonDef)x.Tag).Nombre).ToList();
+                Ok(nombres.Contains("Browser integrado") && nombres.Contains("Anti-anuncios PC") && !nombres.Contains("Sin anuncios"), "el panel tiene «Browser integrado» y «Anti-anuncios PC»: " + string.Join(", ", nombres.Take(10)));
+                using (var b = new Bitmap(p.Width, p.Height)) { p.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "0_panel.png")); }
+                // un botones.txt viejo: se renombra y se añade el nuevo (una sola vez)
+                File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Sin anuncios | c00lgui:dns", "Mío | notepad.exe" });
+                App.Aj.BotonesV = 0;
+                var lb = Botones.Cargar();
+                Ok(string.Join("|", lb.Select(x => x.Nombre)) == "YouTube|Browser integrado|Anti-anuncios PC|Mío" && App.Aj.BotonesV == 1, "botones.txt viejo: " + string.Join(" | ", lb.Select(x => x.Nombre)));
+                File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Mío | notepad.exe" });
+                Ok(Botones.Cargar().Count == 2, "si luego lo quita, no vuelve a salir");
+                File.Delete(Path.Combine(App.Raiz, "botones.txt"));
+
                 // ===== abrir (la primera vez baja uBlock) =====
                 int t0 = Environment.TickCount;
-                YouTube.Mostrar(Video);
-                Ok(YouTube.Ventana != null && YouTube.Ventana.Left <= -4000, "la ventana se abre (fuera de la pantalla)");
+                var bb = p.Grid.Controls.OfType<Button>().First(x => x.Tag is BotonDef d && d.Nombre == "Browser integrado");
+                p.Lanzar((BotonDef)bb.Tag);
+                Ok(YouTube.Ventana != null && YouTube.Ventana.Left <= -4000, "el botón «Browser integrado» abre la ventana (fuera de la pantalla)");
+                Ok(YouTube.AyudaVisible, "la primera vez sale la ayuda «cómo va»");
+                await Esperar(() => YouTube.Vista != null && YouTube.Vista.Listo, 30000);
+                await Task.Delay(5000);
+                FotoReal(YouTube.Ventana, "0_ayuda");
+                YouTube.MostrarAyuda(false);
+                Ok(!YouTube.AyudaVisible && App.Aj.YtAyuda, "ENTENDIDO la cierra y no vuelve a salir sola");
+
                 bool listo = await Esperar(() => YouTube.Vista != null && YouTube.Vista.Listo, 30000);
                 Ok(listo, $"el navegador arranca ({Environment.TickCount - t0} ms, motor {YouTube.Vista?.Motor})");
                 if (!listo) { L("problema: " + YouTube.Problema); return; }
+                YouTube.Vista.Ir(Video);
                 bool ub = await Esperar(() => YouTube.Vista.UBlockActivo, 120000);
                 Ok(ub, $"uBlock Origin Lite bajado y puesto ({YouTube.Vista.UBlockTag}, {Environment.TickCount - t0} ms) estado='{YouTube.Estado}'");
                 await Task.Delay(12000);
@@ -103,6 +135,7 @@ namespace Exe.Pruebas
                 Ok(S(e, "anuncio") == "no", "con uBlock: el reproductor no pone anuncio (" + S(e, "video") + ")");
                 Ok(S(e, "statsAds") == "BLOQUEADO", "las estadísticas de anuncios se cortan");
                 await YouTube.Vista.Foto(Path.Combine(Sal, "1_con_ublock.png"));
+                FotoReal(YouTube.Ventana, "1_ventana_entera");
                 using (var b = new Bitmap(YouTube.Ventana.Width, YouTube.Ventana.Height)) { YouTube.Ventana.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "1_barra.png")); }
                 long mem1 = MemoriaMB(YouTube.Vista.Procesos());
                 L($"MEMORIA (vídeo sonando): {mem1} MB en {YouTube.Vista.Procesos().Length} procesos");
@@ -175,9 +208,10 @@ namespace Exe.Pruebas
                 // ===== cerrar del todo =====
                 var pids = YouTube.Vista.Procesos();
                 YouTube.Ventana.Close();
-                await Task.Delay(4000);
-                int vivos = pids.Count(id => { try { using (var pr = Process.GetProcessById(id)) return !pr.HasExited; } catch { return false; } });
-                Ok(YouTube.Ventana == null && YouTube.Vista == null && vivos == 0, $"al cerrar no queda nada ({vivos} de {pids.Length} procesos vivos)");
+                int tc = Environment.TickCount, vivos = 0;
+                Func<int> Vivos = () => pids.Count(id => { try { using (var pr = Process.GetProcessById(id)) return !pr.HasExited; } catch { return false; } });
+                await Esperar(() => (vivos = Vivos()) == 0, 15000);
+                Ok(YouTube.Ventana == null && YouTube.Vista == null && vivos == 0, $"al cerrar no queda nada ({vivos} de {pids.Length} procesos vivos, {Environment.TickCount - tc} ms)");
 
                 // ===== el botón YouTube del panel =====
                 App.Aj.YtPanel = true;
@@ -218,7 +252,9 @@ namespace Exe.Pruebas
             {
                 Programa.Iniciar();
                 App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca";
-                App.Aj.YtUblock = true; App.Aj.YtH264 = false; App.Aj.YtPanel = false; App.Aj.YtMirado = ""; App.Aj.YtVentana = "";
+                App.Aj.YtUblock = true; App.Aj.YtH264 = false; App.Aj.YtPanel = false; App.Aj.YtMirado = ""; App.Aj.YtVentana = ""; App.Aj.YtAyuda = false;
+                if (File.Exists(Path.Combine(App.Raiz, "botones.txt"))) File.Delete(Path.Combine(App.Raiz, "botones.txt"));
+                App.Botones = Botones.Cargar();
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 Bandeja.Crear(false);
                 bool empezado = false;

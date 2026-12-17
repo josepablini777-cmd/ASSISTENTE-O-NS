@@ -298,7 +298,7 @@ try {
                 g.DrawString(nombre, ft, sombra, 16, ty + 2);
                 g.DrawString(nombre, ft, br, 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("dns sin anunci0s", fs, os, 14 + wt, 23);
+                g.DrawString("anti-anunci0s del pc", fs, os, 14 + wt, 23);
                 // ahora
                 g.DrawString("AHORA", fe, br, 14, 58);
                 string ahora = act.Count == 0 ? "sin conexión a internet" : op != null ? op.Nombre + "  (" + string.Join(", ", act.Take(2)) + ")" :
@@ -319,7 +319,7 @@ try {
                 {
                     "· Cambia el DNS de todo el PC. Windows pedirá permiso (¿Permitir cambios? → Sí).",
                     "· Antes de cambiar, c00lgui guarda cómo estaba; si internet deja de ir, lo deja como estaba él solo.",
-                    "· No quita los anuncios de YouTube (vienen del mismo sitio que los vídeos).",
+                    "· No quita los anuncios de YouTube: para eso, el botón «Browser integrado».",
                     "· Si el navegador tiene «DNS seguro» o usas una VPN, el navegador se lo salta.",
                     "· Alguna web rara puede fallar: pulsa COMO ESTABA y listo.",
                 }) { g.DrawString(t, fpp, gris, 16, yy); yy += 18; }
