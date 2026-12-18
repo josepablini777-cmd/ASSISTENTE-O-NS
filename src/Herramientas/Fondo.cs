@@ -308,10 +308,10 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
-            Tema.Cabecera(g, FW);
+            Tema.Marco(g, FW, FH);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, FW - 2, FH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, FW - 12, 46); g.DrawLine(pen, 12, 534, FW - 12, 534); }
-            var nombre = Tema.Nombre();
+            var nombre = "Fondos animados";
             var (ft, ty) = Tema.FuenteNombre(g, nombre, FW - 190);
             using (var sombra = new SolidBrush(Tema.TC(90)))
             using (var br = new SolidBrush(acento))
@@ -325,7 +325,7 @@ namespace Exe
                 g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
                 g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("wallpap3r", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 foreach (var (t, y) in new[] { ("FONDO", 63), ("AJUSTE", 410), ("VELOC.", 446) }) g.DrawString(t, fe, br, 14, y);
                 g.DrawString("RECIENTES", fp, gris, 16, 539);
                 // abajo: cómo está el fondo, y avisos

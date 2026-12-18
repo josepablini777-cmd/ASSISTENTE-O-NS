@@ -899,11 +899,11 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
-            Tema.Cabecera(g, W);
+            Tema.Marco(g, W, H);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, W - 12, 46); g.DrawLine(pen, 12, 532, W - 12, 532); }
             var t = tal;
-            var nombre = Tema.Nombre(); var txt = nombre; int dx = 0;
+            var nombre = "Taller"; var txt = nombre; int dx = 0;
             if (t != null && Environment.TickCount < t.GlitchHasta)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
@@ -924,7 +924,7 @@ namespace Exe
                 g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2);
                 g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("file w0rkshop", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 var modo = App.Aj?.TalModo ?? "";
                 g.DrawString("ARCHIVO", fe, br, 14, 63);
                 g.DrawString("HACER", fe, br, 14, 124); g.DrawString("MÁS", fe, br, 14, 158);

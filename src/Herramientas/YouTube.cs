@@ -472,9 +472,9 @@ namespace Exe
             g.ScaleTransform(K, K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
-            Tema.Cabecera(g, W, HB);
+            Tema.Marco(g, W, H, HB);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
-            var nombre = Tema.Nombre();
+            var nombre = "Browser";
             var (ft, ty) = Tema.FuenteNombre(g, nombre, 120);
             using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(acento)) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
             using (var os = new SolidBrush(Tema.TC(140))) using (var fp = G.FntP("Arial", 7.5f)) using (var fb = G.FntP("Arial", 7.5f, FontStyle.Bold))

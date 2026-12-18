@@ -1108,12 +1108,12 @@ $z.Dispose()
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
-            Tema.Cabecera(g, DscW);
+            Tema.Marco(g, DscW, DscH);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, DscW - 2, DscH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, DscW - 12, 46); g.DrawLine(pen, 12, 522, DscW - 12, 522); }
             // título: el nombre del personaje con glitch (letras que cambian y capas desplazadas)
             var d = dsc;
-            var nombre = Tema.Nombre(); var txt = nombre; int dx = 0;
+            var nombre = "Descargar vídeos"; var txt = nombre; int dx = 0;
             if (d != null && Environment.TickCount - d.GlitchHasta < 0)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
@@ -1132,7 +1132,7 @@ $z.Dispose()
                 g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2);
                 g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("video downl0ader", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 // etiquetas de cada fila
                 foreach (var (t, y) in new[] { ("URL >", 63), ("MODO", 102), ("CALIDAD", 138), ("CARPETA", 174) }) g.DrawString(t, fe, br, 14, y);
                 var nota = App.Aj.DscModo == "audio" ? "YouTube da ~130-160 kbps" : "MÁX puede ser 4K (pesa más)";

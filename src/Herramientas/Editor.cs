@@ -1071,10 +1071,10 @@ namespace Exe
             g.ScaleTransform(K, K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
-            Tema.Cabecera(g, EdiW);
+            Tema.Marco(g, EdiW, EdiH);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, EdiW - 2, EdiH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, EdiW - 12, 46); g.DrawLine(pen, 12, 682, EdiW - 12, 682); }
-            var nombre = Tema.Nombre(); var txt = nombre; int dx = 0;
+            var nombre = "Editor de vídeo"; var txt = nombre; int dx = 0;
             if (E != null && Environment.TickCount < E.GlitchHasta)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
@@ -1088,7 +1088,7 @@ namespace Exe
             {
                 g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2); g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("vide0 edit0r", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 foreach (var (t, y) in new[] { ("VELOCIDAD", 128), ("VOLUMEN", 178), ("VOZ / MÚSICA (IA)", 228), ("ENCIMA (VÍDEO 2): TAMAÑO Y SITIO", 278), ("TEXTO", 328) }) g.DrawString(t, fe, br, 608, y);
                 if (E != null)
                 {

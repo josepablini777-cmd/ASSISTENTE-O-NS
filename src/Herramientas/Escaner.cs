@@ -538,10 +538,10 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
-            Tema.Cabecera(g, EW);
+            Tema.Marco(g, EW, EH);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, EW - 2, EH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, EW - 12, 46); g.DrawLine(pen, 12, 500, EW - 12, 500); }
-            var nombre = Tema.Nombre();
+            var nombre = "Escáner de virus";
             var (ft, ty) = Tema.FuenteNombre(g, nombre, EW - 210);
             List<Item> l; lock (Lista) l = Lista.ToList();
             using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(acento)) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
@@ -551,7 +551,7 @@ namespace Exe
                 g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
                 g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("virus sc4nner", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 g.DrawString("AÑADIR", fe, br, 14, 63);
                 g.DrawString("VIRUSTOTAL", fe, br, 14, 468);
                 if (l.Count == 0)

@@ -916,10 +916,10 @@ namespace Exe
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             var rojo = Tema.TC(255);
-            Tema.Cabecera(g, MusW);
+            Tema.Marco(g, MusW, MusH);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, MusW - 2, MusH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, MusW - 12, 46); g.DrawLine(pen, 12, 356, MusW - 12, 356); }
-            var nombre = Tema.Nombre(); var (ft, ty) = Tema.FuenteNombre(g, nombre, MusW - 190);
+            var nombre = "Música"; var (ft, ty) = Tema.FuenteNombre(g, nombre, MusW - 190);
             using (var sombra = new SolidBrush(Tema.TC(90)))
             using (var br = new SolidBrush(rojo))
             using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
@@ -932,7 +932,7 @@ namespace Exe
             {
                 g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2); g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("music play3r", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 g.DrawString("BIBLIOTECA", fe, br, 14, 61); g.DrawString("CARPETAS", fe, br, 14, 92); g.DrawString("BUSCAR", fe, br, 236, 90);
                 int pend = AnaPendientes;
                 if (pend > 0) g.DrawString("analizando: " + pend, fs, os, 96, 94);

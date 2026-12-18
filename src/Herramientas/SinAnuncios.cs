@@ -284,10 +284,10 @@ try {
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
-            Tema.Cabecera(g, NW);
+            Tema.Marco(g, NW, NH);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, NW - 2, NH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, NW - 12, 46); g.DrawLine(pen, 12, 396, NW - 12, 396); }
-            var nombre = Tema.Nombre();
+            var nombre = "Anti-anuncios PC";
             var (ft, ty) = Tema.FuenteNombre(g, nombre, NW - 210);
             var act = Actuales(); var op = OpcionActual();
             using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(acento)) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
@@ -299,7 +299,7 @@ try {
                 g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
                 g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("anti-anunci0s del pc", fs, Tema.PincelSub(os), 14 + wt, 23);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
                 // ahora
                 g.DrawString("AHORA", fe, br, 14, 58);
                 string ahora = act.Count == 0 ? "sin conexión a internet" : op != null ? op.Nombre + "  (" + string.Join(", ", act.Take(2)) + ")" :

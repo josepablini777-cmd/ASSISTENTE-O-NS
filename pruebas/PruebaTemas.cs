@@ -54,6 +54,8 @@ namespace Exe.Pruebas
                     L($"{n}: acento #{a.R:X2}{a.G:X2}{a.B:X2}  (estilo {App.Skins[n].S("Estilo")})");
                     var fotos = new List<Bitmap> { Foto(p) };
                     fotos.AddRange(Ventanas().Select(Foto));
+                    if (Environment.GetEnvironmentVariable("EXE_TEMAS_GRANDE") == n)
+                        for (int i = 0; i < fotos.Count; i++) if (fotos[i] != null) fotos[i].Save(Path.Combine(Sal, $"grande_{i:00}.png"), ImageFormat.Png);
                     const int alto = 260;
                     int ancho = 140 + fotos.Where(f => f != null).Sum(f => f.Width * alto / f.Height + 6);
                     var fila = new Bitmap(ancho, alto + 4);
