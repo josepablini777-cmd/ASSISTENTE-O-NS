@@ -154,12 +154,12 @@ namespace Exe.Pruebas
                 Voz.Hacer("cambia a Kalo");
                 await Esperar(() => p.SkinNombre == "Kalo" && !p.Ocupado && !p.IntroActiva, 15000);
                 Voz.Ultimo = "";
-                Voz.EntradaFlujo(Pcm("cambia a culgui"));
+                Voz.EntradaFlujo(Pcm("cambia a culgui"), true);   // a ritmo de micro de verdad (trozos de 50 ms)
                 await Esperar(() => !Voz.Escuchando, 15000);
                 await Task.Delay(300);
                 L($"  por el camino del micro: «cambia a culgui» → «{Voz.Ultimo}»");
                 await Esperar(() => p.SkinNombre == "c00lgui" && !p.Ocupado, 15000);
-                Ok(p.SkinNombre == "c00lgui", "VOZ: «cambia a culgui» → c00lgui (no Kalo)");
+                Ok(p.SkinNombre == "c00lgui", "VOZ a ritmo de micro de verdad: «cambia a culgui» → c00lgui (no Kalo)");
                 var nada = await Oir(p, "hoy hace muy buen tiempo en la playa", ++n);
                 Ok(nada == "" && VozAviso.Texto.StartsWith("✖"), "VOZ: una frase cualquiera no hace nada (" + VozAviso.Texto + ")");
                 // el aviso mientras escucha
@@ -193,6 +193,33 @@ namespace Exe.Pruebas
                 }
                 VozVentana.Ventana.Hide();
                 Ok(!Micro.Abierto, "con la ventana escondida, el micro está cerrado");
+
+                // el fallo del 18/12: Ctrl+Alt+V se cancelaba al instante (sobre todo con la palabra mágica puesta)
+                Environment.SetEnvironmentVariable("EXE_VOZ_MICRO", "1");
+                var errs = Path.Combine(Path.GetTempPath(), "exe_errores.txt");
+                Func<bool> sinErrVoz = () => !File.Exists(errs) || !File.ReadAllText(errs).Contains("reconocedor");
+                Voz.Siempre(true);
+                await Task.Delay(700);
+                Ok(Micro.Abierto, "palabra mágica: el micro de verdad está abierto");
+                Voz.Escuchar();
+                await Task.Delay(900);
+                Ok(Voz.Escuchando && sinErrVoz(), "TECLA con la palabra mágica puesta: sigue escuchando (no se cancela al instante) aviso=" + VozAviso.Texto);
+                for (int k = 0; k < 60 && Voz.Escuchando; k++) await Task.Delay(250);
+                Voz.Escuchar(); Voz.Escuchar();
+                await Task.Delay(300);
+                Voz.Siempre(false); Voz.Siempre(true);
+                await Task.Delay(900);
+                Ok(Voz.Escuchando && sinErrVoz(), "pulsar la tecla dos veces y tocar la palabra mágica a la vez: sigue escuchando y sin errores");
+                for (int k = 0; k < 60 && Voz.Escuchando; k++) await Task.Delay(250);
+                Voz.Siempre(false);
+                await Task.Delay(700);
+                Voz.Escuchar();
+                await Task.Delay(900);
+                Ok(Voz.Escuchando && sinErrVoz(), "TECLA sin palabra mágica: escucha aviso=" + VozAviso.Texto + " micro=" + Micro.Problema);
+                for (int k = 0; k < 60 && Voz.Escuchando; k++) await Task.Delay(250);
+                await Task.Delay(500);
+                Ok(!Voz.Escuchando && !Micro.Abierto && sinErrVoz(), "al acabar, el micro se cierra y no hay errores del reconocedor");
+                Environment.SetEnvironmentVariable("EXE_VOZ_MICRO", null);
             }
             catch (Exception ex) { Ok(false, "excepción: " + ex); }
             finally

@@ -45,7 +45,7 @@ namespace Exe
         static string firma = "", modoGramatica = "";
         static List<Orden> ordenes = new List<Orden>();
         static readonly Dictionary<string, Orden> porFrase = new Dictionary<string, Orden>();
-        static bool corriendo, siempre, pendienteUna;
+        static bool corriendo, siempre;
         public static bool Escuchando { get; private set; }     // escuchando UNA orden (con el aviso puesto)
         public static string Problema = "";                     // por qué no se puede (sin micro, sin español...)
         public static string Ultimo = "";                       // lo último que entendió (para la ventana y las pruebas)
@@ -91,36 +91,55 @@ namespace Exe
 
         // ---------- escuchar ----------
         /// escucha UNA orden (la tecla, el menú, el botón de la ventana)
+        // OJO (bug del 18/12/2026): el reconocedor NO deja cambiar la entrada, las frases ni volver a empezar mientras
+        // está reconociendo, y tras RecognizeAsyncCancel tarda un poco en parar. Por eso: si está en marcha, se apunta
+        // lo siguiente (siguiente) y se cancela; Terminado (cuando de verdad ha parado) lo arranca.
+        static RecognizeMode? siguiente;
+        static int reintentos;
         public static void Escuchar()
         {
             if (Escuchando) return;
-            if (!Preparar(false)) { VozAviso.Poner("✖ " + Problema, true); return; }
             Escuchando = true;
             VozAviso.Escucho();
             Sonidos.Sistema(System.Media.SystemSounds.Asterisk);
-            if (corriendo) { pendienteUna = true; motor.RecognizeAsyncCancel(); }
-            else Empezar(RecognizeMode.Single);
+            Pedir(RecognizeMode.Single);
             Cambio?.Invoke();
         }
-        /// palabra mágica: escuchar siempre (solo hace caso a "oye cool gui …")
+        /// palabra mágica: escuchar siempre (solo hace caso a "oye cool …")
         public static void Siempre(bool si)
         {
             siempre = si;
-            if (si && !Escuchando)
+            if (si) { if (!Escuchando) Pedir(RecognizeMode.Multiple); }
+            else
             {
-                if (!Preparar(true)) { siempre = false; VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return; }
-                if (!corriendo) Empezar(RecognizeMode.Multiple);
+                if (siguiente == RecognizeMode.Multiple) siguiente = null;
+                if (corriendo && !Escuchando) motor.RecognizeAsyncCancel();
+                if (!corriendo) Micro.Usar("siempre", false);
             }
-            else if (!si && corriendo && !Escuchando) motor.RecognizeAsyncCancel();
-            if (!si) Micro.Usar("siempre", false);
             Cambio?.Invoke();
+        }
+        /// empezar a escuchar así: ya si está parado; si no, en cuanto pare
+        static void Pedir(RecognizeMode m)
+        {
+            if (motor != null && corriendo) { siguiente = m; try { motor.RecognizeAsyncCancel(); } catch { } return; }
+            reintentos = 0;
+            Arrancar(m);
+        }
+        static void Arrancar(RecognizeMode m)
+        {
+            if (!Preparar(m == RecognizeMode.Multiple))
+            {
+                if (m == RecognizeMode.Single) Escuchando = false; else siempre = false;
+                VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return;
+            }
+            Empezar(m);
         }
         static readonly System.Speech.AudioFormat.SpeechAudioFormatInfo Formato =
             new System.Speech.AudioFormat.SpeechAudioFormatInfo(Micro.Hz, System.Speech.AudioFormat.AudioBitsPerSample.Sixteen, System.Speech.AudioFormat.AudioChannel.Mono);
         /// el micro elegido → el reconocimiento de voz (un Stream nuevo cada vez)
         static bool ConectarMicro(string quien)
         {
-            if (Prueba && !conFlujo) return true;   // en las pruebas la entrada la pone Entrada(wav)
+            if (Prueba && !conFlujo && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_MICRO"))) return true;   // en las pruebas la entrada la pone Entrada(wav)
             if (!Micro.Usar(quien, true)) { Problema = Micro.Problema; return false; }
             motor.SetInputToAudioStream(Micro.NuevoFlujo(), Formato);
             return true;
@@ -128,11 +147,22 @@ namespace Exe
         static bool conFlujo;
         static void Empezar(RecognizeMode m)
         {
-            if (!ConectarMicro(m == RecognizeMode.Single ? "escucha" : "siempre"))
+            try
             {
-                corriendo = false; Escuchando = false; VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return;
+                if (!ConectarMicro(m == RecognizeMode.Single ? "escucha" : "siempre"))
+                {
+                    corriendo = false; Escuchando = false; VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return;
+                }
+                motor.RecognizeAsync(m); corriendo = true;
             }
-            try { motor.RecognizeAsync(m); corriendo = true; }
+            catch (InvalidOperationException) when (reintentos < 20)
+            {
+                // aún no ha terminado de parar: otra vez dentro de un momento
+                reintentos++;
+                var t = new Timer { Interval = 100 };
+                t.Tick += (s, e) => { t.Stop(); t.Dispose(); if (!corriendo) Arrancar(m); };
+                t.Start();
+            }
             catch (Exception ex) { corriendo = false; Escuchando = false; Problema = "No puedo usar el micrófono: " + ex.Message; VozAviso.Poner("✖ " + Problema, true); App.Log("voz empezar", ex); }
         }
 
@@ -159,7 +189,6 @@ namespace Exe
                 var modo = obligatoria ? "magica" : "una";
                 if (f != firma || modo != modoGramatica)
                 {
-                    if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
                     Construir();
                     motor.UnloadAllGrammars();
                     var magia = new GrammarBuilder(new Choices(Magicas));
@@ -211,17 +240,18 @@ namespace Exe
         static void Terminado(RecognizeCompletedEventArgs e)
         {
             corriendo = false;
-            if (pendienteUna) { pendienteUna = false; if (Preparar(false)) Empezar(RecognizeMode.Single); return; }
-            Micro.Usar("escucha", false);
-            if (!siempre) Micro.Usar("siempre", false);
             conFlujo = false;
+            // lo que estaba esperando a que parase (una orden con la tecla, o volver a la palabra mágica)
+            if (siguiente != null) { var m = siguiente.Value; siguiente = null; reintentos = 0; if (m == RecognizeMode.Single) Micro.Usar("siempre", false); Arrancar(m); Cambio?.Invoke(); return; }
+            Micro.Usar("escucha", false);
             if (Escuchando)
             {
                 Escuchando = false;
                 if (e.Result == null && !e.Cancelled && e.Error == null) VozAviso.Poner(e.InitialSilenceTimeout ? "✖ No he oído nada. Pulsa " + Tecla + " y habla." : "✖ No te he entendido.", true);
                 if (e.Error != null) { VozAviso.Poner("✖ " + e.Error.Message, true); App.Log("voz", e.Error); }
             }
-            if (siempre && Preparar(true) && !corriendo) Empezar(RecognizeMode.Multiple);
+            if (siempre) { reintentos = 0; Arrancar(RecognizeMode.Multiple); }
+            else Micro.Usar("siempre", false);
             Cambio?.Invoke();
         }
 
@@ -263,14 +293,20 @@ namespace Exe
             return r?.Text;
         }
         /// para las pruebas: el audio entra por el MISMO camino que el micro (Micro.Flujo → SetInputToAudioStream)
-        public static void EntradaFlujo(byte[] pcm16k)
+        public static void EntradaFlujo(byte[] pcm16k, bool tiempoReal = false)
         {
             if (!Preparar(false)) return;
             if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
             var fl = new Micro.Flujo();
-            for (int i = 0; i < pcm16k.Length; i += 1600) { var c = new byte[Math.Min(1600, pcm16k.Length - i)]; Buffer.BlockCopy(pcm16k, i, c, 0, c.Length); fl.Meter(c); }
-            fl.Meter(new byte[Micro.Hz * 2]);   // 1 s de silencio al final
-            fl.Acabar();
+            Action meter = () =>
+            {
+                // como el micro: trozos de 50 ms (con tiempoReal, a su ritmo; el reconocedor no sabe que es de prueba)
+                fl.Meter(new byte[Micro.Hz]);   // medio segundo de silencio delante
+                for (int i = 0; i < pcm16k.Length; i += 1600) { var c = new byte[Math.Min(1600, pcm16k.Length - i)]; Buffer.BlockCopy(pcm16k, i, c, 0, c.Length); fl.Meter(c); if (tiempoReal) System.Threading.Thread.Sleep(50); }
+                for (int i = 0; i < 40; i++) { fl.Meter(new byte[1600]); if (tiempoReal) System.Threading.Thread.Sleep(50); }   // 2 s de silencio al final
+                if (!tiempoReal) fl.Acabar();
+            };
+            if (tiempoReal) new System.Threading.Thread(() => meter()) { IsBackground = true }.Start(); else meter();
             motor.SetInputToAudioStream(fl, Formato);
             Escuchando = true;
             VozAviso.Escucho();

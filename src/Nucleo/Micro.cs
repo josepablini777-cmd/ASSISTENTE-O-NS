@@ -218,7 +218,8 @@ namespace Exe
                     int n = Math.Min(count - leidos, actual.Length - pos);
                     Buffer.BlockCopy(actual, pos, buffer, offset + leidos, n);
                     pos += n; leidos += n;
-                    if (leidos > 0 && cola.Count == 0) break;   // no esperar a llenarlo entero
+                    // OJO: NO devolver menos de lo pedido mientras no se acabe: el reconocedor de Windows lo toma como
+                    // "fin del audio" y termina al instante sin oír nada (era el fallo de Ctrl+Alt+V del 18/12/2026)
                 }
                 return leidos;
             }
