@@ -401,7 +401,7 @@ namespace Exe
             // si hay un mensaje importante a medias, las frases normales esperan su turno
             if (Environment.TickCount < twBloqueo && !twForzar) return;
             texto ??= "";
-            if (texto.Contains("{usuario}")) texto = texto.Replace("{usuario}", Environment.UserName);
+            if (texto.Contains("{usuario}")) texto = texto.Replace("{usuario}", Estilo.PcUsuario);
             twTexto = texto; twPos = 0; twInicio = Environment.TickCount; textoManual = false;
             try { Es?.AlDecir(texto, cara); } catch (Exception ex) { App.Log("AlDecir", ex); }
         }

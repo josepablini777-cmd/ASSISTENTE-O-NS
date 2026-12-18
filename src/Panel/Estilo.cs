@@ -63,7 +63,8 @@ namespace Exe
             t.Start();
         }
         // Pc-Usuario: el nombre del usuario de Windows (algunas skins lo dicen)
-        public static string PcUsuario => string.IsNullOrEmpty(Environment.UserName) ? "usuario" : Environment.UserName;
+        // EXE_USUARIO: nombre de mentira para las fotos de las pruebas
+        public static string PcUsuario => Environment.GetEnvironmentVariable("EXE_USUARIO") is string u && u.Length > 0 ? u : string.IsNullOrEmpty(Environment.UserName) ? "usuario" : Environment.UserName;
 
         // ---- ganchos (lo que no se sobrescribe hace lo de 'default' en c00lgui) ----
 

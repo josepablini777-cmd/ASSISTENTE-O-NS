@@ -142,6 +142,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaYouTube` (navegador mini: entra en YouTube de verdad, sin sonido y fuera de la pantalla; baja uBlock a una carpeta de prueba; mira las dos capas por separado, enlaces de fuera, H.264, buscar, minimizar y que al cerrar no quede nada). Necesita internet.
   - `PruebaVoz` (comandos de voz: la gramática con `Emular` y voz de verdad: Helena, la voz es-ES de Windows, dice las órdenes a un .wav que se le pasa al reconocedor). **Cierra con `p.Close()` + `Application.ExitThread()`**: con `Application.Exit()` y la ventana de voz y el avisito abiertos se queda colgada (el programa no usa Application.Exit).
   - `PruebaMedir` + `pruebas\medir\medir.ps1`: tiempo de arranque y memoria contra c00lgui.
+  - `PruebaFotos`: las fotos de `capturas\` para el README (cada skin, mosaico, menú, ventanas con 4 skins, momentos de intros). Usa carpetas de mentira (`C:\c00lgui_fotos`, se borra al acabar) y `EXE_USUARIO=jugador` para que no salga el nombre de usuario de Windows (lo dicen Todd Howard, Tetra…). El Browser no sale bien fuera de la pantalla (solo la web): no se usa. Mira siempre las fotos antes de subirlas: nada personal.
 - **El patrón**
   1. Hacer copia de `skin.txt`/`ajustes.txt` (y `botones.txt`/`archivadas.txt` si se tocan).
   2. `Programa.Iniciar()`.

@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v8.1</h1>
+<h1 align="center">c00lgui v8.2</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -8,21 +8,114 @@
 <p align="center">
 Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
 Cada skin es un personaje con su escena, su música, su intro y sus manías.<br>
-Trae un descargador, un reproductor de música, un taller de archivos, un editor de vídeo, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
+Trae un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, un editor de vídeo, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
 </p>
 
-<h3 align="center">✦ lo nuevo de la v8.1 ✦</h3>
+<p align="center">
+  <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
+</p>
+
+<h3 align="center">✦ lo nuevo de la v8.2 ✦</h3>
 
 <p align="center">
-<i>Ahora te escucha.</i><br>
-Pulsa <b>Ctrl+Alt+V</b> y habla. Y además: YouTube sin anuncios, fondos animados detrás de los iconos y un escudo contra virus y anuncios.
+<i>Todo va a juego.</i><br>
+Un <b>descargador de torrents</b> rápido, ventanas que se visten con la skin y <b>SeaDrive en Frutiger Aero</b>.
+</p>
+
+<p align="center">
+  <img src="capturas/ventanas/ventana_torrents_seadrive.jpg" width="440" alt="Torrents con la skin SeaDrive">
+  <img src="capturas/skins/panel_seadrive.jpg" width="440" alt="panel con la skin SeaDrive">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v8.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v8.2.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
-3. Las herramientas que necesitan algo más (el motor de vídeos, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
+3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
+
+---
+
+## Galería
+
+### Las skins
+Cada skin cambia el panel entero: colores, personaje, escena, música, frases e intro. Estas son algunas (están **todas** en [`capturas/skins`](capturas/skins)):
+
+<p align="center">
+  <img src="capturas/skins/panel_c00lgui.jpg" width="430" alt="c00lgui">
+  <img src="capturas/skins/panel_tetra.jpg" width="430" alt="Tetra">
+  <img src="capturas/skins/panel_angela.jpg" width="430" alt="Angela">
+  <img src="capturas/skins/panel_pyrophina_y_zaratana.jpg" width="430" alt="Pyrophina y Zaratana">
+  <img src="capturas/skins/panel_kasane_teto.jpg" width="430" alt="Kasane Teto">
+  <img src="capturas/skins/panel_todd_howard.jpg" width="430" alt="Todd Howard">
+  <img src="capturas/skins/panel_mikaela.jpg" width="430" alt="Mikaela">
+  <img src="capturas/skins/panel_weathergirl.jpg" width="430" alt="Weathergirl">
+  <img src="capturas/skins/panel_nanachi.jpg" width="430" alt="Nanachi">
+  <img src="capturas/skins/panel_painter.jpg" width="430" alt="Painter">
+</p>
+
+El botón **Skins** abre el menú para elegir:
+
+<p align="center"><img src="capturas/menu_skins.jpg" width="560" alt="menú de skins"></p>
+
+### Las intros
+Al cambiar de skin, cada una entra con su propia intro:
+
+<p align="center">
+  <img src="capturas/intros/intro_cordero_y_cabra_1_8.jpg" width="290" alt="intro de Cordero y Cabra">
+  <img src="capturas/intros/intro_artful_1_8.jpg" width="290" alt="intro de Artful">
+  <img src="capturas/intros/intro_todd_howard_4_0.jpg" width="290" alt="intro de Todd Howard">
+  <img src="capturas/intros/intro_nanachi_4_0.jpg" width="290" alt="intro de Nanachi">
+  <img src="capturas/intros/intro_pursuer_1_8.jpg" width="290" alt="intro de Pursuer">
+  <img src="capturas/intros/intro_dybbuk_4_0.jpg" width="290" alt="intro de Dybbuk">
+</p>
+
+### Las herramientas
+Todas se abren desde un botón del panel, y se visten con la skin que tengas puesta.
+
+| | |
+|---|---|
+| **Torrents**: pega un magnet o suelta un `.torrent` y baja rápido.<br><img src="capturas/ventanas/ventana_torrents_c00lgui.jpg" width="420"> | **Descargar vídeos**: YouTube, TikTok, Twitch… en MP4 o MP3.<br><img src="capturas/ventanas/ventana_descargar_c00lgui.jpg" width="420"> |
+| **Música**: tu biblioteca, con fundido entre canciones y volumen igualado.<br><img src="capturas/ventanas/ventana_musica_seadrive.jpg" width="420"> | **Comandos de voz**: pulsa Ctrl+Alt+V y habla.<br><img src="capturas/ventanas/ventana_voz_seadrive.jpg" width="420"> |
+| **Taller**: comprimir para Discord, convertir, GIF, quitar el fondo, ZIP / 7Z.<br><img src="capturas/ventanas/ventana_taller_kasane_teto.jpg" width="420"> | **Fondos animados**: GIF, imagen o vídeo detrás de los iconos.<br><img src="capturas/ventanas/ventana_fondos_seadrive.jpg" width="420"> |
+| **Escáner de virus**: Windows Defender + VirusTotal (solo la huella).<br><img src="capturas/ventanas/ventana_escaner_shedletsky.jpg" width="420"> | **Anti-anuncios PC**: un DNS que quita anuncios en todo el PC.<br><img src="capturas/ventanas/ventana_antianuncios_kasane_teto.jpg" width="420"> |
+| **Editor de vídeo**: línea de tiempo con dos pistas de vídeo, dos de audio y texto.<br><img src="capturas/ventanas/ventana_editor_shedletsky.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
+
+### La misma ventana con cuatro skins
+
+<p align="center">
+  <img src="capturas/ventanas/ventana_torrents_c00lgui.jpg" width="430" alt="Torrents con c00lgui">
+  <img src="capturas/ventanas/ventana_torrents_seadrive.jpg" width="430" alt="Torrents con SeaDrive">
+  <img src="capturas/ventanas/ventana_torrents_kasane_teto.jpg" width="430" alt="Torrents con Kasane Teto">
+  <img src="capturas/ventanas/ventana_torrents_shedletsky.jpg" width="430" alt="Torrents con Shedletsky">
+</p>
+
+Hay más en [`capturas/ventanas`](capturas/ventanas).
+
+---
+
+## Notas del parche – v8.2
+
+> **Todo va a juego.** Torrents rápidos y ventanas vestidas con tu skin.
+
+**Torrents** (botón *Torrents*, nuevo)
+- Pega un **magnet** o suelta un **`.torrent`** (en la ventana o en el panel) y baja **rápido**, con muchas conexiones y trackers públicos.
+- Motor **aria2**: se baja solo la primera vez, de su página oficial (versión fija y comprobada).
+- **AL ACABAR, COMPARTIR:** nada, 30 min, 2 horas o siempre. El archivo ya se puede usar en cuanto sale **✔**, no hace falta esperar.
+- **Límite de bajada y de subida**, para que no te coma internet mientras juegas.
+- **PAUSAR / SEGUIR**, **CANCELAR DESCARGA** (borra lo bajado a medias, pide confirmar) y **QUITAR DE LA LISTA**.
+- Si cierras c00lgui con algo a medias, **sigue solo** al volver a abrirlo.
+- También con la voz: «abre los torrents».
+
+**Ventanas a juego con la skin**
+- Todas las ventanas de las herramientas y los Ajustes usan los **colores de la skin**: fondo, barra de arriba y botones.
+- Cada ventana dice **lo que es** ("Descargar vídeos", "Música", "Escáner de virus"…) y debajo el nombre de la skin.
+
+**SeaDrive en Frutiger Aero**
+- Cielo y agua, aurora, **burbujas**, barra de cristal y **botones de gel** en todas sus ventanas.
+
+**Arreglado**
+- Al cambiar de skin ya no se quedan **restos de la skin anterior** en el panel.
+- Cambiar el tiempo de compartir se aplica **al momento**, también a lo que ya está en la lista.
 
 ---
 
