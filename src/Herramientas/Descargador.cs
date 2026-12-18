@@ -178,7 +178,7 @@ namespace Exe
         {
             var req = (HttpWebRequest)WebRequest.Create(url);
             req.UserAgent = "c00lgui-downloader"; req.AllowAutoRedirect = true;
-            http = new Http { T = req.GetResponseAsync(), Destino = destino, Ult = Environment.TickCount };
+            http = new Http { T = Task.Run(() => req.GetResponseAsync()), Destino = destino, Ult = Environment.TickCount };
         }
         static void HttpCerrar()
         {
@@ -642,7 +642,8 @@ $z.Dispose()
             var wc = new WebClient { Encoding = Encoding.UTF8 };
             wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36");
             d.SpWc = wc; d.SpT0 = Environment.TickCount;
-            d.SpPedido = wc.DownloadStringTaskAsync($"https://open.spotify.com/embed/{tipo}/{id}");
+            var url = $"https://open.spotify.com/embed/{tipo}/{id}";
+            d.SpPedido = Task.Run(() => wc.DownloadStringTaskAsync(url)); // en otro hilo: el DNS y el proxy congelaban la ventana
             var que = tipo == "playlist" ? "la playlist" : tipo == "album" ? "el álbum" : "la canción";
             Log($"leyendo {que} de Spotify...");
             if (App.Aj.DscModo != "audio") Log("de Spotify siempre se baja el audio en MP3.", "gris");

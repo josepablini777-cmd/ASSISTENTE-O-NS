@@ -158,7 +158,8 @@ namespace Exe
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 var wc = new WebClient { Encoding = System.Text.Encoding.UTF8 };
                 wc.Headers.Add("User-Agent", "curl/8.4.0");
-                e.Pedido = wc.DownloadStringTaskAsync("https://wttr.in/?format=j1&lang=es");
+                // en otro hilo: WebClient busca el proxy y el DNS ANTES de ir en segundo plano, y con internet lento congelaba el panel
+                e.Pedido = Task.Run(() => wc.DownloadStringTaskAsync("https://wttr.in/?format=j1&lang=es"));
                 e.PedidoT = Ahora;
             }
             catch { e.Pedido = null; if (!e.Real) Inventar(); }
