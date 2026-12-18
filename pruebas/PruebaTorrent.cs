@@ -65,6 +65,12 @@ namespace Exe.Pruebas
                 var mp3 = Directory.GetFiles(bajadas, "*.mp3", SearchOption.AllDirectories);
 
                 // 2) un magnet sin nadie que lo tenga: se queda buscando; pausar; se guarda al cerrar y vuelve; quitar
+                // límite de subida: el botón lo cambia en el motor en marcha
+                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "200 KB/s").PerformClick();
+                await Task.Delay(500);
+                var go = await Aria2.Rpc("getGlobalOption") as Dictionary<string, object>;
+                Ok(App.Aj.TorSubida == 200 && go != null && go.TryGetValue("max-overall-upload-limit", out var lim) && lim?.ToString() == "204800", "LÍMITE DE SUBIDA 200 KB/s llega al motor (" + (go != null && go.ContainsKey("max-overall-upload-limit") ? go["max-overall-upload-limit"] : "?") + ")");
+                Torrent.Ventana.Controls.OfType<Button>().Last(b => b.Text == "SIN LÍMITE").PerformClick();
                 Torrent.Añadir(Magnet);
                 Ok(await EsperarA(async () => (await Aria2.Lista()).Any(i => i.SoloInfo), 15000), "un magnet sale como «buscando la información»");
                 var mg = (await Aria2.Lista()).First(i => i.SoloInfo);

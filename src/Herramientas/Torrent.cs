@@ -15,12 +15,14 @@ namespace Exe
 {
     public static class Torrent
     {
-        public const int TW = 660, TH = 600;
-        const int YL = 214, FilaH = 62;          // dónde empieza la lista y alto de cada fila
+        public const int TW = 660, TH = 630;
+        const int YL = 244, FilaH = 62;          // dónde empieza la lista y alto de cada fila
         public static Form Ventana;
         static TextBox tEnlace;
         static Button bAñadir, bArchivo, bCarpeta, bAbrirCarpeta, bPausar, bAbrirSel, bQuitar, bMotor;
-        static Button[] bCompartir, bLimite;
+        static Button[] bCompartir, bLimite, bSubida;
+        static readonly int[] Subidas = { 0, 5120, 1024, 200 };
+        static readonly string[] SubidasTxt = { "SIN LÍMITE", "5 MB/s", "1 MB/s", "200 KB/s" };
         static readonly int[] Compartir = { 0, 30, 120, -1 };
         static readonly string[] CompartirTxt = { "NADA", "30 MIN", "2 HORAS", "SIEMPRE" };
         static readonly int[] Limites = { 0, 10240, 5120, 1024 };
@@ -60,12 +62,13 @@ namespace Exe
             bCarpeta = HBoton.Nuevo("CAMBIAR", 452, 116, 92, 26, ElegirCarpeta, 8.5);
             bAbrirCarpeta = HBoton.Nuevo("ABRIR", 552, 116, 92, 26, () => AbrirRuta(Aria2.Carpeta()), 8.5);
             // compartir al acabar y límite
-            bCompartir = new Button[4]; bLimite = new Button[4];
+            bCompartir = new Button[4]; bLimite = new Button[4]; bSubida = new Button[4];
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
                 bCompartir[i] = HBoton.Nuevo(CompartirTxt[i], 196 + i * 92, 150, 86, 24, () => { App.Aj.TorCompartir = Compartir[k]; App.Aj.Guardar(); estado = "compartir al acabar: se aplica a lo que añadas desde ahora (o al volver a abrir)"; Refrescar(); }, 8);
                 bLimite[i] = HBoton.Nuevo(LimitesTxt[i], 196 + i * 92, 180, 86, 24, () => { App.Aj.TorLimite = Limites[k]; App.Aj.Guardar(); _ = Aria2.Opciones(); Refrescar(); }, 8);
+                bSubida[i] = HBoton.Nuevo(SubidasTxt[i], 196 + i * 92, 210, 86, 24, () => { App.Aj.TorSubida = Subidas[k]; App.Aj.Guardar(); _ = Aria2.Opciones(); Refrescar(); }, 8);
             }
             // la lista
             lista = new PictureBox { BackColor = Tema.F, Location = new Point(16, YL), Size = new Size(TW - 32, TH - YL - 96), Cursor = Cursors.Hand };
@@ -89,9 +92,10 @@ namespace Exe
             tt.SetToolTip(bArchivo, "Elige un archivo .torrent de tu PC (también puedes soltarlo encima de esta ventana o del panel)");
             tt.SetToolTip(bQuitar, "Lo quita de la lista y deja de bajarlo / compartirlo. Lo ya bajado se queda en la carpeta");
             for (int i = 0; i < 4; i++) tt.SetToolTip(bCompartir[i], "Al acabar, seguir compartiendo con los demás: " + CompartirTxt[i].ToLowerInvariant());
+            for (int i = 0; i < 4; i++) tt.SetToolTip(bSubida[i], "Velocidad máxima de subida (lo que compartes con los demás; bajarla deja más internet libre): " + SubidasTxt[i].ToLowerInvariant());
             for (int i = 0; i < 4; i++) tt.SetToolTip(bLimite[i], "Velocidad máxima de bajada (para que no te frene los juegos): " + LimitesTxt[i].ToLowerInvariant());
             f.Controls.AddRange(new Control[] { cerrar, marco, bAñadir, bArchivo, bCarpeta, bAbrirCarpeta, lista, bPausar, bAbrirSel, bQuitar, bMotor });
-            f.Controls.AddRange(bCompartir); f.Controls.AddRange(bLimite);
+            f.Controls.AddRange(bCompartir); f.Controls.AddRange(bLimite); f.Controls.AddRange(bSubida);
             // soltar .torrent o un magnet (texto) encima
             DragEventHandler entra = (s, e) => e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.Text) ? DragDropEffects.Copy : DragDropEffects.None;
             DragEventHandler suelta = (s, e) =>
@@ -224,7 +228,7 @@ namespace Exe
         {
             if (Ventana == null || Ventana.IsDisposed) return;
             if (Ventana.InvokeRequired) { try { Ventana.BeginInvoke((Action)Refrescar); } catch { } return; }
-            for (int i = 0; i < 4; i++) { HBoton.Marcar(bCompartir[i], App.Aj.TorCompartir == Compartir[i]); HBoton.Marcar(bLimite[i], App.Aj.TorLimite == Limites[i]); }
+            for (int i = 0; i < 4; i++) { HBoton.Marcar(bCompartir[i], App.Aj.TorCompartir == Compartir[i]); HBoton.Marcar(bLimite[i], App.Aj.TorLimite == Limites[i]); HBoton.Marcar(bSubida[i], App.Aj.TorSubida == Subidas[i]); }
             var it = Sel;
             HBoton.Marcar(bPausar, false, it == null); bPausar.Text = it?.Estado == "paused" ? "SEGUIR" : "PAUSAR";
             HBoton.Marcar(bAbrirSel, false, it == null); HBoton.Marcar(bQuitar, false, it == null);
@@ -268,6 +272,7 @@ namespace Exe
                 g.DrawString(Aria2.Carpeta(), fp, claro, new RectangleF(90, 123, 354, 16), sf);
                 g.DrawString("AL ACABAR, COMPARTIR", fe, br, 16, 155);
                 g.DrawString("LÍMITE DE BAJADA", fe, br, 16, 185);
+                g.DrawString("LÍMITE DE SUBIDA", fe, br, 16, 215);
                 // abajo: el estado y lo que baja en total
                 long vel = items.Sum(i => i.Vel), sub = items.Sum(i => i.Subida);
                 var motor = Aria2.Hay ? $"motor: aria2 {Aria2.Version} ✓" : "motor: sin instalar";
