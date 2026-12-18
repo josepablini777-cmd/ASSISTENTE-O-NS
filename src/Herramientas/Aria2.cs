@@ -188,6 +188,7 @@ namespace Exe
             public string Gid, Nombre, Estado, Error, Dir, Sigue, Info;
             public long Total, Hecho, Vel, Subida, Subido;
             public int Semillas, Conexiones, Archivos;
+            public List<string> Rutas = new List<string>();   // los archivos que baja (para CANCELAR: borrar lo bajado a medias)
             public bool Semilla, SoloInfo;
             public double Parte => Total > 0 ? Math.Min(1.0, Hecho / (double)Total) : 0;
             public bool Acabado => Estado == "complete" || (Total > 0 && Hecho >= Total && !SoloInfo);
@@ -218,6 +219,7 @@ namespace Exe
                 {
                     var lista = fl.Cast<object>().OfType<Dictionary<string, object>>().ToList();
                     it.Archivos = lista.Count;
+                    foreach (var fd in lista) if (fd.TryGetValue("path", out var rp) && rp is string rs && rs.Length > 0 && !rs.StartsWith("[METADATA]")) it.Rutas.Add(rs.Replace('/', '\\'));
                     object pv = null; var d0 = lista.FirstOrDefault(); var p0 = d0 != null && d0.TryGetValue("path", out pv) ? pv?.ToString() : "";
                     if (string.IsNullOrEmpty(it.Nombre))
                     {
@@ -230,6 +232,28 @@ namespace Exe
             }
             // un magnet ya resuelto (tiene "followedBy") no se enseña: se enseña el torrent de verdad
             return r.Where(i => i.Sigue == null || !r.Any(x => x.Gid == i.Sigue)).ToList();
+        }
+        /// CANCELAR: la para, la quita y borra lo bajado a medias (solo los archivos de esa descarga, dentro de su carpeta)
+        public static async Task<int> Cancelar(Item it)
+        {
+            await Quitar(it);
+            await Task.Delay(600);   // que aria2 suelte los archivos
+            int borrados = 0;
+            var baseDir = Path.GetFullPath(string.IsNullOrEmpty(it.Dir) ? Carpeta() : it.Dir).TrimEnd('\\') + "\\";
+            var carpetas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in it.Rutas)
+            {
+                string full; try { full = Path.GetFullPath(r); } catch { continue; }
+                if (!full.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)) continue;   // nunca fuera de su carpeta
+                foreach (var a in new[] { full, full + ".aria2" })
+                    for (int i = 0; i < 5; i++) { try { if (File.Exists(a)) { File.Delete(a); if (a == full) borrados++; } break; } catch { await Task.Delay(300); } }
+                var d = Path.GetDirectoryName(full);
+                while (d != null && d.Length + 1 > baseDir.Length && !string.Equals(d + "\\", baseDir, StringComparison.OrdinalIgnoreCase)) { carpetas.Add(d); d = Path.GetDirectoryName(d); }
+            }
+            // el .aria2 del torrent entero (varios archivos) y las carpetas que se hayan quedado vacías
+            if (!string.IsNullOrEmpty(it.Nombre)) try { var c = Path.Combine(baseDir, it.Nombre + ".aria2"); if (File.Exists(c)) File.Delete(c); } catch { }
+            foreach (var d in carpetas.OrderByDescending(x => x.Length)) try { if (Directory.Exists(d) && !Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
+            return borrados;
         }
         public static Task Pausar(string gid) => Rpc("pause", gid);
         public static Task Seguir(string gid) => Rpc("unpause", gid);

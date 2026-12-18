@@ -86,6 +86,28 @@ namespace Exe.Pruebas
                 foreach (var it in await Aria2.Lista()) await Aria2.Quitar(it);
                 Ok(await EsperarA(async () => (await Aria2.Lista()).Count == 0, 10000), "QUITAR los quita de la lista");
                 Ok(mp3.Length > 0 && mp3.All(File.Exists), "quitar de la lista no borra lo ya bajado");
+                // 2b) CANCELAR una descarga a medias (a 50 KB/s para que no acabe): dos clics, desaparece y se borra lo bajado
+                var bajadas2 = Path.Combine(Sal, "bajadas2"); Directory.CreateDirectory(bajadas2);
+                App.Aj.TorCarpeta = bajadas2; App.Aj.TorLimite = 50; await Aria2.Opciones();
+                Torrent.Añadir(Url);
+                Aria2.Item amedias = null;
+                Ok(await EsperarA(async () => { amedias = (await Aria2.Lista()).FirstOrDefault(i => !i.Acabado && i.Hecho > 100000 && !i.SoloInfo); return amedias != null; }, 60000), "una descarga a medias para cancelar");
+                await Torrent.Actualizar();
+                Torrent.Elegir(amedias.Gid);
+                var bq = Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "CANCELAR DESCARGA");
+                Ok(true, "el botón dice «CANCELAR DESCARGA» con una a medias elegida");
+                bq.PerformClick(); await Task.Delay(300);
+                Ok(bq.Text.StartsWith("¿SEGURO?") && (await Aria2.Lista()).Any(i => i.Gid == amedias.Gid), "el primer clic solo pregunta (" + bq.Text + ")");
+                Foto(Torrent.Ventana, "5_cancelar");
+                var antes = Directory.GetFiles(bajadas2, "*", SearchOption.AllDirectories).Length;
+                bq.PerformClick();
+                Ok(await EsperarA(async () => !(await Aria2.Lista()).Any(i => i.Gid == amedias.Gid), 10000), "el segundo clic la cancela (sale de la lista)");
+                await Task.Delay(1500);
+                var quedan2 = Directory.GetFiles(bajadas2, "*", SearchOption.AllDirectories);
+                L($"  archivos antes {antes}, después {quedan2.Length}: {string.Join(", ", quedan2.Select(Path.GetFileName))}");
+                Ok(antes > 0 && quedan2.Length == 0, "y borra lo bajado a medias");
+                Ok(mp3.All(File.Exists), "lo de otras descargas no se toca");
+                App.Aj.TorLimite = 0; await Aria2.Opciones();
                 // 3) soltar un .torrent en el panel: sale en el menú
                 var tor = Path.Combine(Sal, "prueba.torrent"); File.WriteAllText(tor, "x");
                 var menu = p.SoltarArchivos(new[] { tor });

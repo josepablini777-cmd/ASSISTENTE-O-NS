@@ -90,7 +90,7 @@ namespace Exe
             var tt = new ToolTip();
             tt.SetToolTip(tEnlace, "Pega aquí un enlace magnet (magnet:?xt=...) o el enlace de un archivo .torrent");
             tt.SetToolTip(bArchivo, "Elige un archivo .torrent de tu PC (también puedes soltarlo encima de esta ventana o del panel)");
-            tt.SetToolTip(bQuitar, "Lo quita de la lista y deja de bajarlo / compartirlo. Lo ya bajado se queda en la carpeta");
+            tt.SetToolTip(bQuitar, "Sin terminar: CANCELAR (la para y borra lo bajado a medias; pide confirmar). Terminado: lo quita de la lista y los archivos se quedan");
             for (int i = 0; i < 4; i++) tt.SetToolTip(bCompartir[i], "Al acabar, seguir compartiendo con los demás: " + CompartirTxt[i].ToLowerInvariant());
             for (int i = 0; i < 4; i++) tt.SetToolTip(bSubida[i], "Velocidad máxima de subida (lo que compartes con los demás; bajarla deja más internet libre): " + SubidasTxt[i].ToLowerInvariant());
             for (int i = 0; i < 4; i++) tt.SetToolTip(bLimite[i], "Velocidad máxima de bajada (para que no te frene los juegos): " + LimitesTxt[i].ToLowerInvariant());
@@ -212,12 +212,31 @@ namespace Exe
             await Actualizar();
         }
         static void AbrirSel() { var it = Sel; if (it != null) AbrirRuta(Directory.Exists(it.Carpeta ?? "") ? it.Carpeta : it.Dir); }
+        static string confirmar; static int confirmarHasta;
+        /// sin terminar: CANCELAR (segundo clic para confirmar; borra lo bajado a medias). Terminado: QUITAR DE LA LISTA (los archivos se quedan)
         static async void QuitarSel()
         {
             var it = Sel; if (it == null) return;
-            await Aria2.Quitar(it); elegido = null; estado = "quitado de la lista (lo bajado sigue en la carpeta)";
+            if (!it.Acabado)
+            {
+                if (confirmar != it.Gid || Environment.TickCount > confirmarHasta)
+                {
+                    confirmar = it.Gid; confirmarHasta = Environment.TickCount + 4000;
+                    estado = "¿Cancelar «" + it.Nombre + "»? Se borra lo bajado a medias. Pulsa otra vez para confirmar.";
+                    Refrescar();
+                    var t = new Timer { Interval = 4100 }; t.Tick += (s, e) => { t.Stop(); t.Dispose(); Refrescar(); }; t.Start();
+                    return;
+                }
+                confirmar = null;
+                int n = await Aria2.Cancelar(it); elegido = null;
+                estado = "✖ cancelado: " + it.Nombre + (n > 0 ? $" (borrado lo bajado a medias)" : "");
+            }
+            else { await Aria2.Quitar(it); elegido = null; estado = "quitado de la lista (los archivos siguen en la carpeta)"; }
             await Actualizar();
         }
+        /// elegir una fila (también para las pruebas)
+        public static void Elegir(string gid) { elegido = gid; Refrescar(); }
+        public static bool Confirmando => confirmar != null && Environment.TickCount <= confirmarHasta;
         static void AbrirRuta(string r)
         {
             try { if (!string.IsNullOrEmpty(r) && Directory.Exists(r)) Process.Start(new ProcessStartInfo("explorer.exe", Util.Arg(r)) { UseShellExecute = true }); }
@@ -231,7 +250,10 @@ namespace Exe
             for (int i = 0; i < 4; i++) { HBoton.Marcar(bCompartir[i], App.Aj.TorCompartir == Compartir[i]); HBoton.Marcar(bLimite[i], App.Aj.TorLimite == Limites[i]); HBoton.Marcar(bSubida[i], App.Aj.TorSubida == Subidas[i]); }
             var it = Sel;
             HBoton.Marcar(bPausar, false, it == null); bPausar.Text = it?.Estado == "paused" ? "SEGUIR" : "PAUSAR";
-            HBoton.Marcar(bAbrirSel, false, it == null); HBoton.Marcar(bQuitar, false, it == null);
+            HBoton.Marcar(bAbrirSel, false, it == null);
+            bool cancelar = it != null && !it.Acabado, seguro = cancelar && Confirmando && confirmar == it.Gid;
+            HBoton.Marcar(bQuitar, seguro, it == null);
+            bQuitar.Text = seguro ? "¿SEGURO? OTRA VEZ" : cancelar ? "CANCELAR DESCARGA" : "QUITAR DE LA LISTA";
             bMotor.Visible = !Aria2.Hay; HBoton.Marcar(bMotor, Aria2.Instalando);
             HBoton.Marcar(bAñadir, false); HBoton.Marcar(bArchivo, false); HBoton.Marcar(bCarpeta, false); HBoton.Marcar(bAbrirCarpeta, false);
             Ventana.Invalidate(); lista.Invalidate();
