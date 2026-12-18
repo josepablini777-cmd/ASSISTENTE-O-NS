@@ -71,6 +71,13 @@ namespace Exe.Pruebas
                 var go = await Aria2.Rpc("getGlobalOption") as Dictionary<string, object>;
                 Ok(App.Aj.TorSubida == 200 && go != null && go.TryGetValue("max-overall-upload-limit", out var lim) && lim?.ToString() == "204800", "LÍMITE DE SUBIDA 200 KB/s llega al motor (" + (go != null && go.ContainsKey("max-overall-upload-limit") ? go["max-overall-upload-limit"] : "?") + ")");
                 Torrent.Ventana.Controls.OfType<Button>().Last(b => b.Text == "SIN LÍMITE").PerformClick();
+                // compartir al acabar: el botón cambia el motor al momento
+                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "2 HORAS").PerformClick();
+                await Task.Delay(600);
+                var go2 = await Aria2.Rpc("getGlobalOption") as Dictionary<string, object>;
+                Ok(go2 != null && go2.TryGetValue("seed-time", out var st) && st?.ToString() == "120", "AL ACABAR, COMPARTIR 2 HORAS llega al motor al momento");
+                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "NADA").PerformClick();
+                await Task.Delay(600);
                 Torrent.Añadir(Magnet);
                 Ok(await EsperarA(async () => (await Aria2.Lista()).Any(i => i.SoloInfo), 15000), "un magnet sale como «buscando la información»");
                 var mg = (await Aria2.Lista()).First(i => i.SoloInfo);

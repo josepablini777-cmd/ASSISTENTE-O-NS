@@ -137,9 +137,20 @@ namespace Exe
             {
                 ["max-overall-download-limit"] = App.Aj.TorLimite > 0 ? App.Aj.TorLimite + "K" : "0",
                 ["max-overall-upload-limit"] = App.Aj.TorSubida > 0 ? App.Aj.TorSubida + "K" : "0",
+                ["seed-time"] = SeedTime,
             };
             try { await Rpc("changeGlobalOption", o); } catch (Exception ex) { App.Log("aria2 opciones", ex); }
+            // y a lo que ya está bajando o compartiendo
+            try
+            {
+                foreach (var it in await Lista())
+                    if (it.Estado == "active" || it.Estado == "waiting" || it.Estado == "paused")
+                        try { await Rpc("changeOption", it.Gid, new Dictionary<string, object> { ["seed-time"] = SeedTime }); } catch { }
+            }
+            catch (Exception ex) { App.Log("aria2 opciones compartir", ex); }
         }
+        /// minutos compartiendo al acabar ("siempre" = muchísimos)
+        static string SeedTime => App.Aj.TorCompartir < 0 ? "99999999" : Math.Max(0, App.Aj.TorCompartir).ToString();
         public static string Carpeta()
         {
             var c = App.Aj.TorCarpeta;
@@ -174,7 +185,7 @@ namespace Exe
         public static async Task<string> Añadir(string que)
         {
             if (!Arrancar()) throw new InvalidOperationException(Problema);
-            var o = new Dictionary<string, object> { ["dir"] = Carpeta() };
+            var o = new Dictionary<string, object> { ["dir"] = Carpeta(), ["seed-time"] = SeedTime };
             que = que.Trim().Trim('"');
             if (File.Exists(que)) return (await Rpc("addTorrent", Convert.ToBase64String(File.ReadAllBytes(que)), new object[0], o))?.ToString();
             return (await Rpc("addUri", new object[] { que }, o))?.ToString();

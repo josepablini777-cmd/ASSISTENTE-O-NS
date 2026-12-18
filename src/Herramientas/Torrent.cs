@@ -66,7 +66,7 @@ namespace Exe
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
-                bCompartir[i] = HBoton.Nuevo(CompartirTxt[i], 196 + i * 92, 150, 86, 24, () => { App.Aj.TorCompartir = Compartir[k]; App.Aj.Guardar(); estado = "compartir al acabar: se aplica a lo que añadas desde ahora (o al volver a abrir)"; Refrescar(); }, 8);
+                bCompartir[i] = HBoton.Nuevo(CompartirTxt[i], 196 + i * 92, 150, 86, 24, () => { App.Aj.TorCompartir = Compartir[k]; App.Aj.Guardar(); _ = Aria2.Opciones(); estado = "compartir al acabar: " + CompartirTxt[k].ToLowerInvariant() + " (también para lo que ya está en la lista)"; Refrescar(); }, 8);
                 bLimite[i] = HBoton.Nuevo(LimitesTxt[i], 196 + i * 92, 180, 86, 24, () => { App.Aj.TorLimite = Limites[k]; App.Aj.Guardar(); _ = Aria2.Opciones(); Refrescar(); }, 8);
                 bSubida[i] = HBoton.Nuevo(SubidasTxt[i], 196 + i * 92, 210, 86, 24, () => { App.Aj.TorSubida = Subidas[k]; App.Aj.Guardar(); _ = Aria2.Opciones(); Refrescar(); }, 8);
             }
