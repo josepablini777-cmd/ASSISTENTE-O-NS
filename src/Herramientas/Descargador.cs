@@ -961,7 +961,7 @@ $z.Dispose()
             var f = new Form
             {
                 Text = "c00lgui video downl0ader", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
                 ClientSize = new Size(DscW, DscH)
             };
             G.DobleBuffer(f);
@@ -970,10 +970,10 @@ $z.Dispose()
 
             // URL: caja negra con borde del acento
             var marco = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(84, 56), Size = new Size(374, 30) };
-            var dentro = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(372, 28) };
+            var dentro = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(372, 28) };
             var url = new TextBox
             {
-                BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Consolas", 10),
+                BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 10),
                 Location = new Point(7, 6), Size = new Size(360, 18), AllowDrop = true
             };
             url.DragEnter += (s, e) => { if (e.Data.GetDataPresent(DataFormats.Text)) e.Effect = DragDropEffects.Copy; };
@@ -997,7 +997,7 @@ $z.Dispose()
             // carpeta
             var car = new Label
             {
-                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Black, ForeColor = Color.FromArgb(200, 200, 200),
+                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = Color.FromArgb(200, 200, 200),
                 BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 168), Size = new Size(282, 28), UseMnemonic = false
             };
             dscCarpeta = car;
@@ -1009,7 +1009,7 @@ $z.Dispose()
             dscBtnGo.Font = G.Fnt("Arial Black", 14);
 
             // barra de progreso (dibujada)
-            var barra = new PictureBox { BackColor = Color.Black, Location = new Point(16, 262), Size = new Size(528, 62) };
+            var barra = new PictureBox { BackColor = Tema.F, Location = new Point(16, 262), Size = new Size(528, 62) };
             barra.Paint += (s, e) => { try { PintarBarra(e.Graphics); } catch (Exception ex) { App.Log("Dsc barra", ex); } };
             dscBarra = barra;
 
@@ -1108,6 +1108,7 @@ $z.Dispose()
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
+            Tema.Cabecera(g, DscW);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, DscW - 2, DscH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, DscW - 12, 46); g.DrawLine(pen, 12, 522, DscW - 12, 522); }
             // título: el nombre del personaje con glitch (letras que cambian y capas desplazadas)
@@ -1128,10 +1129,10 @@ $z.Dispose()
             using (var gris = new SolidBrush(Color.FromArgb(110, 110, 110)))
             using (var fp = G.FntP("Arial", 7.5))
             {
-                g.DrawString(txt, ft, sombra, 14 + 2 + dx, ty + 2);
-                g.DrawString(txt, ft, br, 14 + dx, ty);
+                g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2);
+                g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("video downl0ader", fs, os, 14 + wt, 23);
+                g.DrawString("video downl0ader", fs, Tema.PincelSub(os), 14 + wt, 23);
                 // etiquetas de cada fila
                 foreach (var (t, y) in new[] { ("URL >", 63), ("MODO", 102), ("CALIDAD", 138), ("CARPETA", 174) }) g.DrawString(t, fe, br, 14, y);
                 var nota = App.Aj.DscModo == "audio" ? "YouTube da ~130-160 kbps" : "MÁX puede ser 4K (pesa más)";

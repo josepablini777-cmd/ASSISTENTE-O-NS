@@ -84,7 +84,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui virus sc4nner", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
                 ClientSize = new Size(EW, EH), AllowDrop = true
             };
             G.DobleBuffer(f);
@@ -109,10 +109,10 @@ namespace Exe
 
             // la clave de VirusTotal
             var mc = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(150, 462), Size = new Size(264, 28) };
-            var dc = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(262, 26) };
+            var dc = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(262, 26) };
             tClave = new TextBox
             {
-                BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Consolas", 10),
+                BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 10),
                 Location = new Point(7, 5), Size = new Size(248, 18), UseSystemPasswordChar = true, Text = App.Aj.VtClave ?? ""
             };
             tClave.TextChanged += (s, e) => { App.Aj.VtClave = tClave.Text.Trim(); App.Aj.Guardar(); Ventana?.Invalidate(); };
@@ -538,6 +538,7 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
+            Tema.Cabecera(g, EW);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, EW - 2, EH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, EW - 12, 46); g.DrawLine(pen, 12, 500, EW - 12, 500); }
             var nombre = Tema.Nombre();
@@ -547,10 +548,10 @@ namespace Exe
             using (var os = new SolidBrush(Tema.TC(140))) using (var fe = G.FntP("Consolas", 9, FontStyle.Bold)) using (var fp = G.FntP("Arial", 7.5))
             using (var gris = new SolidBrush(Color.FromArgb(130, 130, 130))) using (var claro = new SolidBrush(Color.FromArgb(215, 215, 215)))
             {
-                g.DrawString(nombre, ft, sombra, 16, ty + 2);
-                g.DrawString(nombre, ft, br, 14, ty);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
+                g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("virus sc4nner", fs, os, 14 + wt, 23);
+                g.DrawString("virus sc4nner", fs, Tema.PincelSub(os), 14 + wt, 23);
                 g.DrawString("AÑADIR", fe, br, 14, 63);
                 g.DrawString("VIRUSTOTAL", fe, br, 14, 468);
                 if (l.Count == 0)

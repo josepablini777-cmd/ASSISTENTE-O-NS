@@ -748,8 +748,8 @@ namespace Exe
         static (Control marco, TextBox tb) Caja(int x, int y, int w)
         {
             var marco = new Panel { BackColor = Tema.TC(255), Location = new Point(x, y), Size = new Size(w, 28) };
-            var dentro = new Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(w - 2, 26) };
-            var tb = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Consolas", 10), Location = new Point(7, 5), Size = new Size(w - 16, 18) };
+            var dentro = new Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(w - 2, 26) };
+            var tb = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 10), Location = new Point(7, 5), Size = new Size(w - 16, 18) };
             tb.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Go(); } };
             dentro.Controls.Add(tb); marco.Controls.Add(dentro);
             return (marco, tb);
@@ -769,7 +769,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui file w0rkshop", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, AllowDrop = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, AllowDrop = true,
                 ClientSize = new Size(W, H), TopMost = App.Aj.Encima
             };
             if (App.Panel != null && !App.Panel.IsDisposed) f.Owner = App.Panel;
@@ -779,7 +779,7 @@ namespace Exe
             // archivo
             var arc = new Label
             {
-                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Black, ForeColor = Color.White,
+                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9.5), Location = new Point(84, 56), Size = new Size(370, 30),
                 Text = "  (arrastra aquí un archivo)", Cursor = Cursors.Hand, UseMnemonic = false
             };
@@ -839,7 +839,7 @@ namespace Exe
             btnGo = HBoton.Nuevo("ELEGIR ARCHIVO", 16, 270, 528, 44, Go, 14);
             btnGo.Font = G.Fnt("Arial Black", 14);
             // barra de progreso (dibujada)
-            barra = new PictureBox { BackColor = Color.Black, Location = new Point(16, 324), Size = new Size(528, 46) };
+            barra = new PictureBox { BackColor = Tema.F, Location = new Point(16, 324), Size = new Size(528, 46) };
             barra.Paint += (s, e) => { try { PintarBarra(e.Graphics); } catch (Exception ex) { App.Log("Taller barra", ex); } };
             // consola
             var mlog = new Panel { BackColor = Tema.TC(120), Location = new Point(16, 378), Size = new Size(528, 146) };
@@ -899,6 +899,7 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
+            Tema.Cabecera(g, W);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, W - 12, 46); g.DrawLine(pen, 12, 532, W - 12, 532); }
             var t = tal;
@@ -920,10 +921,10 @@ namespace Exe
             using (var fp = G.FntP("Arial", 7.5))
             using (var fi = G.FntP("Consolas", 8.5))
             {
-                g.DrawString(txt, ft, sombra, 14 + 2 + dx, ty + 2);
-                g.DrawString(txt, ft, br, 14 + dx, ty);
+                g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2);
+                g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("file w0rkshop", fs, os, 14 + wt, 23);
+                g.DrawString("file w0rkshop", fs, Tema.PincelSub(os), 14 + wt, 23);
                 var modo = App.Aj?.TalModo ?? "";
                 g.DrawString("ARCHIVO", fe, br, 14, 63);
                 g.DrawString("HACER", fe, br, 14, 124); g.DrawString("MÁS", fe, br, 14, 158);

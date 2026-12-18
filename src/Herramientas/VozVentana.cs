@@ -34,7 +34,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui voz", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
                 ClientSize = new Size(VW, VH)
             };
             G.DobleBuffer(f);
@@ -50,7 +50,7 @@ namespace Exe
             // MICRÓFONO
             cMicro = new ComboBox
             {
-                DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Color.Black, ForeColor = Color.White,
+                DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Tema.F, ForeColor = Color.White,
                 Font = G.Fnt("Arial", 9.5), Location = new Point(16, YM + 24), Size = new Size(340, 26)
             };
             LlenarMicros();
@@ -156,6 +156,7 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
+            Tema.Cabecera(g, VW);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, VW - 2, VH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, VW - 12, 46); g.DrawLine(pen, 12, 236, VW - 12, 236); g.DrawLine(pen, 12, YL - 8, VW - 12, YL - 8); g.DrawLine(pen, 12, VH - 74, VW - 12, VH - 74); }
             var nombre = Tema.Nombre();
@@ -167,10 +168,10 @@ namespace Exe
             using (var verde = new SolidBrush(Color.FromArgb(70, 220, 110))) using (var rojo = new SolidBrush(Color.FromArgb(255, 100, 100)))
             using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter })
             {
-                g.DrawString(nombre, ft, sombra, 16, ty + 2);
-                g.DrawString(nombre, ft, br, 14, ty);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
+                g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("c0mandos de v0z", fs, os, 14 + wt, 23);
+                g.DrawString("c0mandos de v0z", fs, Tema.PincelSub(os), 14 + wt, 23);
                 // cómo está
                 string estado; Brush ce;
                 if (Voz.Reconocedor() == null) { estado = "Windows no tiene el reconocimiento de voz en español. Configuración > Hora e idioma > Voz."; ce = rojo; }
@@ -253,7 +254,7 @@ namespace Exe
         static void Crear()
         {
             if (f != null && !f.IsDisposed) return;
-            f = new Ventanita { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, BackColor = Color.Black, TopMost = true, ClientSize = new Size(G.Z(AW), G.Z(AH)) };
+            f = new Ventanita { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, BackColor = Tema.F, TopMost = true, ClientSize = new Size(G.Z(AW), G.Z(AH)) };
             G.DobleBuffer(f);
             f.Paint += (s, e) => { try { Pintar(e.Graphics); } catch (Exception ex) { App.Log("voz aviso", ex); } };
             f.Click += (s, e) => f.Hide();

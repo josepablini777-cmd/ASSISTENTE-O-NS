@@ -113,7 +113,11 @@ namespace Exe
             }
             if (mejor == null) return Color.FromArgb(255, 0, 0);
             var m = mejor.Value; double f = 255.0 / Math.Max(m.R, Math.Max(m.G, m.B));
-            return Color.FromArgb((int)Math.Min(255, m.R * f), (int)Math.Min(255, m.G * f), (int)Math.Min(255, m.B * f));
+            var r = Color.FromArgb((int)Math.Min(255, m.R * f), (int)Math.Min(255, m.G * f), (int)Math.Min(255, m.B * f));
+            // un acento muy oscuro (azul puro de Painter) no se lee sobre el fondo oscuro: se aclara un poco hacia blanco
+            double lum = 0.299 * r.R + 0.587 * r.G + 0.114 * r.B;
+            if (lum < 60) { double t = (90 - lum) / (255 - lum); r = Color.FromArgb((int)(r.R + (255 - r.R) * t), (int)(r.G + (255 - r.G) * t), (int)(r.B + (255 - r.B) * t)); }
+            return r;
         }
         static Color Tono(Color x, int n) => Color.FromArgb(x.R * n / 255, x.G * n / 255, x.B * n / 255);
         static Color Claro(Color x, int n) => Color.FromArgb(x.R + (255 - x.R) * n / 255, x.G + (255 - x.G) * n / 255, x.B + (255 - x.B) * n / 255);
@@ -123,6 +127,63 @@ namespace Exe
         {
             a = Acento(); var x = a.Value;
             Txt = 0.299 * x.R + 0.587 * x.G + 0.114 * x.B > 60 ? Color.Black : Color.White;
+            fondo = FondoDeSkin();
+            colorTitulo = null;
+        }
+        // ---- el fondo de las ventanas, a juego con la skin (oscuro siempre: los textos son claros) ----
+        static Color? fondo;
+        /// un color un poco más claro (para las ventanas de Ajustes, que son algo más claras que las herramientas)
+        public static Color Subir(Color c, int n) => Color.FromArgb(Math.Min(255, c.R + n), Math.Min(255, c.G + n), Math.Min(255, c.B + n));
+        /// el fondo de las ventanas de herramientas: el de la skin si es oscuro (c00lgui = negro);
+        /// si la skin es clara (SeaDrive), su color principal muy oscuro (azul marino...)
+        public static Color F { get { if (a == null) Calcular(); return fondo.Value; } }
+        static Color FondoDeSkin()
+        {
+            Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
+            if (k == null) return Color.Black;
+            Color Bajar(Color c, int max) { int m = Math.Max(c.R, Math.Max(c.G, c.B)); if (m <= max) return c; return Color.FromArgb(c.R * max / m, c.G * max / m, c.B * max / m); }
+            double Sat(Color c) { int m = Math.Max(c.R, Math.Max(c.G, c.B)), n = Math.Min(c.R, Math.Min(c.G, c.B)); return m == 0 ? 0 : (m - n) / (double)m; }
+            if (D.EsCol(k["Fondo"]))
+            {
+                var f = k.Col("Fondo");
+                if (Math.Max(f.R, Math.Max(f.G, f.B)) < 110) return Bajar(Color.FromArgb(f.R, f.G, f.B), 38);
+            }
+            foreach (var n in new[] { "Barra2", "Borde", "Barra1", "BtnPress", "Fondo" })
+            {
+                if (!D.EsCol(k[n])) continue;
+                var c = k.Col(n);
+                if (Sat(c) > 0.3 && Math.Max(c.R, Math.Max(c.G, c.B)) > 60) { var b = Bajar(Color.FromArgb(c.R, c.G, c.B), 34); return b; }
+            }
+            return Color.FromArgb(14, 14, 14);
+        }
+        /// la barra de arriba de las ventanas: los colores de la barra del panel de la skin (degradado) con su letra
+        public static void Cabecera(Graphics g, float w, float h = 46)
+        {
+            Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
+            if (k == null || !D.EsCol(k["Barra1"])) return;
+            var c1 = k.Col("Barra1"); var c2 = D.EsCol(k["Barra2"]) ? k.Col("Barra2") : c1;
+            // si la barra es negra o casi (c00lgui), no se pinta nada: se queda como siempre
+            if (Math.Max(c1.R, Math.Max(c1.G, c1.B)) < 40 && Math.Max(c2.R, Math.Max(c2.G, c2.B)) < 40) return;
+            using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(0, 0, w, h), Color.FromArgb(255, c1), Color.FromArgb(255, c2), 0f))
+                g.FillRectangle(br, 0, 0, w, h);
+        }
+        /// el color del nombre de la skin sobre la cabecera (el del título del panel), o null = el acento de siempre
+        public static Color? ColorTitulo() => colorTitulo ??= (CalcTitulo() ?? Color.Empty);
+        static Color? colorTitulo;
+        static readonly Dictionary<int, SolidBrush> pinceles = new Dictionary<int, SolidBrush>();
+        static Brush Pincel(Color c) { int k = c.ToArgb(); if (!pinceles.TryGetValue(k, out var b)) pinceles[k] = b = new SolidBrush(c); return b; }
+        /// para el nombre de arriba: el color del título de la skin si hay cabecera de colores; si no, el de siempre
+        public static Brush PincelNombre(Brush def) => ColorTitulo() is Color c && c != Color.Empty ? Pincel(c) : def;
+        public static Brush PincelSombra(Brush def) => ColorTitulo() is Color c && c != Color.Empty ? Pincel(Color.FromArgb(110, 0, 0, 0)) : def;
+        public static Brush PincelSub(Brush def) => ColorTitulo() is Color c && c != Color.Empty ? Pincel(Color.FromArgb(200, c)) : def;
+        static Color? CalcTitulo()
+        {
+            Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
+            if (k == null || !D.EsCol(k["Barra1"])) return null;
+            var c1 = k.Col("Barra1"); var c2 = D.EsCol(k["Barra2"]) ? k.Col("Barra2") : c1;
+            if (Math.Max(c1.R, Math.Max(c1.G, c1.B)) < 40 && Math.Max(c2.R, Math.Max(c2.G, c2.B)) < 40) return null;
+            if (D.EsCol(k["TituloColor"])) return Color.FromArgb(255, k.Col("TituloColor"));
+            return Color.White;
         }
         // nombre de arriba de las ventanas: el título de la skin (o su nombre)
         public static string Nombre()
@@ -144,16 +205,18 @@ namespace Exe
         // al cambiar de skin: cada tono del acento viejo pasa al mismo tono del nuevo en todas las ventanas abiertas
         public static void Recolorear()
         {
-            var viejo = a; var txtV = Txt;
+            var viejo = a; var txtV = Txt; var fondoV = fondo;
             Calcular();
             var vent = Herramientas.Ventanas.Where(w => !w.IsDisposed).ToList();
             if (vent.Count == 0) return;
-            if (viejo == null || viejo.Value.ToArgb() == a.Value.ToArgb()) { foreach (var w in vent) w.Invalidate(true); return; }
+            bool mismoFondo = fondoV == null || fondoV.Value.ToArgb() == fondo.Value.ToArgb();
+            if ((viejo == null || viejo.Value.ToArgb() == a.Value.ToArgb()) && mismoFondo) { foreach (var w in vent) w.Invalidate(true); return; }
             var mapa = new Dictionary<int, Color>();
             foreach (var n in usa) mapa[Tono(viejo.Value, n).ToArgb()] = Tono(a.Value, n);
             foreach (var n in usaL) { var o = Claro(viejo.Value, n).ToArgb(); if (!mapa.ContainsKey(o)) mapa[o] = Claro(a.Value, n); }
             // los grises (blanco y negro incluidos) nunca son del acento
             foreach (var o in mapa.Keys.ToList()) { var c = Color.FromArgb(o); if (c.R == c.G && c.G == c.B) mapa.Remove(o); }
+            if (!mismoFondo) mapa[fondoV.Value.ToArgb()] = fondo.Value;   // el fondo de la skin de antes → el de la nueva
             foreach (var w in vent) { try { Pasar(w, mapa, txtV); w.Invalidate(true); } catch (Exception ex) { App.Log("Recolorear", ex); } }
         }
         static void Pasar(Control c, Dictionary<int, Color> mapa, Color txtV)
@@ -189,7 +252,7 @@ namespace Exe
         {
             var b = new Button
             {
-                Text = texto, FlatStyle = FlatStyle.Flat, TabStop = false, BackColor = Color.Black, ForeColor = Color.White, UseMnemonic = false,
+                Text = texto, FlatStyle = FlatStyle.Flat, TabStop = false, BackColor = Tema.F, ForeColor = Color.White, UseMnemonic = false,
                 Font = G.Fnt("Arial", tam, FontStyle.Bold), Location = new Point(x, y), Size = new Size(w, h), Cursor = Cursors.Hand
             };
             b.FlatAppearance.BorderColor = Tema.TC(255); b.FlatAppearance.BorderSize = 1;
@@ -203,12 +266,12 @@ namespace Exe
         {
             if (apagado)
             {
-                b.BackColor = si ? Tema.TC(60) : Color.Black; b.ForeColor = Color.FromArgb(95, 95, 95);
+                b.BackColor = si ? Tema.TC(60) : Tema.F; b.ForeColor = Color.FromArgb(95, 95, 95);
                 b.FlatAppearance.BorderColor = Tema.TC(90); b.FlatAppearance.MouseOverBackColor = b.BackColor; return;
             }
             b.FlatAppearance.BorderColor = Tema.TC(255);
             if (si) { b.BackColor = Tema.TC(255); b.ForeColor = Tema.Txt; b.FlatAppearance.MouseOverBackColor = Tema.TC(255); }
-            else { b.BackColor = Color.Black; b.ForeColor = Color.White; b.FlatAppearance.MouseOverBackColor = Tema.TC(45); }
+            else { b.BackColor = Tema.F; b.ForeColor = Color.White; b.FlatAppearance.MouseOverBackColor = Tema.TC(45); }
         }
     }
 

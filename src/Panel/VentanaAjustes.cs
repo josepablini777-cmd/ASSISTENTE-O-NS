@@ -23,10 +23,10 @@ namespace Exe
             if (VAj != null && !VAj.IsDisposed) { VAj.Activate(); return; }
             var p = App.Panel;
             var f = new Form { Text = "Ajustes", FormBorderStyle = FormBorderStyle.FixedToolWindow, StartPosition = FormStartPosition.Manual, ShowInTaskbar = false };
-            f.BackColor = G.C(30, 30, 38); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);
+            f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);
             f.Owner = p; f.TopMost = App.Aj.Encima;
             ajF = f; ajY = 12;
-            var titulo = new Label { Text = "AJUSTES DEL PANEL", Font = G.Fnt("Segoe UI", 11, FontStyle.Bold), ForeColor = Amarillo, Location = new Point(14, ajY), AutoSize = true };
+            var titulo = new Label { Text = "AJUSTES DEL PANEL", Font = G.Fnt("Segoe UI", 11, FontStyle.Bold), ForeColor = Tema.TCL(60), Location = new Point(14, ajY), AutoSize = true };
             f.Controls.Add(titulo); ajY += 34;
             Casilla("Sonido activado", "Sonido");
             Casilla("Sonidos que salen solos (el error de c00lgui...)", "SonidosAzar");
@@ -68,18 +68,18 @@ namespace Exe
                 if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
             });
             // personalizar los botones del panel (orden y botones propios) y su tutorial
-            var bEd = Boton("Editar botones...", 16, ajY + 6, 170, () => MostrarEditorBotones(), Amarillo);
-            var bTu = Boton("Tutorial", 196, ajY + 6, 118, () => MostrarTutorial(), G.C(90, 90, 110));
-            bEd.ForeColor = G.C(20, 20, 24); f.Controls.AddRange(new Control[] { bEd, bTu }); ajY += 42;
+            var bEd = Boton("Editar botones...", 16, ajY + 6, 170, () => MostrarEditorBotones(), Tema.TC(255));
+            var bTu = Boton("Tutorial", 196, ajY + 6, 118, () => MostrarTutorial(), Tema.Subir(Tema.F, 80));
+            bEd.ForeColor = Tema.Txt; f.Controls.AddRange(new Control[] { bEd, bTu }); ajY += 42;
             // la guía del panda rojo (la que sale la primera vez)
             var bGu = Boton("Guía del panda", 16, ajY + 2, 298, () => { VAj.Close(); App.Panel.AbrirGuia(); }, G.C(232, 110, 40));
             bGu.ForeColor = Color.White; f.Controls.Add(bGu); ajY += 38;
             // lo que se baja de internet (motor de vídeos, IA): ver qué hay, bajarlo o borrarlo. Las herramientas siguen en el panel.
-            var bDes = Boton("Descargas", 16, ajY + 2, 298, () => MostrarDescargas(), G.C(150, 0, 0));
-            bDes.ForeColor = Color.White; bDes.FlatAppearance.BorderColor = G.C(255, 0, 0); f.Controls.Add(bDes); ajY += 38;
+            var bDes = Boton("Descargas", 16, ajY + 2, 298, () => MostrarDescargas(), Tema.TC(130));
+            bDes.ForeColor = Color.White; bDes.FlatAppearance.BorderColor = Tema.TC(255); f.Controls.Add(bDes); ajY += 38;
             // skins archivadas: no salen en el menú Skins; solo se ponen desde aquí
-            f.Controls.Add(Boton($"Skins archivadas ({App.Archivadas.Count})...", 16, ajY + 2, 298, () => MostrarArchivadas(), G.C(70, 70, 90))); ajY += 38;
-            var cerrar = new Button { Text = "Cerrar", FlatStyle = FlatStyle.Flat, BackColor = G.C(60, 60, 74), Location = new Point(120, ajY + 6), Size = new Size(90, 30) };
+            f.Controls.Add(Boton($"Skins archivadas ({App.Archivadas.Count})...", 16, ajY + 2, 298, () => MostrarArchivadas(), Tema.Subir(Tema.F, 62))); ajY += 38;
+            var cerrar = new Button { Text = "Cerrar", FlatStyle = FlatStyle.Flat, BackColor = Tema.Subir(Tema.F, 52), Location = new Point(120, ajY + 6), Size = new Size(90, 30) };
             cerrar.Click += (s, e) => VAj.Close(); f.Controls.Add(cerrar);
             f.ClientSize = new Size(330, ajY + 48);
             G.Escalar(f);
@@ -127,8 +127,8 @@ namespace Exe
         // ---- ventanitas (Ventana-Boton, Ventana-Texto, Nueva-Ventana) ----
         public static Button Boton(string texto, int x, int y, int w, Action accion, Color? fondo = null)
         {
-            var b = new Button { Text = texto, FlatStyle = FlatStyle.Flat, BackColor = fondo ?? G.C(60, 60, 74), Location = new Point(x, y), Size = new Size(w, 30) };
-            b.FlatAppearance.BorderColor = G.C(90, 90, 110);
+            var b = new Button { Text = texto, FlatStyle = FlatStyle.Flat, BackColor = fondo ?? Tema.Subir(Tema.F, 52), Location = new Point(x, y), Size = new Size(w, 30) };
+            b.FlatAppearance.BorderColor = Tema.Subir(Tema.F, 80);
             b.Click += (s, e) => Seguro(accion);
             return b;
         }
@@ -141,7 +141,7 @@ namespace Exe
         public static Form Nueva(string titulo, int w, int h)
         {
             var f = new Form { Text = titulo, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual };
-            f.BackColor = G.C(30, 30, 38); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9); f.TopMost = App.Aj.Encima;
+            f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9); f.TopMost = App.Aj.Encima;
             f.ClientSize = new Size(w, h);
             return f;
         }

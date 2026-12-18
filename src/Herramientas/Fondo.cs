@@ -52,7 +52,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui wallpap3r", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
                 ClientSize = new Size(FW, FH), AllowDrop = true
             };
             G.DobleBuffer(f);
@@ -60,7 +60,7 @@ namespace Exe
 
             lArchivo = new Label
             {
-                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Black, ForeColor = Color.FromArgb(200, 200, 200),
+                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = Color.FromArgb(200, 200, 200),
                 BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 56), Size = new Size(316, 30), UseMnemonic = false
             };
             var bElegir = HBoton.Nuevo("ELEGIR...", 406, 56, 138, 30, Elegir);
@@ -308,6 +308,7 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
+            Tema.Cabecera(g, FW);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, FW - 2, FH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, FW - 12, 46); g.DrawLine(pen, 12, 534, FW - 12, 534); }
             var nombre = Tema.Nombre();
@@ -321,10 +322,10 @@ namespace Exe
             using (var gris = new SolidBrush(Color.FromArgb(130, 130, 130)))
             using (var claro = new SolidBrush(Color.FromArgb(215, 215, 215)))
             {
-                g.DrawString(nombre, ft, sombra, 16, ty + 2);
-                g.DrawString(nombre, ft, br, 14, ty);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
+                g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("wallpap3r", fs, os, 14 + wt, 23);
+                g.DrawString("wallpap3r", fs, Tema.PincelSub(os), 14 + wt, 23);
                 foreach (var (t, y) in new[] { ("FONDO", 63), ("AJUSTE", 410), ("VELOC.", 446) }) g.DrawString(t, fe, br, 14, y);
                 g.DrawString("RECIENTES", fp, gris, 16, 539);
                 // abajo: cómo está el fondo, y avisos

@@ -115,7 +115,7 @@ namespace Exe
             var f = new YtForm
             {
                 Text = "YouTube · c00lgui", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = true, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), TopMost = false, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), TopMost = false, KeyPreview = true,
                 MinimumSize = new Size(G.Z(640), G.Z(400))
             };
             try { f.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -143,8 +143,8 @@ namespace Exe
             zonaEstado.MouseDown += (s, e) => MostrarAyuda(true);
             tt.SetToolTip(zonaEstado, "Las 2 protecciones contra anuncios:\n  1) uBlock Origin Lite (la principal)\n  2) la de c00lgui (por si la 1 falla)\nVerde = las dos van. Amarillo = solo la de c00lgui.\nDebajo: cuántos anuncios se han quitado.");
             marcoBuscar = new System.Windows.Forms.Panel { BackColor = Tema.TC(255) };
-            var dentro = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1) };
-            tBuscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 10) };
+            var dentro = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1) };
+            tBuscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 10) };
             tBuscar.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Buscar(tBuscar.Text); } };
             dentro.Controls.Add(tBuscar); marcoBuscar.Controls.Add(dentro);
             marcoBuscar.Resize += (s, e) =>
@@ -152,7 +152,7 @@ namespace Exe
                 dentro.Size = new Size(marcoBuscar.Width - 2, marcoBuscar.Height - 2);
                 tBuscar.Location = new Point(G.Z(8), Math.Max(0, (dentro.Height - tBuscar.Height) / 2)); tBuscar.Width = dentro.Width - G.Z(14);
             };
-            cuerpo = new System.Windows.Forms.Panel { BackColor = Color.Black };
+            cuerpo = new System.Windows.Forms.Panel { BackColor = Tema.F };
             cuerpo.Paint += (s, e) => Seguro(() => PintarCuerpo(e.Graphics));
             f.Controls.AddRange(new Control[] { bAtras, bAdel, bInicio, bRecargar, marcoBuscar, bBuscar, zonaEstado, bAyuda, bMenu, bMin, bMax, bCerrar, cuerpo });
             cuerpo.Controls.Add(bArreglar);
@@ -472,6 +472,7 @@ namespace Exe
             g.ScaleTransform(K, K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
+            Tema.Cabecera(g, W, HB);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, W - 2, H - 2);
             var nombre = Tema.Nombre();
             var (ft, ty) = Tema.FuenteNombre(g, nombre, 120);
@@ -481,8 +482,8 @@ namespace Exe
             using (var amarillo = new SolidBrush(Color.FromArgb(240, 200, 80)))
             using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
-                g.DrawString(nombre, ft, sombra, 12, ty - 4);
-                g.DrawString(nombre, ft, br, 10, ty - 6);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 12, ty - 4);
+                g.DrawString(nombre, ft, Tema.PincelNombre(br), 10, ty - 6);
                 float wt = g.MeasureString(nombre, ft).Width;
 
                 // el estado: las dos protecciones y lo quitado

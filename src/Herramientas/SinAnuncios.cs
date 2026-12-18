@@ -64,7 +64,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui dns", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
                 ClientSize = new Size(NW, NH)
             };
             G.DobleBuffer(f);
@@ -75,8 +75,8 @@ namespace Exe
             foreach (var o in Opciones) { var oo = o; botones.Add(HBoton.Nuevo(o.Boton, 16, y, 190, 34, () => Poner(oo.V4, oo.V6, oo.Nombre))); y += 42; }
             bPers = HBoton.Nuevo("EL MÍO", 16, y, 190, 34, PonerPropio);
             var mc = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(216, y + 3), Size = new Size(328, 28) };
-            var dc = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(326, 26) };
-            tPers = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Consolas", 10), Location = new Point(7, 5), Size = new Size(312, 18) };
+            var dc = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(326, 26) };
+            tPers = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 10), Location = new Point(7, 5), Size = new Size(312, 18) };
             dc.Controls.Add(tPers); mc.Controls.Add(dc);
             var todos = new List<Control> { cerrar, bComo, bPers, mc };
             todos.AddRange(botones);
@@ -284,6 +284,7 @@ try {
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
+            Tema.Cabecera(g, NW);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, NW - 2, NH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, NW - 12, 46); g.DrawLine(pen, 12, 396, NW - 12, 396); }
             var nombre = Tema.Nombre();
@@ -295,10 +296,10 @@ try {
             using (var gris = new SolidBrush(Color.FromArgb(140, 140, 140))) using (var claro = new SolidBrush(Color.FromArgb(220, 220, 220)))
             using (var verde = new SolidBrush(Color.FromArgb(70, 220, 110))) using (var rojo = new SolidBrush(Color.FromArgb(255, 90, 90)))
             {
-                g.DrawString(nombre, ft, sombra, 16, ty + 2);
-                g.DrawString(nombre, ft, br, 14, ty);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2);
+                g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("anti-anunci0s del pc", fs, os, 14 + wt, 23);
+                g.DrawString("anti-anunci0s del pc", fs, Tema.PincelSub(os), 14 + wt, 23);
                 // ahora
                 g.DrawString("AHORA", fe, br, 14, 58);
                 string ahora = act.Count == 0 ? "sin conexión a internet" : op != null ? op.Nombre + "  (" + string.Join(", ", act.Take(2)) + ")" :

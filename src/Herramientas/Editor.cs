@@ -1071,6 +1071,7 @@ namespace Exe
             g.ScaleTransform(K, K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var rojo = Tema.TC(255);
+            Tema.Cabecera(g, EdiW);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, EdiW - 2, EdiH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, EdiW - 12, 46); g.DrawLine(pen, 12, 682, EdiW - 12, 682); }
             var nombre = Tema.Nombre(); var txt = nombre; int dx = 0;
@@ -1085,9 +1086,9 @@ namespace Exe
             using (var fs = G.FntP("Arial", 8, FontStyle.Bold)) using (var os = new SolidBrush(Tema.TC(140)))
             using (var fe = G.FntP("Consolas", 9, FontStyle.Bold)) using (var fp = G.FntP("Consolas", 8.5)) using (var claro = new SolidBrush(G.C(200, 200, 200)))
             {
-                g.DrawString(txt, ft, sombra, 14 + 2 + dx, ty + 2); g.DrawString(txt, ft, br, 14 + dx, ty);
+                g.DrawString(txt, ft, Tema.PincelSombra(sombra), 14 + 2 + dx, ty + 2); g.DrawString(txt, ft, Tema.PincelNombre(br), 14 + dx, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("vide0 edit0r", fs, os, 14 + wt, 23);
+                g.DrawString("vide0 edit0r", fs, Tema.PincelSub(os), 14 + wt, 23);
                 foreach (var (t, y) in new[] { ("VELOCIDAD", 128), ("VOLUMEN", 178), ("VOZ / MÚSICA (IA)", 228), ("ENCIMA (VÍDEO 2): TAMAÑO Y SITIO", 278), ("TEXTO", 328) }) g.DrawString(t, fe, br, 608, y);
                 if (E != null)
                 {
@@ -1126,7 +1127,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui vide0 edit0r", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, AllowDrop = true,
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, AllowDrop = true,
                 ClientSize = new Size(EdiW, EdiH), TopMost = App.Aj?.Encima ?? false
             };
             if (App.Panel != null && !App.Panel.IsDisposed) f.Owner = App.Panel;
@@ -1202,8 +1203,8 @@ namespace Exe
             BtnEsc = Fila(new[] { ("1", "100%"), ("0.5", "50%"), ("0.33", "33%") }, 608, 294, 56, 28, 60, 8.5, v => Poner("Escala", Num(v)));
             BtnSit = Fila(new[] { ("ai", "↖"), ("ad", "↗"), ("centro", "●"), ("bi", "↙"), ("bd", "↘") }, 794, 294, 34, 28, 38, 10, v => Poner("Sitio", v));
             var mt = new Panel { BackColor = Tema.TC(255), Location = new Point(608, 344), Size = new Size(376, 28) };
-            var dt = new Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(374, 26) };
-            var txt = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 10), Location = new Point(7, 5), Size = new Size(360, 18) };
+            var dt = new Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(374, 26) };
+            var txt = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 10), Location = new Point(7, 5), Size = new Size(360, 18) };
             txt.TextChanged += (s, e) => Seguro("texto", () =>
             {
                 if (cargando) return;
@@ -1227,7 +1228,7 @@ namespace Exe
             lin.MouseWheel += (s, e) => Seguro("rueda", () => Rueda(e));
             lin.MouseEnter += (s, e) => { if (!(V.ActiveControl is TextBox)) Linea.Focus(); };
             Linea = lin;
-            var est = new PictureBox { BackColor = Color.Black, Location = new Point(16, 688), Size = new Size(LinW, 30) };
+            var est = new PictureBox { BackColor = Tema.F, Location = new Point(16, 688), Size = new Size(LinW, 30) };
             est.Paint += (s, e) => Seguro("pintar estado", () => PintarEstado(e.Graphics)); EstadoPb = est;
 
             f.Controls.AddRange(new Control[] { cerrar, bAdd, bUndo, bCar, BtnExp, marco, bIni, BtnPlay, bFin, bCor, bAnt, bDes, bBor, bTxt, bZm, bZp, bZa });

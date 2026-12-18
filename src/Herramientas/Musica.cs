@@ -788,7 +788,7 @@ namespace Exe
             var f = new Form
             {
                 Text = "c00lgui music play3r", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
-                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, ClientSize = new Size(MusW, MusH)
+                BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Arial", 9), KeyPreview = true, ClientSize = new Size(MusW, MusH)
             };
             if (App.Panel != null && !App.Panel.IsDisposed) f.Owner = App.Panel;
             f.TopMost = Aj.Encima;
@@ -798,7 +798,7 @@ namespace Exe
             // biblioteca
             rutaLbl = new Label
             {
-                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.Black, ForeColor = G.C(200, 200, 200),
+                AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = G.C(200, 200, 200),
                 BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(110, 54), Size = new Size(244, 28), UseMnemonic = false
             };
             btnIgu = HBoton.Nuevo("VOL. IGUAL: SÍ", 360, 54, 124, 28, Igualar, 8);
@@ -831,8 +831,8 @@ namespace Exe
 
             // buscar + canciones (derecha)
             var mb = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(300, 86), Size = new Size(444, 24) };
-            var db = new System.Windows.Forms.Panel { BackColor = Color.Black, Location = new Point(1, 1), Size = new Size(442, 22) };
-            buscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Consolas", 9), Location = new Point(6, 4), Size = new Size(430, 16) };
+            var db = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(442, 22) };
+            buscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 9), Location = new Point(6, 4), Size = new Size(430, 16) };
             buscar.TextChanged += (s, e) => Filtrar();
             db.Controls.Add(buscar); mb.Controls.Add(db);
             var ml = new System.Windows.Forms.Panel { BackColor = Tema.TC(120), Location = new Point(236, 116), Size = new Size(508, 230) };
@@ -847,7 +847,7 @@ namespace Exe
             ml.Controls.Add(lista);
 
             // reproductor (abajo)
-            barra = new PictureBox { BackColor = Color.Black, Cursor = Cursors.Hand, Location = new Point(124, 408), Size = new Size(620, 26) };
+            barra = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(124, 408), Size = new Size(620, 26) };
             barra.Paint += (s, e) => { try { PintarBarra(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarBarra", ex); } };
             barra.MouseDown += (s, e) => { if (Actual != null && Dur > 0) Saltar(Dur * Math.Max(0.0, Math.Min(1.0, e.X / (double)barra.ClientSize.Width))); };
             btnAle = HBoton.Nuevo("ALEATORIO", 124, 440, 90, 28, Aleatorio, 8);
@@ -856,7 +856,7 @@ namespace Exe
             var bSig = HBoton.Nuevo("⏭", 332, 440, 42, 28, () => Siguiente(false), 11); bSig.Font = G.Fnt("Segoe UI Symbol", 11);
             btnRep = HBoton.Nuevo("REPETIR: TODAS", 380, 440, 118, 28, Repetir, 8);
             btnFun = HBoton.Nuevo("FUNDIDO: 6 s", 504, 440, 104, 28, Fundido, 8);
-            volBox = new PictureBox { BackColor = Color.Black, Cursor = Cursors.Hand, Location = new Point(648, 446), Size = new Size(96, 16) };
+            volBox = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(648, 446), Size = new Size(96, 16) };
             volBox.Paint += (s, e) => { try { PintarVolumen(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarVolumen", ex); } };
             volBox.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) VolumenRaton(e.X); };
             volBox.MouseMove += (s, e) => { if (e.Button == MouseButtons.Left) VolumenRaton(e.X); };
@@ -916,6 +916,7 @@ namespace Exe
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             var rojo = Tema.TC(255);
+            Tema.Cabecera(g, MusW);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, MusW - 2, MusH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, MusW - 12, 46); g.DrawLine(pen, 12, 356, MusW - 12, 356); }
             var nombre = Tema.Nombre(); var (ft, ty) = Tema.FuenteNombre(g, nombre, MusW - 190);
@@ -929,9 +930,9 @@ namespace Exe
             using (var fA = G.FntP("Consolas", 9))
             using (var gris = new SolidBrush(G.C(150, 150, 150)))
             {
-                g.DrawString(nombre, ft, sombra, 16, ty + 2); g.DrawString(nombre, ft, br, 14, ty);
+                g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2); g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("music play3r", fs, os, 14 + wt, 23);
+                g.DrawString("music play3r", fs, Tema.PincelSub(os), 14 + wt, 23);
                 g.DrawString("BIBLIOTECA", fe, br, 14, 61); g.DrawString("CARPETAS", fe, br, 14, 92); g.DrawString("BUSCAR", fe, br, 236, 90);
                 int pend = AnaPendientes;
                 if (pend > 0) g.DrawString("analizando: " + pend, fs, os, 96, 94);
