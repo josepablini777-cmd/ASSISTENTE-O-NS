@@ -41,6 +41,9 @@ namespace Exe
             var titulo = rutas.Length > 1 ? $"{rutas.Length} archivos" : nombre;
             m.Items.Add(new ToolStripLabel(titulo) { Font = new System.Drawing.Font(m.Font, System.Drawing.FontStyle.Bold) });
             m.Items.Add(new ToolStripSeparator());
+            var torrents = rutas.Where(Aria2.EsTorrent).ToArray();
+            if (torrents.Length > 0)
+                m.Items.Add(torrents.Length > 1 ? $"Descargar los {torrents.Length} torrents" : "Descargar el torrent", null, (s, e) => Seguro(() => { Torrent.Mostrar(); foreach (var t in torrents) Torrent.Añadir(t); }));
             m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
             if (!carpeta && (ExtVideo.Contains(ext) || ExtAudio.Contains(ext)))
                 m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { Editor.Mostrar(r); Decir("Al Editor: " + nombre); }));
