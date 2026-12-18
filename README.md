@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v8.0</h1>
+<h1 align="center">c00lgui v8.1</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -8,21 +8,55 @@
 <p align="center">
 Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
 Cada skin es un personaje con su escena, su música, su intro y sus manías.<br>
-Trae un descargador, un reproductor de música, un taller de archivos y un editor de vídeo.
+Trae un descargador, un reproductor de música, un taller de archivos, un editor de vídeo, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
 </p>
 
-<h3 align="center">✦ lo nuevo de la v8.0 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v8.1 ✦</h3>
 
 <p align="center">
-<i>Wake the f*ck up, samurai. Tenemos un panel que reescribir.</i><br>
-c00lgui deja PowerShell y pasa a ser un <b>.exe</b> de verdad: abre al instante, gasta un tercio de memoria y vive junto al reloj.
+<i>Ahora te escucha.</i><br>
+Pulsa <b>Ctrl+Alt+V</b> y habla. Y además: YouTube sin anuncios, fondos animados detrás de los iconos y un escudo contra virus y anuncios.
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v8.0.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v8.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
+
+---
+
+## Notas del parche – v8.1
+
+> **Ahora te escucha.** Y de paso: YouTube sin anuncios, fondos animados y un escudo para tu PC.
+
+**Comandos de voz** (botón *Comandos de voz*)
+- Pulsa **Ctrl+Alt+V** en cualquier sitio (también jugando), espera el «te escucho» y habla: «cambia a Kalo», «abre los fondos», «qué hora es», «busca en YouTube gatos graciosos»…
+- **Palabra mágica** (opcional): escucha siempre, pero solo hace caso si empiezas con «oye cool…».
+- Funciona **sin internet**: usa el reconocimiento de voz de Windows. Tu voz no sale de tu PC.
+- Eliges **qué micro** usar y lo pruebas con una barrita que se mueve al hablar. Hay atajos al permiso del micro y al sonido de Windows.
+- Órdenes para el PC: «sube / baja el volumen», «quita el sonido», «haz una captura», «abre el administrador de tareas», «qué día es».
+- Para la skin c00lgui di **«culgui»** todo junto (o «la normal», «la roja»).
+
+**Browser integrado** (YouTube sin anuncios)
+- Un navegador mini dentro de c00lgui para YouTube, **sin anuncios**: uBlock Origin Lite (se baja solo) y una segunda capa propia.
+- Buscador, atrás/adelante, y un botón **¿CÓMO VA?** que te lo explica todo.
+- Minimizado gasta menos memoria. Los enlaces que no son de YouTube se abren en tu navegador normal.
+
+**Fondos animados** (botón *Fondos*)
+- Pon un **GIF, una imagen o un vídeo** detrás de los iconos del escritorio, como Wallpaper Engine.
+- Se pausa solo cuando no se ve (juego a pantalla completa) y vuelve al encender.
+
+**Escudo**
+- **Escáner de virus:** arrastra un archivo al panel y lo mira Windows Defender + VirusTotal (solo por huella: nunca sube tus archivos).
+- **Anti-anuncios PC:** cambia el DNS para quitar anuncios en todo el PC, con botón para dejarlo como estaba.
+- **Arrastrar archivos al panel:** menú para mandarlos al Taller, al Editor, ponerlos de fondo o buscar virus.
+
+**Más**
+- **No molestar** desde el icono del reloj (30 min, 1 h, 2 h o hasta que lo quites).
+
+**Arreglado**
+- Ctrl+Alt+V ya no se corta al instante con algunos micrófonos.
 
 ---
 

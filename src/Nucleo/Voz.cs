@@ -367,11 +367,19 @@ namespace Exe
             O("Panel", "escóndete", s => App.Panel?.Esconder(), "escóndete", "vete", "esconde el panel", "a la bandeja");
             O("Panel", "salta la intro", s => { var p = App.Panel; if (p != null && p.IntroActiva) p.SaltarIntro(); }, "salta la intro", "saltar intro", "sáltate la intro", "salta");
             O("Panel", "cállate", s => { Sonidos.Callar(); App.Panel?.CallarYa(); }, "cállate", "silencio", "calla");
-            O("Panel", "no molestar", s => { NoMolestar.Poner(60); Di("Vale, una hora sin molestar."); }, "no molestar", "no me molestes", "modo no molestar");
-            O("Panel", "ya puedes molestar", s => { NoMolestar.Quitar(); Di("Ya estoy de vuelta."); }, "ya puedes molestar", "quita no molestar", "quita el no molestar");
-            O("Panel", "qué hora es", s => { var h = DateTime.Now.ToString("HH:mm"); Di("Son las " + h + "."); VozAviso.Poner("Son las " + h, false); }, "qué hora es", "dime la hora", "la hora");
+            O("Panel", "no molestar» · «ya puedes molestar", s => { NoMolestar.Poner(60); Di("Vale, una hora sin molestar."); }, "no molestar", "no me molestes", "modo no molestar");
+            O("Panel", null, s => { NoMolestar.Quitar(); Di("Ya estoy de vuelta."); }, "ya puedes molestar", "quita no molestar", "quita el no molestar");
+            O("Panel", "qué hora es» · «qué día es", s => { var h = DateTime.Now.ToString("HH:mm"); Di("Son las " + h + "."); VozAviso.Poner("Son las " + h, false); }, "qué hora es", "dime la hora", "la hora");
             O("Panel", "abre los ajustes", s => { App.Panel?.Reaparecer(); VentanaAjustes.Mostrar(); }, "abre los ajustes", "ajustes", "abre ajustes");
             O("Panel", "qué puedo decir", s => VozVentana.Mostrar(), "qué puedo decir", "ayuda", "comandos de voz", "qué puedo hacer");
+            O("Panel", null, s => { var d = DateTime.Now.ToString("dddd d 'de' MMMM", new CultureInfo("es-ES")); Di("Hoy es " + d + "."); VozAviso.Poner("Hoy es " + d, false); }, "qué día es", "qué día es hoy", "dime la fecha", "la fecha");
+            // el PC (v8.1)
+            O("PC", "sube el volumen» · «baja el volumen", s => { for (int i = 0; i < 5; i++) Tecla_.Pulsar(0xAF); VozAviso.Poner("✔ Volumen más alto", false); }, "sube el volumen", "más volumen", "sube el sonido");
+            O("PC", null, s => { for (int i = 0; i < 5; i++) Tecla_.Pulsar(0xAE); VozAviso.Poner("✔ Volumen más bajo", false); }, "baja el volumen", "menos volumen", "baja el sonido");
+            O("PC", "quita el sonido", s => { Tecla_.Pulsar(0xAD); VozAviso.Poner("✔ Sonido del PC quitado / puesto", false); }, "quita el sonido", "silencia el pc", "pon el sonido", "mutea", "desmutea");
+            O("PC", "haz una captura", s => { try { System.Diagnostics.Process.Start("ms-screenclip:"); } catch (Exception ex) { App.Log("voz captura", ex); } }, "haz una captura", "captura de pantalla", "haz captura", "recorte de pantalla");
+            O("PC", "abre el administrador de tareas", s => { try { System.Diagnostics.Process.Start("taskmgr.exe"); } catch (Exception ex) { App.Log("voz taskmgr", ex); } }, "abre el administrador de tareas", "administrador de tareas");
+            O("Herramientas", null, s => YouTube.CerrarTodo(), "cierra el navegador", "cierra el browser", "cierra youtube");
             // skins
             O("Skins", "skin al azar", s =>
             {
@@ -392,15 +400,15 @@ namespace Exe
                 primeraSkin = false;
             }
             // música
-            O("Música", "pon música", s =>
+            O("Música", "pon música» · «pausa la música", s =>
             {
                 if (Musica.Sonando) return;
                 if (Musica.Actual == null) { Musica.Mostrar(); if (Musica.Vista == null || Musica.Vista.Count == 0) return; }
                 Musica.PlayPausa();
             }, "pon música", "música", "play", "dale a la música", "sigue la música", "reanuda");
-            O("Música", "pausa la música", s => { if (Musica.Sonando) Musica.PlayPausa(); }, "pausa", "pausa la música", "para la música", "para", "stop");
-            O("Música", "siguiente canción", s => Musica.Siguiente(false), "siguiente", "siguiente canción", "pasa de canción", "otra canción", "salta canción");
-            O("Música", "canción anterior", s => Musica.Anterior(), "anterior", "canción anterior", "la de antes");
+            O("Música", null, s => { if (Musica.Sonando) Musica.PlayPausa(); }, "pausa", "pausa la música", "para la música", "para", "stop");
+            O("Música", "siguiente canción» · «canción anterior", s => Musica.Siguiente(false), "siguiente", "siguiente canción", "pasa de canción", "otra canción", "salta canción");
+            O("Música", null, s => Musica.Anterior(), "anterior", "canción anterior", "la de antes");
             // YouTube (dictado: lo que se dice detrás)
             l.Add(new Orden
             {
@@ -415,14 +423,14 @@ namespace Exe
                 }
             });
             // herramientas (además de su botón)
-            O("Herramientas", "abre el navegador", s => Herr("youtube"), "abre el navegador", "abre el browser", "browser integrado", "youtube sin anuncios", "abre el browser integrado");
+            O("Herramientas", "abre el navegador» · «cierra el navegador", s => Herr("youtube"), "abre el navegador", "abre el browser", "browser integrado", "youtube sin anuncios", "abre el browser integrado");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
             O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");
-            O("Herramientas", "abre el taller", s => Herr("taller"), "abre el taller");
-            O("Herramientas", "abre el editor", s => Herr("editor"), "abre el editor");
+            O("Herramientas", "abre el taller» · «abre el editor", s => Herr("taller"), "abre el taller");
+            O("Herramientas", null, s => Herr("editor"), "abre el editor");
             O("Herramientas", "abre los fondos", s => Herr("fondos"), "abre los fondos", "abre fondos", "fondo animado", "abre el fondo animado");
-            O("Herramientas", "busca virus", s => Herr("escaner"), "abre el escáner", "busca virus", "escáner de virus", "abre el escáner de virus");
-            O("Herramientas", "anti anuncios", s => Herr("dns"), "anti anuncios", "abre anti anuncios", "abre el dns");
+            O("Herramientas", "busca virus» · «anti anuncios", s => Herr("escaner"), "abre el escáner", "busca virus", "escáner de virus", "abre el escáner de virus");
+            O("Herramientas", null, s => Herr("dns"), "anti anuncios", "abre anti anuncios", "abre el dns");
             // los botones del panel ("abre Word", "abre Discord"...)
             bool primero = true;
             if (App.Botones != null)
@@ -446,6 +454,9 @@ namespace Exe
         {
             [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
             [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+            [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+            /// una tecla multimedia (volumen) como si se pulsara en el teclado
+            public static void Pulsar(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
             const int ID = 0xC001; const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
             public bool Puesta;
             public Tecla_()

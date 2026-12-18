@@ -98,6 +98,11 @@ namespace Exe.Pruebas
                     Ok(Voz.Emular(forma + " qué hora es") != null, $"la palabra mágica «{forma}» vale");
                 Ok(Voz.Emular("cambia a culgui") != null && Voz.Emular("vuelve a la de siempre") != null && Voz.Emular("cambia a la normal") != null, "«cambia a culgui» / «vuelve a la de siempre» / «cambia a la normal» se entienden");
                 Ok(Voz.Emular("cambia a cul") == null, "«cambia a cul» a secas ya no vale (se confundía con Kalo)");
+                // v8.1: órdenes nuevas (solo se entienden: no se tocan el volumen ni las ventanas de verdad)
+                foreach (var nueva in new[] { "sube el volumen", "baja el volumen", "quita el sonido", "haz una captura", "abre el administrador de tareas", "cierra el navegador" })
+                    Ok(Voz.Emular(nueva) != null, $"orden nueva «{nueva}» se entiende");
+                t = Voz.Emular("qué día es");
+                Ok(t != null && Voz.Hacer(t) && VozAviso.Texto.StartsWith("Hoy es"), "«qué día es» → " + VozAviso.Texto);
                 t = Voz.Emular("escóndete");
                 Voz.Hacer(t);
                 t = Voz.Emular("aparece");
