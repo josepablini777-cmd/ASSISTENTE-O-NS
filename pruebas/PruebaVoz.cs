@@ -40,6 +40,21 @@ namespace Exe.Pruebas
             }
             return w;
         }
+        // lo mismo pero en crudo (16 kHz, 16 bits, mono), como lo da el micro
+        static byte[] Pcm(string frase)
+        {
+            using (var s = new SpeechSynthesizer())
+            using (var ms = new MemoryStream())
+            {
+                var es = s.GetInstalledVoices().Select(v => v.VoiceInfo).FirstOrDefault(v => v.Culture.Name.StartsWith("es"));
+                if (es != null) s.SelectVoice(es.Name);
+                s.Rate = -1;
+                s.SetOutputToAudioStream(ms, new SpeechAudioFormatInfo(16000, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+                s.Speak(frase);
+                s.SetOutputToNull();
+                return ms.ToArray();
+            }
+        }
         static async Task<string> Oir(VentanaPanel p, string frase, int n)
         {
             await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000);
@@ -77,6 +92,14 @@ namespace Exe.Pruebas
                 Ok(t != null && Voz.Hacer(t) && !NoMolestar.Activo, "«ya puedes molestar» → quitado");
                 t = Voz.Emular("oye cool gui escóndete");
                 Ok(t != null && Voz.Hacer(t) && p.Escondido, "«oye cool gui, escóndete» (con palabra mágica) → escondido");
+                t = Voz.Emular("oye cul aparece");
+                Ok(t != null && Voz.Hacer(t) && !p.Escondido, "«oye cul, aparece» (la forma corta) → vuelve");
+                foreach (var forma in new[] { "oye cool", "oye kul gui", "oye panel", "hey cool", "oye cool guy" })
+                    Ok(Voz.Emular(forma + " qué hora es") != null, $"la palabra mágica «{forma}» vale");
+                Ok(Voz.Emular("cambia a culgui") != null && Voz.Emular("vuelve a la de siempre") != null && Voz.Emular("cambia a la normal") != null, "«cambia a culgui» / «vuelve a la de siempre» / «cambia a la normal» se entienden");
+                Ok(Voz.Emular("cambia a cul") == null, "«cambia a cul» a secas ya no vale (se confundía con Kalo)");
+                t = Voz.Emular("escóndete");
+                Voz.Hacer(t);
                 t = Voz.Emular("aparece");
                 Ok(t != null && Voz.Hacer(t) && !p.Escondido, "«aparece» → vuelve");
                 p.Location = new Point(-5000, 100);
@@ -118,6 +141,25 @@ namespace Exe.Pruebas
                     Ok((YouTube.Vista?.Direccion ?? "").Contains("search_query=m%C3%BAsica"), "→ busca lo dicho en YouTube (los nombres en inglés pueden salir «a la española»)");
                     YouTube.CerrarTodo();
                 }
+                // por el mismo camino que el micro (Micro.Flujo → reconocimiento)
+                await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000);
+                Voz.Ultimo = "";
+                Voz.EntradaFlujo(Pcm("oye cul, vuelve a la de siempre"));
+                await Esperar(() => !Voz.Escuchando, 15000);
+                await Task.Delay(300);
+                L($"  por el camino del micro: «oye cul, vuelve a la de siempre» → «{Voz.Ultimo}»");
+                await Esperar(() => p.SkinNombre == "c00lgui" && !p.Ocupado, 15000);
+                Ok(p.SkinNombre == "c00lgui", "VOZ por el camino del micro: «oye cul, vuelve a la de siempre» → c00lgui");
+                // y «cambia a cul gui» con voz de verdad (antes «cul» se confundía con Kalo)
+                Voz.Hacer("cambia a Kalo");
+                await Esperar(() => p.SkinNombre == "Kalo" && !p.Ocupado && !p.IntroActiva, 15000);
+                Voz.Ultimo = "";
+                Voz.EntradaFlujo(Pcm("cambia a culgui"));
+                await Esperar(() => !Voz.Escuchando, 15000);
+                await Task.Delay(300);
+                L($"  por el camino del micro: «cambia a culgui» → «{Voz.Ultimo}»");
+                await Esperar(() => p.SkinNombre == "c00lgui" && !p.Ocupado, 15000);
+                Ok(p.SkinNombre == "c00lgui", "VOZ: «cambia a culgui» → c00lgui (no Kalo)");
                 var nada = await Oir(p, "hoy hace muy buen tiempo en la playa", ++n);
                 Ok(nada == "" && VozAviso.Texto.StartsWith("✖"), "VOZ: una frase cualquiera no hace nada (" + VozAviso.Texto + ")");
                 // el aviso mientras escucha
@@ -127,6 +169,30 @@ namespace Exe.Pruebas
                 Ok(ventanaAviso != null && ventanaAviso.Left <= -4000, "el aviso «te escucho» sale (fuera de la pantalla en la prueba)");
                 if (ventanaAviso != null) Foto(ventanaAviso, "3_aviso_escucho");
                 VozAviso.Poner("✔ listo", false);
+
+                // ===== el micrófono de verdad: un segundo, sin guardar nada =====
+                var micros = Micro.Lista();
+                L("info: micros que ve Windows: " + string.Join(" | ", micros));
+                VozVentana.Mostrar();
+                VozVentana.Ventana.Location = new Point(-5000, 100);
+                VozVentana.Probar(true);
+                await Task.Delay(1500);
+                Ok(!VozVentana.Probando || Micro.Bytes > 16000, $"PROBAR MICRO: llega audio del micro ({Micro.Bytes} bytes en 1,5 s, nivel {Micro.Nivel:0.00}, ceros={Micro.Mudo}) problema='{Micro.Problema}'");
+                Foto(VozVentana.Ventana, "4_probar_micro");
+                VozVentana.Probar(false);
+                Ok(!Micro.Abierto, "al parar la prueba, el micro se cierra");
+                if (micros.Count > 0)
+                {
+                    App.Aj.VozMicro = micros[0];
+                    VozVentana.Ventana.Hide(); VozVentana.Mostrar(); VozVentana.Ventana.Location = new Point(-5000, 100);
+                    VozVentana.Probar(true);
+                    await Task.Delay(1000);
+                    Ok(Micro.Abierto && Micro.Bytes > 8000, $"eligiendo «{micros[0]}» también llega audio ({Micro.Bytes} bytes)");
+                    VozVentana.Probar(false);
+                    App.Aj.VozMicro = "";
+                }
+                VozVentana.Ventana.Hide();
+                Ok(!Micro.Abierto, "con la ventana escondida, el micro está cerrado");
             }
             catch (Exception ex) { Ok(false, "excepción: " + ex); }
             finally
@@ -159,7 +225,7 @@ namespace Exe.Pruebas
             {
                 Programa.Iniciar();
                 App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca";
-                App.Aj.YtAyuda = true; App.Aj.VozMagica = false;
+                App.Aj.YtAyuda = true; App.Aj.VozMagica = false; App.Aj.VozMicro = "";
                 File.WriteAllText(Path.Combine(App.Raiz, "skin.txt"), "c00lgui");
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 Bandeja.Crear(false);

@@ -29,7 +29,8 @@ namespace Exe
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
         public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz)
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
-        public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool gui …")
+        public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool …")
+        public string VozMicro = "";       // comandos de voz: el micro elegido ("" = el de Windows por defecto)
         public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 

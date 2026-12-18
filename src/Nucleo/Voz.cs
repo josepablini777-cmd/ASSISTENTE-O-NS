@@ -31,7 +31,13 @@ namespace Exe
             public Action<string> Hacer;      // el texto libre (o "")
         }
 
-        public static readonly string[] Magicas = { "oye cool gui", "oye cul gui", "oye coolgui", "oye panel" };
+        // la palabra mágica: «oye cool» (y muchas formas de decirlo, porque "c00lgui" no se lee igual en español)
+        public static readonly string[] Magicas =
+        {
+            "oye cool", "oye cul", "oye kul", "oye cool gui", "oye cul gui", "oye kul gui", "oye culgui", "oye kulgui", "oye coolgui", "oye colgui",
+            "oye cool guy", "oye cul gai", "oye gui", "oye panel", "eh cool", "hey cool", "jey cul",
+        };
+        public const string MagicaCorta = "oye cool";
         public static string Tecla => "Ctrl+Alt+V";
         public const float Minimo = 0.55f;     // seguridad mínima para hacer caso (en "siempre", 0.7)
 
@@ -80,6 +86,7 @@ namespace Exe
         {
             try { PonerTecla(false); siempre = false; if (motor != null) { motor.RecognizeAsyncCancel(); motor.Dispose(); } } catch { }
             motor = null; corriendo = false; Escuchando = false;
+            foreach (var q in new[] { "escucha", "siempre", "ventana" }) Micro.Usar(q, false);
         }
 
         // ---------- escuchar ----------
@@ -105,10 +112,26 @@ namespace Exe
                 if (!corriendo) Empezar(RecognizeMode.Multiple);
             }
             else if (!si && corriendo && !Escuchando) motor.RecognizeAsyncCancel();
+            if (!si) Micro.Usar("siempre", false);
             Cambio?.Invoke();
         }
+        static readonly System.Speech.AudioFormat.SpeechAudioFormatInfo Formato =
+            new System.Speech.AudioFormat.SpeechAudioFormatInfo(Micro.Hz, System.Speech.AudioFormat.AudioBitsPerSample.Sixteen, System.Speech.AudioFormat.AudioChannel.Mono);
+        /// el micro elegido → el reconocimiento de voz (un Stream nuevo cada vez)
+        static bool ConectarMicro(string quien)
+        {
+            if (Prueba && !conFlujo) return true;   // en las pruebas la entrada la pone Entrada(wav)
+            if (!Micro.Usar(quien, true)) { Problema = Micro.Problema; return false; }
+            motor.SetInputToAudioStream(Micro.NuevoFlujo(), Formato);
+            return true;
+        }
+        static bool conFlujo;
         static void Empezar(RecognizeMode m)
         {
+            if (!ConectarMicro(m == RecognizeMode.Single ? "escucha" : "siempre"))
+            {
+                corriendo = false; Escuchando = false; VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return;
+            }
             try { motor.RecognizeAsync(m); corriendo = true; }
             catch (Exception ex) { corriendo = false; Escuchando = false; Problema = "No puedo usar el micrófono: " + ex.Message; VozAviso.Poner("✖ " + Problema, true); App.Log("voz empezar", ex); }
         }
@@ -123,12 +146,7 @@ namespace Exe
                     var info = Reconocedor();
                     if (info == null) { Problema = "Windows no tiene el reconocimiento de voz en español (Configuración > Hora e idioma > Voz)."; return false; }
                     motor = new SpeechRecognitionEngine(info);
-                    if (Prueba) motor.SetInputToNull();
-                    else
-                    {
-                        try { motor.SetInputToDefaultAudioDevice(); }
-                        catch { Problema = "No encuentro ningún micrófono."; motor.Dispose(); motor = null; return false; }
-                    }
+                    motor.SetInputToNull();   // el micro de verdad se conecta al empezar a escuchar (Micro.cs)
                     motor.InitialSilenceTimeout = TimeSpan.FromSeconds(6);
                     motor.BabbleTimeout = TimeSpan.FromSeconds(6);
                     motor.EndSilenceTimeout = TimeSpan.FromMilliseconds(500);
@@ -194,6 +212,9 @@ namespace Exe
         {
             corriendo = false;
             if (pendienteUna) { pendienteUna = false; if (Preparar(false)) Empezar(RecognizeMode.Single); return; }
+            Micro.Usar("escucha", false);
+            if (!siempre) Micro.Usar("siempre", false);
+            conFlujo = false;
             if (Escuchando)
             {
                 Escuchando = false;
@@ -208,7 +229,7 @@ namespace Exe
         public static bool Hacer(string texto)
         {
             var t = Limpia(texto);
-            foreach (var m in Magicas) if (t.StartsWith(m + " ")) { t = t.Substring(m.Length + 1); break; }
+            foreach (var m in Magicas.OrderByDescending(x => x.Length)) if (t.StartsWith(m + " ")) { t = t.Substring(m.Length + 1); break; }
             Construir();
             Orden o = null; string resto = "";
             if (!porFrase.TryGetValue(t, out o))
@@ -241,6 +262,20 @@ namespace Exe
             var r = motor.EmulateRecognize(texto);
             return r?.Text;
         }
+        /// para las pruebas: el audio entra por el MISMO camino que el micro (Micro.Flujo → SetInputToAudioStream)
+        public static void EntradaFlujo(byte[] pcm16k)
+        {
+            if (!Preparar(false)) return;
+            if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
+            var fl = new Micro.Flujo();
+            for (int i = 0; i < pcm16k.Length; i += 1600) { var c = new byte[Math.Min(1600, pcm16k.Length - i)]; Buffer.BlockCopy(pcm16k, i, c, 0, c.Length); fl.Meter(c); }
+            fl.Meter(new byte[Micro.Hz * 2]);   // 1 s de silencio al final
+            fl.Acabar();
+            motor.SetInputToAudioStream(fl, Formato);
+            Escuchando = true;
+            VozAviso.Escucho();
+            try { motor.RecognizeAsync(RecognizeMode.Single); corriendo = true; } catch (Exception ex) { Escuchando = false; App.Log("voz flujo", ex); }
+        }
         /// para las pruebas: oír un .wav (una orden) como si viniera del micrófono
         public static void Entrada(string wav)
         {
@@ -263,7 +298,9 @@ namespace Exe
         // nombres que no se leen como se escriben (o con un trozo basta)
         static readonly Dictionary<string, string[]> Apodos = new Dictionary<string, string[]>
         {
-            ["c00lgui"] = new[] { "cool gui", "cul gui", "coolgui" },
+            // probado con la voz de Windows (18/12/2026): "culgui" TODO JUNTO se entiende bien; "cul gui" separado y
+            // "cul" a secas se confunden con "Kalo". «la roja» y «la normal» también van muy bien.
+            ["c00lgui"] = new[] { "culgui", "kulgui", "coolgui", "colgui", "cool gui", "la roja", "la de siempre", "la normal", "la original" },
             ["Static Miku"] = new[] { "miku" }, ["Kasane Teto"] = new[] { "teto" }, ["Cordero y Cabra"] = new[] { "el cordero", "cordero" },
             ["Pyrophina y Zaratana"] = new[] { "pirofina", "zaratana" }, ["Sebastian Solace"] = new[] { "sebastian" }, ["Silix y Pendeja"] = new[] { "silix" },
             ["Roaring Knight"] = new[] { "el caballero", "knight" }, ["Todd Howard"] = new[] { "todd", "tod jauar" }, ["Triple Baka"] = new[] { "baka" },
@@ -305,6 +342,8 @@ namespace Exe
                 var libres = App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && n != App.Panel?.SkinNombre).ToList();
                 if (libres.Count > 0) App.Panel?.SkinDesdeBandeja(libres[App.Rnd.Next(libres.Count)]);
             }, "skin al azar", "cambia de skin", "otra skin", "sorpréndeme");
+            if (App.Skins.ContainsKey("c00lgui"))
+                O("Skins", "vuelve a la normal", s => App.Panel?.SkinDesdeBandeja("c00lgui"), "vuelve a la normal", "vuelve a la de siempre", "vuelve a la roja", "vuelve a culgui", "la de siempre");
             bool primeraSkin = true;
             foreach (var n in App.OrdenSkins.Where(n => !App.Archivadas.Contains(n)))
             {
@@ -312,7 +351,7 @@ namespace Exe
                 var nombres = new List<string> { n };
                 if (Apodos.TryGetValue(n, out var ap)) nombres.AddRange(ap);
                 var frases = nombres.SelectMany(x => new[] { "cambia a " + x, "pon a " + x, "pon la skin de " + x, "skin " + x }).ToArray();
-                O("Skins", primeraSkin ? "cambia a Angela" : null, s => App.Panel?.SkinDesdeBandeja(nn), frases);
+                O("Skins", primeraSkin ? "cambia a culgui (todo junto)" : null, s => App.Panel?.SkinDesdeBandeja(nn), frases);
                 if (!primeraSkin) l.Last().EnLista = false;
                 primeraSkin = false;
             }

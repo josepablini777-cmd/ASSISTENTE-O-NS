@@ -13,9 +13,16 @@ namespace Exe
 {
     public static class VozVentana
     {
-        public const int VW = 600, VH = 640;
+        public const int VW = 600, VH = 790;
+        const int YM = 244;                // dónde empieza la sección MICRÓFONO
+        const int YL = 376;                // dónde empieza QUÉ PUEDES DECIR
         public static Form Ventana;
-        static Button bEscuchar, bTecla, bMagica;
+        static Button bEscuchar, bTecla, bMagica, bProbar, bPrivacidad, bSonido;
+        static ComboBox cMicro;
+        static Timer medidor;
+        static float picoVisto;
+        public static bool Probando { get; private set; }
+        const string PorDefecto = "El micro de Windows (el que tengas por defecto)";
         static Point? arrastre;
         static bool saliendo;
 
@@ -40,7 +47,37 @@ namespace Exe
                 Refrescar();
             });
             bMagica = HBoton.Nuevo("PALABRA MÁGICA", 16, 188, 210, 36, () => { App.Aj.VozMagica = !App.Aj.VozMagica; App.Aj.Guardar(); Voz.Siempre(App.Aj.VozMagica); Refrescar(); });
-            f.Controls.AddRange(new Control[] { cerrar, bEscuchar, bTecla, bMagica });
+            // MICRÓFONO
+            cMicro = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Color.Black, ForeColor = Color.White,
+                Font = G.Fnt("Arial", 9.5), Location = new Point(16, YM + 24), Size = new Size(340, 26)
+            };
+            LlenarMicros();
+            cMicro.DropDown += (s, e) => LlenarMicros();
+            cMicro.SelectionChangeCommitted += (s, e) =>
+            {
+                App.Aj.VozMicro = cMicro.SelectedIndex <= 0 ? "" : (string)cMicro.SelectedItem; App.Aj.Guardar();
+                picoVisto = 0; Micro.Cambiar(); Refrescar();
+            };
+            bProbar = HBoton.Nuevo("PROBAR MICRO", 366, YM + 22, 218, 30, () => Probar(!Probando), 9);
+            bPrivacidad = HBoton.Nuevo("PERMISO DEL MICRO (WINDOWS)", 16, YM + 92, 260, 30, () => AbrirWindows("ms-settings:privacy-microphone"), 8.5);
+            bSonido = HBoton.Nuevo("SONIDO DE WINDOWS", 284, YM + 92, 190, 30, () => AbrirWindows("ms-settings:sound"), 8.5);
+            var tt = new ToolTip();
+            tt.SetToolTip(cMicro, "Con qué micrófono te escucha c00lgui");
+            tt.SetToolTip(bProbar, "Enciende la barrita: habla y mira si se mueve");
+            tt.SetToolTip(bPrivacidad, "Configuración > Privacidad > Micrófono: deja que lo usen las aplicaciones de escritorio");
+            tt.SetToolTip(bSonido, "Configuración > Sonido: el micro por defecto y su volumen");
+            f.Controls.AddRange(new Control[] { cerrar, bEscuchar, bTecla, bMagica, cMicro, bProbar, bPrivacidad, bSonido });
+            medidor = new Timer { Interval = 60 };
+            medidor.Tick += (s, e) =>
+            {
+                if (Ventana == null || Ventana.IsDisposed) { medidor.Stop(); return; }
+                picoVisto = Math.Max(Micro.Nivel, picoVisto * 0.85f);
+                Ventana.Invalidate(new Rectangle(0, G.Z(YM), Ventana.Width, G.Z(YL - YM - 8)));
+            };
+            medidor.Start();
+            f.VisibleChanged += (s, e) => { if (!f.Visible) Probar(false); };
             f.Paint += (s, e) => { try { Pintar(e.Graphics); } catch (Exception ex) { App.Log("voz ventana", ex); } };
             f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) arrastre = e.Location; };
             f.MouseMove += (s, e) => { if (arrastre != null && e.Button == MouseButtons.Left) { Ventana.Left += e.X - arrastre.Value.X; Ventana.Top += e.Y - arrastre.Value.Y; } };
@@ -68,8 +105,35 @@ namespace Exe
 
         public static void CerrarTodo()
         {
+            Probar(false);
+            try { medidor?.Stop(); } catch { }
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
             Ventana = null;
+        }
+        static void LlenarMicros()
+        {
+            var l = Micro.Lista();
+            cMicro.BeginUpdate();
+            cMicro.Items.Clear();
+            cMicro.Items.Add(PorDefecto);
+            foreach (var m in l) cMicro.Items.Add(m);
+            int i = string.IsNullOrEmpty(App.Aj.VozMicro) ? 0 : l.IndexOf(App.Aj.VozMicro) + 1;
+            cMicro.SelectedIndex = Math.Max(0, i);
+            cMicro.EndUpdate();
+        }
+        /// PROBAR MICRO: la barrita se mueve con lo que llega (el micro solo está abierto mientras)
+        public static void Probar(bool si)
+        {
+            if (si == Probando) return;
+            if (si && !Micro.Usar("ventana", true)) { Probando = false; Refrescar(); return; }
+            if (!si) Micro.Usar("ventana", false);
+            Probando = si; picoVisto = 0;
+            Refrescar();
+        }
+        static void AbrirWindows(string que)
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(que) { UseShellExecute = true }); }
+            catch (Exception ex) { App.Log("voz abrir " + que, ex); }
         }
 
         public static void Refrescar()
@@ -81,6 +145,9 @@ namespace Exe
             bTecla.Text = (App.Aj.VozTecla ? "✔ " : "") + "TECLA " + Voz.Tecla;
             HBoton.Marcar(bMagica, App.Aj.VozMagica);
             bMagica.Text = (App.Aj.VozMagica ? "✔ " : "") + "PALABRA MÁGICA";
+            HBoton.Marcar(bProbar, Probando);
+            bProbar.Text = Probando ? "■ PARAR LA PRUEBA" : "PROBAR MICRO";
+            HBoton.Marcar(bPrivacidad, false); HBoton.Marcar(bSonido, false);
             Ventana.Invalidate();
         }
 
@@ -90,7 +157,7 @@ namespace Exe
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             var acento = Tema.TC(255);
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, VW - 2, VH - 2);
-            using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, VW - 12, 46); g.DrawLine(pen, 12, 236, VW - 12, 236); g.DrawLine(pen, 12, VH - 74, VW - 12, VH - 74); }
+            using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, VW - 12, 46); g.DrawLine(pen, 12, 236, VW - 12, 236); g.DrawLine(pen, 12, YL - 8, VW - 12, YL - 8); g.DrawLine(pen, 12, VH - 74, VW - 12, VH - 74); }
             var nombre = Tema.Nombre();
             var (ft, ty) = Tema.FuenteNombre(g, nombre, VW - 230);
             using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(acento)) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
@@ -116,11 +183,26 @@ namespace Exe
                 g.DrawString("Escucha una orden ahora mismo.", fp, gris, 236, 111);
                 g.DrawString("Pulsas la tecla, hablas y listo. No escucha nada más.", fp, gris, 236, 155);
                 g.DrawString("Escucha siempre, pero solo hace caso si empiezas", fp, gris, 236, 191);
-                g.DrawString("con «oye cool gui…». Ej.: «oye cool gui, abre YouTube».", fp, gris, 236, 205);
+                g.DrawString("con «" + Voz.MagicaCorta + "…». Ej.: «" + Voz.MagicaCorta + ", abre YouTube».", fp, gris, 236, 205);
+                // el micrófono
+                g.DrawString("MICRÓFONO", fe, br, 16, YM);
+                bool midiendo = Probando || Voz.Escuchando;
+                var rb = new RectangleF(16, YM + 58, 340, 16);
+                using (var fondoBarra = new SolidBrush(Color.FromArgb(25, 25, 25))) g.FillRectangle(fondoBarra, rb);
+                if (midiendo && picoVisto > 0) g.FillRectangle(picoVisto > 0.9f ? rojo : br, rb.X, rb.Y, rb.Width * picoVisto, rb.Height);
+                using (var pen = new Pen(Tema.TC(90), 1)) g.DrawRectangle(pen, rb.X, rb.Y, rb.Width, rb.Height);
+                string ayudaMic; Brush cm;
+                if (!midiendo) { ayudaMic = "Pulsa PROBAR MICRO y habla: la barra se tiene que mover."; cm = gris; }
+                else if (Micro.Problema != "") { ayudaMic = Micro.Problema; cm = rojo; }
+                else if (Micro.Mudo) { ayudaMic = "No llega sonido: Windows no deja usar el micro o está silenciado. Mira PERMISO DEL MICRO."; cm = rojo; }
+                else if (picoVisto > 0.9f) { ayudaMic = "¡Muy alto! Baja el volumen del micro en SONIDO DE WINDOWS."; cm = rojo; }
+                else if (picoVisto > 0.06f) { ayudaMic = "¡Te oigo! Así está bien."; cm = verde; }
+                else { ayudaMic = "Habla… (si la barra casi no se mueve, sube el volumen del micro)"; cm = claro; }
+                g.DrawString(ayudaMic, fp, cm, new RectangleF(366, YM + 56, VW - 382, 34), sf);
                 // qué se puede decir
-                g.DrawString("QUÉ PUEDES DECIR", fe, br, 16, 244);
+                g.DrawString("QUÉ PUEDES DECIR", fe, br, 16, YL);
                 var grupos = Voz.Ordenes().Where(o => o.EnLista && o.Ejemplo != null).GroupBy(o => o.Grupo).ToList();
-                float[] colY = { 266, 266 }; float colW = (VW - 48) / 2f;
+                float[] colY = { YL + 22, YL + 22 }; float colW = (VW - 48) / 2f;
                 int c = 0;
                 foreach (var gr in grupos)
                 {
@@ -141,7 +223,7 @@ namespace Exe
                 {
                     "· Todo pasa en tu PC: tu voz no sale a internet.",
                     "· Habla normal, sin gritar. Si no te entiende, acércate al micro o dilo más despacio.",
-                    "· Si nunca oye nada: Configuración de Windows > Privacidad > Micrófono > deja usarlo a las apps de escritorio.",
+                    "· El micro solo se abre mientras escucha una orden o pruebas el micro (o siempre, con la palabra mágica).",
                 }) { g.DrawString(t, fpp, gris, new RectangleF(16, yy, VW - 32, 20), sf); yy += 18; }
             }
         }
