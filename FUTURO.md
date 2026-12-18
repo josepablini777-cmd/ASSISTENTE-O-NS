@@ -115,7 +115,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 | 8 | ✅ DNS que bloquea anuncios (método A, con COMO ESTABA) | 🟡 | – |
 | 9 | Personaje sentado encima de la barra de tareas | 🟡 | 4 |
 | 10 | Hablar con los personajes con IA por API | 🟡 | – |
-| 11 | Comandos de voz | 🟡 | lista de acciones |
+| 11 | ✅ Comandos de voz | 🟡 | lista de acciones |
 
 ### Fase 3 · Difíciles
 
@@ -218,7 +218,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 - El usuario pone su propia clave de API (de Anthropic u otro proveedor) en Ajustes. **Avisar de que cuesta dinero** según lo que se use. La clave se guarda solo en su PC, nunca en el repo.
 - Conecta con los puntos 12 (local) y 14 (acciones).
 
-### 11. Comandos de voz 🟡
+### 11. Comandos de voz 🟡 ✅ (hecho el 18/12/2026 con System.Speech: Ctrl+Alt+V + palabra mágica opcional)
 - Frases cortas: "abre YouTube", "pon música", "cambia a Angela", "salta la intro".
 - Opción sencilla: el reconocimiento de voz de Windows (`System.Speech`), con una lista cerrada de órdenes. Depende de los idiomas de voz instalados en Windows.
 - Opción mejor: Whisper (ya se usó faster-whisper para las voces de Painter) en el Python de `herramientas\ia`. Se activa con una tecla (pulsar para hablar), no escuchando siempre.

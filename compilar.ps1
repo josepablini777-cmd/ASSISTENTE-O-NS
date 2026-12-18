@@ -25,7 +25,7 @@ $refDir = $(if ($ref) { $ref.FullName } else { "$env:SystemRoot\Microsoft.NET\Fr
 $wpf = $(if ($ref) { $refDir } else { "$refDir\WPF" })
 $dlls = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms', 'System.Web.Extensions', 'System.Xml', 'System.Net.Http', 'Microsoft.CSharp') | ForEach-Object { "$refDir\$_.dll" }
 $dlls += @('PresentationCore', 'PresentationFramework', 'WindowsBase', 'WindowsFormsIntegration', 'System.Xaml') | ForEach-Object { "$wpf\$_.dll" }
-$dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem') | ForEach-Object { "$refDir\$_.dll" }
+$dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem', 'System.Speech') | ForEach-Object { "$refDir\$_.dll" }
 # el navegador mini de YouTube (WebView2 de Microsoft): sus DLL van junto a EXE.exe y solo se cargan al abrirlo
 $dlls += @('Microsoft.Web.WebView2.Core', 'Microsoft.Web.WebView2.WinForms') | ForEach-Object { "$R\$_.dll" }
 $fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { (Resolve-Path $_).Path })

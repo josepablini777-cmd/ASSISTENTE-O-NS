@@ -1,0 +1,230 @@
+// =====================================================================
+//  COMANDOS DE VOZ: la ventana ("c0mandos de v0z": escuchar, la tecla, la palabra mágica y qué se puede decir)
+//  y el avisito junto al reloj ("te escucho…" / lo que ha entendido). El motor está en Nucleo\Voz.cs.
+// =====================================================================
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Text;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    public static class VozVentana
+    {
+        public const int VW = 600, VH = 640;
+        public static Form Ventana;
+        static Button bEscuchar, bTecla, bMagica;
+        static Point? arrastre;
+        static bool saliendo;
+
+        public static void Mostrar()
+        {
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); Refrescar(); return; }
+            saliendo = false;
+            Tema.Recolorear();
+            var f = new Form
+            {
+                Text = "c00lgui voz", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
+                BackColor = Color.Black, ForeColor = Color.White, Font = G.Fnt("Arial", 9), Owner = App.Panel, TopMost = App.Aj.Encima, KeyPreview = true,
+                ClientSize = new Size(VW, VH)
+            };
+            G.DobleBuffer(f);
+            var cerrar = HBoton.Nuevo("X", VW - 40, 10, 28, 28, () => Ventana.Hide(), 10); cerrar.ForeColor = Tema.TC(255);
+            bEscuchar = HBoton.Nuevo("ESCUCHAR AHORA", 16, 100, 210, 36, Voz.Escuchar, 9.5);
+            bTecla = HBoton.Nuevo("TECLA " + Voz.Tecla, 16, 144, 210, 36, () =>
+            {
+                App.Aj.VozTecla = !App.Aj.VozTecla; App.Aj.Guardar();
+                if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_PRUEBA"))) Voz.PonerTecla(App.Aj.VozTecla);
+                Refrescar();
+            });
+            bMagica = HBoton.Nuevo("PALABRA MÁGICA", 16, 188, 210, 36, () => { App.Aj.VozMagica = !App.Aj.VozMagica; App.Aj.Guardar(); Voz.Siempre(App.Aj.VozMagica); Refrescar(); });
+            f.Controls.AddRange(new Control[] { cerrar, bEscuchar, bTecla, bMagica });
+            f.Paint += (s, e) => { try { Pintar(e.Graphics); } catch (Exception ex) { App.Log("voz ventana", ex); } };
+            f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) arrastre = e.Location; };
+            f.MouseMove += (s, e) => { if (arrastre != null && e.Button == MouseButtons.Left) { Ventana.Left += e.X - arrastre.Value.X; Ventana.Top += e.Y - arrastre.Value.Y; } };
+            f.MouseUp += (s, e) => arrastre = null;
+            f.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Ventana.Hide(); };
+            f.FormClosing += (s, e) => { if (e.CloseReason == CloseReason.UserClosing && !saliendo) { e.Cancel = true; Ventana.Hide(); } };
+            f.Disposed += (s, e) => { if (Ventana == f) Ventana = null; };
+            Action cambio = () => { try { if (Ventana != null && !Ventana.IsDisposed) Ventana.BeginInvoke((Action)Refrescar); } catch { } };
+            Voz.Cambio += cambio;
+            f.Disposed += (s, e) => Voz.Cambio -= cambio;
+            G.Escalar(f);
+            var p = App.Panel;
+            if (p != null && !p.IsDisposed)
+            {
+                var wa = Screen.FromControl(p).WorkingArea;
+                int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : Math.Max(wa.Left, p.Left - f.Width - 8);
+                f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - f.Height)));
+            }
+            else { var wa = Screen.PrimaryScreen.WorkingArea; f.Location = new Point(wa.Left + (wa.Width - f.Width) / 2, wa.Top + (wa.Height - f.Height) / 2); }
+            Ventana = f;
+            Herramientas.Registrar(f);
+            Refrescar();
+            f.Show();
+        }
+
+        public static void CerrarTodo()
+        {
+            if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
+            Ventana = null;
+        }
+
+        public static void Refrescar()
+        {
+            if (Ventana == null || Ventana.IsDisposed) return;
+            HBoton.Marcar(bEscuchar, Voz.Escuchando);
+            bEscuchar.Text = Voz.Escuchando ? "TE ESCUCHO…" : "ESCUCHAR AHORA";
+            HBoton.Marcar(bTecla, App.Aj.VozTecla);
+            bTecla.Text = (App.Aj.VozTecla ? "✔ " : "") + "TECLA " + Voz.Tecla;
+            HBoton.Marcar(bMagica, App.Aj.VozMagica);
+            bMagica.Text = (App.Aj.VozMagica ? "✔ " : "") + "PALABRA MÁGICA";
+            Ventana.Invalidate();
+        }
+
+        static void Pintar(Graphics g)
+        {
+            g.ScaleTransform(App.K, App.K);
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            var acento = Tema.TC(255);
+            using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, VW - 2, VH - 2);
+            using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, VW - 12, 46); g.DrawLine(pen, 12, 236, VW - 12, 236); g.DrawLine(pen, 12, VH - 74, VW - 12, VH - 74); }
+            var nombre = Tema.Nombre();
+            var (ft, ty) = Tema.FuenteNombre(g, nombre, VW - 230);
+            using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(acento)) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
+            using (var os = new SolidBrush(Tema.TC(140))) using (var fe = G.FntP("Arial", 9, FontStyle.Bold)) using (var fp = G.FntP("Arial", 8))
+            using (var fpp = G.FntP("Arial", 7.5f)) using (var fg = G.FntP("Arial", 8.5f, FontStyle.Bold))
+            using (var gris = new SolidBrush(Color.FromArgb(150, 150, 150))) using (var claro = new SolidBrush(Color.FromArgb(225, 225, 225)))
+            using (var verde = new SolidBrush(Color.FromArgb(70, 220, 110))) using (var rojo = new SolidBrush(Color.FromArgb(255, 100, 100)))
+            using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter })
+            {
+                g.DrawString(nombre, ft, sombra, 16, ty + 2);
+                g.DrawString(nombre, ft, br, 14, ty);
+                float wt = g.MeasureString(nombre, ft).Width;
+                g.DrawString("c0mandos de v0z", fs, os, 14 + wt, 23);
+                // cómo está
+                string estado; Brush ce;
+                if (Voz.Reconocedor() == null) { estado = "Windows no tiene el reconocimiento de voz en español. Configuración > Hora e idioma > Voz."; ce = rojo; }
+                else if (Voz.Problema != "") { estado = Voz.Problema; ce = rojo; }
+                else if (Voz.Escuchando) { estado = "Te escucho… di una orden."; ce = verde; }
+                else { estado = App.Aj.VozTecla ? $"Listo: pulsa {Voz.Tecla} en cualquier sitio (también jugando), espera el «te escucho» y habla." : "Listo: pulsa ESCUCHAR AHORA y habla."; ce = claro; }
+                g.DrawString(estado, fe, ce, new RectangleF(16, 54, VW - 32, 34), sf);
+                if (Voz.Ultimo != "") g.DrawString("Lo último que entendí: «" + Voz.Ultimo + "»", fpp, gris, 16, 84);
+                // los botones
+                g.DrawString("Escucha una orden ahora mismo.", fp, gris, 236, 111);
+                g.DrawString("Pulsas la tecla, hablas y listo. No escucha nada más.", fp, gris, 236, 155);
+                g.DrawString("Escucha siempre, pero solo hace caso si empiezas", fp, gris, 236, 191);
+                g.DrawString("con «oye cool gui…». Ej.: «oye cool gui, abre YouTube».", fp, gris, 236, 205);
+                // qué se puede decir
+                g.DrawString("QUÉ PUEDES DECIR", fe, br, 16, 244);
+                var grupos = Voz.Ordenes().Where(o => o.EnLista && o.Ejemplo != null).GroupBy(o => o.Grupo).ToList();
+                float[] colY = { 266, 266 }; float colW = (VW - 48) / 2f;
+                int c = 0;
+                foreach (var gr in grupos)
+                {
+                    var ejemplos = gr.Select(o => "«" + o.Ejemplo + "»").ToList();
+                    if (gr.Key == "Botones del panel") ejemplos.Add("(«abre» + el nombre de cualquier botón)");
+                    if (gr.Key == "Skins") ejemplos.Add("(«cambia a» + el nombre de la skin)");
+                    if (gr.Key == "YouTube") ejemplos.Add("(abre el Browser integrado con la búsqueda)");
+                    float alto = 18 + ejemplos.Count * 15 + 8;
+                    c = colY[0] <= colY[1] ? 0 : 1;
+                    float x = 16 + c * (colW + 16), y = colY[c];
+                    g.DrawString(gr.Key.ToUpperInvariant(), fg, claro, x, y);
+                    y += 18;
+                    foreach (var e in ejemplos) { g.DrawString(e, fp, e.StartsWith("(") ? os : gris, new RectangleF(x + 6, y, colW - 6, 15), sf); y += 15; }
+                    colY[c] += alto;
+                }
+                float yy = VH - 66;
+                foreach (var t in new[]
+                {
+                    "· Todo pasa en tu PC: tu voz no sale a internet.",
+                    "· Habla normal, sin gritar. Si no te entiende, acércate al micro o dilo más despacio.",
+                    "· Si nunca oye nada: Configuración de Windows > Privacidad > Micrófono > deja usarlo a las apps de escritorio.",
+                }) { g.DrawString(t, fpp, gris, new RectangleF(16, yy, VW - 32, 20), sf); yy += 18; }
+            }
+        }
+    }
+
+    // ===== el avisito junto al reloj: "🎤 te escucho…" y lo que ha entendido =====
+    public static class VozAviso
+    {
+        public const int AW = 380, AH = 62;
+        static Form f;
+        static Timer reloj;
+        static string texto = "";
+        static bool mal, escuchando;
+        static int hasta, t0;
+        public static string Texto => texto;
+        public static bool Visible => f != null && !f.IsDisposed && f.Visible;
+
+        class Ventanita : Form
+        {
+            protected override bool ShowWithoutActivation => true;
+            protected override CreateParams CreateParams
+            {
+                get { var cp = base.CreateParams; cp.ExStyle |= 0x80 | 0x08000000 | 0x8; return cp; }   // sin barra de tareas, sin quitar el foco, encima
+            }
+        }
+
+        static void Crear()
+        {
+            if (f != null && !f.IsDisposed) return;
+            f = new Ventanita { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, BackColor = Color.Black, TopMost = true, ClientSize = new Size(G.Z(AW), G.Z(AH)) };
+            G.DobleBuffer(f);
+            f.Paint += (s, e) => { try { Pintar(e.Graphics); } catch (Exception ex) { App.Log("voz aviso", ex); } };
+            f.Click += (s, e) => f.Hide();
+            reloj = new Timer { Interval = 50 };
+            reloj.Tick += (s, e) =>
+            {
+                if (f == null || f.IsDisposed) { reloj.Stop(); return; }
+                if (escuchando && !Voz.Escuchando) escuchando = false;
+                if (!escuchando && Environment.TickCount - hasta > 0) { f.Hide(); reloj.Stop(); return; }
+                f.Invalidate();
+            };
+        }
+        static void Enseñar()
+        {
+            Crear();
+            var wa = Screen.PrimaryScreen.WorkingArea;
+            f.Location = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_PRUEBA"))
+                ? new Point(wa.Right - f.Width - G.Z(16), wa.Bottom - f.Height - G.Z(16)) : new Point(-5000, 300);
+            if (!f.Visible) f.Show();
+            f.Invalidate();
+            reloj.Start();
+        }
+        public static void Escucho() { texto = "Te escucho…"; mal = false; escuchando = true; t0 = Environment.TickCount; hasta = Environment.TickCount + 8000; Enseñar(); }
+        public static void Poner(string t, bool esMal)
+        {
+            texto = t; mal = esMal; escuchando = false;
+            hasta = Environment.TickCount + (esMal ? 4500 : 2500);
+            Enseñar();
+        }
+        public static void CerrarTodo() { try { reloj?.Stop(); f?.Dispose(); } catch { } f = null; }
+
+        static void Pintar(Graphics g)
+        {
+            g.ScaleTransform(App.K, App.K);
+            g.TextRenderingHint = TextRenderingHint.AntiAlias;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var acento = Tema.TC(255);
+            using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, AW - 2, AH - 2);
+            // el micro: late mientras escucha
+            float r = 18;
+            if (escuchando) r += 4 * (float)Math.Abs(Math.Sin((Environment.TickCount - t0) / 180.0));
+            using (var b = new SolidBrush(escuchando ? acento : mal ? Color.FromArgb(120, 40, 40) : Tema.TC(90))) g.FillEllipse(b, 31 - r, 31 - r, r * 2, r * 2);
+            using (var fi = G.FntP("Segoe UI Emoji", 12)) using (var bl = new SolidBrush(Color.White))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                g.DrawString("🎤", fi, bl, new RectangleF(11, 11, 40, 40), sf);
+            using (var ft = G.FntP("Arial", 9.5f, FontStyle.Bold)) using (var fp = G.FntP("Arial", 7.5f))
+            using (var claro = new SolidBrush(mal ? Color.FromArgb(255, 120, 120) : escuchando ? Color.White : Color.FromArgb(90, 230, 120)))
+            using (var gris = new SolidBrush(Color.FromArgb(150, 150, 150)))
+            using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter })
+            {
+                g.DrawString(texto, ft, claro, new RectangleF(60, escuchando ? 12 : 10, AW - 70, escuchando ? 18 : 42), sf);
+                if (escuchando) g.DrawString("di una orden… («qué puedo decir» si no sabes)", fp, gris, new RectangleF(60, 33, AW - 70, 16), sf);
+            }
+        }
+    }
+}

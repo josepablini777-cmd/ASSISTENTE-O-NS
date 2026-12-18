@@ -100,7 +100,7 @@ namespace Exe.Pruebas
                 File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Sin anuncios | c00lgui:dns", "Mío | notepad.exe" });
                 App.Aj.BotonesV = 0;
                 var lb = Botones.Cargar();
-                Ok(string.Join("|", lb.Select(x => x.Nombre)) == "YouTube|Browser integrado|Anti-anuncios PC|Mío" && App.Aj.BotonesV == 1, "botones.txt viejo: " + string.Join(" | ", lb.Select(x => x.Nombre)));
+                Ok(string.Join("|", lb.Select(x => x.Nombre)) == "YouTube|Browser integrado|Anti-anuncios PC|Comandos de voz|Mío" && App.Aj.BotonesV == 2, "botones.txt viejo: " + string.Join(" | ", lb.Select(x => x.Nombre)));
                 File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Mío | notepad.exe" });
                 Ok(Botones.Cargar().Count == 2, "si luego lo quita, no vuelve a salir");
                 File.Delete(Path.Combine(App.Raiz, "botones.txt"));

@@ -27,7 +27,9 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz)
+        public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
+        public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool gui …")
         public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
@@ -84,6 +86,7 @@ namespace Exe
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
             new BotonDef("Anti-anuncios PC", "c00lgui:dns"),
+            new BotonDef("Comandos de voz", "c00lgui:voz"),
             new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
             new BotonDef("Excel", "excel.exe", "https://www.office.com/launch/excel"),
             new BotonDef("PowerPoint", "powerpnt.exe", "https://www.office.com/launch/powerpoint"),
@@ -107,19 +110,27 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 1)
+            if (App.Aj != null && App.Aj.BotonesV < 2)
             {
                 if (File.Exists(Archivo))
                 {
-                    foreach (var b in l0) if (b.Abrir == "c00lgui:dns" && b.Nombre == "Sin anuncios") b.Nombre = "Anti-anuncios PC";
-                    if (!l0.Any(b => b.Abrir == "c00lgui:youtube"))
+                    if (App.Aj.BotonesV < 1)
                     {
-                        int i = l0.FindIndex(b => b.Abrir.Contains("youtube.com"));
-                        l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Browser integrado", "c00lgui:youtube"));
+                        foreach (var b in l0) if (b.Abrir == "c00lgui:dns" && b.Nombre == "Sin anuncios") b.Nombre = "Anti-anuncios PC";
+                        if (!l0.Any(b => b.Abrir == "c00lgui:youtube"))
+                        {
+                            int i = l0.FindIndex(b => b.Abrir.Contains("youtube.com"));
+                            l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Browser integrado", "c00lgui:youtube"));
+                        }
+                    }
+                    if (!l0.Any(b => b.Abrir == "c00lgui:voz"))
+                    {
+                        int i = l0.FindIndex(b => b.Abrir == "c00lgui:dns");
+                        l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Comandos de voz", "c00lgui:voz"));
                     }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 1; App.Aj.Guardar();
+                App.Aj.BotonesV = 2; App.Aj.Guardar();
             }
             return l0;
         }

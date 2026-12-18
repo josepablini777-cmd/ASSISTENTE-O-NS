@@ -22,8 +22,9 @@ namespace Exe
             // --segundo-plano = al encender el ordenador: solo el icono junto al reloj, sin aviso ni intro
             if (Array.IndexOf(args, "--segundo-plano") >= 0) p.EsconderAlArrancar(); else p.Show();
             Escritorio.AlArrancar();   // si había un fondo animado puesto, vuelve
+            Voz.Arrancar();            // Ctrl+Alt+V (y la palabra mágica si está puesta)
             var ctx = new ApplicationContext();
-            p.FormClosed += (s, e) => { Bandeja.Quitar(); ctx.ExitThread(); };
+            p.FormClosed += (s, e) => { Voz.Parar(); Bandeja.Quitar(); ctx.ExitThread(); };
             Application.Run(ctx);
         }
 

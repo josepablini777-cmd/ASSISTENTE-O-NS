@@ -1,0 +1,390 @@
+// =====================================================================
+//  COMANDOS DE VOZ (FUTURO.md #11): órdenes cortas por el micrófono ("abre YouTube", "cambia a Angela",
+//  "pausa la música", "busca en YouTube gatos graciosos"...).
+//   - Reconocimiento de voz de Windows (System.Speech) en español: sin internet, sin descargar nada y casi sin gastar.
+//     Va con una lista CERRADA de frases (gramática): por eso acierta mucho más que un dictado libre.
+//   - Se escucha UNA orden al pulsar Ctrl+Alt+V (VozTecla) o desde el menú del icono / la ventana.
+//   - "Palabra mágica" (VozMagica, apagada de serie): escucha siempre y solo hace caso a "oye cool gui …".
+//   - Las órdenes salen de Ordenes(): las fijas + una por botón del panel + una por skin (sin las archivadas).
+//     Es también el principio de la "lista central de acciones" (fase 0).
+//  Pruebas: EXE_VOZ_PRUEBA = sin tecla global y sin micrófono (Entrada(wav) o Emular(texto)).
+// =====================================================================
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Speech.Recognition;
+using System.Text;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    public static class Voz
+    {
+        public class Orden
+        {
+            public string Grupo, Ejemplo;     // para la lista de la ventana ("Música", "pausa la música")
+            public string[] Frases;           // lo que se puede decir (en minúsculas, sin la palabra mágica)
+            public bool Dictado;              // después de la frase va texto libre (busca en YouTube …)
+            public bool EnLista = true;       // sale en la lista de ejemplos
+            public Action<string> Hacer;      // el texto libre (o "")
+        }
+
+        public static readonly string[] Magicas = { "oye cool gui", "oye cul gui", "oye coolgui", "oye panel" };
+        public static string Tecla => "Ctrl+Alt+V";
+        public const float Minimo = 0.55f;     // seguridad mínima para hacer caso (en "siempre", 0.7)
+
+        static SpeechRecognitionEngine motor;
+        static string firma = "", modoGramatica = "";
+        static List<Orden> ordenes = new List<Orden>();
+        static readonly Dictionary<string, Orden> porFrase = new Dictionary<string, Orden>();
+        static bool corriendo, siempre, pendienteUna;
+        public static bool Escuchando { get; private set; }     // escuchando UNA orden (con el aviso puesto)
+        public static string Problema = "";                     // por qué no se puede (sin micro, sin español...)
+        public static string Ultimo = "";                       // lo último que entendió (para la ventana y las pruebas)
+        public static int Hechas;                               // órdenes hechas (pruebas)
+        public static event Action Cambio;
+        static bool Prueba => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_PRUEBA"));
+
+        // ---------- ¿se puede? ----------
+        public static RecognizerInfo Reconocedor()
+        {
+            try
+            {
+                var l = SpeechRecognitionEngine.InstalledRecognizers();
+                return l.FirstOrDefault(r => r.Culture.Name == "es-ES") ?? l.FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
+            }
+            catch { return null; }
+        }
+
+        // ---------- al abrir c00lgui ----------
+        static Tecla_ tecla;
+        public static void Arrancar()
+        {
+            try
+            {
+                if (App.Aj.VozTecla && !Prueba) PonerTecla(true);
+                if (App.Aj.VozMagica) Siempre(true);
+            }
+            catch (Exception ex) { App.Log("voz arrancar", ex); }
+        }
+        public static bool TeclaPuesta => tecla != null && tecla.Puesta;
+        public static void PonerTecla(bool si)
+        {
+            if (si && tecla == null) tecla = new Tecla_();
+            if (!si && tecla != null) { tecla.Quitar(); tecla = null; }
+            Cambio?.Invoke();
+        }
+        public static void Parar()
+        {
+            try { PonerTecla(false); siempre = false; if (motor != null) { motor.RecognizeAsyncCancel(); motor.Dispose(); } } catch { }
+            motor = null; corriendo = false; Escuchando = false;
+        }
+
+        // ---------- escuchar ----------
+        /// escucha UNA orden (la tecla, el menú, el botón de la ventana)
+        public static void Escuchar()
+        {
+            if (Escuchando) return;
+            if (!Preparar(false)) { VozAviso.Poner("✖ " + Problema, true); return; }
+            Escuchando = true;
+            VozAviso.Escucho();
+            Sonidos.Sistema(System.Media.SystemSounds.Asterisk);
+            if (corriendo) { pendienteUna = true; motor.RecognizeAsyncCancel(); }
+            else Empezar(RecognizeMode.Single);
+            Cambio?.Invoke();
+        }
+        /// palabra mágica: escuchar siempre (solo hace caso a "oye cool gui …")
+        public static void Siempre(bool si)
+        {
+            siempre = si;
+            if (si && !Escuchando)
+            {
+                if (!Preparar(true)) { siempre = false; VozAviso.Poner("✖ " + Problema, true); Cambio?.Invoke(); return; }
+                if (!corriendo) Empezar(RecognizeMode.Multiple);
+            }
+            else if (!si && corriendo && !Escuchando) motor.RecognizeAsyncCancel();
+            Cambio?.Invoke();
+        }
+        static void Empezar(RecognizeMode m)
+        {
+            try { motor.RecognizeAsync(m); corriendo = true; }
+            catch (Exception ex) { corriendo = false; Escuchando = false; Problema = "No puedo usar el micrófono: " + ex.Message; VozAviso.Poner("✖ " + Problema, true); App.Log("voz empezar", ex); }
+        }
+
+        /// el motor con las frases de ahora. obligatoria = solo con la palabra mágica delante
+        static bool Preparar(bool obligatoria)
+        {
+            try
+            {
+                if (motor == null)
+                {
+                    var info = Reconocedor();
+                    if (info == null) { Problema = "Windows no tiene el reconocimiento de voz en español (Configuración > Hora e idioma > Voz)."; return false; }
+                    motor = new SpeechRecognitionEngine(info);
+                    if (Prueba) motor.SetInputToNull();
+                    else
+                    {
+                        try { motor.SetInputToDefaultAudioDevice(); }
+                        catch { Problema = "No encuentro ningún micrófono."; motor.Dispose(); motor = null; return false; }
+                    }
+                    motor.InitialSilenceTimeout = TimeSpan.FromSeconds(6);
+                    motor.BabbleTimeout = TimeSpan.FromSeconds(6);
+                    motor.EndSilenceTimeout = TimeSpan.FromMilliseconds(500);
+                    motor.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(700);
+                    motor.SpeechRecognized += (s, e) => Ui(() => Oido(e.Result));
+                    motor.SpeechRecognitionRejected += (s, e) => Ui(() => { if (Escuchando) Nada(e.Result?.Text); });
+                    motor.RecognizeCompleted += (s, e) => Ui(() => Terminado(e));
+                }
+                var f = Firma();
+                var modo = obligatoria ? "magica" : "una";
+                if (f != firma || modo != modoGramatica)
+                {
+                    if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
+                    Construir();
+                    motor.UnloadAllGrammars();
+                    var magia = new GrammarBuilder(new Choices(Magicas));
+                    var fijas = new GrammarBuilder { Culture = motor.RecognizerInfo.Culture };
+                    fijas.Append(magia, obligatoria ? 1 : 0, 1);
+                    fijas.Append(new Choices(ordenes.Where(o => !o.Dictado).SelectMany(o => o.Frases).Distinct().ToArray()));
+                    motor.LoadGrammar(new Grammar(fijas) { Name = "fijas" });
+                    foreach (var o in ordenes.Where(o => o.Dictado))
+                    {
+                        var g = new GrammarBuilder { Culture = motor.RecognizerInfo.Culture };
+                        g.Append(magia, obligatoria ? 1 : 0, 1);
+                        g.Append(new Choices(o.Frases));
+                        g.AppendDictation();
+                        motor.LoadGrammar(new Grammar(g) { Name = "dictado" });
+                    }
+                    firma = f; modoGramatica = modo;
+                }
+                Problema = "";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Problema = "El reconocimiento de voz de Windows ha fallado: " + ex.Message;
+                App.Log("voz preparar", ex);
+                return false;
+            }
+        }
+        static void Ui(Action a)
+        {
+            var p = App.Panel;
+            try { if (p != null && !p.IsDisposed && p.IsHandleCreated) p.BeginInvoke((Action)(() => { try { a(); } catch (Exception ex) { App.Log("voz", ex); } })); }
+            catch { }
+        }
+
+        static void Oido(RecognitionResult r)
+        {
+            if (r == null) return;
+            float min = Escuchando ? Minimo : 0.7f;
+            if (r.Confidence < min) { if (Escuchando) Nada(r.Text); return; }
+            if (!Escuchando && !siempre) return;
+            Hacer(r.Text);
+        }
+        static void Nada(string t)
+        {
+            Ultimo = "";
+            VozAviso.Poner("✖ No te he entendido" + (string.IsNullOrEmpty(t) ? "" : " («" + t + "»)") + ". Prueba «qué puedo decir».", true);
+            Cambio?.Invoke();
+        }
+        static void Terminado(RecognizeCompletedEventArgs e)
+        {
+            corriendo = false;
+            if (pendienteUna) { pendienteUna = false; if (Preparar(false)) Empezar(RecognizeMode.Single); return; }
+            if (Escuchando)
+            {
+                Escuchando = false;
+                if (e.Result == null && !e.Cancelled && e.Error == null) VozAviso.Poner(e.InitialSilenceTimeout ? "✖ No he oído nada. Pulsa " + Tecla + " y habla." : "✖ No te he entendido.", true);
+                if (e.Error != null) { VozAviso.Poner("✖ " + e.Error.Message, true); App.Log("voz", e.Error); }
+            }
+            if (siempre && Preparar(true) && !corriendo) Empezar(RecognizeMode.Multiple);
+            Cambio?.Invoke();
+        }
+
+        /// lo que se ha dicho → la orden (también lo usan las pruebas)
+        public static bool Hacer(string texto)
+        {
+            var t = Limpia(texto);
+            foreach (var m in Magicas) if (t.StartsWith(m + " ")) { t = t.Substring(m.Length + 1); break; }
+            Construir();
+            Orden o = null; string resto = "";
+            if (!porFrase.TryGetValue(t, out o))
+            {
+                // con dictado: la frase y lo que va detrás
+                foreach (var od in ordenes.Where(x => x.Dictado))
+                    foreach (var fr in od.Frases)
+                        if (t.StartsWith(fr + " ")) { o = od; resto = texto.Trim().Substring(Math.Min(texto.Trim().Length, IndiceTras(texto, fr))).Trim(); break; }
+            }
+            if (o == null) { Nada(texto); return false; }
+            Ultimo = texto;
+            Hechas++;
+            VozAviso.Poner("✔ " + texto, false);
+            try { o.Hacer(resto); } catch (Exception ex) { App.Log("voz orden " + texto, ex); }
+            Cambio?.Invoke();
+            return true;
+        }
+        static int IndiceTras(string texto, string frase)
+        {
+            var bajo = texto.ToLowerInvariant();
+            int i = bajo.IndexOf(frase.Split(' ').Last(), StringComparison.Ordinal);
+            return i < 0 ? 0 : i + frase.Split(' ').Last().Length;
+        }
+
+        /// para las pruebas: como si lo hubiera oído (pasa por la gramática de verdad)
+        public static string Emular(string texto)
+        {
+            if (!Preparar(false)) return null;
+            if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
+            var r = motor.EmulateRecognize(texto);
+            return r?.Text;
+        }
+        /// para las pruebas: oír un .wav (una orden) como si viniera del micrófono
+        public static void Entrada(string wav)
+        {
+            if (!Preparar(false)) return;
+            if (corriendo) { motor.RecognizeAsyncCancel(); corriendo = false; }
+            motor.SetInputToWaveFile(wav);
+            Escuchando = true;
+            VozAviso.Escucho();
+            Empezar(RecognizeMode.Single);
+        }
+
+        // ---------- las órdenes ----------
+        public static string Limpia(string s)
+        {
+            s = (s ?? "").ToLowerInvariant().Replace('-', ' ').Replace('_', ' ').Replace(".", "").Replace(",", "").Replace("¿", "").Replace("?", "").Replace("¡", "").Replace("!", "");
+            var sb = new StringBuilder();
+            foreach (var c in s) sb.Append(c == '0' ? 'o' : c == '1' ? 'i' : c == '3' ? 'e' : c == '4' ? 'a' : c);
+            return string.Join(" ", sb.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+        // nombres que no se leen como se escriben (o con un trozo basta)
+        static readonly Dictionary<string, string[]> Apodos = new Dictionary<string, string[]>
+        {
+            ["c00lgui"] = new[] { "cool gui", "cul gui", "coolgui" },
+            ["Static Miku"] = new[] { "miku" }, ["Kasane Teto"] = new[] { "teto" }, ["Cordero y Cabra"] = new[] { "el cordero", "cordero" },
+            ["Pyrophina y Zaratana"] = new[] { "pirofina", "zaratana" }, ["Sebastian Solace"] = new[] { "sebastian" }, ["Silix y Pendeja"] = new[] { "silix" },
+            ["Roaring Knight"] = new[] { "el caballero", "knight" }, ["Todd Howard"] = new[] { "todd", "tod jauar" }, ["Triple Baka"] = new[] { "baka" },
+            ["SeaDrive"] = new[] { "sea drive", "si draiv" }, ["Soft Fuzzy Man"] = new[] { "fuzzy man" }, ["Evil Scary"] = new[] { "evil" },
+            ["Lei Heng"] = new[] { "lei" }, ["Weathergirl"] = new[] { "weather girl", "la chica del tiempo" },
+        };
+        static string Firma()
+        {
+            var b = App.Botones == null ? "" : string.Join("|", App.Botones.Select(x => x.Nombre));
+            var s = App.OrdenSkins == null ? "" : string.Join("|", App.OrdenSkins.Where(n => !App.Archivadas.Contains(n)));
+            return b + "#" + s;
+        }
+        public static List<Orden> Ordenes() { Construir(); return ordenes; }
+        static string firmaLista = null;
+        static void Construir()
+        {
+            var f = Firma();
+            if (f == firmaLista) return;
+            var l = new List<Orden>();
+            var P = App.Panel;
+            void O(string grupo, string ejemplo, Action<string> hacer, params string[] frases) =>
+                l.Add(new Orden { Grupo = grupo, Ejemplo = ejemplo, Hacer = hacer, Frases = frases.Select(Limpia).ToArray() });
+            void Di(string t) { var p = App.Panel; if (p != null && !p.Escondido && !p.Ocupado) p.Decir(t); }
+            void Herr(string que) { var p = App.Panel; var frase = Herramientas.Abrir(que, null); Di(frase); }
+
+            // el panel
+            O("Panel", "aparece", s => App.Panel?.Reaparecer(), "aparece", "ven", "ven aquí", "abre el panel", "enséñate", "muéstrate");
+            O("Panel", "escóndete", s => App.Panel?.Esconder(), "escóndete", "vete", "esconde el panel", "a la bandeja");
+            O("Panel", "salta la intro", s => { var p = App.Panel; if (p != null && p.IntroActiva) p.SaltarIntro(); }, "salta la intro", "saltar intro", "sáltate la intro", "salta");
+            O("Panel", "cállate", s => { Sonidos.Callar(); App.Panel?.CallarYa(); }, "cállate", "silencio", "calla");
+            O("Panel", "no molestar", s => { NoMolestar.Poner(60); Di("Vale, una hora sin molestar."); }, "no molestar", "no me molestes", "modo no molestar");
+            O("Panel", "ya puedes molestar", s => { NoMolestar.Quitar(); Di("Ya estoy de vuelta."); }, "ya puedes molestar", "quita no molestar", "quita el no molestar");
+            O("Panel", "qué hora es", s => { var h = DateTime.Now.ToString("HH:mm"); Di("Son las " + h + "."); VozAviso.Poner("Son las " + h, false); }, "qué hora es", "dime la hora", "la hora");
+            O("Panel", "abre los ajustes", s => { App.Panel?.Reaparecer(); VentanaAjustes.Mostrar(); }, "abre los ajustes", "ajustes", "abre ajustes");
+            O("Panel", "qué puedo decir", s => VozVentana.Mostrar(), "qué puedo decir", "ayuda", "comandos de voz", "qué puedo hacer");
+            // skins
+            O("Skins", "skin al azar", s =>
+            {
+                var libres = App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && n != App.Panel?.SkinNombre).ToList();
+                if (libres.Count > 0) App.Panel?.SkinDesdeBandeja(libres[App.Rnd.Next(libres.Count)]);
+            }, "skin al azar", "cambia de skin", "otra skin", "sorpréndeme");
+            bool primeraSkin = true;
+            foreach (var n in App.OrdenSkins.Where(n => !App.Archivadas.Contains(n)))
+            {
+                var nn = n;
+                var nombres = new List<string> { n };
+                if (Apodos.TryGetValue(n, out var ap)) nombres.AddRange(ap);
+                var frases = nombres.SelectMany(x => new[] { "cambia a " + x, "pon a " + x, "pon la skin de " + x, "skin " + x }).ToArray();
+                O("Skins", primeraSkin ? "cambia a Angela" : null, s => App.Panel?.SkinDesdeBandeja(nn), frases);
+                if (!primeraSkin) l.Last().EnLista = false;
+                primeraSkin = false;
+            }
+            // música
+            O("Música", "pon música", s =>
+            {
+                if (Musica.Sonando) return;
+                if (Musica.Actual == null) { Musica.Mostrar(); if (Musica.Vista == null || Musica.Vista.Count == 0) return; }
+                Musica.PlayPausa();
+            }, "pon música", "música", "play", "dale a la música", "sigue la música", "reanuda");
+            O("Música", "pausa la música", s => { if (Musica.Sonando) Musica.PlayPausa(); }, "pausa", "pausa la música", "para la música", "para", "stop");
+            O("Música", "siguiente canción", s => Musica.Siguiente(false), "siguiente", "siguiente canción", "pasa de canción", "otra canción", "salta canción");
+            O("Música", "canción anterior", s => Musica.Anterior(), "anterior", "canción anterior", "la de antes");
+            // YouTube (dictado: lo que se dice detrás)
+            l.Add(new Orden
+            {
+                Grupo = "YouTube", Ejemplo = "busca en YouTube gatos graciosos", Dictado = true,
+                Frases = new[] { "busca en youtube", "pon en youtube", "buscar en youtube", "youtube" }.Select(Limpia).ToArray(),
+                Hacer = q =>
+                {
+                    q = (q ?? "").Trim();
+                    if (q == "") { YouTube.Mostrar(); return; }
+                    if (YouTube.Vista != null && YouTube.Vista.Listo) { YouTube.Mostrar(); YouTube.Buscar(q); }
+                    else YouTube.Mostrar("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(q));
+                }
+            });
+            // herramientas (además de su botón)
+            O("Herramientas", "abre el navegador", s => Herr("youtube"), "abre el navegador", "abre el browser", "browser integrado", "youtube sin anuncios", "abre el browser integrado");
+            O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
+            O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");
+            O("Herramientas", "abre el taller", s => Herr("taller"), "abre el taller");
+            O("Herramientas", "abre el editor", s => Herr("editor"), "abre el editor");
+            O("Herramientas", "abre los fondos", s => Herr("fondos"), "abre los fondos", "abre fondos", "fondo animado", "abre el fondo animado");
+            O("Herramientas", "busca virus", s => Herr("escaner"), "abre el escáner", "busca virus", "escáner de virus", "abre el escáner de virus");
+            O("Herramientas", "anti anuncios", s => Herr("dns"), "anti anuncios", "abre anti anuncios", "abre el dns");
+            // los botones del panel ("abre Word", "abre Discord"...)
+            bool primero = true;
+            if (App.Botones != null)
+                foreach (var b in App.Botones)
+                {
+                    var bb = b;
+                    var nom = Limpia(b.Nombre);
+                    if (nom.Length < 2) continue;
+                    O("Botones del panel", primero ? "abre " + b.Nombre : null, s => { var p = App.Panel; if (p == null) return; p.Reaparecer(); p.Lanzar(bb); }, "abre " + nom, "abrir " + nom, "abre el " + nom, "abre la " + nom);
+                    if (!primero) l.Last().EnLista = false;
+                    primero = false;
+                }
+            // la primera que salga gana (una frase repetida = la orden de arriba)
+            porFrase.Clear();
+            foreach (var o in l) if (!o.Dictado) foreach (var fr in o.Frases) if (!porFrase.ContainsKey(fr)) porFrase[fr] = o;
+            ordenes = l; firmaLista = f;
+        }
+
+        // ---------- la tecla Ctrl+Alt+V (en todo Windows) ----------
+        class Tecla_ : NativeWindow
+        {
+            [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
+            [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+            const int ID = 0xC001; const uint ALT = 1, CTRL = 2, NOREPEAT = 0x4000;
+            public bool Puesta;
+            public Tecla_()
+            {
+                CreateHandle(new CreateParams());
+                Puesta = RegisterHotKey(Handle, ID, CTRL | ALT | NOREPEAT, (uint)Keys.V);
+                if (!Puesta) Problema = "Otro programa ya usa " + Tecla + ".";
+            }
+            public void Quitar() { try { if (Puesta) UnregisterHotKey(Handle, ID); DestroyHandle(); } catch { } Puesta = false; }
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == 0x0312 && (int)m.WParam == ID) { try { Escuchar(); } catch (Exception ex) { App.Log("voz tecla", ex); } return; }
+                base.WndProc(ref m);
+            }
+        }
+    }
+}

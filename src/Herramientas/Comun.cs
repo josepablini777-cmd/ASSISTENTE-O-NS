@@ -36,6 +36,7 @@ namespace Exe
                 case "fondos": Fondo.Mostrar(); return "Fondo animado: elige un GIF o un vídeo y ponlo detrás de los iconos del escritorio.";
                 case "escaner": Escaner.Mostrar(); return "Escáner de virus abierto. Arrastra archivos o carpetas: los mira el antivirus de Windows y VirusTotal (solo la huella).";
                 case "dns": SinAnuncios.Mostrar(); return "Anti-anuncios para todo el PC: elige uno y Windows te pedirá permiso. COMO ESTABA lo deshace.";
+                case "voz": VozVentana.Mostrar(); return "Comandos de voz: pulsa " + Voz.Tecla + " (o ESCUCHAR AHORA) y dime una orden. Ahí tienes la lista.";
                 case "youtube": YouTube.Mostrar(ruta); return "Browser integrado: YouTube sin anuncios. Busca arriba o pega un enlace y pulsa Enter.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
@@ -54,6 +55,7 @@ namespace Exe
                 (() => Fondo.Ventana, Fondo.Mostrar),
                 (() => Escaner.Ventana, Escaner.Mostrar),
                 (() => SinAnuncios.Ventana, SinAnuncios.Mostrar),
+                (() => VozVentana.Ventana, VozVentana.Mostrar),
             };
             foreach (var (ventana, mostrar) in lista)
             {
@@ -77,7 +79,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo })
+            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
