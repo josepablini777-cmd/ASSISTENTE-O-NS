@@ -129,7 +129,12 @@ namespace Exe
             Imgs.Clear();
             foreach (var a in Actores.Values) a.Liberar();
             Actores.Clear(); ActorIds.Clear(); Flotantes.Clear();
+            // OJO: Controls.Clear() solo los quita de la lista; sus ventanitas seguían vivas y a veces se quedaban
+            // pintadas detrás de la skin nueva (botones de c00lgui y tarjetas del menú de skins encima de SeaDrive).
+            // Se destruyen de verdad.
+            var viejos = Controls.Cast<Control>().ToList();
             Controls.Clear();
+            foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("Construir quitar", ex); } }
             var k = Sk; int T = k.Top, W = k.Ancho;
             Size = new Size(W, k.Alto);
             BackColor = k.Fondo;
@@ -286,8 +291,10 @@ namespace Exe
 
         public void MostrarPagina()
         {
-            foreach (Control c in Grid.Controls) c.Dispose();
+            // (antes: foreach + Dispose sobre la misma lista se saltaba la mitad, y esos se quedaban vivos)
+            var viejos = Grid.Controls.Cast<Control>().ToList();
             Grid.Controls.Clear(); bi = 0;
+            foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("MostrarPagina quitar", ex); } }
             LblPag.Font = Fnt(LblPag.Font.FontFamily.Name, 10, LblPag.Font.Style);
             if (ModoSkins)
             {

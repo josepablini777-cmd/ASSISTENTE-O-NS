@@ -24,6 +24,17 @@ namespace Exe.Pruebas
             f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size));
             return b;
         }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+        delegate bool EP(IntPtr h, IntPtr l);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EP f, IntPtr l);
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+        // como la ve Windows de verdad (con los restos que se queden pintados), no como DrawToBitmap
+        static Bitmap Impresa(Control f)
+        {
+            var b = new Bitmap(f.Width, f.Height);
+            using (var g = Graphics.FromImage(b)) { var dc = g.GetHdc(); PrintWindow(f.Handle, dc, 2); g.ReleaseHdc(dc); }
+            return b;
+        }
         static Form[] Ventanas() => new Form[] { VozVentana.Ventana, Descargador.vDsc, Musica.Ventana, Taller.Ventana, Editor.V, Fondo.Ventana, Escaner.Ventana, SinAnuncios.Ventana, YouTube.Ventana, VentanaAjustes.VAj };
 
         static async Task Pasos(VentanaPanel p)
@@ -44,6 +55,24 @@ namespace Exe.Pruebas
                 foreach (var n in lista)
                 {
                     await Esperar(() => !p.Ocupado && !p.IntroActiva, 20000);
+                    if (p.SkinNombre != n && Environment.GetEnvironmentVariable("EXE_TEMAS_MENU") == "1")
+                    {
+                        // como el usuario: botón Skins → buscar la página donde sale → clic en su tarjeta
+                        p.Controls.OfType<Button>().First(b => b.Text == "Skins").PerformClick();
+                        await Task.Delay(400);
+                        for (int pg = 0; pg < 20 && !p.Grid.Controls.OfType<Button>().Any(b => b.Text.StartsWith(n)); pg++) { p.Controls.OfType<Button>().Last(b => b.Text == ">").PerformClick(); await Task.Delay(150); }
+                        Foto(p).Save(Path.Combine(Sal, $"menu_{n}.png"));
+                        p.Grid.Controls.OfType<Button>().First(b => b.Text.StartsWith(n)).PerformClick();
+                        await Task.Delay(2500);
+                        await Esperar(() => !p.Ocupado && !p.IntroActiva, 20000);
+                        await Task.Delay(800);
+                        Impresa(p).Save(Path.Combine(Sal, $"tras_menu_{n}.png"));
+                        // las ventanitas (controles) que Windows ve dentro del panel: no debe quedar nada de la skin de antes
+                        var hijos = new List<string>();
+                        EnumChildWindows(p.Handle, (h, x) => { var sb = new System.Text.StringBuilder(200); GetWindowText(h, sb, 200); hijos.Add(sb.ToString()); return true; }, IntPtr.Zero);
+                        var restos = hijos.Where(t => t == "c00lgui" || t == "v8.0" || t.Contains("\n")).ToList();
+                        L($"FALLO-CHECK tras el menú → {n}: {hijos.Count} controles en Windows, {p.Controls.Count} en el panel; restos de antes: {restos.Count} {(restos.Count == 0 ? "OK" : "FALLA")}");
+                    }
                     if (p.SkinNombre != n) p.AplicarSkin(n);
                     await Esperar(() => p.SkinNombre == n && !p.Ocupado && !p.IntroActiva, 20000);
                     await Task.Delay(700);
