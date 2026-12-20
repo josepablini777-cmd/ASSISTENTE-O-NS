@@ -131,6 +131,68 @@ namespace Exe.Pruebas
             await J("const {S,N}=ED;ED.verPest('transiciones');N.elegir([]);[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('DISTINTA')).click()"); Ok(await Jb("ED.N.item(XB).entra&&!document.querySelector('#aviso').classList.contains('mal')"), "una al azar en cada corte");
         }
 
+        // pistas como en CapCut (empieza con una, salen solas) y el cambiador de voz: vista previa igual que lo exportado
+        static async Task Voces()
+        {
+            foreach (var (f, nom) in new[] { ("verde.mp4", "verde"), ("musica.mp3", "musica") }) if (!await Jb($"ED.S.p.medios.some(m=>m.nombre.startsWith('{nom}'))")) { EditorNuevo.Mostrar(C(f)); for (int q = 0; q < 60 && !await Jb($"ED.S.p.medios.some(m=>m.nombre.startsWith('{nom}'))"); q++) await Task.Delay(150); }
+            // un proyecto nuevo con los mismos medios (ya los conoce c00lgui)
+            await J("const {S,N}=ED;await ED.guardar();const p=N.nuevoProyecto('Pistas y voces');p.medios=structuredClone(S.p.medios);ED.ponerProyecto(p);ED.verPest('medios')");
+            Ok(await Jn("ED.S.p.pistas.length") == 1 && await Jb("ED.S.p.pistas[0].principal"), "un proyecto nuevo empieza con una sola pista");
+            await Task.Delay(400); await Foto("40_una_pista");
+            await J("const {S}=ED,u=S.p.medios.find(m=>m.nombre.startsWith('uno'));window.VA=ED.anadirMedio(u).id;window.VB=ED.anadirMedio(u).id;");
+            Ok(await Jn("ED.S.p.pistas.length") == 1, "dos vídeos con + van seguidos a la principal (sigue habiendo 1 pista)");
+            await J("const {S,L,N}=ED,f=L.filas()[0],u=S.p.medios.find(m=>m.nombre.startsWith('verde'));window.VC=L.soltarMedio(u,300,f.y-20).id;");
+            Ok(await Jn("ED.S.p.pistas.length") == 2 && await Jb("ED.N.pista(ED.N.item(VC).pista).nombre.startsWith('VÍDEO')"), "soltar un vídeo encima de la principal crea una capa nueva: " + await Js("ED.S.p.pistas.map(p=>p.nombre).join(', ')"));
+            await J("ED.M.ir(1,false);ED.ORDENES.texto();window.VT=ED.N.uno().id;");
+            Ok(await Jn("ED.S.p.pistas.length") == 3 && await Jb("ED.S.p.pistas[0].id===ED.N.item(VT).pista"), "un texto crea su pista arriba del todo");
+            await J("const {S}=ED,m=S.p.medios.find(m=>m.nombre==='musica.mp3');window.VM=ED.anadirMedio(m).id;");
+            Ok(await Jn("ED.S.p.pistas.length") == 4 && await Jb("ED.S.p.pistas[3].tipo==='audio'"), "la música crea una pista de sonido abajo");
+            await J("ED.L.verTodo();ED.N.elegir([])"); await Task.Delay(500); await Foto("41_pistas_solas");
+            await J("ED.L.pasando(400,30,'visual')"); await Task.Delay(300); await Foto("42_soltar_capa"); await J("ED.L.pasando(0,0,null)");
+            // el botón de transición entre los dos clips, con el ratón de verdad
+            await Task.Delay(200); var z = D.Arr(await J("return ED.L.zonasDe().filter(z=>z.que==='trans').map(z=>[z.x+z.w/2,z.y+z.h/2])"));
+            double ly = await Jn("document.querySelector('#linea').getBoundingClientRect().top"), lx = await Jn("document.querySelector('#linea').getBoundingClientRect().left");
+            Ok(z.Length == 1, "entre los dos clips sale el botón de transición");
+            if (z.Length == 1) { var zz = D.Arr(z[0]).Select(q => D.Num(q, 0)).ToArray(); await Raton("mouseMoved", lx + zz[0], ly + zz[1], 0, 0); await Raton("mousePressed", lx + zz[0], ly + zz[1]); await Raton("mouseReleased", lx + zz[0], ly + zz[1]); await Task.Delay(500); Ok(await Js("ED.N.uno()?.id") == await Js("VB") && await Jb("document.querySelector('#pest .si').textContent.includes('TRANSICIÓN')&&document.querySelector('#panel .tj')"), "pulsarlo abre las transiciones para ese corte"); L("   (elegido " + await Js("ED.N.uno()?.tipo") + ", " + await Jn("document.querySelectorAll('#panel .tj').length") + " miniaturas, tapa " + await Js("String(document.querySelector('#tapa').hidden)") + ", en " + N(zz[0]) + "," + N(zz[1]) + ")"); }
+            await J("ED.N.elegir(VT);ED.N.borrar()"); Ok(await Jn("ED.S.p.pistas.length") == 3, "al borrar el texto, su pista se va");
+            await J("const p=ED.N.nuevoProyecto('viejo');p.pistas=[{id:'t',tipo:'visual',nombre:'TEXTO'},{id:'v2',tipo:'visual',nombre:'VÍDEO 2'},{id:'v1',tipo:'visual',nombre:'VÍDEO 1',principal:true},{id:'a1',tipo:'audio',nombre:'AUDIO 1'}];p.items=[ED.crear('texto',{pista:'t',dur:2})];delete p.items[0].vozMod;window.PV=p;ED.N.arreglarViejo(p)");
+            Ok(await Js("PV.pistas.map(p=>p.nombre).join(',')") == "TEXTO,VÍDEO 1" && await Js("PV.items[0].vozMod") == "no", "un proyecto de antes pierde las pistas vacías de serie");
+
+            // las voces: la vista previa (Web Audio, sin conexión) y ffmpeg, con la misma señal, tienen que sonar parecido
+            var lista = D.Lista(await J("return ED.VZ.VOCES.map(v=>v.id)")).Select(x => D.Str(x)).ToList(); int malas = 0; var car = Path.Combine(Sal, "voces"); Directory.CreateDirectory(car);
+            const string Sen = "0.3*sin(2*PI*220*t)+0.2*sin(2*PI*660*t)+0.1*sin(2*PI*1760*t)+0.05*sin(2*PI*3520*t)";
+            foreach (var id in lista)
+            {
+                string b64 = await Js($@"(async()=>{{const oc=new OfflineAudioContext(2,96000,48000);await oc.audioWorklet.addModule(ED.M.VOZ_PROC);const bf=oc.createBuffer(2,96000,48000);for(let c=0;c<2;c++){{const d=bf.getChannelData(c);for(let i=0;i<96000;i++){{const t=i/48000;d[i]=0.3*Math.sin(2*Math.PI*220*t)+0.2*Math.sin(2*Math.PI*660*t)+0.1*Math.sin(2*Math.PI*1760*t)+0.05*Math.sin(2*Math.PI*3520*t);}}}}
+                    const s=oc.createBufferSource();s.buffer=bf;const k=ED.VZ.cadena(oc,{{vozMod:'{id}',semis:0}},true);s.connect(k.i);k.o.connect(oc.destination);s.start();const b=await oc.startRendering();const n=b.length,dv=new DataView(new ArrayBuffer(44+n*4)),w=(o,x)=>{{for(let i=0;i<x.length;i++)dv.setUint8(o+i,x.charCodeAt(i))}};
+                    w(0,'RIFF');dv.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);dv.setUint32(24,48000,true);dv.setUint32(28,192000,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*4,true);
+                    for(let c=0;c<2;c++){{const d=b.getChannelData(c);for(let i=0;i<n;i++){{const v=d[i];dv.setInt16(44+i*4+c*2,Math.round(Math.max(-1,Math.min(1,isNaN(v)?0:v))*32767),true);}}}}
+                    const u=new Uint8Array(dv.buffer);let q='';for(let i=0;i<u.length;i+=32768)q+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(q);}})()");
+                string vp = Path.Combine(car, id + "_vista.wav"), ex = Path.Combine(car, id + "_ffmpeg.wav"); File.WriteAllBytes(vp, Convert.FromBase64String(b64));
+                string fil = await Js($"ED.VZ.filtroVoz({{vozMod:'{id}',semis:0}})");
+                try { Ff("-f", "lavfi", "-i", $"aevalsrc={Sen}:s=48000:d=2:c=stereo", "-af", "aformat=sample_fmts=fltp:channel_layouts=stereo" + fil, "-c:a", "pcm_s16le", ex); }
+                catch (Exception e) { malas++; L($"FALLA voz {id}: ffmpeg no la entiende: {e.Message}"); continue; }
+                double a = Db(vp, 0.3, 1.9), b = Db(ex, 0.3, 1.9), a1 = Db(vp, 0.3, 1.9, 220), b1 = Db(ex, 0.3, 1.9, 220), a2 = Db(vp, 0.3, 1.9, 1760), b2 = Db(ex, 0.3, 1.9, 1760);
+                bool bien = a > -45 && Math.Abs(a - b) < 3.5 && (Math.Abs(a1 - b1) < 6 || Math.Max(a1, b1) < a - 20) && (Math.Abs(a2 - b2) < 6 || Math.Max(a2, b2) < a - 20);
+                if (!bien) malas++; L($"   {(bien ? "bien " : "MAL  ")} {id,-12} vista {a,6:0.0} dB / ffmpeg {b,6:0.0} dB · 220 Hz {a1,6:0.0}/{b1,6:0.0} · 1760 Hz {a2,6:0.0}/{b2,6:0.0}");
+            }
+            Ok(malas == 0, $"las {lista.Count} voces suenan igual en la vista previa que al exportar ({malas} mal)");
+
+            // en el proyecto: la ardilla sube el tono de verdad al exportar, y en la vista previa suena
+            await J("const {N,S}=ED;N.cambiar(()=>{S.p.items=S.p.items.filter(i=>i.id===VA);});N.elegir(VA);ED.M.ir(0,false);ED.verPest('voces')"); await Task.Delay(300);
+            Ok(await Jn("document.querySelectorAll('#panel .voces button').length") == lista.Count, "la pestaña VOCES enseña todas las voces");
+            await J("[...document.querySelectorAll('#panel .voces button')].find(b=>b.title==='Robot').click()"); Ok(await Js("ED.N.item(VA).vozMod") == "robot" && await Jb("ED.S.toca"), "pulsar «Robot» se la pone al clip y empieza a sonar");
+            await J("ED.M.ir(0,false);[...document.querySelectorAll('#panel .voces button')].find(b=>b.title==='Ardilla').click();ED.M.ir(0,false)");
+            await Task.Delay(500); await Foto("43_voces"); var props = await Js("document.querySelector('#props').textContent"); Ok(props.Contains("ARDILLA"), "las propiedades dicen qué voz lleva");
+            await J("[...document.querySelectorAll('#props h2')].find(h=>h.textContent==='Cambiar la voz').scrollIntoView()"); await Task.Delay(200); await Foto("44_voces_props");
+            await J("ED.M.ir(0.5,true);await new Promise(r=>setTimeout(r,1500));window.NV=ED.M.nivel();ED.M.ir(ED.S.t,false)"); Ok(await Jn("NV") > 0.01, $"con voz cambiada se oye en la vista previa (nivel {await Jn("NV"):0.00})");
+            var sal = Path.Combine(Sal, "salida_voz"); Directory.CreateDirectory(sal); File.WriteAllText(Path.Combine(EditorNuevo.Datos, "carpeta.txt"), sal);
+            var rv = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
+            Ok(rv != null && Db(rv, 0.5, 2.5, 836) > Db(rv, 0.5, 2.5, 440) + 15, $"exportado con «Ardilla»: el tono sube (836 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 836)):0.0} dB, 440 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 440)):0.0} dB)");
+            await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.vozMod='no';x.semis=12;})"); var r2 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
+            Ok(r2 != null && Db(r2, 0.5, 2.5, 880) > Db(r2, 0.5, 2.5, 440) + 15, "el tono extra (+12) sube una octava");
+        }
+
         static async Task Pasos(VentanaPanel p)
         {
             try
@@ -147,6 +209,7 @@ namespace Exe.Pruebas
                 await Task.Delay(1500); await Foto("1_abierto");
 
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
                 // los demás medios, por el mismo camino que al soltarlos
                 EditorNuevo.Mostrar(C("dos viejo.avi")); for (int i = 0; i < 60 && await Jn("ED.S.p.items.length") < 2; i++) await Task.Delay(200);
                 for (int i = 0; i < 100 && !await Jb("ED.S.p.medios[1].copia"); i++) await Task.Delay(300);
@@ -191,10 +254,10 @@ namespace Exe.Pruebas
                 await Arrastrar(mx + (qx + qw / 2) * kv, my + (qy + qh / 2) * kv, mx + (qx + qw / 2 * 1.3) * kv, my + (qy + qh / 2 * 1.3) * kv); double es = await Jn("ED.N.item(F).esc");
                 Ok(Math.Abs(es - .52) < .03, $"tirar de una esquina lo agranda (de 0,40 a {es:0.00})"); await Foto("7_mover");
                 // ratón en la línea: mover el clip de texto
-                double ly = await Jn("document.querySelector('#linea').getBoundingClientRect().top"); await J("ED.S.iman=false;window.SI=(()=>{const it=ED.N.item(T),f=ED.L.filas().find(f=>f.pi.id===it.pista),V=ED.L.V;return{x:128+(it.pos-V.sx)*V.pps,y:f.y,w:it.dur*V.pps,h:f.h}})()"); L("   sitio: " + await Js("JSON.stringify(SI)"));
+                double ly = await Jn("document.querySelector('#linea').getBoundingClientRect().top"); await J("ED.S.iman=false;window.SI=(()=>{const it=ED.N.item(T),f=ED.L.filas().find(f=>f.pi.id===it.pista),V=ED.L.V;return{x:ED.L.CAB+(it.pos-V.sx)*V.pps,y:f.y,w:it.dur*V.pps,h:f.h}})()"); L("   sitio: " + await Js("JSON.stringify(SI)"));
                 double sx = await Jn("SI.x"), sy = await Jn("SI.y"), sw = await Jn("SI.w"), sh = await Jn("SI.h"), pps = await Jn("ED.L.V.pps"), p0 = await Jn("ED.N.item(T).pos");
                 await Arrastrar(sx + sw / 2, ly + sy + sh / 2, sx + sw / 2 + pps, ly + sy + sh / 2); double p1 = await Jn("ED.N.item(T).pos"); Ok(Math.Abs(p1 - p0 - 1) < 0.1, $"arrastrar un clip en la línea lo mueve ({p0:0.00} → {p1:0.00})");
-                await J("window.SI=(()=>{const it=ED.N.item(T),f=ED.L.filas().find(f=>f.pi.id===it.pista),V=ED.L.V;return{x:128+(it.pos-V.sx)*V.pps,y:f.y,w:it.dur*V.pps,h:f.h}})()"); sx = await Jn("SI.x"); double d0 = await Jn("ED.N.item(T).dur"); await Arrastrar(sx + sw - 3, ly + sy + sh / 2, sx + sw - 3 - pps, ly + sy + sh / 2); Ok(Math.Abs(await Jn("ED.N.item(T).dur") - (d0 - 1)) < 0.12, "tirar del borde de un clip lo acorta"); await J("ED.S.iman=true");
+                await J("window.SI=(()=>{const it=ED.N.item(T),f=ED.L.filas().find(f=>f.pi.id===it.pista),V=ED.L.V;return{x:ED.L.CAB+(it.pos-V.sx)*V.pps,y:f.y,w:it.dur*V.pps,h:f.h}})()"); sx = await Jn("SI.x"); double d0 = await Jn("ED.N.item(T).dur"); await Arrastrar(sx + sw - 3, ly + sy + sh / 2, sx + sw - 3 - pps, ly + sy + sh / 2); Ok(Math.Abs(await Jn("ED.N.item(T).dur") - (d0 - 1)) < 0.12, "tirar del borde de un clip lo acorta"); await J("ED.S.iman=true");
 
                 // reproducir
                 await J("ED.M.ir(4.5,false)"); await Task.Delay(600); await Tecla(" ", "Space", 32); await Task.Delay(1500); double tt = await Jn("ED.S.t"); Ok(tt > 5.7 && tt < 6.6, $"reproduce a su ritmo (en 1,5 s ha ido de 4,5 a {tt:0.00})");
@@ -240,6 +303,7 @@ namespace Exe.Pruebas
                 t0 = Environment.TickCount; await J("ED.N.cambiar(()=>ED.S.p.items.forEach(i=>i.dur=6))"); string ocho = await Js("(await ED.hacer({formato:'mp4',w:1920,h:1080,fps:30,calidad:'alta',carpeta:''}))?.ruta"); Ok(ocho != null, $"y se exportan (6 s en {(Environment.TickCount - t0) / 1000.0:0.0} s)"); await J("document.querySelector('#tapa').hidden=true");
 
                 await Extras();
+                await Voces();
                 // otras skins
                 foreach (var sk in new[] { "SeaDrive", "Kalo" }) if (App.Skins.ContainsKey(sk)) { for (int i = 0; i < 60 && p.Ocupado; i++) await Task.Delay(200); p.AplicarSkin(sk); await Task.Delay(1200); await Foto("13_" + sk); }
                 EditorNuevo.Ventana.Size = new Size(960, 600); await Task.Delay(600); await Foto("14_pequena");

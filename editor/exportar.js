@@ -4,6 +4,7 @@
 import { Input, ALL_FORMATS, UrlSource, CanvasSink, Output, Mp4OutputFormat, StreamTarget, CanvasSource, canEncodeVideo } from './lib/mediabunny.min.mjs';
 import { S, activos, tiempoFuente, medio, total, ventana, fin, volumen, valor, durMedio, pista } from './nucleo.js';
 import { pintar } from './pintor.js';
+import { filtroVoz } from './voces.js';
 import { pide, urlDe, puerta, imagenLista, CLAVE } from './motor.js';
 
 export const CALIDADES = [['baja', 'Baja (pesa poco)', 0.05], ['media', 'Media', 0.09], ['alta', 'Alta', 0.15], ['maxima', 'Máxima', 0.26]];
@@ -86,6 +87,7 @@ export function mezcla(p = S.p, T = total(p)) {
     ent.push({ medio: m.id, voz: it.voz !== 'normal' && m.separado ? it.voz : '' });
     let s = `[ENT${ent.length - 1}:a:0]atrim=start=${n3(i0)}:end=${n3(i1)},asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo`;
     if (Math.abs(it.vel - 1) > 1e-4) { if (it.tono) { let v = it.vel; while (v < 0.5) { s += ',atempo=0.5'; v /= 0.5; } s += `,atempo=${v.toFixed(5)}`; } else s += `,asetrate=${Math.round(48000 * it.vel)},aresample=48000`; }
+    s += filtroVoz(it);
     if (it.claves.vol?.length) {
       // volumen animado: una orden cada 10 ms
       const nom = `volume@v${n}`, l = []; let ant = -1;

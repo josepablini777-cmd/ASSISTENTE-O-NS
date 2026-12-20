@@ -1,7 +1,8 @@
 // EL PROYECTO: medios, pistas, elementos, deshacer y las operaciones (cortar, mover, pegar...).
 // Nada de pantalla aquí. Tiempos en segundos. Las posiciones (x, y) van en píxeles del proyecto, desde el centro.
 // Pistas: p.pistas[0] es la de más arriba (la que tapa a las demás). Tipos: 'visual' y 'audio'. Una visual es la PRINCIPAL:
-// con p.seguido sus clips van pegados uno detrás de otro desde 0.
+// con p.seguido sus clips van pegados uno detrás de otro desde 0. Como en CapCut, se empieza solo con la principal: las demás
+// salen cuando hacen falta (sola = creada sola) y se van al quedarse vacías.
 export const S = {
   p: null, sel: new Set(), t: 0, toca: false, copia: null, iman: true, guias: false, info: {},
   hechos: [], rehechos: [], ultima: '', ultimaT: 0,
@@ -23,14 +24,22 @@ export function nuevoProyecto(nombre = 'Proyecto nuevo') {
     v: 1, id: uid() + uid(), nombre, w: 1920, h: 1080, fps: 30, formatoPuesto: false, seguido: true,
     fondo: { tipo: 'color', color: '#000000', desenfoque: 40 },
     medios: [], items: [], marcas: [],
-    pistas: [
-      { id: uid(), tipo: 'visual', nombre: 'TEXTO' },
-      { id: uid(), tipo: 'visual', nombre: 'VÍDEO 2' },
-      { id: uid(), tipo: 'visual', nombre: 'VÍDEO 1', principal: true },
-      { id: uid(), tipo: 'audio', nombre: 'AUDIO 1' },
-    ],
+    pistas: [{ id: uid(), tipo: 'visual', nombre: 'PRINCIPAL', principal: true }],
   };
 }
+// proyectos de antes: las pistas vacías que venían de serie se quitan, y lo que falta de cada elemento se rellena
+export function arreglarViejo(p) {
+  const de = new Set(p.items.map(i => i.pista));
+  p.pistas = p.pistas.filter(pi => pi.principal || de.has(pi.id) || !['TEXTO', 'VÍDEO 2', 'AUDIO 1'].includes(pi.nombre));
+  for (const pi of p.pistas) if (!pi.principal && ['TEXTO', 'VÍDEO 2', 'AUDIO 1'].includes(pi.nombre)) { pi.sola = true; pi.usada = true; }
+  for (const x of p.items) {
+    x.vozMod ??= 'no'; x.semis ??= 0;
+    if (x.tipo !== 'audio') { x.aBucle ??= 'no'; if (x.tipo === 'video' || x.tipo === 'imagen') x.efectos ??= {}; }
+  }
+  return p;
+}
+// qué hay en la pista: para su icono y su nombre
+export function claseDe(it) { return it.tipo === 'audio' ? 'AUDIO' : it.tipo === 'texto' ? 'TEXTO' : it.tipo === 'efecto' ? 'EFECTO' : it.tipo === 'forma' ? 'FORMA' : 'VÍDEO'; }
 export const pista = id => S.p.pistas.find(x => x.id === id);
 export const principal = (p = S.p) => p.pistas.find(x => x.principal);
 export const item = id => S.p.items.find(x => x.id === id);
@@ -82,8 +91,8 @@ export function libre(pid, a, b, salvo = new Set()) {
   return !S.p.items.some(x => x.pista === pid && !salvo.has(x.id) && a < fin(x) - 1e-3 && b > x.pos + 1e-3);
 }
 export const acepta = (pi, it) => !!pi && !pi.bloqueada && (pi.tipo === 'audio') === (it.tipo === 'audio');
-export function nuevaPista(tipo, indice = null) {
-  const base = tipo === 'audio' ? 'AUDIO ' : 'CAPA ';
+export function nuevaPista(tipo, indice = null, clase = null) {
+  const base = (clase || (tipo === 'audio' ? 'AUDIO' : 'CAPA')) + ' ';
   let n = 1; while (S.p.pistas.some(x => x.nombre === base + n)) n++;
   const pi = { id: uid(), tipo, nombre: base + n, sola: true };
   if (indice == null) indice = tipo === 'audio' ? S.p.pistas.length : 0;
@@ -93,16 +102,19 @@ export function nuevaPista(tipo, indice = null) {
 export function buscarPista(it, a, preferida = null) {
   const salvo = new Set([it.id]), pref = preferida && pista(preferida);
   if (pref && acepta(pref, it) && ((pref.principal && S.p.seguido) || libre(pref.id, a, a + it.dur, salvo))) return pref.id;
-  if (it.tipo === 'efecto') { const x = S.p.pistas.find(q => q.tipo === 'visual'); return x && !x.principal && !x.bloqueada && libre(x.id, a, a + it.dur, salvo) ? x.id : nuevaPista('visual').id; }   // arriba del todo: cambia lo de abajo
-  const l = S.p.pistas.filter(x => acepta(x, it) && !x.principal);
+  if (it.tipo === 'efecto') { const x = S.p.pistas.find(q => q.tipo === 'visual'); return x && !x.principal && !x.bloqueada && libre(x.id, a, a + it.dur, salvo) ? x.id : nuevaPista('visual', 0, 'EFECTO').id; }   // arriba del todo: cambia lo de abajo
+  // cada cosa en pistas de lo suyo, como en CapCut: los textos no se meten en una capa de vídeo, ni al revés
+  const cl = claseDe(it), l = S.p.pistas.filter(x => acepta(x, it) && !x.principal && S.p.items.every(q => q.pista !== x.id || q.id === it.id || claseDe(q) === cl));
   if (it.tipo === 'video' || it.tipo === 'imagen') l.reverse();     // los vídeos, cerca de la principal; los textos, arriba
   for (const x of l) if (libre(x.id, a, a + it.dur, salvo)) return x.id;
-  return nuevaPista(it.tipo === 'audio' ? 'audio' : 'visual').id;
+  // una pista nueva: los vídeos y fotos, justo encima de la principal (o de la última capa de vídeo); los textos, arriba del todo
+  let i = null; if (it.tipo === 'video' || it.tipo === 'imagen') { const pr = S.p.pistas.findIndex(x => x.principal); i = pr; while (i > 0 && S.p.items.some(q => q.pista === S.p.pistas[i - 1].id && (q.tipo === 'video' || q.tipo === 'imagen'))) i--; }
+  return nuevaPista(it.tipo === 'audio' ? 'audio' : 'visual', i, claseDe(it)).id;
 }
 
 // ---------- crear elementos ----------
 export function crear(tipo, extra = {}) {
-  const it = { id: uid(), tipo, pista: null, pos: 0, dur: 3, ini: 0, vel: 1, vol: 1, voz: 'normal', tono: true, fEntra: 0, fSale: 0, claves: {} };
+  const it = { id: uid(), tipo, pista: null, pos: 0, dur: 3, ini: 0, vel: 1, vol: 1, voz: 'normal', tono: true, vozMod: 'no', semis: 0, fEntra: 0, fSale: 0, claves: {} };
   if (tipo !== 'audio') Object.assign(it, { x: 0, y: 0, esc: 1, rot: 0, opac: 1, mezcla: 'source-over', filtros: {} });
   if (tipo === 'video' || tipo === 'imagen') Object.assign(it, { ajuste: 'dentro', recorte: { i: 0, a: 0, d: 0, b: 0 }, mascara: { tipo: 'no', tam: 0.8, borde: 0, inv: false }, voltH: false, voltV: false, efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
   if (tipo === 'efecto') Object.assign(it, { efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
@@ -248,7 +260,7 @@ export function ponerVel(it, v) {
 // el sonido de un vídeo pasa a su propia pista de audio (y el vídeo se queda mudo)
 export function separarSonido(it) {
   return cambiar(() => {
-    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, fEntra: it.fEntra, fSale: it.fSale });
+    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, vozMod: it.vozMod, semis: it.semis, fEntra: it.fEntra, fSale: it.fSale });
     if (it.claves.vol) { a.claves.vol = it.claves.vol; delete it.claves.vol; }
     a.pista = buscarPista(a, a.pos); it.vol = 0; S.p.items.push(a); return a;
   });

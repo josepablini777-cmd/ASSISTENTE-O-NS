@@ -3,6 +3,7 @@
 // /v/ = solo voz, /s/ = solo música, /tira/ = miniaturas, /onda/ = picos).
 import { S, on, emite, lim, activos, tiempoFuente, volumen, medio, total, durMedio, ventana, fin, pista } from './nucleo.js';
 import { pintar } from './pintor.js';
+import { cadena, claveVoz } from './voces.js';
 
 export const CLAVE = location.pathname.split('/')[1];
 const W = window.chrome?.webview, espera = new Map(); let num = 0;
@@ -39,11 +40,16 @@ export async function pedirCopia(m) {
 }
 
 // ---------- jugadores: un <video>/<audio> por elemento que se ve u oye (o que está a punto) ----------
-let ac = null, maestro = null, medidor = null; const jug = new Map();
+let ac = null, maestro = null, medidor = null, trabajo = false; const jug = new Map();
+export const VOZ_PROC = new URL('voces-proc.js', import.meta.url).href;
 export function nivel() { if (!medidor) return 0; const b = new Uint8Array(medidor.fftSize); medidor.getByteTimeDomainData(b); let m = 0; for (const v of b) m = Math.max(m, Math.abs(v - 128)); return m / 128; }
 export function volumenGeneral(v) { S.volVista = v; if (maestro) maestro.gain.value = v; }
 function audio() {
-  if (!ac) { ac = new AudioContext(); maestro = ac.createGain(); maestro.gain.value = S.volVista ?? 1; medidor = ac.createAnalyser(); medidor.fftSize = 1024; maestro.connect(medidor); maestro.connect(ac.destination); }
+  if (!ac) {
+    ac = new AudioContext(); maestro = ac.createGain(); maestro.gain.value = S.volVista ?? 1; medidor = ac.createAnalyser(); medidor.fftSize = 1024; maestro.connect(medidor); maestro.connect(ac.destination);
+    // el cambiador de voz (tono y bits) va en un AudioWorklet: hasta que carga, esas voces suenan sin esa parte
+    ac.audioWorklet.addModule(VOZ_PROC).then(() => { trabajo = true; for (const j of jug.values()) j.vk = null; sincronizar(!S.toca); }).catch(e => console.error(e));
+  }
   return ac;
 }
 function quiere(it) {
@@ -52,7 +58,14 @@ function quiere(it) {
   if (it.tipo === 'video') return [{ k: it.id + ':v', tipo: 'video', url: urlDe(m), suena: !sep, m }, ...(sep ? [{ k: it.id + ':a', tipo: 'audio', url: sep, suena: true, m }] : [])];
   return [{ k: it.id + ':a', tipo: 'audio', url: sep || urlDe(m), suena: true, m }];
 }
-function tirar(k) { const j = jug.get(k); if (!j) return; jug.delete(k); try { j.el.pause(); j.nodo?.disconnect(); j.g?.disconnect(); j.el.onerror = null; j.el.removeAttribute('src'); j.el.load(); } catch { } }
+function tirar(k) { const j = jug.get(k); if (!j) return; jug.delete(k); try { j.el.pause(); j.nodo?.disconnect(); j.cad?.parar(); j.g?.disconnect(); j.el.onerror = null; j.el.removeAttribute('src'); j.el.load(); } catch { } }
+// mete (o cambia) la cadena del cambiador de voz entre el elemento y su volumen
+function vozJug(j, it) {
+  const k = claveVoz(it) + (trabajo ? '+' : ''); if (!j.nodo || j.vk === k) return; j.vk = k;
+  try { j.nodo.disconnect(); } catch { } j.cad?.parar(); j.cad = null;
+  let c = null; try { c = claveVoz(it) ? cadena(ac, it, trabajo) : null; } catch (e) { console.error(e); }
+  if (c) { j.nodo.connect(c.i); c.o.connect(j.g); j.cad = c; } else j.nodo.connect(j.g);
+}
 export function tirarTodos() { for (const k of [...jug.keys()]) tirar(k); }
 function crearJug(q) {
   const el = document.createElement(q.tipo); el.preload = 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous'; el.src = puerta(q.url);
@@ -79,6 +92,7 @@ export function sincronizar(exacto = false) {
       j ??= crearJug(q); const el = j.el; if (el.readyState < 1) continue;
       const tt = a ? T : a0, bruto = it.ini + (tt - it.pos) * it.vel, t = tiempoFuente(it, tt), quieto = bruto < 0 || bruto > durMedio(it) - 0.02;
       if (el.preservesPitch !== it.tono) el.preservesPitch = it.tono;
+      if (q.suena) vozJug(j, it);
       const v = lim(it.vel, 0.0625, 16); if (el.playbackRate !== v) el.playbackRate = v;
       const pi = pista(it.pista), vol = a && q.suena && !pi.muda && S.toca ? volumen(it, T, a.tr) : 0;
       if (j.g) { if (exacto) j.g.gain.value = vol; else j.g.gain.setTargetAtTime(vol, ac.currentTime, 0.012); }
