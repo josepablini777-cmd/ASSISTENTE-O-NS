@@ -260,7 +260,7 @@ export function ponerVel(it, v) {
 // el sonido de un vídeo pasa a su propia pista de audio (y el vídeo se queda mudo)
 export function separarSonido(it) {
   return cambiar(() => {
-    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, vozMod: it.vozMod, semis: it.semis, fEntra: it.fEntra, fSale: it.fSale });
+    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, vozMod: it.vozMod, semis: it.semis, vozK: it.vozK, fEntra: it.fEntra, fSale: it.fSale });
     if (it.claves.vol) { a.claves.vol = it.claves.vol; delete it.claves.vol; }
     a.pista = buscarPista(a, a.pos); it.vol = 0; S.p.items.push(a); return a;
   });

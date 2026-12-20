@@ -200,6 +200,7 @@ namespace Exe
                     }
                 case "copia": await HacerCopia(R()); return true;
                 case "separar": await Separar(R()); return true;
+                case "tono": { var r = R(); if (S("voz") == "solovoz" && File.Exists(Base(r) + "_voz.wav")) r = Base(r) + "_voz.wav"; double ini = D.Num(D.Get(d, "ini")), dur = D.Num(D.Get(d, "dur"), 60); return await Task.Run(() => TonoDe(r, ini, dur)); }
                 case "cancelarTrabajo": Cancelar(); return true;
                 case "verArchivo": Explorador(R()); return null;
                 case "verRuta": Explorador(S("ruta")); return null;
@@ -282,6 +283,26 @@ namespace Exe
 
         // ---------- procesos ----------
         static Process proceso; static volatile bool cancelado; static bool exportando;   // el trabajo largo (uno a la vez)
+        // el tono de una voz (Hz, la mediana de los trozos con tono claro), para que las voces de personaje lleguen al suyo. 0 = no se sabe
+        public static double TonoDe(string ruta, double ini, double dur)
+        {
+            byte[] b;
+            using (var p = Nuevo(Motor.Ff, new[] { "-nostdin", "-v", "error", "-ss", ini.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), "-t", Math.Max(1, Math.Min(60, dur)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), "-i", ruta, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1" }))
+            {
+                p.Start(); var err = p.StandardError.ReadToEndAsync(); using (var m = new MemoryStream()) { p.StandardOutput.BaseStream.CopyTo(m); b = m.ToArray(); } p.WaitForExit(); err.Wait();
+            }
+            int n = b.Length / 2, N = 640, H = 320; var x = new float[n]; for (int i = 0; i < n; i++) x[i] = BitConverter.ToInt16(b, i * 2) / 32768f;
+            var f0 = new List<double>(); var q = new double[230];
+            for (int i = 0; i + N + 260 < n; i += H)
+            {
+                double e = 0; for (int k = 0; k < N; k++) e += x[i + k] * x[i + k]; if (Math.Sqrt(e / N) < 0.02) continue;
+                double mx = 0;
+                for (int L = 16; L <= 228; L++) { double s = 0, a = 0, c = 0; for (int k = 0; k < N; k += 2) { double u = x[i + k], v = x[i + k + L]; s += u * v; a += u * u; c += v * v; } q[L] = s / (Math.Sqrt(a * c) + 1e-12); if (q[L] > mx) mx = q[L]; }
+                if (mx < 0.6) continue;
+                for (int L = 17; L <= 227; L++) if (q[L] >= 0.9 * mx && q[L] >= q[L - 1] && q[L] >= q[L + 1]) { f0.Add(16000.0 / L); break; }
+            }
+            if (f0.Count < 10) return 0; f0.Sort(); return Math.Round(f0[f0.Count / 2], 1);
+        }
         static Process Nuevo(string exe, IEnumerable<string> args)
         {
             var p = new ProcessStartInfo(exe, Util.Args(args)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };

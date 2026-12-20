@@ -191,6 +191,12 @@ namespace Exe.Pruebas
             Ok(rv != null && Db(rv, 0.5, 2.5, 836) > Db(rv, 0.5, 2.5, 440) + 15, $"exportado con «Ardilla»: el tono sube (836 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 836)):0.0} dB, 440 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 440)):0.0} dB)");
             await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.vozMod='no';x.semis=12;})"); var r2 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
             Ok(r2 != null && Db(r2, 0.5, 2.5, 880) > Db(r2, 0.5, 2.5, 440) + 15, "el tono extra (+12) sube una octava");
+            // voz de personaje: mide el tono del clip (pitido de 440 Hz) y lo lleva al suyo (c00lkidd = 457 Hz)
+            double f0 = EditorNuevo.TonoDe(C("uno.mp4"), 0, 6); Ok(Math.Abs(f0 - 440) < 8, $"mide el tono de una voz ({f0:0} Hz, es 440)");
+            await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.semis=0;});await ED.ponerVozMod([ED.N.item(VA)],'c00lkidd')"); double k = await Jn("ED.N.item(VA).vozK");
+            Ok(Math.Abs(k - 457 / 440.0) < 0.03, $"«c00lkidd» sube cada voz justo hasta la suya (×{k:0.00})");
+            var r3 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
+            Ok(r3 != null && Math.Abs(EditorNuevo.TonoDe(r3, 0.5, 4) - 457) < 10, $"exportado con «c00lkidd» queda a {(r3 == null ? 0 : EditorNuevo.TonoDe(r3, 0.5, 4)):0} Hz (el suyo: 457)");
         }
 
         static async Task Pasos(VentanaPanel p)
