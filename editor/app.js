@@ -9,6 +9,7 @@ import { pide, ir, tocar, sincronizar, ensuciar } from './motor.js';
 import * as L from './linea.js';
 import { exportar, cancelar, CALIDADES, tamanos, bitsDe, mezcla } from './exportar.js';
 import * as VZ from './voces.js';
+import { montarBajar } from './bajar.js';
 
 const $ = s => document.querySelector(s);
 // h('div.clase', {props}, hijos...) crea un elemento
@@ -30,7 +31,7 @@ const boton = (t, f, c = '') => h('button' + (c ? '.' + c : ''), { onclick: f },
 function preguntar(titulo, v, f) { const i = h('input', { value: v, style: { width: '100%' }, onkeydown: e => { if (e.key === 'Enter') ok(); } }), ok = () => { cerrarCajon(); f(i.value); }; cajon(titulo, [i], [boton('CANCELAR', cerrarCajon), boton('ACEPTAR', ok, 'fuerte')]); i.focus(); i.select(); }
 
 // ---------- panel de la izquierda ----------
-const PEST = { medios: ['🎞️', 'MEDIOS'], texto: ['🔤', 'TEXTO'], elementos: ['⭐', 'ELEMENTOS'], transiciones: ['🔀', 'TRANSICIÓN'], efectos: ['✨', 'EFECTOS'], filtros: ['🎨', 'FILTROS'], sonidos: ['🔊', 'SONIDOS'], voces: ['🎙️', 'VOCES'], subtitulos: ['💬', 'SUBTÍTULOS'], formato: ['📐', 'FORMATO'] };
+const PEST = { medios: ['🎞️', 'MEDIOS'], bajar: ['⬇️', 'BAJAR'], texto: ['🔤', 'TEXTO'], elementos: ['⭐', 'ELEMENTOS'], transiciones: ['🔀', 'TRANSICIÓN'], efectos: ['✨', 'EFECTOS'], filtros: ['🎨', 'FILTROS'], sonidos: ['🔊', 'SONIDOS'], voces: ['🎙️', 'VOCES'], subtitulos: ['💬', 'SUBTÍTULOS'], formato: ['📐', 'FORMATO'] };
 let pest = 'medios';
 function verPest(k) { pest = k; $('#pest').replaceChildren(...Object.entries(PEST).map(([q, [i, t]]) => h('button' + (q === k ? '.si' : ''), { onclick: () => verPest(q) }, h('span', {}, i), t))); $('#panel').replaceChildren(...PANELES[k]()); }
 const repinta = (...k) => { if (!k.includes(pest)) return; const d = $('#panel'), y = d.scrollTop; d.replaceChildren(...PANELES[pest]()); d.scrollTop = y; };
@@ -51,7 +52,8 @@ function muestraFiltro(f) { const c = h('canvas', { width: 160, height: 90 }), p
 const EMOJIS = '😂🤣😍😎😭😡😱🤯🥶🤡💀👻👽🤖🔥✨⭐💥💯❤️💔👍👎👏🙏💪👀👉👈👆👇🎉🎮🕹️🏆🥇🎵🎧🎤🎬📷📱💻💰💎🚀🚗⚽🏀🍕🍔🍿🍺☕🐱🐶🐸🦊🐼🐧🦈🌍🌈☀️🌙⚡❄️💧🌊🫧✅❌⚠️❓❗➡️⬅️⬆️⬇️🔴🟢🔵🟡🤔🙄😴🥺😏🤓🥳😈🤮🤑😇🫠🤝👊✌️🤞🫡🧠👑🎯🎲🎁🎈🎂🛒💣🔫🗡️🛡️⚔️🔒🔑⏰⏳💡📈📉📌🔔🔇🚨🚧🚫💬💭♻️🎃🎄☠️🧟🦖🐉🦄🐝🦋🍿🍩🌮🍓🥤🍀🌹🌵🏝️🌌🪐☄️🌪️☁️🖤💙💚💛💜';
 export const partir = s => [...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(s)].map(x => x.segment);
 const PANELES = {
-  medios: () => [boton('+ AÑADIR ARCHIVOS', () => abrirArchivos(), 'ancho'), S.p?.medios.length ? h('div.medios', {}, ...S.p.medios.map(tarjeta)) : h('p.nota', {}, 'Arrastra aquí vídeos, imágenes, GIF o música, o púlsalos arriba. Luego arrástralos a la línea de tiempo o dale al +.')],
+  bajar: () => BJ.panel(),
+  medios: () => [boton('+ AÑADIR ARCHIVOS', () => abrirArchivos(), 'ancho'), boton('⬇ DESCARGAR DE INTERNET', () => verPest('bajar'), 'ancho'), S.p?.medios.length ? h('div.medios', {}, ...S.p.medios.map(tarjeta)) : h('p.nota', {}, 'Arrastra aquí vídeos, imágenes, GIF o música, o púlsalos arriba. Luego arrástralos a la línea de tiempo o dale al +.')],
   texto: () => [boton('+ AÑADIR TEXTO', () => anadirEnCabezal(crear('texto')), 'ancho'), h('h2', {}, 'Estilos'), h('div.est', {}, ...ESTILOS.map(([n, e]) => h('button', { title: n, onclick: () => anadirEnCabezal(crear('texto', { texto: n, ...e })) }, muestra(crear('texto', { texto: n, ...e }))))), h('p.nota', {}, 'Con un texto elegido, pulsa Mayús + clic en un estilo para cambiárselo sin añadir otro.')].map((x, i, a) => { if (i === 2) [...x.children].forEach((b, k) => { const o = b.onclick; b.onclick = e => { const t = elegidos().filter(q => q.tipo === 'texto'); if (e.shiftKey && t.length) cambiar(() => t.forEach(q => Object.assign(q, estiloLimpio(), ESTILOS[k][1]))); else o(); }; }); return x; }),
   elementos: () => [h('h2', {}, 'Formas'), h('div.cuad', {}, ...FORMAS.map(([k, n]) => { const c = h('canvas', { width: 120, height: 68 }), x = c.getContext('2d'); x.translate(60, 34); x.fillStyle = getComputedStyle(document.body).getPropertyValue('--acento'); trazo(x, k, k === 'linea' || k === 'flecha' || k === 'rect' || k === 'bocadillo' ? 90 : 56, 52, 8); x.fill(); return h('button', { onclick: () => anadirEnCabezal(crear('forma', { forma: k, ...(k === 'linea' ? { fw: 700, fh: 60 } : k === 'rect' || k === 'flecha' || k === 'bocadillo' ? {} : { fw: 400, fh: 400 }) })) }, c, n); })), h('h2', {}, 'Emojis'), h('div.cuad.peq', {}, ...partir(EMOJIS).map(e => h('button.emo', { onclick: () => anadirEnCabezal(crear('texto', { texto: e, tam: 260, bordeAncho: 0, negrita: false, aEntra: 'pop' })) }, e)))],
   transiciones: () => extras.transiciones(),
@@ -65,6 +67,7 @@ const CE = ['fuente', 'tam', 'negrita', 'cursiva', 'color', 'alinear', 'ancho', 
 const estiloDe = t => Object.fromEntries(CE.map(k => [k, t[k]])), estiloLimpio = () => { const e = estiloDe(crear('texto')); for (const k of ['x', 'y', 'esc', 'rot']) delete e[k]; return e; };
 function objetivoTrans() { const u = uno(); if (u && N.esMedio(u) | u.tipo === 'imagen' | u.tipo === 'texto' | u.tipo === 'forma') return u; return N.dePista(N.principal().id).filter(x => N.vecinoIzq(x)).sort((a, b) => Math.abs(a.pos - S.t) - Math.abs(b.pos - S.t))[0] || null; }
 function ponerTrans(k) { const it = objetivoTrans(); if (!it) return aviso('Hace falta un corte entre dos clips, o un clip elegido.', true); cambiar(() => { if (k === 'no') delete it.entra; else it.entra = { tipo: k, dur: it.entra?.dur ?? .6 }; }); elegir(it.id); repinta('transiciones'); if (k !== 'no') { const w = N.ventana(it); ir(Math.max(0, w.a - .3), true); } }
+const BJ = montarBajar({ h, boton, aviso, repinta, entranMedios: l => entranMedios(l), trabajo: (t, p) => trabajo(t, p) });
 const extras = X.montarExtras({ h, boton, aviso, repinta, menu, ponerTrans, objetivoTrans, entranMedios: l => entranMedios(l), propiedades: () => propiedades(), anadirEnCabezal });
 
 function tarjeta(m) {
@@ -158,12 +161,9 @@ function panelVoces() {
     it ? h('div.grupo', {}, boton('🎙 VOZ NORMAL', () => ponerVozMod(l, 'no', true)), boton('🎲 AL AZAR', () => ponerVozMod(l, VZ.VOCES[Math.floor(Math.random() * VZ.VOCES.length)].id))) : null,
     ...VZ.CATS_VOZ.flatMap(([c, n]) => [h('h2', {}, n), h('div.voces', {}, ...VZ.VOCES.filter(v => v.c === c).map(v => h('button' + (igual === v.id ? '.si' : ''), { title: v.n, disabled: !it, onclick: () => ponerVozMod(conSonido(), v.id) }, h('span', {}, v.e), h('b', {}, v.n))))])].filter(Boolean);
 }
-async function ponerVozMod(l, id, quitar = false) {
+function ponerVozMod(l, id, quitar = false) {
   if (!l.length) return aviso('Elige primero un clip con sonido.', true);
-  // voz de personaje: se mide el tono de cada clip para llevarlo al del personaje
-  const v = VZ.vozDe.get(id), ks = new Map();
-  if (v?.obj) for (const x of l) { try { const f0 = await pide('tono', { medio: x.medio, ini: x.ini, dur: x.dur * x.vel, voz: x.voz }); if (f0 > 0) { ks.set(x.id, Math.round(lim(v.obj / f0, 0.5, 5) * 100) / 100); aviso(`Tu voz está a unos ${Math.round(f0)} Hz y la de ${v.n} a ${v.obj}: la ${f0 < v.obj ? 'subo' : 'bajo'} ×${ks.get(x.id)}. Si no suena bien, ajusta el «Tono».`); } } catch (e) { console.error(e); } }
-  cambiar(() => l.forEach(x => { x.vozMod = id; if (quitar) x.semis = 0; if (ks.has(x.id)) x.vozK = ks.get(x.id); else delete x.vozK; })); propiedades(); repinta('voces');
+  cambiar(() => l.forEach(x => { x.vozMod = id; if (quitar) x.semis = 0; })); propiedades(); repinta('voces');
   const it = l[0]; if (id !== 'no' && it && !S.toca) ir(S.t > it.pos && S.t < fin(it) - .5 ? S.t : it.pos, true);
 }
 async function ponerVoz(l, v) {
@@ -234,7 +234,7 @@ export function menuItem(e, it) {
   const O = ORDENES, pr = it.tipo === 'video' || it.tipo === 'imagen'; menu(e.clientX, e.clientY, [['Cortar por el cabezal', O.cortar, !N.bajoCabezal().length, 'S'], ['Copiar', O.copiar, false, 'Ctrl+C'], ['Duplicar', O.duplicar, false, 'Ctrl+D'], ['Pegar en el cabezal', O.pegar, !S.copia, 'Ctrl+V'], null, ['Copiar los ajustes', () => { S.ajustes = structuredClone(it); aviso('Ajustes copiados: elige otro clip y pégalos.'); }], ['Pegar los ajustes', () => pegarAjustes(), !S.ajustes], null, ['Sacar el sonido a su pista', () => N.separarSonido(it), !(it.tipo === 'video' && medio(it.medio)?.audio)], ['Congelar este fotograma (2 s)', () => congelar(it), it.tipo !== 'video' || !(S.t > it.pos && S.t < fin(it))], ['Poner transición…', () => verPest('transiciones')], ['Cambiar la voz…', () => verPest('voces'), !(N.esMedio(it) && medio(it.medio)?.audio)], ['Poner efecto…', () => verPest('efectos'), !(it.tipo === 'video' || it.tipo === 'imagen' || it.tipo === 'efecto')], ['Abrir la carpeta del archivo', () => pide('verArchivo', { medio: it.medio }), !it.medio], null, ['Borrar', O.borrar, false, 'Supr'], ['Borrar y cerrar el hueco', O.borrarCerrar, false, 'Mayús+Supr']]);
 }
 on('menuItem', menuItem); on('pegarEn', t => N.pegar(t)); on('notaMarca', m => preguntar('Nota de la marca', m.nota, v => cambiar(() => { m.nota = v; })));
-function pegarAjustes() { const a = S.ajustes, v = ['x', 'y', 'esc', 'rot', 'opac', 'mezcla', 'filtros', 'cromaColor', 'mascara', 'recorte', 'ajuste', 'voltH', 'voltV', 'aEntra', 'aSale', 'aDur', 'aBucle', 'efectos', 'vol', 'fEntra', 'fSale', 'vozMod', 'semis', 'vozK'], t = CE; cambiar(() => elegidos().forEach(x => { for (const k of a.tipo === 'texto' && x.tipo === 'texto' ? [...t, 'opac', 'mezcla'] : v) if (k in x && a[k] !== undefined) x[k] = structuredClone(a[k]); })); propiedades(); }
+function pegarAjustes() { const a = S.ajustes, v = ['x', 'y', 'esc', 'rot', 'opac', 'mezcla', 'filtros', 'cromaColor', 'mascara', 'recorte', 'ajuste', 'voltH', 'voltV', 'aEntra', 'aSale', 'aDur', 'aBucle', 'efectos', 'vol', 'fEntra', 'fSale', 'vozMod', 'semis'], t = CE; cambiar(() => elegidos().forEach(x => { for (const k of a.tipo === 'texto' && x.tipo === 'texto' ? [...t, 'opac', 'mezcla'] : v) if (k in x && a[k] !== undefined) x[k] = structuredClone(a[k]); })); propiedades(); }
 async function congelar(it) {
   const f = M.fuente(it); if (!f) return aviso('Espera a que se vea el fotograma.', true); const c = new OffscreenCanvas(f.w, f.h); c.getContext('2d').drawImage(f.img, 0, 0); const b = await c.convertToBlob({ type: 'image/png' }), r = await fetch(`/${M.CLAVE}/foto`, { method: 'POST', body: b }); const [m] = entranMedios([await r.json()]); if (!m) return;
   cambiar(() => { const t = S.t, pi = pista(it.pista), b2 = N.cortarEn(it, t), g = crear('imagen', { medio: m.id, dur: 2, pos: t, pista: it.pista }); for (const k of ['x', 'y', 'esc', 'rot', 'opac', 'mezcla', 'filtros', 'efectos', 'mascara', 'recorte', 'ajuste', 'voltH', 'voltV']) g[k] = structuredClone(['x', 'y', 'esc', 'rot', 'opac'].includes(k) ? valor(it, k, t - it.pos) : it[k]); if (!pi.principal || !S.p.seguido) for (const x of S.p.items) if (x.pista === it.pista && x.pos >= t - 1e-3) x.pos += 2; else; if (b2 && pi.principal && S.p.seguido) b2.pos = t + 1e-4; S.p.items.push(g); S.sel = new Set([g.id]); }); emite('sel');
@@ -289,5 +289,5 @@ on('cs:lista', d => { if (d.clase === 'mini') repinta('medios'); else { L.olvida
 L.montarLinea($('#linea'), menu); M.montar($('#vista'));
 const inicio = await pide('hola'); S.info = inicio; S.prefs = { fav: [] }; try { Object.assign(S.prefs, JSON.parse(inicio.prefs)); } catch { } tema(inicio.tema); if (inicio.ultimo) { try { await abrirProyecto(inicio.ultimo); } catch (e) { console.error(e); await proyectoNuevo(); } } else await proyectoNuevo();
 if (inicio.medios?.length) { if (S.p.items.length) await proyectoNuevo(); for (const m of entranMedios(inicio.medios)) anadirMedio(m); }
-window.ED = { S, N, M, L, VZ, ponerVozMod, ORDENES, anadirMedio, entranMedios, hacer, exportar, mezcla, ventanaExportar, propiedades, verPest, ponerTrans, ponerProyecto, abrirProyecto, proyectoNuevo, guardar, ponerVoz, ajustarVista, tema, caja, pintar, ESTILOS, crear, anadirEnCabezal, aLocal, kv: () => kv, congelar, X, extras, EFECTOS, GLT };
+window.ED = { S, N, M, L, VZ, BJ, ponerVozMod, ORDENES, anadirMedio, entranMedios, hacer, exportar, mezcla, ventanaExportar, propiedades, verPest, ponerTrans, ponerProyecto, abrirProyecto, proyectoNuevo, guardar, ponerVoz, ajustarVista, tema, caja, pintar, ESTILOS, crear, anadirEnCabezal, aLocal, kv: () => kv, congelar, X, extras, EFECTOS, GLT };
 document.body.dataset.listo = '1'; pide('listo');

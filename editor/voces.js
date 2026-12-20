@@ -4,12 +4,9 @@
 // Pasos: ['tono', k] · ['hp'|'lp', hz] · ['bp', hz, q] · ['pico', hz, q, dB] · ['graves'|'agudos', hz, dB] · ['eco', entra, sale, [[ms, cuánto]...]]
 //        ['anillo', hz, mezcla] · ['tremolo', hz, hondo] · ['vibrato', hz, hondo 0..1] · ['dist', k] · ['bits', bits, repite] · ['ruido', cuánto]
 //        ['coro', entra, sale, [[ms, cuánto, hz, vaivén 0..1]...]] (cada voz = retraso + vibrato) · ['gan', x]
-// obj = tono del personaje (Hz, medido en sus frases): al ponerla, c00lgui mide la voz del clip y la sube o baja hasta ahí (it.vozK)
-const V = (id, n, e, c, f, obj = 0) => ({ id, n, e, c, f, obj });
-export const CATS_VOZ = [['forsaken', 'FORSAKEN'], ['tono', 'TONO'], ['monstruos', 'MONSTRUOS'], ['robots', 'ROBOTS'], ['aparatos', 'APARATOS'], ['lugares', 'LUGARES'], ['raros', 'RAROS']];
+const V = (id, n, e, c, f) => ({ id, n, e, c, f });
+export const CATS_VOZ = [['tono', 'TONO'], ['monstruos', 'MONSTRUOS'], ['robots', 'ROBOTS'], ['aparatos', 'APARATOS'], ['lugares', 'LUGARES'], ['raros', 'RAROS']];
 export const VOCES = [
-  // medido en «ALL of c00lkidd's voice lines»: tono ~457 Hz, eco cada ~160 ms (0,60 → 0,42 → 0,29), cola de ~550 ms, limpia
-  V('c00lkidd', 'c00lkidd', '👑', 'forsaken', [['tono', 2.86], ['eco', 1, 0.8, [[160, 0.6], [320, 0.42], [480, 0.29], [640, 0.2]]]], 457),
   V('ardilla', 'Ardilla', '🐿️', 'tono', [['tono', 1.9]]),
   V('nino', 'Niño', '🧒', 'tono', [['tono', 1.4], ['hp', 180]]),
   V('helio', 'Globo de helio', '🎈', 'tono', [['tono', 1.65], ['pico', 2500, 1, 4], ['gan', 0.85]]),
@@ -74,13 +71,12 @@ export const vozDe = new Map(VOCES.map(v => [v.id, v]));
 export const hayVoz = it => (it.vozMod && it.vozMod !== 'no' && vozDe.has(it.vozMod)) || Math.abs(it.semis || 0) > 0.01;
 // los pasos que tocan: los de la voz + el tono extra (que se junta con el tono de la voz)
 export function pasos(it) {
-  const v = vozDe.get(it.vozMod), l = structuredClone(v?.f || []), k = 2 ** ((it.semis || 0) / 12);
-  if (v?.obj && it.vozK > 0) { const t = l.find(p => p[0] === 'tono'); if (t) t[1] = it.vozK; }
+  const l = structuredClone(vozDe.get(it.vozMod)?.f || []), k = 2 ** ((it.semis || 0) / 12);
   if (Math.abs(k - 1) > 1e-4) { const t = l.find(p => p[0] === 'tono'); if (t) t[1] *= k; else l.unshift(['tono', k]); }
-  for (const p of l) if (p[0] === 'tono') p[1] = Math.min(5, Math.max(0.3, p[1]));
+  for (const p of l) if (p[0] === 'tono') p[1] = Math.min(3, Math.max(0.35, p[1]));
   return l;
 }
-export const claveVoz = it => hayVoz(it) ? it.vozMod + ':' + (+it.semis || 0) + ':' + (it.vozK || '') : '';
+export const claveVoz = it => hayVoz(it) ? it.vozMod + ':' + (+it.semis || 0) : '';
 export const nombreVoz = it => [vozDe.get(it.vozMod)?.n, it.semis ? (it.semis > 0 ? '+' : '') + it.semis : ''].filter(Boolean).join(' ');
 
 // los filtros de dos polos (las fórmulas de siempre, de R. Bristow-Johnson): [b0, b1, b2, a1, a2] ya divididos por a0

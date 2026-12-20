@@ -113,7 +113,7 @@ namespace Exe
 
         // ---------- textos ----------
         // errores de yt-dlp (en inglés) a algo que se entienda
-        static string Traducir(string m)
+        internal static string Traducir(string m)
         {
             bool Es(string p) => Regex.IsMatch(m ?? "", p, RegexOptions.IgnoreCase);
             if (Es("confirm your age|age-restricted|age restricted")) return "El vídeo tiene restricción de edad: hace falta iniciar sesión.";

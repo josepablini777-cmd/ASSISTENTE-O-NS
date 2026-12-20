@@ -132,6 +132,57 @@ namespace Exe.Pruebas
         }
 
         // pistas como en CapCut (empieza con una, salen solas) y el cambiador de voz: vista previa igual que lo exportado
+        // pestaña DESCARGAR: buscar y bajar de YouTube de verdad (necesita internet). «Me at the zoo», 19 s
+        static async Task Bajar()
+        {
+            const string Zoo = "jNQXAC9IVRw";
+            await J("ED.verPest('bajar')"); for (int i = 0; i < 40 && !await Jb("document.querySelector('#panel .buscar input')"); i++) await Task.Delay(150);
+            Ok(await Jb("document.querySelector('#pest .si')?.textContent.includes('BAJAR')&&document.querySelector('#panel .buscar input')&&document.querySelectorAll('#panel .modos button').length===4"), "la pestaña BAJAR tiene el buscador y los 4 modos");
+            await Foto("50_bajar"); var dir = Path.Combine(EditorNuevo.Datos, "bajadas");
+            await J("ED.BJ.E.texto='me at the zoo';document.querySelector('#panel .buscar button').click()");
+            for (int i = 0; i < 300 && !await Jb("ED.BJ.E.resultados"); i++) await Task.Delay(200);
+            int n = (int)await Jn("ED.BJ.E.resultados?.length||0"); Ok(n >= 3, $"buscar en YouTube da resultados ({n})");
+            Ok(await Jb($"ED.BJ.E.resultados.some(r=>r.id==='{Zoo}')"), "y sale el vídeo que se buscaba");
+            await Task.Delay(2500); await Foto("51_resultados");
+            // solo el sonido, con el botón ⬇ de su fila
+            int m0 = (int)await Jn("ED.S.p.medios.length");
+            await J($"ED.BJ.E.modo='audio';ED.verPest('bajar');const i=ED.BJ.E.resultados.findIndex(r=>r.id==='{Zoo}');document.querySelectorAll('#panel .res button')[i].click()");
+            for (int i = 0; i < 600 && await Js("ED.BJ.bajadas[0]?.estado") == "bajando"; i++) await Task.Delay(200);
+            Ok(await Js("ED.BJ.bajadas[0].estado") == "ok", "baja el sonido: " + await Js("ED.BJ.bajadas[0].txtE"));
+            Ok(await Jn("ED.S.p.medios.length") == m0 + 1 && await Jb("ED.S.p.medios.at(-1).tipo==='audio'&&ED.S.p.medios.at(-1).nombre.endsWith('.mp3')"), "y entra en MEDIOS como MP3: " + await Js("ED.S.p.medios.at(-1).nombre"));
+            Ok(Directory.GetFiles(dir, "*" + Zoo + "*.mp3").Length == 1, "el MP3 está en la carpeta de descargas");
+            await Foto("52_bajado_sonido");
+            // vídeo, pegando el enlace
+            await J($"ED.BJ.E.modo='video';ED.BJ.E.texto='https://www.youtube.com/watch?v={Zoo}';ED.verPest('bajar');document.querySelector('#panel .buscar button').click()");
+            await Task.Delay(300); Ok(await Js("ED.BJ.E.texto") == "" && await Jn("ED.BJ.bajadas.length") == 2, "con un enlace pegado, el botón baja directamente");
+            for (int i = 0; i < 600 && await Js("ED.BJ.bajadas[0]?.estado") == "bajando"; i++) await Task.Delay(200);
+            Ok(await Js("ED.BJ.bajadas[0].estado") == "ok" && await Jb("ED.S.p.medios.at(-1).tipo==='video'&&ED.S.p.medios.at(-1).nombre.endsWith('.mp4')&&ED.S.p.medios.at(-1).audio"), "baja el vídeo con sonido y entra en MEDIOS: " + await Js("ED.BJ.bajadas[0].txtE"));
+            await J("ED.verPest('medios')"); await Task.Delay(1500); await Foto("53_en_medios");
+            await J("ED.anadirMedio(ED.S.p.medios.at(-1))"); Ok(await Jb("ED.S.p.items.some(x=>x.medio===ED.S.p.medios.at(-1).id)"), "lo bajado se puede poner en la línea");
+            // cancelar uno largo a medias: no deja trozos
+            await J("ED.BJ.nueva('https://www.youtube.com/watch?v=aqz-KE-bpKQ','largo','video');ED.verPest('bajar')");
+            for (int i = 0; i < 300 && await Jn("ED.BJ.bajadas[0].pct") <= 0.01 && await Js("ED.BJ.bajadas[0].estado") == "bajando"; i++) await Task.Delay(200);
+            await Foto("54_bajando"); L("   a medias: " + await Js("ED.BJ.bajadas[0].txtE"));
+            await J("document.querySelector('#panel .baja .x').click()");
+            for (int i = 0; i < 100 && await Js("ED.BJ.bajadas[0].estado") == "bajando"; i++) await Task.Delay(200);
+            Ok(await Js("ED.BJ.bajadas[0].txtE") == "cancelada", "✖ cancela la descarga: " + await Js("ED.BJ.bajadas[0].txtE"));
+            await Task.Delay(1000); var restos = Directory.GetFiles(dir, "*aqz-KE-bpKQ*"); Ok(restos.Length == 0, "y no deja trozos (" + restos.Length + ")");
+            await Foto("55_cancelada");
+            // con IA: solo la voz (el sonido ya está bajado)
+            if (EdiIa.Lista())
+            {
+                await J($"ED.BJ.nueva('{Zoo}','zoo','voz')");
+                for (int i = 0; i < 900 && (await Js("ED.BJ.bajadas[0].estado") is string e) && (e == "bajando" || e == "ia"); i++) await Task.Delay(200);
+                Ok(await Js("ED.BJ.bajadas[0].estado") == "ok" && await Jb("ED.S.p.medios.at(-1).nombre.includes('(solo voz)')"), "SOLO VOZ baja y deja la voz sola en MEDIOS: " + await Js("ED.BJ.bajadas[0].txtE"));
+                await J("ED.verPest('bajar')"); await Foto("56_solo_voz");
+            }
+            else L("   (la IA de voces no está instalada: SOLO VOZ no se prueba)");
+            // sin motor: lo dice y ofrece instalarlo
+            await J("ED.BJ.E.hay=false;ED.verPest('bajar')"); await Task.Delay(500);
+            Ok(await Jb("[...document.querySelectorAll('#panel button')].some(b=>b.textContent.includes('INSTALAR EL MOTOR'))"), "sin yt-dlp, ofrece instalar el motor");
+            await Foto("57_sin_motor");
+            await J("ED.BJ.E.hay=null;ED.verPest('bajar')");
+        }
         static async Task Voces()
         {
             foreach (var (f, nom) in new[] { ("verde.mp4", "verde"), ("musica.mp3", "musica") }) if (!await Jb($"ED.S.p.medios.some(m=>m.nombre.startsWith('{nom}'))")) { EditorNuevo.Mostrar(C(f)); for (int q = 0; q < 60 && !await Jb($"ED.S.p.medios.some(m=>m.nombre.startsWith('{nom}'))"); q++) await Task.Delay(150); }
@@ -191,12 +242,6 @@ namespace Exe.Pruebas
             Ok(rv != null && Db(rv, 0.5, 2.5, 836) > Db(rv, 0.5, 2.5, 440) + 15, $"exportado con «Ardilla»: el tono sube (836 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 836)):0.0} dB, 440 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 440)):0.0} dB)");
             await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.vozMod='no';x.semis=12;})"); var r2 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
             Ok(r2 != null && Db(r2, 0.5, 2.5, 880) > Db(r2, 0.5, 2.5, 440) + 15, "el tono extra (+12) sube una octava");
-            // voz de personaje: mide el tono del clip (pitido de 440 Hz) y lo lleva al suyo (c00lkidd = 457 Hz)
-            double f0 = EditorNuevo.TonoDe(C("uno.mp4"), 0, 6); Ok(Math.Abs(f0 - 440) < 8, $"mide el tono de una voz ({f0:0} Hz, es 440)");
-            await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.semis=0;});await ED.ponerVozMod([ED.N.item(VA)],'c00lkidd')"); double k = await Jn("ED.N.item(VA).vozK");
-            Ok(Math.Abs(k - 457 / 440.0) < 0.03, $"«c00lkidd» sube cada voz justo hasta la suya (×{k:0.00})");
-            var r3 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
-            Ok(r3 != null && Math.Abs(EditorNuevo.TonoDe(r3, 0.5, 4) - 457) < 10, $"exportado con «c00lkidd» queda a {(r3 == null ? 0 : EditorNuevo.TonoDe(r3, 0.5, 4)):0} Hz (el suyo: 457)");
         }
 
         static async Task Pasos(VentanaPanel p)
@@ -216,6 +261,7 @@ namespace Exe.Pruebas
 
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "bajar") { await Bajar(); return; }
                 // los demás medios, por el mismo camino que al soltarlos
                 EditorNuevo.Mostrar(C("dos viejo.avi")); for (int i = 0; i < 60 && await Jn("ED.S.p.items.length") < 2; i++) await Task.Delay(200);
                 for (int i = 0; i < 100 && !await Jb("ED.S.p.medios[1].copia"); i++) await Task.Delay(300);
