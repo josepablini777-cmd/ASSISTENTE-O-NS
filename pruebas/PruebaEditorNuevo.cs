@@ -82,6 +82,55 @@ namespace Exe.Pruebas
             File.WriteAllText(C("letra.srt"), "1\r\n00:00:01,000 --> 00:00:02,500\r\nHola, ¿qué tal?\r\n\r\n2\r\n00:00:03,000 --> 00:00:04,000\r\nSegunda línea\r\n");
         }
 
+        // transiciones de la colección, efectos, capas, letras animadas y sonidos
+        static async Task Extras()
+        {
+            int t0 = Environment.TickCount;
+            // todas las transiciones: compilan, empiezan en el clip A, acaban en el B y cuánto destellan
+            var r = D.Dic(await J(@"const {X,GLT}=ED,c=new OffscreenCanvas(160,90),s=new OffscreenCanvas(8,8),k=s.getContext('2d',{willReadFrequently:true});k.imageSmoothingQuality='high';
+                const lee=()=>{k.globalCompositeOperation='copy';k.drawImage(c,0,0,8,8);const d=k.getImageData(0,0,8,8).data,l=[];for(let i=0;i<256;i+=4)l.push((d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255);return l;},dif=(a,b)=>a.reduce((m,v,i)=>m+Math.abs(v-b[i]),0)/64;
+                const pon=i=>{const q=c.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(i,0,0,160,90);return lee();},A=pon(X.dia()),B=pon(X.noche()),o={malas:[],ini:[],fin:[],quietas:[],rayos:[],n:0};
+                for(const t of GLT){const id='gl:'+t.id;if(!X.pintaTrans(c,id,0)){o.malas.push(t.id);continue;}o.n++;const a=dif(lee(),A);if(a>.04)o.ini.push(t.id+' '+a.toFixed(2));X.pintaTrans(c,id,1);const b=dif(lee(),B);if(b>.04)o.fin.push(t.id+' '+b.toFixed(2));
+                  const u=Array.from({length:64},()=>({e:null,d:0,n:0}));let mov=0;for(let j=0;j<=30;j++){X.pintaTrans(c,id,j/30);const l=lee();if(j==15)mov=Math.min(dif(l,A),dif(l,B));l.forEach((v,i)=>{const q=u[i];if(q.e==null){q.e=v;return;}if(q.d>=0&&v>q.e||q.d<=0&&v<q.e){if(Math.abs(v-q.e)>.1&&!q.d)q.d=Math.sign(v-q.e);if(q.d)q.e=v;}else if(Math.abs(v-q.e)>.1){q.d=-q.d;q.e=v;q.n++;}});}
+                  if(u.filter(q=>q.n>=4).length>=16)o.rayos.push(t.id);if(o.n%15==0)await new Promise(r=>setTimeout(r));}
+                o.rotos=globalThis.__rotos||[];return o;", 590000));
+            string Li(string q) => string.Join(", ", D.Lista(r[q]).Select(x => D.Str(x)));
+            Ok(D.Num(r["n"]) == 477 && Li("malas") == "", $"las 477 transiciones funcionan ({(Environment.TickCount - t0) / 1000} s). Rotas: {Li("malas")}"); L("   no empiezan en A: " + Li("ini")); L("   no acaban en B: " + Li("fin")); L("   destellan: " + Li("rayos")); L("   errores: " + Li("rotos"));
+            Ok(await Jb("!" + new JavaScriptSerializer().Serialize(D.Lista(r["rayos"])) + ".some(i=>!ED.GLT.find(g=>g.id===i).c.includes('rayos'))"), "las que destellan están avisadas con ⚡");
+            var ef = await Js(@"(()=>{const c=new OffscreenCanvas(160,90),m=[];for(const e of ED.EFECTOS)if(!ED.X.pintaEfecto(c,e[0],1))m.push(e[0]);return ED.EFECTOS.length+' efectos. Rotos: '+m.join(', ')+(globalThis.__rotos||[]).join(' | ')})()"); Ok(ef.EndsWith("Rotos: "), ef);
+            foreach (var q in new[] { "transiciones", "efectos" }) File.WriteAllBytes(Path.Combine(Sal, q + ".jpg"), Convert.FromBase64String(D.Str(await J($"return await ED.X.hoja('{q}')", 590000))));
+
+            // en un proyecto de verdad: dos clips, transición de la colección, efecto en un clip, capa encima, letras animadas
+            await J(@"const {S,N,crear}=ED;await ED.guardar();window.ANT=S.p.id;N.cambiar(()=>{S.p.items=[];});const u=S.p.medios.find(m=>m.nombre.startsWith('uno'));const a=ED.anadirMedio(u),b=ED.anadirMedio(u);window.XA=a.id;window.XB=b.id;N.cambiar(()=>{a.dur=3;b.ini=3;b.dur=3;b.filtros={tono:120};});N.elegir(b.id);ED.M.ir(3,false);ED.verPest('transiciones');");
+            await Task.Delay(1200); Ok(await Jn("document.querySelectorAll('#panel .tj').length") == 493, "el panel enseña las 493 transiciones"); await Foto("20_transiciones");
+            await J("const b=document.querySelector('.busca');b.value='cubo';b.dispatchEvent(new Event('input'))"); await Task.Delay(300); int nb = (int)await Jn("document.querySelectorAll('#panel .tj').length"); Ok(nb > 0 && nb < 60, $"buscar «cubo» deja {nb}");
+            double bx = await Jn("document.querySelector('#panel .tj').getBoundingClientRect().left+40"), by = await Jn("document.querySelector('#panel .tj').getBoundingClientRect().top+30"); await Raton("mouseMoved", bx, by, 0, 0); await Task.Delay(700); Ok(await Jb("document.querySelector('.tj canvas.vivo')"), "con el ratón encima se mueve"); await Foto("21_buscar");
+            await Raton("mousePressed", bx, by); await Raton("mouseReleased", bx, by); await Task.Delay(300); Ok(await Jb("ED.N.item(XB).entra.tipo.startsWith('gl:')"), "pulsarla la pone en el corte: " + await Js("ED.X.nombreTrans(ED.N.item(XB).entra.tipo)"));
+            await J("ED.ponerTrans('gl:'+ED.GLT.find(g=>/cube/i.test(g.id)).id);ED.M.ir(3,false)"); await Task.Delay(900); await Foto("22_cubo");
+            await J("const s=ED.S.prefs;s.fav=['gl:'+ED.GLT[3].id];await ED.M.pide('prefs',{json:JSON.stringify(s)})"); Ok(File.Exists(Path.Combine(EditorNuevo.Datos, "prefs.json")) && await Jn("JSON.parse((await ED.M.pide('hola')).prefs).fav.length") == 1, "las favoritas se guardan");
+            await J("ED.N.elegir(XA);ED.M.ir(1,false);ED.verPest('efectos')"); await Task.Delay(900); await Foto("23_efectos"); await J("[...document.querySelectorAll('.tj')].find(b=>b.title==='Lluvia').click()"); Ok(await Jn("ED.N.item(XA).efectos.lluvia") == 70, "un efecto se pone en el clip elegido"); await Task.Delay(700); await Foto("24_lluvia");
+            await J("ED.extras.ver.modo='todo';ED.verPest('efectos');[...document.querySelectorAll('.tj')].find(b=>b.title==='Cinta VHS').click()"); Ok(await Js("ED.N.uno().tipo") == "efecto" && await Jb("ED.S.p.pistas[0].id===ED.N.uno().pista"), "una capa de efecto queda arriba del todo");
+            await J("const {N,crear}=ED;N.cambiar(()=>{const e=N.uno();e.pos=0;e.dur=2;});window.FXI=N.uno().id;ED.M.ir(.2,false);ED.anadirEnCabezal(crear('texto',{texto:'Letras que caen',aEntra:'lluvia',aDur:1,aBucle:'arcoiris',dur:5}));ED.M.ir(.8,false)"); await Task.Delay(900); await Foto("25_capa_y_letras");
+            foreach (var an in new[] { "caer", "grande", "puerta", "borroso", "latigazo", "letras", "salto", "giroletras" }) await J($"ED.N.cambiar(()=>{{ED.N.uno().aEntra='{an}'}});ED.M.ir(.6,false)"); foreach (var an in new[] { "flotar", "latido", "balanceo", "temblar", "girar", "parpadeo", "acercar", "alejar", "pasear", "nervios", "ola" }) await J($"ED.N.cambiar(()=>{{ED.N.uno().aBucle='{an}'}});ED.M.ir(2.2,false)"); await Task.Delay(500); await Foto("26_ola");
+            Ok(await Jb("(()=>{ED.N.elegir(FXI);return document.querySelector('#props').textContent.includes('Cinta VHS')&&!document.querySelector('#props').textContent.includes('Horizontal')})()"), "las propiedades de la capa enseñan su efecto"); await Foto("27_props_capa");
+            await J("ED.verPest('texto')"); await Task.Delay(500); await Foto("28_estilos"); await J("ED.verPest('filtros')"); await Task.Delay(400); await Foto("29_filtros"); await J("ED.verPest('sonidos')"); await Task.Delay(300); await Foto("30_sonidos");
+            int n0 = (int)await Jn("ED.S.p.items.length"); await J("await ED.extras.ponSonido('Golpe',[3]);await ED.extras.ponSonido('Golpe',[4.5])"); Ok(await Jn("ED.S.p.items.length") == n0 + 2 && await Jn("ED.S.p.medios.filter(m=>m.nombre==='Golpe.wav').length") == 1, "un efecto de sonido se crea una vez y se pone dos");
+            var sm = D.Lista(await J("const X2=await import('./sonidos.js'),m=[];for(const n of X2.SONIDOS){const b=await X2.crearSonido(n);let p=0,e=0;const d=b.getChannelData(0);for(const v of d){p=Math.max(p,Math.abs(v));e+=v*v;}if(!(p>.3&&p<=1&&Math.sqrt(e/d.length)>.005&&!d.some(isNaN)))m.push(n+' '+p.toFixed(2));}return m;", 120000)); Ok(sm.Count() == 0, "los sonidos suenan (nivel). Mal: " + string.Join(", ", sm));
+            // exportar con todo eso y comparar
+            await J("ED.N.cambiar(()=>{ED.N.item(XB).entra={tipo:'gl:'+ED.GLT.find(g=>/cube/i.test(g.id)).id,dur:1};ED.N.item(XB).efectos={comic:80};ED.N.item(XB).aBucle='latido'});ED.N.elegir([])"); var car = Path.Combine(Sal, "salida2"); Directory.CreateDirectory(car); File.WriteAllText(Path.Combine(EditorNuevo.Datos, "carpeta.txt"), car);
+            t0 = Environment.TickCount; var ruta = await Js("(await ED.hacer({formato:'mp4',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); Ok(ruta != null, $"se exporta con efectos en {(Environment.TickCount - t0) / 1000.0:0.0} s"); await J("document.querySelector('#tapa').hidden=true"); if (ruta == null) return;
+            foreach (var q in new[] { 0.5, 1.4, 2.8, 3.2, 5.0 })
+            {
+                double q2 = Math.Floor(q * 30) / 30 + 0.001; var png = Path.Combine(Sal, $"fx_{N(q)}.png"); Ff("-ss", N(Math.Max(0, q2 - 0.0165)), "-i", ruta, "-frames:v", "1", png);
+                await J($"ED.M.ir({N(q2)},false)"); await Task.Delay(900); await J($"const {{S}}=ED,c=new OffscreenCanvas(1280,720);ED.pintar(c.getContext('2d'),S.p,S.t,ED.M.fuente,1280/S.p.w);const b=await c.convertToBlob({{type:'image/png'}});await fetch('/'+ED.M.CLAVE+'/captura?n=fx_{N(q)}',{{method:'POST',body:b}})");
+                double dif = Dif(Path.Combine(car, $"fx_{N(q)}.png"), png); Ok(dif < 6, $"con efectos, lo exportado es igual que la vista previa en {q} s ({dif:0.0} de 255)");
+            }
+            Ok(Db(ruta, 3, 3.3, 60) > Db(ruta, 2, 2.9, 60) + 10, "el golpe suena en su sitio");
+            // fluidez al reproducir
+            await J("let n=0;ED.M.ir(0,true);const t=performance.now();await new Promise(ok=>{const f=()=>{n++;performance.now()-t<5500?requestAnimationFrame(f):ok()};f()});window.FL2=n/5.5;ED.M.ir(0,false)"); Ok(await Jn("FL2") > 25, $"con efectos se reproduce a {await Jn("FL2"):0} cuadros/s");
+            await J("const {S,N}=ED;ED.verPest('transiciones');N.elegir([]);[...document.querySelectorAll('#panel button')].find(b=>b.textContent.includes('DISTINTA')).click()"); Ok(await Jb("ED.N.item(XB).entra&&!document.querySelector('#aviso').classList.contains('mal')"), "una al azar en cada corte");
+        }
+
         static async Task Pasos(VentanaPanel p)
         {
             try
@@ -97,6 +146,7 @@ namespace Exe.Pruebas
                 Ok(await Jn("ED.S.p.w") == 1920 && Math.Abs(await Jn("ED.S.p.items[0].dur") - 6) < 0.1, "el proyecto toma la forma del vídeo (16:9, 6 s)");
                 await Task.Delay(1500); await Foto("1_abierto");
 
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 // los demás medios, por el mismo camino que al soltarlos
                 EditorNuevo.Mostrar(C("dos viejo.avi")); for (int i = 0; i < 60 && await Jn("ED.S.p.items.length") < 2; i++) await Task.Delay(200);
                 for (int i = 0; i < 100 && !await Jb("ED.S.p.medios[1].copia"); i++) await Task.Delay(300);
@@ -189,6 +239,7 @@ namespace Exe.Pruebas
                 await J("let n=0,m=0,u=performance.now();ED.M.ir(10,true);const t=performance.now();await new Promise(ok=>{const f=()=>{const q=performance.now();n++;m=Math.max(m,q-u);u=q;q-t<3000?requestAnimationFrame(f):ok()};f()});window.FL=[n/3,m];ED.M.ir(ED.S.t,false)"); L($"   reproduciendo 8 a la vez: {await Jn("FL[0]"):0} cuadros/s, el peor hueco {await Jn("FL[1]"):0} ms"); Ok(await Jn("FL[0]") > 25, "y se reproducen con fluidez");
                 t0 = Environment.TickCount; await J("ED.N.cambiar(()=>ED.S.p.items.forEach(i=>i.dur=6))"); string ocho = await Js("(await ED.hacer({formato:'mp4',w:1920,h:1080,fps:30,calidad:'alta',carpeta:''}))?.ruta"); Ok(ocho != null, $"y se exportan (6 s en {(Environment.TickCount - t0) / 1000.0:0.0} s)"); await J("document.querySelector('#tapa').hidden=true");
 
+                await Extras();
                 // otras skins
                 foreach (var sk in new[] { "SeaDrive", "Kalo" }) if (App.Skins.ContainsKey(sk)) { for (int i = 0; i < 60 && p.Ocupado; i++) await Task.Delay(200); p.AplicarSkin(sk); await Task.Delay(1200); await Foto("13_" + sk); }
                 EditorNuevo.Ventana.Size = new Size(960, 600); await Task.Delay(600); await Foto("14_pequena");

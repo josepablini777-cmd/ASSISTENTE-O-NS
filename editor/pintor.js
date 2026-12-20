@@ -1,6 +1,7 @@
 // EL PINTOR: dibuja el proyecto en un instante. Lo usan IGUAL la vista previa y la exportación (lo que ves = lo que sale).
 // pintar(ctx, p, t, fuente, k): k = píxeles del lienzo por cada píxel del proyecto; fuente(it, t) da { img, w, h } o null.
 import { activos, valor, lim, CURVAS } from './nucleo.js';
+import { mezclar, efecto } from './grafica.js';
 
 export const MEZCLAS = [['source-over', 'Normal'], ['screen', 'Trama (aclara)'], ['multiply', 'Multiplicar'], ['overlay', 'Superponer'], ['lighter', 'Sumar luz'], ['darken', 'Oscurecer'], ['lighten', 'Aclarar'], ['color-dodge', 'Sobreexponer'], ['color-burn', 'Subexponer'], ['hard-light', 'Luz fuerte'], ['soft-light', 'Luz suave'], ['difference', 'Diferencia'], ['exclusion', 'Exclusión'], ['hue', 'Tono'], ['saturation', 'Saturación'], ['color', 'Color'], ['luminosity', 'Luminosidad']];
 export const TRANSICIONES = [['no', 'Ninguna'], ['fundido', 'Fundido'], ['negro', 'A negro'], ['blanco', 'A blanco'], ['izquierda', 'Deslizar ←'], ['derecha', 'Deslizar →'], ['arriba', 'Deslizar ↑'], ['abajo', 'Deslizar ↓'], ['empujar', 'Empujar'], ['barrido', 'Barrido'], ['circulo', 'Círculo'], ['rombo', 'Rombo'], ['persiana', 'Persiana'], ['zoom', 'Zoom'], ['desenfoque', 'Desenfoque'], ['giro', 'Giro'], ['glitch', 'Glitch']];
@@ -14,8 +15,15 @@ export const AJUSTES_RAPIDOS = [
   ['Ninguno', {}], ['Vivo', { saturacion: 145, contraste: 110 }], ['Cine', { contraste: 118, saturacion: 85, calor: 18, vineta: 35 }], ['Frío', { calor: -45, saturacion: 95 }], ['Cálido', { calor: 45, brillo: 104 }],
   ['B y N', { gris: 100, contraste: 115 }], ['Retro', { sepia: 55, contraste: 92, vineta: 45, grano: 35 }], ['VHS', { saturacion: 135, rgb: 30, grano: 45, contraste: 92 }], ['Noche', { brillo: 62, calor: -50, contraste: 120, vineta: 40 }],
   ['Sueño', { brillo: 112, saturacion: 118, desenfoque: 4 }], ['Cyber', { tono: -22, saturacion: 185, contraste: 122, rgb: 14 }], ['Píxel', { pixel: 35, saturacion: 125 }],
+  ['Pastel', { saturacion: 72, brillo: 116, contraste: 84 }], ['Atardecer', { calor: 72, saturacion: 128, contraste: 106, vineta: 22 }], ['Invierno', { calor: -70, saturacion: 72, brillo: 110 }], ['Bosque', { tono: 14, saturacion: 112, calor: -12, contraste: 108 }],
+  ['Drama', { contraste: 142, saturacion: 68, vineta: 55 }], ['Cine negro', { gris: 100, contraste: 152, brillo: 92, vineta: 70, grano: 25 }], ['Foto vieja', { sepia: 85, contraste: 88, brillo: 106, grano: 40, vineta: 50 }], ['Apagado', { saturacion: 45, contraste: 94, brillo: 104 }],
+  ['Explosivo', { saturacion: 200, contraste: 128 }], ['Marciano', { tono: 85, saturacion: 130 }], ['Terror', { brillo: 72, contraste: 138, saturacion: 42, calor: -30, vineta: 75, grano: 30 }], ['Verano', { brillo: 108, saturacion: 138, calor: 25 }],
+  ['Negativo', { invertir: 100 }], ['Rosa', { tono: -38, saturacion: 115, brillo: 108 }], ['Desierto', { calor: 60, saturacion: 78, contraste: 114 }], ['Roto', { rgb: 75, contraste: 120, temblor: 25 }],
 ];
-export const ANIMACIONES = [['no', 'Ninguna'], ['aparecer', 'Aparecer'], ['subir', 'Desde abajo'], ['bajar', 'Desde arriba'], ['izq', 'Desde la izquierda'], ['der', 'Desde la derecha'], ['zoom', 'Zoom'], ['pop', 'Pop'], ['rebote', 'Rebote'], ['girar', 'Girar'], ['maquina', 'Máquina de escribir']];
+export const ANIMACIONES = [['no', 'Ninguna'], ['aparecer', 'Aparecer'], ['subir', 'Desde abajo'], ['bajar', 'Desde arriba'], ['izq', 'Desde la izquierda'], ['der', 'Desde la derecha'], ['zoom', 'Zoom'], ['pop', 'Pop'], ['rebote', 'Rebote'], ['girar', 'Girar'], ['caer', 'Caer y rebotar'], ['grande', 'De grande a normal'], ['puerta', 'Abrirse de lado'], ['borroso', 'Desenfocado'], ['latigazo', 'Latigazo'], ['maquina', 'Máquina de escribir'], ['letras', 'Letra a letra'], ['lluvia', 'Letras que caen'], ['salto', 'Letras que saltan'], ['giroletras', 'Letras girando']];
+export const SOLO_TEXTO = ['maquina', 'letras', 'lluvia', 'salto', 'giroletras', 'ola', 'arcoiris', 'nervios'];
+// lo que hace todo el rato
+export const BUCLES = [['no', 'Nada'], ['flotar', 'Flotar'], ['latido', 'Latir'], ['balanceo', 'Balancearse'], ['temblar', 'Temblar'], ['girar', 'Dar vueltas'], ['parpadeo', 'Aparecer y desaparecer'], ['acercar', 'Acercarse poco a poco'], ['alejar', 'Alejarse poco a poco'], ['pasear', 'Pasear de lado a lado'], ['ola', 'Letras en ola'], ['arcoiris', 'Letras arcoíris'], ['nervios', 'Letras nerviosas']];
 export const FORMAS = [['rect', 'Rectángulo'], ['circulo', 'Círculo'], ['triangulo', 'Triángulo'], ['estrella', 'Estrella'], ['corazon', 'Corazón'], ['flecha', 'Flecha'], ['hexagono', 'Hexágono'], ['rombo', 'Rombo'], ['bocadillo', 'Bocadillo'], ['linea', 'Línea']];
 export const MASCARAS = [['no', 'Ninguna'], ['rect', 'Rectángulo'], ['redondo', 'Esquinas redondas'], ['circulo', 'Círculo'], ['corazon', 'Corazón'], ['estrella', 'Estrella'], ['rombo', 'Rombo'], ['mitad', 'Mitad'], ['cine', 'Banda de cine']];
 
@@ -110,10 +118,11 @@ export function caja(it, p, t, dim) {
 
 // ---------- animaciones de entrada y salida ----------
 function animar(it, tl) {
-  const m = { a: 1, dx: 0, dy: 0, e: 1, r: 0, letras: 1 }, d = Math.min(it.aDur || 0.4, it.dur / 2);
+  const m = { a: 1, dx: 0, dy: 0, e: 1, ex: 1, r: 0, des: 0, letras: 1, porLetra: null, bucle: null }, d = Math.min(it.aDur || 0.4, it.dur / 2);
   const una = (tipo, x) => {
     if (!tipo || tipo === 'no' || x >= 1) return;
     x = lim(x, 0, 1); const s = CURVAS.sale(x);
+    if (['letras', 'lluvia', 'salto', 'giroletras'].includes(tipo)) { m.porLetra = { tipo, x }; return; }
     if (tipo !== 'maquina' && tipo !== 'rebote') m.a *= Math.min(1, x * 2);
     switch (tipo) {
       case 'subir': m.dy += (1 - s) * 220; break; case 'bajar': m.dy -= (1 - s) * 220; break;
@@ -121,9 +130,19 @@ function animar(it, tl) {
       case 'zoom': m.e *= 0.3 + 0.7 * s; break; case 'pop': m.e *= Math.max(0, 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2); break;
       case 'rebote': m.dy -= (1 - CURVAS.rebote(x)) * 420; m.a *= Math.min(1, x * 6); break;
       case 'girar': m.r += (1 - s) * -180; m.e *= 0.2 + 0.8 * s; break; case 'maquina': m.letras = Math.min(m.letras, x); break;
+      case 'caer': m.dy -= (1 - CURVAS.rebote(x)) * 900; break; case 'grande': m.e *= 1 + (1 - s) * 2.5; break; case 'puerta': m.ex *= Math.max(0.001, s); break;
+      case 'borroso': m.des += (1 - s) * 50; break; case 'latigazo': m.dx += (1 - s) * 1600; m.des += (1 - s) * 35; break;
     }
   };
-  una(it.aEntra, tl / d); una(it.aSale, (it.dur - tl) / d); return m;
+  una(it.aEntra, tl / d); una(it.aSale, (it.dur - tl) / d);
+  switch (it.aBucle) {
+    case 'flotar': m.dy += Math.sin(tl * 2.2) * 16; break; case 'latido': { const p = (tl * 1.2) % 1; m.e *= 1 + 0.12 * Math.exp(-p * 6) + 0.07 * (p > 0.2 ? Math.exp(-(p - 0.2) * 9) : 0); break; }
+    case 'balanceo': m.r += Math.sin(tl * 2.6) * 7; break; case 'girar': m.r += tl * 90; break; case 'parpadeo': m.a *= 0.5 + 0.5 * Math.cos(tl * 4); break;
+    case 'temblar': { const f = Math.floor(tl * 20); m.dx += (azar(f) - 0.5) * 14; m.dy += (azar(f + 31) - 0.5) * 14; m.r += (azar(f + 67) - 0.5) * 2; break; }
+    case 'acercar': m.e *= 1 + 0.25 * lim(tl / it.dur, 0, 1); break; case 'alejar': m.e *= 1.25 - 0.25 * lim(tl / it.dur, 0, 1); break; case 'pasear': m.dx += Math.sin(tl * 1.4) * 120; break;
+    case 'ola': case 'arcoiris': case 'nervios': m.bucle = { tipo: it.aBucle, t: tl }; break;
+  }
+  return m;
 }
 // lo que hace una transición con cada uno de los dos clips (el que sale y el que llega)
 function modTransicion(tr, p) {
@@ -166,12 +185,27 @@ function lienzoGrano() {
   c.putImageData(d, 0, 0); return grano;
 }
 
+const SEG = new Intl.Segmenter('es', { granularity: 'grapheme' });
 function pintarTexto(c, it, p, m) {
   const q = maquetar(it, p), quedan = m.letras < 1 ? Math.ceil(q.lineas.join('').length * m.letras) : Infinity;
   if (it.caja) { const g = it.cajaMargen; c.save(); c.globalAlpha *= it.cajaOpac; c.fillStyle = it.cajaColor; c.beginPath(); c.roundRect(-q.w / 2 - g, -q.h / 2 - g, q.w + g * 2, q.h + g * 2, it.cajaRadio); c.fill(); c.restore(); }
   c.font = letra(it); c.letterSpacing = (it.espaciado || 0) + 'px'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
+  // letra a letra: cada una con su sitio, su giro y su transparencia
+  const PL = m.porLetra, BU = m.bucle, nt = PL || BU ? [...SEG.segment(q.lineas.join(''))].length : 0;
+  const letras = f => {
+    let i = 0; c.textAlign = 'center';
+    q.lineas.forEach((l, j) => {
+      const x0 = it.alinear === 'left' ? -q.w / 2 : it.alinear === 'right' ? q.w / 2 - q.anchos[j] : -q.anchos[j] / 2, y = -q.h / 2 + q.alto * (j + 0.5);
+      for (const { segment: s, index } of SEG.segment(l)) {
+        const a = c.measureText(l.slice(0, index)).width, w = c.measureText(s).width, n = i++; if (!s.trim()) continue; let dx = 0, dy = 0, r = 0, al = 1, e = 1;
+        if (PL) { const z = lim(PL.x * (1 + nt * 0.12) * 1.6 - n * 0.12 * 1.6, 0, 1), u = CURVAS.sale(z); al = Math.min(1, z * 2.5); if (PL.tipo === 'letras') dy = (1 - u) * it.tam * 0.6; else if (PL.tipo === 'lluvia') dy = -(1 - CURVAS.rebote(z)) * it.tam * 3; else if (PL.tipo === 'salto') { e = Math.max(0, 1 + 2.7 * (z - 1) ** 3 + 1.7 * (z - 1) ** 2); dy = -Math.sin(z * Math.PI) * it.tam * 0.5; } else { r = (1 - u) * -2.5; e = 0.2 + 0.8 * u; } if (al <= 0) continue; }
+        if (BU?.tipo === 'ola') dy += Math.sin(BU.t * 5 - n * 0.55) * it.tam * 0.16; else if (BU?.tipo === 'nervios') { const k = Math.floor(BU.t * 14); dx += (azar(k + n * 7) - 0.5) * it.tam * 0.09; dy += (azar(k + n * 13) - 0.5) * it.tam * 0.12; r += (azar(k + n * 3) - 0.5) * 0.18; } else if (BU?.tipo === 'arcoiris') { c.fillStyle = `hsl(${((BU.t * 120 - n * 22) % 360 + 360) % 360} 100% 62%)`; }
+        c.save(); c.globalAlpha *= al; c.translate(x0 + a + w / 2 + dx, y + dy); if (r) c.rotate(r); if (e !== 1) c.scale(Math.max(e, 0.001), Math.max(e, 0.001)); f(s, 0, 0); c.restore();
+      }
+    });
+  };
   const linea = f => {
-    let n = quedan;
+    if (nt) return letras(f); let n = quedan;
     q.lineas.forEach((l, i) => {
       if (n <= 0) return; const s = n === Infinity ? l : l.slice(0, n); n -= l.length;
       f(s, it.alinear === 'left' ? -q.w / 2 : it.alinear === 'right' ? q.w / 2 - q.anchos[i] : -q.anchos[i] / 2, -q.h / 2 + q.alto * (i + 0.5));
@@ -196,7 +230,8 @@ function pintarMedio(c, it, p, f, des, rgbExtra, t) {
     if (g) { img = g; iw = g.width; ih = g.height; }
   }
   const sx = r.i * iw, sy = r.a * ih, sw = iw * (1 - r.i - r.d), sh = ih * (1 - r.a - r.b);
-  if (!(ma || fl.vineta || fl.grano || fl.pixel || fl.calor || rgb > 0)) { c.filter = textoFiltro(fl, des, k); c.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h); c.filter = 'none'; return; }
+  const fx = Object.entries(it.efectos || {}).filter(x => x[1] > 0);
+  if (!(ma || fx.length || fl.vineta || fl.grano || fl.pixel || fl.calor || rgb > 0)) { c.filter = textoFiltro(fl, des, k); c.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h); c.filter = 'none'; return; }
   // con máscara o efectos: se pinta aparte, a la resolución justa, y luego se pone en su sitio
   const z = Math.min(k, 4096 / Math.max(w, h)), lw = Math.max(2, Math.round(w * z)), lh = Math.max(2, Math.round(h * z)), a = capa('a', lw, lh), x = a.ctx, filtro = textoFiltro(fl, des, z);
   if (fl.pixel > 0) {
@@ -224,6 +259,7 @@ function pintarMedio(c, it, p, f, des, rgbExtra, t) {
     y.globalCompositeOperation = 'destination-in'; y.drawImage(a, 0, 0); x.drawImage(b, 0, 0); x.globalAlpha = 1;
   }
   if (fl.vineta > 0) { x.globalCompositeOperation = 'source-atop'; const g = x.createRadialGradient(lw / 2, lh / 2, Math.min(lw, lh) * 0.3, lw / 2, lh / 2, Math.hypot(lw, lh) / 2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${fl.vineta / 100})`); x.fillStyle = g; x.fillRect(0, 0, lw, lh); }
+  for (const [id, f2] of fx) { const g = efecto(id, a, t - it.pos, f2 / 100, lw, lh); if (g) { x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.drawImage(g, 0, 0); } }
   if (ma) {
     const b = capa('masc', lw, lh), y = b.ctx, q = ma.tam ?? 0.8, cuad = ['circulo', 'corazon', 'estrella', 'rombo'].includes(ma.tipo), rec = ma.tipo === 'rect' || ma.tipo === 'redondo';
     const mw = cuad ? Math.min(lw, lh) * q : rec ? lw * q : lw, mh = cuad ? mw : rec ? lh * q : lh;
@@ -245,7 +281,29 @@ export function pintar(c, p, t, fuente, k) {
     b.ctx.drawImage(f.img, (b.width - f.w * q) / 2, (b.height - f.h * q) / 2, f.w * q, f.h * q);
     c.save(); c.filter = `blur(${(p.fondo.desenfoque * k).toFixed(1)}px) brightness(75%)`; if (a.tr && !a.tr.sale) c.globalAlpha = a.tr.x; c.drawImage(b, -g, -g, p.w + g * 2, p.h + g * 2); c.restore();
   }
-  for (const { it, tr } of l) {
+  const W = Math.max(2, Math.round(p.w * k)), H = Math.max(2, Math.round(p.h * k)); let sale = null;
+  const encima = (img, mez, al = 1) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = al; c.globalCompositeOperation = mez || 'source-over'; c.drawImage(img, 0, 0); c.restore(); };
+  for (let i = 0; i < l.length; i++) {
+    const a = l[i], { it, tr, pi } = a;
+    if (it.tipo === 'efecto') { capaEfecto(c, it, t, W, H, encima); continue; }
+    if (!tr?.tipo.startsWith('gl:')) { elemento(c, p, a, t, fuente, k); continue; }
+    // transición de la colección: cada clip se pinta entero aparte y la gráfica los mezcla
+    const z = capa(tr.sale ? 'glA' : 'glB', W, H); z.ctx.setTransform(k, 0, 0, k, 0, 0); z.ctx.imageSmoothingQuality = 'high';
+    elemento(z.ctx, p, { it: it.mezcla === 'source-over' ? it : { ...it, mezcla: 'source-over' }, pi, tr: null }, t, fuente, k); const s = l[i + 1];
+    if (tr.sale && s && s.pi === pi && s.tr && !s.tr.sale && s.tr.tipo === tr.tipo) { sale = { pi, z }; continue; }
+    const A = tr.sale ? z : sale?.pi === pi ? sale.z : null, B = tr.sale ? null : z, r = mezclar(tr.tipo, A, B, lim(tr.x, 0, 1), W, H); sale = null;
+    if (r) encima(r, it.mezcla); else if (tr.x < 0.5 ? A : B) encima(tr.x < 0.5 ? A : B, it.mezcla);
+  }
+}
+// una capa de efecto: cambia todo lo que tiene debajo
+function capaEfecto(c, it, t, W, H, encima) {
+  const tl = t - it.pos, sua = it.aDur || 0, al = lim(valor(it, 'opac', tl), 0, 1) * (it.aEntra === 'aparecer' && sua ? lim(tl / sua, 0, 1) : 1) * (it.aSale === 'aparecer' && sua ? lim((it.dur - tl) / sua, 0, 1) : 1); if (al < 0.003) return;
+  const z = capa('fx', W, H); let r = null; z.ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H);
+  for (const [id, f] of Object.entries(it.efectos || {})) if (f > 0) { const g = efecto(id, z, tl, f / 100, W, H); if (g) { r = z; z.ctx.globalCompositeOperation = 'copy'; z.ctx.drawImage(g, 0, 0); } }
+  if (r) encima(r, 'source-over', al);
+}
+function elemento(c, p, { it, tr }, t, fuente, k) {
+  {
     const tl = t - it.pos, m = modTransicion(tr, p), an = animar(it, tl), op = lim(valor(it, 'opac', tl), 0, 1) * m.a * an.a;
     if (op > 0.002) {
       c.save(); if (m.clip) { c.beginPath(); m.clip(c); c.clip(); }
@@ -253,7 +311,7 @@ export function pintar(c, p, t, fuente, k) {
       if (tb) { const fr = Math.floor(t * 18); dx += (azar(fr) - 0.5) * tb * 0.8; dy += (azar(fr + 40) - 0.5) * tb * 0.8; r += (azar(fr + 80) - 0.5) * tb * 0.04; }
       c.globalAlpha = op; c.globalCompositeOperation = it.mezcla || 'source-over';
       c.translate(p.w / 2 + valor(it, 'x', tl) + dx, p.h / 2 + valor(it, 'y', tl) + dy); if (r) c.rotate(r * Math.PI / 180);
-      const e = Math.max(0.001, valor(it, 'esc', tl) * m.e * an.e); c.scale(e * (it.voltH ? -1 : 1), e * (it.voltV ? -1 : 1));
+      const e = Math.max(0.001, valor(it, 'esc', tl) * m.e * an.e); m.des += an.des; c.scale(e * an.ex * (it.voltH ? -1 : 1), e * (it.voltV ? -1 : 1));
       if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an) : pintarForma(c, it); }
       else { const f = fuente(it, t); if (f) pintarMedio(c, it, p, f, m.des, m.rgb, t); }
       c.restore();

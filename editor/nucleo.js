@@ -93,6 +93,7 @@ export function nuevaPista(tipo, indice = null) {
 export function buscarPista(it, a, preferida = null) {
   const salvo = new Set([it.id]), pref = preferida && pista(preferida);
   if (pref && acepta(pref, it) && ((pref.principal && S.p.seguido) || libre(pref.id, a, a + it.dur, salvo))) return pref.id;
+  if (it.tipo === 'efecto') { const x = S.p.pistas.find(q => q.tipo === 'visual'); return x && !x.principal && !x.bloqueada && libre(x.id, a, a + it.dur, salvo) ? x.id : nuevaPista('visual').id; }   // arriba del todo: cambia lo de abajo
   const l = S.p.pistas.filter(x => acepta(x, it) && !x.principal);
   if (it.tipo === 'video' || it.tipo === 'imagen') l.reverse();     // los vídeos, cerca de la principal; los textos, arriba
   for (const x of l) if (libre(x.id, a, a + it.dur, salvo)) return x.id;
@@ -103,7 +104,9 @@ export function buscarPista(it, a, preferida = null) {
 export function crear(tipo, extra = {}) {
   const it = { id: uid(), tipo, pista: null, pos: 0, dur: 3, ini: 0, vel: 1, vol: 1, voz: 'normal', tono: true, fEntra: 0, fSale: 0, claves: {} };
   if (tipo !== 'audio') Object.assign(it, { x: 0, y: 0, esc: 1, rot: 0, opac: 1, mezcla: 'source-over', filtros: {} });
-  if (tipo === 'video' || tipo === 'imagen') Object.assign(it, { ajuste: 'dentro', recorte: { i: 0, a: 0, d: 0, b: 0 }, mascara: { tipo: 'no', tam: 0.8, borde: 0, inv: false }, voltH: false, voltV: false, aEntra: 'no', aSale: 'no', aDur: 0.5 });
+  if (tipo === 'video' || tipo === 'imagen') Object.assign(it, { ajuste: 'dentro', recorte: { i: 0, a: 0, d: 0, b: 0 }, mascara: { tipo: 'no', tam: 0.8, borde: 0, inv: false }, voltH: false, voltV: false, efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
+  if (tipo === 'efecto') Object.assign(it, { efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
+  if (tipo !== 'audio') it.aBucle = 'no';
   if (tipo === 'texto') Object.assign(it, {
     texto: 'Tu texto', fuente: 'Arial', tam: 90, negrita: true, cursiva: false, color: '#ffffff', alinear: 'center', ancho: 0.9,
     espaciado: 0, interlinea: 1.15, bordeColor: '#000000', bordeAncho: 8, sombra: 0, sombraColor: '#000000',

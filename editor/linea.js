@@ -2,6 +2,7 @@
 // puntos de arriba para los fundidos, cuadro de selección, imán, zoom con Ctrl+rueda y menús con el botón derecho.
 import { S, on, emite, lim, reloj, item, pista, principal, medio, fin, total, dePista, elegir, cambiar, apuntar, desapuntarSiIgual, empaquetar, libre, acepta, buscarPista, nuevaPista, sitioPrincipal, durMedio, vecinoIzq, ventana, esMedio, elegidos, ponerMedio, cortarEn } from './nucleo.js';
 import { ir, dir, CLAVE, imagen } from './motor.js';
+import { efectoDe } from './grafica.js';
 
 const CAB = 128, REG = 26; let cv, cx, W = 0, H = 0, dpr = 1, tira = null; export const V = { pps: 60, sx: 0, sy: 0, arr: null, encima: null }; let col = {}, sucio = true;
 export const repintar = () => { sucio = true; };
@@ -77,7 +78,7 @@ function dibujar() {
 }
 function elemento(c, it, x, y, w, h) {
   const m = it.medio && medio(it.medio), sel = S.sel.has(it.id); c.beginPath(); c.roundRect(x + 0.5, y + 1, Math.max(2, w - 1), h - 2, 4); c.save(); c.clip();
-  c.fillStyle = it.tipo === 'texto' ? col.texto : it.tipo === 'forma' ? col.forma : it.tipo === 'audio' ? col.audio : col.video; c.fillRect(x, y, w, h);
+  c.fillStyle = it.tipo === 'texto' ? col.texto : it.tipo === 'forma' ? col.forma : it.tipo === 'efecto' ? col.efecto : it.tipo === 'audio' ? col.audio : col.video; c.fillRect(x, y, w, h);
   const x0 = Math.max(CAB, x), x1 = Math.min(W, x + w), hOnda = it.tipo === 'audio' ? h - 2 : it.tipo === 'video' && m?.audio && h > 54 ? 18 : 0, hf = h - hOnda;
   if (it.tipo === 'video' && m && !m.roto) {
     const t = laTira(m); if (t) { const n = Math.max(1, Math.round(t.width / 96)), fw = hf * 96 / 54; for (let q = Math.floor((x0 - x) / fw); x + q * fw < x1; q++) { const s = it.ini + ((q + 0.5) * fw / V.pps) * it.vel, k = lim(Math.floor(s / m.dur * n), 0, n - 1); c.drawImage(t, k * 96, 0, 96, 54, x + q * fw, y, fw + 0.5, hf); } }
@@ -89,8 +90,8 @@ function elemento(c, it, x, y, w, h) {
   // fundidos del sonido
   if (esMedio(it) && m?.audio) { c.fillStyle = 'rgba(0,0,0,.5)'; const fa = it.fEntra * V.pps, fb = it.fSale * V.pps, yy = y + hf * (it.tipo === 'audio' ? 0 : 1), ya = it.tipo === 'audio' ? y : y + hf; if (fa > 1) { c.beginPath(); c.moveTo(x, ya); c.lineTo(x + fa, ya); c.lineTo(x, y + h); c.fill(); } if (fb > 1) { c.beginPath(); c.moveTo(x + w, ya); c.lineTo(x + w - fb, ya); c.lineTo(x + w, y + h); c.fill(); } }
   // nombre y etiquetas
-  const et = [it.tipo === 'texto' ? 'T  ' + it.texto.replace(/\n/g, ' ') : it.tipo === 'forma' ? '◆ ' + it.forma : m?.nombre ?? '¿?']; if (m?.falta) et.unshift('⚠ FALTA'); if (m?.preparando) et.unshift('⏳'); if (it.vel !== 1) et.push(+it.vel.toFixed(2) + 'x'); if (esMedio(it) && m?.audio) { if (it.vol === 0 && !it.claves.vol) et.push('🔇'); else if (it.vol !== 1) et.push(Math.round(it.vol * 100) + '%'); } if (it.voz === 'sinvoz') et.push('SIN VOZ'); if (it.voz === 'solovoz') et.push('SOLO VOZ'); if (it.filtros && Object.keys(it.filtros).length) et.push('fx');
-  if (w > 24) { c.font = '10px Arial'; let tx = Math.max(x, CAB) + 5; for (const e of et) { const q = Math.min(c.measureText(e).width, x + w - tx - 8); if (q < 8) break; if (it.tipo !== 'texto' && it.tipo !== 'forma') { c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(tx - 2, y + 3, q + 4, 13); } c.fillStyle = '#fff'; c.fillText(e, tx, (it.tipo === 'texto' || it.tipo === 'forma') ? y + h / 2 : y + 10, q); tx += q + 7; } }
+  const et = [it.tipo === 'texto' ? 'T  ' + it.texto.replace(/\n/g, ' ') : it.tipo === 'forma' ? '◆ ' + it.forma : it.tipo === 'efecto' ? '✨ ' + Object.keys(it.efectos || {}).map(k => efectoDe.get(k)?.n || k).join(' + ') : m?.nombre ?? '¿?']; if (m?.falta) et.unshift('⚠ FALTA'); if (m?.preparando) et.unshift('⏳'); if (it.vel !== 1) et.push(+it.vel.toFixed(2) + 'x'); if (esMedio(it) && m?.audio) { if (it.vol === 0 && !it.claves.vol) et.push('🔇'); else if (it.vol !== 1) et.push(Math.round(it.vol * 100) + '%'); } if (it.voz === 'sinvoz') et.push('SIN VOZ'); if (it.voz === 'solovoz') et.push('SOLO VOZ'); if (it.medio && (Object.keys(it.filtros || {}).length || Object.keys(it.efectos || {}).length)) et.push('fx');
+  if (w > 24) { c.font = '10px Arial'; let tx = Math.max(x, CAB) + 5; for (const e of et) { const q = Math.min(c.measureText(e).width, x + w - tx - 8); if (q < 8) break; if (it.medio) { c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(tx - 2, y + 3, q + 4, 13); } c.fillStyle = '#fff'; c.fillText(e, tx, !it.medio ? y + h / 2 : y + 10, q); tx += q + 7; } }
   c.restore(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#fff' : col.bordeItem; c.beginPath(); c.roundRect(x + 0.5, y + 1, Math.max(2, w - 1), h - 2, 4); c.stroke();
   if (sel) { c.fillStyle = '#fff'; if (w > 16) { c.fillRect(x + 1, y + h * 0.25, 3, h * 0.5); c.fillRect(x + w - 4, y + h * 0.25, 3, h * 0.5); } if (esMedio(it) && m?.audio && w > 50) for (const q of [x + it.fEntra * V.pps, x + w - it.fSale * V.pps]) { c.beginPath(); c.arc(lim(q, x + 6, x + w - 6), y + 5, 4, 0, 7); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1; c.stroke(); } }
   const ks = new Set(); for (const l of Object.values(it.claves || {})) for (const k of l) ks.add(Math.round(k.t * 100) / 100); for (const k of ks) { const q = x + k * V.pps, yy = y + h - 7; c.fillStyle = Math.abs(S.t - it.pos - k) < 0.02 ? '#fff' : '#ffd21e'; c.beginPath(); c.moveTo(q, yy - 4); c.lineTo(q + 4, yy); c.lineTo(q, yy + 4); c.lineTo(q - 4, yy); c.fill(); }

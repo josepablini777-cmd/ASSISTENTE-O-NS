@@ -177,12 +177,13 @@ namespace Exe
                         var ult = new DirectoryInfo(Proyectos).GetFiles("*.json").OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
                         return new Dictionary<string, object>
                         {
-                            ["tema"] = TemaJs(), ["puertas"] = puertas, ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
+                            ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
                             ["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }),
                             ["medios"] = p.Length > 0 ? await Registrar(p) : null
                         };
                     }
                 case "listo": listo = true; return null;
+                case "prefs": File.WriteAllText(Path.Combine(Datos, "prefs.json"), S("json")); return null;
                 case "error": App.Log("editor página", new Exception(S("texto"))); return null;
                 case "elegir":
                     using (var o = new OpenFileDialog { Title = "Añadir al proyecto", Multiselect = true, Filter = "Vídeos, música e imágenes|*" + string.Join(";*", VentanaPanel.ExtVideo.Concat(VentanaPanel.ExtAudio).Concat(Medio.Imagenes).Concat(new[] { ".gif" })) + "|Todos los archivos|*.*" })
@@ -522,6 +523,12 @@ namespace Exe
                         var ms = new MemoryStream(); await q.InputStream.CopyToAsync(ms); long pos = long.Parse(q.QueryString["pos"], Inv);
                         lock (Cerrojo) { if (trozos == null) { r.StatusCode = 409; return; } trozos.Position = pos; ms.Position = 0; ms.CopyTo(trozos); }
                         r.StatusCode = 204; return;
+                    }
+                case "sonido" when q.HttpMethod == "POST":   // un efecto de sonido hecho en la página: se guarda una vez y se reutiliza
+                    {
+                        var sal = Path.Combine(Sub("sonidos"), Nombre(q.QueryString["n"]) + ".wav"); var ms = new MemoryStream(); await q.InputStream.CopyToAsync(ms);
+                        if (!File.Exists(sal)) { var tmp = sal + "." + Guid.NewGuid().ToString("N") + ".tmp"; File.WriteAllBytes(tmp, ms.ToArray()); try { File.Move(tmp, sal); } catch (IOException) { File.Delete(tmp); } }
+                        var b = Encoding.UTF8.GetBytes(Js.Serialize(Uno(sal))); r.ContentType = "application/json; charset=utf-8"; r.ContentLength64 = b.Length; await r.OutputStream.WriteAsync(b, 0, b.Length); return;
                     }
                 case "foto" when q.HttpMethod == "POST":
                 case "captura" when q.HttpMethod == "POST":
