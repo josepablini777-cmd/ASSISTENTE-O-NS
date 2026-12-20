@@ -142,7 +142,7 @@ namespace Exe
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
             m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
-            m.Items.Add("Editor", null, (s, e) => Seguro(() => Editor.Mostrar()));
+            m.Items.Add("Editor", null, (s, e) => Seguro(() => EditorNuevo.Mostrar()));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
             m.Items.Add("Browser integrado (YouTube sin anuncios)", null, (s, e) => Seguro(YouTube.Mostrar));

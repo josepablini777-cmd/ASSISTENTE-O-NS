@@ -204,4 +204,6 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 
 ---
 
+**Editor de vídeo:** lee y escribe MP4 con [Mediabunny](https://mediabunny.dev) (licencia MPL-2.0, en `editor/lib`) y mezcla el sonido con ffmpeg. Gracias a [OpenCut](https://github.com/OpenCut-app/OpenCut) (MIT), de cuyo diseño salieron varias ideas.
+
 Proyecto de fans sin ánimo de lucro. Los personajes pertenecen a sus autores. La lista completa de créditos de cada skin está en el [c00lgui original](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS-legacy#readme).

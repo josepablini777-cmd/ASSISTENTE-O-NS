@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Editor de vídeo</title><link rel="stylesheet" href="editor.css"></head>
+<body>
+<header id="cab">
+  <h1>Editor de vídeo</h1><span id="skin"></span>
+  <input id="nombre" spellcheck="false" title="Nombre del proyecto"><span id="guardado"></span>
+  <i class="hueco"></i>
+  <button id="bProyectos">PROYECTOS</button><button id="bMenu">MENÚ ▾</button><button id="bExportar" class="fuerte">EXPORTAR</button>
+  <button id="bMin" class="vent" title="Minimizar">—</button><button id="bMax" class="vent" title="Agrandar">▢</button><button id="bCerrar" class="vent" title="Cerrar">✕</button>
+</header>
+<main>
+  <nav id="pest"></nav>
+  <section id="izq"><div id="panel"></div></section>
+  <div class="divide v" data-d="izq"></div>
+  <section id="centro">
+    <div id="escena"><div id="marco"><canvas id="vista"></canvas><canvas id="mandos"></canvas></div></div>
+    <div id="repro">
+      <span id="hora">0:00.00</span><span id="dura">/ 0:00.00</span><i class="hueco"></i>
+      <button data-a="inicio" title="Al principio (Inicio)">⏮</button><button data-a="atras" title="Un fotograma atrás (←)">◀</button>
+      <button data-a="tocar" id="bTocar" class="fuerte" title="Reproducir (espacio)">▶</button>
+      <button data-a="alante" title="Un fotograma adelante (→)">▶︎❙</button><button data-a="final" title="Al final (Fin)">⏭</button>
+      <i class="hueco"></i><canvas id="vu" width="70" height="8"></canvas><input type="range" id="volVista" min="0" max="1" step="0.01" value="1" title="Volumen de la vista previa">
+      <button data-a="guias" id="bGuias" title="Guías: centro, tercios y zona segura">▦</button><button data-a="grande" title="Vista previa grande (F)">⛶</button>
+    </div>
+  </section>
+  <div class="divide v" data-d="der"></div>
+  <section id="der"><div id="props"></div></section>
+</main>
+<div class="divide h" data-d="linea"></div>
+<div id="herr">
+  <button data-a="deshacer" title="Deshacer (Ctrl+Z)">↶</button><button data-a="rehacer" title="Rehacer (Ctrl+Y)">↷</button><b></b>
+  <button data-a="cortar" title="Cortar por el cabezal (S)">✂ CORTAR</button><button data-a="quitaIzq" title="Quitar lo de antes del cabezal (Q)">⇤ ANTES</button><button data-a="quitaDer" title="Quitar lo de después del cabezal (W)">DESPUÉS ⇥</button><button data-a="borrar" title="Borrar (Supr)">BORRAR</button><b></b>
+  <button data-a="texto" title="Añadir texto (T)">T TEXTO</button><button data-a="marca" title="Poner o quitar una marca (M)">⚑</button>
+  <span id="estado"></span>
+  <button data-a="iman" id="bIman" title="Imán: se pega a los bordes (N)">IMÁN</button><button data-a="seguido" id="bSeguido" title="VÍDEO 1 sin huecos: sus clips van siempre seguidos">SIN HUECOS</button><b></b>
+  <button data-a="menos" title="Alejar (Ctrl+rueda)">−</button><input type="range" id="zoom" min="-1" max="1" step="0.001"><button data-a="mas" title="Acercar (Ctrl+rueda)">+</button><button data-a="verTodo" title="Ver todo (Mayús+Z)">VER TODO</button>
+</div>
+<canvas id="linea" tabindex="0"></canvas>
+<div id="menu" hidden></div><div id="tapa" hidden><div id="caja"></div></div><div id="aviso"></div><div id="suelta"><div>SUELTA AQUÍ</div></div>
+<script type="module" src="app.js"></script>
+</body></html>

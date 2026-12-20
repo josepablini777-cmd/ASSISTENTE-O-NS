@@ -39,7 +39,7 @@ namespace Exe
                 case "descargador": Descargador.Mostrar(); return "Descargador de vídeos abierto. Pega un enlace y dale a DESCARGAR.";
                 case "torrent": Torrent.Mostrar(); return "Torrents: pega un enlace magnet o suelta un .torrent. Úsalo para cosas legales.";
                 case "musica": Musica.Mostrar(); return Musica.Sonando ? "Ahí tienes el reproductor. Sigue sonando lo tuyo." : "Reproductor de música abierto. Elige una carpeta y dale al ▶.";
-                case "editor": Editor.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
+                case "editor": EditorNuevo.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
                 case "fondos": Fondo.Mostrar(); return "Fondo animado: elige un GIF o un vídeo y ponlo detrás de los iconos del escritorio.";
                 case "escaner": Escaner.Mostrar(); return "Escáner de virus abierto. Arrastra archivos o carpetas: los mira el antivirus de Windows y VirusTotal (solo la huella).";
                 case "dns": SinAnuncios.Mostrar(); return "Anti-anuncios para todo el PC: elige uno y Windows te pedirá permiso. COMO ESTABA lo deshace.";
@@ -87,7 +87,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo })
+            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
@@ -324,7 +324,7 @@ namespace Exe
         public static void Recolorear()
         {
             var viejo = a; var txtV = Txt; var fondoV = fondo; bool aeroV = aero == true;
-            Calcular();
+            Calcular(); EditorNuevo.Recolorear();
             var vent = Herramientas.Ventanas.Where(w => !w.IsDisposed).ToList();
             if (vent.Count == 0) return;
             bool mismoFondo = fondoV == null || fondoV.Value.ToArgb() == fondo.Value.ToArgb();
@@ -484,7 +484,7 @@ namespace Exe
     }
 
     // qué es un archivo según ffprobe: Tipo "video"/"audio"/"imagen" ("" si nada), Dur, W, H, Fps, VCod, ACod, Tam, Error
-    public class MedioInfo { public string Tipo = "", VCod = "", ACod = "", Error = ""; public double Dur, Fps; public int W, H; public long Tam; }
+    public class MedioInfo { public string Tipo = "", VCod = "", ACod = "", Error = ""; public double Dur, Fps; public int W, H, Giro; public long Tam; }
     public static class Medio
     {
         public static readonly string[] Imagenes = { ".png", ".jpg", ".jpeg", ".jfif", ".webp", ".bmp", ".ico", ".tif", ".tiff" };   // $TalImagenes (el GIF cuenta como vídeo)
@@ -495,7 +495,7 @@ namespace Exe
             var fp = Motor.Fp; if (fp == "") { info.Error = "falta ffprobe"; return info; }
             try
             {
-                var psi = new ProcessStartInfo(fp, Util.Args(new[] { "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate:stream_disposition=attached_pic", "-of", "json", ruta }))
+                var psi = new ProcessStartInfo(fp, Util.Args(new[] { "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate:stream_disposition=attached_pic:stream_side_data=rotation", "-of", "json", ruta }))
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
                 using (var p = Process.Start(psi))
                 {
@@ -512,6 +512,7 @@ namespace Exe
                             info.VCod = D.Str(s["codec_name"]) ?? ""; info.W = D.Int(s.TryGetValue("width", out var w) ? w : 0); info.H = D.Int(s.TryGetValue("height", out var h) ? h : 0);
                             var fr = (D.Str(s.TryGetValue("avg_frame_rate", out var f) ? f : "") ?? "").Split('/');
                             if (fr.Length == 2 && Util.Num(fr[1]) > 0) info.Fps = Util.Num(fr[0]) / Util.Num(fr[1]);
+                            foreach (var sd in D.Arr(D.Get(s, "side_data_list"))) if (D.Get(D.Dic(sd), "rotation") != null) info.Giro = D.Int(D.Get(D.Dic(sd), "rotation"));   // vídeos de móvil
                         }
                         if (tipo == "audio" && info.ACod == "") info.ACod = D.Str(s["codec_name"]) ?? "";
                     }

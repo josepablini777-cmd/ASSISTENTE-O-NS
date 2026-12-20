@@ -711,8 +711,8 @@ namespace Exe
             // recortar ya no está aquí: EDITOR abre el editor de vídeo con el archivo del taller
             if (m == "editor")
             {
-                if (i != null && i.Tipo == "imagen") { Log("El editor es para vídeo y audio.", "rojo"); return; }
-                Editor.Mostrar(i != null ? tal.Archivo : null); return;
+                if (i != null && i.Tipo == "imagen" && !EditorNuevo.Disponible) { Log("El editor es para vídeo y audio.", "rojo"); return; }
+                EditorNuevo.Mostrar(i != null ? tal.Archivo : null); return;
             }
             if (i != null && i.Tipo == "comprimido" && m != "extraer") { Log("Esto es un comprimido: se puede EXTRAER.", "rojo"); return; }
             if (i != null && (i.Tipo == "carpeta" || i.Tipo == "archivo") && m != "zip") { Log("Con esto se puede hacer un ZIP / 7Z.", "rojo"); return; }

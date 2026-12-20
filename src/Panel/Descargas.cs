@@ -94,12 +94,12 @@ namespace Exe
             {
                 if (Descargador.EstaOcupado) return "el Descargador está trabajando";
                 if (Taller.Trabajando) return "el Taller está trabajando";
-                if (Editor.E != null && Editor.E.Trabajo != null) return "el Editor está trabajando";
+                if (EditorNuevo.Trabajando || Editor.E != null && Editor.E.Trabajo != null) return "el Editor está trabajando";
                 if (Musica.Sonando) return "Música está sonando";
                 return null;
             }
             if (Taller.Trabajando) return "el Taller está trabajando";
-            if (Editor.E != null && Editor.E.Trabajo != null) return "el Editor está trabajando";
+            if (EditorNuevo.Trabajando || Editor.E != null && Editor.E.Trabajo != null) return "el Editor está trabajando";
             return null;
         }
         static string Instalando(Componente c)
