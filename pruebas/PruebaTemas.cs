@@ -35,7 +35,7 @@ namespace Exe.Pruebas
             using (var g = Graphics.FromImage(b)) { var dc = g.GetHdc(); PrintWindow(f.Handle, dc, 2); g.ReleaseHdc(dc); }
             return b;
         }
-        static Form[] Ventanas() => new Form[] { VozVentana.Ventana, Descargador.vDsc, Musica.Ventana, Taller.Ventana, Editor.V, Fondo.Ventana, Escaner.Ventana, SinAnuncios.Ventana, YouTube.Ventana, VentanaAjustes.VAj };
+        static Form[] Ventanas() => new Form[] { VozVentana.Ventana, Descargador.vDsc, Musica.Ventana, Taller.Ventana, Editor.V, Fondo.Ventana, Escaner.Ventana, SinAnuncios.Ventana, YouTube.Ventana, Torrent.Ventana, Drivers.Ventana, VentanaAjustes.VAj };
 
         static async Task Pasos(VentanaPanel p)
         {
@@ -44,7 +44,7 @@ namespace Exe.Pruebas
                 var skins = Environment.GetEnvironmentVariable("EXE_TEMAS_SKINS");
                 var lista = string.IsNullOrEmpty(skins) ? App.OrdenSkins.Where(n => !App.Archivadas.Contains(n)).ToList() : skins.Split(',').ToList();
                 // se abren una vez; al cambiar de skin se recolorean solas (Tema.Recolorear)
-                foreach (var q in new[] { "voz", "descargador", "musica", "taller", "editor", "fondos", "escaner", "dns", "youtube" })
+                foreach (var q in new[] { "voz", "descargador", "musica", "taller", "editor", "fondos", "escaner", "dns", "youtube", "torrent", "drivers" })
                 {
                     try { Herramientas.Abrir(q, null); } catch (Exception ex) { L("no abre " + q + ": " + ex.Message); }
                     await Task.Delay(200);
@@ -124,20 +124,24 @@ namespace Exe.Pruebas
         }
 
         static byte[] Copia(string p) => File.Exists(p) ? File.ReadAllBytes(p) : null;
-        static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); else if (File.Exists(p)) File.Delete(p); }
+        static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); }
 
         [STAThread]
         public static void Main()
         {
-            if (Directory.Exists(Sal)) { try { Directory.Delete(Sal, true); } catch { } }
+            if (Directory.Exists(Sal)) { try { Directory.Move(Sal, Sal + "_viejo_" + DateTime.Now.ToString("HHmmss")); } catch { } }
             Directory.CreateDirectory(Sal);
             Environment.SetEnvironmentVariable("EXE_UNICO", "EXE-prueba-temas");
             Environment.SetEnvironmentVariable("EXE_VOZ_PRUEBA", "1");
             Environment.SetEnvironmentVariable("EXE_YT_PRUEBA", "1");
             Environment.SetEnvironmentVariable("EXE_YT_MUDO", "1");
             Environment.SetEnvironmentVariable("EXE_FONDO_PRUEBA", "1");
+            Environment.SetEnvironmentVariable("EXE_TOR_DATOS", Path.Combine(Path.GetTempPath(), "exe_pruebas", "temas_tor"));
+            var drvFalso = Path.Combine(Path.GetTempPath(), "exe_pruebas", "temas_drv.json");
+            File.WriteAllText(drvFalso, "{\"graficas\":[{\"nombre\":\"Gráfica de prueba\",\"version\":\"1.0\",\"fecha\":\"2023-01-01\",\"fabricante\":\"NVIDIA\",\"pnp\":\"PCI\\\\X\"}],\"problemas\":[{\"nombre\":\"Aparato de prueba\",\"codigo\":28}],\"wu\":[{\"titulo\":\"Driver de prueba\",\"tipo\":2,\"tam\":1000}]}");
+            Environment.SetEnvironmentVariable("EXE_DRV_FALSO", drvFalso);
             Environment.SetEnvironmentVariable("EXE_YT_DIR", Path.Combine(Path.GetTempPath(), "exe_pruebas", "temas_perfil_yt"));
-            var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);
+            var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Move(errores, Path.Combine(Path.GetTempPath(), "exe_errores_viejo_" + DateTime.Now.ToString("HHmmss") + ".txt"));
             var guard = new Dictionary<string, byte[]>();
             foreach (var a in new[] { "skin.txt", "ajustes.txt", "usos.txt", "botones.txt", "archivadas.txt" }) guard[Path.Combine(App.Raiz, a)] = Copia(Path.Combine(App.Raiz, a));
             try

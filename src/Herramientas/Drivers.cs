@@ -355,7 +355,7 @@ namespace Exe
             using (var fsec = G.FntP("Arial Black", 10)) using (var fn = G.FntP("Arial", 8.5f, FontStyle.Bold)) using (var fp = G.FntP("Arial", 7.5f)) using (var fl = G.FntP("Arial", 7.5f, FontStyle.Bold | FontStyle.Underline))
             using (var claro = new SolidBrush(Color.FromArgb(230, 230, 230))) using (var gris = new SolidBrush(Color.FromArgb(165, 165, 165)))
             using (var br = new SolidBrush(acento)) using (var am = new SolidBrush(Amarillo)) using (var ve = new SolidBrush(Verde)) using (var ro = new SolidBrush(Rojo))
-            using (var fila = new SolidBrush(Color.FromArgb(Tema.Aero ? 60 : 255, Tema.TC(26)))) using (var lin = new Pen(Tema.TC(80), 1))
+            using (var fila = new SolidBrush(Color.FromArgb(Tema.ConMarco ? 70 : 255, Tema.TC(26)))) using (var lin = new Pen(Tema.TC(80), 1))
             using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
                 void Seccion(string t)

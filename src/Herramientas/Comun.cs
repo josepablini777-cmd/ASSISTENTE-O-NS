@@ -98,7 +98,7 @@ namespace Exe
     // TC(n) = el acento a n/255 de brillo (TC(255) = acento puro; TC(8) = casi negro). Con c00lgui es el rojo de siempre.
     // TCL(n) = el acento aclarado hacia blanco. Tema.Txt = letra encima del acento (negra o blanca).
     // Colores nuevos en las herramientas: usa TC/TCL, nunca un rojo fijo. Al cambiar de skin, Recolorear pasa cada tono usado al nuevo.
-    public static class Tema
+    public static partial class Tema
     {
         static Color? a;
         public static Color Txt = Color.Black;
@@ -129,10 +129,10 @@ namespace Exe
             if (lum < 60) { double t = (90 - lum) / (255 - lum); r = Color.FromArgb((int)(r.R + (255 - r.R) * t), (int)(r.G + (255 - r.G) * t), (int)(r.B + (255 - r.B) * t)); }
             return r;
         }
-        static Color Tono(Color x, int n) => Tono(x, n, aero == true);
-        // en Aero los tonos van del azul del campo al turquesa (no hacia el negro: sobre el agua quedaban verdosos)
-        static Color Tono(Color x, int n, bool enAero) => enAero
-            ? Color.FromArgb(AeroCampo.R + (x.R - AeroCampo.R) * n / 255, AeroCampo.G + (x.G - AeroCampo.G) * n / 255, AeroCampo.B + (x.B - AeroCampo.B) * n / 255)
+        static Color Tono(Color x, int n) => Tono(x, n, deco);
+        // con marco (Aero, Miku...) los tonos van del color del campo al acento (no hacia el negro: sobre el agua quedaban verdosos)
+        static Color Tono(Color x, int n, Deco d) => d != null
+            ? Color.FromArgb(d.Campo.R + (x.R - d.Campo.R) * n / 255, d.Campo.G + (x.G - d.Campo.G) * n / 255, d.Campo.B + (x.B - d.Campo.B) * n / 255)
             : Color.FromArgb(x.R * n / 255, x.G * n / 255, x.B * n / 255);
         static Color Claro(Color x, int n) => Color.FromArgb(x.R + (255 - x.R) * n / 255, x.G + (255 - x.G) * n / 255, x.B + (255 - x.B) * n / 255);
         public static Color TC(int n) { if (a == null) Calcular(); usa.Add(n); return Tono(a.Value, n); }
@@ -140,28 +140,26 @@ namespace Exe
         static void Calcular()
         {
             a = Acento(); var x = a.Value;
+            deco = ElegirDeco(); decoListo = true;
+            if (deco != null) { a = deco.Acento; x = deco.Acento; }
             Txt = 0.299 * x.R + 0.587 * x.G + 0.114 * x.B > 60 ? Color.Black : Color.White;
-            aero = EsAero();
-            if (aero.Value) a = AeroAcento;
-            fondo = aero.Value ? AeroCampo : FondoDeSkin();
+            fondo = deco != null ? deco.Campo : FondoDeSkin();
             colorTitulo = null;
         }
         // ---- el fondo de las ventanas, a juego con la skin (oscuro siempre: los textos son claros) ----
         static Color? fondo;
         // ================= estilo Frutiger Aero (SeaDrive: estilo "web") =================
         // cielo y agua con degradado, brillos, burbujas, cabecera de cristal y botones de gel. Los textos siguen claros.
-        static bool? aero;
-        public static bool Aero { get { if (a == null) Calcular(); return aero.Value; } }
-        static bool EsAero()
-        {
-            Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
-            return k != null && (k.S("Estilo") == "web" || k.S("Aero") == "si");
-        }
-        static readonly Color AeroAcento = Color.FromArgb(60, 205, 255), AeroCampo = Color.FromArgb(8, 52, 98);
         /// el fondo de la ventana entera: en Aero, cielo + agua + burbujas; si no, solo la cabecera de la skin
         public static void Marco(Graphics g, float w, float h, float cab = 46)
         {
-            if (!Aero) { Cabecera(g, w, cab); return; }
+            if (a == null) Calcular();
+            if (deco == null) { Cabecera(g, w, cab); return; }
+            if (deco.Pintar != null) { deco.Pintar(g, w, h, cab); return; }
+            PintarAero(g, w, h, cab);
+        }
+        static void PintarAero(Graphics g, float w, float h, float cab)
+        {
             var sm = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             // cuerpo: azul de agua, más claro arriba
             using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(new RectangleF(0, cab, w, h - cab + 1), Color.FromArgb(22, 112, 196), Color.FromArgb(5, 40, 86), 90f))
@@ -225,11 +223,8 @@ namespace Exe
             bool encima = b.ClientRectangle.Contains(b.PointToClient(Control.MousePosition));
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(b.Parent?.BackColor ?? F);
-            Color c1, c2;
-            if (elegido) { c1 = Color.FromArgb(190, 248, 255); c2 = Color.FromArgb(20, 170, 235); }
-            else if (apagado) { c1 = Color.FromArgb(70, 110, 150); c2 = Color.FromArgb(30, 60, 95); }
-            else if (encima) { c1 = Color.FromArgb(120, 210, 255); c2 = Color.FromArgb(25, 120, 210); }
-            else { c1 = Color.FromArgb(80, 170, 235); c2 = Color.FromArgb(12, 78, 150); }
+            var d = deco ?? DecoAero;
+            var (c1, c2) = elegido ? d.GelElegido : apagado ? d.GelApagado : encima ? d.GelEncima : d.GelNormal;
             float rad = Math.Min(rc.Height / 2f, 7 * App.K);
             using (var gp = Redondo(rc, rad))
             {
@@ -240,9 +235,9 @@ namespace Exe
                     using (var gr = Redondo(arriba, Math.Min(arriba.Height / 2f, rad)))
                     using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(arriba, Color.FromArgb(150, 255, 255, 255), Color.FromArgb(25, 255, 255, 255), 90f))
                         g.FillPath(br, gr);
-                using (var pen = new Pen(Color.FromArgb(elegido ? 230 : 150, 255, 255, 255), 1)) g.DrawPath(pen, gp);
+                using (var pen = new Pen(Color.FromArgb(elegido ? 230 : 150, d.GelBorde), 1)) g.DrawPath(pen, gp);
             }
-            var txt = elegido ? Color.FromArgb(4, 40, 74) : apagado ? Color.FromArgb(150, 175, 200) : Color.White;
+            var txt = elegido ? d.GelTxtElegido : apagado ? Color.FromArgb(160, 175, 195) : Color.White;
             TextRenderer.DrawText(g, b.Text, b.Font, Rectangle.Round(rc), txt, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
         /// las etiquetas sobre el fondo de la ventana se vuelven transparentes (así se ve el cielo de Aero detrás)
@@ -298,6 +293,8 @@ namespace Exe
         public static Brush PincelSub(Brush def) => ColorTitulo() is Color c && c != Color.Empty ? Pincel(Color.FromArgb(200, c)) : def;
         static Color? CalcTitulo()
         {
+            if (a == null) Calcular();
+            if (deco?.Titulo is Color dt) return dt;
             Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
             if (k == null || !D.EsCol(k["Barra1"])) return null;
             var c1 = k.Col("Barra1"); var c2 = D.EsCol(k["Barra2"]) ? k.Col("Barra2") : c1;
@@ -325,14 +322,14 @@ namespace Exe
         // al cambiar de skin: cada tono del acento viejo pasa al mismo tono del nuevo en todas las ventanas abiertas
         public static void Recolorear()
         {
-            var viejo = a; var txtV = Txt; var fondoV = fondo; bool aeroV = aero == true;
+            var viejo = a; var txtV = Txt; var fondoV = fondo; var decoV = deco;
             Calcular(); EditorNuevo.Recolorear();
             var vent = Herramientas.Ventanas.Where(w => !w.IsDisposed).ToList();
             if (vent.Count == 0) return;
             bool mismoFondo = fondoV == null || fondoV.Value.ToArgb() == fondo.Value.ToArgb();
             if ((viejo == null || viejo.Value.ToArgb() == a.Value.ToArgb()) && mismoFondo) { foreach (var w in vent) w.Invalidate(true); return; }
             var mapa = new Dictionary<int, Color>();
-            foreach (var n in usa) mapa[Tono(viejo.Value, n, aeroV).ToArgb()] = Tono(a.Value, n);
+            foreach (var n in usa) mapa[Tono(viejo.Value, n, decoV).ToArgb()] = Tono(a.Value, n);
             foreach (var n in usaL) { var o = Claro(viejo.Value, n).ToArgb(); if (!mapa.ContainsKey(o)) mapa[o] = Claro(a.Value, n); }
             // los grises (blanco y negro incluidos) nunca son del acento
             foreach (var o in mapa.Keys.ToList()) { var c = Color.FromArgb(o); if (c.R == c.G && c.G == c.B) mapa.Remove(o); }
@@ -380,9 +377,9 @@ namespace Exe
             b.FlatAppearance.MouseOverBackColor = Tema.TC(45); b.FlatAppearance.MouseDownBackColor = Tema.TC(255);
             if (accion != null) b.Click += (s, e) => { try { accion(); } catch (Exception ex) { App.Log("boton " + texto, ex); } };
             // Aero: botón de gel (se pinta encima; con otra skin no hace nada)
-            b.Paint += (s, e) => { if (Tema.Aero) try { Tema.Gel(e.Graphics, b); } catch (Exception ex) { App.Log("gel", ex); } };
-            b.MouseEnter += (s, e) => { if (Tema.Aero) b.Invalidate(); };
-            b.MouseLeave += (s, e) => { if (Tema.Aero) b.Invalidate(); };
+            b.Paint += (s, e) => { if (Tema.ConMarco) try { Tema.Gel(e.Graphics, b); } catch (Exception ex) { App.Log("gel", ex); } };
+            b.MouseEnter += (s, e) => { if (Tema.ConMarco) b.Invalidate(); };
+            b.MouseLeave += (s, e) => { if (Tema.ConMarco) b.Invalidate(); };
             return b;
         }
         // elegido = relleno del acento y letra negra; apagado = no cuenta ahora (gris, pero se puede pulsar).
