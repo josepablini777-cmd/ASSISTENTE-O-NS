@@ -34,7 +34,7 @@ namespace Exe.Pruebas
                 // ---- detección sin ventana ----
                 var navs = Navegadores.Detectar();
                 L("navegadores de mentira detectados: " + string.Join(", ", navs.Select(n => n.Nombre + "(" + n.Perfiles.Count + ")")));
-                Ok(navs.Count == 2, "detecta los 2 navegadores de mentira: " + navs.Count);
+                Ok(navs.Count == 3, "detecta los 3 navegadores de mentira (Brave, Chrome, Firefox): " + navs.Count);
                 var brave = navs.FirstOrDefault(n => n.Nombre.Contains("Brave"));
                 Ok(brave != null && brave.Perfiles.Count == 2, "Brave tiene 2 perfiles");
                 Ok(brave != null && brave.Perfiles[0].Nombre == "Personal" && brave.Perfiles[0].Dir == "Default", "primer perfil = Personal (Default), en orden");
@@ -42,6 +42,10 @@ namespace Exe.Pruebas
                 Ok(brave != null && brave.Perfiles[1].Nombre == "Trabajo" && brave.Perfiles[1].Dir == "Profile 1", "segundo perfil = Trabajo (Profile 1)");
                 var chrome = navs.FirstOrDefault(n => n.Nombre.Contains("Chrome"));
                 Ok(chrome != null && chrome.Perfiles.Count == 1 && chrome.Perfiles[0].Nombre == "Mi Chrome", "Chrome: 1 perfil «Mi Chrome»");
+                var fox = navs.FirstOrDefault(n => n.Nombre.Contains("Firefox"));
+                Ok(fox != null && fox.TipoArg == "firefox", "Firefox detectado (tipo de arranque -P)");
+                Ok(fox != null && fox.Perfiles.Count == 2, "Firefox: 2 perfiles de profiles.ini: " + fox?.Perfiles.Count);
+                Ok(fox != null && fox.Perfiles.Any(p => p.Nombre == "default-release") && fox.Perfiles.Any(p => p.Nombre == "otro-perfil"), "lee los nombres de los perfiles de Firefox");
 
                 // ---- despacho y voz ----
                 Ok(Voz.Ordenes().Any(o => o.Frases.Contains("abre mis navegadores")), "orden de voz «abre mis navegadores»");
@@ -52,7 +56,7 @@ namespace Exe.Pruebas
                 Foto(v, "1_lista");
                 var bots = Botones().Where(b => b.Text.StartsWith("▶")).ToList();
                 L("botones de perfil: " + string.Join(" | ", bots.Select(b => b.Text)));
-                Ok(bots.Count == 3, "hay 3 botones de perfil (2 Brave + 1 Chrome): " + bots.Count);
+                Ok(bots.Count == 5, "hay 5 botones de perfil (2 Brave + 1 Chrome + 2 Firefox): " + bots.Count);
 
                 // ---- abrir un perfil (no lanza nada de verdad, EXE_NAV_PRUEBA) ----
                 var bTrabajo = bots.FirstOrDefault(b => b.Text.Contains("Trabajo"));
@@ -68,6 +72,11 @@ namespace Exe.Pruebas
                 Navegadores.UltimoLanzado = null; bPersonal?.PerformClick(); await Task.Delay(200);
                 Ok(Navegadores.UltimoLanzado != null && Navegadores.UltimoLanzado.Contains("--profile-directory=\"Default\""), "al pulsar Personal usa --profile-directory=\"Default\"");
 
+                var bFox = bots.FirstOrDefault(b => b.Text.Contains("default-release"));
+                Navegadores.UltimoLanzado = null; bFox?.PerformClick(); await Task.Delay(200);
+                L("lanzado firefox: " + Navegadores.UltimoLanzado);
+                Ok(Navegadores.UltimoLanzado != null && Navegadores.UltimoLanzado.Contains("-P \"default-release\""), "al pulsar un perfil de Firefox usa -P \"default-release\"");
+
                 // ---- se ve bien con varias skins ----
                 foreach (var n in new[] { "c00lgui", "SeaDrive", "Static Miku" })
                 {
@@ -78,6 +87,20 @@ namespace Exe.Pruebas
                     v.Refresh();
                     Foto(v, "3_skin_" + n.Replace(" ", "_"));
                 }
+
+                // ---- tamaño grande (Ajustes > Tamaño): se reescala sin descolocarse ----
+                p.AplicarSkin("c00lgui");
+                await Esperar(() => p.SkinNombre == "c00lgui" && !p.Ocupado && !p.IntroActiva, 20000);
+                App.Aj.Tamano = 1.5; App.K = (float)(App.DpiBase * 1.5);
+                Herramientas.Reescalar();
+                await Task.Delay(500);
+                v = Navegadores.Ventana; v.Location = new Point(-5000, 100);
+                await Task.Delay(300); v.Refresh();
+                Ok(v != null && Botones().Count(b => b.Text.StartsWith("▶")) == 5, "a tamaño grande siguen los 5 botones de perfil");
+                Foto(v, "4_tamano_grande");
+                var bgTrabajo = Botones().FirstOrDefault(b => b.Text.Contains("Trabajo"));
+                Navegadores.UltimoLanzado = null; bgTrabajo?.PerformClick(); await Task.Delay(200);
+                Ok(Navegadores.UltimoLanzado != null && Navegadores.UltimoLanzado.Contains("Profile 1"), "a tamaño grande el botón sigue abriendo bien");
             }
             catch (Exception ex) { fallos++; L("excepción: " + ex); }
             finally
@@ -116,6 +139,12 @@ namespace Exe.Pruebas
                 "\"Default\":{\"name\":\"Personal\",\"user_name\":\"josepablini@example.com\"}}}}");
             Falso(navsDir, "Chrome de mentira",
                 "{\"profile\":{\"info_cache\":{\"Default\":{\"name\":\"Mi Chrome\",\"user_name\":\"otra@example.com\"}}}}");
+            // Firefox de mentira: un profiles.ini con 2 perfiles
+            var ffDir = Path.Combine(Sal, "firefox"); Directory.CreateDirectory(ffDir);
+            File.WriteAllText(Path.Combine(ffDir, "profiles.ini"),
+                "[Profile0]\nName=default-release\nIsRelative=1\nPath=Profiles/aaa.default-release\nDefault=1\n\n[Profile1]\nName=otro-perfil\nIsRelative=1\nPath=Profiles/bbb.otro\n\n[Install0]\nDefault=Profiles/aaa.default-release\n",
+                System.Text.Encoding.UTF8);
+            Environment.SetEnvironmentVariable("EXE_NAV_FF_INI", Path.Combine(ffDir, "profiles.ini"));
             Environment.SetEnvironmentVariable("EXE_NAV_DIR", navsDir);
             Environment.SetEnvironmentVariable("EXE_NAV_PRUEBA", "1");
             Environment.SetEnvironmentVariable("EXE_UNICO", "EXE-prueba-navegadores");

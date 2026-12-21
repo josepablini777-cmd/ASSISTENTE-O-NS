@@ -28,7 +28,7 @@ namespace Exe
         public class Nav
         {
             public string Id, Nombre, Exe, UserData;
-            public bool UnSoloPerfil;              // Opera y parecidos: no usan --profile-directory
+            public string TipoArg = "chromium";    // "chromium" (--profile-directory), "firefox" (-P), "ninguno" (Opera)
             public List<Perfil> Perfiles = new List<Perfil>();
         }
 
@@ -63,7 +63,7 @@ namespace Exe
                 var falso = DirPrueba;
                 if (!string.IsNullOrEmpty(falso))
                 {
-                    // navegadores de mentira: cada subcarpeta es uno
+                    // navegadores de mentira: cada subcarpeta es uno (tipo Chrome)
                     if (Directory.Exists(falso))
                         foreach (var d in Directory.GetDirectories(falso).OrderBy(x => x))
                         {
@@ -73,6 +73,7 @@ namespace Exe
                             n.Perfiles = LeerPerfiles(ud);
                             if (n.Perfiles.Count > 0) lista.Add(n);
                         }
+                    lista.AddRange(Firefox());        // Firefox de mentira si EXE_NAV_FF_INI está puesto
                     return lista;
                 }
 
@@ -84,11 +85,12 @@ namespace Exe
                     if (!Directory.Exists(ud)) continue;
                     var exe = BuscarExe(def);
                     if (exe == null) continue;
-                    var n = new Nav { Id = def.Id, Nombre = def.Nombre, Exe = exe, UserData = ud, UnSoloPerfil = def.UnPerfil };
+                    var n = new Nav { Id = def.Id, Nombre = def.Nombre, Exe = exe, UserData = ud, TipoArg = def.UnPerfil ? "ninguno" : "chromium" };
                     n.Perfiles = def.UnPerfil ? new List<Perfil> { new Perfil { Dir = "", Nombre = "Perfil principal", Cuenta = CuentaOpera(ud) } }
                                               : LeerPerfiles(ud);
                     if (n.Perfiles.Count > 0) lista.Add(n);
                 }
+                lista.AddRange(Firefox());
             }
             catch (Exception ex) { App.Log("navegadores detectar", ex); }
             return lista;
@@ -138,6 +140,80 @@ namespace Exe
             return r;
         }
 
+        // Firefox no es tipo Chrome: los perfiles van en %APPDATA%\Mozilla\Firefox\profiles.ini y se abren con -P "nombre".
+        static List<Nav> Firefox()
+        {
+            var r = new List<Nav>();
+            try
+            {
+                string ini, exe, ffDir; bool fake = false;
+                var ffIni = Environment.GetEnvironmentVariable("EXE_NAV_FF_INI");
+                if (!string.IsNullOrEmpty(DirPrueba))
+                {
+                    if (string.IsNullOrEmpty(ffIni) || !File.Exists(ffIni)) return r;
+                    ini = ffIni; ffDir = Path.GetDirectoryName(ffIni); exe = Path.Combine(ffDir, "firefox-fake.exe"); fake = true;
+                }
+                else
+                {
+                    ffDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Mozilla", "Firefox");
+                    ini = Path.Combine(ffDir, "profiles.ini");
+                    if (!File.Exists(ini)) return r;
+                    exe = BuscarExeSimple("firefox.exe", new[] { @"%ProgramFiles%\Mozilla Firefox\firefox.exe", @"%ProgramFiles(x86)%\Mozilla Firefox\firefox.exe" });
+                    if (exe == null) return r;
+                }
+                var nav = new Nav { Id = "firefox", Nombre = "Mozilla Firefox", Exe = exe, TipoArg = "firefox" };
+                var secciones = LeerIni(ini);
+                foreach (var sec in secciones)
+                {
+                    if (!sec.Key.StartsWith("Profile")) continue;
+                    sec.Value.TryGetValue("Name", out var nombre);
+                    sec.Value.TryGetValue("Path", out var ruta);
+                    if (string.IsNullOrWhiteSpace(nombre)) continue;
+                    string cuenta = "";
+                    if (!fake && !string.IsNullOrWhiteSpace(ruta))
+                    {
+                        sec.Value.TryGetValue("IsRelative", out var rel);
+                        var carpeta = rel != "0" ? Path.Combine(ffDir, ruta.Replace('/', Path.DirectorySeparatorChar)) : ruta;
+                        cuenta = CuentaFirefox(carpeta);
+                    }
+                    nav.Perfiles.Add(new Perfil { Dir = nombre.Trim(), Nombre = nombre.Trim(), Cuenta = cuenta });
+                }
+                if (nav.Perfiles.Count > 0) r.Add(nav);
+            }
+            catch (Exception ex) { App.Log("navegadores firefox", ex); }
+            return r;
+        }
+
+        // archivo .ini (profiles.ini): secciones [X] con claves clave=valor
+        static Dictionary<string, Dictionary<string, string>> LeerIni(string ruta)
+        {
+            var secciones = new Dictionary<string, Dictionary<string, string>>();
+            Dictionary<string, string> act = null;
+            foreach (var bruto in File.ReadAllLines(ruta))
+            {
+                var linea = bruto.Trim();
+                if (linea.Length == 0 || linea[0] == ';' || linea[0] == '#') continue;
+                if (linea[0] == '[' && linea.EndsWith("]")) { var n = linea.Substring(1, linea.Length - 2); act = new Dictionary<string, string>(); secciones[n] = act; continue; }
+                int i = linea.IndexOf('=');
+                if (i > 0 && act != null) act[linea.Substring(0, i).Trim()] = linea.Substring(i + 1).Trim();
+            }
+            return secciones;
+        }
+
+        // el correo de la cuenta de Firefox, si ha iniciado sesión (signedInUser.json). Sin cifrar; mejor esfuerzo.
+        static string CuentaFirefox(string carpeta)
+        {
+            try
+            {
+                var f = Path.Combine(carpeta, "signedInUser.json");
+                if (!File.Exists(f)) return "";
+                var raiz = D.Dic(Json.Leer(f));
+                var cuenta = D.Dic(D.Get(raiz, "accountData"));
+                return D.Str(D.Get(cuenta, "email")) ?? "";
+            }
+            catch { return ""; }
+        }
+
         static string CuentaOpera(string userData)
         {
             try
@@ -151,14 +227,16 @@ namespace Exe
             catch { return ""; }
         }
 
-        static string BuscarExe(Def def)
+        static string BuscarExe(Def def) => BuscarExeSimple(def.ExeNombre, def.ExeAlt);
+
+        static string BuscarExeSimple(string exeNombre, string[] alternativas)
         {
             // 1) App Paths del registro (lo apunta cada navegador al instalarse)
             foreach (var raiz in new[] { "HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE" })
                 foreach (var w in new[] { @"\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\", @"\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\" })
                     try
                     {
-                        if (Microsoft.Win32.Registry.GetValue(raiz + w + def.ExeNombre, null, null) is string v)
+                        if (Microsoft.Win32.Registry.GetValue(raiz + w + exeNombre, null, null) is string v)
                         {
                             v = v.Trim().Trim('"');
                             if (File.Exists(v)) return v;
@@ -166,7 +244,7 @@ namespace Exe
                     }
                     catch { }
             // 2) sitios típicos de instalación
-            foreach (var alt in def.ExeAlt)
+            foreach (var alt in alternativas)
             {
                 var p = Environment.ExpandEnvironmentVariables(alt);
                 if (File.Exists(p)) return p;
@@ -179,7 +257,13 @@ namespace Exe
         {
             try
             {
-                string args = n.UnSoloPerfil || string.IsNullOrEmpty(p.Dir) ? "" : "--profile-directory=\"" + p.Dir + "\"";
+                string args;
+                switch (n.TipoArg)
+                {
+                    case "firefox": args = string.IsNullOrEmpty(p.Dir) ? "" : "-P \"" + p.Dir + "\""; break;
+                    case "ninguno": args = ""; break;
+                    default: args = string.IsNullOrEmpty(p.Dir) ? "" : "--profile-directory=\"" + p.Dir + "\""; break;
+                }
                 UltimoLanzado = n.Id + "|" + p.Dir + "|" + args;
                 if (Prueba) { Marcar("Prueba: abriría " + n.Nombre + " (" + p.Nombre + ")."); return; }
                 if (!File.Exists(n.Exe)) { Marcar("No encuentro " + n.Nombre + " para abrirlo."); return; }
@@ -211,9 +295,12 @@ namespace Exe
             };
             G.DobleBuffer(f);
             var cerrar = HBoton.Nuevo("X", NW - 40, 10, 28, 28, () => Ventana.Hide(), 10); cerrar.ForeColor = Tema.TC(255);
+            var refrescar = HBoton.Nuevo("↻", NW - 74, 10, 28, 28, Construir, 11); refrescar.ForeColor = Tema.TC(255);
+            var tip = new ToolTip(); tip.SetToolTip(refrescar, "Volver a mirar (por si has instalado un navegador nuevo).");
             contenedor = new System.Windows.Forms.Panel { Location = new Point(12, 100), Size = new Size(NW - 24, NH - 100 - 70), BackColor = Tema.F, AutoScroll = true };
             G.DobleBuffer(contenedor);
             f.Controls.Add(cerrar);
+            f.Controls.Add(refrescar);
             f.Controls.Add(contenedor);
             f.Paint += (s, e) => { try { PintarVentana(e.Graphics); } catch (Exception ex) { App.Log("navegadores ventana", ex); } };
             f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left && e.Y < 46) arrastre = e.Location; };
@@ -266,10 +353,12 @@ namespace Exe
                 {
                     var nn = n; var pp = perfil;
                     var b = HBoton.Nuevo("▶  " + perfil.Nombre, 6, y, 270, 36, () => Abrir(nn, pp));
+                    b.AutoEllipsis = true;
+                    var tc = new ToolTip(); tc.SetToolTip(b, perfil.Nombre + (string.IsNullOrEmpty(perfil.Cuenta) ? "" : "\n" + perfil.Cuenta));
                     contenedor.Controls.Add(b);
                     if (!string.IsNullOrEmpty(perfil.Cuenta))
                     {
-                        var lc = new Label { AutoSize = false, Size = new Size(anchoBase - 286, 36), Location = new Point(286, y), BackColor = Tema.F, ForeColor = Color.FromArgb(150, 150, 150),
+                        var lc = new Label { AutoSize = false, AutoEllipsis = true, Size = new Size(anchoBase - 286, 36), Location = new Point(286, y), BackColor = Tema.F, ForeColor = Color.FromArgb(150, 150, 150),
                             Font = G.Fnt("Arial", 8), TextAlign = ContentAlignment.MiddleLeft, Text = perfil.Cuenta };
                         contenedor.Controls.Add(lc);
                     }
