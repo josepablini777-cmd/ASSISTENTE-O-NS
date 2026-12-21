@@ -105,6 +105,35 @@ namespace Exe.Pruebas
                 App.Aj.Epilepsia = true;
                 Sentado.Raro(); await Task.Delay(90); Foto("9_miku_sin_estatica_modo_seguro", true);
                 App.Aj.Epilepsia = false;
+                await Esperar(() => !Sentado.DeEspaldas, 6000);
+                // ---- acariciar y "¡Haz algo!" (clic derecho) ----
+                await Esperar(() => Sentado.Texto == "", 20000);
+                Sentado.Acariciar();
+                Ok(Sentado.Acariciando && Sentado.Texto != "", "acariciar: corazones y dice algo: " + Sentado.Texto);
+                await Task.Delay(200); Foto("10_miku_caricia_encoge");
+                await Task.Delay(500); Foto("11_miku_caricia_corazones");
+                Ok(await Esperar(() => !Sentado.Acariciando, 3000), "los corazones se van solos");
+                await Esperar(() => Sentado.Texto == "", 20000);
+                bool salto = false, raroHecho = false;
+                for (int i = 0; i < 12 && !(salto && raroHecho); i++)
+                {
+                    Sentado.HazAlgo();
+                    if (Sentado.Saltando) { if (!salto) { await Task.Delay(260); Foto("12_miku_salto"); } salto = true; }
+                    if (Sentado.DeEspaldas) raroHecho = true;
+                    await Esperar(() => !Sentado.Saltando && !Sentado.DeEspaldas, 6000);
+                    await Esperar(() => Sentado.Texto == "", 20000);
+                }
+                Ok(salto, "«¡Haz algo!» a veces salta y dice una frase");
+                Ok(raroHecho, "«¡Haz algo!» a veces hace su momento raro");
+                Sentado.PonerJuegos(false); Ok(!App.Aj.SentadoJuegos, "ajuste «encima de juegos» se quita");
+                Sentado.PonerJuegos(true); Ok(App.Aj.SentadoJuegos, "y se vuelve a poner");
+                p.Reaparecer(); p.AplicarSkin("SeaDrive");
+                await Esperar(() => p.SkinNombre == "SeaDrive" && !p.Ocupado && !p.IntroActiva, 20000);
+                p.Esconder(); await Esperar(() => Sentado.Visible, 3000);
+                await Esperar(() => Sentado.Texto == "", 20000);
+                Sentado.Acariciar();
+                Ok(Sentado.Texto != "", "SeaDrive también: " + Sentado.Texto);
+                await Task.Delay(650); Foto("13_seadrive_caricia");
             }
             catch (Exception ex) { fallos++; L("excepción: " + ex); }
             finally

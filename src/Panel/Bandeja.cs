@@ -145,9 +145,12 @@ namespace Exe
             foreach (var (txt, modo) in new[] { ("Cuando escondo el panel", "escondido"), ("Siempre", "siempre"), ("Nunca", "nunca") })
             { var mm = modo; var it = new ToolStripMenuItem(txt, null, (s, e) => Seguro(() => Sentado.Poner(mm))) { Tag = modo }; pj.DropDownItems.Add(it); }
             pj.DropDownItems.Add(new ToolStripSeparator());
+            var pjJuegos = new ToolStripMenuItem("Salir también encima de juegos", null, (s, e) => Seguro(() => Sentado.PonerJuegos(!App.Aj.SentadoJuegos)));
+            pj.DropDownItems.Add(pjJuegos);
+            pj.DropDownItems.Add(new ToolStripSeparator());
             var pjNota = new ToolStripMenuItem("(de momento solo SeaDrive y Static Miku)") { Enabled = false };
             pj.DropDownItems.Add(pjNota);
-            pj.DropDownOpening += (s, e) => { foreach (var it in pj.DropDownItems.OfType<ToolStripMenuItem>()) if (it.Tag is string t) it.Checked = App.Aj.Sentado == t; };
+            pj.DropDownOpening += (s, e) => { pjJuegos.Checked = App.Aj.SentadoJuegos; foreach (var it in pj.DropDownItems.OfType<ToolStripMenuItem>()) if (it.Tag is string t) it.Checked = App.Aj.Sentado == t; };
             m.Items.Add(pj);
             PersonajeMenu = pj;
             NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? "ASSISTENTE-O-NS · no molestar" : "ASSISTENTE-O-NS"; };

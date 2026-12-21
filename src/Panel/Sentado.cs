@@ -4,8 +4,9 @@
 //   - Solo las skins con "Sentado" en skins.json (de momento SeaDrive y Static Miku). Sus fotogramas son PNG con
 //     fondo transparente en skins\<skin>\sentado\ (<anim>_00.png...), hechos con herramientas_port\RecortarSentado.cs.
 //   - Cuándo sale (ajuste Sentado): "escondido" = cuando el panel está escondido junto al reloj (de serie),
-//     "siempre", o "nunca". Se va solo si hay un juego o un vídeo a pantalla completa.
-//   - Clic = abre el panel. Arrastrar = moverlo a lo largo de la barra (se recuerda en SentadoX). Clic derecho = menú.
+//     "siempre", o "nunca". En pantalla completa (juego, vídeo) sigue encima si SentadoJuegos; si no, se va.
+//   - Clic = abre el panel. Arrastrar = moverlo a lo largo de la barra (se recuerda en SentadoX). Clic derecho = menú (♥ Acariciar, ¡Haz algo!, opciones).
+//     Frotar el ratón por encima también lo acaricia.
 //   - Habla en un bocadillo: frases sueltas de la skin de vez en cuando (no con "No molestar") y los avisos que
 //     antes salían en un globo junto al reloj (descargas terminadas...).
 //   - Static Miku: a veces se da la vuelta (de espaldas, escondiendo algo) unos segundos, con estática de tele al
@@ -79,6 +80,10 @@ namespace Exe
         static bool arrastrando, abajo; static int ratonX0, izq0;
         static string ultimaClave = "";
         static bool dichoHola;
+        static bool enJuego;                         // hay un juego / vídeo a pantalla completa (y el ajuste deja salir encima)
+        static int inicioCaricia = -1, inicioSalto = -1;
+        const int CariciaMs = 1700, SaltoMs = 560;
+        static int frotarX, frotarDir, frotarAcum, frotarN, frotarIni;   // frotar con el ratón = acariciar
         static readonly Random azar = new Random();
         static bool Prueba => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_SENTADO_PRUEBA"));
         static float Dpi => Math.Max(1f, App.DpiBase);
@@ -98,8 +103,10 @@ namespace Exe
             {
                 var p = App.Panel;
                 string modo = App.Aj?.Sentado ?? "escondido";
+                bool completa = PantallaCompleta();
+                enJuego = completa && App.Aj.SentadoJuegos;
                 bool quiere = p != null && !p.IsDisposed && modo != "nunca" && TieneSkin(p.SkinNombre)
-                              && (modo == "siempre" || p.Escondido) && !PantallaCompleta();
+                              && (modo == "siempre" || p.Escondido) && (!completa || enJuego);
                 if (!quiere) { if (Visible) Ventana.Hide(); return; }
                 if (skinCargada != p.SkinNombre) Cargar(p.SkinNombre);
                 if (quieta == null || quieta.Cuadros.Count == 0) { if (Visible) Ventana.Hide(); return; }
@@ -130,6 +137,58 @@ namespace Exe
             inicioRaro = Environment.TickCount; finRaro = inicioRaro + raroMs;
             Pintar(true);
             return true;
+        }
+
+        public static bool Acariciando => inicioCaricia >= 0;    // para las pruebas
+        public static bool Saltando => inicioSalto >= 0;
+
+        static readonly string[] CariciasDeSerie = { "¡Jiji! Eso hace cosquillas.", "♥", "Otra vez, otra vez.", "Vale, vale, ya me caes bien.", "Mmm... qué a gusto." };
+
+        /// caricia: corazones, se encoge un poco de gusto y dice algo (frases "Caricias" de la skin)
+        public static void Acariciar()
+        {
+            if (!Visible) return;
+            int ahora = Environment.TickCount;
+            bool yaEstaba = inicioCaricia >= 0;
+            inicioCaricia = ahora;
+            if (!yaEstaba)
+            {
+                var l = D.Lista(D.Get(Datos(skinCargada), "Caricias"));
+                Decir(App.Azar(l.Count > 0 ? l : CariciasDeSerie.ToList()));
+            }
+            Pintar(true);
+        }
+
+        /// "¡Haz algo!": un salto con una frase, o su momento raro si lo tiene
+        public static void HazAlgo()
+        {
+            if (!Visible) return;
+            int ahora = Environment.TickCount;
+            if (raro != null && raro.Cuadros.Count > 0 && inicioRaro < 0 && azar.Next(2) == 0)
+            {
+                texto = ""; Raro();
+                proxRaro = ahora + azar.Next(300, 900) * 1000;
+                return;
+            }
+            inicioSalto = ahora;
+            var k = App.Panel?.Sk;
+            var l = k?.Idle?.Count > 0 ? k.Idle : k?.Frases;
+            if (l != null && l.Count > 0) Decir(App.Azar(l)); else Pintar(true);
+            proxFrase = ahora + azar.Next(180, 420) * 1000;
+        }
+
+        // frotar con el ratón por encima (ir y venir 4 veces en 1,5 s) = acariciar
+        static void Frotar()
+        {
+            int x = Cursor.Position.X, ahora = Environment.TickCount;
+            int dx = x - frotarX; frotarX = x;
+            if (dx == 0) return;
+            int dir = Math.Sign(dx);
+            if (ahora - frotarIni > 1500) { frotarN = 0; frotarIni = ahora; }
+            if (dir == frotarDir) { frotarAcum += Math.Abs(dx); return; }
+            if (frotarAcum >= (int)(6 * Dpi)) { if (frotarN == 0) frotarIni = ahora; frotarN++; }
+            frotarDir = dir; frotarAcum = Math.Abs(dx);
+            if (frotarN >= 4) { frotarN = 0; Acariciar(); }
         }
 
         public static void Quitar()
@@ -203,6 +262,7 @@ namespace Exe
             });
             Ventana.MouseMove += (s, e) => Seguro(() =>
             {
+                if (e.Button == MouseButtons.None) { Frotar(); return; }
                 if (!abajo || e.Button != MouseButtons.Left) return;
                 int dx = Cursor.Position.X - ratonX0;
                 if (!arrastrando && Math.Abs(dx) < 5) return;
@@ -247,7 +307,7 @@ namespace Exe
         {
             if (Ventana == null) return;
             var wa = Pantalla();
-            int pie = wa.Bottom + (int)(3 * Dpi);
+            int pie = (enJuego ? Screen.PrimaryScreen.Bounds.Bottom : wa.Bottom) + (int)(3 * Dpi);
             int cx = App.Aj.SentadoX >= 0 && App.Aj.SentadoX <= 1
                 ? wa.Left + (int)(App.Aj.SentadoX * wa.Width)
                 : wa.Right - AnchoSprite / 2 - (int)(40 * Dpi);
@@ -273,7 +333,10 @@ namespace Exe
         static void Menu()
         {
             var m = new ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false };
-            m.Items.Add("Abrir el panel", null, (s, e) => Seguro(Clic)).Font = new Font(m.Font, FontStyle.Bold);
+            m.Items.Add("♥ Acariciar", null, (s, e) => Seguro(Acariciar)).Font = new Font(m.Font, FontStyle.Bold);
+            m.Items.Add("¡Haz algo!", null, (s, e) => Seguro(HazAlgo)).Font = new Font(m.Font, FontStyle.Bold);
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add("Abrir el panel", null, (s, e) => Seguro(Clic));
             var cuando = new ToolStripMenuItem("¿Cuándo sale?");
             foreach (var (t, v) in new[] { ("Cuando escondo el panel", "escondido"), ("Siempre", "siempre") })
             {
@@ -281,6 +344,7 @@ namespace Exe
                 cuando.DropDownItems.Add(new ToolStripMenuItem(t, null, (s, e) => Seguro(() => Poner(vv))) { Checked = App.Aj.Sentado == v });
             }
             m.Items.Add(cuando);
+            m.Items.Add(new ToolStripMenuItem("Salir también encima de juegos", null, (s, e) => Seguro(() => PonerJuegos(!App.Aj.SentadoJuegos))) { Checked = App.Aj.SentadoJuegos });
             m.Items.Add("Volver a la esquina", null, (s, e) => Seguro(() => { App.Aj.SentadoX = -1; App.Aj.Guardar(); Colocar(); Pintar(true); }));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Quitar el personaje de la barra", null, (s, e) => Seguro(() => Poner("nunca")));
@@ -294,6 +358,13 @@ namespace Exe
             App.Aj.Sentado = modo; App.Aj.Guardar();
             Actualizar();
             if (modo == "nunca") Bandeja.Globo("Vale, ya no me siento en la barra. Lo vuelves a poner desde el icono del reloj → Personaje en la barra.");
+        }
+
+        /// encima de juegos y vídeos a pantalla completa, sí o no
+        public static void PonerJuegos(bool si)
+        {
+            App.Aj.SentadoJuegos = si; App.Aj.Guardar();
+            Actualizar();
         }
 
         // cada segundo: sigue la barra, se mantiene encima, se esconde en pantalla completa, frases y momento raro
@@ -333,7 +404,10 @@ namespace Exe
             // estática de tele al darse la vuelta y al volver (250 ms), salvo en el modo seguro
             bool estatica = deEspaldas && !App.Aj.Epilepsia && (ahora - inicioRaro < 250 || finRaro - ahora < 250);
             int letras = texto == "" ? 0 : Math.Min(texto.Length, (ahora - inicioTexto) / 28 + 1);
-            string clave = (deEspaldas ? "r" : "q") + idx + "|" + letras + "|" + texto.Length + "|" + (estatica ? ahora / 60 : 0) + "|" + Ventana.Left;
+            if (inicioCaricia >= 0 && ahora - inicioCaricia > CariciaMs) { inicioCaricia = -1; forzar = true; }
+            if (inicioSalto >= 0 && ahora - inicioSalto > SaltoMs) { inicioSalto = -1; forzar = true; }
+            bool mueve = inicioCaricia >= 0 || inicioSalto >= 0;
+            string clave = (deEspaldas ? "r" : "q") + idx + "|" + letras + "|" + texto.Length + "|" + (estatica ? ahora / 60 : 0) + "|" + Ventana.Left + "|" + (mueve ? ahora / 30 : 0);
             if (!forzar && clave == ultimaClave) return;
             ultimaClave = clave;
 
@@ -345,12 +419,46 @@ namespace Exe
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 var c = anim.Cuadros[idx];
                 int sx = (W - c.Width) / 2, sy = H - c.Height;
+                // salto: sube y baja (media parábola de seno); caricia: se encoge un poco de gusto al empezar
+                int dy = 0; double enc = 0;
+                if (inicioSalto >= 0) dy = -(int)(Math.Sin(Math.PI * Math.Min(1.0, (ahora - inicioSalto) / (double)SaltoMs)) * 26 * Dpi);
+                if (inicioCaricia >= 0 && ahora - inicioCaricia < 420) enc = Math.Sin(Math.PI * (ahora - inicioCaricia) / 420.0) * 0.07;
                 if (estatica) using (var r = Estatica(c)) g.DrawImageUnscaled(r, sx, sy);
+                else if (enc > 0 || dy != 0)
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    int hh = (int)Math.Round(c.Height * (1 - enc)), ww = (int)Math.Round(c.Width * (1 + enc / 2));
+                    g.DrawImage(c, new Rectangle((W - ww) / 2, H - hh + dy, ww, hh));
+                }
                 else g.DrawImageUnscaled(c, sx, sy);
-                if (letras > 0) Bocadillo(g, texto.Substring(0, letras), W, H - AltoSprite + (int)(6 * Dpi));
+                if (letras > 0) Bocadillo(g, texto.Substring(0, letras), W, H - AltoSprite + (int)(6 * Dpi) + dy);
+                if (inicioCaricia >= 0) Corazones(g, W / 2, sy + c.Height / 4, ahora - inicioCaricia);
             }
             PonerBits(Ventana, b);
             var viejo = Cuadro; Cuadro = b; viejo?.Dispose();
+        }
+
+        // corazones que suben desde la cabeza y se desvanecen
+        static void Corazones(Graphics g, int cx, int y0, int ms)
+        {
+            var fam = G.Familia("Segoe UI Symbol");
+            for (int i = 0; i < 5; i++)
+            {
+                double t = (ms - i * 160) / 1000.0;
+                if (t < 0 || t > 1) continue;
+                float x = cx + (float)(((i * 3) % 5 - 2) * 26 * Dpi + Math.Sin(t * 6 + i) * 6 * Dpi);
+                float y = y0 - (float)(t * 80 * Dpi);
+                int a = (int)(255 * (t < 0.7 ? 1 : (1 - t) / 0.3));
+                float tam = (float)((24 + (i % 3) * 6) * Dpi * (0.7 + 0.3 * Math.Min(1, t * 4)));
+                using (var p = new GraphicsPath())
+                using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    p.AddString("♥", fam, (int)FontStyle.Bold, tam, new PointF(x, y), sf);
+                    using (var br = new SolidBrush(Color.FromArgb(Math.Max(0, a), 255, 70, 120)))
+                    using (var pen = new Pen(Color.FromArgb(Math.Max(0, a), 90, 0, 30), Math.Max(1f, 1.2f * Dpi)))
+                    { g.DrawPath(pen, p); g.FillPath(br, p); }
+                }
+            }
         }
 
         // ruido gris con la forma del personaje (su alfa)
