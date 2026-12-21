@@ -241,6 +241,13 @@ namespace Exe.Pruebas
             await J("ED.M.ir(0,false);[...document.querySelectorAll('#panel .voces button')].find(b=>b.title==='Ardilla').click();ED.M.ir(0,false)");
             await Task.Delay(500); await Foto("43_voces"); var props = await Js("document.querySelector('#props').textContent"); Ok(props.Contains("ARDILLA"), "las propiedades dicen qué voz lleva");
             await J("[...document.querySelectorAll('#props h2')].find(h=>h.textContent==='Cambiar la voz').scrollIntoView()"); await Task.Delay(200); await Foto("44_voces_props");
+            // las propiedades van por pestañas: un vídeo tiene VÍDEO, AUDIO, VELOCIDAD, ANIMACIÓN y AJUSTES
+            await J("ED.N.elegir(VA);ED.verProp('pos')"); await Task.Delay(200);
+            Ok(await Js("[...document.querySelectorAll('#props .ppest button')].map(b=>b.textContent).join(',')") == "🖼️VÍDEO,🔊AUDIO,⏩VELOCIDAD,🎞️ANIMACIÓN,🎨AJUSTES", "un vídeo tiene sus opciones en 5 pestañas: " + await Js("[...document.querySelectorAll('#props .ppest button')].map(b=>b.textContent).join(',')"));
+            Ok(await Jb("document.querySelector('#props').textContent.includes('Horizontal')&&!document.querySelector('#props').textContent.includes('Volumen')"), "VÍDEO enseña la posición y no el sonido"); await Foto("47_props_video");
+            await J("[...document.querySelectorAll('#props .ppest button')].find(b=>b.textContent.includes('AUDIO')).click()"); await Task.Delay(200);
+            Ok(await Jb("document.querySelector('#props').textContent.includes('Volumen')&&!document.querySelector('#props').textContent.includes('Horizontal')"), "pulsar AUDIO enseña el sonido"); await Foto("48_props_audio");
+            foreach (var (pe, ft) in new[] { ("VELOCIDAD", "49_props_velocidad"), ("ANIMACIÓN", "50_props_animacion"), ("AJUSTES", "51_props_ajustes") }) { await J($"[...document.querySelectorAll('#props .ppest button')].find(b=>b.textContent.includes('{pe}')).click()"); await Task.Delay(200); await Foto(ft); }
             await J("ED.M.ir(0.5,true);await new Promise(r=>setTimeout(r,1500));window.NV=ED.M.nivel();ED.M.ir(ED.S.t,false)"); Ok(await Jn("NV") > 0.01, $"con voz cambiada se oye en la vista previa (nivel {await Jn("NV"):0.00})");
             var sal = Path.Combine(Sal, "salida_voz"); Directory.CreateDirectory(sal); File.WriteAllText(Path.Combine(EditorNuevo.Datos, "carpeta.txt"), sal);
             var rv = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");

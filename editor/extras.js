@@ -78,7 +78,7 @@ export function montarExtras(H) {
     const l = conEfectos(), pon = id => {
       if (ver.modo === 'todo') { H.anadirEnCabezal(crear('efecto', { efectos: { [id]: 70 } })); return; }
       const e = conEfectos(); if (!e.length) return aviso('Elige primero un vídeo o una imagen, o pulsa «A TODO EL VÍDEO».', true);
-      const quita = e.every(x => x.efectos?.[id]); cambiar(() => e.forEach(x => { x.efectos ??= {}; if (quita) delete x.efectos[id]; else x.efectos[id] = 70; })); H.propiedades(); repinta('efectos');
+      const quita = e.every(x => x.efectos?.[id]); cambiar(() => e.forEach(x => { x.efectos ??= {}; if (quita) delete x.efectos[id]; else x.efectos[id] = 70; })); H.verProp('ajustes'); repinta('efectos');
     };
     return [h('div.grupo', {}, ...[['clip', 'AL CLIP ELEGIDO'], ['todo', 'A TODO EL VÍDEO']].map(([k, n]) => h('button' + (ver.modo === k ? '.si' : ''), { onclick: () => { ver.modo = k; repinta('efectos'); } }, n))),
       h('p.nota', {}, ver.modo === 'clip' ? 'Pulsa uno para ponerlo y otra vez para quitarlo. Se pueden juntar varios. La fuerza se cambia a la derecha.' : 'Se añade una capa en el cabezal que cambia todo lo que tiene debajo. Alárgala o muévela como un clip más.'),
