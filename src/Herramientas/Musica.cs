@@ -33,7 +33,7 @@ using WMedia = System.Windows.Media;
 
 namespace Exe
 {
-    public static class Musica
+    public static partial class Musica
     {
         // ---------- datos ----------
         internal class Cancion { public string Ruta, Titulo, Artista, Dir, Rel; public long Ticks; }
@@ -44,7 +44,7 @@ namespace Exe
         class AnaTrabajo { public Cancion C; public Task<string> T; public int Desde; public volatile Process P; }
 
         static readonly string[] MusExt = { ".mp3", ".m4a", ".aac", ".wav", ".wma", ".flac" };
-        const int MusW = 760, MusH = 480;
+        const int MusW = 900, MusH = 600;
 
         // estado ($script:mus)
         internal static List<Cancion> Todas, Vista, Cola;
@@ -85,10 +85,11 @@ namespace Exe
             timer.Tick += (s, e) => { try { Tick(); } catch (Exception ex) { Error = ex.Message; App.Log("Musica.Tick", ex); } };
             anaTimer.Tick += (s, e) => { try { AnaTick(); } catch (Exception ex) { App.Log("Musica.AnaTick", ex); } };
             lanzaTimer.Tick += (s, e) => { try { LanzarMezcla(); } catch (Exception ex) { lanzaTimer.Stop(); App.Log("Musica.Lanzar", ex); } };
+            EngancharYt();
         }
 
         // ---------- API pública ----------
-        public static bool Sonando => sonando;   // ¿está sonando música tuya? (las skins callan la suya)
+        public static bool Sonando => sonando || ytSuena;   // ¿está sonando música tuya o YouTube Music? (las skins callan la suya)
         internal static Form Ventana => v;
         internal static Ajustes Aj => App.Aj;
         static int Ahora => Environment.TickCount;
@@ -341,6 +342,7 @@ namespace Exe
                 if (mpSale != null) { double ini = Sil("ini", c.Ruta); if (ini > 0.15) { try { j.Position = TimeSpan.FromSeconds(ini - 0.1); } catch { } } }
             }
             try { ReordenarResto(); } catch { }
+            PausarYt();
             // datos de esta y de la siguiente, los primeros de la cola
             var px = Proxima(); if (px != null) AnaPedir(px, true); AnaPedir(c, true);
             Actual = c; T0 = Ahora; Dur = 0; UltPos = -1; UltPosT = Ahora;
@@ -596,7 +598,7 @@ namespace Exe
                 TocarLista(Vista, i); return;
             }
             if (sonando) { CortarFundido(); mp.Pause(); sonando = false; DevolverSkin(); }
-            else { mp.Play(); sonando = true; T0 = Ahora; UltPosT = Ahora; CallarSkins(); timer.Start(); }
+            else { mp.Play(); sonando = true; T0 = Ahora; UltPosT = Ahora; CallarSkins(); timer.Start(); PausarYt(); }
             Estado();
         }
         internal static void Parar()
@@ -731,7 +733,7 @@ namespace Exe
         static void CallarSkins() => LlamarEstilo("MusicaOff");
         static void DevolverSkin()
         {
-            if (!App.Sonido || sonando || App.Panel == null || App.Panel.Transicion) return;
+            if (!App.Sonido || sonando || ytSuena || App.Panel == null || App.Panel.Transicion) return;
             LlamarEstilo("MusicaOn");
         }
 
@@ -748,7 +750,9 @@ namespace Exe
             HBoton.Marcar(btnFun, fs != 0);
             btnIgu.Text = Aj.MusIgualar ? "VOL. IGUAL: SÍ" : "VOL. IGUAL: NO";
             HBoton.Marcar(btnIgu, Aj.MusIgualar);
-            v.Invalidate(); barra?.Invalidate(); volBox?.Invalidate();
+            HBoton.Marcar(bMi, !modoYt); HBoton.Marcar(bYt, modoYt);
+            v.Invalidate(); barra?.Invalidate(); volBox?.Invalidate(); vis?.Invalidate();
+            if (sonando && !modoYt) visTimer.Start();
         }
         static void CambiarCarpeta()
         {
@@ -795,27 +799,29 @@ namespace Exe
             G.DobleBuffer(f);
 
             var cerrar = HBoton.Nuevo("X", MusW - 40, 10, 28, 28, () => v.Hide(), 10); cerrar.ForeColor = Tema.TC(255);
+            // pestañas: tu música / YouTube Music
+            bMi = HBoton.Nuevo("♪ MI MÚSICA", 330, 10, 140, 28, () => Modo(false), 8);
+            bYt = HBoton.Nuevo("▶ YOUTUBE MUSIC", 476, 10, 136, 28, () => Modo(true), 8);
             // biblioteca
             rutaLbl = new Label
             {
                 AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = G.C(200, 200, 200),
-                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(110, 54), Size = new Size(244, 28), UseMnemonic = false
+                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(110, 56), Size = new Size(360, 28), UseMnemonic = false
             };
-            btnIgu = HBoton.Nuevo("VOL. IGUAL: SÍ", 360, 54, 124, 28, Igualar, 8);
-            var bCam = HBoton.Nuevo("CAMBIAR", 490, 54, 80, 28, CambiarCarpeta);
-            var bAbr = HBoton.Nuevo("ABRIR", 576, 54, 70, 28, () =>
+            var bCam = HBoton.Nuevo("CAMBIAR", 478, 56, 86, 28, CambiarCarpeta);
+            var bAbr = HBoton.Nuevo("ABRIR", 570, 56, 76, 28, () =>
             {
                 var c = !string.IsNullOrEmpty(Sel) ? Sel : CarpetaMusica();
                 Process.Start(new ProcessStartInfo("explorer.exe", Util.Arg(c)) { UseShellExecute = true });
             });
-            var bAct = HBoton.Nuevo("ACTUALIZAR", 652, 54, 92, 28, Escanear, 8);
+            var bAct = HBoton.Nuevo("ACTUALIZAR", 652, 56, 100, 28, Escanear, 8);
 
             // carpetas (izquierda)
-            var mc = new System.Windows.Forms.Panel { BackColor = Tema.TC(120), Location = new Point(16, 110), Size = new Size(212, 204) };
+            var mc = new System.Windows.Forms.Panel { BackColor = Tema.TC(120), Location = new Point(16, 124), Size = new Size(212, 300) };
             carps = new ListBox
             {
                 DrawMode = DrawMode.OwnerDrawFixed, BorderStyle = BorderStyle.None, IntegralHeight = false, BackColor = Tema.TC(8), TabStop = false,
-                Location = new Point(1, 1), Size = new Size(210, 202)
+                Location = new Point(1, 1), Size = new Size(210, 298)
             };
             carps.DrawItem += (s, e) => { try { PintarCarpeta(e); } catch (Exception ex) { App.Log("Musica.PintarCarpeta", ex); } };
             carps.SelectedIndexChanged += (s, e) =>
@@ -827,57 +833,64 @@ namespace Exe
                 carps.Invalidate(); Filtrar();
             };
             mc.Controls.Add(carps);
-            var bBaj = HBoton.Nuevo("BAJAR MÚSICA AQUÍ", 16, 320, 212, 26, BajarAqui, 8);
+            var bBaj = HBoton.Nuevo("BAJAR MÚSICA AQUÍ", 16, 430, 212, 28, BajarAqui, 8);
 
             // buscar + canciones (derecha)
-            var mb = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(300, 86), Size = new Size(444, 24) };
-            var db = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(442, 22) };
-            buscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 9), Location = new Point(6, 4), Size = new Size(430, 16) };
+            var mb = new System.Windows.Forms.Panel { BackColor = Tema.TC(255), Location = new Point(300, 92), Size = new Size(584, 26) };
+            var db = new System.Windows.Forms.Panel { BackColor = Tema.F, Location = new Point(1, 1), Size = new Size(582, 24) };
+            buscar = new TextBox { BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.White, Font = G.Fnt("Consolas", 9), Location = new Point(6, 5), Size = new Size(570, 16) };
             buscar.TextChanged += (s, e) => Filtrar();
+            Pista(buscar, "Busca por título, artista o carpeta…");
             db.Controls.Add(buscar); mb.Controls.Add(db);
-            var ml = new System.Windows.Forms.Panel { BackColor = Tema.TC(120), Location = new Point(236, 116), Size = new Size(508, 230) };
+            var ml = new System.Windows.Forms.Panel { BackColor = Tema.TC(120), Location = new Point(240, 124), Size = new Size(644, 334) };
             lista = new ListBox
             {
                 DrawMode = DrawMode.OwnerDrawFixed, BorderStyle = BorderStyle.None, IntegralHeight = false, BackColor = Tema.TC(8), TabStop = false,
-                Location = new Point(1, 1), Size = new Size(506, 228)
+                Location = new Point(1, 1), Size = new Size(642, 332)
             };
             lista.DrawItem += (s, e) => { try { PintarCancion(e); } catch (Exception ex) { App.Log("Musica.PintarCancion", ex); } };
             lista.DoubleClick += (s, e) => TocarElegida();
             lista.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; TocarElegida(); } };
             ml.Controls.Add(lista);
 
-            // reproductor (abajo)
-            barra = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(124, 408), Size = new Size(620, 26) };
+            // reproductor (abajo): portada, qué suena, barras que se mueven, la barra de tiempo y los botones
+            vis = new PictureBox { BackColor = Color.Transparent, Location = new Point(MusW - 196, 478), Size = new Size(180, 44) };
+            vis.Paint += (s, e) => { try { PintarVis(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarVis", ex); } };
+            barra = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(136, 528), Size = new Size(MusW - 152, 26) };
             barra.Paint += (s, e) => { try { PintarBarra(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarBarra", ex); } };
             barra.MouseDown += (s, e) => { if (Actual != null && Dur > 0) Saltar(Dur * Math.Max(0.0, Math.Min(1.0, e.X / (double)barra.ClientSize.Width))); };
-            btnAle = HBoton.Nuevo("ALEATORIO", 124, 440, 90, 28, Aleatorio, 8);
-            var bAnt = HBoton.Nuevo("⏮", 220, 440, 42, 28, Anterior, 11); bAnt.Font = G.Fnt("Segoe UI Symbol", 11);
-            btnPlay = HBoton.Nuevo("▶", 268, 440, 58, 28, PlayPausa, 12); btnPlay.Font = G.Fnt("Segoe UI Symbol", 12, FontStyle.Bold);
-            var bSig = HBoton.Nuevo("⏭", 332, 440, 42, 28, () => Siguiente(false), 11); bSig.Font = G.Fnt("Segoe UI Symbol", 11);
-            btnRep = HBoton.Nuevo("REPETIR: TODAS", 380, 440, 118, 28, Repetir, 8);
-            btnFun = HBoton.Nuevo("FUNDIDO: 6 s", 504, 440, 104, 28, Fundido, 8);
-            volBox = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(648, 446), Size = new Size(96, 16) };
+            btnAle = HBoton.Nuevo("ALEATORIO", 136, 560, 96, 28, Aleatorio, 8);
+            var bAnt = HBoton.Nuevo("⏮", 238, 560, 44, 28, Anterior, 11); bAnt.Font = G.Fnt("Segoe UI Symbol", 11);
+            btnPlay = HBoton.Nuevo("▶", 288, 560, 64, 28, PlayPausa, 12); btnPlay.Font = G.Fnt("Segoe UI Symbol", 12, FontStyle.Bold);
+            var bSig = HBoton.Nuevo("⏭", 358, 560, 44, 28, () => Siguiente(false), 11); bSig.Font = G.Fnt("Segoe UI Symbol", 11);
+            btnRep = HBoton.Nuevo("REPETIR: TODAS", 408, 560, 120, 28, Repetir, 8);
+            btnFun = HBoton.Nuevo("FUNDIDO: 6 s", 534, 560, 112, 28, Fundido, 8);
+            btnIgu = HBoton.Nuevo("VOL. IGUAL: SÍ", 652, 560, 120, 28, Igualar, 8);
+            volBox = new PictureBox { BackColor = Tema.F, Cursor = Cursors.Hand, Location = new Point(812, 566), Size = new Size(72, 16) };
             volBox.Paint += (s, e) => { try { PintarVolumen(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarVolumen", ex); } };
             volBox.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) VolumenRaton(e.X); };
             volBox.MouseMove += (s, e) => { if (e.Button == MouseButtons.Left) VolumenRaton(e.X); };
             volBox.MouseUp += (s, e) => GuardarAj();
 
-            f.Controls.AddRange(new Control[] { cerrar, rutaLbl, btnIgu, bCam, bAbr, bAct, mc, bBaj, mb, ml, barra, btnAle, bAnt, btnPlay, bSig, btnRep, btnFun, volBox });
+            soloMi = new List<Control> { rutaLbl, bCam, bAbr, bAct, mc, bBaj, mb, ml, vis, barra, btnAle, bAnt, btnPlay, bSig, btnRep, btnFun, btnIgu, volBox };
+            f.Controls.AddRange(new Control[] { cerrar, bMi, bYt });
+            f.Controls.AddRange(soloMi.ToArray());
+            f.Controls.AddRange(CrearYt());
             f.Paint += (s, e) => { try { PintarVentana(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarVentana", ex); } };
             f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) arrastre = e.Location; };
             f.MouseMove += (s, e) => { if (arrastre != null && e.Button == MouseButtons.Left) { v.Left += e.X - arrastre.Value.X; v.Top += e.Y - arrastre.Value.Y; } };
             f.MouseUp += (s, e) => arrastre = null;
-            // Espacio = play/pausa (salvo escribiendo en BUSCAR); Escape = esconder
+            // Espacio = play/pausa (salvo escribiendo en BUSCAR o en YouTube Music); Escape = esconder
             f.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Escape) v.Hide();
-                else if (e.KeyCode == Keys.Space && !buscar.Focused) { e.SuppressKeyPress = true; PlayPausa(); }
+                else if (e.KeyCode == Keys.Space && !modoYt && !buscar.Focused) { e.SuppressKeyPress = true; PlayPausa(); }
             };
             // cerrar = esconder: la música sigue sonando (salvo al cerrar el panel: CerrarTodo)
             f.FormClosing += (s, e) => { if (e.CloseReason == CloseReason.UserClosing && !saliendo) { e.Cancel = true; v.Hide(); } };
 
             G.Escalar(f);
-            carps.ItemHeight = (int)(20 * App.K); lista.ItemHeight = (int)(20 * App.K);
+            carps.ItemHeight = (int)(22 * App.K); lista.ItemHeight = (int)(22 * App.K);
             fnt = G.Fnt("Consolas", 8.5); fntB = G.Fnt("Arial", 9, FontStyle.Bold);
             // al lado del panel (a la derecha si cabe; si no, a la izquierda)
             var pan = App.Panel != null && !App.Panel.IsDisposed ? App.Panel : null;
@@ -890,21 +903,22 @@ namespace Exe
             else f.Location = new Point(wa.Left + (wa.Width - f.Width) / 2, wa.Top + (wa.Height - f.Height) / 2);
             v = f;
             Herramientas.Registrar(f);
-            f.Disposed += (s, e) => { if (v == f) v = null; };
+            f.Disposed += (s, e) => { if (v == f) { v = null; CerrarYt(); } };
             Escanear();
             // que se vea elegida la carpeta de la última vez
             for (int i = 0; i < Carpetas.Count; i++) if (Carpetas[i].Ruta == Sel) { carps.SelectedIndex = i; break; }
-            Estado();
+            Modo(modoYt);
             f.Show();
         }
 
         public static void CerrarTodo()
         {
-            timer.Stop();
+            timer.Stop(); visTimer.Stop();
             if (mpSale != null) { try { mpSale.Stop(); mpSale.Close(); } catch { } mpSale = null; }
             if (mp != null) { try { mp.Stop(); mp.Close(); } catch { } mp = null; }
             SoltarPre(); AnaParar();
             sonando = false;
+            CerrarYt(); PararBajadas();
             if (Vivo) { saliendo = true; try { v.Close(); v.Dispose(); } catch { } }
             v = null; saliendo = false;
         }
@@ -918,41 +932,43 @@ namespace Exe
             var rojo = Tema.TC(255);
             Tema.Marco(g, MusW, MusH);
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, MusW - 2, MusH - 2);
-            using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, MusW - 12, 46); g.DrawLine(pen, 12, 356, MusW - 12, 356); }
-            var nombre = "Música"; var (ft, ty) = Tema.FuenteNombre(g, nombre, MusW - 190);
+            using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, MusW - 12, 46); if (!modoYt) g.DrawLine(pen, 12, 468, MusW - 12, 468); }
+            var nombre = "Música"; var (ft, ty) = Tema.FuenteNombre(g, nombre, 190);
             using (var sombra = new SolidBrush(Tema.TC(90)))
             using (var br = new SolidBrush(rojo))
             using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
             using (var os = new SolidBrush(Tema.TC(140)))
             using (var fe = G.FntP("Consolas", 9, FontStyle.Bold))
             using (var fmt = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-            using (var fT = G.FntP("Arial Black", 12))
+            using (var fT = G.FntP("Arial Black", 13))
             using (var fA = G.FntP("Consolas", 9))
             using (var gris = new SolidBrush(G.C(150, 150, 150)))
             {
                 g.DrawString(nombre, ft, Tema.PincelSombra(sombra), 16, ty + 2); g.DrawString(nombre, ft, Tema.PincelNombre(br), 14, ty);
                 float wt = g.MeasureString(nombre, ft).Width;
-                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 14 + wt, 23);
-                g.DrawString("BIBLIOTECA", fe, br, 14, 61); g.DrawString("CARPETAS", fe, br, 14, 92); g.DrawString("BUSCAR", fe, br, 236, 90);
+                g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), new RectangleF(14 + wt, 23, Math.Max(10, 322 - 14 - wt), 16), fmt);
+                if (modoYt) { PintarYt(g, br, gris, fA, fe, fmt); return; }
+                g.DrawString("BIBLIOTECA", fe, br, 14, 63); g.DrawString("CARPETAS", fe, br, 14, 100); g.DrawString("BUSCAR", fe, br, 240, 98);
                 int pend = AnaPendientes;
-                if (pend > 0) g.DrawString("analizando: " + pend, fs, os, 96, 94);
+                if (pend > 0) g.DrawString("analizando: " + pend, fs, os, 96, 102);
                 // portada
-                var rc = new Rectangle(16, 366, 96, 96);
+                var rc = new Rectangle(16, 478, 108, 108);
                 if (Portada != null) g.DrawImage(Portada, rc);
                 else
                 {
                     using (var osc = new SolidBrush(Tema.TC(40))) g.FillRectangle(osc, rc);
-                    using (var fn = G.FntP("Segoe UI Symbol", 30))
+                    using (var fn = G.FntP("Segoe UI Symbol", 34))
                     using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                        g.DrawString("♪", fn, os, new RectangleF(16, 366, 96, 96), sf);
+                        g.DrawString("♪", fn, os, new RectangleF(rc.X, rc.Y, rc.Width, rc.Height), sf);
                 }
-                using (var pen = new Pen(rojo, 1)) g.DrawRectangle(pen, rc);
+                using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, rc);
                 // qué suena
+                const int tx = 136, tw = MusW - 136 - 206;
                 if (Aviso != "" && Ahora < AvisoHasta)
-                    g.DrawString(Aviso, fA, br, new RectangleF(124, 370, 620, 18), fmt);
+                    g.DrawString(Aviso, fA, br, new RectangleF(tx, 484, tw, 18), fmt);
                 else if (Actual != null)
                 {
-                    g.DrawString(Actual.Titulo, fT, Brushes.White, new RectangleF(124, 362, 620, 24), fmt);
+                    g.DrawString(Actual.Titulo, fT, Brushes.White, new RectangleF(tx, 476, tw, 26), fmt);
                     var sub = new List<string>();
                     if (Actual.Artista != "") sub.Add(Actual.Artista);
                     if (Actual.Rel != "") sub.Add("carpeta: " + Actual.Rel);
@@ -965,21 +981,21 @@ namespace Exe
                         sub.Add(tb);
                     }
                     var pos = Cola != null ? $"  ·  {Pos + 1}/{Orden.Count}" : "";
-                    g.DrawString(string.Join("   ·   ", sub) + pos, fA, gris, new RectangleF(124, 388, 620, 16), fmt);
+                    g.DrawString(string.Join("   ·   ", sub) + pos, fA, gris, new RectangleF(tx, 504, tw, 16), fmt);
                 }
                 else
                 {
-                    g.DrawString("nada sonando", fT, gris, 124, 362);
-                    g.DrawString("doble clic en una canción, o ▶ para tocar la carpeta entera", fA, gris, 124, 388);
+                    g.DrawString("nada sonando", fT, gris, tx, 476);
+                    g.DrawString("doble clic en una canción, o ▶ para tocar la carpeta entera", fA, gris, new RectangleF(tx, 504, tw, 16), fmt);
                 }
-                g.DrawString("VOL", fe, br, 616, 445);
+                g.DrawString("VOL", fe, br, 780, 565);
             }
         }
         static void PintarBarra(Graphics g)
         {
             g.ScaleTransform(App.K, App.K);
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
-            const int w = 620;
+            int w = (int)Math.Round(barra.ClientSize.Width / App.K);
             double pos = 0.0, dur = 0.0;
             if (Actual != null && mp != null) { try { pos = mp.Position.TotalSeconds; } catch { } dur = Dur; }
             double pct = dur > 0 ? Math.Max(0.0, Math.Min(1.0, pos / dur)) : 0.0;
@@ -1002,7 +1018,7 @@ namespace Exe
         static void PintarVolumen(Graphics g)
         {
             g.ScaleTransform(App.K, App.K);
-            const int w = 96; double val = Math.Max(0, Math.Min(100, Aj.MusVolumen)) / 100.0;
+            int w = (int)Math.Round(volBox.ClientSize.Width / App.K); double val = Math.Max(0, Math.Min(100, Aj.MusVolumen)) / 100.0;
             g.FillRectangle(Brushes.Black, 0, 4, w, 8);
             using (var br = new SolidBrush(Tema.TC(220))) g.FillRectangle(br, 0f, 4f, (float)(w * val), 8f);
             using (var pen = new Pen(Tema.TC(255), 1)) g.DrawRectangle(pen, 0, 4, w - 1, 8);

@@ -906,7 +906,7 @@ $z.Dispose()
         // MP3: "0" = la mejor de LAME (variable, ~220-260 kbps); si no, kbps fijos
         static readonly string[] Kbps = { "0", "320", "192", "128" };
         static string TextoKbps(string k) => k == "0" ? "MEJOR" : k;
-        static string CalidadMp3 => Kbps.Contains(App.Aj.DscKbps) && App.Aj.DscKbps != "0" ? App.Aj.DscKbps + "K" : "0";
+        internal static string CalidadMp3 => Kbps.Contains(App.Aj.DscKbps) && App.Aj.DscKbps != "0" ? App.Aj.DscKbps + "K" : "0";
         static void ElegirCarpeta()
         {
             using (var fb = new FolderBrowserDialog { Description = "Carpeta donde se guardan las descargas", SelectedPath = Util.Carpeta() })

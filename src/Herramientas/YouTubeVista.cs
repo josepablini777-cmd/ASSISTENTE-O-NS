@@ -30,6 +30,7 @@ namespace Exe
         public int Quitados, Bloqueados;        // lo que ha hecho la capa de c00lgui (esta vez)
         public event Action Cambio;             // título, dirección o estado: repintar la barra
         public event Action<bool> PantallaCompleta;
+        public event Action<string> Mensaje;    // los mensajes de la página que no son "ad:" (p. ej. el reproductor de música)
         public Control Control => wvc;
 
         WebView2 Wv => (WebView2)wvc;
@@ -39,7 +40,7 @@ namespace Exe
         // menos cosas de navegador por detrás (sin sincronizar, sin peticiones de fondo, sin SmartScreen de Edge)
         const string Args = "--disable-background-networking --disable-sync --disable-default-apps --disable-features=msSmartScreenProtection,msEdgeShoppingAssistant";
 
-        public async Task Iniciar(Control padre, string datos, string url, string ubolCarpeta, string ubolTag)
+        public async Task Iniciar(Control padre, string datos, string url, string ubolCarpeta, string ubolTag, string extra = null)
         {
             var wv = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
             wvc = wv;
@@ -54,6 +55,7 @@ namespace Exe
             s.IsGeneralAutofillEnabled = false; s.IsSwipeNavigationEnabled = false; s.AreBrowserAcceleratorKeysEnabled = true;
             c.IsMuted = YouTube.Mudo;
             scriptId = await c.AddScriptToExecuteOnDocumentCreatedAsync(YouTube.Script(App.Aj.YtH264));
+            if (extra != null) await c.AddScriptToExecuteOnDocumentCreatedAsync(extra);
             foreach (var f in YouTube.Cortar) c.AddWebResourceRequestedFilter(f, CoreWebView2WebResourceContext.All);
             c.WebResourceRequested += (o, e) =>
             {
@@ -75,6 +77,7 @@ namespace Exe
             {
                 string m; try { m = e.TryGetWebMessageAsString(); } catch { return; }
                 if (m != null && m.StartsWith("ad:")) { Quitados++; App.Aj.YtQuitados++; Cambio?.Invoke(); }
+                else if (m != null) Mensaje?.Invoke(m);
             };
             c.PermissionRequested += (o, e) => { if (e.PermissionKind != CoreWebView2PermissionKind.Autoplay) e.State = CoreWebView2PermissionState.Deny; };
             c.ContainsFullScreenElementChanged += (o, e) => PantallaCompleta?.Invoke(c.ContainsFullScreenElement);
