@@ -48,6 +48,7 @@ namespace Exe.Pruebas
                 Ok(fox != null && fox.Perfiles.Any(p => p.Nombre == "default-release") && fox.Perfiles.Any(p => p.Nombre == "otro-perfil"), "lee los nombres de los perfiles de Firefox");
 
                 // ---- despacho y voz ----
+                Ok(Exe.Botones.DeSerie.Any(b => b.Abrir == "c00lgui:navegadores"), "botón Mis navegadores en los de serie");
                 Ok(Voz.Ordenes().Any(o => o.Frases.Contains("abre mis navegadores")), "orden de voz «abre mis navegadores»");
                 Herramientas.Abrir("navegadores", null);
                 var v = Navegadores.Ventana; Ok(v != null, "la ventana se abre");

@@ -27,7 +27,7 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0;
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
@@ -82,6 +82,7 @@ namespace Exe
         {
             new BotonDef("YouTube", "https://www.youtube.com"),
             new BotonDef("Browser integrado", "c00lgui:youtube"),
+            new BotonDef("Mis navegadores", "c00lgui:navegadores"),
             new BotonDef("Descargar vídeos", "c00lgui:descargador"),
             new BotonDef("Torrents", "c00lgui:torrent"),
             new BotonDef("Música", "c00lgui:musica"),
@@ -115,7 +116,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 4)
+            if (App.Aj != null && App.Aj.BotonesV < 5)
             {
                 if (File.Exists(Archivo))
                 {
@@ -143,9 +144,14 @@ namespace Exe
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:escaner");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Drivers", "c00lgui:drivers"));
                     }
+                    if (App.Aj.BotonesV < 5 && !l0.Any(b => b.Abrir == "c00lgui:navegadores"))
+                    {
+                        int i = l0.FindIndex(b => b.Abrir == "c00lgui:youtube");
+                        l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Mis navegadores", "c00lgui:navegadores"));
+                    }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 4; App.Aj.Guardar();
+                App.Aj.BotonesV = 5; App.Aj.Guardar();
             }
             return l0;
         }
