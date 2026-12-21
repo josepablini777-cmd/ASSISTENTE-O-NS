@@ -38,6 +38,7 @@ namespace Exe
             {
                 case "descargador": Descargador.Mostrar(); return "Descargador de vídeos abierto. Pega un enlace y dale a DESCARGAR.";
                 case "torrent": Torrent.Mostrar(); return "Torrents: pega un enlace magnet o suelta un .torrent. Úsalo para cosas legales.";
+                case "drivers": Drivers.Mostrar(); return "Drivers y actualizaciones: miro qué le falta a tu PC. Windows Update tarda un poquito.";
                 case "musica": Musica.Mostrar(); return Musica.Sonando ? "Ahí tienes el reproductor. Sigue sonando lo tuyo." : "Reproductor de música abierto. Elige una carpeta y dale al ▶.";
                 case "editor": EditorNuevo.Mostrar(ruta); return "Editor abierto. Arrastra vídeos o audios y córtalos, únelos y ponles texto.";
                 case "fondos": Fondo.Mostrar(); return "Fondo animado: elige un GIF o un vídeo y ponlo detrás de los iconos del escritorio.";
@@ -64,6 +65,7 @@ namespace Exe
                 (() => SinAnuncios.Ventana, SinAnuncios.Mostrar),
                 (() => VozVentana.Ventana, VozVentana.Mostrar),
                 (() => Torrent.Ventana, Torrent.Mostrar),
+                (() => Drivers.Ventana, Drivers.Mostrar),
             };
             foreach (var (ventana, mostrar) in lista)
             {
@@ -87,7 +89,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo })
+            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }

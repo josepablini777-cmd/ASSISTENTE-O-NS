@@ -27,7 +27,7 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0;
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
@@ -89,6 +89,7 @@ namespace Exe
             new BotonDef("Editor", "c00lgui:editor"),
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
+            new BotonDef("Drivers", "c00lgui:drivers"),
             new BotonDef("Anti-anuncios PC", "c00lgui:dns"),
             new BotonDef("Comandos de voz", "c00lgui:voz"),
             new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
@@ -114,7 +115,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 3)
+            if (App.Aj != null && App.Aj.BotonesV < 4)
             {
                 if (File.Exists(Archivo))
                 {
@@ -132,14 +133,19 @@ namespace Exe
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:dns");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Comandos de voz", "c00lgui:voz"));
                     }
-                    if (!l0.Any(b => b.Abrir == "c00lgui:torrent"))
+                    if (App.Aj.BotonesV < 3 && !l0.Any(b => b.Abrir == "c00lgui:torrent"))
                     {
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:descargador");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Torrents", "c00lgui:torrent"));
                     }
+                    if (App.Aj.BotonesV < 4 && !l0.Any(b => b.Abrir == "c00lgui:drivers"))
+                    {
+                        int i = l0.FindIndex(b => b.Abrir == "c00lgui:escaner");
+                        l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Drivers", "c00lgui:drivers"));
+                    }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 3; App.Aj.Guardar();
+                App.Aj.BotonesV = 4; App.Aj.Guardar();
             }
             return l0;
         }
