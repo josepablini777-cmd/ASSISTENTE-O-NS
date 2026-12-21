@@ -201,6 +201,7 @@ namespace Exe
                 case "copia": await HacerCopia(R()); return true;
                 case "separar": await Separar(R()); return true;
                 case "cancelarTrabajo": Cancelar(); return true;
+                case "procesar": return await Procesar(R(), S("clave"), S("voz"), S("limpia"), S("filtro"));
                 case "bajarHay": case "bajarMotor": case "buscarYt": case "bajar": case "bajarCancelar": case "guardarSeparado": return await Bajar(que, d);
                 case "verArchivo": Explorador(R()); return null;
                 case "verRuta": Explorador(S("ruta")); return null;
@@ -439,7 +440,9 @@ namespace Exe
                     foreach (var eo in D.Arr(D.Get(d, "entradas")))
                     {
                         var e = D.Dic(eo); var r = RutaDe(D.Str(D.Get(e, "medio"))) ?? throw new Aviso("falta un archivo del proyecto"); var voz = D.Str(D.Get(e, "voz"));
-                        if (voz == "solovoz" || voz == "sinvoz") r = Base(r) + (voz == "solovoz" ? "_voz.wav" : "_musica.wav");
+                        var pr = D.Str(D.Get(e, "pr")) ?? "";
+                        if (Regex.IsMatch(pr, "^[0-9a-z]{8,40}$")) r = Procesado(r, pr);
+                        else if (voz == "solovoz" || voz == "sinvoz") r = Base(r) + (voz == "solovoz" ? "_voz.wav" : "_musica.wav");
                         if (!File.Exists(r)) throw new Aviso($"no encuentro «{Path.GetFileName(r)}»");
                         int k = ent.IndexOf(r); if (k < 0) { k = ent.Count; ent.Add(r); }
                         idx.Add(k);
@@ -518,6 +521,7 @@ namespace Exe
                 case "m": f = RutaDe(resto); break;
                 case "p": { var m = RutaDe(resto); f = m == null ? null : Copia(m); break; }
                 case "v": case "s": { var m = RutaDe(resto); f = m == null ? null : Base(m) + (p[2] == "v" ? "_voz.wav" : "_musica.wav"); break; }
+                case "pr": { var x = resto.Split('~'); var m = x.Length == 2 && Regex.IsMatch(x[1], "^[0-9a-z]{8,40}$") ? RutaDe(x[0]) : null; f = m == null ? null : Procesado(m, x[1]); break; }
                 case "tira": case "onda": case "mini": f = Derivado(p[2], resto); break;
                 case "trozo" when q.HttpMethod == "POST":
                     {

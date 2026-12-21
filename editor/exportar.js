@@ -5,7 +5,7 @@ import { Input, ALL_FORMATS, UrlSource, CanvasSink, Output, Mp4OutputFormat, Str
 import { S, activos, tiempoFuente, medio, total, ventana, fin, volumen, valor, durMedio, pista } from './nucleo.js';
 import { pintar } from './pintor.js';
 import { filtroVoz } from './voces.js';
-import { pide, urlDe, puerta, imagenLista, CLAVE } from './motor.js';
+import { pide, urlDe, puerta, imagenLista, CLAVE, procesar, procListo, procDe } from './motor.js';
 
 export const CALIDADES = [['baja', 'Baja (pesa poco)', 0.05], ['media', 'Media', 0.09], ['alta', 'Alta', 0.15], ['maxima', 'Máxima', 0.26]];
 export const tamanos = p => { const c = Math.min(p.w, p.h); return [480, 720, 1080, 1440, 2160].map(n => { const k = n / c; return { n, w: Math.round(p.w * k / 2) * 2, h: Math.round(p.h * k / 2) * 2 }; }); };
@@ -34,6 +34,8 @@ export async function exportar(o, avisa) {
   corta = false; const p = structuredClone(S.p), T = total(p); if (T < 0.05) throw new Error('la línea de tiempo está vacía');
   const soloAudio = o.formato === 'mp3' || o.formato === 'wav', falta = p.items.find(i => i.medio && (medio(i.medio)?.falta || medio(i.medio)?.roto || medio(i.medio)?.preparando));
   if (falta) throw new Error(`falta o se está preparando «${medio(falta.medio)?.nombre}»`);
+  // las voces y la limpieza con IA: que estén todas hechas (si ya lo están, no tarda nada)
+  if (p.items.some(i => procDe(i) && !procListo(i))) { avisa(0, 'preparando las voces…'); await Promise.all(p.items.map(i => procesar(i))); }
   const dest = await pide('expEmpezar', { nombre: o.nombre || p.nombre, carpeta: o.carpeta || '', ext: o.formato }), lect = new Map(); let out = null;
   try {
     if (!soloAudio) {
@@ -84,10 +86,11 @@ export function mezcla(p = S.p, T = total(p)) {
     let a = w ? w.a : it.pos, b = ws ? ws.b : fin(it);
     a = Math.max(a, it.pos - it.ini / it.vel, 0); b = Math.min(b, it.pos + (durMedio(it) - it.ini) / it.vel); if (b - a < 0.01) continue;
     const i0 = it.ini + (a - it.pos) * it.vel, i1 = it.ini + (b - it.pos) * it.vel, d = b - a;
-    ent.push({ medio: m.id, voz: it.voz !== 'normal' && m.separado ? it.voz : '' });
+    const pr = procListo(it);
+    ent.push({ medio: m.id, voz: it.voz !== 'normal' && m.separado ? it.voz : '', pr: pr ? pr.clave : '' });
     let s = `[ENT${ent.length - 1}:a:0]atrim=start=${n3(i0)}:end=${n3(i1)},asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo`;
     if (Math.abs(it.vel - 1) > 1e-4) { if (it.tono) { let v = it.vel; while (v < 0.5) { s += ',atempo=0.5'; v /= 0.5; } s += `,atempo=${v.toFixed(5)}`; } else s += `,asetrate=${Math.round(48000 * it.vel)},aresample=48000`; }
-    s += filtroVoz(it);
+    if (!pr) s += filtroVoz(it, 48000, false, n);
     if (it.claves.vol?.length) {
       // volumen animado: una orden cada 10 ms
       const nom = `volume@v${n}`, l = []; let ant = -1;

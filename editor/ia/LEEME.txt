@@ -1,0 +1,4 @@
+sh.rnnn: modelo de RNNoise para el filtro arnndn de ffmpeg (quita el ruido de fondo de la voz).
+Es "somnolent-hogwash" (voz en una grabación) de https://github.com/GregorR/rnnoise-models
+Su README dice: "none of this work is creative and thus none of it is subject to copyright".
+Lo usa EditorVoz.cs (Mejorar la voz con IA).

@@ -33,7 +33,7 @@ export function arreglarViejo(p) {
   p.pistas = p.pistas.filter(pi => pi.principal || de.has(pi.id) || !['TEXTO', 'VÍDEO 2', 'AUDIO 1'].includes(pi.nombre));
   for (const pi of p.pistas) if (!pi.principal && ['TEXTO', 'VÍDEO 2', 'AUDIO 1'].includes(pi.nombre)) { pi.sola = true; pi.usada = true; }
   for (const x of p.items) {
-    x.vozMod ??= 'no'; x.semis ??= 0;
+    x.vozMod ??= 'no'; x.semis ??= 0; x.limpia ??= 'no';
     if (x.tipo !== 'audio') { x.aBucle ??= 'no'; if (x.tipo === 'video' || x.tipo === 'imagen') x.efectos ??= {}; }
   }
   return p;
@@ -114,7 +114,7 @@ export function buscarPista(it, a, preferida = null) {
 
 // ---------- crear elementos ----------
 export function crear(tipo, extra = {}) {
-  const it = { id: uid(), tipo, pista: null, pos: 0, dur: 3, ini: 0, vel: 1, vol: 1, voz: 'normal', tono: true, vozMod: 'no', semis: 0, fEntra: 0, fSale: 0, claves: {} };
+  const it = { id: uid(), tipo, pista: null, pos: 0, dur: 3, ini: 0, vel: 1, vol: 1, voz: 'normal', tono: true, vozMod: 'no', semis: 0, limpia: 'no', fEntra: 0, fSale: 0, claves: {} };
   if (tipo !== 'audio') Object.assign(it, { x: 0, y: 0, esc: 1, rot: 0, opac: 1, mezcla: 'source-over', filtros: {} });
   if (tipo === 'video' || tipo === 'imagen') Object.assign(it, { ajuste: 'dentro', recorte: { i: 0, a: 0, d: 0, b: 0 }, mascara: { tipo: 'no', tam: 0.8, borde: 0, inv: false }, voltH: false, voltV: false, efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
   if (tipo === 'efecto') Object.assign(it, { efectos: {}, aEntra: 'no', aSale: 'no', aDur: 0.5 });
@@ -260,7 +260,7 @@ export function ponerVel(it, v) {
 // el sonido de un vídeo pasa a su propia pista de audio (y el vídeo se queda mudo)
 export function separarSonido(it) {
   return cambiar(() => {
-    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, vozMod: it.vozMod, semis: it.semis, fEntra: it.fEntra, fSale: it.fSale });
+    const a = crear('audio', { medio: it.medio, pos: it.pos, dur: it.dur, ini: it.ini, vel: it.vel, vol: it.vol, voz: it.voz, tono: it.tono, vozMod: it.vozMod, semis: it.semis, limpia: it.limpia, fEntra: it.fEntra, fSale: it.fSale });
     if (it.claves.vol) { a.claves.vol = it.claves.vol; delete it.claves.vol; }
     a.pista = buscarPista(a, a.pos); it.vol = 0; S.p.items.push(a); return a;
   });

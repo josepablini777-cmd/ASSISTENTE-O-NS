@@ -1,12 +1,26 @@
 // CAMBIAR LA VOZ: cada voz es una lista de pasos. Cada paso se hace dos veces, con las mismas cuentas:
 // en la vista previa (Web Audio, cadena()) y al exportar (filtros de ffmpeg, filtroVoz()). Así suena igual.
 // it.vozMod = id de la voz ('no' = ninguna), it.semis = tono extra en semitonos (-12..12).
-// Pasos: ['tono', k] · ['hp'|'lp', hz] · ['bp', hz, q] · ['pico', hz, q, dB] · ['graves'|'agudos', hz, dB] · ['eco', entra, sale, [[ms, cuánto]...]]
+// Los clips con voz o con «Mejorar voz» se pasan además por ffmpeg una vez (motor.js, procesar): ahí el tono va con
+// rubberband (mucho más limpio) y ['tono', k, f] mueve también los formantes (el «tamaño» de la garganta) × f:
+// f = 1 → la misma persona con otro tono; sin f → como una cinta acelerada (ardilla, monstruo…).
+// Pasos: ['tono', k(, f)] · ['hp'|'lp', hz] · ['bp', hz, q] · ['pico', hz, q, dB] · ['graves'|'agudos', hz, dB] · ['eco', entra, sale, [[ms, cuánto]...]]
 //        ['anillo', hz, mezcla] · ['tremolo', hz, hondo] · ['vibrato', hz, hondo 0..1] · ['dist', k] · ['bits', bits, repite] · ['ruido', cuánto]
 //        ['coro', entra, sale, [[ms, cuánto, hz, vaivén 0..1]...]] (cada voz = retraso + vibrato) · ['gan', x]
 const V = (id, n, e, c, f) => ({ id, n, e, c, f });
-export const CATS_VOZ = [['tono', 'TONO'], ['monstruos', 'MONSTRUOS'], ['robots', 'ROBOTS'], ['aparatos', 'APARATOS'], ['lugares', 'LUGARES'], ['raros', 'RAROS']];
+export const CATS_VOZ = [['personas', 'PERSONAS'], ['tono', 'TONO'], ['monstruos', 'MONSTRUOS'], ['robots', 'ROBOTS'], ['aparatos', 'APARATOS'], ['lugares', 'LUGARES'], ['raros', 'RAROS']];
 export const VOCES = [
+  V('chica', 'Chico → chica', '👩', 'personas', [['tono', 1.55, 1.17], ['hp', 120], ['pico', 3200, 1, 2]]),
+  V('chico', 'Chica → chico', '👨', 'personas', [['tono', 0.66, 0.86], ['graves', 160, 2]]),
+  V('nina', 'Niño pequeño', '👧', 'personas', [['tono', 1.7, 1.25], ['hp', 200]]),
+  V('adolescente', 'Adolescente', '🧑', 'personas', [['tono', 1.2, 1.06]]),
+  V('anciano', 'Anciano', '🧓', 'personas', [['tono', 0.9, 0.97], ['vibrato', 5.5, 0.35], ['tremolo', 5.5, 0.15], ['hp', 150], ['lp', 6000]]),
+  V('anime', 'Anime', '🌸', 'personas', [['tono', 1.4, 1.12], ['pico', 3500, 1, 3]]),
+  V('narrador', 'Narrador épico', '📖', 'personas', [['tono', 0.84, 0.95], ['graves', 120, 4], ['pico', 3000, 1, 2], ['eco', 1, 0.9, [[40, 0.15], [90, 0.1]]]]),
+  V('grandullon', 'Grandullón', '🦍', 'personas', [['tono', 0.75, 0.82], ['graves', 150, 3]]),
+  V('enano', 'Enanito', '🧝', 'personas', [['tono', 1.3, 1.3]]),
+  V('tono1', 'Mismo, más agudo', '🔼', 'personas', [['tono', 1.19, 1]]),
+  V('tono2', 'Mismo, más grave', '🔽', 'personas', [['tono', 0.84, 1]]),
   V('ardilla', 'Ardilla', '🐿️', 'tono', [['tono', 1.9]]),
   V('nino', 'Niño', '🧒', 'tono', [['tono', 1.4], ['hp', 180]]),
   V('helio', 'Globo de helio', '🎈', 'tono', [['tono', 1.65], ['pico', 2500, 1, 4], ['gan', 0.85]]),
@@ -72,7 +86,7 @@ export const hayVoz = it => (it.vozMod && it.vozMod !== 'no' && vozDe.has(it.voz
 // los pasos que tocan: los de la voz + el tono extra (que se junta con el tono de la voz)
 export function pasos(it) {
   const l = structuredClone(vozDe.get(it.vozMod)?.f || []), k = 2 ** ((it.semis || 0) / 12);
-  if (Math.abs(k - 1) > 1e-4) { const t = l.find(p => p[0] === 'tono'); if (t) t[1] *= k; else l.unshift(['tono', k]); }
+  if (Math.abs(k - 1) > 1e-4) { const t = l.find(p => p[0] === 'tono'); if (t) t[1] *= k; else l.unshift(['tono', k, 1]); }
   for (const p of l) if (p[0] === 'tono') p[1] = Math.min(3, Math.max(0.35, p[1]));
   return l;
 }
@@ -133,20 +147,28 @@ export function cadena(ac, it, trabajo = true) {
 }
 
 // ---------- al exportar: los mismos pasos como filtros de ffmpeg (a 48000 Hz) ----------
-const n6 = x => (+x).toFixed(6); let nC = 0;
-export function filtroVoz(it, sr = 48000) {
+const n6 = x => (+x).toFixed(6);
+// hq = con rubberband (para procesar una vez); pre = algo único por clip para los nombres de las conexiones
+export function filtroVoz(it, sr = 48000, hq = false, pre = '') {
   if (!hayVoz(it)) return '';
-  const r = [];
+  const r = []; let nC = 0;
   for (const p of pasos(it)) {
     const [t] = p;
     if (BIQ[t]) { const [tp, f, q, db] = BIQ[t](p), [b0, b1, b2, a1, a2] = coef(tp, f, sr, q, db); r.push(`biquad=b0=${n6(b0)}:b1=${n6(b1)}:b2=${n6(b2)}:a0=1:a1=${n6(a1)}:a2=${n6(a2)}`); }
+    else if (t === 'tono' && hq) {
+      const k = p[1], f = p[2], q = ':channels=together';
+      if (f == null || Math.abs(f - k) < 1e-4) r.push(`rubberband=pitch=${n6(k)}:formant=shifted${q}`);
+      // conservar los formantes le quita unos 3 dB a la voz (medido con voz de verdad): se devuelven
+      else if (Math.abs(f - 1) < 1e-4) r.push(`rubberband=pitch=${n6(k)}:formant=preserved${q},volume=1.4`);
+      else r.push(`rubberband=pitch=${n6(f)}:formant=shifted${q},rubberband=pitch=${n6(k / f)}:formant=preserved${q},volume=1.4`);
+    }
     else if (t === 'tono') { let v = 1 / p[1], s = `asetrate=${Math.round(sr * p[1])},aresample=${sr}`; while (v < 0.5) { s += ',atempo=0.5'; v /= 0.5; } r.push(`${s},atempo=${v.toFixed(6)}`); }
     else if (t === 'bits') r.push(`acrusher=level_in=1:level_out=1:bits=${p[1]}:mix=1:mode=lin:aa=0:samples=${p[2]}:lfo=0`);
     else if (t === 'gan') r.push(`volume=${n6(p[1])}`);
     else if (t === 'dist') r.push(`aeval=exprs=tanh(${n6(p[1])}*val(ch))/${n6(Math.tanh(p[1]))}:c=same`);
     else if (t === 'eco') r.push(`aecho=${p[1]}:${p[2]}:${p[3].map(q => q[0]).join('|')}:${p[3].map(q => q[1]).join('|')}`);
     else if (t === 'coro') {     // la seca + cada voz (retraso + vibrato), sumadas con su peso: lo mismo que la vista previa
-      const k = 'vz' + (nC++ % 100000) + '_', v = p[3];
+      const k = 'vz' + pre + '_' + (nC++) + '_', v = p[3];
       r.push(`asplit=${v.length + 1}${v.map((_, i) => `[${k}${i + 1}]`).join('')}[${k}0];` + v.map((q, i) => `[${k}${i + 1}]adelay=${q[0]}:all=1,vibrato=f=${q[2]}:d=${q[3]}[${k}w${i + 1}];`).join('') +
         `[${k}0]${v.map((_, i) => `[${k}w${i + 1}]`).join('')}amix=inputs=${v.length + 1}:duration=first:normalize=0:weights=${[p[1], ...v.map(q => q[1])].join(' ')},volume=${p[2]}`);
     }

@@ -3,7 +3,7 @@
 // /v/ = solo voz, /s/ = solo música, /tira/ = miniaturas, /onda/ = picos).
 import { S, on, emite, lim, activos, tiempoFuente, volumen, medio, total, durMedio, ventana, fin, pista } from './nucleo.js';
 import { pintar } from './pintor.js';
-import { cadena, claveVoz } from './voces.js';
+import { cadena, claveVoz, filtroVoz, hayVoz } from './voces.js';
 
 export const CLAVE = location.pathname.split('/')[1];
 const W = window.chrome?.webview, espera = new Map(); let num = 0;
@@ -52,24 +52,48 @@ function audio() {
   }
   return ac;
 }
+// ---------- sonido procesado una vez por ffmpeg (Mejorar voz con IA y voces de calidad): ver EditorVoz.cs ----------
+// Mientras se prepara, suena con la cadena de Web Audio; cuando está, se oye el archivo, que es justo lo que se exporta.
+const PROC = new Map();
+const huella = s => { let a = 0x811c9dc5, b = 0x9e3779b9; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; } return a.toString(36).padStart(7, '0') + b.toString(36).padStart(7, '0'); };
+export function procDe(it) {
+  const m = medio(it.medio); if (!m?.audio || (it.tipo !== 'video' && it.tipo !== 'audio')) return null;
+  const lv = it.limpia && it.limpia !== 'no' ? it.limpia : ''; if (!lv && !hayVoz(it)) return null;
+  const voz = lv === 'afondo' ? 'solovoz' : it.voz !== 'normal' && m.separado ? it.voz : ''; if (voz && !m.separado) return null;
+  const filtro = filtroVoz(it, 48000, true, 'p');
+  return { m, voz, limpia: lv || 'no', filtro, clave: huella(m.id + '|' + voz + '|' + lv + '|' + filtro) };
+}
+export const procListo = it => { const p = procDe(it); return p && PROC.get(p.clave)?.estado === 'listo' ? p : null; };
+export const procEstado = it => { const p = procDe(it); return p ? PROC.get(p.clave) || { estado: 'nada', pct: 0 } : null; };
+export function procesar(it) {
+  const p = procDe(it); if (!p) return Promise.resolve(null);
+  let x = PROC.get(p.clave); if (x) return x.prom;
+  x = { estado: 'haciendo', pct: 0 }; PROC.set(p.clave, x); emite('proc');
+  x.prom = pide('procesar', { medio: p.m.id, clave: p.clave, voz: p.voz, limpia: p.limpia, filtro: p.filtro }).then(
+    () => { x.estado = 'listo'; x.pct = 1; emite('proc'); sincronizar(!S.toca); return p.clave; },
+    e => { x.estado = 'mal'; x.error = e.message; emite('proc'); emite('aviso', 'No se ha podido preparar la voz: ' + e.message, true); return null; });
+  return x.prom;
+}
+on('cs:procesado', d => { const x = PROC.get(d.clave); if (x && d.pct != null && x.estado === 'haciendo') { x.pct = d.pct; emite('proc'); } });
 function quiere(it) {
   const m = medio(it.medio); if (!m || m.roto || m.preparando || m.falta) return [];
-  const sep = it.voz !== 'normal' && m.separado ? dir(it.voz === 'solovoz' ? 'v' : 's', m.id) : null;
-  if (it.tipo === 'video') return [{ k: it.id + ':v', tipo: 'video', url: urlDe(m), suena: !sep, m }, ...(sep ? [{ k: it.id + ':a', tipo: 'audio', url: sep, suena: true, m }] : [])];
-  return [{ k: it.id + ':a', tipo: 'audio', url: sep || urlDe(m), suena: true, m }];
+  const p = procDe(it), pl = p && PROC.get(p.clave)?.estado === 'listo'; if (p && !PROC.has(p.clave)) procesar(it);
+  const sep = pl ? dir('pr', m.id + '~' + p.clave) : it.voz !== 'normal' && m.separado ? dir(it.voz === 'solovoz' ? 'v' : 's', m.id) : null;
+  if (it.tipo === 'video') return [{ k: it.id + ':v', tipo: 'video', url: urlDe(m), suena: !sep, m }, ...(sep ? [{ k: it.id + ':a', tipo: 'audio', url: sep, suena: true, m, pr: pl }] : [])];
+  return [{ k: it.id + ':a', tipo: 'audio', url: sep || urlDe(m), suena: true, m, pr: pl }];
 }
 function tirar(k) { const j = jug.get(k); if (!j) return; jug.delete(k); try { j.el.pause(); j.nodo?.disconnect(); j.cad?.parar(); j.g?.disconnect(); j.el.onerror = null; j.el.removeAttribute('src'); j.el.load(); } catch { } }
 // mete (o cambia) la cadena del cambiador de voz entre el elemento y su volumen
 function vozJug(j, it) {
-  const k = claveVoz(it) + (trabajo ? '+' : ''); if (!j.nodo || j.vk === k) return; j.vk = k;
+  const cv = j.pr ? '' : claveVoz(it), k = cv + (trabajo ? '+' : ''); if (!j.nodo || j.vk === k) return; j.vk = k;   // ya procesado: suena tal cual
   try { j.nodo.disconnect(); } catch { } j.cad?.parar(); j.cad = null;
-  let c = null; try { c = claveVoz(it) ? cadena(ac, it, trabajo) : null; } catch (e) { console.error(e); }
+  let c = null; try { c = cv ? cadena(ac, it, trabajo) : null; } catch (e) { console.error(e); }
   if (c) { j.nodo.connect(c.i); c.o.connect(j.g); j.cad = c; } else j.nodo.connect(j.g);
 }
 export function tirarTodos() { for (const k of [...jug.keys()]) tirar(k); }
 function crearJug(q) {
   const el = document.createElement(q.tipo); el.preload = 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous'; el.src = puerta(q.url);
-  const j = { el, url: q.url, m: q.m.id, tipo: q.tipo, meta: null };
+  const j = { el, url: q.url, m: q.m.id, tipo: q.tipo, meta: null, pr: !!q.pr };
   el.onerror = () => { if (jug.get(q.k) === j) pedirCopia(q.m); };
   el.onloadedmetadata = () => { if (q.tipo === 'video' && !el.videoWidth) pedirCopia(q.m); else sincronizar(!S.toca); };
   el.onloadeddata = el.onseeked = () => { if (j.meta != null && !S.toca && Math.abs(el.currentTime - j.meta) > 0.01) { const x = j.meta; j.meta = null; el.currentTime = x; } else { j.meta = null; ensuciar(); } };

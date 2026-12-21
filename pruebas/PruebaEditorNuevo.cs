@@ -225,7 +225,12 @@ namespace Exe.Pruebas
                 catch (Exception e) { malas++; L($"FALLA voz {id}: ffmpeg no la entiende: {e.Message}"); continue; }
                 double a = Db(vp, 0.3, 1.9), b = Db(ex, 0.3, 1.9), a1 = Db(vp, 0.3, 1.9, 220), b1 = Db(ex, 0.3, 1.9, 220), a2 = Db(vp, 0.3, 1.9, 1760), b2 = Db(ex, 0.3, 1.9, 1760);
                 bool bien = a > -45 && Math.Abs(a - b) < 3.5 && (Math.Abs(a1 - b1) < 6 || Math.Max(a1, b1) < a - 20) && (Math.Abs(a2 - b2) < 6 || Math.Max(a2, b2) < a - 20);
-                if (!bien) malas++; L($"   {(bien ? "bien " : "MAL  ")} {id,-12} vista {a,6:0.0} dB / ffmpeg {b,6:0.0} dB · 220 Hz {a1,6:0.0}/{b1,6:0.0} · 1760 Hz {a2,6:0.0}/{b2,6:0.0}");
+                // la de calidad (rubberband, la que se procesa una vez): que ffmpeg la entienda y suene a un volumen parecido
+                string fh = await Js($"ED.VZ.filtroVoz({{vozMod:'{id}',semis:0}},48000,true,'p')"), hq = Path.Combine(car, id + "_hq.wav"); double c = -99;
+                try { Ff("-f", "lavfi", "-i", $"aevalsrc={Sen}:s=48000:d=2:c=stereo", "-filter_complex", "[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo" + fh + "[o]", "-map", "[o]", "-c:a", "pcm_s16le", hq); c = Db(hq, 0.3, 1.9); }
+                catch (Exception e) { L($"   la de calidad falla: {e.Message}"); }
+                if (Math.Abs(c - a) > 6) { bien = false; L($"   {id}: la de calidad suena a {c:0.0} dB"); }
+                if (!bien) malas++; L($"   {(bien ? "bien " : "MAL  ")} {id,-12} vista {a,6:0.0} dB / ffmpeg {b,6:0.0} dB / calidad {c,6:0.0} dB · 220 Hz {a1,6:0.0}/{b1,6:0.0} · 1760 Hz {a2,6:0.0}/{b2,6:0.0}");
             }
             Ok(malas == 0, $"las {lista.Count} voces suenan igual en la vista previa que al exportar ({malas} mal)");
 
@@ -242,6 +247,40 @@ namespace Exe.Pruebas
             Ok(rv != null && Db(rv, 0.5, 2.5, 836) > Db(rv, 0.5, 2.5, 440) + 15, $"exportado con «Ardilla»: el tono sube (836 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 836)):0.0} dB, 440 Hz {(rv == null ? 0 : Db(rv, 0.5, 2.5, 440)):0.0} dB)");
             await J("ED.N.cambiar(()=>{const x=ED.N.item(VA);x.vozMod='no';x.semis=12;})"); var r2 = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
             Ok(r2 != null && Db(r2, 0.5, 2.5, 880) > Db(r2, 0.5, 2.5, 440) + 15, "el tono extra (+12) sube una octava");
+            Ok(await Jb("ED.M.procListo(ED.N.item(VA))"), "la voz se ha preparado con calidad y es lo que se exporta");
+
+            // MEJORAR LA VOZ (IA): una voz (la de Windows) con ruido de fondo y zumbido; el primer segundo es solo ruido
+            var limpio = C("voz_limpia.wav"); var sucia = C("voz con ruido.wav");
+            if (!File.Exists(sucia))
+            {
+                using (var sy = new System.Speech.Synthesis.SpeechSynthesizer()) { sy.SetOutputToWaveFile(limpio); sy.Speak("Hola, esto es una prueba del editor de vídeo. Vamos a quitar el ruido de fondo y las imperfecciones de la voz."); }
+                Ff("-i", limpio, "-f", "lavfi", "-i", "anoisesrc=c=pink:a=0.06:d=12", "-f", "lavfi", "-i", "sine=f=60:d=12", "-filter_complex", "[0]aresample=48000,apad=pad_dur=1,adelay=1000:all=1[v];[1]aresample=48000[n];[2]volume=0.05,aresample=48000[h];[v][n][h]amix=inputs=3:normalize=0:duration=shortest[a]", "-map", "[a]", "-ac", "1", sucia);
+            }
+            EditorNuevo.Mostrar(sucia); for (int q = 0; q < 60 && !await Jb("ED.S.p.medios.some(m=>m.nombre.startsWith('voz con ruido'))"); q++) await Task.Delay(200);
+            await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=[];});const m=S.p.medios.find(m=>m.nombre.startsWith('voz con ruido'));window.VL=ED.anadirMedio(m).id;N.elegir(VL);ED.M.ir(0,false);ED.verPest('voces')"); await Task.Delay(300);
+            Ok(await Jb("[...document.querySelectorAll('#panel .grupo button')].some(b=>b.textContent==='NORMAL')"), "la pestaña VOCES tiene «Mejorar la voz con IA»");
+            int t0 = Environment.TickCount; await J("[...document.querySelectorAll('#panel .grupo button')].find(b=>b.textContent==='NORMAL').click()");
+            for (int q = 0; q < 300 && !await Jb("ED.M.procListo(ED.N.item(VL))"); q++) await Task.Delay(200);
+            Ok(await Jb("ED.M.procListo(ED.N.item(VL))") && await Js("ED.N.item(VL).limpia") == "normal", $"NORMAL prepara la voz limpia ({(Environment.TickCount - t0) / 1000.0:0.0} s)");
+            await J("ED.M.ir(0,false)"); await Task.Delay(400); await Foto("45_mejorar_voz");
+            Ok((await Js("document.querySelector('#panel .estProc')?.textContent") ?? "").Contains("lista"), "dice que la voz está lista: " + await Js("document.querySelector('#panel .estProc')?.textContent"));
+            var rl = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
+            double r0 = Db(sucia, 0.1, 0.9), v0 = Db(sucia, 2, 6), r1 = rl == null ? 0 : Db(rl, 0.1, 0.9), v1 = rl == null ? -99 : Db(rl, 2, 6);
+            Ok(rl != null && v1 - r1 > (v0 - r0) + 12 && v1 > -30, $"exportada, la voz se oye y el ruido baja mucho (antes voz/ruido {v0:0.0}/{r0:0.0} dB, después {v1:0.0}/{r1:0.0} dB)");
+            Ok(rl != null && Db(rl, 0.1, 0.9, 60) < Db(sucia, 0.1, 0.9, 60) - 15, "y el zumbido de 60 Hz también");
+            // A FONDO (si está la IA de separar) y una voz de persona encima
+            if (EdiIa.Lista())
+            {
+                await J("[...document.querySelectorAll('#panel .grupo button')].find(b=>b.textContent==='A FONDO').click()");
+                for (int q = 0; q < 900 && !await Jb("ED.N.item(VL).limpia==='afondo'&&ED.M.procListo(ED.N.item(VL))"); q++) await Task.Delay(200);
+                Ok(await Jb("ED.M.procListo(ED.N.item(VL))&&ED.N.item(VL).limpia==='afondo'"), "A FONDO también (con la IA de separar)");
+            }
+            await J("[...document.querySelectorAll('#panel .voces button')].find(b=>b.title==='Chico → chica').click()");
+            for (int q = 0; q < 300 && !await Jb("ED.N.item(VL).vozMod==='chica'&&ED.M.procListo(ED.N.item(VL))"); q++) await Task.Delay(200);
+            Ok(await Jb("ED.M.procListo(ED.N.item(VL))&&ED.N.item(VL).vozMod==='chica'"), "limpia + «Chico → chica» se prepara junta");
+            await J("ED.M.ir(0,false)"); await Task.Delay(400); await Foto("46_mejorar_y_voz");
+            var rc = await Js("(await ED.hacer({formato:'wav',w:1280,h:720,fps:30,calidad:'alta',carpeta:''}))?.ruta"); await J("document.querySelector('#tapa').hidden=true");
+            Ok(rc != null && Db(rc, 2, 6) > -30, "y se exporta (" + (rc == null ? 0 : Db(rc, 2, 6)).ToString("0.0") + " dB)");
         }
 
         static async Task Pasos(VentanaPanel p)
