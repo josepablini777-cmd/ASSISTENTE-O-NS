@@ -35,11 +35,11 @@ namespace Exe
         public VentanaSentado()
         {
             FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual;
-            TopMost = true; Text = "c00lgui sentado";
+            Text = "c00lgui sentado";   // NO siempre encima: lo que abres lo tapa (encima de todo solo en juegos, Sentado.Capa)
         }
         protected override CreateParams CreateParams
         {
-            get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 /*LAYERED*/ | 0x80 /*TOOLWINDOW*/ | 0x08000000 /*NOACTIVATE*/ | 0x8 /*TOPMOST*/; return cp; }
+            get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 /*LAYERED*/ | 0x80 /*TOOLWINDOW*/ | 0x08000000 /*NOACTIVATE*/; return cp; }
         }
         protected override bool ShowWithoutActivation => true;
         protected override void WndProc(ref Message m)
@@ -91,6 +91,18 @@ namespace Exe
         public static bool Visible => Ventana != null && !Ventana.IsDisposed && Ventana.Visible;
         public static string Texto => texto;                  // lo que dice ahora (para las pruebas)
         public static bool DeEspaldas => inicioRaro >= 0;     // en su "momento raro"
+        /// está a la vista y no lo tapa ninguna ventana (mira el centro del personaje)
+        public static bool SeVe
+        {
+            get
+            {
+                if (!Visible) return false;
+                if (Prueba) return true;
+                var c = new POINT { x = Ventana.Left + Ventana.Width / 2, y = Ventana.Bottom - AltoSprite / 2 };
+                var h = WindowFromPoint(c);
+                return h == Ventana.Handle;
+            }
+        }
         public static Dictionary<string, object> Datos(string skin) =>
             skin != null && App.Skins != null && App.Skins.TryGetValue(skin, out var k) ? D.Dic(k["Sentado"]) : null;
         public static bool TieneSkin(string skin) => Datos(skin) != null;
@@ -112,7 +124,7 @@ namespace Exe
                 if (quieta == null || quieta.Cuadros.Count == 0) { if (Visible) Ventana.Hide(); return; }
                 if (Ventana == null || Ventana.IsDisposed) Crear();
                 Colocar();
-                if (!Ventana.Visible) { Ventana.Show(); Pintar(true); }
+                if (!Ventana.Visible) { Ventana.Show(); capa = -1; Capa(); Pintar(true); }
             }
             catch (Exception ex) { App.Log("sentado", ex); }
         }
@@ -367,12 +379,22 @@ namespace Exe
             Actualizar();
         }
 
+        // en un juego a pantalla completa: siempre encima (cada segundo, por si el juego se pone delante).
+        // Si no: una ventana normal; al salir se pone delante de lo que hay, y lo que abras después lo tapa.
+        static int capa = -1;
+        static void Capa()
+        {
+            if (Prueba || !Visible) return;
+            if (enJuego) { SetWindowPos(Ventana.Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); capa = 1; }   // HWND_TOPMOST, sin mover ni activar
+            else if (capa != 0) { SetWindowPos(Ventana.Handle, (IntPtr)(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); capa = 0; }   // HWND_NOTOPMOST
+        }
+
         // cada segundo: sigue la barra, se mantiene encima, se esconde en pantalla completa, frases y momento raro
         static void Vigilar()
         {
             Actualizar();
             if (!Visible) return;
-            if (!Prueba) SetWindowPos(Ventana.Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);   // HWND_TOPMOST, sin mover ni activar
+            Capa();
             int ahora = Environment.TickCount;
             if (ahora - proxFrase > 0)
             {
@@ -576,6 +598,7 @@ namespace Exe
         [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr hObject);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
         [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr hWnd, out int pid);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder s, int max);

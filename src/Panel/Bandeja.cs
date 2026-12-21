@@ -201,7 +201,7 @@ namespace Exe
             var p = App.Panel;
             if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido || NoMolestar.Activo) return;
             UltimoGlobo = texto;
-            if (Sentado.Decir(texto)) return;   // el personaje de la barra lo dice en su bocadillo
+            if (Sentado.SeVe && Sentado.Decir(texto)) return;   // el personaje de la barra lo dice en su bocadillo (si no lo tapa una ventana)
             if (ni == null || !ni.Visible) return;
             try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
         }
