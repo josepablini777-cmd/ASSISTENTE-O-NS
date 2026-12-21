@@ -132,6 +132,59 @@ namespace Exe.Pruebas
         }
 
         // pistas como en CapCut (empieza con una, salen solas) y el cambiador de voz: vista previa igual que lo exportado
+        // fotos para el README: un proyecto de ejemplo (todo hecho aquí con ffmpeg y la voz de Windows) con varias skins
+        static async Task FotosReadme(VentanaPanel p)
+        {
+            var fd = Path.Combine(Sal, "fotos_readme"); Directory.CreateDirectory(fd); string F(string n) => Path.Combine(Sal, "clips", n);
+            if (!File.Exists(F("Atardecer.mp4")))
+            {
+                const string Mus = "aevalsrc='0.16*sin(2*PI*220*t)*(0.6+0.4*sin(2*PI*1*t))+0.12*sin(2*PI*277.2*t)*(0.6+0.4*sin(2*PI*0.5*t))+0.1*sin(2*PI*329.6*t)+0.06*sin(2*PI*440*t)*(0.5+0.5*sin(2*PI*4*t))':s=48000:d=";
+                Ff("-f", "lavfi", "-i", "gradients=s=1920x1080:c0=0xff7e5f:c1=0xfeb47b:c2=0x6a3093:c3=0x1e3c72:n=4:speed=0.03:r=30:d=6", "-f", "lavfi", "-i", Mus + "6", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", F("Atardecer.mp4"));
+                Ff("-f", "lavfi", "-i", "mandelbrot=s=1920x1080:r=30:start_scale=2:end_scale=0.02", "-f", "lavfi", "-i", Mus + "6", "-t", "6", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", F("Fractal.mp4"));
+                Ff("-f", "lavfi", "-i", "gradients=s=1920x1080:c0=0x00c9ff:c1=0x92fe9d:c2=0x0b1d3a:c3=0x7f00ff:n=4:type=radial:speed=0.04:r=30:d=6", "-f", "lavfi", "-i", Mus + "6", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", F("Aurora.mp4"));
+                Ff("-f", "lavfi", "-i", Mus + "18", "-c:a", "libmp3lame", "-b:a", "192k", F("Música chill.mp3"));
+                var vz = F("_voz.wav"); using (var sy = new System.Speech.Synthesis.SpeechSynthesizer()) { sy.SetOutputToWaveFile(vz); sy.Speak("Bienvenidos a mi canal. Hoy os enseño el editor de vídeo de cool gui: transiciones, efectos, voces y mucho más."); }
+                Ff("-i", vz, "-f", "lavfi", "-i", "anoisesrc=c=pink:a=0.04:d=12", "-filter_complex", "[0]aresample=48000[v];[1]aresample=48000[n];[v][n]amix=inputs=2:normalize=0:duration=first[a]", "-map", "[a]", F("Mi voz.wav"));
+            }
+            foreach (var f in new[] { "Atardecer.mp4", "Fractal.mp4", "Aurora.mp4", "Música chill.mp3", "Mi voz.wav" })
+            { int n0 = (int)await Jn("ED.S.p.medios.length"); EditorNuevo.Mostrar(F(f)); for (int q = 0; q < 80 && await Jn("ED.S.p.medios.length") == n0 && !await Jb($"ED.S.p.medios.some(m=>m.nombre==='{f}')"); q++) await Task.Delay(200); }
+            await J(@"const {S,N,crear}=ED; await ED.guardar();
+                const med=S.p.medios.filter(m=>['Atardecer.mp4','Fractal.mp4','Aurora.mp4','Música chill.mp3','Mi voz.wav'].includes(m.nombre));
+                const p=N.nuevoProyecto('Mi primer vídeo'); p.medios=structuredClone(med); ED.ponerProyecto(p); const M=n=>S.p.medios.find(m=>m.nombre===n);
+                ED.M.ir(0,false); const a=ED.anadirMedio(M('Atardecer.mp4')), b=ED.anadirMedio(M('Fractal.mp4')), c=ED.anadirMedio(M('Aurora.mp4'));
+                const g=ED.GLT.find(x=>/cube/i.test(x.id))||ED.GLT[3], g2=ED.GLT.find(x=>/swirl|ripple/i.test(x.id))||ED.GLT[8];
+                N.elegir(b.id); ED.ponerTrans('gl:'+g.id); N.elegir(c.id); ED.ponerTrans('gl:'+g2.id);
+                N.cambiar(()=>{ c.efectos={purpurina:70}; b.efectos={resplandor:60}; });
+                ED.M.ir(0,false); const mu=ED.anadirMedio(M('Música chill.mp3')); N.cambiar(()=>{mu.pos=0;mu.vol=.6;mu.fSale=2;});
+                const v=ED.anadirMedio(M('Mi voz.wav')); N.cambiar(()=>{v.pos=1;v.limpia='normal';v.vozMod='narrador';}); window.FV=v.id; window.FA=a.id;
+                const E=n=>ED.ESTILOS.find(e=>e[0]===n)[1];
+                ED.M.ir(.3,false); ED.anadirEnCabezal(crear('texto',{texto:'MI PRIMER VÍDEO',...E('YouTube'),dur:5.5,aEntra:'pop',aDur:.6}));
+                ED.M.ir(6.5,false); ED.anadirEnCabezal(crear('texto',{texto:'¡suscríbete!',...E('Neón'),dur:4,y:300}));
+                ED.M.ir(12.5,false); ED.anadirEnCabezal(crear('efecto',{efectos:{lluvia:60},dur:4}));
+                N.elegir(FA); ED.L.verTodo();");
+            await Task.Delay(1500);
+            // carpeta de mentira para la ventana de exportar (que no salga el nombre de usuario de Windows)
+            const string Falsa = @"C:\c00lgui_fotos\Vídeos"; Directory.CreateDirectory(Falsa); File.WriteAllText(Path.Combine(EditorNuevo.Datos, "carpeta.txt"), Falsa); await J(@"ED.S.info.carpeta='C:\\c00lgui_fotos\\Vídeos'");
+            async Task Toma(string n, string js, int ms = 1400) { await J(js); await Task.Delay(ms); await Foto("fotos_readme/" + n); L("foto " + n); }
+            const string Ver = "ED.M.ir(2.6,false);";
+            foreach (var sk in new[] { "c00lgui", "SeaDrive", "Kasane Teto" })
+            {
+                if (!App.Skins.ContainsKey(sk)) continue;
+                for (int i = 0; i < 60 && p.Ocupado; i++) await Task.Delay(200); if (p.SkinNombre != sk) { p.AplicarSkin(sk); await Task.Delay(1500); }
+                var s = sk.ToLowerInvariant().Replace(' ', '_');
+                await Toma("editor_" + s, "ED.verPest('medios');ED.N.elegir(FA);ED.verProp('pos');" + Ver, 2500);
+                if (sk != "c00lgui") continue;
+                await Toma("editor_transiciones", "ED.verPest('transiciones');ED.N.elegir(ED.S.p.items.find(i=>i.entra).id);ED.verProp('anim');ED.M.ir(6.3,false)");
+                await Toma("editor_efectos", "ED.verPest('efectos');ED.N.elegir(ED.S.p.items.find(i=>i.efectos?.purpurina).id);ED.verProp('ajustes');ED.M.ir(14,false)");
+                await Toma("editor_voces", "ED.verPest('voces');ED.N.elegir(FV);ED.verProp('audio');ED.M.ir(3,false)");
+                await Toma("editor_texto", "ED.verPest('texto');ED.N.elegir(ED.S.p.items.find(i=>i.tipo==='texto').id);ED.verProp('texto');" + Ver);
+                await Toma("editor_bajar", "ED.verPest('bajar');ED.BJ.E.texto='big buck bunny';ED.verPest('bajar');document.querySelector('#panel .buscar button').click();" + Ver, 200);
+                for (int i = 0; i < 200 && !await Jb("ED.BJ.E.resultados"); i++) await Task.Delay(200); await Task.Delay(3000); await Foto("fotos_readme/editor_bajar"); L("foto editor_bajar");
+                await Toma("editor_exportar", "document.body.classList.remove('grande');ED.ajustarVista();ED.verPest('medios');ED.ventanaExportar();", 1000); await J("document.querySelector('#tapa').hidden=true");
+            }
+            await J("ED.verPest('medios')");
+            try { Directory.Delete(@"C:\c00lgui_fotos", true); } catch { }
+        }
         // pestaña DESCARGAR: buscar y bajar de YouTube de verdad (necesita internet). «Me at the zoo», 19 s
         static async Task Bajar()
         {
@@ -308,6 +361,7 @@ namespace Exe.Pruebas
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "bajar") { await Bajar(); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "fotos") { await FotosReadme(p); return; }
                 // los demás medios, por el mismo camino que al soltarlos
                 EditorNuevo.Mostrar(C("dos viejo.avi")); for (int i = 0; i < 60 && await Jn("ED.S.p.items.length") < 2; i++) await Task.Delay(200);
                 for (int i = 0; i < 100 && !await Jb("ED.S.p.medios[1].copia"); i++) await Task.Delay(300);

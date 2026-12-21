@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v8.2</h1>
+<h1 align="center">c00lgui v9.0</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -8,28 +8,31 @@
 <p align="center">
 Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
 Cada skin es un personaje con su escena, su música, su intro y sus manías.<br>
-Trae un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, un editor de vídeo, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
+Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
 </p>
 
 <p align="center">
   <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v8.2 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.0 ✦</h3>
 
 <p align="center">
-<i>Todo va a juego.</i><br>
-Un <b>descargador de torrents</b> rápido, ventanas que se visten con la skin y <b>SeaDrive en Frutiger Aero</b>.
+<i>El editor.</i><br>
+Un <b>editor de vídeo nuevo</b>, como CapCut: capas, <b>493 transiciones</b>, <b>57 efectos</b>, letras animadas, <b>65 voces</b>,<br><b>mejorar la voz con IA</b> y <b>bajar vídeos de YouTube</b> sin salir del editor. Y se viste con tu skin.
 </p>
 
 <p align="center">
-  <img src="capturas/ventanas/ventana_torrents_seadrive.jpg" width="440" alt="Torrents con la skin SeaDrive">
-  <img src="capturas/skins/panel_seadrive.jpg" width="440" alt="panel con la skin SeaDrive">
+  <img src="capturas/editor/editor_c00lgui.jpg" width="900" alt="el editor de vídeo nuevo con la skin c00lgui">
+</p>
+<p align="center">
+  <img src="capturas/editor/editor_transiciones.jpg" width="440" alt="transiciones">
+  <img src="capturas/editor/editor_voces.jpg" width="440" alt="voces y mejorar la voz con IA">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v8.2.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.0.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -78,7 +81,7 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 | **Música**: tu biblioteca, con fundido entre canciones y volumen igualado.<br><img src="capturas/ventanas/ventana_musica_seadrive.jpg" width="420"> | **Comandos de voz**: pulsa Ctrl+Alt+V y habla.<br><img src="capturas/ventanas/ventana_voz_seadrive.jpg" width="420"> |
 | **Taller**: comprimir para Discord, convertir, GIF, quitar el fondo, ZIP / 7Z.<br><img src="capturas/ventanas/ventana_taller_kasane_teto.jpg" width="420"> | **Fondos animados**: GIF, imagen o vídeo detrás de los iconos.<br><img src="capturas/ventanas/ventana_fondos_seadrive.jpg" width="420"> |
 | **Escáner de virus**: Windows Defender + VirusTotal (solo la huella).<br><img src="capturas/ventanas/ventana_escaner_shedletsky.jpg" width="420"> | **Anti-anuncios PC**: un DNS que quita anuncios en todo el PC.<br><img src="capturas/ventanas/ventana_antianuncios_kasane_teto.jpg" width="420"> |
-| **Editor de vídeo**: línea de tiempo con dos pistas de vídeo, dos de audio y texto.<br><img src="capturas/ventanas/ventana_editor_shedletsky.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
+| **Editor de vídeo**: capas, transiciones, efectos, voces y exportar con la gráfica.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
 
 ### La misma ventana con cuatro skins
 
@@ -90,6 +93,44 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 </p>
 
 Hay más en [`capturas/ventanas`](capturas/ventanas).
+
+### El editor de vídeo
+
+| | |
+|---|---|
+| **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
+| **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
+| **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.0
+
+> **El editor.** Un editor de vídeo nuevo, hecho desde cero, que no tiene nada que envidiar a los de verdad.
+
+**Editor de vídeo nuevo** (botón *Editor*)
+- **Capas como en CapCut:** empieza con una sola pista y, cada vez que pones algo encima, sale una nueva (vídeo, texto, sonido o efecto). Las vacías se van solas.
+- Arrastra vídeos, fotos, GIF y música; los que Windows no abre (AVI, HEVC…) se convierten solos.
+- **493 transiciones** (con buscador, favoritas y miniaturas que se mueven) y **57 efectos** (clima, luces, glitch, retro…), en un clip o como capa encima de todo.
+- **Letras:** 30 estilos, animaciones al entrar, al salir y todo el rato, y subtítulos `.srt` / `.vtt`.
+- **Fotogramas clave**, filtros, **quitar el fondo verde**, máscaras, recortar, velocidad de 0,25x a 4x, 25 efectos de sonido.
+- **Exportar con la gráfica:** MP4 hasta 4K y 60 fps, GIF, MP3 o WAV. Lo que ves en la vista previa es exactamente lo que sale.
+- Las opciones de cada clip van **por pestañas**: VÍDEO, AUDIO, VELOCIDAD, ANIMACIÓN y AJUSTES.
+- Se viste con la **skin**, también en Frutiger Aero.
+
+**Voces**
+- **65 voces:** personas (chico → chica, chica → chico, niño, anciano, anime, narrador…), monstruos, robots, aparatos, lugares y más. Con tono de alta calidad.
+- **Mejorar la voz con IA:** SUAVE, NORMAL o A FONDO. Quita el ruido de fondo, los zumbidos, los chasquidos y las eses que pitan, y deja la voz clara y al mismo volumen. A FONDO quita también la música.
+- **SIN VOZ / SOLO VOZ:** separa la voz de la música con IA (se baja sola la primera vez).
+
+**BAJAR** (pestaña nueva del editor)
+- Busca en YouTube o pega un enlace (YouTube, TikTok, Twitter…) y bájalo **como vídeo, como sonido, solo la voz o solo la música**. Va directo a MEDIOS para arrastrarlo a la línea.
+- Varias descargas a la vez, con su barra y ✖ para cancelar.
+
+**Arreglado**
+- La skin **Weathergirl** ya no congela el panel al mirar el tiempo.
+
+**Gracias a:** [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT) por la colección de transiciones y [rnnoise-models](https://github.com/GregorR/rnnoise-models) por el modelo que quita el ruido.
 
 ---
 
