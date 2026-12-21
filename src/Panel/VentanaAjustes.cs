@@ -87,6 +87,15 @@ namespace Exe
             var wa = Screen.FromControl(p).WorkingArea;
             int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : Math.Max(wa.Left, p.Left - f.Width - 8);
             f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - f.Height)));
+            // skins con marco propio (Aero, Miku, tiempo, MVP): el mismo fondo que las herramientas, con el título en la cabecera
+            if (Tema.ConMarco)
+            {
+                G.DobleBuffer(f);
+                f.Paint += (s, e) => Seguro(() => { e.Graphics.ScaleTransform(App.K, App.K); Tema.Marco(e.Graphics, f.ClientSize.Width / App.K, f.ClientSize.Height / App.K, 40); });
+                titulo.ForeColor = Color.White;
+                foreach (Control c in f.Controls) if (c is Label || c is CheckBox) c.BackColor = Color.Transparent;
+                foreach (var tb in f.Controls.OfType<TrackBar>()) tb.BackColor = Tema.F;
+            }
             VAj = f;
             f.FormClosed += (s, e) => { if (VAj == f) VAj = null; };
             f.Show();
