@@ -352,6 +352,7 @@ namespace Exe
                 () => { App.Aj.YtPanel = !App.Aj.YtPanel; App.Aj.Guardar(); });
             m.Items.Add(new ToolStripSeparator());
             Op("Abrir este vídeo en mi navegador de siempre", false, "Por si quieres compartirlo o guardarlo en marcadores.", () => AbrirFuera(Vista?.Direccion));
+            Op("Abrir con mi cuenta (Chrome, Brave, Edge…)", false, "Elige un perfil de tu navegador normal y lo abro ya con tu cuenta iniciada.", Navegadores.Mostrar);
             Op("Cerrar sesión y borrar el historial de aquí", false, "Solo de este navegador: tu navegador de siempre no se toca.", BorrarDatos);
             Op("¿Cómo va todo esto?", false, null, () => MostrarAyuda(true));
             m.Closed += (s, e) => Ventana?.BeginInvoke((Action)(() => m.Dispose()));

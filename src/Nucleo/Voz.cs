@@ -426,6 +426,7 @@ namespace Exe
             O("Herramientas", "abre el navegador» · «cierra el navegador", s => Herr("youtube"), "abre el navegador", "abre el browser", "browser integrado", "youtube sin anuncios", "abre el browser integrado");
             O("Herramientas", "abre los torrents", s => Herr("torrent"), "abre los torrents", "abre torrents", "abre el torrent", "torrents");
             O("Herramientas", "abre los drivers", s => Herr("drivers"), "abre los drivers", "abre drivers", "abre los controladores", "drivers y actualizaciones", "abre las actualizaciones");
+            O("Herramientas", "abre mis navegadores", s => Herr("navegadores"), "abre mis navegadores", "abre los navegadores", "mis navegadores", "mis cuentas", "abre mis cuentas");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
             O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");
             O("Herramientas", "abre el taller» · «abre el editor", s => Herr("taller"), "abre el taller");

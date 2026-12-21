@@ -149,6 +149,7 @@ namespace Exe
             m.Items.Add("Anti-anuncios PC (DNS)", null, (s, e) => Seguro(SinAnuncios.Mostrar));
             m.Items.Add("Torrents", null, (s, e) => Seguro(Torrent.Mostrar));
             m.Items.Add("Drivers y actualizaciones", null, (s, e) => Seguro(Drivers.Mostrar));
+            m.Items.Add("Mis navegadores (abrir con mi cuenta)", null, (s, e) => Seguro(Navegadores.Mostrar));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Escuchar una orden de voz (" + Voz.Tecla + ")", null, (s, e) => Seguro(Voz.Escuchar));
             m.Items.Add("Comandos de voz…", null, (s, e) => Seguro(VozVentana.Mostrar));

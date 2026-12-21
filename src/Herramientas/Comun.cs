@@ -46,6 +46,7 @@ namespace Exe
                 case "dns": SinAnuncios.Mostrar(); return "Anti-anuncios para todo el PC: elige uno y Windows te pedirá permiso. COMO ESTABA lo deshace.";
                 case "voz": VozVentana.Mostrar(); return "Comandos de voz: pulsa " + Voz.Tecla + " (o ESCUCHAR AHORA) y dime una orden. Ahí tienes la lista.";
                 case "youtube": YouTube.Mostrar(ruta); return "Browser integrado: YouTube sin anuncios. Busca arriba o pega un enlace y pulsa Enter.";
+                case "navegadores": Navegadores.Mostrar(); return "Mis navegadores: elige un perfil y lo abro en tu navegador, ya con tu cuenta iniciada.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
         }
@@ -66,6 +67,7 @@ namespace Exe
                 (() => VozVentana.Ventana, VozVentana.Mostrar),
                 (() => Torrent.Ventana, Torrent.Mostrar),
                 (() => Drivers.Ventana, Drivers.Mostrar),
+                (() => Navegadores.Ventana, Navegadores.Mostrar),
             };
             foreach (var (ventana, mostrar) in lista)
             {
