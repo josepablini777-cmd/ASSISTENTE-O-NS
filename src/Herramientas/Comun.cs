@@ -273,6 +273,7 @@ namespace Exe
         {
             Skin k = null; if (App.Panel != null) App.Skins.TryGetValue(App.Panel.SkinNombre ?? "", out k);
             if (k == null) return Color.Black;
+            if (D.EsCol(k["TemaFondo"])) return k.Col("TemaFondo");   // una skin puede elegir el fondo de sus ventanas
             Color Bajar(Color c, int max) { int m = Math.Max(c.R, Math.Max(c.G, c.B)); if (m <= max) return c; return Color.FromArgb(c.R * max / m, c.G * max / m, c.B * max / m); }
             double Sat(Color c) { int m = Math.Max(c.R, Math.Max(c.G, c.B)), n = Math.Min(c.R, Math.Min(c.G, c.B)); return m == 0 ? 0 : (m - n) / (double)m; }
             if (D.EsCol(k["Fondo"]))

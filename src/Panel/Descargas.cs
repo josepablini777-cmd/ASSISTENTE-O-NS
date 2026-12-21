@@ -36,7 +36,7 @@ namespace Exe
         {
             if (VDes != null && !VDes.IsDisposed) { VDes.Show(); VDes.Activate(); return; }
             var f = Nueva("Descargas", 470, 380);
-            var t = Texto("DESCARGAS", 14, 10, 440); t.Font = G.Fnt("Segoe UI", 11, FontStyle.Bold); t.ForeColor = Amarillo;
+            var t = Texto("DESCARGAS", 14, 10, 440); t.Font = G.Fnt("Segoe UI", 11, FontStyle.Bold); t.ForeColor = Tema.TCL(60);
             f.Controls.Add(t);
             f.Controls.Add(Texto("Lo que el panel baja de internet para sus herramientas. Puedes bajarlo aquí o borrar lo que no uses.", 14, 36, 440, true, 34));
             desComp = new List<Componente>

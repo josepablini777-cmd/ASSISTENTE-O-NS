@@ -44,13 +44,13 @@ namespace Exe
             if (VEd != null && !VEd.IsDisposed) { VEd.Activate(); return; }
             edLista = App.Botones.Select(b => b.Copia()).ToList();
             var f = Nueva("Editar botones", 470, 420);
-            var t = Texto("TUS BOTONES  (el de arriba es el primero del panel)", 14, 10, 440); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = G.C(255, 200, 90);
-            var lb = new ListBox { Location = new Point(14, 34), Size = new Size(300, 330), BackColor = G.C(20, 20, 26), ForeColor = G.C(236, 236, 242), BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false, HorizontalScrollbar = true };
+            var t = Texto("TUS BOTONES  (el de arriba es el primero del panel)", 14, 10, 440); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = Tema.TCL(60);
+            var lb = new ListBox { Location = new Point(14, 34), Size = new Size(300, 330), BackColor = Tema.F, ForeColor = G.C(236, 236, 242), BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false, HorizontalScrollbar = true };
             lb.DoubleClick += (s, e) => Seguro(EdEditar);
             edLb = lb;
             edInfo = Texto("", 14, 370, 300, true);
             int x = 326, w = 130;
-            var bg = Boton("Guardar", x, 326, w, EdGuardar, G.C(255, 200, 90)); bg.ForeColor = G.C(20, 20, 24);
+            var bg = Boton("Guardar", x, 326, w, EdGuardar, Tema.TC(255)); bg.ForeColor = Tema.Txt;
             f.Controls.AddRange(new Control[] { t, lb, edInfo,
                 Boton("▲  Subir", x, 34, w, () => EdMover(-1)),
                 Boton("▼  Bajar", x, 70, w, () => EdMover(1)),
@@ -120,12 +120,12 @@ namespace Exe
             using (var d = Nueva(b != null ? "Editar botón" : "Botón nuevo", 400, 316))
             {
                 pbN = new TextBox(); pbA = new TextBox(); pbW = new TextBox();
-                foreach (var tb in new[] { pbN, pbA, pbW }) { tb.BackColor = G.C(20, 20, 26); tb.ForeColor = G.C(236, 236, 242); tb.BorderStyle = BorderStyle.FixedSingle; tb.Size = new Size(370, 24); }
+                foreach (var tb in new[] { pbN, pbA, pbW }) { tb.BackColor = Tema.F; tb.ForeColor = G.C(236, 236, 242); tb.BorderStyle = BorderStyle.FixedSingle; tb.Size = new Size(370, 24); }
                 pbN.Location = new Point(14, 34); pbN.MaxLength = 30;
                 pbA.Location = new Point(14, 92);
                 pbW.Location = new Point(14, 190);
                 if (b != null) { pbN.Text = b.Nombre; pbA.Text = b.Abrir; pbW.Text = b.Web; }
-                var ok = Boton("Aceptar", 174, 272, 100, () => PbAceptar(d), G.C(255, 200, 90)); ok.ForeColor = G.C(20, 20, 24);
+                var ok = Boton("Aceptar", 174, 272, 100, () => PbAceptar(d), Tema.TC(255)); ok.ForeColor = Tema.Txt;
                 var no = Boton("Cancelar", 284, 272, 100, () => d.DialogResult = DialogResult.Cancel);
                 d.Controls.AddRange(new Control[] {
                     Texto("Nombre (lo que pone en el botón, mejor corto)", 14, 12, 370), pbN,

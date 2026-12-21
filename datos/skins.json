@@ -634,6 +634,7 @@
       "Burbuja": [424, 254, 228, 50]
     },
     "Sebastian Solace": {
+      "Tema": "#FF46BEC8",
       "Velocidad": 1,
       "BtnBordeAncho": 1,
       "FondoImg": "skins\\sebastian\\tienda.jpg",
@@ -718,6 +719,7 @@
       "BtnBorde": "#FF46BEC8"
     },
     "Pursuer": {
+      "Tema": "#FF3CDCA0",
       "Velocidad": 1,
       "BtnBordeAncho": 2,
       "FondoImg": "skins\\pursuer\\bosque.jpg",
@@ -777,6 +779,7 @@
       "BtnBorde": "#FF00825B"
     },
     "Kasane Teto": {
+      "Tema": "#FFD62840",
       "BtnBordeAncho": 2,
       "Sonidos": {
         "yippee": ["skins\\teto\\yippee.wav"],
@@ -1613,6 +1616,8 @@
       "BtnBorde": "#FFC8C8C8"
     },
     "Nanachi": {
+      "Tema": "#FFE8B878",
+      "TemaFondo": "#FF241A12",
       "Velocidad": 1,
       "BtnBordeAncho": 2,
       "FondoImg": "skins\\nanachi\\escondite.jpg",

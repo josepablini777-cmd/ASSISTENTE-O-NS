@@ -15,14 +15,14 @@ namespace Exe
         {
             if (VAr != null && !VAr.IsDisposed) { VAr.Activate(); return; }
             var f = Nueva("Skins archivadas", 420, 330);
-            var t = Texto("SKINS ARCHIVADAS", 14, 10, 390); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = G.C(255, 200, 90);
+            var t = Texto("SKINS ARCHIVADAS", 14, 10, 390); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = Tema.TCL(60);
             var ay = Texto("No salen en el menú Skins ni en las charlas con invitados. Conservan sus frases y opiniones.", 14, 30, 390, true, 34);
-            var lb = new ListBox { Location = new Point(14, 68), Size = new Size(240, 150), BackColor = G.C(20, 20, 26), ForeColor = G.C(236, 236, 242), BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false };
+            var lb = new ListBox { Location = new Point(14, 68), Size = new Size(240, 150), BackColor = Tema.F, ForeColor = G.C(236, 236, 242), BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false };
             lb.DoubleClick += (s, e) => Seguro(Poner);
             arLb = lb;
             var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Location = new Point(14, 260), Size = new Size(240, 24) };
             arCb = cb;
-            var bPoner = Boton("Ponerme esta skin", 266, 68, 140, ArPoner, G.C(255, 200, 90)); bPoner.ForeColor = G.C(20, 20, 24);
+            var bPoner = Boton("Ponerme esta skin", 266, 68, 140, ArPoner, Tema.TC(255)); bPoner.ForeColor = Tema.Txt;
             f.Controls.AddRange(new Control[] { t, ay, lb, cb, bPoner,
                 Boton("Devolver al menú", 266, 104, 140, ArDevolver),
                 Texto("Archivar otra skin:", 14, 238, 240, true),

@@ -22,12 +22,11 @@ namespace Exe
         {
             if (VAj != null && !VAj.IsDisposed) { VAj.Activate(); return; }
             var p = App.Panel;
-            var f = new Form { Text = "Ajustes", FormBorderStyle = FormBorderStyle.FixedToolWindow, StartPosition = FormStartPosition.Manual, ShowInTaskbar = false };
+            var f = new Form { Text = "Ajustes", FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, ShowInTaskbar = false };
             f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);
             f.Owner = p; f.TopMost = App.Aj.Encima;
             ajF = f; ajY = 12;
-            var titulo = new Label { Text = "AJUSTES DEL PANEL", Font = G.Fnt("Segoe UI", 11, FontStyle.Bold), ForeColor = Tema.TCL(60), Location = new Point(14, ajY), AutoSize = true };
-            f.Controls.Add(titulo); ajY += 34;
+            ajY = 8;
             Casilla("Sonido activado", "Sonido");
             Casilla("Sonidos que salen solos (el error de c00lgui...)", "SonidosAzar");
             Barra("Volumen", "Volumen", 0, 100);
@@ -82,17 +81,15 @@ namespace Exe
             var cerrar = new Button { Text = "Cerrar", FlatStyle = FlatStyle.Flat, BackColor = Tema.Subir(Tema.F, 52), Location = new Point(120, ajY + 6), Size = new Size(90, 30) };
             cerrar.Click += (s, e) => VAj.Close(); f.Controls.Add(cerrar);
             f.ClientSize = new Size(330, ajY + 48);
+            Vestir(f, "Ajustes");
             G.Escalar(f);
             // al lado del panel, donde quepa
             var wa = Screen.FromControl(p).WorkingArea;
             int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : Math.Max(wa.Left, p.Left - f.Width - 8);
             f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - f.Height)));
-            // skins con marco propio (Aero, Miku, tiempo, MVP): el mismo fondo que las herramientas, con el título en la cabecera
+            // skins con marco propio (Aero, Miku, tiempo, MVP): el dibujo de fondo se ve detrás de las etiquetas
             if (Tema.ConMarco)
             {
-                G.DobleBuffer(f);
-                f.Paint += (s, e) => Seguro(() => { e.Graphics.ScaleTransform(App.K, App.K); Tema.Marco(e.Graphics, f.ClientSize.Width / App.K, f.ClientSize.Height / App.K, 40); });
-                titulo.ForeColor = Color.White;
                 foreach (Control c in f.Controls) if (c is Label || c is CheckBox) c.BackColor = Color.Transparent;
                 foreach (var tb in f.Controls.OfType<TrackBar>()) tb.BackColor = Tema.F;
             }
@@ -149,11 +146,55 @@ namespace Exe
         }
         public static Form Nueva(string titulo, int w, int h)
         {
-            var f = new Form { Text = titulo, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual };
+            var f = new Form { Text = titulo, FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual };
             f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9); f.TopMost = App.Aj.Encima;
             f.ClientSize = new Size(w, h);
+            Vestir(f, titulo);
             return f;
         }
+        // ---- Vestir: las ventanas de Ajustes sin el marco gris de Windows, a juego con la skin (como las herramientas) ----
+        public const int CabA = 46;
+        /// cabecera de la skin (o su marco: Aero, Miku...), nombre de la ventana + el de la skin, X, se arrastra y Esc cierra.
+        /// Se llama con la ventana ya hecha a tamaño base y antes de G.Escalar; al abrirse, baja los controles CabA y la alarga.
+        public static void Vestir(Form f, string titulo)
+        {
+            f.FormBorderStyle = FormBorderStyle.None; f.KeyPreview = true;
+            G.DobleBuffer(f);
+            var x = HBoton.Nuevo("X", f.ClientSize.Width - 38, 9, 28, 28, () => f.Close(), 10); x.ForeColor = Tema.TC(255); x.Tag = "cabecera";
+            f.Controls.Add(x);
+            bool bajado = false;
+            f.Load += (s, e) => Seguro(() =>
+            {
+                if (bajado) return; bajado = true;
+                int d = (int)Math.Round(CabA * App.K);
+                foreach (Control c in f.Controls) if (!Equals(c.Tag, "cabecera")) c.Top += d;
+                f.ClientSize = new Size(f.ClientSize.Width, f.ClientSize.Height + d);
+            });
+            f.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) f.Close(); };
+            Point? arr = null;
+            f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left && e.Y < CabA * App.K) arr = e.Location; };
+            f.MouseMove += (s, e) => { if (arr != null && e.Button == MouseButtons.Left) { f.Left += e.X - arr.Value.X; f.Top += e.Y - arr.Value.Y; } };
+            f.MouseUp += (s, e) => arr = null;
+            f.Paint += (s, e) => Seguro(() =>
+            {
+                var g = e.Graphics; g.ScaleTransform(App.K, App.K);
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                float w = f.ClientSize.Width / App.K, h = f.ClientSize.Height / App.K;
+                if (Tema.ConMarco) Tema.Marco(g, w, h, CabA); else Tema.Cabecera(g, w, CabA);
+                var ac = Tema.TC(255);
+                using (var pen = new Pen(Tema.TC(90), 1)) g.DrawLine(pen, 10, CabA, w - 10, CabA);
+                using (var pen = new Pen(ac, 2)) g.DrawRectangle(pen, 1, 1, w - 2, h - 2);
+                var (ft, ty) = Tema.FuenteNombre(g, titulo, w - 150);
+                using (var sombra = new SolidBrush(Tema.TC(90))) using (var br = new SolidBrush(ac)) using (var os = new SolidBrush(Tema.TC(140))) using (var fs = G.FntP("Arial", 8, FontStyle.Bold))
+                {
+                    g.DrawString(titulo, ft, Tema.PincelSombra(sombra), 14, ty + 2);
+                    g.DrawString(titulo, ft, Tema.PincelNombre(br), 12, ty);
+                    float wt = g.MeasureString(titulo, ft).Width;
+                    if (12 + wt + 60 < w - 44) g.DrawString("· " + Tema.Nombre(), fs, Tema.PincelSub(os), 12 + wt, 23);
+                }
+            });
+        }
+
         // CenterScreen de c00lgui; si el panel está fuera de la pantalla (pruebas), se centra en el panel
         public static void Centrar(Form f, Form dueno = null)
         {
