@@ -69,7 +69,14 @@ namespace Exe
             lista.MouseWheel += (s, e) => { scroll = Math.Max(0, Math.Min(Math.Max(0, alto - (int)(lista.Height / App.K)), scroll - Math.Sign(e.Delta) * 60)); lista.Invalidate(); };
             lista.MouseEnter += (s, e) => lista.Focus();
             lista.MouseMove += (s, e) => lista.Cursor = EnlaceEn(e.Location) != null ? Cursors.Hand : Cursors.Default;
-            lista.MouseDown += (s, e) => { var u = EnlaceEn(e.Location); if (u == "accion:solos") CambiarSolos(); else if (u != null) AbrirWeb(u); };
+            lista.MouseDown += (s, e) =>
+            {
+                var u = EnlaceEn(e.Location); if (u == null) return;
+                if (u == "accion:solos") CambiarSolos();
+                else if (u.StartsWith("accion:abrir:")) AbrirFab(u.Substring(13));
+                else if (u.StartsWith("accion:instalar:")) InstalarFab(u.Substring(16));
+                else AbrirWeb(u);
+            };
             var tt = new ToolTip();
             tt.SetToolTip(bWu, "Abre Windows Update (Configuración) para instalar lo que falta");
             tt.SetToolTip(bOpc, "Abre «Actualizaciones opcionales»: ahí pone Windows los drivers nuevos");
@@ -442,6 +449,10 @@ try {
                     pr.Add(new Problema { Nombre = S(x, "nombre") is string nn && nn.Length > 0 ? nn : "(aparato sin nombre)", Clase = S(x, "clase"), Codigo = cod });
                 }
                 Problemas = pr;
+                var pg = D.Dic(D.Get(d, "programas"));
+                ProgNombres = pg == null ? new List<string>() : D.Arr(D.Get(pg, "nombres")).Select(o => D.Str(o) ?? "").ToList();
+                ProgAppx = pg == null ? new List<string>() : D.Arr(D.Get(pg, "appx")).Select(o => D.Str(o) ?? "").ToList();
+                Fabs = Fabricantes();
                 foreach (var k in new[] { "errGraficas", "errOtros", "errPlaca", "errBios", "errCpu", "errProblemas" }) if (S(d, k) is string e && e.Length > 0) errs.Add(Nombre(k) + ": " + Corto(e));
                 ErrComp = string.Join(" · ", errs);
             }
@@ -457,6 +468,92 @@ try {
                 ErrWu = S(d, "errWu") is string e && e.Length > 0 ? "Windows Update no ha contestado: " + Corto(e) : "";
             }
         }
+        // ---------- PROGRAMAS DEL FABRICANTE ----------
+        // Los drivers que Windows Update no da (gráfica, Wi-Fi, red, audio de la placa) solo los actualizan los programas
+        // OFICIALES de cada marca, y esos sí se pueden poner para que lo hagan solos. Aquí: cuál te toca según tus componentes,
+        // si lo tienes (programas instalados + apps de la Tienda), cómo activarlo, ABRIR, e INSTALAR con winget (si está) o su web.
+        public class Fab { public string Id = "", Nombre = "", Para = "", Activar = "", Winget = "", Web = "", Abrir = ""; public bool Tiene; }
+        public static List<string> ProgNombres = new List<string>(), ProgAppx = new List<string>();
+        public static List<Fab> Fabs = new List<Fab>();
+        static string instalandoFab = "";
+        static bool Hay(string patron) => ProgNombres.Any(n => System.Text.RegularExpressions.Regex.IsMatch(n, patron, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+        static string Appx(string patron) => ProgAppx.FirstOrDefault(n => n.IndexOf(patron, StringComparison.OrdinalIgnoreCase) >= 0);
+        static string Pf(string r) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), r);
+        public static List<Fab> Fabricantes()
+        {
+            var l = new List<Fab>();
+            bool Usa(string marca, params string[] clases) => Comp.Any(c => !c.Virtual && (clases.Length == 0 || clases.Contains(c.Clase)) && (c.Fabricante + " " + c.Nombre).IndexOf(marca, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (Usa("nvidia", "GRÁFICA"))
+            {
+                var exe = Pf(@"NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe");
+                l.Add(new Fab { Id = "nvidia", Nombre = "NVIDIA App", Para = "la gráfica NVIDIA", Tiene = Hay("^NVIDIA App") || File.Exists(exe), Abrir = exe,
+                    Activar = "En NVIDIA App: Controladores › los tres puntos (⋮) › activa la descarga automática de drivers.", Web = "https://www.nvidia.com/es-es/software/nvidia-app/" });
+            }
+            if (Usa("amd", "GRÁFICA", "AUDIO") || Usa("advanced micro", "GRÁFICA", "AUDIO") || Usa("radeon", "GRÁFICA"))
+            {
+                var exe = Pf(@"AMD\CNext\CNext\RadeonSoftware.exe");
+                l.Add(new Fab { Id = "amd", Nombre = "AMD Software: Adrenalin", Para = "la gráfica y el audio AMD", Tiene = File.Exists(exe), Abrir = exe,
+                    Activar = "En AMD Software: Ajustes (⚙) › Sistema › «Comprobar actualizaciones»: Automático.", Web = "https://www.amd.com/es/support/download/drivers.html" });
+            }
+            var placa = Comp.FirstOrDefault(c => c.Clase == "PLACA BASE")?.Fabricante ?? "";
+            if (System.Text.RegularExpressions.Regex.IsMatch(placa, "micro-star|msi", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            {
+                var ax = Appx("MSICenter");
+                l.Add(new Fab { Id = "msi", Nombre = "MSI Center", Para = "la placa MSI: Wi-Fi, red, audio y chipset", Tiene = ax != null || Hay("^MSI Center$"), Abrir = ax != null ? "shell:AppsFolder\\" + ax + "!App" : "",
+                    Activar = "En MSI Center: Support › Live Update › activa el escaneo automático y pulsa Escanear.", Winget = "MSI.MSICenter", Web = "https://es.msi.com/Landing/MSI-Center" });
+            }
+            if (Usa("intel"))
+                l.Add(new Fab { Id = "intel", Nombre = "Intel Driver & Support Assistant", Para = "lo que tengas de Intel (Wi-Fi, red, gráfica)", Tiene = Hay("Intel.*Driver.*Support Assistant"),
+                    Activar = "Mira solo cada día y te avisa junto al reloj: no hay que activar nada.", Winget = "Intel.IntelDriverAndSupportAssistant", Web = "https://www.intel.es/content/www/es/es/support/intel-driver-support-assistant.html" });
+            if (placa.IndexOf("asus", StringComparison.OrdinalIgnoreCase) >= 0)
+                l.Add(new Fab { Id = "asus", Nombre = "Armoury Crate", Para = "la placa ASUS: Wi-Fi, red, audio y chipset", Tiene = Appx("ArmouryCrate") != null || Hay("Armoury Crate"),
+                    Activar = "En Armoury Crate: Ajustes › Centro de actualizaciones › activa las actualizaciones automáticas.", Web = "https://www.asus.com/es/supportonly/armoury%20crate/helpdesk_download/" });
+            if (placa.IndexOf("gigabyte", StringComparison.OrdinalIgnoreCase) >= 0)
+                l.Add(new Fab { Id = "gigabyte", Nombre = "Gigabyte Control Center", Para = "la placa Gigabyte: Wi-Fi, red, audio y chipset", Tiene = Hay("GIGABYTE Control Center") || Appx("GigabyteControlCenter") != null,
+                    Activar = "En Gigabyte Control Center: Update Center › activa la búsqueda automática.", Web = "https://www.gigabyte.com/es/Support/Consumer/Download" });
+            return l;
+        }
+        static void AbrirFab(string id)
+        {
+            var f = Fabs.FirstOrDefault(x => x.Id == id); if (f == null) return;
+            if (Simulado) { estado = "(prueba) se abriría " + f.Nombre; Ventana?.Invalidate(); return; }
+            try
+            {
+                if (f.Abrir.StartsWith("shell:")) Process.Start("explorer.exe", f.Abrir);
+                else if (f.Abrir.Length > 0 && File.Exists(f.Abrir)) Process.Start(new ProcessStartInfo(f.Abrir) { UseShellExecute = true });
+                else { AbrirWeb(f.Web); return; }
+                estado = "Abriendo " + f.Nombre + "… " + f.Activar;
+            }
+            catch (Exception ex) { estado = "No se ha podido abrir " + f.Nombre + ": " + ex.Message; }
+            Ventana?.Invalidate();
+        }
+        /// instala el programa oficial con winget (el instalador de Windows). Puede pedir permiso de administrador.
+        static async void InstalarFab(string id)
+        {
+            var f = Fabs.FirstOrDefault(x => x.Id == id); if (f == null || instalandoFab.Length > 0) return;
+            instalandoFab = id; estado = "Instalando " + f.Nombre + " con winget… (puede tardar unos minutos y pedir permiso)"; Ventana?.Invalidate(); lista?.Invalidate();
+            try
+            {
+                var (ok, txt) = await Task.Run(() =>
+                {
+                    if (Simulado) { System.Threading.Thread.Sleep(800); return (true, "(prueba) instalación de " + f.Nombre + " simulada: no se ha instalado nada."); }
+                    var psi = new ProcessStartInfo("winget.exe", "install --id " + f.Winget + " -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity")
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
+                    using (var p = Process.Start(psi))
+                    {
+                        var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync();
+                        if (!p.WaitForExit(30 * 60000)) return (false, "winget sigue instalando " + f.Nombre + ": vuelve a mirar en un rato.");
+                        if (p.ExitCode == 0) return (true, "✔ " + f.Nombre + " instalado. Ábrelo y " + char.ToLower(f.Activar[0]) + f.Activar.Substring(1));
+                        return (false, "No se ha podido instalar " + f.Nombre + " (winget " + p.ExitCode + "). Prueba desde su web.");
+                    }
+                });
+                estado = txt;
+                if (ok && !Simulado) { instalandoFab = ""; Mirar(); estado = txt; }
+            }
+            catch (Exception ex) { estado = "No se ha podido instalar: " + ex.Message; App.Log("drivers fab", ex); }
+            instalandoFab = ""; Ventana?.Invalidate(); lista?.Invalidate();
+        }
+
         static string Nombre(string k) => k switch { "errGraficas" => "gráficas", "errOtros" => "audio y red", "errPlaca" => "placa base", "errBios" => "BIOS", "errCpu" => "procesador", _ => "aparatos con problemas" };
         static int Orden(string c) => c switch { "GRÁFICA" => 0, "AUDIO" => 1, "RED" => 2, "PLACA BASE" => 3, "BIOS" => 4, _ => 5 };
 
@@ -615,6 +712,27 @@ try {
                     }
                 }
                 y += 8;
+                // ---- 0b. Programas del fabricante ----
+                if (!mirandoComp && Fabs.Count > 0)
+                {
+                    Seccion("PROGRAMAS DEL FABRICANTE");
+                    Linea("Lo que no da Windows Update (gráfica, Wi-Fi, red…) lo actualizan solos estos programas oficiales: actívalo una vez en cada uno.", claro);
+                    y += 4;
+                    foreach (var f in Fabs)
+                    {
+                        g.FillRectangle(fila, 8, y - 2, W - 16, 38);
+                        g.DrawString(f.Nombre, fn, claro, 14, y);
+                        float wn = g.MeasureString(f.Nombre, fn).Width;
+                        g.DrawString("·  para " + f.Para, fp, gris, new RectangleF(18 + wn, y + 1, W - 190 - wn, 16), sf);
+                        if (instalandoFab == f.Id) g.DrawString("INSTALANDO " + Puntos(), fl, br, W - 150, y);
+                        else if (f.Tiene) Enlace("ABRIR ›", "accion:abrir:" + f.Id, W - 150, y);
+                        else if (f.Winget.Length > 0) Enlace("INSTALAR ›", "accion:instalar:" + f.Id, W - 150, y);
+                        else Enlace("DESCARGAR (WEB) ›", f.Web, W - 150, y);
+                        g.DrawString(f.Tiene ? "✔ Lo tienes.  " + f.Activar : "✖ No lo tienes. Instálalo y luego: " + f.Activar, fp, f.Tiene ? ve : am, new RectangleF(14, y + 17, W - 28, 16), sf);
+                        y += 42;
+                    }
+                    y += 8;
+                }
                 // ---- 1. Windows Update ----
                 Seccion("WINDOWS UPDATE");
                 if (mirandoWu) { Linea("Buscando lo que falta por instalar " + Puntos() + "  (tarda entre 20 s y 1 min)", claro); Ruedita(g, W - 30, y - 9, 7, acento); }
@@ -691,6 +809,7 @@ try {
             "try{ $b=Get-CimInstance Win32_BIOS | Select-Object -First 1; $r.bios=@{fabricante=[string]$b.Manufacturer; version=[string]$b.SMBIOSBIOSVersion; fecha=(F $b.ReleaseDate)} }catch{ $r.errBios=$_.Exception.Message }\n" +
             "try{ $c=Get-CimInstance Win32_Processor | Select-Object -First 1; $r.cpu=@{nombre=([string]$c.Name).Trim(); fabricante=[string]$c.Manufacturer} }catch{ $r.errCpu=$_.Exception.Message }\n" +
             "try{ $r.problemas=@(Get-CimInstance Win32_PnPEntity | Where-Object { $_.ConfigManagerErrorCode -ne 0 } | ForEach-Object { @{nombre=[string]$_.Name; codigo=[int]$_.ConfigManagerErrorCode; clase=[string]$_.PNPClass} }) }catch{ $r.errProblemas=$_.Exception.Message }\n" +
+            "try{ $u=@(Get-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName } | ForEach-Object { [string]$_.DisplayName }); $x=@(Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'MSICenter|ArmouryCrate|GigabyteControlCenter|NVIDIA|AMD|Intel' } | ForEach-Object { [string]$_.PackageFamilyName }); $r.programas=@{nombres=$u; appx=$x} }catch{ $r.errProgramas=$_.Exception.Message }\n" +
             "$r | ConvertTo-Json -Depth 5 -Compress\n";
         static readonly string ScriptWu = Cabeza +
             "try{ $s=New-Object -ComObject Microsoft.Update.Session; $q=$s.CreateUpdateSearcher(); $res=$q.Search('IsInstalled=0 and IsHidden=0'); $l=@()\n" +

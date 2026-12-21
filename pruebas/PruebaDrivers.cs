@@ -46,6 +46,7 @@ namespace Exe.Pruebas
  ""bios"":{""fabricante"":""American Megatrends Inc."",""version"":""2803"",""fecha"":""2022-04-21""},
  ""cpu"":{""nombre"":""AMD Ryzen 5 5600X 6-Core Processor"",""fabricante"":""AuthenticAMD""},
  ""problemas"":[{""nombre"":""Controlador de comunicaciones PCI simple"",""codigo"":28,""clase"":""""},{""nombre"":""Mando USB"",""codigo"":45,""clase"":""HIDClass""},{""nombre"":""Bluetooth"",""codigo"":43,""clase"":""Bluetooth""}],
+ ""programas"":{""nombres"":[""NVIDIA App 11.0.9.565"",""Steam""],""appx"":[]},
  ""wu"":[{""titulo"":""NVIDIA - Display - 32.0.15.6094"",""tipo"":2,""kb"":"""",""tam"":812000000},{""titulo"":""Actualización acumulativa para Windows 11 (KB5099999)"",""tipo"":1,""kb"":""5099999"",""tam"":95000000}]}";
 
         static async Task Pasos(VentanaPanel p)
@@ -68,6 +69,7 @@ namespace Exe.Pruebas
                 Ok(Drivers.Comp.Any(c => c.Clase == "PLACA BASE" && c.Url.Contains("asus.com")), "placa ASUS → web de ASUS");
                 Ok(Drivers.Problemas.Count == 2 && Drivers.Problemas.Any(x => x.Codigo == 28), "aparatos con problemas: 28 y 43 (el 45 no cuenta)");
                 Ok(Drivers.Wu.Count(w => w.Driver) == 1 && Drivers.Wu.Count == 2, "Windows Update: 1 driver + 1 más");
+                Ok(Drivers.Fabs.Select(f => f.Id + (f.Tiene ? "+" : "-")).SequenceEqual(new[] { "nvidia+", "intel-", "asus-" }), "programas del fabricante: NVIDIA App (lo tiene), Intel DSA y Armoury Crate (no): " + string.Join(", ", Drivers.Fabs.Select(f => f.Id + (f.Tiene ? "+" : "-"))));
                 Ok(Drivers.Pendientes == 6, "resumen: 6 cosas (2 WU + 2 viejos + 2 problemas): " + Drivers.Pendientes);
                 // INSTALAR TODO: simulado (EXE_DRV_FALSO puesto: no se instala nada de verdad)
                 Ok(Drivers.Simulado, "instalar en modo simulado");
@@ -82,6 +84,9 @@ namespace Exe.Pruebas
                     bi.PerformClick();
                     Ok(await Esperar(() => Drivers.CompListo && Drivers.WuListo && bi.Text == "INSTALAR TODO", 15000), "instalación simulada y vuelve a mirar");
                 }
+                typeof(Drivers).GetMethod("InstalarFab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { "intel" });
+                await Task.Delay(300); Drivers.Ventana.Refresh(); Foto(Drivers.Ventana, "1e_fabricante_instalando");
+                Ok(await Esperar(() => (string)typeof(Drivers).GetField("instalandoFab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null) == "", 5000), "INSTALAR Intel DSA (simulado) termina");
                 // INSTALAR SOLOS (simulado: no se crea ninguna tarea)
                 Ok(await Esperar(() => Drivers.Solos == false, 5000), "instalar solos: empieza apagado");
                 Drivers.Ventana.Refresh(); Foto(Drivers.Ventana, "1c_solos_apagado");
@@ -136,6 +141,7 @@ namespace Exe.Pruebas
                 Ok(await Esperar(() => Drivers.CompListo, 90000), "componentes de este PC leídos");
                 L("  error componentes: " + (Drivers.ErrComp == "" ? "(ninguno)" : Drivers.ErrComp));
                 foreach (var c in Drivers.Comp) L($"  {c.Clase}{(c.Virtual ? " (virtual)" : "")}: {c.Nombre} · {c.Version} · {c.Fecha}{(c.Viejo ? " · VIEJO" : "")} · {c.Url}");
+                foreach (var f in Drivers.Fabs) L($"  PROGRAMA {f.Nombre}: {(f.Tiene ? "lo tiene" : "NO")} · abrir: {f.Abrir}");
                 foreach (var x in Drivers.Problemas) L($"  PROBLEMA {x.Codigo}: {x.Nombre}");
                 Ok(Drivers.Comp.Any(c => c.Clase == "GRÁFICA"), "hay al menos una gráfica");
                 Ok(Drivers.Comp.Any(c => c.Clase == "BIOS" && c.Version.Length > 0), "BIOS leída");
