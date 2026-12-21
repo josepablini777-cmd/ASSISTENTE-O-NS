@@ -69,7 +69,7 @@ namespace Exe
             lista.MouseWheel += (s, e) => { scroll = Math.Max(0, Math.Min(Math.Max(0, alto - (int)(lista.Height / App.K)), scroll - Math.Sign(e.Delta) * 60)); lista.Invalidate(); };
             lista.MouseEnter += (s, e) => lista.Focus();
             lista.MouseMove += (s, e) => lista.Cursor = EnlaceEn(e.Location) != null ? Cursors.Hand : Cursors.Default;
-            lista.MouseDown += (s, e) => { var u = EnlaceEn(e.Location); if (u != null) AbrirWeb(u); };
+            lista.MouseDown += (s, e) => { var u = EnlaceEn(e.Location); if (u == "accion:solos") CambiarSolos(); else if (u != null) AbrirWeb(u); };
             var tt = new ToolTip();
             tt.SetToolTip(bWu, "Abre Windows Update (Configuración) para instalar lo que falta");
             tt.SetToolTip(bOpc, "Abre «Actualizaciones opcionales»: ahí pone Windows los drivers nuevos");
@@ -99,6 +99,7 @@ namespace Exe
             anim.Start();
             f.Show();
             if (!CompListo && !WuListo && !mirandoComp && !mirandoWu) Mirar();
+            MirarSolos();
         }
 
         public static void CerrarTodo()
@@ -182,6 +183,163 @@ try {
   Escribir (""OK $bien $($lista.Count) reinicio="" + $(if ($r.RebootRequired) { 'si' } else { 'no' }))
 } catch { Escribir ('ERROR ' + $_.Exception.Message) }
 ";
+
+        // ---------- INSTALAR SOLOS ----------
+        // Una tarea de Windows ("c00lgui - drivers solos", como SYSTEM, cada día a las 12:00, o al encender si se la saltó) le pide a
+        // Windows Update los DRIVERS que falten y los instala, menos los de la gráfica (mejor los de NVIDIA/AMD). Nunca reinicia.
+        // Activarlo o quitarlo pide permiso de administrador una vez (runas). El script va DENTRO de la tarea (-EncodedCommand):
+        // no hay ningún archivo que alguien pueda cambiar para colar otra cosa como administrador. Lo que hace queda en
+        // %ProgramData%\ASSISTENTE-O-NS\drivers\resultado.txt (solo SYSTEM y administradores pueden escribir) y c00lgui lo avisa.
+        // Pruebas: con EXE_DRV_FALSO no se toca Windows (se simula); EXE_DRV_RES = otro resultado.txt.
+        public const string TareaSolos = "c00lgui - drivers solos";
+        public static bool? Solos;
+        static bool cambiandoSolos, simSolos;
+        static Timer relojSolos;
+        static string ResFalso => Environment.GetEnvironmentVariable("EXE_DRV_RES");
+        public static string ArchivoSolos => !string.IsNullOrEmpty(ResFalso) ? ResFalso
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "ASSISTENTE-O-NS", "drivers", "resultado.txt");
+        static string ArchivoVisto => !string.IsNullOrEmpty(ResFalso) ? ResFalso + ".visto"
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "drivers_visto.txt");
+
+        public class ResSolos { public DateTime Cuando; public string Que = "", Msg = ""; public int Bien, Total; public bool Reinicio; public List<string> Nombres = new List<string>(); }
+        /// lo que hizo la tarea la última vez (null = todavía nada). Primera línea: "fecha|OK|bien|total|reinicio=si/no", "fecha|NADA" o "fecha|ERROR|mensaje"; luego los nombres
+        public static ResSolos LeerSolos()
+        {
+            try
+            {
+                var f = ArchivoSolos; if (!File.Exists(f)) return null;
+                var l = File.ReadAllLines(f, Encoding.UTF8);
+                if (l.Length == 0) return null;
+                var p = l[0].Split('|');
+                var r = new ResSolos { Que = p.Length > 1 ? p[1].Trim() : "", Msg = p.Length > 2 ? p[2] : "" };
+                DateTime.TryParseExact(p[0].Trim().TrimStart('\uFEFF'), "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out r.Cuando);
+                if (p.Length > 2) int.TryParse(p[2], out r.Bien);
+                if (p.Length > 3) int.TryParse(p[3], out r.Total);
+                r.Reinicio = l[0].Contains("reinicio=si");
+                r.Nombres = l.Skip(1).Where(x => x.Trim().Length > 0).ToList();
+                return r;
+            }
+            catch (Exception ex) { App.Log("drivers solos leer", ex); return null; }
+        }
+        static string TextoSolos(ResSolos r) => r.Que switch
+        {
+            "NADA" => "no faltaba ningún driver.",
+            "OK" => $"instalados {r.Bien} de {r.Total}" + ".",
+            "MIRADO" => $"encontrados {r.Total} (prueba: no se instaló nada).",
+            "ERROR" => "no ha podido: " + Corto(r.Msg),
+            _ => r.Que,
+        };
+
+        /// ¿está la tarea puesta? (schtasks /query no necesita administrador)
+        public static async void MirarSolos()
+        {
+            try
+            {
+                Solos = await Task.Run(() =>
+                {
+                    if (Simulado) return simSolos;
+                    var psi = new ProcessStartInfo("schtasks.exe", "/query /tn \"" + TareaSolos + "\"") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                    using (var p = Process.Start(psi))
+                    {
+                        var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync();
+                        if (!p.WaitForExit(15000)) { try { p.Kill(); } catch (Exception ex) { App.Log("drivers solos kill", ex); } return false; }
+                        return p.ExitCode == 0;
+                    }
+                });
+            }
+            catch (Exception ex) { App.Log("drivers solos mirar", ex); Solos = false; }
+            lista?.Invalidate();
+        }
+        static async void CambiarSolos()
+        {
+            if (cambiandoSolos || Solos == null) return;
+            bool quiero = Solos != true;
+            cambiandoSolos = true; estado = (quiero ? "Activando" : "Quitando") + " «instalar solos»… Windows te pedirá permiso de administrador.";
+            Ventana?.Invalidate(); lista?.Invalidate();
+            try
+            {
+                var (ok, txt) = await Task.Run(() => LanzarSolos(quiero));
+                estado = txt;
+                if (ok) Solos = quiero;
+            }
+            catch (Exception ex) { estado = "No se ha podido: " + ex.Message; App.Log("drivers solos", ex); }
+            cambiandoSolos = false; Ventana?.Invalidate(); lista?.Invalidate();
+        }
+        static (bool, string) LanzarSolos(bool si)
+        {
+            if (Simulado) { System.Threading.Thread.Sleep(600); simSolos = si; return (true, si ? "(prueba) activado de mentira: no se ha creado ninguna tarea." : "(prueba) quitado de mentira."); }
+            var dir = Path.Combine(Path.GetTempPath(), "exe_drivers"); Directory.CreateDirectory(dir);
+            var log = Path.Combine(dir, "solos.txt"); File.WriteAllText(log, "EMPEZANDO", Encoding.UTF8);
+            var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + B64(ScriptSolos(si, log)))
+            { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+            try
+            {
+                using (var p = Process.Start(psi))
+                    if (!p.WaitForExit(120000)) return (false, "Windows tarda mucho en contestar: vuelve a mirar en un rato.");
+            }
+            catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { return (false, "Cancelado: no has dado permiso, no se ha cambiado nada."); }
+            var res = File.Exists(log) ? File.ReadAllText(log, Encoding.UTF8).Trim().TrimStart('\uFEFF') : "";
+            if (res.StartsWith("OK")) return (true, si ? "✔ Activado: está mirando ahora, y lo hará cada día a las 12:00 (o al encender el PC)." : "Quitado: ya no se instalarán solos.");
+            if (res.StartsWith("ERROR")) return (false, "No se ha podido: " + Corto(res.Substring(5)));
+            return (false, "Windows no ha contestado. Prueba otra vez.");
+        }
+        public static string B64(string s) => Convert.ToBase64String(Encoding.Unicode.GetBytes(s));
+        static string Comillas(string s) => "'" + s.Replace("'", "''") + "'";
+        /// el PowerShell (como administrador) que pone o quita la tarea
+        public static string ScriptSolos(bool si, string log) =>
+            "$ErrorActionPreference='Stop'\n$log=" + Comillas(log) + "\n" +
+            "function E($t){ [IO.File]::WriteAllText($log, $t, [Text.Encoding]::UTF8) }\n" +
+            "try {\n $tn=" + Comillas(TareaSolos) + "\n" +
+            (si
+            ? " $dir = Join-Path $env:ProgramData 'ASSISTENTE-O-NS\\drivers'\n" +
+              " New-Item -ItemType Directory -Force -Path $dir | Out-Null\n" +
+              " & icacls.exe $dir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null\n" +
+              " $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + B64(Trabajo(false, null)) + "'\n" +
+              " $t = New-ScheduledTaskTrigger -Daily -At '12:00'\n" +
+              " $s = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 3)\n" +
+              " $p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest\n" +
+              " Register-ScheduledTask -TaskName $tn -Action $a -Trigger $t -Settings $s -Principal $p -Description 'c00lgui: instala solos los drivers que falten (Windows Update). Se quita desde c00lgui, Drivers.' -Force | Out-Null\n" +
+              " Start-ScheduledTask -TaskName $tn\n"
+            : " if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $tn -Confirm:$false }\n") +
+            " E 'OK'\n} catch { E ('ERROR ' + $_.Exception.Message) }\n";
+        /// lo que hace la tarea cada día (como SYSTEM). soloMirar = para las pruebas: busca, apunta y no instala nada
+        public static string Trabajo(bool soloMirar, string log) =>
+            "$ErrorActionPreference='Stop'\n" +
+            (log == null ? "$log = Join-Path $env:ProgramData 'ASSISTENTE-O-NS\\drivers\\resultado.txt'\n" : "$log=" + Comillas(log) + "\n") +
+            "function E($t){ [IO.File]::WriteAllText($log, ((Get-Date).ToString('yyyy-MM-dd HH:mm') + '|' + $t), [Text.Encoding]::UTF8) }\n" +
+            "try {\n" +
+            " $s = New-Object -ComObject Microsoft.Update.Session; $s.ClientApplicationID = 'c00lgui'\n" +
+            " $res = $s.CreateUpdateSearcher().Search(\"IsInstalled=0 and IsHidden=0 and Type='Driver'\")\n" +
+            " $l = New-Object -ComObject Microsoft.Update.UpdateColl; $nom = @()\n" +
+            " foreach ($u in $res.Updates) { if ([string]$u.DriverClass -match 'Display') { continue }" + (soloMirar ? "" : "; if (-not $u.EulaAccepted) { $u.AcceptEula() }") + "; [void]$l.Add($u); $nom += [string]$u.Title }\n" +
+            " if ($l.Count -eq 0) { E 'NADA'; exit }\n" +
+            (soloMirar ? " E ('MIRADO|0|' + $l.Count + \"`n\" + ($nom -join \"`n\")); exit\n" : "") +
+            " $d = $s.CreateUpdateDownloader(); $d.Updates = $l; [void]$d.Download()\n" +
+            " $i = $s.CreateUpdateInstaller(); $i.Updates = $l; $r = $i.Install()\n" +
+            " $bien = 0; for ($k = 0; $k -lt $l.Count; $k++) { if ($r.GetUpdateResult($k).ResultCode -eq 2) { $bien++ } }\n" +
+            " E ('OK|' + $bien + '|' + $l.Count + '|reinicio=' + $(if ($r.RebootRequired) { 'si' } else { 'no' }) + \"`n\" + ($nom -join \"`n\"))\n" +
+            "} catch { E ('ERROR|' + $_.Exception.Message) }\n";
+
+        /// al arrancar c00lgui: mira al minuto y luego cada 30 min si la tarea ha instalado algo nuevo, y lo dice
+        public static void AlArrancar()
+        {
+            relojSolos = new Timer { Interval = 60000 };
+            relojSolos.Tick += (s, e) => { relojSolos.Interval = 30 * 60000; try { RevisarSolos(); } catch (Exception ex) { App.Log("drivers solos revisar", ex); } };
+            relojSolos.Start();
+        }
+        /// si la tarea ha instalado drivers desde la última vez, lo dice (globo junto al reloj, o el personaje). Devuelve lo dicho (o null)
+        public static string RevisarSolos()
+        {
+            var r = LeerSolos(); if (r == null || r.Que != "OK" || r.Bien <= 0) return null;
+            var marca = r.Cuando.ToString("yyyy-MM-dd HH:mm");
+            if (File.Exists(ArchivoVisto) && File.ReadAllText(ArchivoVisto).Trim() == marca) return null;
+            var p = App.Panel; if (p == null || (!p.Escondido && p.Ocupado)) return null;   // ocupado: ya lo dirá en la próxima vuelta
+            Directory.CreateDirectory(Path.GetDirectoryName(ArchivoVisto)); File.WriteAllText(ArchivoVisto, marca);
+            var t = $"He instalado {r.Bien} {(r.Bien == 1 ? "driver nuevo" : "drivers nuevos")} con Windows Update." + (r.Reinicio ? " Reinicia el PC cuando puedas para terminar." : "");
+            if (p.Escondido) Bandeja.Globo(t); else p.Decir(t);
+            lista?.Invalidate();
+            return t;
+        }
 
         // ---------- leer ----------
         /// lee todo otra vez: componentes (rápido) y Windows Update (lento), cada uno por su lado
@@ -387,7 +545,7 @@ try {
                 using (var bc = new SolidBrush(Color.FromArgb(140, 0, 0, 0))) g.DrawString(txt, fr, bc, 17, 55);
                 using (var bc = new SolidBrush(col)) g.DrawString(txt, fr, bc, 16, 54);
                 if (mirandoComp || mirandoWu) Ruedita(g, TW - 36, 70, 11, acento);
-                g.DrawString(string.IsNullOrEmpty(estado) ? "Solo mira: no instala ni baja nada. Los enlaces abren la web oficial del fabricante." : estado, fp, gris,
+                g.DrawString(string.IsNullOrEmpty(estado) ? "Instala solo con Windows Update (y solo si tú lo pides). Los enlaces abren la web oficial del fabricante." : estado, fp, gris,
                     new RectangleF(16, TH - 28, TW - 32, 16), new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
             }
         }
@@ -433,6 +591,30 @@ try {
                     g.DrawString(t, fl, br, x, yy);
                     enlaces.Add((new RectangleF(x, yy, sz.Width, sz.Height), url));
                 }
+                // ---- 0. Instalar solos ----
+                Seccion("INSTALAR SOLOS");
+                if (cambiandoSolos) Linea("Esperando el permiso de Windows " + Puntos(), claro, fn);
+                else if (Solos == null) Linea("Mirando si está activado " + Puntos(), claro);
+                else
+                {
+                    g.DrawString(Solos == true ? "✔ ACTIVADO" : "✖ APAGADO", fn, Solos == true ? ve : gris, 16, y);
+                    Enlace(Solos == true ? "QUITAR ›" : "ACTIVAR ›", "accion:solos", W - 150, y);
+                    y += 19;
+                    if (Solos == true)
+                    {
+                        var r = LeerSolos();
+                        Linea(r == null ? "Todavía no ha terminado de mirar: lo hace al activarlo y luego cada día a las 12:00 (o al encender el PC)."
+                            : "Última vez, el " + r.Cuando.ToString("dd/MM 'a las' HH:mm") + ": " + TextoSolos(r) + (r.Reinicio ? "  REINICIA EL PC para terminar." : ""), r?.Reinicio == true ? am : claro);
+                        if (r != null && r.Nombres.Count > 0) Linea("   • " + string.Join("  ·  ", r.Nombres), gris);
+                        Linea("Solo drivers de Windows Update (los de la gráfica no: mejor los de NVIDIA/AMD). Nunca reinicia el PC: te avisa.", gris);
+                    }
+                    else
+                    {
+                        Linea("Si lo activas, cada día Windows Update buscará los drivers que falten y los instalará solo, sin preguntar.", claro);
+                        Linea("Los de la gráfica no (mejor los de NVIDIA/AMD) y nunca reinicia el PC. Pide permiso de administrador una vez.", gris);
+                    }
+                }
+                y += 8;
                 // ---- 1. Windows Update ----
                 Seccion("WINDOWS UPDATE");
                 if (mirandoWu) { Linea("Buscando lo que falta por instalar " + Puntos() + "  (tarda entre 20 s y 1 min)", claro); Ruedita(g, W - 30, y - 9, 7, acento); }

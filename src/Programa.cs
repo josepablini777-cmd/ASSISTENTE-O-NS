@@ -23,6 +23,7 @@ namespace Exe
             if (Array.IndexOf(args, "--segundo-plano") >= 0) p.EsconderAlArrancar(); else p.Show();
             Escritorio.AlArrancar();   // si había un fondo animado puesto, vuelve
             Torrent.AlArrancar();      // torrents a medias: siguen bajando
+            Drivers.AlArrancar();      // si "instalar solos" ha puesto drivers nuevos, lo dice
             Voz.Arrancar();            // Ctrl+Alt+V (y la palabra mágica si está puesta)
             var ctx = new ApplicationContext();
             p.FormClosed += (s, e) => { Voz.Parar(); try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };

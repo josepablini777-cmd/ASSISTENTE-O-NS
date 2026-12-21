@@ -224,6 +224,7 @@ namespace Exe
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(b.Parent?.BackColor ?? F);
             var d = deco ?? DecoAero;
+            if (d.Plano != null) { PlanoBoton(g, b, d, elegido, apagado, encima); return; }
             var (c1, c2) = elegido ? d.GelElegido : apagado ? d.GelApagado : encima ? d.GelEncima : d.GelNormal;
             float rad = Math.Min(rc.Height / 2f, 7 * App.K);
             using (var gp = Redondo(rc, rad))
@@ -239,6 +240,22 @@ namespace Exe
             }
             var txt = elegido ? d.GelTxtElegido : apagado ? Color.FromArgb(160, 175, 195) : Color.White;
             TextRenderer.DrawText(g, b.Text, b.Font, Rectangle.Round(rc), txt, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+        }
+        static readonly Dictionary<Font, Font> negritas = new Dictionary<Font, Font>();
+        /// botón plano de dibujos animados (Static Miku): un color por botón, borde negro gordo, lado de abajo y derecho más oscuros
+        static void PlanoBoton(Graphics g, Button b, Deco d, bool elegido, bool apagado, bool encima)
+        {
+            int W = b.Width, H = b.Height;
+            int i = Math.Abs(b.Left / 10 + b.Top / 10 * 3) % d.Plano.Length;
+            var c = elegido ? d.GelElegido.Item1 : apagado ? d.GelApagado.Item1 : d.Plano[i];
+            if (encima && !apagado) c = Color.FromArgb(c.R + (255 - c.R) / 3, c.G + (255 - c.G) / 3, c.B + (255 - c.B) / 3);
+            using (var br = new SolidBrush(c)) g.FillRectangle(br, 0, 0, W, H);
+            int sb = Math.Max(2, (int)Math.Round(3 * App.K)), gr = Math.Max(2, (int)Math.Round(2 * App.K));
+            using (var br = new SolidBrush(Color.FromArgb(c.R * 7 / 10, c.G * 7 / 10, c.B * 7 / 10))) { g.FillRectangle(br, 0, H - sb - gr, W, sb); g.FillRectangle(br, W - sb - gr, 0, sb, H); }
+            using (var br = new SolidBrush(d.GelBorde)) { g.FillRectangle(br, 0, 0, W, gr); g.FillRectangle(br, 0, H - gr, W, gr); g.FillRectangle(br, 0, 0, gr, H); g.FillRectangle(br, W - gr, 0, gr, H); }
+            if (!negritas.TryGetValue(b.Font, out var fb)) negritas[b.Font] = fb = new Font(b.Font, FontStyle.Bold);
+            TextRenderer.DrawText(g, b.Text, fb, new Rectangle(gr, gr, W - 2 * gr - sb, H - 2 * gr - sb), apagado ? Color.FromArgb(70, 60, 90) : Color.Black,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
         /// las etiquetas sobre el fondo de la ventana se vuelven transparentes (así se ve el cielo de Aero detrás)
         public static void Transparentar()

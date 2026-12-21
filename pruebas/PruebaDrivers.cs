@@ -82,7 +82,39 @@ namespace Exe.Pruebas
                     bi.PerformClick();
                     Ok(await Esperar(() => Drivers.CompListo && Drivers.WuListo && bi.Text == "INSTALAR TODO", 15000), "instalación simulada y vuelve a mirar");
                 }
-                foreach (var n in new[] { "c00lgui", "SeaDrive", "Static Miku" })
+                // INSTALAR SOLOS (simulado: no se crea ninguna tarea)
+                Ok(await Esperar(() => Drivers.Solos == false, 5000), "instalar solos: empieza apagado");
+                Drivers.Ventana.Refresh(); Foto(Drivers.Ventana, "1c_solos_apagado");
+                typeof(Drivers).GetMethod("CambiarSolos", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null);
+                Ok(await Esperar(() => Drivers.Solos == true, 5000), "instalar solos: se activa (de mentira)");
+                var res = Environment.GetEnvironmentVariable("EXE_DRV_RES");
+                File.WriteAllText(res, "2026-12-21 12:00|OK|2|2|reinicio=si\nRealtek - Audio - 6.0.9600.1\nIntel - System - 10.1.19", System.Text.Encoding.UTF8);
+                var dicho = Drivers.RevisarSolos();
+                Ok(dicho != null && dicho.Contains("2 drivers") && dicho.Contains("Reinicia"), "avisa de lo instalado: " + dicho);
+                Ok(Drivers.RevisarSolos() == null, "no lo repite");
+                Drivers.Ventana.Refresh(); Foto(Drivers.Ventana, "1d_solos_activado");
+                typeof(Drivers).GetMethod("CambiarSolos", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null);
+                Ok(await Esperar(() => Drivers.Solos == false, 5000), "instalar solos: se quita (de mentira)");
+                // los scripts de verdad: sin errores de sintaxis
+                var dirS = Path.Combine(Sal, "scripts"); Directory.CreateDirectory(dirS);
+                var trozos = new Dictionary<string, string> { ["poner"] = Drivers.ScriptSolos(true, @"C:\x\l'og.txt"), ["quitar"] = Drivers.ScriptSolos(false, @"C:\x\log.txt"), ["trabajo"] = Drivers.Trabajo(false, null), ["mirar"] = Drivers.Trabajo(true, @"C:\x\log.txt") };
+                foreach (var kv in trozos) File.WriteAllText(Path.Combine(dirS, kv.Key + ".ps1"), kv.Value, new System.Text.UTF8Encoding(true));
+                var (sal1, _) = await Task.Run(() => Ps("$n=0; Get-ChildItem '" + dirS + "' -Filter *.ps1 | ForEach-Object { $e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$null,[ref]$e); if($e.Count){ $n+=$e.Count; Write-Output ($_.Name + ': ' + $e[0].Message) } }; Write-Output \"ERRORES=$n\""));
+                Ok(sal1.Contains("ERRORES=0"), "los 4 scripts sin errores de sintaxis: " + sal1.Trim().Replace("\r\n", " | "));
+                L("  largo del comando de poner la tarea: " + ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + Drivers.B64(trozos["poner"])).Length + " letras");
+                // un comando igual de largo por ShellExecute (como el de runas, pero sin pedir permiso): ¿llega entero?
+                var marca = Path.Combine(Sal, "largo.txt"); if (File.Exists(marca)) File.Move(marca, marca + "." + DateTime.Now.Ticks);
+                var relleno = "[IO.File]::WriteAllText('" + marca + "','LARGO-OK')\n#" + new string('x', Math.Max(0, trozos["poner"].Length - 80));
+                using (var pr = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand " + Drivers.B64(relleno)) { UseShellExecute = true, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden }))
+                    await Task.Run(() => pr.WaitForExit(60000));
+                Ok(File.Exists(marca) && File.ReadAllText(marca).Contains("LARGO-OK"), "un comando así de largo llega entero por ShellExecute");
+                // el trabajo de verdad en este PC, en modo "solo mirar" (sin administrador, no instala nada)
+                var logM = Path.Combine(Sal, "mirar_solos.txt");
+                await Task.Run(() => Ps(Drivers.Trabajo(true, logM)));
+                var lm = File.Exists(logM) ? File.ReadAllText(logM) : "(nada)";
+                L("  trabajo (solo mirar) en este PC: " + lm.Replace("\n", " | "));
+                Ok(System.Text.RegularExpressions.Regex.IsMatch(lm, @"^\d{4}-\d\d-\d\d \d\d:\d\d\|(NADA|MIRADO)"), "el trabajo busca drivers en Windows Update de verdad");
+                foreach (var n in new[] { "c00lgui", "SeaDrive", "Static Miku", "Mikaela" })
                 {
                     if (!App.Skins.ContainsKey(n)) { L("no está la skin " + n); continue; }
                     if (p.SkinNombre != n) p.AplicarSkin(n);
@@ -96,6 +128,8 @@ namespace Exe.Pruebas
                 }
                 // ---- 2. este PC de verdad ----
                 Environment.SetEnvironmentVariable("EXE_DRV_FALSO", null);
+                Drivers.MirarSolos();
+                Ok(await Esperar(() => Drivers.Solos == false, 20000), "instalar solos de verdad: no hay tarea puesta (schtasks sin administrador)");
                 Drivers.Mirar();
                 await Task.Delay(1500);
                 Foto(Drivers.Ventana, "4_real_buscando");
@@ -125,6 +159,17 @@ namespace Exe.Pruebas
             }
         }
 
+        static (string, string) Ps(string script)
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Drivers.B64(script))
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            using (var p = System.Diagnostics.Process.Start(psi))
+            {
+                var o = p.StandardOutput.ReadToEndAsync(); var e = p.StandardError.ReadToEndAsync();
+                p.WaitForExit(240000);
+                return (o.Result, e.Result);
+            }
+        }
         static byte[] Copia(string p) => File.Exists(p) ? File.ReadAllBytes(p) : null;
         static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); }
 
@@ -137,6 +182,9 @@ namespace Exe.Pruebas
             var falso = Path.Combine(Sal, "falso.json"); File.WriteAllText(falso, Falso);
             Environment.SetEnvironmentVariable("EXE_DRV_FALSO", falso);
             Environment.SetEnvironmentVariable("EXE_DRV_ESPERA", "2500");
+            var resSolos = Path.Combine(Sal, "solos_resultado.txt");
+            foreach (var x in new[] { resSolos, resSolos + ".visto" }) if (File.Exists(x)) File.Move(x, x + "." + DateTime.Now.Ticks);
+            Environment.SetEnvironmentVariable("EXE_DRV_RES", resSolos);
             Environment.SetEnvironmentVariable("EXE_UNICO", "EXE-prueba-drivers");
             Environment.SetEnvironmentVariable("EXE_VOZ_PRUEBA", "1");
             var guard = new Dictionary<string, byte[]>();
