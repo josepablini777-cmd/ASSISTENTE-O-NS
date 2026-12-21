@@ -69,6 +69,19 @@ namespace Exe.Pruebas
                 Ok(Drivers.Problemas.Count == 2 && Drivers.Problemas.Any(x => x.Codigo == 28), "aparatos con problemas: 28 y 43 (el 45 no cuenta)");
                 Ok(Drivers.Wu.Count(w => w.Driver) == 1 && Drivers.Wu.Count == 2, "Windows Update: 1 driver + 1 más");
                 Ok(Drivers.Pendientes == 6, "resumen: 6 cosas (2 WU + 2 viejos + 2 problemas): " + Drivers.Pendientes);
+                // INSTALAR TODO: simulado (EXE_DRV_FALSO puesto: no se instala nada de verdad)
+                Ok(Drivers.Simulado, "instalar en modo simulado");
+                await Task.Delay(300);
+                var bi = Drivers.Ventana.Controls.OfType<Button>().FirstOrDefault(b => b.Text == "INSTALAR TODO");
+                Ok(bi != null && bi.Visible, "botón INSTALAR TODO visible con actualizaciones pendientes");
+                if (bi != null && Drivers.Simulado)
+                {
+                    bi.PerformClick(); await Task.Delay(300);
+                    Ok(bi.Text.Contains("SEGURO"), "el primer clic pide confirmar: " + bi.Text);
+                    Foto(Drivers.Ventana, "1b_confirmar");
+                    bi.PerformClick();
+                    Ok(await Esperar(() => Drivers.CompListo && Drivers.WuListo && bi.Text == "INSTALAR TODO", 15000), "instalación simulada y vuelve a mirar");
+                }
                 foreach (var n in new[] { "c00lgui", "SeaDrive", "Static Miku" })
                 {
                     if (!App.Skins.ContainsKey(n)) { L("no está la skin " + n); continue; }

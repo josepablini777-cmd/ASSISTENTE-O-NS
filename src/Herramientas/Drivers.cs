@@ -28,7 +28,8 @@ namespace Exe
         const int YL = 136;
         public static Form Ventana;
         static PictureBox lista;
-        static Button bWu, bOpc, bOtra;
+        static Button bWu, bOpc, bOtra, bInstalar;
+        static bool instalando; static int confirmar;   // confirmar = TickCount hasta el que vale el segundo clic
         static Timer anim;
         static int giro, scroll, alto;
         static bool saliendo, mirandoComp, mirandoWu;
@@ -62,6 +63,7 @@ namespace Exe
             bWu = HBoton.Nuevo("ABRIR WINDOWS UPDATE", 16, 94, 200, 30, () => AbrirWeb("ms-settings:windowsupdate"), 8.5);
             bOpc = HBoton.Nuevo("ACTUALIZACIONES OPCIONALES", 224, 94, 236, 30, () => AbrirWeb("ms-settings:windowsupdate-optionalupdates"), 8.5);
             bOtra = HBoton.Nuevo("VOLVER A MIRAR", TW - 176, 94, 160, 30, Mirar, 8.5);
+            bInstalar = HBoton.Nuevo("INSTALAR TODO", TW - 196, 56, 180, 30, Instalar, 8.5); bInstalar.Visible = false;
             lista = new PictureBox { BackColor = Tema.F, Location = new Point(16, YL), Size = new Size(TW - 32, TH - YL - 44) };
             lista.Paint += (s, e) => { try { PintarLista(e.Graphics); } catch (Exception ex) { App.Log("drivers lista", ex); } };
             lista.MouseWheel += (s, e) => { scroll = Math.Max(0, Math.Min(Math.Max(0, alto - (int)(lista.Height / App.K)), scroll - Math.Sign(e.Delta) * 60)); lista.Invalidate(); };
@@ -72,7 +74,8 @@ namespace Exe
             tt.SetToolTip(bWu, "Abre Windows Update (Configuración) para instalar lo que falta");
             tt.SetToolTip(bOpc, "Abre «Actualizaciones opcionales»: ahí pone Windows los drivers nuevos");
             tt.SetToolTip(bOtra, "Vuelve a leer los drivers, los aparatos y Windows Update");
-            f.Controls.AddRange(new Control[] { cerrar, bWu, bOpc, bOtra, lista });
+            tt.SetToolTip(bInstalar, "Instala con Windows Update todo lo que falta (Windows te pedirá permiso de administrador). Puede tardar y pedir reiniciar");
+            f.Controls.AddRange(new Control[] { cerrar, bWu, bOpc, bOtra, bInstalar, lista });
             f.Paint += (s, e) => { try { Pintar(e.Graphics); } catch (Exception ex) { App.Log("drivers ventana", ex); } };
             f.MouseDown += (s, e) => { if (e.Button == MouseButtons.Left) arrastre = e.Location; };
             f.MouseMove += (s, e) => { if (arrastre != null && e.Button == MouseButtons.Left) { Ventana.Left += e.X - arrastre.Value.X; Ventana.Top += e.Y - arrastre.Value.Y; } };
@@ -92,7 +95,7 @@ namespace Exe
             Ventana = f;
             Herramientas.Registrar(f);
             anim = new Timer { Interval = 90 };
-            anim.Tick += (s, e) => { if (mirandoComp || mirandoWu) { giro++; Ventana?.Invalidate(new Rectangle(0, (int)(46 * App.K), Ventana.Width, (int)(46 * App.K))); lista?.Invalidate(); } };
+            anim.Tick += (s, e) => { if (bInstalar != null) { bool ver = !mirandoWu && WuListo && Wu.Count > 0; if (bInstalar.Visible != ver) bInstalar.Visible = ver; var t = instalando ? "INSTALANDO…" : Environment.TickCount < confirmar ? "¿SEGURO? OTRO CLIC" : "INSTALAR TODO"; if (bInstalar.Text != t) bInstalar.Text = t; } if (mirandoComp || mirandoWu) { giro++; Ventana?.Invalidate(new Rectangle(0, (int)(46 * App.K), Ventana.Width, (int)(46 * App.K))); lista?.Invalidate(); } };
             anim.Start();
             f.Show();
             if (!CompListo && !WuListo && !mirandoComp && !mirandoWu) Mirar();
@@ -119,6 +122,66 @@ namespace Exe
             foreach (var (r, u) in enlaces) if (r.Contains(q)) return u;
             return null;
         }
+
+        // ---------- instalar (Windows Update, como administrador) ----------
+        // primer clic: pide confirmar (4 s); segundo: un PowerShell con "runas" busca, baja e instala lo que falta y deja
+        // el resultado en %TEMP%\exe_drivers\resultado.txt. En pruebas (EXE_DRV_FALSO) NO se instala nada: se simula.
+        static async void Instalar()
+        {
+            if (instalando) return;
+            if (Environment.TickCount >= confirmar) { confirmar = Environment.TickCount + 4000; estado = "Vas a instalar " + Wu.Count + (Wu.Count == 1 ? " actualización" : " actualizaciones") + ". Pulsa otra vez para confirmar."; Ventana?.Invalidate(); return; }
+            confirmar = 0; instalando = true; estado = "Instalando… (Windows te pedirá permiso; puede tardar un buen rato)"; Ventana?.Invalidate();
+            try
+            {
+                var (ok, txt) = await Task.Run(() => LanzarInstalar());
+                estado = txt;
+                if (ok) { instalando = false; Mirar(); estado = txt; }
+            }
+            catch (Exception ex) { estado = "No se ha podido instalar: " + ex.Message; App.Log("drivers instalar", ex); }
+            instalando = false; Ventana?.Invalidate();
+        }
+        public static bool Simulado => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_DRV_FALSO"));
+        static (bool, string) LanzarInstalar()
+        {
+            if (Simulado) { System.Threading.Thread.Sleep(1200); return (true, "(prueba) instalación simulada: no se ha instalado nada de verdad."); }
+            var dir = Path.Combine(Path.GetTempPath(), "exe_drivers"); Directory.CreateDirectory(dir);
+            var ps1 = Path.Combine(dir, "instalar.ps1"); var log = Path.Combine(dir, "resultado.txt");
+            File.WriteAllText(ps1, ScriptInstalar, new UTF8Encoding(true));
+            File.WriteAllText(log, "EMPEZANDO", Encoding.UTF8);
+            var psi = new ProcessStartInfo("powershell.exe", Util.Args(new[] { "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1, "-Log", log }))
+            { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+            try
+            {
+                using (var p = Process.Start(psi))
+                    if (!p.WaitForExit(3 * 3600 * 1000)) return (false, "Windows Update sigue instalando: míralo en ABRIR WINDOWS UPDATE.");
+            }
+            catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { return (false, "Cancelado: no has dado permiso, no se ha instalado nada."); }
+            var res = File.Exists(log) ? File.ReadAllText(log, Encoding.UTF8).Trim() : "";
+            if (res.StartsWith("OK"))
+            {
+                var partes = res.Split(' ');
+                bool reinicio = res.Contains("reinicio=si");
+                return (true, $"Instalado: {(partes.Length > 1 ? partes[1] : "?")} de {(partes.Length > 2 ? partes[2] : "?")}." + (reinicio ? " Hay que REINICIAR el PC para terminar." : ""));
+            }
+            if (res.StartsWith("NADA")) return (true, "No había nada que instalar.");
+            if (res.StartsWith("ERROR")) return (false, "No se ha podido instalar: " + Corto(res.Substring(5)));
+            return (false, "No sé qué ha pasado (Windows no ha contestado). Míralo en ABRIR WINDOWS UPDATE.");
+        }
+        const string ScriptInstalar = @"param([string]$Log)
+$ErrorActionPreference = 'Stop'
+function Escribir([string]$t) { [IO.File]::WriteAllText($Log, $t, [Text.Encoding]::UTF8) }
+try {
+  $s = New-Object -ComObject Microsoft.Update.Session
+  $res = $s.CreateUpdateSearcher().Search('IsInstalled=0 and IsHidden=0')
+  $lista = New-Object -ComObject Microsoft.Update.UpdateColl
+  for ($i = 0; $i -lt $res.Updates.Count; $i++) { $u = $res.Updates.Item($i); if (-not $u.EulaAccepted) { $u.AcceptEula() }; [void]$lista.Add($u) }
+  if ($lista.Count -eq 0) { Escribir 'NADA'; exit }
+  $d = $s.CreateUpdateDownloader(); $d.Updates = $lista; [void]$d.Download()
+  $ins = $s.CreateUpdateInstaller(); $ins.Updates = $lista; $r = $ins.Install()
+  $bien = 0; for ($i = 0; $i -lt $lista.Count; $i++) { if ($r.GetUpdateResult($i).ResultCode -eq 2) { $bien++ } }
+  Escribir (""OK $bien $($lista.Count) reinicio="" + $(if ($r.RebootRequired) { 'si' } else { 'no' }))
+} catch { Escribir ('ERROR ' + $_.Exception.Message) }
+";
 
         // ---------- leer ----------
         /// lee todo otra vez: componentes (rápido) y Windows Update (lento), cada uno por su lado
