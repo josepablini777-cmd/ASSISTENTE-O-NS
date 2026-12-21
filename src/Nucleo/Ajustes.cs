@@ -34,6 +34,8 @@ namespace Exe
         public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool …")
         public string VozMicro = "";       // comandos de voz: el micro elegido ("" = el de Windows por defecto)
         public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
+        public string Sentado = "escondido"; // personaje en la barra de tareas: "escondido" (con el panel escondido), "siempre" o "nunca"
+        public double SentadoX = -1;       // dónde está a lo largo de la barra (0..1 del ancho; -1 = la esquina de la derecha)
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");

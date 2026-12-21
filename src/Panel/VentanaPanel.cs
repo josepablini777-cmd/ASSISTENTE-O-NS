@@ -223,6 +223,7 @@ namespace Exe
             try { Es.Entrar(); } catch (Exception ex) { App.Log("Entrar " + SkinNombre, ex); }
             Invalidate();
             Tema.Recolorear();
+            Sentado.Actualizar();   // el personaje de la barra cambia con la skin (o se va si la nueva no tiene)
         }
 
         public double OpacidadBase => Math.Max(0.3, (Sk?.Opacidad ?? 1.0) * App.Aj.Opacidad / 100.0);

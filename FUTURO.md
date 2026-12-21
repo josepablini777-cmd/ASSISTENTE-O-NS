@@ -113,7 +113,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 |---|---|---|---|
 | 7 | ✅ Escáner de virus (Defender + VirusTotal por huella) | 🟡 | 6 (combo) |
 | 8 | ✅ DNS que bloquea anuncios (método A, con COMO ESTABA) | 🟡 | – |
-| 9 | Personaje sentado encima de la barra de tareas | 🟡 | 4 |
+| 9 | ✅ Personaje sentado encima de la barra de tareas (SeaDrive y Static Miku; c00lgui espera el dibujo del artista) | 🟡 | 4 |
 | 10 | Hablar con los personajes con IA por API | 🟡 | – |
 | 11 | ✅ Comandos de voz | 🟡 | lista de acciones |
 
@@ -204,7 +204,9 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 - **Método B (solo explicarlo): en el router.** Protege toda la casa (móviles, consola), pero cada router es distinto: c00lgui solo puede dar instrucciones.
 - **Método C (más adelante, fase 3): filtro propio dentro de c00lgui.** Un mini servidor DNS local (tipo AdGuard Home / dnsproxy) con listas de bloqueo. Permite **contar lo bloqueado** y que el personaje lo comente ("hoy te he quitado 1.234 anuncios"), listas propias y excepciones. Más difícil: tiene que estar siempre encendido y necesita administrador.
 
-### 9. Personaje sentado encima de la barra de tareas 🟡
+### 9. Personaje sentado encima de la barra de tareas 🟡 ✅ (21/12/2026: SeaDrive y Static Miku)
+- ✅ Hecho en `Panel\Sentado.cs`: ventana transparente encima de la barra (abajo a la derecha), clic = abrir el panel, arrastrar por la barra, frases sueltas y avisos en un bocadillo, se esconde en pantalla completa. Ajuste: cuando el panel está escondido (de serie), siempre o nunca. Static Miku sale recortada del videoclip y a veces se da la vuelta (de espaldas, con estática de tele).
+- ⬜ c00lgui (c00lkidd): falta que un artista dibuje los fotogramas (hoja de encargo hecha). Más skins: igual, con sus fotogramas.
 - Necesita el 4 (que el programa viva en segundo plano).
 - Una ventanita sin bordes, transparente y siempre encima, colocada **justo sobre el borde de la barra de tareas** (calcular dónde está y en qué lado con `Screen.WorkingArea` contra `Screen.Bounds`; puede estar abajo, arriba o a un lado). Meterse *dentro* de la barra no se puede hacer bien; sentarse encima, sí (como las "mascotas de escritorio").
 - El personaje: sentado, se mueve un poco, dice frases sueltas, reacciona al terminar descargas. Clic = abrir el panel. Se puede arrastrar a lo largo de la barra.

@@ -29,7 +29,7 @@ namespace Exe
         public void Salir() => Close();
 
         /// arrancar escondido (al encender el ordenador): el panel se monta pero no se enseña
-        public void EsconderAlArrancar() { var h = Handle; Pausar(); Escondido = true; }   // Handle: para que el otro programa pueda pedirle que se enseñe
+        public void EsconderAlArrancar() { var h = Handle; Pausar(); Escondido = true; BeginInvoke((Action)Sentado.Actualizar); }   // Handle: para que el otro programa pueda pedirle que se enseñe
 
         public void Esconder()
         {
@@ -38,7 +38,9 @@ namespace Exe
             Pausar();
             Escondido = true;
             Hide();
-            Bandeja.AvisarUnaVez("Sigo aquí, junto al reloj. Doble clic en el icono para abrirme; clic derecho para el menú o para salir.");
+            Sentado.Actualizar();   // el personaje se sienta en la barra (si la skin tiene)
+            if (!Sentado.DecirUnaVez("Me quedo aquí abajo. Haz clic en mí para abrir el panel. Puedes arrastrarme por la barra; clic derecho, más cosas."))
+                Bandeja.AvisarUnaVez("Sigo aquí, junto al reloj. Doble clic en el icono para abrirme; clic derecho para el menú o para salir.");
         }
 
         // lo que hace ruido o se mueve se para: intro, discusión, música y frases de la skin
@@ -77,6 +79,7 @@ namespace Exe
             Activate();
             // la primera vez sale el aviso de epilepsia (por el evento Shown) y luego el arranque; si no, solo saluda
             if (!primera) Decir(NoMolestar.Activo ? FraseNoMolestar() : MensajeEntrada(null), "abiertos");
+            Sentado.Actualizar();
         }
 
         public string TextoBocadillo => twTexto ?? "";   // la última frase (para las pruebas)
@@ -137,6 +140,16 @@ namespace Exe
             m.Opening += (s, e) => { nm.Checked = NoMolestar.Activo; nm.Text = NoMolestar.Activo ? "No molestar (" + NoMolestar.Hasta + ")" : "No molestar"; };
             m.Items.Add(nm);
             NoMolestarMenu = nm;
+            // personaje sentado en la barra de tareas (solo skins que lo tienen)
+            var pj = new ToolStripMenuItem("Personaje en la barra");
+            foreach (var (txt, modo) in new[] { ("Cuando escondo el panel", "escondido"), ("Siempre", "siempre"), ("Nunca", "nunca") })
+            { var mm = modo; var it = new ToolStripMenuItem(txt, null, (s, e) => Seguro(() => Sentado.Poner(mm))) { Tag = modo }; pj.DropDownItems.Add(it); }
+            pj.DropDownItems.Add(new ToolStripSeparator());
+            var pjNota = new ToolStripMenuItem("(de momento solo SeaDrive y Static Miku)") { Enabled = false };
+            pj.DropDownItems.Add(pjNota);
+            pj.DropDownOpening += (s, e) => { foreach (var it in pj.DropDownItems.OfType<ToolStripMenuItem>()) if (it.Tag is string t) it.Checked = App.Aj.Sentado == t; };
+            m.Items.Add(pj);
+            PersonajeMenu = pj;
             NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? "ASSISTENTE-O-NS · no molestar" : "ASSISTENTE-O-NS"; };
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
@@ -159,7 +172,7 @@ namespace Exe
             ni.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) App.Panel?.Reaparecer(); };
         }
 
-        public static ToolStripMenuItem NoMolestarMenu;   // para las pruebas
+        public static ToolStripMenuItem NoMolestarMenu, PersonajeMenu;   // para las pruebas
 
         static void LlenarSkins(ToolStripMenuItem menu)
         {
@@ -185,6 +198,7 @@ namespace Exe
             var p = App.Panel;
             if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido || NoMolestar.Activo) return;
             UltimoGlobo = texto;
+            if (Sentado.Decir(texto)) return;   // el personaje de la barra lo dice en su bocadillo
             if (ni == null || !ni.Visible) return;
             try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
         }
@@ -199,6 +213,7 @@ namespace Exe
 
         public static void Quitar()
         {
+            Sentado.Quitar();
             if (ni == null) return;
             try { ni.Visible = false; ni.Dispose(); } catch { }
             ni = null;
