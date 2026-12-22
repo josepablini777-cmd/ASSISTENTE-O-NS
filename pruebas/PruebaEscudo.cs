@@ -125,7 +125,7 @@ namespace Exe.Pruebas
                                 t = Textos(p.SoltarArchivos(new[] { carpeta }));
                                 Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Buscar virus (todo)" }), "una carpeta: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { Path.Combine(App.Raiz, @"skins\cordero\cordero_baile.gif") }));
-                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Poner de fondo", "Buscar virus" }), "un GIF: " + string.Join(" / ", t));
+                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Abrir en el Editor", "Poner de fondo", "Buscar virus" }), "un GIF: " + string.Join(" / ", t));
                                 // "Poner de fondo" con el vídeo
                                 p.SoltarArchivos(new[] { video }).Items.OfType<ToolStripMenuItem>().First(i => i.Text == "Poner de fondo").PerformClick();
                                 Ok(Fondo.Ventana != null && Fondo.RutaPrevia == video && Fondo.Previa is VideoFondo, "«Poner de fondo» abre Fondos con el vídeo en la vista previa (" + Fondo.Aviso + ")");
