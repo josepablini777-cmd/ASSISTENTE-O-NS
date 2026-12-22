@@ -1,6 +1,6 @@
 // Torrents: instala aria2 (de verdad, de GitHub) en una carpeta de prueba, baja un torrent legal y pequeño (una grabación
-// de 1930 de dominio público en archive.org, sin compartir al acabar), un magnet (que se queda buscando), pausar, quitar,
-// que lo que va a medias se guarda al cerrar y vuelve, el botón del panel y la orden de voz. Todo fuera de la pantalla.
+// de 1930 de dominio público en archive.org, sin compartir al acabar), un magnet que no tiene nadie, el botón del panel y la orden de voz. Todo fuera
+// de la pantalla. Lo demás (pausar, cancelar, motor mudo, elegir archivos...) está en PruebaTorrentLocal, sin internet.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -44,77 +44,14 @@ namespace Exe.Pruebas
                 App.Aj.TorCarpeta = bajadas; App.Aj.TorCompartir = 0; App.Aj.TorLimite = 0;
                 Torrent.Añadir(Url);
                 Ok(await Esperar(() => Aria2.Hay, 120000), "el motor (aria2) se baja de GitHub con su huella comprobada");
-                Ok(await Esperar(() => Aria2.Vivo, 15000), "el motor arranca (escondido)");
-                var items = new List<Aria2.Item>();
-                bool foto2 = false;
-                await EsperarA(async () =>
-                {
-                    items = await Aria2.Lista();
-                    if (!foto2 && items.Any(i => i.Hecho > 0)) { foto2 = true; Foto(Torrent.Ventana, "2_bajando"); }
-                    return items.Any(i => i.Acabado && !i.SoloInfo);
-                }, 240000);
-                var hecho = items.FirstOrDefault(i => i.Acabado);
-                L($"  lista: {string.Join(" | ", items.Select(i => $"{i.Nombre} {i.Estado} {i.Hecho}/{i.Total} err={i.Error}"))}");
-                Ok(hecho != null, $"el torrent se baja entero ({hecho?.Nombre}, {Util.Tam(hecho?.Total ?? 0)})");
-                var archivos = Directory.Exists(bajadas) ? Directory.GetFiles(bajadas, "*", SearchOption.AllDirectories) : new string[0];
-                L("  archivos: " + string.Join(", ", archivos.Select(Path.GetFileName).Take(8)));
-                Ok(archivos.Any(a => a.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) && new FileInfo(a).Length > 100000), "el .mp3 está en la carpeta elegida");
-                await Torrent.Actualizar(); await Task.Delay(1500); await Torrent.Actualizar();
-                Foto(Torrent.Ventana, "3_acabado");
-                Ok(hecho != null && await EsperarA(async () => (await Aria2.Lista()).Any(i => i.Gid == hecho.Gid && i.Estado == "complete"), 15000), "con «compartir: nada», al acabar deja de compartir");
-                var mp3 = Directory.GetFiles(bajadas, "*.mp3", SearchOption.AllDirectories);
 
-                // 2) un magnet sin nadie que lo tenga: se queda buscando; pausar; se guarda al cerrar y vuelve; quitar
-                // límite de subida: el botón lo cambia en el motor en marcha
-                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "200 KB/s").PerformClick();
-                await Task.Delay(500);
-                var go = await Aria2.Rpc("getGlobalOption") as Dictionary<string, object>;
-                Ok(App.Aj.TorSubida == 200 && go != null && go.TryGetValue("max-overall-upload-limit", out var lim) && lim?.ToString() == "204800", "LÍMITE DE SUBIDA 200 KB/s llega al motor (" + (go != null && go.ContainsKey("max-overall-upload-limit") ? go["max-overall-upload-limit"] : "?") + ")");
-                Torrent.Ventana.Controls.OfType<Button>().Last(b => b.Text == "SIN LÍMITE").PerformClick();
-                // compartir al acabar: el botón cambia el motor al momento
-                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "2 HORAS").PerformClick();
-                await Task.Delay(600);
-                var go2 = await Aria2.Rpc("getGlobalOption") as Dictionary<string, object>;
-                Ok(go2 != null && go2.TryGetValue("seed-time", out var st) && st?.ToString() == "120", "AL ACABAR, COMPARTIR 2 HORAS llega al motor al momento");
-                Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "NADA").PerformClick();
-                await Task.Delay(600);
-                Torrent.Añadir(Magnet);
-                Ok(await EsperarA(async () => (await Aria2.Lista()).Any(i => i.SoloInfo), 15000), "un magnet sale como «buscando la información»");
-                var mg = (await Aria2.Lista()).First(i => i.SoloInfo);
-                await Aria2.Pausar(mg.Gid);
-                Ok(await EsperarA(async () => (await Aria2.Lista()).Any(i => i.Gid == mg.Gid && i.Estado == "paused"), 8000), "PAUSAR lo pone en pausa");
-                await Aria2.Seguir(mg.Gid);
-                await Torrent.Actualizar(); Foto(Torrent.Ventana, "4_magnet");
-                Aria2.Parar();
-                var ses = Path.Combine(Aria2.Datos, "sesion.txt");
-                Ok(!Aria2.Vivo && File.Exists(ses) && File.ReadAllText(ses).Contains("0123456789abcdef"), "al cerrar, el magnet a medias queda guardado");
-                Ok(Aria2.Arrancar() && await EsperarA(async () => (await Aria2.Lista()).Any(i => i.Nombre.Contains("buscando") || i.Nombre.Contains("prueba")), 15000),
-                    "al volver a abrir, sigue en la lista");
-                foreach (var it in await Aria2.Lista()) await Aria2.Quitar(it);
-                Ok(await EsperarA(async () => (await Aria2.Lista()).Count == 0, 10000), "QUITAR los quita de la lista");
-                Ok(mp3.Length > 0 && mp3.All(File.Exists), "quitar de la lista no borra lo ya bajado");
-                // 2b) CANCELAR una descarga a medias (a 50 KB/s para que no acabe): dos clics, desaparece y se borra lo bajado
-                var bajadas2 = Path.Combine(Sal, "bajadas2"); Directory.CreateDirectory(bajadas2);
-                App.Aj.TorCarpeta = bajadas2; App.Aj.TorLimite = 50; await Aria2.Opciones();
-                Torrent.Añadir(Url);
-                Aria2.Item amedias = null;
-                Ok(await EsperarA(async () => { amedias = (await Aria2.Lista()).FirstOrDefault(i => !i.Acabado && i.Hecho > 100000 && !i.SoloInfo); return amedias != null; }, 60000), "una descarga a medias para cancelar");
-                await Torrent.Actualizar();
-                Torrent.Elegir(amedias.Gid);
-                var bq = Torrent.Ventana.Controls.OfType<Button>().First(b => b.Text == "CANCELAR DESCARGA");
-                Ok(true, "el botón dice «CANCELAR DESCARGA» con una a medias elegida");
-                bq.PerformClick(); await Task.Delay(300);
-                Ok(bq.Text.StartsWith("¿SEGURO?") && (await Aria2.Lista()).Any(i => i.Gid == amedias.Gid), "el primer clic solo pregunta (" + bq.Text + ")");
-                Foto(Torrent.Ventana, "5_cancelar");
-                var antes = Directory.GetFiles(bajadas2, "*", SearchOption.AllDirectories).Length;
-                bq.PerformClick();
-                Ok(await EsperarA(async () => !(await Aria2.Lista()).Any(i => i.Gid == amedias.Gid), 10000), "el segundo clic la cancela (sale de la lista)");
-                await Task.Delay(1500);
-                var quedan2 = Directory.GetFiles(bajadas2, "*", SearchOption.AllDirectories);
-                L($"  archivos antes {antes}, después {quedan2.Length}: {string.Join(", ", quedan2.Select(Path.GetFileName))}");
-                Ok(antes > 0 && quedan2.Length == 0, "y borra lo bajado a medias");
-                Ok(mp3.All(File.Exists), "lo de otras descargas no se toca");
-                App.Aj.TorLimite = 0; await Aria2.Opciones();
+                FichaTor f = null; bool foto2 = false;
+                Ok(await Esperar(() => { f = TorrentLista.Fichas.FirstOrDefault(); if (f?.Estado == "elegir" && Torrent.Elige != null) { Foto(Torrent.Elige, "2_elegir"); Torrent.Elige.Controls.OfType<Button>().First(b => b.Text == "BAJAR").PerformClick(); } if (!foto2 && f?.Vel > 0) { foto2 = true; Foto(Torrent.Ventana, "2_bajando"); } return f != null && f.Acabado; }, 150000), $"el torrent se baja entero ({f?.Nombre}, {f?.Estado} {f?.Error}, {Util.Tam(f?.Total ?? 0)})");
+                var mp3 = Directory.GetFiles(bajadas, "*.mp3", SearchOption.AllDirectories); Ok(mp3.Length > 0 && new FileInfo(mp3[0]).Length > 100000, "el .mp3 está en la carpeta elegida");
+                await Task.Delay(1500); Foto(Torrent.Ventana, "3_acabado"); Ok(f != null && Aria2.Vivo && await Esperar(() => !f.Comparte, 15000), "con «compartir: nada», al acabar deja de compartir");
+                // un magnet que no tiene nadie se queda pidiendo datos (con trackers y DHT de verdad)
+                Torrent.Añadir(Magnet); await Task.Delay(6000); var mg = TorrentLista.Fichas.First(x => x.Total == 0); Ok(mg.Estado == "info", "un magnet sin nadie sigue pidiendo datos (" + mg.Estado + " " + mg.Error + ")"); Foto(Torrent.Ventana, "4_magnet"); await TorrentLista.Quitar(mg, false);
+                await TorrentLista.Quitar(f, false); Ok(mp3.All(File.Exists), "quitar de la lista no borra lo ya bajado");
                 // 3) soltar un .torrent en el panel: sale en el menú
                 var tor = Path.Combine(Sal, "prueba.torrent"); File.WriteAllText(tor, "x");
                 var menu = p.SoltarArchivos(new[] { tor });

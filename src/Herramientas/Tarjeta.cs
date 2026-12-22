@@ -102,7 +102,8 @@ namespace Exe
         {
             G.Escalar(f); var p = App.Panel;
             var wa = p != null && !p.IsDisposed ? Screen.FromControl(p).WorkingArea : Screen.PrimaryScreen.WorkingArea;
-            if (p != null && !p.IsDisposed && !p.Escondido)
+            if (p != null && !p.IsDisposed && p.Left < -4000) f.Location = new Point(-5000, 100);   // pruebas
+            else if (p != null && !p.IsDisposed && !p.Escondido)
             {
                 int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : Math.Max(wa.Left, p.Left - f.Width - 8);
                 f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - f.Height)));

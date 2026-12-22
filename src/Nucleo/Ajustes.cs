@@ -29,7 +29,7 @@ namespace Exe
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
         public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
-        public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0;
+        public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0; public bool TorDespierto = true;
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
         public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool …")
         public string VozMicro = "";       // comandos de voz: el micro elegido ("" = el de Windows por defecto)

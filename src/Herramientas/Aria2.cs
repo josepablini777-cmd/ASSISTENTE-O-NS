@@ -1,7 +1,7 @@
 // TORRENTS, el motor: aria2 (https://github.com/aria2/aria2, GPL-2.0), un programa de descargas pequeño y muy rápido.
 // Se baja la primera vez de su GitHub oficial (versión fija 1.37.0, con su huella SHA-256: la misma que publica Scoop)
 // a herramientas\aria2. c00lgui lo arranca escondido y le habla por JSON-RPC en 127.0.0.1 (puerto libre + clave al azar).
-// Las descargas a medias se guardan en una "sesión" (%LOCALAPPDATA%\ASSISTENTE-O-NS\torrent) y siguen al volver a abrir.
+// Solo baja: la lista (qué hay, qué se ha elegido, qué ha acabado) la lleva TorrentLista.cs.
 // --stop-with-process: si c00lgui se cierra de golpe, aria2 se cierra solo.
 using System;
 using System.Collections.Generic;
@@ -30,8 +30,7 @@ namespace Exe
         /// sesión, DHT...: fuera de la carpeta del programa (en pruebas, EXE_TOR_DATOS)
         public static string Datos => Environment.GetEnvironmentVariable("EXE_TOR_DATOS") is string d && d.Length > 0 ? d
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "torrent");
-        static string Sesion => Path.Combine(Datos, "sesion.txt");
-        public static bool HaySesion { get { try { return File.Exists(Sesion) && new FileInfo(Sesion).Length > 0; } catch { return false; } } }
+
 
         // trackers públicos que se añaden a cada torrent: más gente con la que conectar = baja más rápido
         static readonly string[] Trackers =
@@ -40,6 +39,11 @@ namespace Exe
             "udp://tracker.torrent.eu.org:451/announce", "udp://exodus.desync.com:6969/announce", "udp://tracker.openbittorrent.com:6969/announce",
             "udp://explodie.org:6969/announce", "udp://tracker.dler.org:6969/announce", "https://tracker.tamersunion.org:443/announce",
         };
+
+        /// pruebas: EXE_TOR_LOCAL=1 = no habla con nadie de internet
+        static bool Local => Environment.GetEnvironmentVariable("EXE_TOR_LOCAL") == "1";
+        /// se ponen en cada torrent menos en los PRIVADOS (los de webs con cuenta, que solo admiten su propio tracker)
+        public static string Publicos => Local ? "" : string.Join(",", Trackers);
 
         public static bool Instalando { get; private set; }
         public static string UltimoError { get; private set; } = "";
@@ -73,7 +77,7 @@ namespace Exe
         static Process proc;
         static int puerto;
         static string clave;
-        static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+        static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) }, lento = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };   // lento = añadir y parar: hay que esperar la respuesta
         static readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         public static bool Vivo { get { try { return proc != null && !proc.HasExited; } catch { return false; } } }
         public static string Problema = "";
@@ -88,22 +92,23 @@ namespace Exe
                 Directory.CreateDirectory(Datos);
                 var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); puerto = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
                 clave = Guid.NewGuid().ToString("N");
-                if (!File.Exists(Sesion)) File.WriteAllText(Sesion, "");
+
                 var a = new List<string>
                 {
                     "--enable-rpc=true", "--rpc-listen-all=false", "--rpc-listen-port=" + puerto, "--rpc-secret=" + clave,
                     "--stop-with-process=" + Process.GetCurrentProcess().Id,
                     "--dir=" + Carpeta(),
-                    "--input-file=" + Sesion, "--save-session=" + Sesion, "--save-session-interval=20", "--force-save=false",
-                    "--continue=true", "--max-concurrent-downloads=5", "--file-allocation=none", "--disk-cache=64M",
+                    "--rpc-max-request-size=64M", "--rpc-save-upload-metadata=false", "--auto-save-interval=15",   // de serie rechaza los .torrent de más de 2 MB
+                    "--continue=true", "--max-concurrent-downloads=50", "--file-allocation=none", "--disk-cache=64M",
                     "--enable-dht=true", "--enable-dht6=true", "--dht-file-path=" + Path.Combine(Datos, "dht.dat"), "--dht-file-path6=" + Path.Combine(Datos, "dht6.dat"),
                     "--bt-enable-lpd=true", "--enable-peer-exchange=true", "--bt-max-peers=0", "--bt-request-peer-speed-limit=50M",
-                    "--bt-tracker=" + string.Join(",", Trackers), "--bt-save-metadata=false", "--follow-torrent=mem",
+                    "--bt-save-metadata=false", "--follow-torrent=mem",
                     "--seed-ratio=0.0", "--seed-time=" + Math.Max(0, App.Aj.TorCompartir),
                     "--max-overall-download-limit=" + (App.Aj.TorLimite > 0 ? App.Aj.TorLimite + "K" : "0"),
                     "--max-overall-upload-limit=" + (App.Aj.TorSubida > 0 ? App.Aj.TorSubida + "K" : "0"),
                     "--console-log-level=error", "--summary-interval=0", "--quiet=true", "--auto-file-renaming=true",
                 };
+                if (Local) { a.RemoveAll(x => x.StartsWith("--enable-dht") || x.StartsWith("--bt-enable-lpd") || x.StartsWith("--enable-peer")); a.AddRange(new[] { "--enable-dht=false", "--enable-dht6=false", "--bt-enable-lpd=false", "--enable-peer-exchange=false" }); }
                 // compartir "siempre": sin seed-time (con seed-ratio 0 = hasta que lo quites)
                 if (App.Aj.TorCompartir < 0) a.RemoveAll(x => x.StartsWith("--seed-time="));
                 var psi = new ProcessStartInfo(Exe, Util.Args(a)) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Dir };
@@ -119,9 +124,9 @@ namespace Exe
             if (!Vivo) { proc = null; return; }
             try
             {
-                var t = Task.Run(async () => { try { await Rpc("saveSession"); await Rpc("shutdown"); } catch { } });
+                var t = Task.Run(async () => { try { await Rpc("forceShutdown"); } catch { } });
                 t.Wait(3000);
-                if (!proc.WaitForExit(4000)) proc.Kill();
+                if (!proc.WaitForExit(6000)) proc.Kill();
             }
             catch (Exception ex) { App.Log("aria2 parar", ex); try { proc.Kill(); } catch { } }
             proc = null;
@@ -140,14 +145,13 @@ namespace Exe
             // y a lo que ya está bajando o compartiendo
             try
             {
-                foreach (var it in await Lista())
-                    if (it.Estado == "active" || it.Estado == "waiting" || it.Estado == "paused")
-                        try { await Rpc("changeOption", it.Gid, new Dictionary<string, object> { ["seed-time"] = SeedTime }); } catch { }
+                foreach (var f in TorrentLista.Fichas.Where(x => x.Gid != null).ToList())
+                    try { await Rpc("changeOption", f.Gid, new Dictionary<string, object> { ["seed-time"] = SeedTime }); } catch (InvalidOperationException) { }
             }
             catch (Exception ex) { App.Log("aria2 opciones compartir", ex); }
         }
         /// minutos compartiendo al acabar ("siempre" = muchísimos)
-        static string SeedTime => App.Aj.TorCompartir < 0 ? "99999999" : Math.Max(0, App.Aj.TorCompartir).ToString();
+        public static string SeedTime => App.Aj.TorCompartir < 0 ? "99999999" : Math.Max(0, App.Aj.TorCompartir).ToString();
         public static string Carpeta()
         {
             var c = App.Aj.TorCarpeta;
@@ -165,7 +169,7 @@ namespace Exe
             {
                 try
                 {
-                    using (var r = await http.PostAsync($"http://127.0.0.1:{puerto}/jsonrpc", new StringContent(cuerpo, Encoding.UTF8, "application/json")))
+                    using (var r = await (metodo.StartsWith("tell") || metodo.StartsWith("get") ? http : lento).PostAsync($"http://127.0.0.1:{puerto}/jsonrpc", new StringContent(cuerpo, Encoding.UTF8, "application/json")))
                     {
                         var txt = await r.Content.ReadAsStringAsync();
                         var d = json.Deserialize<Dictionary<string, object>>(txt);
@@ -178,102 +182,21 @@ namespace Exe
             throw ultimo ?? new InvalidOperationException("el motor no contesta");
         }
 
-        /// añade un magnet, un enlace a un .torrent o la ruta de un .torrent. Devuelve el gid.
-        public static async Task<string> Añadir(string que)
-        {
-            if (!Arrancar()) throw new InvalidOperationException(Problema);
-            var o = new Dictionary<string, object> { ["dir"] = Carpeta(), ["seed-time"] = SeedTime };
-            que = que.Trim().Trim('"');
-            if (File.Exists(que)) return (await Rpc("addTorrent", Convert.ToBase64String(File.ReadAllBytes(que)), new object[0], o))?.ToString();
-            return (await Rpc("addUri", new object[] { que }, o))?.ToString();
-        }
         public static bool EsMagnet(string s) => (s ?? "").Trim().StartsWith("magnet:?", StringComparison.OrdinalIgnoreCase);
         public static bool EsTorrent(string s) => (s ?? "").Trim().Trim('"').EndsWith(".torrent", StringComparison.OrdinalIgnoreCase);
-
-        // ---------- la lista ----------
-        public class Item
+        /// una respuesta con varias filas
+        public static List<Dictionary<string, object>> Filas(object o) => ((o as System.Collections.IEnumerable)?.Cast<object>() ?? new object[0]).OfType<Dictionary<string, object>>().ToList();
+        public static async Task<string> GidDe(string hash)
         {
-            public string Gid, Nombre, Estado, Error, Dir, Sigue, Info;
-            public long Total, Hecho, Vel, Subida, Subido;
-            public int Semillas, Conexiones, Archivos;
-            public List<string> Rutas = new List<string>();   // los archivos que baja (para CANCELAR: borrar lo bajado a medias)
-            public bool Semilla, SoloInfo;
-            public double Parte => Total > 0 ? Math.Min(1.0, Hecho / (double)Total) : 0;
-            public bool Acabado => Estado == "complete" || (Total > 0 && Hecho >= Total && !SoloInfo);
-            public string Carpeta => Archivos > 1 && Nombre != null ? Path.Combine(Dir ?? "", Nombre) : Dir;
+            var c = new[] { "gid", "infoHash" }; var l = Filas(await Rpc("tellActive", (object)c)); l.AddRange(Filas(await Rpc("tellWaiting", 0, 1000, c)));
+            return l.FirstOrDefault(x => x.TryGetValue("infoHash", out var h) && h?.ToString() == hash)?["gid"]?.ToString();
         }
-        static readonly object[] Claves = { "gid", "status", "totalLength", "completedLength", "downloadSpeed", "uploadSpeed", "uploadLength", "numSeeders", "connections", "errorMessage", "dir", "files", "bittorrent", "followedBy", "seeder", "infoHash" };
-        public static async Task<List<Item>> Lista()
+        /// quita una descarga del motor (los archivos se quedan) y espera a que la suelte
+        public static async Task Fuera(string gid)
         {
-            var r = new List<Item>();
-            if (!Vivo) return r;
-            var todos = new List<object>();
-            foreach (var t in new[] { await Rpc("tellActive", (object)Claves), await Rpc("tellWaiting", 0, 200, Claves), await Rpc("tellStopped", 0, 200, Claves) })
-                if (t is object[] arr) todos.AddRange(arr); else if (t is System.Collections.ArrayList al) todos.AddRange(al.Cast<object>());
-            foreach (var o in todos.OfType<Dictionary<string, object>>())
-            {
-                string S(string k) => o.TryGetValue(k, out var v) ? v?.ToString() : null;
-                long L(string k) => long.TryParse(S(k), out var n) ? n : 0;
-                var it = new Item
-                {
-                    Gid = S("gid"), Estado = S("status"), Error = S("errorMessage"), Dir = S("dir"),
-                    Total = L("totalLength"), Hecho = L("completedLength"), Vel = L("downloadSpeed"), Subida = L("uploadSpeed"), Subido = L("uploadLength"),
-                    Semillas = (int)L("numSeeders"), Conexiones = (int)L("connections"), Semilla = S("seeder") == "true",
-                };
-                if (o.TryGetValue("followedBy", out var fb) && fb is System.Collections.IEnumerable fe && !(fb is string)) it.Sigue = fe.Cast<object>().FirstOrDefault()?.ToString();
-                if (o.TryGetValue("bittorrent", out var bt) && bt is Dictionary<string, object> btd && btd.TryGetValue("info", out var inf) && inf is Dictionary<string, object> infd && infd.TryGetValue("name", out var nm))
-                    it.Nombre = nm?.ToString();
-                if (o.TryGetValue("files", out var fs) && fs is System.Collections.IEnumerable fl)
-                {
-                    var lista = fl.Cast<object>().OfType<Dictionary<string, object>>().ToList();
-                    it.Archivos = lista.Count;
-                    foreach (var fd in lista) if (fd.TryGetValue("path", out var rp) && rp is string rs && rs.Length > 0 && !rs.StartsWith("[METADATA]")) it.Rutas.Add(rs.Replace('/', '\\'));
-                    object pv = null; var d0 = lista.FirstOrDefault(); var p0 = d0 != null && d0.TryGetValue("path", out pv) ? pv?.ToString() : "";
-                    if (string.IsNullOrEmpty(it.Nombre))
-                    {
-                        if (p0 != null && p0.StartsWith("[METADATA]")) { it.SoloInfo = true; it.Nombre = "magnet: buscando la información…"; }
-                        else if (!string.IsNullOrEmpty(p0)) it.Nombre = Path.GetFileName(p0);
-                    }
-                }
-                if (string.IsNullOrEmpty(it.Nombre)) it.Nombre = "(sin nombre todavía)";
-                r.Add(it);
-            }
-            // un magnet ya resuelto (tiene "followedBy") no se enseña: se enseña el torrent de verdad
-            return r.Where(i => i.Sigue == null || !r.Any(x => x.Gid == i.Sigue)).ToList();
-        }
-        /// CANCELAR: la para, la quita y borra lo bajado a medias (solo los archivos de esa descarga, dentro de su carpeta)
-        public static async Task<int> Cancelar(Item it)
-        {
-            await Quitar(it);
-            await Task.Delay(600);   // que aria2 suelte los archivos
-            int borrados = 0;
-            var baseDir = Path.GetFullPath(string.IsNullOrEmpty(it.Dir) ? Carpeta() : it.Dir).TrimEnd('\\') + "\\";
-            var carpetas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var r in it.Rutas)
-            {
-                string full; try { full = Path.GetFullPath(r); } catch { continue; }
-                if (!full.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)) continue;   // nunca fuera de su carpeta
-                foreach (var a in new[] { full, full + ".aria2" })
-                    for (int i = 0; i < 5; i++) { try { if (File.Exists(a)) { File.Delete(a); if (a == full) borrados++; } break; } catch { await Task.Delay(300); } }
-                var d = Path.GetDirectoryName(full);
-                while (d != null && d.Length + 1 > baseDir.Length && !string.Equals(d + "\\", baseDir, StringComparison.OrdinalIgnoreCase)) { carpetas.Add(d); d = Path.GetDirectoryName(d); }
-            }
-            // el .aria2 del torrent entero (varios archivos) y las carpetas que se hayan quedado vacías
-            if (!string.IsNullOrEmpty(it.Nombre)) try { var c = Path.Combine(baseDir, it.Nombre + ".aria2"); if (File.Exists(c)) File.Delete(c); } catch { }
-            foreach (var d in carpetas.OrderByDescending(x => x.Length)) try { if (Directory.Exists(d) && !Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
-            return borrados;
-        }
-        public static Task Pausar(string gid) => Rpc("pause", gid);
-        public static Task Seguir(string gid) => Rpc("unpause", gid);
-        public static async Task Quitar(Item it)
-        {
-            try
-            {
-                if (it.Estado == "active" || it.Estado == "waiting" || it.Estado == "paused") await Rpc("forceRemove", it.Gid);
-            }
-            catch (Exception ex) { App.Log("aria2 quitar", ex); }
-            for (int i = 0; i < 10; i++) { try { await Rpc("removeDownloadResult", it.Gid); break; } catch { await Task.Delay(200); } }
-            try { await Rpc("saveSession"); } catch { }
+            if (gid == null || !Vivo) return;
+            try { await Rpc("forceRemove", gid); } catch (InvalidOperationException) { }   // ya estaba parada
+            for (int i = 0; i < 25; i++) { try { await Rpc("removeDownloadResult", gid); return; } catch (InvalidOperationException ex) { if (ex.Message.Contains("not found")) return; await Task.Delay(120); } }
         }
     }
 }
