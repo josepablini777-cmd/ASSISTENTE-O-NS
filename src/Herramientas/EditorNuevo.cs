@@ -50,7 +50,9 @@ namespace Exe
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly JavaScriptSerializer Js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 300 };
 
-        public static bool Disponible => Motor.Ff != "" && Motor.Fp != "" && File.Exists(Path.Combine(Pagina, "index.html"))
+        // sin ffmpeg también se abre: la página avisa y lo instala. Antes salía el clásico, que no admitía imágenes, y se quedaba ahí
+        public static bool HayMotor => Motor.Ff != "" && Motor.Fp != "";
+        public static bool Disponible => File.Exists(Path.Combine(Pagina, "index.html"))
             && new[] { "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll" }.All(d => File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, d)));
 
         // ---------- abrir y cerrar ----------
@@ -132,12 +134,15 @@ namespace Exe
                 if (Directory.Exists(r)) l.AddRange(Directory.GetFiles(r).Where(x => Vale(x)).OrderBy(x => x).Take(200)); else l.Add(r);
             return await Task.Run(() => l.AsParallel().AsOrdered().WithDegreeOfParallelism(4).Select(Uno).ToArray());
         }
-        static bool Vale(string r) { var e = Path.GetExtension(r).ToLowerInvariant(); return VentanaPanel.ExtVideo.Contains(e) || VentanaPanel.ExtAudio.Contains(e) || Medio.Imagenes.Contains(e) || e == ".gif"; }
+        static bool Vale(string r) => Medio.DelEditor.Contains(Path.GetExtension(r).ToLowerInvariant());
+        // un «vídeo» de un solo fotograma (GIF que no se mueve, TGA) es una foto
+        static MedioInfo Info(string r) { var i = Medio.Info(r); if (i.Tipo == "video" && i.ACod == "" && i.Dur <= 0.1) i.Tipo = "imagen"; return i; }
         static object Uno(string ruta)
         {
             var nombre = Path.GetFileName(ruta);
             if (!File.Exists(ruta)) return new Dictionary<string, object> { ["error"] = $"No encuentro «{nombre}»." };
-            var i = Medio.Info(ruta);
+            var i = Info(ruta);
+            if (i.Error.Contains("falta ffprobe")) return new Dictionary<string, object> { ["error"] = "Falta el motor de vídeos: ábrelo otra vez y dale a INSTALAR." };
             if (i.Tipo == "" ) return new Dictionary<string, object> { ["error"] = $"«{nombre}» no es un vídeo, una imagen ni un sonido que entienda." };
             var id = Huella(ruta.ToLowerInvariant());
             lock (rutas) rutas[id] = ruta;
@@ -173,20 +178,28 @@ namespace Exe
             {
                 case "hola":
                     {
-                        var p = pendientes; pendientes = new string[0];
+                        var p = HayMotor ? pendientes : new string[0]; if (HayMotor) pendientes = new string[0];
                         var ult = new DirectoryInfo(Proyectos).GetFiles("*.json").OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
                         return new Dictionary<string, object>
                         {
-                            ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
+                            ["motor"] = HayMotor, ["prueba"] = EnPrueba, ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
                             ["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }),
                             ["medios"] = p.Length > 0 ? await Registrar(p) : null
                         };
                     }
                 case "listo": listo = true; return null;
+                case "motor": await InstalarMotor(); return null;
+                case "pendientes": { var p = pendientes; pendientes = new string[0]; return await Registrar(p); }
+                case "niveles": await HacerNiveles(R()); return true;
+                case "subsHay": await Task.Run((Action)Subs.Mirar); return new Dictionary<string, object> { ["listo"] = Subs.HayModelo(Subs.De(S("modelo"))) && !Subs.FaltaFf, ["mb"] = Subs.Mb(Subs.De(S("modelo"))) };
+                case "subsInstalar": await InstalarSubs(S("modelo")); return true;
+                case "transcribir": return await Transcribir(R(), S("voz"), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")), S("idioma"), S("modelo"));
+                case "microPermiso": vista?.PedirMicro(D.Get(d, "si") is bool si && si); return null;
+                case "microAjustes": if (!EnPrueba) Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true }); return null;
                 case "prefs": File.WriteAllText(Path.Combine(Datos, "prefs.json"), S("json")); return null;
                 case "error": App.Log("editor página", new Exception(S("texto"))); return null;
                 case "elegir":
-                    using (var o = new OpenFileDialog { Title = "Añadir al proyecto", Multiselect = true, Filter = "Vídeos, música e imágenes|*" + string.Join(";*", VentanaPanel.ExtVideo.Concat(VentanaPanel.ExtAudio).Concat(Medio.Imagenes).Concat(new[] { ".gif" })) + "|Todos los archivos|*.*" })
+                    using (var o = new OpenFileDialog { Title = "Añadir al proyecto", Multiselect = true, Filter = "Vídeos, música e imágenes|*" + string.Join(";*", Medio.DelEditor) + "|Todos los archivos|*.*" })
                         return o.ShowDialog(Ventana) == DialogResult.OK ? await Registrar(o.FileNames) : new object[0];
                 case "soltados": return await Registrar(archivos ?? new List<string>());
                 case "rebuscar":
@@ -200,7 +213,7 @@ namespace Exe
                     }
                 case "copia": await HacerCopia(R()); return true;
                 case "separar": await Separar(R()); return true;
-                case "cancelarTrabajo": Cancelar(); return true;
+                case "cancelarTrabajo": Cancelar(); Subs.Cancelar(); if (motorDesdeAqui) Descargador.CancelarInstalacion(); return true;
                 case "procesar": return await Procesar(R(), S("clave"), S("voz"), S("limpia"), S("filtro"));
                 case "bajarHay": case "bajarMotor": case "buscarYt": case "bajar": case "bajarCancelar": case "guardarSeparado": return await Bajar(que, d);
                 case "verArchivo": Explorador(R()); return null;
@@ -259,6 +272,21 @@ namespace Exe
                 default: throw new Exception("encargo desconocido: " + que);
             }
         }
+        // el motor de vídeos (ffmpeg...) desde el propio editor, con su barra
+        static bool motorDesdeAqui;
+        static async Task InstalarMotor()
+        {
+            if (HayMotor) return; if (Descargador.EstaOcupado && !Descargador.Instalando) throw new Aviso("el Descargador está trabajando: espera a que acabe");
+            motorDesdeAqui = true;
+            try
+            {
+                if (!Descargador.Instalando) Descargador.InstalarMotor(false);
+                while (Descargador.Instalando) { Enviar("avance", new Dictionary<string, object> { ["pct"] = Descargador.Avance, ["txt"] = Descargador.Detalle }); await Task.Delay(200); }
+            }
+            finally { motorDesdeAqui = false; }
+            if (!HayMotor) throw new Aviso(Descargador.UltimoError != "" ? "No se ha podido instalar: " + Descargador.UltimoError : "cancelado");
+            lock (haciendo) fallan.Clear();
+        }
         static string RutaP(string pid) => Regex.IsMatch(pid ?? "", @"^[\w-]{1,60}$") ? Path.Combine(Proyectos, pid + ".json") : throw new Exception("proyecto raro");
         static object ListaProyectos()
         {
@@ -292,12 +320,13 @@ namespace Exe
         }
         static void Matar(Process p) { try { if (p != null && !p.HasExited) using (var k = Process.Start(new ProcessStartInfo("taskkill.exe", $"/T /F /PID {p.Id}") { UseShellExecute = false, CreateNoWindow = true })) k.WaitForExit(8000); } catch { } }
         static void Cancelar() { cancelado = true; Matar(proceso); }
-        static async Task Largo(string exe, List<string> args, double dur, string txt)
+        static async Task Largo(string exe, List<string> args, double dur, string txt, string carpeta = null, double desde = 0, double hasta = 1)
         {
             if (proceso != null) throw new Aviso("ya hay otro trabajo en marcha: espera a que acabe");
             cancelado = false; var err = new List<string>(); int visto = 0;
             using (var p = Nuevo(exe, args))
             {
+                if (carpeta != null) p.StartInfo.WorkingDirectory = carpeta;
                 proceso = p; string det = txt; double pct = 0;
                 try
                 {
@@ -308,7 +337,7 @@ namespace Exe
                         else if (l.StartsWith("C00LPCT|")) pct = Util.Num(l.Substring(8));
                         else if ((m = Regex.Match(l, @"^C00LIA\|([^|]*)\|(.*)$")).Success) { pct = Util.Num(m.Groups[1].Value); det = m.Groups[2].Value; }
                         else if (l.StartsWith("C00LLOG|")) det = l.Substring(8); else if (l.StartsWith("C00LINFO|")) det = l.Substring(9);
-                        if (unchecked(Environment.TickCount - visto) > 120) { visto = Environment.TickCount; Enviar("avance", new Dictionary<string, object> { ["pct"] = Math.Max(0, Math.Min(1, pct)), ["txt"] = det }); }
+                        if (unchecked(Environment.TickCount - visto) > 120) { visto = Environment.TickCount; Enviar("avance", new Dictionary<string, object> { ["pct"] = desde + (hasta - desde) * Math.Max(0, Math.Min(1, pct)), ["txt"] = det }); }
                     };
                     p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) lock (err) err.Add(e.Data.Trim()); };
                     p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
@@ -344,7 +373,7 @@ namespace Exe
         static async Task HacerCopia(string r)
         {
             if (Copia(r) != null) return;
-            var i = await Task.Run(() => Medio.Info(r)); var b = Base(r) + "_copia"; const string par = "scale=trunc(iw/2)*2:trunc(ih/2)*2";
+            var i = await Task.Run(() => Info(r)); var b = Base(r) + "_copia"; const string par = "scale=trunc(iw/2)*2:trunc(ih/2)*2";
             if (i.Tipo == "imagen") await Ff(b + ".png", "-i", r, "-frames:v", "1");
             else if (i.Tipo == "audio") await Ff(b + ".m4a", "-i", r, "-vn", "-c:a", "aac", "-b:a", "256k");
             else if (Path.GetExtension(r).ToLowerInvariant() == ".gif") await Ff(b + ".webm", "-i", r, "-an", "-vf", par, "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "18", "-b:v", "0", "-g", "15", "-auto-alt-ref", "0", "-row-mt", "1", "-cpu-used", "4");
@@ -361,7 +390,7 @@ namespace Exe
             {
                 try
                 {
-                    var i = Medio.Info(r);
+                    var i = Info(r);
                     if (clase == "onda")
                     {
                         var raw = await Ff(sal + ".raw", "-i", r, "-vn", "-ac", "1", "-ar", "4000", "-f", "s16le");
@@ -467,15 +496,36 @@ namespace Exe
                     int o = 0; var ords = D.Arr(D.Get(d, "ordenes")); for (o = ords.Length - 1; o >= 0; o--) { var r = Tmp(".cmd"); File.WriteAllText(r, D.Str(ords[o]), new UTF8Encoding(false)); filtro = filtro.Replace("ORDENES" + o + ",", RutaFiltro(r) + ","); }
                     foreach (var r in ent) a.AddRange(new[] { "-i", r });
                     var fr = Tmp(".txt"); File.WriteAllText(fr, ini + filtro, new UTF8Encoding(false)); a.AddRange(new[] { "-/filter_complex", fr });
-                    if (vid) a.AddRange(new[] { "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", sal });
+                    double cabe = D.Num(D.Get(d, "cabe"), 0);
+                    if (vid && cabe > 0) { await QueQuepa(a, sal, dur, cabe, D.Num(D.Get(d, "bv")), D.Num(D.Get(d, "ba")), Path.Combine(Datos, "exp_pasadas_" + Guid.NewGuid().ToString("N").Substring(0, 8))); a = null; }
+                    else if (vid) a.AddRange(new[] { "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", sal });
                     else a.AddRange(ext == "mp3" ? new[] { "-map", "[a]", "-c:a", "libmp3lame", "-b:a", "320k", sal } : new[] { "-map", "[a]", "-c:a", "pcm_s16le", sal });
                 }
-                try { await Largo(Motor.Ff, a, dur, "mezclando el sonido…"); } catch { try { File.Delete(sal); } catch { } throw; }
+                try { if (a != null) await Largo(Motor.Ff, a, dur, "mezclando el sonido…"); } catch { try { File.Delete(sal); } catch { } throw; }
                 if (!File.Exists(sal)) throw new Aviso("ffmpeg no ha dejado el archivo");
                 ultimaSalida = sal; Gratis.Avisar("Vídeo exportado: " + Path.GetFileName(sal));
                 return new Dictionary<string, object> { ["ruta"] = sal, ["nombre"] = Path.GetFileName(sal), ["tam"] = Util.Tam(new FileInfo(sal).Length) };
             }
             finally { CerrarTrozos(true); foreach (var r in tmp) try { File.Delete(r); } catch { } }
+        }
+
+        // QUE QUEPA EN X MB: x264 en dos pasadas (reparte los bits mejor que la gráfica). Se mide lo que sale y, si se pasa, se repite con menos
+        static async Task QueQuepa(List<string> entradas, string sal, double dur, double bytes, double bv, double ba, string pasadas)
+        {
+            string N(double v) => ((long)v).ToString(Inv); var pre = dur > 600 ? "veryfast" : dur > 180 ? "fast" : "medium"; if (!(bv > 0) || !(ba > 0)) throw new Exception("sin calidad");
+            try
+            {
+                await Largo(Motor.Ff, new List<string> { "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-i", trozosRuta, "-an", "-c:v", "libx264", "-preset", pre, "-pix_fmt", "yuv420p", "-b:v", N(bv), "-pass:v", "1", "-passlogfile:v", pasadas, "-f", "null", "NUL" }, dur, "ajustando el tamaño (1 de 2)…", null, 0, 0.4);
+                for (int vez = 1; ; vez++)
+                {
+                    var a = new List<string>(entradas); a.AddRange(new[] { "-map", "0:v:0", "-map", "[a]", "-c:v", "libx264", "-preset", pre, "-pix_fmt", "yuv420p", "-b:v", N(bv), "-maxrate", N(bv * 2.5), "-bufsize", N(bv * 4), "-pass:v", "2", "-passlogfile:v", pasadas, "-c:a", "aac", "-b:a", N(ba), "-movflags", "+faststart", sal });
+                    await Largo(Motor.Ff, a, dur, vez == 1 ? "ajustando el tamaño (2 de 2)…" : "se pasaba un poco: otra vez con menos…", null, 0.4, 1);
+                    long sale = new FileInfo(sal).Length; if (sale <= bytes) return;
+                    if (vez >= 4) throw new Aviso("no hay manera de que quepa: prueba con más MB o con un trozo más corto");
+                    bv = Math.Max(20000, (bytes * 0.97 - (sale - bv * dur / 8)) * 8 / dur);
+                }
+            }
+            finally { foreach (var f in Directory.GetFiles(Path.GetDirectoryName(pasadas), Path.GetFileName(pasadas) + "*")) try { File.Delete(f); } catch { } }
         }
 
         // ---------- el servidor de 127.0.0.1 ----------
@@ -531,6 +581,18 @@ namespace Exe
                 case "p": { var m = RutaDe(resto); f = m == null ? null : Copia(m); break; }
                 case "v": case "s": { var m = RutaDe(resto); f = m == null ? null : Base(m) + (p[2] == "v" ? "_voz.wav" : "_musica.wav"); break; }
                 case "pr": { var x = resto.Split('~'); var m = x.Length == 2 && Regex.IsMatch(x[1], "^[0-9a-z]{8,40}$") ? RutaDe(x[0]) : null; f = m == null ? null : Procesado(m, x[1]); break; }
+                case "niv": { var m = RutaDe(resto); f = m == null ? null : RutaNiveles(m); break; }
+                case "voz" when q.HttpMethod == "POST":   // lo que se graba con el micro: un WAV que hace la página. Es del usuario: no se borra solo
+                    {
+                        object j;
+                        try
+                        {
+                            string bas = Path.Combine(Sub("grabaciones"), "Mi voz " + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss")), sal = bas + ".wav"; for (int n = 2; File.Exists(sal); n++) sal = $"{bas} ({n}).wav";
+                            using (var s = File.Create(sal)) await q.InputStream.CopyToAsync(s); j = Uno(sal);
+                        }
+                        catch (Exception ex) { App.Log("editor grabar voz", ex); j = new Dictionary<string, object> { ["error"] = "No se ha podido guardar tu voz: " + Red.Explicar(ex) }; }
+                        var b = Encoding.UTF8.GetBytes(Js.Serialize(j)); r.ContentType = "application/json; charset=utf-8"; r.ContentLength64 = b.Length; await r.OutputStream.WriteAsync(b, 0, b.Length); return;
+                    }
                 case "tira": case "onda": case "mini": f = Derivado(p[2], resto); break;
                 case "trozo" when q.HttpMethod == "POST":
                     {

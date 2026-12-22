@@ -25,14 +25,15 @@ namespace Exe
         public async Task Iniciar(Control padre, string datos, string url, bool mudo)
         {
             var wv = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = padre.BackColor }; wvc = wv; padre.Controls.Add(wv); origen = new Uri(url).GetLeftPart(UriPartial.Authority) + "/";
-            var env = await CoreWebView2Environment.CreateAsync(null, datos, new CoreWebView2EnvironmentOptions(Args));
+            var env = await CoreWebView2Environment.CreateAsync(null, datos, new CoreWebView2EnvironmentOptions(Args + (mudo ? " --use-fake-device-for-media-stream" : "")));
             await wv.EnsureCoreWebView2Async(env); var c = wv.CoreWebView2; var s = c.Settings;
             s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.AreDefaultContextMenusEnabled = false; s.AreBrowserAcceleratorKeysEnabled = false; s.IsZoomControlEnabled = false; s.IsSwipeNavigationEnabled = false; s.IsPinchZoomEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsPasswordAutosaveEnabled = false;
             s.IsNonClientRegionSupportEnabled = true;   // arrastrar la ventana por la cabecera de la página
             c.IsMuted = mudo;
             c.NavigationStarting += (o, e) => { if (!e.Uri.StartsWith(origen)) e.Cancel = true; };   // solo nuestra página
             c.NewWindowRequested += (o, e) => e.Handled = true;
-            c.PermissionRequested += (o, e) => e.State = CoreWebView2PermissionState.Deny;
+            // el micro, solo mientras está abierta la ventana de GRABAR VOZ; lo demás, nunca
+            c.PermissionRequested += (o, e) => { e.State = micro && e.PermissionKind == CoreWebView2PermissionKind.Microphone && e.Uri.StartsWith(origen) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; e.SavesInProfile = false; };
             c.WebMessageReceived += (o, e) =>
             {
                 if (!(e.Source ?? "").StartsWith(origen)) return;
@@ -43,6 +44,7 @@ namespace Exe
             c.ProcessFailed += (o, e) => { App.Log("editor WebView2", new Exception(e.ProcessFailedKind + " " + e.Reason)); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) try { c.Reload(); } catch { } };
             c.Navigate(url); Listo = true; wv.Focus();
         }
+        bool micro; public void PedirMicro(bool si) => micro = si;
         public void Enviar(string json) => C?.PostWebMessageAsJson(json);
         public Task<string> Js(string codigo) => C.ExecuteScriptAsync(codigo);
         public async Task Foto(string ruta) { using (var s = File.Create(ruta)) await C.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, s); }

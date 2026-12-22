@@ -45,7 +45,7 @@ namespace Exe
             if (torrents.Length > 0)
                 m.Items.Add(torrents.Length > 1 ? $"Descargar los {torrents.Length} torrents" : "Descargar el torrent", null, (s, e) => Seguro(() => { Torrent.Mostrar(); foreach (var t in torrents) Torrent.Añadir(t); }));
             m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
-            if (!carpeta && (ExtVideo.Contains(ext) || ExtAudio.Contains(ext) || EditorNuevo.Disponible && (ext == ".gif" || Medio.Imagenes.Contains(ext))))
+            if (!carpeta && Medio.DelEditor.Contains(ext))
                 m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { EditorNuevo.Mostrar(r); Decir("Al Editor: " + nombre); }));
             if (!carpeta && (Animacion.Validas.Contains(ext) || FuenteFondo.EsVideo(r)))
                 m.Items.Add("Poner de fondo", null, (s, e) => Seguro(() => { Fondo.Mostrar(); Fondo.Elegir(r); }));

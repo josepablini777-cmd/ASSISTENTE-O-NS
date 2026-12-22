@@ -1,6 +1,6 @@
 // LA LÍNEA DE TIEMPO: un lienzo con las pistas. Arrastrar para mover (a otra pista o a una nueva), bordes para recortar,
 // puntos de arriba para los fundidos, cuadro de selección, imán, zoom con Ctrl+rueda y menús con el botón derecho.
-import { S, on, emite, lim, reloj, item, pista, principal, medio, fin, total, dePista, elegir, cambiar, apuntar, desapuntarSiIgual, empaquetar, libre, acepta, buscarPista, nuevaPista, sitioPrincipal, durMedio, vecinoIzq, ventana, esMedio, elegidos, ponerMedio, cortarEn, deMedio, claseDe, ponerFormatoDe } from './nucleo.js';
+import { S, on, emite, lim, reloj, item, pista, principal, medio, fin, total, dePista, elegir, cambiar, apuntar, desapuntarSiIgual, empaquetar, libre, acepta, buscarPista, nuevaPista, sitioPrincipal, durMedio, vecinoIzq, ventana, esMedio, elegidos, ponerMedio, cortarEn, deMedio, claseDe, ponerFormatoDe, rangoDe, ponerRango } from './nucleo.js';
 import { ir, dir, CLAVE, imagen } from './motor.js';
 import { efectoDe } from './grafica.js';
 import { hayVoz, nombreVoz } from './voces.js';
@@ -95,6 +95,8 @@ function dibujar() {
   // regla y marcas
   c.fillStyle = col.fondo; c.fillRect(0, 0, W, REG); let p = 600; for (const q of [1 / S.p.fps, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]) if (q * V.pps >= 62) { p = q; break; }
   c.font = '10px Consolas'; for (let i = Math.floor(V.sx / p); i * p <= V.sx + vis; i++) { const x = X(i * p); if (x < CAB - 1) continue; c.fillStyle = col.gris; c.fillRect(x, REG - 8, 1, 8); c.fillText(reloj(i * p, p < 0.1 ? 2 : p < 1 ? 1 : 0), x + 3, 9); for (let j = 1; j < 5; j++) c.fillRect(x + j * p * V.pps / 5, REG - 4, 1, 4); }
+  // el trozo que se exporta: una banda en la regla (se tira de sus bordes) y lo de fuera, apagado
+  const ra = rangoDe(); if (ra) { const xa = Math.max(CAB, X(ra.a)), xb = Math.max(CAB, X(ra.b)); c.fillStyle = 'rgba(0,0,0,.45)'; if (xa > CAB) c.fillRect(CAB, REG, xa - CAB, H); if (xb < W) c.fillRect(xb, REG, W - xb, H); c.fillStyle = '#40d060'; c.fillRect(xa, REG - 5, xb - xa, 4); for (const [q, d] of [[ra.a, 1], [ra.b, -1]]) { const x = X(q); if (x < CAB - 1) continue; c.fillRect(x - (d < 0 ? 3 : 0), 11, 3, H); c.fillRect(x - (d < 0 ? 8 : 0), 11, 8, 3); } }
   for (const m of S.p.marcas) { const x = X(m.t); if (x < CAB) continue; c.fillStyle = '#ffd21e'; c.beginPath(); c.moveTo(x - 5, 12); c.lineTo(x + 5, 12); c.lineTo(x + 5, 20); c.lineTo(x, 25); c.lineTo(x - 5, 20); c.fill(); c.fillRect(x - 0.5, 25, 1, H); if (m.nota) { c.font = 'bold 10px Arial'; c.fillText(m.nota, x + 8, 18); } }
   if (a?.iman != null) { c.fillStyle = '#ffe600'; c.fillRect(X(a.iman) - 0.5, REG, 1, H); }
   // la línea que sigue al ratón, con su hora en la regla
@@ -130,7 +132,7 @@ function elemento(c, it, x, y, w, h) {
 
 // ---------- ratón ----------
 function bajo(mx, my) {
-  if (my < REG) return { regla: true }; for (const z of zonas) if (mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h) return z.que === 'trans' ? { f: z.f, it: z.it, trans: true } : { f: z.f, anadir: true };
+  if (my < REG) { const r = my > 9 && rangoDe(); for (const k of r ? ['a', 'b'] : []) if (mx >= CAB && Math.abs(X(r[k]) - mx) < 7 && Math.abs(X(S.t) - mx) > 5) return { regla: true, rango: k }; return { regla: true }; } for (const z of zonas) if (mx >= z.x && mx <= z.x + z.w && my >= z.y && my <= z.y + z.h) return z.que === 'trans' ? { f: z.f, it: z.it, trans: true } : { f: z.f, anadir: true };
   const f = filaEn(my); if (!f) return null; if (mx < CAB) return { f, cab: Math.floor((CAB - 6 - mx) / 19) };
   for (const it of dePista(f.pi.id).reverse()) {
     const a = X(it.pos), b = X(fin(it)); if (mx < a - 4 || mx > b + 4) continue; const g = Math.min(7, (b - a) / 4), sel = S.sel.has(it.id);
@@ -149,6 +151,7 @@ function abajo(e) {
   cv.focus(); cv.setPointerCapture(e.pointerId); const mx = e.offsetX, my = e.offsetY; if (e.button === 1) { V.arr = { modo: 'mano', x: mx, y: my, sx: V.sx, sy: V.sy }; return; } if (e.button) return; const b = bajo(mx, my);
   if (b?.anadir) { emite('anadirArchivos'); return; }
   if (!b || b.regla || (!b.it && b.cab == null)) {
+    if (b?.rango) { apuntar(); V.arr = { modo: 'rango', k: b.rango }; return; }
     if (b?.regla) { if (mx >= CAB) { V.arr = { modo: 'cabezal', toca: S.toca }; ir(T(mx), false); } return; }
     if (mx < CAB) return; V.arr = { modo: 'cuadro', x0: mx, y0: my, x1: mx, y1: my, antes: e.ctrlKey || e.shiftKey ? [...S.sel] : [] }; return;
   }
@@ -161,10 +164,11 @@ function abajo(e) {
 }
 function mueve(e) {
   const mx = e.offsetX, my = e.offsetY, a = V.arr;
-  if (!a) { const b = bajo(mx, my); cv.style.cursor = b?.fund || b?.trans || b?.anadir || b?.cab >= 0 && b.cab < 3 ? 'pointer' : b?.lado ? 'ew-resize' : b?.it ? 'grab' : 'default'; const r = mx >= CAB ? mx : null; if (r !== V.raton) { V.raton = r; repintar(); } return; }
+  if (!a) { const b = bajo(mx, my); cv.style.cursor = b?.rango ? 'ew-resize' : b?.fund || b?.trans || b?.anadir || b?.cab >= 0 && b.cab < 3 ? 'pointer' : b?.lado ? 'ew-resize' : b?.it ? 'grab' : 'default'; const r = mx >= CAB ? mx : null; if (r !== V.raton) { V.raton = r; repintar(); } return; }
   repintar(); if (mx > W - 24) V.sx += 12 / V.pps; else if (mx < CAB + 14 && a.modo !== 'cuadro' && V.sx > 0) V.sx = Math.max(0, V.sx - 12 / V.pps);
   if (a.modo === 'mano') { V.sx = Math.max(0, a.sx - (mx - a.x) / V.pps); V.sy = lim(a.sy - (my - a.y), 0, Math.max(0, altoTotal() - H)); }
   else if (a.modo === 'cabezal') { let t = T(mx); if (S.iman && !e.altKey) for (const c of pegas(new Set())) if (c !== S.t && Math.abs(c - t) * V.pps < 5) { t = c; break; } ir(t, false); }
+  else if (a.modo === 'rango') { const r = rangoDe() || { a: 0, b: total() }; let t = Math.min(T(mx), total()); if (S.iman && !e.altKey) t = iman([t], new Set())?.en ?? t; S.p.rango = a.k === 'a' ? { a: Math.min(t, r.b - 0.2), b: r.b } : { a: r.a, b: Math.max(t, r.a + 0.2) }; emite('cambio'); emite('estado', `trozo: ${reloj(S.p.rango.a, 1)} → ${reloj(S.p.rango.b, 1)}`); }
   else if (a.modo === 'cuadro') { a.x1 = mx; a.y1 = my; const x = Math.min(a.x0, mx), x2 = Math.max(a.x0, mx), y = Math.min(a.y0, my), y2 = Math.max(a.y0, my), r = new Set(a.antes); for (const f of filas()) if (f.y < y2 && f.y + f.h > y) for (const it of dePista(f.pi.id)) if (X(it.pos) < x2 && X(fin(it)) > x) r.add(it.id); elegir([...r]); }
   else if (a.modo === 'fundido') { const it = a.it, v = a.p === 'fEntra' ? T(mx) - it.pos : fin(it) - T(mx); it[a.p] = lim(v, 0, it.dur - (a.p === 'fEntra' ? it.fSale : it.fEntra)); if (it[a.p] < 4 / V.pps) it[a.p] = 0; emite('cambio'); emite('estado', `fundido: ${it[a.p].toFixed(1)} s`); }
   else if (a.modo === 'borde') estirar(a, mx);
@@ -189,7 +193,7 @@ function estirar(a, mx) {
 }
 function arriba(e) {
   const a = V.arr; if (!a) return; V.arr = null; repintar(); emite('estado', ''); const mx = e.offsetX;
-  if (a.modo === 'borde' || a.modo === 'fundido') { desapuntarSiIgual(); emite('cambio'); emite('sel'); }
+  if (a.modo === 'borde' || a.modo === 'fundido' || a.modo === 'rango') { desapuntarSiIgual(); emite('cambio'); emite('sel'); }
   else if (a.modo === 'cuadro') { if (Math.hypot(a.x1 - a.x0, a.y1 - a.y0) < 4) { if (!a.antes.length) elegir([]); ir(T(mx), false); } }
   else if (a.modo === 'mover') {
     if (!a.movido) { if (S.sel.size > 1) elegir(a.it.id); return; }
@@ -222,5 +226,5 @@ function derecho(e) {
   if (b?.f) {
     const pi = b.f.pi, i = S.p.pistas.indexOf(pi), l = S.p.pistas, ve = (k) => l[i + k] && (l[i + k].tipo === pi.tipo), mv = k => cambiar(() => { l.splice(i, 1); l.splice(i + k, 0, pi); });
     V.menu(e.clientX, e.clientY, [['Subir pista', () => mv(-1), !ve(-1)], ['Bajar pista', () => mv(1), !ve(1)], null, ['Añadir capa de vídeo o texto', () => cambiar(() => { delete nuevaPista('visual').sola; })], ['Añadir pista de audio', () => cambiar(() => { delete nuevaPista('audio').sola; })], null, ['Elegir todo lo de esta pista', () => elegir(dePista(pi.id).map(x => x.id))], ['Pegar aquí', () => emite('pegarEn', T(e.offsetX)), !S.copia], null, ['Borrar pista', () => cambiar(() => { l.splice(i, 1); S.p.items = S.p.items.filter(x => x.pista !== pi.id); }), pi.principal]]);
-  } else if (b?.regla) { const t = T(e.offsetX), m = S.p.marcas.find(x => Math.abs(X(x.t) - e.offsetX) < 8); V.menu(e.clientX, e.clientY, m ? [['Cambiar la nota…', () => emite('notaMarca', m)], ['Quitar la marca', () => cambiar(() => { S.p.marcas = S.p.marcas.filter(x => x !== m); })]] : [['Poner marca aquí', () => cambiar(() => S.p.marcas.push({ t, nota: '' }))]]); }
+  } else if (b?.regla) { const t = T(e.offsetX), m = S.p.marcas.find(x => Math.abs(X(x.t) - e.offsetX) < 8); V.menu(e.clientX, e.clientY, m ? [['Cambiar la nota…', () => emite('notaMarca', m)], ['Quitar la marca', () => cambiar(() => { S.p.marcas = S.p.marcas.filter(x => x !== m); })]] : [['Poner marca aquí', () => cambiar(() => S.p.marcas.push({ t, nota: '' }))], null, ['El trozo a exportar empieza aquí', () => ponerRango('a', t), t > total() - 0.1, 'I'], ['El trozo a exportar acaba aquí', () => ponerRango('b', Math.min(t, total())), t < 0.1, 'O'], ['Quitar el trozo (exportar todo)', () => cambiar(() => { delete S.p.rango; }), !S.p.rango]]); }
 }

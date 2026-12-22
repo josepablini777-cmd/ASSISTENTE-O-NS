@@ -464,7 +464,7 @@ namespace Exe
             }
         }
         static bool ConProbe(string ff) => File.Exists(Path.Combine(Path.GetDirectoryName(ff), "ffprobe.exe"));
-        static IEnumerable<string> LosFf()
+        internal static IEnumerable<string> LosFf()
         {
             if (Vale(FfPropio)) yield return FfPropio;
             if (SoloPropio) yield break;
@@ -590,6 +590,12 @@ namespace Exe
     public static class Medio
     {
         public static readonly string[] Imagenes = { ".png", ".jpg", ".jpeg", ".jfif", ".webp", ".bmp", ".ico", ".tif", ".tiff" };   // $TalImagenes (el GIF cuenta como vídeo)
+        // más formatos que ffmpeg abre y el editor acepta (el navegador no siempre: entonces se convierten solos)
+        public static readonly string[] MasImagenes = { ".avif", ".heic", ".heif", ".svg", ".tga", ".jxl", ".jp2", ".apng" };
+        public static readonly string[] MasAudio = { ".m4b", ".mka", ".aiff", ".aif", ".amr", ".ac3", ".mp2", ".caf", ".au", ".weba", ".oga" };
+        public static readonly string[] MasVideo = { ".mpg", ".mpeg", ".3gp", ".3g2", ".m2ts", ".mts", ".vob", ".ogv", ".m2v" };
+        /// todo lo que entra en el editor
+        public static readonly string[] DelEditor = VentanaPanel.ExtVideo.Concat(MasVideo).Concat(new[] { ".gif" }).Concat(VentanaPanel.ExtAudio).Concat(MasAudio).Concat(Imagenes).Concat(MasImagenes).ToArray();
         public static MedioInfo Info(string ruta)
         {
             var info = new MedioInfo();

@@ -43,10 +43,12 @@ export async function pedirCopia(m) {
 let ac = null, maestro = null, medidor = null, trabajo = false; const jug = new Map();
 export const VOZ_PROC = new URL('voces-proc.js', import.meta.url).href;
 export function nivel() { if (!medidor) return 0; const b = new Uint8Array(medidor.fftSize); medidor.getByteTimeDomainData(b); let m = 0; for (const v of b) m = Math.max(m, Math.abs(v - 128)); return m / 128; }
-export function volumenGeneral(v) { S.volVista = v; if (maestro) maestro.gain.value = v; }
+let callado = false; const suVol = () => callado ? 0 : S.volVista ?? 1;
+export function volumenGeneral(v) { S.volVista = v; if (maestro) maestro.gain.value = suVol(); }
+export function callar(si) { callado = si; if (maestro) maestro.gain.value = suVol(); }   // al grabar la voz: que no se cuele el vídeo
 function audio() {
   if (!ac) {
-    ac = new AudioContext(); maestro = ac.createGain(); maestro.gain.value = S.volVista ?? 1; medidor = ac.createAnalyser(); medidor.fftSize = 1024; maestro.connect(medidor); maestro.connect(ac.destination);
+    ac = new AudioContext(); maestro = ac.createGain(); maestro.gain.value = suVol(); medidor = ac.createAnalyser(); medidor.fftSize = 1024; maestro.connect(medidor); maestro.connect(ac.destination);
     // el cambiador de voz (tono y bits) va en un AudioWorklet: hasta que carga, esas voces suenan sin esa parte
     ac.audioWorklet.addModule(VOZ_PROC).then(() => { trabajo = true; for (const j of jug.values()) j.vk = null; sincronizar(!S.toca); }).catch(e => console.error(e));
   }

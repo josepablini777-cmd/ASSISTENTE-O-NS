@@ -27,3 +27,10 @@ class VozC00l extends AudioWorkletProcessor {
   }
 }
 registerProcessor('voz-c00l', VozC00l);
+
+// GRABAR TU VOZ (auto.js): manda lo que oye el micro en trozos de 2048 muestras
+class GrabaC00l extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(2048); this.n = 0; }
+  process(ins) { const x = ins[0]?.[0]; if (x) for (const v of x) { this.b[this.n++] = v; if (this.n === 2048) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; }
+}
+registerProcessor('graba-c00l', GrabaC00l);

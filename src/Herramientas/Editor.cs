@@ -40,7 +40,7 @@ namespace Exe
     // un archivo cargado (miniaturas, onda, proxy y voz separada van aquí, no en el elemento)
     public class EdiClip
     {
-        public string Ruta, Id, Prev, Nombre, Voz = "", Mus = "", TiraRuta, OndaRuta, ProxyRuta;
+        public string Ruta, Id, Prev, Nombre, Voz = "", Mus = "", Foto = "", TiraRuta, OndaRuta, ProxyRuta;
         public MedioInfo Info; public Bitmap Tira; public float[] Picos; public bool Proxy;
     }
     // un elemento de la línea de tiempo
@@ -187,9 +187,9 @@ namespace Exe
         // ---------- clips ----------
         static EdiClip Clip(string r, MedioInfo info)
         {
-            var x = E.Clips.FirstOrDefault(c => c.Ruta == r); if (x != null) return x;
+            var x = E.Clips.FirstOrDefault(c => c.Ruta == r || c.Foto == r); if (x != null) return x;
             if (info == null) info = Medio.Info(r);
-            if ((info.Tipo != "video" && info.Tipo != "audio") || info.Dur <= 0.05) { Msg($"No se puede editar «{Path.GetFileName(r)}» (tiene que ser vídeo o audio).", true); return null; }
+            if ((info.Tipo != "video" && info.Tipo != "audio") || info.Dur <= 0.05) { Msg($"No se puede editar «{Path.GetFileName(r)}» (tiene que ser un vídeo, una imagen o un sonido).", true); return null; }
             string id;
             using (var md5 = MD5.Create())
                 id = BitConverter.ToString(md5.ComputeHash(Encoding.UTF8.GetBytes(r + File.GetLastWriteTimeUtc(r).Ticks))).Replace("-", "").Substring(0, 8).ToLowerInvariant();
@@ -198,6 +198,17 @@ namespace Exe
             if (info.Tipo == "video") EncolarTira(cl);
             if (!string.IsNullOrEmpty(info.ACod)) EncolarOnda(cl);
             return cl;
+        }
+        // una foto, hecha vídeo quieto de 10 s (en la línea entran 4: se estira por los bordes)
+        static async Task<string> DeFoto(string r)
+        {
+            Directory.CreateDirectory(Tmp); var sal = Path.Combine(Tmp, "foto_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".mp4"); Msg($"Preparando «{Path.GetFileName(r)}»...");
+            var a = new[] { "-y", "-nostdin", "-v", "error", "-i", r, "-vf", "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,tpad=stop_mode=clone:stop_duration=10,fps=30", "-t", "10", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", sal };
+            return await Task.Run(() =>
+            {
+                try { using (var p = Process.Start(new ProcessStartInfo(Motor.Ff, Util.Args(a)) { UseShellExecute = false, CreateNoWindow = true })) if (!p.WaitForExit(60000)) { try { p.Kill(); } catch { } return null; } else return p.ExitCode == 0 && File.Exists(sal) ? sal : null; }
+                catch (Exception ex) { App.Log("editor foto", ex); return null; }
+            });
         }
         // añade archivos; con pista/t (soltados en la línea) van ahí; si no, el vídeo al final de VÍDEO 1 y el audio a AUDIO 1/2
         internal static async void Anadir(IEnumerable<string> rutas, string pista = "", double t = -1.0)
@@ -218,9 +229,17 @@ namespace Exe
             foreach (var r in lista)
             {
                 infos.TryGetValue(r, out var info);
-                var c = Clip(r, info); if (c == null) continue;
+                EdiClip c;
+                if (info?.Tipo == "imagen")
+                {
+                    var v = await DeFoto(r); if (E == null || V == null || V.IsDisposed) return;
+                    if (v == null) { Msg($"No se puede abrir la imagen «{Path.GetFileName(r)}».", true); continue; }
+                    c = Clip(v, await Task.Run(() => Medio.Info(v))); if (c != null) { c.Foto = r; c.Nombre = Path.GetFileName(r); }
+                }
+                else c = Clip(r, info);
+                if (c == null) continue;
                 if (n == 0) Apuntar();
-                var it = new EdiItem { Clip = c, Ini = 0.0, Fin = c.Info.Dur };
+                var it = new EdiItem { Clip = c, Ini = 0.0, Fin = c.Foto != "" ? Math.Min(4, c.Info.Dur) : c.Info.Dur };
                 double d = Dur(it);
                 var p = pista;
                 if (p != "" && !Acepta(p, it)) p = "";
@@ -265,8 +284,8 @@ namespace Exe
         {
             using (var od = new OpenFileDialog
             {
-                Multiselect = true, Title = "Añadir vídeos o audios al proyecto",
-                Filter = "Vídeo o audio|*.mp4;*.mkv;*.webm;*.mov;*.avi;*.wmv;*.flv;*.m4v;*.ts;*.gif;*.mp3;*.wav;*.flac;*.m4a;*.ogg;*.opus;*.aac;*.wma|Todos|*.*",
+                Multiselect = true, Title = "Añadir vídeos, imágenes o audios al proyecto",
+                Filter = "Vídeos, imágenes y audio|*" + string.Join(";*", Medio.DelEditor) + "|Todos|*.*",
                 InitialDirectory = E.Clips.Count > 0 ? Path.GetDirectoryName(E.Clips[0].Ruta) : Util.Carpeta()
             })
                 if (od.ShowDialog(V) == DialogResult.OK) Anadir(od.FileNames);
@@ -984,7 +1003,7 @@ namespace Exe
             else fc.Add($"anullsrc=r=48000:cl=stereo,atrim=end={TT}[a]");
             var fcRuta = Path.Combine(Tmp, "filtro.txt");
             File.WriteAllText(fcRuta, string.Join(";\n", fc), new UTF8Encoding(false));
-            var c0 = hayVideo ? vids[0].Clip.Ruta : clips[0].Clip.Ruta;
+            var cl0 = hayVideo ? vids[0].Clip : clips[0].Clip; var c0 = cl0.Foto != "" ? cl0.Foto : cl0.Ruta;
             var bas = Regex.Replace(Path.GetFileNameWithoutExtension(c0), @" \(c00l( edit)?( \d+)?\)$", "");
             var ext = hayVideo ? "mp4" : "mp3";
             string sal; int kk = 1;

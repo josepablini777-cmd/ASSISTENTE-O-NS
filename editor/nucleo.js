@@ -251,6 +251,35 @@ export function pegar(t = S.t, l = S.copia) {
   });
   emite('sel'); return ids.length;
 }
+// quita de un clip los trozos q = [[a, b], ...] (segundos de la línea, en orden) y cierra los huecos. Si es de la principal, lo que va
+// encima (textos, subtítulos, efectos, marcas) se mueve con él; la música que ya venía sonando de antes se queda como está
+export function quitarTrozos(it, q) {
+  const pi = pista(it.pista), enP = pi.principal, i0 = it.pos, G = t => t - q.reduce((s, [a, b]) => s + Math.max(0, Math.min(t, b) - a), 0), cerca = (a, b) => Math.abs(a - b) < 0.02;
+  // su propio sonido, sacado a otra pista: se corta igual
+  const juntos = [it, ...S.p.items.filter(x => x !== it && enP && esMedio(x) && x.medio === it.medio && cerca(x.pos, it.pos) && cerca(x.dur, it.dur) && cerca(x.ini, it.ini) && cerca(x.vel, it.vel) && !pista(x.pista).bloqueada)], mios = new Set();
+  const r = cambiar(() => {
+    for (const c of juntos) {
+      let k = c; const entra = c.entra, id = c.id, l = [];
+      for (const [a, b] of q) {
+        if (a > k.pos + 1e-3) { const n = cortarEn(k, a); if (!n) continue; l.push(k); k = n; }
+        const n = cortarEn(k, b); S.p.items.splice(S.p.items.indexOf(k), 1); k = n; if (!k) break;
+      }
+      if (k) l.push(k); if (!l.length) continue; l[0].id = id; if (entra) l[0].entra = entra;
+      l.forEach((x, i) => { if (i) x.fEntra = 0.01; if (i < l.length - 1) x.fSale = 0.01; mios.add(x); });   // sin chasquidos en los cortes
+    }
+    for (const x of S.p.items) {
+      if (mios.has(x)) { x.pos = G(x.pos); continue; } if (enP ? pista(x.pista).bloqueada : x.pista !== it.pista) continue;
+      const f = fin(x); if (x.pos >= i0 - 1e-3) { const p = G(x.pos); if (!esMedio(x)) x.dur = Math.max(Math.min(x.dur, 0.6), G(f) - p); x.pos = p; } else if (enP && !esMedio(x) && f > i0) x.dur = Math.max(0.1, G(f) - x.pos);
+    }
+    if (enP) { for (const m of S.p.marcas) m.t = G(m.t); if (S.p.rango) S.p.rango = { a: G(S.p.rango.a), b: G(S.p.rango.b) }; }
+    for (const x of S.p.items) if (!mios.has(x) && !(pista(x.pista).principal && S.p.seguido) && !libre(x.pista, x.pos, fin(x), new Set([x.id]))) x.pista = buscarPista(x, x.pos);
+    S.sel = new Set([...mios].map(x => x.id)); S.t = G(S.t);
+  });
+  emite('sel'); return r;
+}
+// el trozo que se exporta (I = empieza aquí, O = acaba aquí). null = todo
+export function rangoDe(p = S.p) { const r = p.rango; if (!r) return null; const a = lim(r.a, 0, total(p)), b = lim(r.b, 0, total(p)); return b - a >= 0.1 ? { a, b } : null; }
+export function ponerRango(lado, t) { const r = rangoDe(); cambiar(() => { S.p.rango = lado === 'a' ? { a: t, b: r && r.b > t + 0.1 ? r.b : total() } : { a: r && r.a < t - 0.1 ? r.a : 0, b: t }; }); }
 export function duplicar() { const l = elegidos(); return l.length ? pegar(Math.max(...l.map(fin)), structuredClone(l)) : 0; }
 // la velocidad cambia lo que dura; las claves se reparten igual
 export function ponerVel(it, v) {
@@ -316,10 +345,10 @@ export function hacerSrt(p = S.p) {
   const f = s => { const ms = Math.round(s * 1000), d = x => String(Math.floor(x)).padStart(2, '0'); return `${d(ms / 3600000)}:${d(ms / 60000 % 60)}:${d(ms / 1000 % 60)},${String(ms % 1000).padStart(3, '0')}`; };
   return p.items.filter(x => x.tipo === 'texto' && x.subtitulo).sort((a, b) => a.pos - b.pos).map((x, i) => `${i + 1}\n${f(x.pos)} --> ${f(fin(x))}\n${x.texto}\n`).join('\n');
 }
-export function ponerSubtitulos(l, estilo = {}) {
+export function ponerSubtitulos(l, estilo = {}, clave = '') {
   return cambiar(() => {
-    const pi = nuevaPista('visual', 0); pi.nombre = 'SUBTÍTULOS';
+    let pi = S.p.pistas.find(x => x.nombre === 'SUBTÍTULOS' && !x.bloqueada && l.every(s => libre(x.id, s.a, s.b))); if (!pi) { pi = nuevaPista('visual', 0); pi.nombre = 'SUBTÍTULOS'; }
     for (const s of l) S.p.items.push(crear('texto', { texto: s.t, pos: s.a, dur: s.b - s.a, pista: pi.id, subtitulo: true, tam: Math.round(Math.min(S.p.w, S.p.h) * 0.055), y: Math.round(S.p.h * 0.36), ...estilo }));
     return pi;
-  });
+  }, clave);
 }
