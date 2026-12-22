@@ -295,4 +295,5 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ✅ YouTube sin anuncios (navegador mini) | 🟡 | hecho (18/12/2026): WebView2 + uBlock Origin Lite + capa propia de c00lgui. Gasta lo mismo que Brave por pestaña; ahorra porque es una sola ventana y minimizado baja mucho |
 | ✅ ¡Clipéalo! (guardar los últimos segundos jugando) | 🔴 | hecho (22/12/2026): botón Clips, Ctrl+Alt+G |
 | ✅ Avisar de juegos gratis (Epic, Steam, GOG) | 🟢 | hecho (22/12/2026): botón Juegos gratis |
+| ✅ Pantalla completa para verlo desde el móvil | 🟡 | hecho (22/12/2026): botón ⛶, F11 |
 | Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |

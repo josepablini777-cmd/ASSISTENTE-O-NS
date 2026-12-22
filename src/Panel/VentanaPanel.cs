@@ -162,7 +162,10 @@ namespace Exe
             var bMin = NuevoBoton(k.Fuente == "Impact" ? "–" : "_", W - 74, 12, 28, 28); bMin.ForeColor = k.BarraBtnTexto; bMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
             var bSkins = NuevoBoton("Skins", W - 150, 12, 70, 28); bSkins.ForeColor = k.BarraBtnTexto;
             bSkins.Click += (s, e) => { if (Ocupado) return; ModoSkins = !ModoSkins; if (ModoSkins) PagSkins = PaginaDeSkin(SkinNombre); MostrarPagina(); };
-            var bAjustes = NuevoBoton("Ajustes", W - 226, 12, 72, 28); bAjustes.ForeColor = k.BarraBtnTexto; bAjustes.Click += (s, e) => VentanaAjustes.Mostrar();
+            var bAjustes = NuevoBoton("Ajustes", W - 218, 12, 64, 28); bAjustes.ForeColor = k.BarraBtnTexto; bAjustes.Click += (s, e) => VentanaAjustes.Mostrar();
+
+            var bGrande = NuevoBoton("⛶", W - 246, 12, 26, 28); bGrande.ForeColor = k.BarraBtnTexto; bGrande.Click += (s, e) => Grande.Abrir();
+            while (sub.Left + sub.PreferredWidth > bGrande.Left && sub.Text.Contains(" · ")) sub.Text = sub.Text.Substring(0, sub.Text.LastIndexOf(" · "));   // que no lo pise
 
             Grid = new System.Windows.Forms.Panel { Location = new Point(16, 66 + T), Size = new Size(376, 168), BackColor = Color.Transparent };
             LblPag = new Label
@@ -176,8 +179,8 @@ namespace Exe
             var bSig = NuevoBoton(">", 272, 242 + T, 120, 28);
             bSig.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins + 1) % n; MostrarPagina(); } else if (Pagina < TotalPaginas - 1) { Pagina++; MostrarPagina(); } };
             Status = new Label { ForeColor = k.StatusColor, UseMnemonic = false };
-            Controls.AddRange(new Control[] { bAjustes, bSkins, bMin, bCerrar, Grid, bAnt, LblPag, bSig, Status });
-            if (Es.TextoHover) foreach (var b in new[] { bAjustes, bSkins, bMin, bCerrar, bAnt, bSig }) HoverColor(b);
+            Controls.AddRange(new Control[] { bGrande, bAjustes, bSkins, bMin, bCerrar, Grid, bAnt, LblPag, bSig, Status });
+            if (Es.TextoHover) foreach (var b in new[] { bGrande, bAjustes, bSkins, bMin, bCerrar, bAnt, bSig }) HoverColor(b);
 
             if (k.ConActores)
             {

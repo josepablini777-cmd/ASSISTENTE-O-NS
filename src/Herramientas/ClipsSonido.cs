@@ -108,15 +108,15 @@ namespace Exe
         static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
 
         [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Formato { public ushort Tag, Canales; public uint Hz, BytesSeg; public ushort Bloque, Bits, Extra; }
-        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
+        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] internal class MMDeviceEnumerator { }
         [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDeviceEnumerator
+        internal interface IMMDeviceEnumerator
         {
             [PreserveSig] int EnumAudioEndpoints(int flujo, int estado, out IntPtr l);
             [PreserveSig] int GetDefaultAudioEndpoint(int flujo, int papel, out IMMDevice d);
         }
         [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IMMDevice
+        internal interface IMMDevice
         {
             [PreserveSig] int Activate(ref Guid iid, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o);
             [PreserveSig] int OpenPropertyStore(int modo, out IntPtr p);

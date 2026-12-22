@@ -370,6 +370,7 @@ namespace Exe
             O("Panel", "no molestar» · «ya puedes molestar", s => { NoMolestar.Poner(60); Di("Vale, una hora sin molestar."); }, "no molestar", "no me molestes", "modo no molestar");
             O("Panel", null, s => { NoMolestar.Quitar(); Di("Ya estoy de vuelta."); }, "ya puedes molestar", "quita no molestar", "quita el no molestar");
             O("Panel", "qué hora es» · «qué día es", s => { var h = DateTime.Now.ToString("HH:mm"); Di("Son las " + h + "."); VozAviso.Poner("Son las " + h, false); }, "qué hora es", "dime la hora", "la hora");
+            O("Panel", "pantalla completa", s => Grande.Alternar(), "pantalla completa", "modo móvil", "pon la pantalla completa", "quita la pantalla completa");
             O("Panel", "abre los ajustes", s => { App.Panel?.Reaparecer(); VentanaAjustes.Mostrar(); }, "abre los ajustes", "ajustes", "abre ajustes");
             O("Panel", "qué puedo decir", s => VozVentana.Mostrar(), "qué puedo decir", "ayuda", "comandos de voz", "qué puedo hacer");
             O("Panel", null, s => { var d = DateTime.Now.ToString("dddd d 'de' MMMM", new CultureInfo("es-ES")); Di("Hoy es " + d + "."); VozAviso.Poner("Hoy es " + d, false); }, "qué día es", "qué día es hoy", "dime la fecha", "la fecha");

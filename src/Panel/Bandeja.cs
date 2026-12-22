@@ -124,6 +124,7 @@ namespace Exe
             ni = new NotifyIcon { Icon = App.Panel?.Icon ?? SystemIcons.Application, Text = "ASSISTENTE-O-NS", Visible = visible };
             var m = new ContextMenuStrip();
             m.Items.Add("Abrir el panel", null, (s, e) => App.Panel?.Reaparecer()).Font = new Font(m.Font, FontStyle.Bold);
+            m.Items.Add("Pantalla completa (para el móvil)", null, (s, e) => Seguro(Grande.Abrir));
             // cambiar de skin: un submenú por grupo (como el menú Skins; las archivadas no salen)
             var skins = new ToolStripMenuItem("Cambiar de skin");
             skins.DropDownItems.Add("...");
