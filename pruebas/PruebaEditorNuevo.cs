@@ -167,7 +167,7 @@ namespace Exe.Pruebas
             const string Falsa = @"C:\c00lgui_fotos\Vídeos"; Directory.CreateDirectory(Falsa); File.WriteAllText(Path.Combine(EditorNuevo.Datos, "carpeta.txt"), Falsa); await J(@"ED.S.info.carpeta='C:\\c00lgui_fotos\\Vídeos'");
             async Task Toma(string n, string js, int ms = 1400) { await J(js); await Task.Delay(ms); await Foto("fotos_readme/" + n); L("foto " + n); }
             const string Ver = "ED.M.ir(2.6,false);";
-            foreach (var sk in new[] { "c00lgui", "SeaDrive", "Kasane Teto" })
+            foreach (var sk in new[] { "SeaDrive", "Kasane Teto", "c00lgui" })   // c00lgui la última: sus fotos cambian el proyecto
             {
                 if (!App.Skins.ContainsKey(sk)) continue;
                 for (int i = 0; i < 60 && p.Ocupado; i++) await Task.Delay(200); if (p.SkinNombre != sk) { p.AplicarSkin(sk); await Task.Delay(1500); }
@@ -181,6 +181,17 @@ namespace Exe.Pruebas
                 await Toma("editor_bajar", "ED.verPest('bajar');ED.BJ.E.texto='big buck bunny';ED.verPest('bajar');document.querySelector('#panel .buscar button').click();" + Ver, 200);
                 for (int i = 0; i < 200 && !await Jb("ED.BJ.E.resultados"); i++) await Task.Delay(200); await Task.Delay(3000); await Foto("fotos_readme/editor_bajar"); L("foto editor_bajar");
                 await Toma("editor_exportar", "document.body.classList.remove('grande');ED.ajustarVista();ED.verPest('medios');ED.ventanaExportar();", 1000); await J("document.querySelector('#tapa').hidden=true");
+                // lo automático (los subtítulos solo si está la IA en EXE_MOTOR\\subtitulos)
+                await J("ED.N.cambiar(()=>{ED.S.p.rango={a:1,b:9}});ED.ventanaExportar()"); await Pulsa("#caja", "QUE QUEPA EN"); await Toma("editor_que_quepa", "0", 600); await J("document.querySelector('#tapa').hidden=true;ED.N.cambiar(()=>{delete ED.S.p.rango})");
+                Habla(); EditorNuevo.Mostrar(C("habla.wav")); await Hasta("ED.S.p.medios.some(m=>m.nombre==='habla.wav')");
+                await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=S.p.items.filter(i=>i.id!==FV&&N.medio(i.medio)?.nombre!=='habla.wav')});ED.M.ir(0,false);const h=ED.anadirMedio(S.p.medios.find(m=>m.nombre==='habla.wav'));N.cambiar(()=>{h.pos=0});window.FH=h.id;N.elegir(FH);ED.M.ir(1,false)");
+                await Toma("editor_silencios", "ED.verPest('medios');ED.verProp('audio');ED.AU.verSilencios(ED.N.item(FH))", 1800); await Pulsa("#caja", "CANCELAR");
+                if (Subs.HayModelo(Subs.Modelos[0]))
+                {
+                    await J("ED.S.prefs.auto={modelo:'buena',forma:'cortos'};ED.verPest('subtitulos')"); await J("return await ED.AU.crearSubs(true)", 200000); await J("document.querySelector('#aviso').hidden=true;ED.N.cambiar(()=>{ED.S.p.items=ED.S.p.items.filter(i=>i.auto||i.tipo!=='texto')});ED.N.elegir(ED.S.p.items.find(i=>i.auto).id);ED.L.verTodo()");
+                    await Toma("editor_subtitulos", "ED.M.ir(ED.S.p.items.filter(i=>i.auto)[1].pos+.3,false)", 5000);
+                }
+                await J("ED.N.elegir([]);ED.M.ir(2,false);ED.AU.verGrabar()"); await Hasta("ED.AU.micro&&!document.querySelector('#caja .pie .fuerte').disabled"); await Pulsa("#caja .pie", "GRABAR"); await Hasta("document.querySelector('#rec b')?.textContent.startsWith('Grabando')"); await Task.Delay(1900); await Foto("fotos_readme/editor_grabar"); await J("ED.AU.parar(true)");
             }
             await J("ED.verPest('medios')");
             try { Directory.Delete(@"C:\c00lgui_fotos", true); } catch { }

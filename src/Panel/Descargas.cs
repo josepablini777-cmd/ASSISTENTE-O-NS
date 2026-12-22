@@ -130,7 +130,7 @@ namespace Exe
             bool restos = Extensiones.HayRestosIa;
             desRestos.Visible = restos;
             var py = Extensiones.BytesPython > 0 ? Mb(Extensiones.BytesPython) : "";
-            Cambiar(desPython, restos ? "Quedan restos de una IA a medias" + (py != "" ? $" ({py})." : ".") : py != "" ? $"Las dos IA comparten Python ({py}): se borra con la última." : "Las dos IA comparten Python: se baja con la primera.");
+            Cambiar(desPython, restos ? "Quedan restos de una IA a medias" + (py != "" ? $" ({py})." : ".") : py != "" ? $"Las IA de fondos y de voces comparten Python ({py}): se borra con la última." : "Las IA de fondos y de voces comparten Python: se baja con la primera.");
         }
         static void Cambiar(Control c, string t) { if (c.Text != t) c.Text = t; }
         static string Mb(long b) => b >= 1024L * 1024 * 1024 ? $"{b / 1073741824.0:0.0} GB" : $"{Math.Max(1, (int)Math.Round(b / 1048576.0))} MB";

@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.0</h1>
+<h1 align="center">c00lgui v9.1</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -15,24 +15,24 @@ Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un 
   <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.0 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.1 ✦</h3>
 
 <p align="center">
-<i>El editor.</i><br>
-Un <b>editor de vídeo nuevo</b>, como CapCut: capas, <b>493 transiciones</b>, <b>57 efectos</b>, letras animadas, <b>65 voces</b>,<br><b>mejorar la voz con IA</b> y <b>bajar vídeos de YouTube</b> sin salir del editor. Y se viste con tu skin.
+<i>El editor trabaja por ti.</i><br>
+<b>Subtítulos automáticos</b> con IA, <b>quitar silencios</b> con un botón, <b>grabar tu voz</b> y exportar para que <b>quepa en Discord</b>.<br>Además: un <b>personaje en la barra de tareas</b>, <b>drivers</b>, tus <b>navegadores</b> y <b>YouTube Music</b>.
 </p>
 
 <p align="center">
-  <img src="capturas/editor/editor_c00lgui.jpg" width="900" alt="el editor de vídeo nuevo con la skin c00lgui">
+  <img src="capturas/editor/editor_subtitulos.jpg" width="900" alt="subtítulos automáticos en el editor">
 </p>
 <p align="center">
-  <img src="capturas/editor/editor_transiciones.jpg" width="440" alt="transiciones">
-  <img src="capturas/editor/editor_voces.jpg" width="440" alt="voces y mejorar la voz con IA">
+  <img src="capturas/editor/editor_silencios.jpg" width="440" alt="quitar silencios">
+  <img src="capturas/personaje/barra_seadrive.jpg" width="440" alt="SeaDrive en la barra de tareas">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.0.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -82,6 +82,7 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 | **Taller**: comprimir para Discord, convertir, GIF, quitar el fondo, ZIP / 7Z.<br><img src="capturas/ventanas/ventana_taller_kasane_teto.jpg" width="420"> | **Fondos animados**: GIF, imagen o vídeo detrás de los iconos.<br><img src="capturas/ventanas/ventana_fondos_seadrive.jpg" width="420"> |
 | **Escáner de virus**: Windows Defender + VirusTotal (solo la huella).<br><img src="capturas/ventanas/ventana_escaner_shedletsky.jpg" width="420"> | **Anti-anuncios PC**: un DNS que quita anuncios en todo el PC.<br><img src="capturas/ventanas/ventana_antianuncios_kasane_teto.jpg" width="420"> |
 | **Editor de vídeo**: capas, transiciones, efectos, voces y exportar con la gráfica.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
+| **Drivers y actualizaciones**: qué le falta a tu PC, con enlaces oficiales.<br><img src="capturas/ventanas/ventana_drivers_c00lgui.jpg" width="420"> | **Mis navegadores**: abre cualquier perfil con tu cuenta ya iniciada.<br><img src="capturas/ventanas/ventana_navegadores_c00lgui.jpg" width="420"> |
 
 ### La misma ventana con cuatro skins
 
@@ -101,6 +102,112 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
 | **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.1
+
+> **El editor trabaja por ti.** Subtítulos que se escriben solos, silencios que se quitan con un botón, y de paso un personaje en tu barra de tareas y un repaso a los drivers.
+
+#### 🎬 Editor de vídeo
+
+**Subtítulos automáticos con IA** (pestaña SUBTÍTULOS)
+
+<p align="center"><img src="capturas/editor/editor_subtitulos.jpg" width="820" alt="subtítulos automáticos en el editor"></p>
+
+- Pulsa **CREAR SUBTÍTULOS**: escucha el vídeo (o solo el clip elegido) y pone cada frase en su momento.
+- Dos formas: **FRASES**, como en el cine, o **CORTOS**, dos o tres palabras grandes al estilo TikTok.
+- Español, inglés, catalán, gallego, euskera, portugués, francés, japonés y más, o que detecte el idioma solo.
+- **CALIDAD BUENA** (baja 547 MB la primera vez) o **RÁPIDA** (181 MB). Si tu motor de vídeos no sabe escuchar, baja además unos 100 MB.
+- Funciona **en tu PC**: tu voz no se manda a ningún sitio y, una vez bajada la IA, va sin internet.
+- Son textos normales: se corrigen, se les cambia el estilo y se guardan como `.srt`. Repásalos, que alguna palabra se le escapa.
+
+**Quitar silencios** (elige un clip → AUDIO)
+
+<p align="center"><img src="capturas/editor/editor_silencios.jpg" width="820" alt="ventana de quitar silencios"></p>
+
+- Te enseña **en rojo** lo que va a quitar y cuánto va a durar el clip, antes de tocar nada.
+- Tres mandos: cuánto quita, desde qué pausa y cuánto aire deja.
+- Los textos y las marcas de encima se mueven con el vídeo. Y con **Ctrl+Z** vuelve todo de una vez.
+
+**Grabar tu voz** (botón GRABAR o tecla **R**)
+
+<p align="center"><img src="capturas/editor/editor_grabar.jpg" width="820" alt="grabando la voz mientras se ve el vídeo"></p>
+
+- Cuenta 3, 2, 1 y el vídeo corre mientras hablas. **Espacio** para y **Esc** tira la grabación.
+- Eliges el micro y ves una barrita para saber que te oye. Lo grabado cae en la línea, en su sitio.
+
+**Exportar: que quepa en… y solo un trozo**
+
+<p align="center"><img src="capturas/editor/editor_que_quepa.jpg" width="820" alt="ventana de exportar con «que quepa en»"></p>
+
+- **QUE QUEPA EN…** 10 MB (Discord), 25, 50, 100 o los que quieras. El tamaño y la calidad se ajustan solos, y te avisa antes si se va a ver regular.
+- **SOLO UN TROZO:** marca con **I** dónde empieza y con **O** dónde acaba, o escribe los tiempos.
+
+**Imágenes y sonidos, siempre**
+- Si a tu PC le faltaba el motor de vídeos, se abría el editor antiguo y **no dejaba meter imágenes**. Ahora se abre el nuevo y te ofrece instalarlo con un botón; al acabar, tus archivos entran solos.
+- El editor clásico también admite imágenes.
+
+#### 🧍 Un personaje en la barra de tareas
+
+<p align="center"><img src="capturas/personaje/barra_seadrive.jpg" width="820" alt="SeaDrive de pie en la barra de tareas: habla, recibe caricias, se asoma y duerme"></p>
+<p align="center"><img src="capturas/personaje/barra_static_miku.jpg" width="820" alt="Static Miku en la barra de tareas, con interferencias de tele vieja"></p>
+
+- Con las skins **SeaDrive** y **Static Miku**, el personaje se queda de pie en la barra de Windows cuando escondes el panel.
+- **Cógelo y lánzalo**: rebota, y si lo sueltas sobre una ventana se queda en su borde.
+- Parpadea, mira al ratón, baila con tu música, se duerme si no tocas el PC y celebra cuando acaba una descarga.
+- **No tapa tus ventanas:** si una ocupa su sitio, se agacha y solo asoma la cabeza. En los vídeos a pantalla completa se va.
+- Se cambia o se quita en **Ajustes → Barra de tareas**.
+
+#### 🔧 Drivers y actualizaciones (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_drivers_c00lgui.jpg" width="430" alt="Drivers con c00lgui"> <img src="capturas/ventanas/ventana_drivers_seadrive.jpg" width="430" alt="Drivers con SeaDrive"></p>
+
+- Mira tu gráfica, sonido, red, placa y BIOS, y te dice qué está viejo, con el enlace a la **web oficial** de cada marca.
+- **INSTALAR TODO** lo que tenga pendiente Windows Update, con un clic y otro para confirmar.
+- **INSTALAR SOLOS** (apagado de serie): cada día busca drivers y los instala. Nunca reinicia el PC.
+- Te señala los aparatos con problemas y te explica el error en cristiano.
+- Te ofrece los programas oficiales de tu marca: NVIDIA App, AMD Adrenalin, MSI Center, Intel DSA…
+
+#### 🌐 Mis navegadores (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_navegadores_c00lgui.jpg" width="430" alt="Mis navegadores"></p>
+
+- Enseña los perfiles de Edge, Chrome, Brave, Vivaldi, Opera y Firefox, y abre el que elijas **con tu cuenta ya iniciada**.
+- No toca tus contraseñas ni tus cookies: solo abre tu navegador de siempre.
+
+#### 🎵 YouTube Music dentro de Música
+
+<p align="center"><img src="capturas/ventanas/ventana_youtube_music_c00lgui.jpg" width="640" alt="pestaña YouTube Music"></p>
+
+- Pestaña nueva **▶ YOUTUBE MUSIC**, sin anuncios.
+- **DESCARGAR LA QUE SUENA:** a tu carpeta en MP3, con portada y datos.
+- Si pones algo ahí, tu música se pausa, y al revés.
+
+#### ⚙️ Ajustes y Descargas, rehechos
+
+<p align="center"><img src="capturas/ventanas/ventana_ajustes_c00lgui.jpg" width="430" alt="Ajustes por secciones"> <img src="capturas/ventanas/ventana_descargas_c00lgui.jpg" width="380" alt="Descargas"></p>
+
+- **Ajustes** va por secciones, con interruptores y barras que se aplican al momento.
+- **Descargas** reconoce lo que ya tienes en el PC: se acabó instalar algo y que siguiera diciendo que falta.
+- Cola de descargas, cancelar, reparar lo que no arranca, borrar, y cuánto ocupa cada cosa. Si algo falla, lo explica claro.
+
+#### 🎨 Ventanas con su propio marco
+
+<p align="center"><img src="capturas/ventanas/ventana_drivers_static_miku.jpg" width="430" alt="marco de Static Miku"> <img src="capturas/ventanas/ventana_drivers_mikaela.jpg" width="430" alt="marco de Mikaela"></p>
+
+- **Static Miku** (plató de tele infantil), **Mikaela** (MLG) y **Weathergirl** visten todas sus ventanas, como ya hacía SeaDrive.
+- Colores corregidos en varias skins, y Ajustes ya no lleva el marco de Windows.
+
+#### 🩹 Arreglado
+- En la ventana de exportar, el nombre que escribías se borraba al cambiar otra opción.
+- Un GIF soltado en el panel también se puede abrir en el editor.
+
+#### ⚠️ Lo que aún falla
+- Si borras un clip, los textos que tenía encima se quedan donde estaban.
+- En el editor, la tecla **Q** puede descolocar la música respecto al vídeo.
+
+**Gracias a:** [Whisper](https://github.com/openai/whisper) y [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) por la IA que escucha, y [FFmpeg](https://ffmpeg.org) por hacerla funcionar.
 
 ---
 

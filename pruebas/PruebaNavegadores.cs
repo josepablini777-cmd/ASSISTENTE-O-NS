@@ -134,11 +134,11 @@ namespace Exe.Pruebas
             var navsDir = Path.Combine(Sal, "navs");
             if (Directory.Exists(navsDir)) try { Directory.Delete(navsDir, true); } catch { }
             Directory.CreateDirectory(navsDir);
-            Falso(navsDir, "Brave de mentira",
+            Falso(navsDir, "Brave",
                 "{\"profile\":{\"profiles_order\":[\"Default\",\"Profile 1\"],\"info_cache\":{" +
                 "\"Profile 1\":{\"name\":\"Trabajo\",\"gaia_name\":\"Cuenta Trabajo\"}," +
                 "\"Default\":{\"name\":\"Personal\",\"user_name\":\"josepablini@example.com\"}}}}");
-            Falso(navsDir, "Chrome de mentira",
+            Falso(navsDir, "Google Chrome",
                 "{\"profile\":{\"info_cache\":{\"Default\":{\"name\":\"Mi Chrome\",\"user_name\":\"otra@example.com\"}}}}");
             // Firefox de mentira: un profiles.ini con 2 perfiles
             var ffDir = Path.Combine(Sal, "firefox"); Directory.CreateDirectory(ffDir);
