@@ -212,52 +212,101 @@ export function cortar() {
   cambiar(() => { S.sel = new Set(l.map(x => cortarEn(x, S.t)).filter(Boolean).map(x => x.id)); });
   emite('sel'); return l.length;
 }
+// lo que va con un clip de la principal cuando se quita el rato q = [[a, b], ...]: textos, subtítulos, efectos, fotos y vídeos de encima que empiezan
+// ahí y se quedarían sin más de la mitad, y los sonidos cortos que caben dentro. La música larga y las pistas con candado no se tocan
+const suyo = (c, x) => x !== c && esMedio(x) && x.medio === c.medio && ['pos', 'dur', 'ini', 'vel'].every(k => Math.abs(x[k] - c[k]) < 0.02);   // su propio sonido, sacado a otra pista
+const juntar = q => { const r = []; for (const [a, b] of [...q].sort((x, y) => x[0] - y[0])) { const u = r[r.length - 1]; if (u && a <= u[1] + 0.02) u[1] = Math.max(u[1], b); else r.push([a, b]); } return r; };
+const sinRatos = q => t => t - q.reduce((s, [a, b]) => s + Math.max(0, Math.min(t, b) - a), 0);
+function seVa(x, q) {
+  const r = q.find(([a, b]) => x.pos >= a - 1e-3 && x.pos < b - 1e-3); if (!r) return false;
+  return x.tipo === 'audio' ? fin(x) <= r[1] + 0.05 && x.dur < (r[1] - r[0]) * 0.6 : fin(x) - r[1] < Math.max(0.3, x.dur / 2);
+}
+const deEncima = () => S.p.items.filter(x => !pista(x.pista).principal && !pista(x.pista).bloqueada);
+// los clips de la principal que se van a borrar, y lo que se irá con ellos
+export function atados(l = elegidos()) {
+  const cl = l.filter(x => pista(x.pista).principal && !pista(x.pista).bloqueada), q = juntar(cl.map(x => [x.pos, fin(x)]));
+  return { q, van: cl.length ? deEncima().filter(x => !l.includes(x) && (cl.some(c => suyo(c, x)) || seVa(x, q))) : [] };
+}
+// lo que sigue se mueve con el vídeo al quitar el rato q
+function correr(q, salvo) {
+  const G = sinRatos(q), i0 = q[0][0];
+  for (const x of deEncima()) if (!salvo.has(x)) { const f = fin(x); if (x.pos >= i0 - 1e-3) { const p = G(x.pos); if (!esMedio(x)) x.dur = Math.max(Math.min(x.dur, 0.6), G(f) - p); x.pos = p; } else if (!esMedio(x) && f > i0) x.dur = Math.max(0.1, G(f) - x.pos); }
+  for (const m of S.p.marcas) m.t = G(m.t); if (S.p.rango) S.p.rango = { a: G(S.p.rango.a), b: G(S.p.rango.b) };
+}
+function recolocar(salvo) { for (const x of S.p.items) if (!salvo.has(x) && !(pista(x.pista).principal && S.p.seguido) && !libre(x.pista, x.pos, fin(x), new Set([x.id]))) x.pista = buscarPista(x, x.pos); }
 // quita lo que queda a un lado del cabezal ('izq' o 'der')
 export function recortar(lado) {
-  const l = bajoCabezal(); if (!l.length) return 0;
-  const t = S.t, pr = principal(), salta = lado === 'izq' && S.p.seguido && l.some(x => x.pista === pr.id) ? Math.min(...l.filter(x => x.pista === pr.id).map(x => x.pos)) : null;
+  let l = bajoCabezal(); if (!l.length) return 0;
+  const t = S.t, pr = principal(), c = S.p.seguido && l.find(x => x.pista === pr.id);
+  // en la principal: se quita ese rato del vídeo y lo de encima se corre con él. Sin nada elegido, la música no se corta
+  if (c) {
+    const q = [lado === 'izq' ? [c.pos, t] : [t, fin(c)]]; if (q[0][1] - q[0][0] < 0.03 || c.dur - (q[0][1] - q[0][0]) < 0.03) return 0;
+    if (!S.sel.has(c.id)) l = [c]; const a = q[0][0], sel = new Set(S.sel);
+    cambiar(() => {
+      const van = deEncima().filter(x => !l.includes(x) && !suyo(c, x) && seVa(x, q)), mas = l.filter(x => x !== c && !suyo(c, x)); S.p.items = S.p.items.filter(x => !van.includes(x)); S.p.marcas = S.p.marcas.filter(m => m.t <= a + 0.01 || m.t >= q[0][1] - 0.01);
+      for (const x of mas) { const b = cortarEn(x, t); if (!b) continue; if (lado === 'izq') { S.p.items.splice(S.p.items.indexOf(x), 1); b.id = x.id; } else S.p.items.splice(S.p.items.indexOf(b), 1); }
+      quitarRatos(c, q); S.sel = sel; S.t = lado === 'izq' ? a : t;
+    });
+    emite('sel'); return l.length;
+  }
   cambiar(() => {
     for (const x of l) {
       const b = cortarEn(x, t); if (!b) continue;
       if (lado === 'izq') { if (x.entra) b.entra = x.entra; S.p.items.splice(S.p.items.indexOf(x), 1); b.id = x.id; } else S.p.items.splice(S.p.items.indexOf(b), 1);
     }
   });
-  if (salta != null) S.t = salta;
+
   emite('sel'); return l.length;
 }
 export function borrar(cerrarHueco = false) {
   const l = elegidos().filter(x => !pista(x.pista).bloqueada); if (!l.length) return 0;
+  const { q, van } = atados(l); S.idos = van.length;
   cambiar(() => {
+    if (q.length) {
+      S.p.items = S.p.items.filter(x => !van.includes(x)); S.p.marcas = S.p.marcas.filter(m => !q.some(([a, b]) => m.t > a + 0.01 && m.t < b - 0.01));
+      if (S.p.seguido || cerrarHueco) correr(q, new Set(l));
+    }
     for (const x of l.sort((a, b) => b.pos - a.pos)) {
       S.p.items.splice(S.p.items.indexOf(x), 1);
       if (cerrarHueco) for (const y of S.p.items) if (y.pista === x.pista && y.pos >= x.pos) y.pos = Math.max(0, y.pos - x.dur);
     }
+    if (q.length) recolocar(new Set());
     S.sel.clear();
   });
   emite('sel'); return l.length;
 }
-export function copiar() { const l = elegidos(); if (l.length) S.copia = structuredClone(l); return l.length; }
+// conAtados (Ctrl+X): también lo que se irá con los clips, para que vuelva al pegar
+export function copiar(conAtados = false) { const l = elegidos(); if (conAtados) l.push(...atados(l).van); if (l.length) S.copia = structuredClone(l); return l.length; }
 export function pegar(t = S.t, l = S.copia) {
   if (!l?.length) return 0;
-  const t0 = Math.min(...l.map(x => x.pos)), ids = [];
+  const t0 = Math.min(...l.map(x => x.pos)), ids = [], enP = o => S.p.seguido && !!pista(o.pista)?.principal, clips = [], nuevos = new Set();
   cambiar(() => {
-    for (const o of [...l].sort((a, b) => a.pos - b.pos)) {
+    let sig = t;
+    // primero los clips de la principal (lo que venga detrás se corre con ellos) y luego lo de encima, cada cosa sobre su clip
+    for (const o of [...l].sort((a, b) => enP(b) - enP(a) || a.pos - b.pos)) {
       if (o.medio && !medio(o.medio)) continue;
       const it = structuredClone(o), pr = pista(o.pista); it.id = uid(); it.pos = t + o.pos - t0; it.pista = null;
-      if (pr?.principal && S.p.seguido) { it.pos = sitioPrincipal(it.pos, it); it.pista = pr.id; } else it.pista = buscarPista(it, it.pos, pr?.id);
-      S.p.items.push(it); ids.push(it.id); empaquetar();
+      if (enP(o)) {
+        it.pos = sitioPrincipal(clips.length ? sig : it.pos, it); it.pista = pr.id; S.p.items.push(it); empaquetar(); sig = fin(it); clips.push([o, it]);
+        for (const x of deEncima()) if (!nuevos.has(x) && x.pos >= it.pos - 1e-3 && !(x.tipo === 'audio' && x.pos < 0.05)) x.pos += it.dur; for (const m of S.p.marcas) if (m.t >= it.pos) m.t += it.dur;
+      } else {
+        const c = clips.find(([q]) => o.pos >= q.pos - 0.02 && o.pos < fin(q)); if (c) it.pos = Math.max(0, c[1].pos + o.pos - c[0].pos);
+        it.pista = buscarPista(it, it.pos, pr?.id); S.p.items.push(it);
+      }
+      nuevos.add(it); ids.push(it.id);
     }
+    empaquetar(); if (clips.length) recolocar(nuevos);
     S.sel = new Set(ids);
   });
   emite('sel'); return ids.length;
 }
 // quita de un clip los trozos q = [[a, b], ...] (segundos de la línea, en orden) y cierra los huecos. Si es de la principal, lo que va
 // encima (textos, subtítulos, efectos, marcas) se mueve con él; la música que ya venía sonando de antes se queda como está
-export function quitarTrozos(it, q) {
-  const pi = pista(it.pista), enP = pi.principal, i0 = it.pos, G = t => t - q.reduce((s, [a, b]) => s + Math.max(0, Math.min(t, b) - a), 0), cerca = (a, b) => Math.abs(a - b) < 0.02;
+export function quitarTrozos(it, q) { const r = cambiar(() => quitarRatos(it, q)); emite('sel'); return r; }
+function quitarRatos(it, q) {
+  const pi = pista(it.pista), enP = pi.principal, G = sinRatos(q);
   // su propio sonido, sacado a otra pista: se corta igual
-  const juntos = [it, ...S.p.items.filter(x => x !== it && enP && esMedio(x) && x.medio === it.medio && cerca(x.pos, it.pos) && cerca(x.dur, it.dur) && cerca(x.ini, it.ini) && cerca(x.vel, it.vel) && !pista(x.pista).bloqueada)], mios = new Set();
-  const r = cambiar(() => {
+  const juntos = [it, ...S.p.items.filter(x => x !== it && enP && suyo(it, x) && !pista(x.pista).bloqueada)], mios = new Set();
     for (const c of juntos) {
       let k = c; const entra = c.entra, id = c.id, l = [];
       for (const [a, b] of q) {
@@ -268,14 +317,10 @@ export function quitarTrozos(it, q) {
       l.forEach((x, i) => { if (i) x.fEntra = 0.01; if (i < l.length - 1) x.fSale = 0.01; mios.add(x); });   // sin chasquidos en los cortes
     }
     for (const x of S.p.items) {
-      if (mios.has(x)) { x.pos = G(x.pos); continue; } if (enP ? pista(x.pista).bloqueada : x.pista !== it.pista) continue;
-      const f = fin(x); if (x.pos >= i0 - 1e-3) { const p = G(x.pos); if (!esMedio(x)) x.dur = Math.max(Math.min(x.dur, 0.6), G(f) - p); x.pos = p; } else if (enP && !esMedio(x) && f > i0) x.dur = Math.max(0.1, G(f) - x.pos);
+      if (mios.has(x)) x.pos = G(x.pos); else if (x.pista === it.pista && !pi.bloqueada && x.pos >= it.pos - 1e-3) x.pos = G(x.pos);
     }
-    if (enP) { for (const m of S.p.marcas) m.t = G(m.t); if (S.p.rango) S.p.rango = { a: G(S.p.rango.a), b: G(S.p.rango.b) }; }
-    for (const x of S.p.items) if (!mios.has(x) && !(pista(x.pista).principal && S.p.seguido) && !libre(x.pista, x.pos, fin(x), new Set([x.id]))) x.pista = buscarPista(x, x.pos);
+    if (enP) correr(q, mios); recolocar(mios);
     S.sel = new Set([...mios].map(x => x.id)); S.t = G(S.t);
-  });
-  emite('sel'); return r;
 }
 // el trozo que se exporta (I = empieza aquí, O = acaba aquí). null = todo
 export function rangoDe(p = S.p) { const r = p.rango; if (!r) return null; const a = lim(r.a, 0, total(p)), b = lim(r.b, 0, total(p)); return b - a >= 0.1 ? { a, b } : null; }

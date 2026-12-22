@@ -236,15 +236,14 @@ namespace Exe
                     }
                 case "guardar":
                     {
-                        var r = RutaP(S("pid")); var tmp = r + ".tmp"; File.WriteAllText(tmp, S("json"), new UTF8Encoding(false));
-                        if (File.Exists(r)) File.Replace(tmp, r, null); else File.Move(tmp, r);
+                        var r = RutaP(S("pid")); Salvar(r, false); Escribir(r, S("json"));
                         if (S("mini") != "") File.WriteAllBytes(Path.ChangeExtension(r, ".jpg"), Convert.FromBase64String(S("mini")));
                         return true;
                     }
                 case "abrir":
                     {
                         var r = RutaP(S("pid")); if (!File.Exists(r)) throw new Aviso("ese proyecto ya no está");
-                        var json = File.ReadAllText(r); var ms = new List<object>();
+                        var ms = new List<object>(); object rec = null; if (LeerP(r) == null) rec = Rescatar(r); else Salvar(r, false); var json = File.ReadAllText(r);
                         foreach (var mo in D.Arr(D.Get(D.Dic(Js.DeserializeObject(json)), "medios")))
                         {
                             var m = D.Dic(mo); string mid = D.Str(D.Get(m, "id")), ruta = D.Str(D.Get(m, "ruta")) ?? ""; bool esta = File.Exists(ruta);
@@ -252,9 +251,15 @@ namespace Exe
                             ms.Add(new Dictionary<string, object> { ["id"] = mid, ["esta"] = esta, ["copia"] = esta && Copia(ruta) != null, ["separado"] = esta && Separado(ruta) });
                         }
                         File.SetLastWriteTime(r, DateTime.Now);   // el último abierto es el que vuelve la próxima vez
-                        return new Dictionary<string, object> { ["json"] = json, ["medios"] = ms };
+                        return new Dictionary<string, object> { ["json"] = json, ["medios"] = ms, ["recuperado"] = rec };
                     }
                 case "proyectos": return await Task.Run(() => ListaProyectos());
+                case "versiones": { var r = RutaP(S("pid")); return await Task.Run(() => (object)CopiasDe(r).Select(f => new { f, p = LeerP(f.FullName) }).Where(x => x.p != null).Select(x => new Dictionary<string, object> { ["id"] = x.f.Name, ["t"] = Ms(x.f.LastWriteTimeUtc), ["dur"] = Dura(x.p), ["n"] = D.Arr(D.Get(x.p, "items")).Length }).ToList()); }
+                case "volver":
+                    {
+                        var r = RutaP(S("pid")); var c = CopiasDe(r).FirstOrDefault(f => f.Name == S("copia")); if (c == null || LeerP(c.FullName) == null) throw new Aviso("esa copia ya no está");
+                        var txt = File.ReadAllText(c.FullName); Salvar(r, true); Escribir(r, txt); return true;
+                    }
                 case "copiarProyecto":
                     {
                         var r = RutaP(S("pid")); var p = D.Dic(Js.DeserializeObject(File.ReadAllText(r))); var nid = Guid.NewGuid().ToString("N").Substring(0, 12);
@@ -262,7 +267,10 @@ namespace Exe
                         if (File.Exists(Path.ChangeExtension(r, ".jpg"))) File.Copy(Path.ChangeExtension(r, ".jpg"), Path.ChangeExtension(RutaP(nid), ".jpg"));
                         return nid;
                     }
-                case "borrarProyecto": foreach (var e in new[] { ".json", ".jpg" }) File.Delete(Path.ChangeExtension(RutaP(S("pid")), e)); return true;   // los vídeos del usuario no se tocan
+                case "borrarProyecto":
+                    for (int i = 0; ; i++)   // la lista puede estar leyéndolo justo ahora
+                        try { foreach (var e in new[] { ".jpg", ".json" }) File.Delete(Path.ChangeExtension(RutaP(S("pid")), e)); if (Directory.Exists(DirCopias(RutaP(S("pid"))))) Directory.Delete(DirCopias(RutaP(S("pid"))), true); return true; }
+                        catch (IOException) when (i < 10) { await Task.Delay(100); }   // los vídeos del usuario no se tocan
                 case "expEmpezar": return ExpEmpezar(S("nombre"), S("carpeta"), S("ext"));
                 case "expFin": return await ExpFin(d);
                 case "expCancelar": Cancelar(); CerrarTrozos(true); return true;
@@ -288,15 +296,48 @@ namespace Exe
             lock (haciendo) fallan.Clear();
         }
         static string RutaP(string pid) => Regex.IsMatch(pid ?? "", @"^[\w-]{1,60}$") ? Path.Combine(Proyectos, pid + ".json") : throw new Exception("proyecto raro");
+        // --- copias de seguridad: proyectos\copias\<id>\<fecha>.json, una cada 5 minutos mientras se guarda, las 10 últimas ---
+        static double Ms(DateTime utc) => (utc - new DateTime(1970, 1, 1)).TotalMilliseconds;
+        static double Dura(Dictionary<string, object> p) => D.Arr(D.Get(p, "items")).Select(D.Dic).Select(i => D.Num(D.Get(i, "pos")) + D.Num(D.Get(i, "dur"))).DefaultIfEmpty(0).Max();
+        static string DirCopias(string r) => Path.Combine(Proyectos, "copias", Path.GetFileNameWithoutExtension(r));
+        static List<FileInfo> CopiasDe(string r) { var d = new DirectoryInfo(DirCopias(r)); return d.Exists ? d.GetFiles("*.json").OrderByDescending(f => f.LastWriteTimeUtc).ToList() : new List<FileInfo>(); }
+        // el proyecto, o null si el archivo está dañado (vacío, a medias, lleno de ceros...)
+        static Dictionary<string, object> LeerP(string r)
+        {
+            try { var p = Js.DeserializeObject(File.ReadAllText(r)) as Dictionary<string, object>; return p != null && new[] { "items", "pistas", "medios" }.All(k => D.Get(p, k) is object[]) ? p : null; }
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) { return null; }
+        }
+        // hasta que no está escrito del todo en el disco no sustituye al de antes (si se va la luz, queda uno entero)
+        static void Escribir(string r, string json)
+        {
+            var tmp = r + ".tmp"; using (var f = new FileStream(tmp, FileMode.Create)) { var b = new UTF8Encoding(false).GetBytes(json); f.Write(b, 0, b.Length); f.Flush(true); }
+            if (File.Exists(r)) File.Replace(tmp, r, null); else File.Move(tmp, r);
+        }
+        static void Salvar(string r, bool ya)
+        {
+            try
+            {
+                if (!File.Exists(r)) return; var l = CopiasDe(r); if (!ya && l.Count > 0 && Math.Abs((DateTime.UtcNow - l[0].LastWriteTimeUtc).TotalMinutes) < 5 || LeerP(r) == null) return;
+                Directory.CreateDirectory(DirCopias(r)); var c = Path.Combine(DirCopias(r), DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".json"); File.Copy(r, c, true); File.SetLastWriteTimeUtc(c, DateTime.UtcNow);
+                foreach (var f in CopiasDe(r).Skip(10)) f.Delete();
+            }
+            catch (Exception ex) { App.Log("editor copia de seguridad", ex); }   // sin copia, pero se guarda igual
+        }
+        // dañado: vuelve la última copia buena (el dañado se aparta, no se borra)
+        static object Rescatar(string r)
+        {
+            var c = CopiasDe(r).FirstOrDefault(f => LeerP(f.FullName) != null); if (c == null) throw new Aviso("ese proyecto se ha dañado y no hay ninguna copia");
+            File.Copy(r, Path.Combine(DirCopias(r), "danado.mal"), true); Escribir(r, File.ReadAllText(c.FullName)); return Ms(c.LastWriteTimeUtc);
+        }
         static object ListaProyectos()
         {
             var l = new List<object>();
             foreach (var f in new DirectoryInfo(Proyectos).GetFiles("*.json").OrderByDescending(x => x.LastWriteTime))
                 try
                 {
-                    var p = D.Dic(Js.DeserializeObject(File.ReadAllText(f.FullName))); var mini = Path.ChangeExtension(f.FullName, ".jpg");
-                    double dur = D.Arr(D.Get(p, "items")).Select(D.Dic).Select(i => D.Num(D.Get(i, "pos")) + D.Num(D.Get(i, "dur"))).DefaultIfEmpty(0).Max();
-                    l.Add(new Dictionary<string, object> { ["id"] = Path.GetFileNameWithoutExtension(f.Name), ["nombre"] = D.Str(D.Get(p, "nombre")), ["dur"] = dur, ["tocado"] = (f.LastWriteTimeUtc - new DateTime(1970, 1, 1)).TotalMilliseconds, ["mini"] = File.Exists(mini) ? Convert.ToBase64String(File.ReadAllBytes(mini)) : "" });
+                    var p = LeerP(f.FullName); var mini = Path.ChangeExtension(f.FullName, ".jpg"); string mal = ""; if (p == null) { p = CopiasDe(f.FullName).Select(x => LeerP(x.FullName)).FirstOrDefault(x => x != null); mal = p == null ? "si" : "copia"; }   // dañado: se enseña igual
+                    double dur = p == null ? 0 : Dura(p);
+                    l.Add(new Dictionary<string, object> { ["id"] = Path.GetFileNameWithoutExtension(f.Name), ["nombre"] = p == null ? "Proyecto dañado" : D.Str(D.Get(p, "nombre")), ["mal"] = mal, ["dur"] = dur, ["tocado"] = (f.LastWriteTimeUtc - new DateTime(1970, 1, 1)).TotalMilliseconds, ["mini"] = File.Exists(mini) ? Convert.ToBase64String(File.ReadAllBytes(mini)) : "" });
                 }
                 catch (Exception ex) { App.Log("editor proyecto " + f.Name, ex); }
             return l;

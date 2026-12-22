@@ -387,6 +387,57 @@ namespace Exe.Pruebas
         }
         static async Task<bool> Lista() { try { return await Jb("window.ED||document.querySelector('#caja h3')?.textContent"); } catch { return false; } }
 
+        // EXE_EDI_SOLO=fallos: lo que va encima sigue a su clip (borrar, Q, W, Ctrl+X/V), copias de seguridad de los proyectos y pestañas enteras (20 s)
+        static async Task Fallos()
+        {
+            foreach (var r in new[] { "movil.mp4", "musica.mp3" }) { EditorNuevo.Mostrar(C(r)); await Hasta($"ED.S.p.medios.some(m=>m.nombre==='{r}')"); }
+            // tres clips de 6, con un texto en cada uno, subtítulo al final del 1, música debajo de todo, un pitido corto en el 2 y una marca en el 3
+            await J(@"const {S,N,crear}=ED; window.M=n=>S.p.medios.find(m=>m.nombre.startsWith(n)); window.monta=()=>{ N.cambiar(()=>{S.p.items=[];S.p.marcas=[];delete S.p.rango;S.p.seguido=true;}); window.K=[0,1,2].map(()=>ED.anadirMedio(M('uno')).id);
+                N.cambiar(()=>{ window.TX=[1,8,13].map((t,i)=>{const x=crear('texto',{texto:'t'+i,pos:t,dur:2}); x.pista=N.buscarPista(x,t); S.p.items.push(x); return x.id;}); const m=crear('audio',{medio:M('musica').id,pos:0,dur:M('musica').dur}); m.pista=N.buscarPista(m,0); S.p.items.push(m); window.MU=m.id;
+                const p=crear('audio',{medio:M('musica').id,pos:9,dur:.5}); p.pista=N.buscarPista(p,9); S.p.items.push(p); window.PI=p.id; S.p.marcas=[{t:14,nota:''}]; }); N.elegir([]); }; window.P=id=>{const x=N.item(id);return x?+x.pos.toFixed(2):-1}; window.E=()=>JSON.stringify({k:K.map(P),t:TX.map(P),m:[P(MU),N.item(MU)?.ini],p:P(PI),ma:S.p.marcas.map(m=>+m.t.toFixed(2))}); monta();");
+            var d = await Jn("+ED.N.item(K[0]).dur.toFixed(3)"); L("   montaje (clip " + d + " s): " + await Js("E()")); await Foto("f1_montaje"); string ini = await Js("JSON.stringify(ED.S.p.items)");
+            bool Cerca(double a, double b) => Math.Abs(a - b) < 0.06; async Task<double> Po(string id) => await Jn($"P({id})");
+            await V.Js("document.querySelector('#linea').focus()");
+            await J("ED.N.elegir(K[0])"); await Tecla("Delete", "Delete", 46); L("   borrado el 1: " + await Js("E()"));
+            Ok(await Po("TX[0]") == -1, "borrar el clip 1: su texto se va con él"); Ok(Cerca(await Po("TX[1]"), 8 - d) && Cerca(await Po("TX[2]"), 13 - d) && Cerca(await Po("PI"), 9 - d) && Cerca(await Jn("ED.S.p.marcas[0].t"), 14 - d), "los demás textos, el sonido y la marca siguen a su clip"); Ok(await Po("MU") == 0, "la música se queda"); Ok(await Js("document.querySelector('#aviso').textContent") is string av && av.Contains("Ctrl+Z"), "y lo avisa"); await Foto("f2_borrado");
+            await Tecla("z", "KeyZ", 90, 2); Ok(await Js("JSON.stringify(ED.S.p.items)") == ini, "un solo Ctrl+Z lo deja todo como estaba");
+            await J("ED.N.elegir(K[1])"); await Tecla("Delete", "Delete", 46); Ok(await Po("TX[1]") == -1 && await Po("PI") == -1 && await Po("TX[0]") == 1 && Cerca(await Po("TX[2]"), 13 - d), "borrar el del medio: se van su texto y su sonido corto, el resto en su sitio " + await Js("E()"));
+            await J("monta();ED.N.pista(ED.N.item(TX[0]).pista).bloqueada=true;ED.N.elegir(K[0])"); await Tecla("Delete", "Delete", 46); Ok(await Po("TX[0]") == 1 && await Po("TX[1]") == 8, "con candado en la pista, los textos no se tocan");
+            await J("monta();ED.ORDENES.seguido();ED.N.elegir(K[0])"); await Tecla("Delete", "Delete", 46); Ok(await Po("TX[0]") == -1 && await Po("TX[1]") == 8, "sin SIN HUECOS: se va su texto y no se mueve nada");
+            await J("monta();ED.N.elegir([K[0],TX[0]])"); await Tecla("Delete", "Delete", 46); Ok(Cerca(await Po("TX[1]"), 8 - d), "clip y texto elegidos a la vez: no se corre dos veces");
+            await J("monta();ED.N.elegir(TX[0])"); await Tecla("Delete", "Delete", 46); Ok(await Po("K[1]") > 5 && await Po("TX[1]") == 8, "borrar solo un texto no mueve nada");
+            // Q y W
+            await J("monta();ED.M.ir(8.5,false)"); double md = await Jn("ED.N.item(MU).dur"), pk = await Po("K[1]"), q = 8.5 - pk; await Tecla("q", "KeyQ", 81); L("   Q en 8,5: " + await Js("E()"));
+            Ok(await Po("MU") == 0 && await Jn("ED.N.item(MU).ini") == 0 && await Jn("ED.N.item(MU).dur") == md, "Q sin nada elegido: la música ni se corta ni se mueve"); Ok(Cerca(await Po("K[2]"), 2 * d - q) && Cerca(await Po("TX[2]"), 13 - q) && Cerca(await Po("PI"), 9 - q), "y todo lo de después se corre lo mismo que el vídeo"); Ok(Cerca(await Jn("ED.S.t"), pk), "el cabezal va al corte"); Ok(Cerca(await Jn("ED.N.item(K[1]).ini"), q), "el clip empieza donde estaba el cabezal");
+            await Tecla("z", "KeyZ", 90, 2); Ok(Cerca(await Po("TX[2]"), 13) && Cerca(await Po("K[2]"), 2 * d), "un Ctrl+Z lo deshace");
+            await J("monta();ED.M.ir(2,false)"); await Tecla("w", "KeyW", 87); Ok(Cerca(await Po("K[1]"), 2) && Cerca(await Po("TX[1]"), 8 - (d - 2)) && await Jn("ED.N.item(MU).dur") == md, "W: igual con lo de después " + await Js("E()"));
+            await J("monta();const a=ED.N.separarSonido(ED.N.item(K[1]));window.SO=a.id;ED.N.elegir([]);ED.M.ir(8,false)"); await Tecla("q", "KeyQ", 81); Ok(await Jb("Math.abs(P(SO)-P(K[1]))<.03&&Math.abs(ED.N.item(SO).ini-ED.N.item(K[1]).ini)<.03&&Math.abs(ED.N.item(SO).dur-ED.N.item(K[1]).dur)<.03"), "Q con el sonido separado: siguen a la par"); await J("ED.N.elegir(K[1])"); await Tecla("Delete", "Delete", 46); Ok(await Po("SO") == -1, "y al borrar el clip se va su sonido");
+            await J("monta();ED.N.elegir(MU);ED.M.ir(2,false)"); await Tecla("q", "KeyQ", 81); Ok(await Po("MU") == 2 && await Po("K[1]") > 5, "Q con la música elegida: solo la música");
+            // cortar y pegar
+            await J("monta();ED.N.elegir(K[1]);ED.M.ir(0,false)"); await Tecla("x", "KeyX", 88, 2); Ok(await Po("TX[1]") == -1, "Ctrl+X se lleva el clip y su texto"); await Tecla("v", "KeyV", 86, 2);
+            var pg = await Js("JSON.stringify([...ED.S.p.items].filter(x=>x.tipo==='texto').sort((a,b)=>a.pos-b.pos).map(x=>[x.texto,+x.pos.toFixed(2)]))"); L("   Ctrl+V al principio: " + pg + " " + await Js("E()")); Ok(Cerca(await Jn("ED.S.p.items.find(x=>x.texto==='t1').pos"), 8 - d) && Cerca(await Po("TX[0]"), 1 + d) && Cerca(await Po("TX[2]"), 13), "Ctrl+V lo pone con su texto y corre los demás");
+            // copias de seguridad
+            await J("monta();ED.S.p.nombre='Mi peli';await ED.guardar()"); var pid = await Js("ED.S.p.id"); var dir = Path.Combine(Environment.GetEnvironmentVariable("EXE_EDI_DIR"), "proyectos"); var arch = Path.Combine(dir, pid + ".json"); var cop = Path.Combine(dir, "copias", pid);
+            if (Directory.Exists(cop)) foreach (var f in Directory.GetFiles(cop)) File.Delete(f); await J("await ED.guardar()"); await J("await ED.guardar()"); Ok(Directory.GetFiles(cop, "*.json").Length == 1, "al guardar se hace una copia (y no una cada vez)"); int cuantos = (int)await Jn("ED.S.p.items.length");
+            foreach (var f in Directory.GetFiles(cop)) File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddMinutes(-6)); await J("ED.N.cambiar(()=>{ED.S.p.items.pop()});await ED.guardar()"); await J("await ED.guardar()"); Ok(Directory.GetFiles(cop, "*.json").Length == 2, "a los 5 minutos, otra"); for (int i = 0; i < 14; i++) { var f = Directory.GetFiles(cop, "*.json")[0]; File.Copy(f, Path.Combine(cop, "vieja" + i + ".json")); File.SetLastWriteTimeUtc(Path.Combine(cop, "vieja" + i + ".json"), DateTime.UtcNow.AddHours(-2 - i)); }
+            foreach (var f in Directory.GetFiles(cop)) if (File.GetLastWriteTimeUtc(f) > DateTime.UtcNow.AddMinutes(-7)) File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddMinutes(-6)); await J("await ED.guardar()"); Ok(Directory.GetFiles(cop, "*.json").Length == 10, "se quedan las 10 últimas");
+            await J("await ED.proyectoNuevo();await ED.guardar()"); var bueno = File.ReadAllText(arch);
+            foreach (var (malo, como) in new[] { (new string('\0', 5000), "lleno de ceros"), (bueno.Substring(0, bueno.Length / 2), "a medias"), ("", "vacío") })
+            {
+                File.WriteAllText(arch, malo); await J("document.querySelector('#bProyectos').click()"); await Hasta("document.querySelector('#caja .proy')"); await Task.Delay(300); var li = await Js("document.querySelector('#caja').textContent"); Ok(li.Contains("Mi peli") && li.Contains("Se ha dañado"), $"proyecto {como}: sigue en la lista y lo dice"); if (malo == "") await Foto("f3_danado");
+                await J($"await ED.abrirProyecto('{pid}')"); Ok(await Js("ED.S.p.nombre") == "Mi peli" && await Jn("ED.S.p.items.length") >= cuantos - 1 && File.ReadAllText(arch).Contains("Mi peli"), "al abrirlo vuelve la última copia buena"); Ok((await Js("document.querySelector('#aviso').textContent")).Contains("copia buena"), "y lo avisa"); await J("await ED.proyectoNuevo()");
+            }
+            await J($"await ED.abrirProyecto('{pid}');document.querySelector('#bProyectos').click()"); await Hasta("document.querySelector('#caja .proy')"); await Task.Delay(300); await Foto("f4_proyectos"); await J("[...document.querySelectorAll('#caja .proy')].find(x=>x.textContent.includes('Mi peli')).querySelectorAll('button')[1].click()"); await Hasta("document.querySelector('#caja h3')?.textContent.includes('Versiones')"); await Task.Delay(200); await Foto("f5_versiones"); Ok(await Jn("document.querySelectorAll('#caja .proy').length") >= 9, "VERSIONES las enseña");
+            await J("ED.N.cambiar(()=>{ED.S.p.items=[]});const l=[...document.querySelectorAll('#caja .proy button')];l[l.length-1].click()"); Ok(await Hasta($"document.querySelector('#tapa').hidden&&ED.S.p.id==='{pid}'&&ED.S.p.items.length>5"), "VOLVER A ESTA la trae, aunque sea el proyecto abierto");
+            var solo = Path.Combine(dir, "roto1.json"); File.WriteAllText(solo, "{"); await J("document.querySelector('#bProyectos').click()"); await Hasta("document.querySelector('#caja .proy')"); await Task.Delay(300); Ok((await Js("document.querySelector('#caja').textContent")).Contains("no hay ninguna copia"), "uno dañado sin copias también se ve"); File.Delete(solo);
+            await J("await ED.proyectoNuevo()"); await J("const {S}=ED;document.querySelector('#bProyectos').click()"); await Hasta("document.querySelector('#caja .proy')"); await J("const x=[...document.querySelectorAll('#caja .proy')].find(x=>x.textContent.includes('Mi peli'));const b=[...x.querySelectorAll('button')].find(b=>b.textContent==='BORRAR');b.click();b.click()"); await Task.Delay(500); Ok(!File.Exists(arch) && !Directory.Exists(cop), "BORRAR se lleva también las copias"); await J("document.querySelector('#tapa').hidden=true");
+            // pestañas: ningún nombre cortado, en varias skins
+            foreach (var sk in new[] { "c00lgui", "SeaDrive", "Weathergirl", "Mikaela" })
+            {
+                App.Panel.AplicarSkin(sk); int t = Environment.TickCount; while (Environment.TickCount - t < 6000 && (App.Panel.SkinNombre != sk || App.Panel.Ocupado || App.Panel.IntroActiva)) await Task.Delay(100); await Task.Delay(500); await J("ED.verPest('subtitulos')"); await Task.Delay(150);
+                var mal = await Js("[...document.querySelectorAll('#pest button')].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const c=r.getBoundingClientRect(),q=b.getBoundingClientRect(),n=document.querySelector('#pest').getBoundingClientRect();return c.width>q.width+.5||q.right>n.right||q.bottom>n.bottom+1||c.height>q.height+1}).map(b=>b.textContent).concat([...document.querySelectorAll('#panel button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)).join(', ')"); Ok(mal == "", sk + ": las 11 pestañas y los botones de SUBTÍTULOS caben enteros " + mal); await Foto("f6_" + sk);
+            }
+        }
         static async Task Auto()
         {
             var parte = Environment.GetEnvironmentVariable("EXE_EDI_PARTE") ?? "sge"; Habla();
@@ -477,6 +528,7 @@ namespace Exe.Pruebas
 
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "fallos") { await Fallos(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "auto") { await Auto(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "motor") { await SinMotor(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "bajar") { await Bajar(); return; }
@@ -565,7 +617,7 @@ namespace Exe.Pruebas
                 Ok(await Jn("ED.S.p.items.length") == it0 + 1, "arrastrar un medio del panel a la línea lo pone"); int me0 = (int)await Jn("ED.S.p.medios.length"); File.Copy(C("foto #1.png"), C("soltada ñ.png"));
                 var dd = new JavaScriptSerializer().Serialize(new { items = new object[0], files = new[] { C("soltada ñ.png") }, dragOperationsMask = 1 }); foreach (var ty in new[] { "dragEnter", "dragOver", "drop" }) { await V.Cdp("Input.dispatchDragEvent", "{\"type\":\"" + ty + "\",\"x\":700,\"y\":" + N(ly + 60) + ",\"data\":" + dd + "}"); await Task.Delay(150); }
                 for (int i = 0; i < 30 && await Jn("ED.S.p.medios.length") == me0; i++) await Task.Delay(150); Ok(await Jn("ED.S.p.medios.length") == me0 + 1 && await Jn("ED.S.p.items.length") == it0 + 2, "soltar un archivo de Windows en la línea lo añade y lo pone");
-                int pi0 = (int)await Jn("ED.S.p.pistas.length"); await J("ED.N.cambiar(()=>{ED.S.p.items=ED.S.p.items.filter(i=>i.id!==VE)})"); Ok(await Jn("ED.S.p.pistas.length") == pi0 - 1, "una capa que se queda vacía desaparece"); await J("ED.N.deshacer()"); Ok(await Jn("ED.S.p.pistas.length") == pi0, "y vuelve al deshacer");
+                await J("ED.N.cambiar(()=>{ED.N.item(VE).pista=ED.N.nuevaPista('visual').id})"); int pi0 = (int)await Jn("ED.S.p.pistas.length"); await J("ED.N.cambiar(()=>{ED.S.p.items=ED.S.p.items.filter(i=>i.id!==VE)})"); Ok(await Jn("ED.S.p.pistas.length") == pi0 - 1, "una capa que se queda vacía desaparece"); await J("ED.N.deshacer()"); Ok(await Jn("ED.S.p.pistas.length") == pi0, "y vuelve al deshacer");
                 // 8 vídeos grandes a la vez
                 await J("ED.N.cambiar(()=>{ED.S.p.items=[];});ED.M.ir(0,false)"); for (int i = 0; i < 8; i++) { File.Copy(C("grande.mp4"), C($"g{i}.mp4")); int n = (int)await Jn("ED.S.p.medios.length"); EditorNuevo.Mostrar(C($"g{i}.mp4")); for (int q = 0; q < 60 && await Jn("ED.S.p.medios.length") == n; q++) await Task.Delay(150); }
                 await Task.Delay(300); await J("const {N,S}=ED;N.cambiar(()=>{S.p.items.forEach((x,i)=>{x.pista=N.nuevaPista('visual').id;x.pos=0;x.esc=.33;x.x=(i%3-1)*640;x.y=(Math.floor(i/3)-1)*360;});});N.elegir([]);ED.M.ir(10,false)"); t0 = Environment.TickCount;
