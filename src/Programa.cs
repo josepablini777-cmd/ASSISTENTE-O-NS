@@ -25,8 +25,10 @@ namespace Exe
             Torrent.AlArrancar();      // torrents a medias: siguen bajando
             Drivers.AlArrancar();      // si "instalar solos" ha puesto drivers nuevos, lo dice
             Voz.Arrancar();            // Ctrl+Alt+V (y la palabra mágica si está puesta)
+            Clips.AlArrancar();        // si los clips están activados, empieza a mirar si juegas
+            JuegosGratis.AlArrancar(); // mira si regalan juegos (al minuto y cada 6 horas)
             var ctx = new ApplicationContext();
-            p.FormClosed += (s, e) => { Voz.Parar(); try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };
+            p.FormClosed += (s, e) => { Voz.Parar(); try { Clips.CerrarTodo(); JuegosGratis.CerrarTodo(); } catch (Exception ex) { App.Log("clips salir", ex); } try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };
             Application.Run(ctx);
         }
 

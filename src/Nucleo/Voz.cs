@@ -427,6 +427,9 @@ namespace Exe
             O("Herramientas", "abre los torrents", s => Herr("torrent"), "abre los torrents", "abre torrents", "abre el torrent", "torrents");
             O("Herramientas", "abre los drivers", s => Herr("drivers"), "abre los drivers", "abre drivers", "abre los controladores", "drivers y actualizaciones", "abre las actualizaciones");
             O("Herramientas", "abre mis navegadores", s => Herr("navegadores"), "abre mis navegadores", "abre los navegadores", "mis navegadores", "mis cuentas", "abre mis cuentas");
+            O("Herramientas", "clipéalo» · «guarda el clip", s => _ = Clips.Guardar(), "clipéalo", "clipea", "guarda el clip", "guarda clip", "haz un clip");
+            O("Herramientas", "abre los clips» · «juegos gratis", s => Herr("clips"), "abre los clips", "abre clips", "mis clips");
+            O("Herramientas", null, s => Herr("juegos"), "juegos gratis", "abre juegos gratis", "abre los juegos gratis", "qué juegos regalan");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
             O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");
             O("Herramientas", "abre el taller» · «abre el editor", s => Herr("taller"), "abre el taller");

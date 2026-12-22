@@ -22,12 +22,12 @@ namespace Exe
         public int AngelaDia = 1;          // día de Lobotomy Corporation en la skin de Angela
         public string DscCarpeta = ""; public string DscModo = "video"; public string DscCalidad = "max"; public string DscKbps = "0";
         public string MusCarpeta = ""; public int MusVolumen = 70; public bool MusAleatorio = false; public string MusRepetir = "todas"; public string MusUltCarpeta = ""; public int MusFundido = 6; public bool MusIgualar = true;
-        public string TalModo = "comprimir"; public int TalTam = 10; public string TalGif = "normal"; public string TalZip = "zip"; public int TalTrozo = 0;
+        public string TalModo = "comprimir"; public int TalTam = 20; public string TalGif = "normal"; public string TalZip = "zip"; public int TalTrozo = 0;
         public string FonArchivo = ""; public bool FonActivo = false; public string FonModo = "cubrir"; public int FonVelocidad = 100; public bool FonPausar = true; public string FonRecientes = "";
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0;
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
@@ -40,6 +40,9 @@ namespace Exe
         public double SentadoTam = 1;      // tamaño del personaje de la barra (0.7 / 1 / 1.4)
         public bool SentadoAsoma = true;   // si una ventana ocupa su sitio, asoma la cabeza (si no, se esconde del todo)
         public bool SentadoHuye = false;   // asomado, se esconde si acercas el ratón (de serie no: no se podría coger)
+        // clips (¡clipéalo!): apagado de serie; ClipSiempre = toda la pantalla, y no solo el juego; ClipCalidad = 720 / 1080 / original
+        public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G";
+        public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");
@@ -94,6 +97,8 @@ namespace Exe
             new BotonDef("Música", "c00lgui:musica"),
             new BotonDef("Taller", "c00lgui:taller"),
             new BotonDef("Editor", "c00lgui:editor"),
+            new BotonDef("Clips", "c00lgui:clips"),
+            new BotonDef("Juegos gratis", "c00lgui:juegos"),
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
             new BotonDef("Drivers", "c00lgui:drivers"),
@@ -122,7 +127,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 5)
+            if (App.Aj != null && App.Aj.BotonesV < 6)
             {
                 if (File.Exists(Archivo))
                 {
@@ -155,9 +160,14 @@ namespace Exe
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:youtube");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Mis navegadores", "c00lgui:navegadores"));
                     }
+                    if (App.Aj.BotonesV < 6)
+                    {
+                        int i = l0.FindIndex(b => b.Abrir == "c00lgui:editor"); if (i < 0) i = l0.Count - 1;
+                        foreach (var (n, a) in new[] { ("Clips", "c00lgui:clips"), ("Juegos gratis", "c00lgui:juegos") }) if (!l0.Any(b => b.Abrir == a)) l0.Insert(++i, new BotonDef(n, a));
+                    }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 5; App.Aj.Guardar();
+                App.Aj.BotonesV = 6; App.Aj.Guardar();
             }
             return l0;
         }

@@ -159,6 +159,10 @@ namespace Exe
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
             m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
             m.Items.Add("Editor", null, (s, e) => Seguro(() => EditorNuevo.Mostrar()));
+            var clip = new ToolStripMenuItem("Guardar clip", null, (s, e) => Seguro(() => _ = Clips.Guardar())); m.Items.Add(clip);
+            m.Opening += (s, e) => { clip.Visible = App.Aj.ClipActivo; clip.Text = "Guardar clip (los últimos " + App.Aj.ClipSeg + " s)"; };
+            m.Items.Add("Clips", null, (s, e) => Seguro(Clips.Mostrar));
+            m.Items.Add("Juegos gratis", null, (s, e) => Seguro(JuegosGratis.Mostrar));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
             m.Items.Add("Browser integrado (YouTube sin anuncios)", null, (s, e) => Seguro(YouTube.Mostrar));

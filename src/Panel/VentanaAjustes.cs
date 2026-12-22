@@ -104,6 +104,7 @@ namespace Exe
             Elegir("Frases que dice solo", "Charla", new[] { "Muchas", "Normal", "Pocas", "Nunca" }, new object[] { "mucha", "normal", "poca", "nunca" });
             Casilla("Discusiones con invitados", "Invitados", "A veces viene otro personaje a charlar");
             Casilla("Intros al cambiar de skin", "Intros", "La animación de entrada de cada personaje");
+            Casilla("Avisarme cuando regalen un juego", "JuegosAviso", "Epic, Steam y GOG. Lo dice el personaje, con un botón para cogerlo");
             Casilla("Modo seguro (epilepsia)", "Epilepsia", "Sin destellos ni temblores. También quita las intros");
             Botones2(($"Skins archivadas ({App.Archivadas.Count})...", () => MostrarArchivadas()));
         }

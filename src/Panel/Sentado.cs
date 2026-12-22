@@ -149,7 +149,7 @@ namespace Exe
             if (!SeVe || !Decir(t)) return false;
             Despertar(false);
             var m = t.ToLowerInvariant();
-            if (new[] { "terminad", "descargad", "listo", "exportad", "extraíd", "separad" }.Any(m.Contains) && !new[] { "sospechoso", "error", "fallo", "no se ha" }.Any(m.Contains))
+            if (new[] { "terminad", "descargad", "listo", "exportad", "extraíd", "separad", "gratis" }.Any(m.Contains) && !new[] { "sospechoso", "error", "fallo", "no se ha" }.Any(m.Contains))
             {
                 finFeliz = Ahora + 2600; Saltar(46);
                 for (int i = 0; i < 7; i++) Flotar("★", (azar.NextDouble() - 0.5) * AnchoSprite, -AltoSprite * (0.4 + azar.NextDouble() * 0.5), (azar.NextDouble() - 0.5) * 160, -90 - azar.Next(70), 1100, 17, Color.FromArgb(255, 205, 40), i * 70);
@@ -464,9 +464,11 @@ namespace Exe
         }
 
         // "" = no hay nada a pantalla completa en la pantalla principal; "video" o "juego"
-        static readonly HashSet<string> deVideo = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        internal static readonly HashSet<string> DeVideo = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "msedgewebview2", "vlc", "mpv", "mpc-hc", "mpc-hc64", "mpc-be64", "PotPlayerMini64", "Microsoft.Media.Player", "Video.UI", "wmplayer", "Netflix", "ApplicationFrameHost", "POWERPNT", "PhotosApp", "Photos" };
         static IntPtr ultimaFg; static string ultimaClase = "";
+        /// lo mismo, para otros (los avisos de juegos gratis esperan)
+        public static string Completa() => PantallaCompleta();
         static string PantallaCompleta()
         {
             if (Prueba) return PruebaCompleta;
@@ -484,7 +486,7 @@ namespace Exe
                 {
                     ultimaFg = fg; GetWindowThreadProcessId(fg, out int pid);
                     using (var yo = Process.GetCurrentProcess()) using (var p = Process.GetProcessById(pid))
-                        ultimaClase = pid == yo.Id || deVideo.Contains(p.ProcessName) ? "video" : "juego";
+                        ultimaClase = pid == yo.Id || DeVideo.Contains(p.ProcessName) ? "video" : "juego";
                 }
                 return ultimaClase;
             }

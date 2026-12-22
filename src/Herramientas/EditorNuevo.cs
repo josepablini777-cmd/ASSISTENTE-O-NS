@@ -67,7 +67,7 @@ namespace Exe
                 {
                     if (Ventana.WindowState == FormWindowState.Minimized) Ventana.WindowState = FormWindowState.Normal;
                     Ventana.Show(); Ventana.Activate();
-                    if (!string.IsNullOrEmpty(ruta)) { if (listo) Enviar("medios", await Registrar(new[] { ruta })); else pendientes = new[] { ruta }; }
+                    if (!string.IsNullOrEmpty(ruta)) { if (listo) Enviar("medios", await Registrar(new[] { ruta })); else pendientes = pendientes.Concat(new[] { ruta }).ToArray(); }
                     return;
                 }
                 listo = false; pendientes = string.IsNullOrEmpty(ruta) ? new string[0] : new[] { ruta };

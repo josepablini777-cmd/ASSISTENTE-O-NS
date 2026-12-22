@@ -2,7 +2,7 @@
 // Port de la sección "TALLER DE ARCHIVOS" de c00lgui.ps1 (Tal-*, IA del taller: Ia-*, $IaKits, $IaInstalador, $IaTrabajador).
 // Ventana propia con la estética de c00lgui (como el descargador: HBoton, TC/TCL y Tema.Nombre).
 // Lo que en muchas webs cobran, gratis y sin subir nada: todo lo hace ffmpeg (Motor.Ff).
-//   COMPRIMIR  vídeo a 10/25/50/100 MB (Discord gratis = 10 MB): x264 a dos pasadas con la tasa sacada de la duración;
+//   COMPRIMIR  vídeo a 10/20/50/100 MB (Discord gratis = 20 MB desde agosto de 2026): x264 a dos pasadas con la tasa sacada de la duración;
 //              si la tasa sale baja, baja la resolución y los fps. Audio: MP3 con la tasa que quepa.
 //   CONVERTIR  vídeo (MP4, MKV, WEBM, MOV, MP3, WAV), audio (MP3, WAV, FLAC, M4A, OGG), imagen (PNG, JPG, WEBP, ICO, BMP).
 //              A MP4/MOV/MKV se copia sin recodificar cuando se puede (al instante y sin perder calidad).
@@ -580,7 +580,7 @@ namespace Exe
             Log(string.Format("hecho en {0:0.0} s: {1}  ({2})", seg, Path.GetFileName(t.Salida), Util.Tam(tam)));
             if (App.Aj.TalModo == "zip" && antes > 0 && tam > 0) Log(string.Format("antes {0}  →  ahora {1}", Util.Tam(antes), Util.Tam(tam)), "oscuro");
             if (App.Aj.TalModo == "comprimir" && antes > 0) Log(string.Format("antes {0}  →  ahora {1}  (−{2:0} %)", Util.Tam(antes), Util.Tam(tam), 100 - 100.0 * tam / antes), "oscuro");
-            if (App.Aj.TalModo == "gif" && tam > 10000000) Log("Pesa más de 10 MB: para Discord gratis prueba LIGERO o un trozo más corto.", "gris");
+            if (App.Aj.TalModo == "gif" && tam > 20000000) Log("Pesa más de 20 MB: para Discord gratis prueba LIGERO o un trozo más corto.", "gris");
             PintarEstado(); Glitch(700);
             Gratis.Avisar(App.Aj.TalModo == "extraer" ? "Extraído en la carpeta " + Path.GetFileName(t.Salida) : "Listo: " + Path.GetFileName(t.Salida));
         }
@@ -845,7 +845,7 @@ namespace Exe
             }
             // opciones: tamaño (comprimir), formato (convertir), trozo (recortar y GIF), calidad (GIF)
             xs = 84;
-            foreach (var mb in new[] { 10, 25, 50, 100 })
+            foreach (var mb in new[] { 10, 20, 50, 100 })
             {
                 var b = HBoton.Nuevo(mb + " MB", xs, 192, 66, 28, () => { App.Aj.TalTam = mb; App.Aj.Guardar(); PintarEstado(); }); b.Name = mb.ToString();
                 btnTam.Add(b); xs += 72;
@@ -978,7 +978,7 @@ namespace Exe
                 {
                     case "comprimir":
                         g.DrawString("TAMAÑO", fe, br, 14, 199);
-                        g.DrawString("Discord gratis: 10 MB", fp, gris, 376, 194); g.DrawString("sale en MP4", fp, gris, 376, 207);
+                        g.DrawString("Discord gratis: 20 MB", fp, gris, 376, 194); g.DrawString("sale en MP4", fp, gris, 376, 207);
                         break;
                     case "convertir":
                         g.DrawString("A", fe, br, 14, 199);

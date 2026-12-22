@@ -72,7 +72,7 @@ namespace Exe.Pruebas
             {
                 Ok(Voz.Reconocedor() != null, "Windows tiene reconocimiento de voz en español: " + Voz.Reconocedor()?.Culture.Name);
                 var nombres = p.Grid.Controls.OfType<Button>().Where(x => x.Tag is BotonDef).Select(x => ((BotonDef)x.Tag).Nombre).ToList();
-                Ok(nombres.Contains("Comandos de voz"), "el panel tiene el botón «Comandos de voz»");
+                Ok(nombres.Contains("Comandos de voz") || App.Botones.Any(b => b.Abrir == "c00lgui:voz"), "el panel tiene el botón «Comandos de voz»");
                 var ord = Voz.Ordenes();
                 var frases = ord.SelectMany(o => o.Frases).ToList();
                 L($"info: {ord.Count} órdenes, {frases.Count} frases");

@@ -47,6 +47,8 @@ namespace Exe
                 case "voz": VozVentana.Mostrar(); return "Comandos de voz: pulsa " + Voz.Tecla + " (o ESCUCHAR AHORA) y dime una orden. Ahí tienes la lista.";
                 case "youtube": YouTube.Mostrar(ruta); return "Browser integrado: YouTube sin anuncios. Busca arriba o pega un enlace y pulsa Enter.";
                 case "navegadores": Navegadores.Mostrar(); return "Mis navegadores: elige un perfil y lo abro en tu navegador, ya con tu cuenta iniciada.";
+                case "clips": Clips.Mostrar(); return App.Aj.ClipActivo ? "Clips: pulsa " + App.Aj.ClipTecla + " jugando y guardo lo que acaba de pasar." : "Clips: actívalo, y cuando pase algo bueno jugando pulsas una tecla y lo guardo.";
+                case "juegos": JuegosGratis.Mostrar(); return "Juegos gratis: lo que regalan ahora en Epic, Steam y GOG.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
         }
@@ -68,6 +70,8 @@ namespace Exe
                 (() => Torrent.Ventana, Torrent.Mostrar),
                 (() => Drivers.Ventana, Drivers.Mostrar),
                 (() => Navegadores.Ventana, Navegadores.Mostrar),
+                (() => Clips.Ventana, Clips.Mostrar),
+                (() => JuegosGratis.Ventana, JuegosGratis.Mostrar),
             };
             foreach (var (ventana, mostrar) in lista)
             {
@@ -91,7 +95,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Extensiones.CerrarTodo, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo })
+            foreach (var a in new Action[] { Extensiones.CerrarTodo, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
