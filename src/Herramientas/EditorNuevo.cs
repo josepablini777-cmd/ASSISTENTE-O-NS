@@ -390,8 +390,17 @@ namespace Exe
             EdiIa.Escribir();
             if (!EdiIa.Lista())
             {
+                if (EdiIa.Instalando || Taller.InstalandoKit != null) throw new Aviso("la IA ya se está instalando (Ajustes > Descargas): espera a que acabe");
+                EdiIa.Instalando = true;
+                try
+                {
                 await Largo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe"),
                     new List<string> { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", EdiIa.Instalador, "-Dir", EdiIa.Dir, "-Paquetes", EdiIa.Paquetes, "-Modelos", EdiIa.Modelos, "-Marca", "voz.ok" }, 0, $"primera vez: bajando la IA (~{EdiIa.Mb} MB, solo una vez)…");
+                    Taller.IaRota = false;   // el instalador la ha probado
+                }
+                catch (Aviso) { throw; }
+                catch (Exception ex) { App.Log("editor IA", ex); throw new Aviso("no se ha podido instalar la IA: " + Taller.ExplicarIa(ex.Message.Split(new[] { " | " }, StringSplitOptions.None))); }
+                finally { EdiIa.Instalando = false; }
                 if (!EdiIa.Lista()) throw new Aviso("no se ha podido instalar la IA. ¿Hay internet?");
             }
             string b = Base(r), v = b + "_voz.wav", m = b + "_musica.wav", tv = b + "_v.tmp.wav", tm = b + "_m.tmp.wav";

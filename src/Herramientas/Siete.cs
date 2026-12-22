@@ -7,8 +7,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
-using System.Security.Cryptography;
+
+
 using System.Threading.Tasks;
 
 namespace Exe
@@ -22,7 +22,7 @@ namespace Exe
         {
             get
             {
-                if (File.Exists(Propio) && File.Exists(Path.Combine(Dir, "7z.dll"))) return Propio;
+                if (File.Exists(Propio) && File.Exists(Path.Combine(Dir, "7z.dll")) && !Motor.Roto(Propio)) return Propio;
                 foreach (var pf in new[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramW6432"), Environment.GetEnvironmentVariable("ProgramFiles(x86)") })
                 {
                     if (string.IsNullOrEmpty(pf)) continue;
@@ -51,28 +51,22 @@ namespace Exe
             ("7z2606-x64.exe", "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec"),
         };
         public static bool Instalando { get; private set; }
+        public static string UltimoError { get; private set; } = "";
 
         /// baja 7-Zip a herramientas\7zip. estado = textos para enseñar; fin(true) si ha ido bien
         public static async void Instalar(Action<string> estado, Action<bool> fin)
         {
             if (Instalando) return;
-            Instalando = true;
+            Instalando = true; UltimoError = "";
             bool ok = false;
             try
             {
                 Directory.CreateDirectory(Dir);
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-                using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) })
+                foreach (var (nombre, sha) in Piezas)
                 {
-                    foreach (var (nombre, sha) in Piezas)
-                    {
-                        estado?.Invoke($"bajando {nombre} de GitHub...");
-                        var bytes = await http.GetByteArrayAsync(Base + nombre);
-                        string huella;
-                        using (var s = SHA256.Create()) huella = BitConverter.ToString(s.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
-                        if (huella != sha) { estado?.Invoke($"{nombre}: la huella no coincide. No se instala (por seguridad)."); return; }
-                        File.WriteAllBytes(Path.Combine(Dir, nombre), bytes);
-                    }
+                    estado?.Invoke($"bajando {nombre} de GitHub...");
+                    File.WriteAllBytes(Path.Combine(Dir, nombre), await Red.Bajar(Base + nombre, sha));
                 }
                 estado?.Invoke("sacando 7z.exe del instalador...");
                 string r7 = Path.Combine(Dir, "7zr.exe"), ins = Path.Combine(Dir, Piezas[1].Nombre);
@@ -81,12 +75,18 @@ namespace Exe
                     var psi = new ProcessStartInfo(r7, Util.Args(new[] { "x", ins, "-o" + Dir, "7z.exe", "7z.dll", "-y" })) { UseShellExecute = false, CreateNoWindow = true };
                     using (var p = Process.Start(psi)) { p.WaitForExit(60000); return p.HasExited ? p.ExitCode : -1; }
                 });
-                try { File.Delete(r7); File.Delete(ins); } catch { }
-                ok = cod == 0 && File.Exists(Propio);
-                if (!ok) estado?.Invoke("No se ha podido sacar 7z.exe del instalador.");
+                Motor.PonerRoto(Propio, false);
+                ok = cod == 0 && File.Exists(Propio) && File.Exists(Path.Combine(Dir, "7z.dll"));
+                if (!ok) { UltimoError = "No se ha podido sacar 7z.exe del instalador (¿el antivirus?)."; estado?.Invoke(UltimoError); }
             }
-            catch (Exception ex) { App.Log("7-Zip instalar", ex); estado?.Invoke("No se ha podido bajar 7-Zip: " + ex.Message); }
-            finally { Instalando = false; try { fin?.Invoke(ok); } catch (Exception ex) { App.Log("7-Zip fin", ex); } }
+            catch (Exception ex) { App.Log("7-Zip instalar", ex); UltimoError = "No se ha podido bajar 7-Zip: " + Red.Explicar(ex); estado?.Invoke(UltimoError); }
+            finally
+            {
+                Instalando = false;
+                foreach (var (nombre, _) in Piezas) try { File.Delete(Path.Combine(Dir, nombre)); } catch { }
+                if (!ok) try { Borrar(); } catch { }   // nada a medias
+                try { fin?.Invoke(ok); } catch (Exception ex) { App.Log("7-Zip fin", ex); }
+            }
         }
 
         /// borra el 7-Zip propio (el del PC no se toca)

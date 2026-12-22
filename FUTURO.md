@@ -92,7 +92,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 | ⬜ **Lista central de acciones**: cada cosa que hace el panel (abrir un botón, descargar, comprimir, cambiar de skin, saltar intro…) es una "acción" con nombre, que se puede llamar desde cualquier sitio | #3 contar usos, #4 menú del icono, #11 voz, #14 IA/MCP |
 | ✅ **El programa puede vivir sin ventana** (la ventana se abre y se cierra, el programa sigue) | #4 segundo plano, #9 personaje en la barra |
 | ✅ **Las intros no bloquean la ventana** (capa encima que deja arrastrar) | #5 mover durante las intros |
-| ◐ **Extensiones** (hecho: Ajustes → Descargas con ver, bajar y borrar; falta: Actualizar, versión, espacio total y Actualizar todo): cada herramienta (descargador, taller, IA, editor, 7-Zip, escáner, asset ripper…) es una pieza que se instala y se quita. Ajustes → **Descargas** las lista todas | lite, #6, #7, #15, menos espacio |
+| ✅ **Extensiones** (hecho el 22/12/2026: Ajustes → Descargas con bajar, cancelar, reparar, borrar, actualizar yt-dlp, versión, espacio total y "Bajar todo lo que falta"): cada herramienta (descargador, taller, IA, editor, 7-Zip, escáner, asset ripper…) es una pieza que se instala y se quita. Ajustes → **Descargas** las lista todas | lite, #6, #7, #15, menos espacio |
 | ✅ **Ajustes nuevos sin romper los viejos** (`ajustes.txt` compatible con la versión de PowerShell) | todos |
 | ✅ Pasar **Iniciar con Windows** (ya existe) | #1 |
 

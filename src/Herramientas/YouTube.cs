@@ -30,6 +30,9 @@ namespace Exe
         public const string Inicio = "https://www.youtube.com/";
         public static Form Ventana;
         public static YtVista Vista;
+        // también se cambian desde Ajustes > Voz y YouTube
+        public static void PonerUblock(bool si) { App.Aj.YtUblock = si; App.Aj.Guardar(); if (Vista != null) _ = Vista.UBlockSiNo(si); }
+        public static void PonerLigero(bool si) { App.Aj.YtH264 = si; App.Aj.Guardar(); if (Vista != null) _ = Vista.CambiarScript(); }
         public static string Estado = "";        // línea de uBlock (bajando, actualizado, error...)
         public static string Problema = "";      // si no se puede abrir (faltan cosas): se dibuja en medio
         static Control cuerpo;
@@ -335,13 +338,13 @@ namespace Exe
             Titulo("PROTECCIÓN (la de c00lgui siempre va)");
             Op("Usar también uBlock Origin Lite (recomendado)", App.Aj.YtUblock,
                 "La protección principal. Si alguna cosa de YouTube va rara, quítala un momento: la de c00lgui sigue quitando anuncios.",
-                () => { App.Aj.YtUblock = !App.Aj.YtUblock; App.Aj.Guardar(); if (Vista != null) _ = Vista.UBlockSiNo(App.Aj.YtUblock); });
+                () => PonerUblock(!App.Aj.YtUblock));
             Op("Actualizar uBlock ahora", false, "c00lgui ya lo mira solo cada semana. Esto lo mira ya.", () => _ = BajarUBlock(UBlockLocal() != null));
             m.Items.Add(new ToolStripSeparator());
             Titulo("VÍDEO");
             Op("Vídeo ligero, para PCs viejos o portátiles", App.Aj.YtH264,
                 "Pide los vídeos en H.264: el PC trabaja menos y gasta menos batería. Máximo 1080p.",
-                () => { App.Aj.YtH264 = !App.Aj.YtH264; App.Aj.Guardar(); if (Vista != null) _ = Vista.CambiarScript(); });
+                () => PonerLigero(!App.Aj.YtH264));
             Op("Pausar el vídeo al minimizar", App.Aj.YtPausar,
                 "Sin marcar, sigue sonando minimizado (va bien para escuchar música).",
                 () => { App.Aj.YtPausar = !App.Aj.YtPausar; App.Aj.Guardar(); });

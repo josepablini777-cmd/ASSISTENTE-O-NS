@@ -44,15 +44,18 @@ namespace Exe
         public const int Mb = 140;
         public const string Modelo = "Kim_Vocal_2.onnx";
         public const string Modelos = "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx|fa29b9d118ba4ad14a000254a60114b8|Kim_Vocal_2.onnx|64";
-        public static string Python { get { var p = Path.Combine(Dir, @"venv\Scripts\python.exe"); return File.Exists(p) ? p : ""; } }
+        public static string Python => Taller.IaPython();
         public static string Instalador => Path.Combine(Path.GetTempPath(), "c00lgui_ia_instalar.ps1");
         public static string Trabajador => Path.Combine(Dir, "c00lgui_ia.py");
-        public static bool Lista() => Python != "" && File.Exists(Path.Combine(Dir, "voz.ok")) && File.Exists(Path.Combine(Dir, "modelos", Modelo));
+        public static bool Lista() => Taller.KitListo("voz");   // una sola respuesta para todos: Taller, Editor y Ajustes > Descargas
+        /// la está instalando un editor (el nuevo o el clásico): que no se instale a la vez desde Ajustes > Descargas
+        public static bool Instalando { get => enNuevo || Editor.E?.Trabajo?.StartsWith("INSTALANDO IA") == true; set => enNuevo = value; }
+        static bool enNuevo;
         // escribe los dos scripts (solo si han cambiado)
         public static void Escribir()
         {
             Directory.CreateDirectory(Dir);
-            Poner(Instalador, InstaladorTxt.Replace("\n", "\r\n"), new UTF8Encoding(true));
+            Poner(Instalador, Taller.IaInstalador.Replace("\r\n", "\n").Replace("\n", "\r\n"), new UTF8Encoding(true));
             Poner(Trabajador, TrabajadorTxt.Replace("\n", "\r\n"), new UTF8Encoding(false));
         }
         static void Poner(string ruta, string txt, Encoding enc)
@@ -60,80 +63,6 @@ namespace Exe
             try { if (File.Exists(ruta) && File.ReadAllText(ruta).Replace("\r\n", "\n") == txt.Replace("\r\n", "\n")) return; } catch { }
             File.WriteAllText(ruta, txt, enc);
         }
-        const string InstaladorTxt = @"param($Dir, $Paquetes, $Modelos, $Marca)
-$ErrorActionPreference = 'Stop'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-function Dime($pct, $txt) { [Console]::Out.WriteLine('C00LIA|' + ([string][Math]::Round($pct, 3)).Replace(',', '.') + '|' + $txt); [Console]::Out.Flush() }
-function Apunta($txt) { [Console]::Out.WriteLine('C00LLOG|' + $txt); [Console]::Out.Flush() }
-function Bajar($url, $dest, $p0, $p1, $txt) {
-    $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = 'c00lgui'; $req.AllowAutoRedirect = $true
-    $res = $req.GetResponse(); $tot = $res.ContentLength
-    $in = $res.GetResponseStream(); $out = [IO.File]::Create($dest)
-    $buf = New-Object byte[] 262144; $got = 0; $ult = -1
-    try {
-        while (($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
-            $out.Write($buf, 0, $n); $got += $n
-            if ($tot -gt 0) { $q = [int](100 * $got / $tot); if ($q -ne $ult) { $ult = $q; Dime ($p0 + ($p1 - $p0) * $got / $tot) ('{0}  {1} / {2} MB' -f $txt, [int]($got / 1MB), [int]($tot / 1MB)) } }
-        }
-    } finally { $out.Close(); $in.Close(); $res.Close() }
-}
-function Correr($exe, $argumentos) {
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $exe; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
-    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
-    $psi.Arguments = (@($argumentos | ForEach-Object { if ($_ -match '\s') { '""' + $_ + '""' } else { $_ } }) -join ' ')
-    $p = [System.Diagnostics.Process]::Start($psi)
-    $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEnd(); $p.WaitForExit()
-    if ($p.ExitCode -ne 0) { foreach ($l in @(($o.Result + ""`n"" + $e) -split ""`r?`n"" | Where-Object { $_.Trim() } | Select-Object -Last 4)) { [Console]::Error.WriteLine($l) }; throw ([IO.Path]::GetFileName($exe) + ' ha fallado') }
-}
-try {
-    [void](New-Item -ItemType Directory -Force (Join-Path $Dir 'modelos'))
-    $env:UV_PYTHON_INSTALL_DIR = Join-Path $Dir 'python'; $env:UV_CACHE_DIR = Join-Path $Dir 'cache'
-    $env:UV_PYTHON_PREFERENCE = 'only-managed'; $env:UV_LINK_MODE = 'copy'; $env:UV_NO_CONFIG = '1'
-    $uv = Join-Path $Dir 'uv.exe'
-    if (-not (Test-Path $uv)) {
-        Apunta 'bajando uv (el instalador de Python) de GitHub...'
-        $zip = Join-Path $Dir 'uv.zip'; $base = 'https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip'
-        Bajar $base $zip 0 0.04 'bajando uv'
-        $suma = ((New-Object Net.WebClient).DownloadString($base + '.sha256').Trim() -split '\s+')[0].ToLower()
-        $hay = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-        if ($suma -ne $hay) { Remove-Item $zip; throw 'la huella de uv no coincide (descarga rota o manipulada)' }
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $z = [IO.Compression.ZipFile]::OpenRead($zip)
-        try { $en = $z.Entries | Where-Object { $_.Name -eq 'uv.exe' } | Select-Object -First 1; [IO.Compression.ZipFileExtensions]::ExtractToFile($en, $uv, $true) } finally { $z.Dispose() }
-        Remove-Item $zip
-        Apunta 'uv: huella SHA-256 correcta.'
-    }
-    $py = Join-Path $Dir 'venv\Scripts\python.exe'
-    if (-not (Test-Path $py)) {
-        Dime 0.05 'instalando Python 3.12 (solo para el panel)...'; Apunta 'instalando Python 3.12 (solo para el panel, en herramientas\ia)...'
-        Correr $uv @('venv', (Join-Path $Dir 'venv'), '--python', '3.12', '--quiet')
-    }
-    Dime 0.12 'instalando paquetes...'; Apunta ""instalando paquetes: $Paquetes""
-    Correr $uv (@('pip', 'install', '--python', $py, '--quiet') + @($Paquetes -split ' '))
-    try { Remove-Item (Join-Path $Dir 'cache') -Recurse -Force -ErrorAction SilentlyContinue } catch {}
-    $lista = @($Modelos -split ';' | Where-Object { $_ })
-    $total = 0; foreach ($m in $lista) { $total += [double]($m.Split('|')[3]) }
-    $hecho = 0.0
-    foreach ($m in $lista) {
-        $p = $m.Split('|'); $url = $p[0]; $md5 = $p[1].ToLower(); $dest = Join-Path $Dir ('modelos\' + $p[2]); $mb = [double]$p[3]
-        $p0 = 0.3 + 0.7 * $hecho / $total; $p1 = 0.3 + 0.7 * ($hecho + $mb) / $total; $hecho += $mb
-        if ((Test-Path $dest) -and (Get-FileHash $dest -Algorithm MD5).Hash.ToLower() -eq $md5) { continue }
-        Apunta ""bajando el modelo $($p[2]) (~$mb MB)...""
-        $part = $dest + '.part'
-        Bajar $url $part $p0 $p1 ""bajando modelo $($p[2])""
-        Dime $p1 'comprobando la huella...'
-        if ((Get-FileHash $part -Algorithm MD5).Hash.ToLower() -ne $md5) { Remove-Item $part; throw ""la huella del modelo $($p[2]) no coincide"" }
-        Move-Item $part $dest -Force
-        Apunta ""modelo $($p[2]): huella correcta.""
-    }
-    Set-Content (Join-Path $Dir $Marca) 'ok'
-    Dime 1 'listo'
-    exit 0
-} catch {
-    [Console]::Error.WriteLine('ERROR: ' + $_.Exception.Message)
-    exit 1
-}";
         const string TrabajadorTxt = @"# c00lgui: trabajador de IA del taller de archivos (lo escribe c00lgui.ps1 cada vez; no lo edites aquí)
 import sys
 

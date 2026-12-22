@@ -91,7 +91,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo })
+            foreach (var a in new Action[] { Extensiones.CerrarTodo, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
@@ -255,6 +255,8 @@ namespace Exe
             int sb = Math.Max(2, (int)Math.Round(3 * App.K)), gr = Math.Max(2, (int)Math.Round(2 * App.K));
             using (var br = new SolidBrush(Color.FromArgb(c.R * 7 / 10, c.G * 7 / 10, c.B * 7 / 10))) { g.FillRectangle(br, 0, H - sb - gr, W, sb); g.FillRectangle(br, W - sb - gr, 0, sb, H); }
             using (var br = new SolidBrush(d.GelBorde)) { g.FillRectangle(br, 0, 0, W, gr); g.FillRectangle(br, 0, H - gr, W, gr); g.FillRectangle(br, 0, 0, gr, H); g.FillRectangle(br, W - gr, 0, gr, H); }
+            // cada botón ya es de un color: el elegido se distingue por el marco blanco de dentro
+            if (elegido) using (var pen = new Pen(Color.White, gr + 1)) g.DrawRectangle(pen, gr * 2, gr * 2, W - gr * 4 - sb, H - gr * 4 - sb);
             if (!negritas.TryGetValue(b.Font, out var fb)) negritas[b.Font] = fb = new Font(b.Font, FontStyle.Bold);
             TextRenderer.DrawText(g, b.Text, fb, new Rectangle(gr, gr, W - 2 * gr - sb, H - 2 * gr - sb), apagado ? Color.FromArgb(70, 60, 90) : Color.Black,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
@@ -418,34 +420,115 @@ namespace Exe
     }
 
     // ================= motor: yt-dlp, ffmpeg, ffprobe, deno =================
+    // Aquí se decide DÓNDE está cada programa, y lo usan todos: las herramientas y Ajustes > Descargas. Primero el del panel
+    // (herramientas\) y, si no está, el que ya tenga el PC (PATH, winget, %USERPROFILE%\herramientas).
     public static class Motor
     {
         // herramientas\ del programa (no se sube a GitHub). Para pruebas, la variable de entorno EXE_MOTOR apunta a otra carpeta.
         public static string Dir => Environment.GetEnvironmentVariable("EXE_MOTOR") is string m && m.Length > 0 ? m : App.Ruta("herramientas");
-        static string EnPath(string exe) =>
-            (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(p => p.Length > 0).Select(p => { try { return Path.Combine(p.Trim(), exe); } catch { return ""; } }).FirstOrDefault(File.Exists) ?? "";
+        /// pruebas: como si el PC no tuviera nada instalado
+        static bool SoloPropio => Environment.GetEnvironmentVariable("EXE_MOTOR_SOLO") == "1";
+        /// programas que están pero no arrancan (los apunta Extensiones al probarlos): se saltan, como si no estuvieran
+        static readonly HashSet<string> rotos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public static bool Roto(string ruta) { lock (rotos) return rotos.Contains(ruta); }
+        public static void PonerRoto(string ruta, bool si) { lock (rotos) { if (si) rotos.Add(ruta); else rotos.Remove(ruta); } }
+        public static void OlvidarRotos() { lock (rotos) rotos.Clear(); }
+
+        // el PATH de este programa es el de cuando se abrió: si instalas algo después (winget), no sale. Por eso se mira también el del registro.
+        static string[] carpetas; static int carpetasT;
+        static string[] Carpetas()
+        {
+            var c = carpetas; if (c != null && unchecked(Environment.TickCount - carpetasT) < 4000) return c;
+            var l = new List<string>();
+            foreach (var donde in new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine })
+                try { l.AddRange((Environment.GetEnvironmentVariable("PATH", donde) ?? "").Split(';')); } catch { }
+            l.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WinGet\Links"));
+            carpetasT = Environment.TickCount;
+            return carpetas = l.Select(x => x.Trim().Trim('"')).Where(x => x != "").Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+        static bool Vale(string ruta) { try { return File.Exists(ruta) && !Roto(ruta); } catch { return false; } }
+        static IEnumerable<string> EnPath(string exe) => Carpetas().Select(p => { try { return Path.Combine(p, exe); } catch { return ""; } }).Where(Vale);
+        static string Usuario(string rel) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "herramientas", rel);
+
+        public static string YtPropio => Path.Combine(Dir, "yt-dlp.exe");
+        public static string FfPropio => Path.Combine(Dir, @"ffmpeg\ffmpeg.exe");
+        public static string DePropio => Path.Combine(Dir, "deno.exe");
         public static string Yt
         {
             get
             {
-                foreach (var c in new[] { Path.Combine(Dir, "yt-dlp.exe"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"herramientas\yt-dlp\yt-dlp.exe") }) if (File.Exists(c)) return c;
-                return EnPath("yt-dlp.exe");
+                if (Vale(YtPropio)) return YtPropio;
+                if (SoloPropio) return "";
+                var c = Usuario(@"yt-dlp\yt-dlp.exe"); if (Vale(c)) return c;
+                return EnPath("yt-dlp.exe").FirstOrDefault() ?? "";
             }
         }
+        static bool ConProbe(string ff) => File.Exists(Path.Combine(Path.GetDirectoryName(ff), "ffprobe.exe"));
+        static IEnumerable<string> LosFf()
+        {
+            if (Vale(FfPropio)) yield return FfPropio;
+            if (SoloPropio) yield break;
+            foreach (var p in EnPath("ffmpeg.exe")) yield return p;
+            var d = Usuario("ffmpeg"); string[] l = null;
+            try { if (Directory.Exists(d)) l = Directory.GetFiles(d, "ffmpeg.exe", SearchOption.AllDirectories); } catch { }
+            foreach (var p in l ?? new string[0]) if (Vale(p)) yield return p;
+        }
+        // el primero que tenga ffprobe al lado (el Taller y el Editor necesitan los dos); si ninguno lo tiene, el primero que haya
         public static string Ff
         {
             get
             {
-                var c = Path.Combine(Dir, @"ffmpeg\ffmpeg.exe"); if (File.Exists(c)) return c;
-                var p = EnPath("ffmpeg.exe"); if (p != "") return p;
-                var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"herramientas\ffmpeg");
-                try { if (Directory.Exists(d)) return Directory.GetFiles(d, "ffmpeg.exe", SearchOption.AllDirectories).FirstOrDefault() ?? ""; } catch { }
-                return "";
+                string primero = "";
+                foreach (var p in LosFf()) { if (ConProbe(p)) return p; if (primero == "") primero = p; }
+                return primero;
             }
         }
         // ffprobe va siempre al lado de ffmpeg
         public static string Fp { get { var f = Ff; if (f == "") return ""; var p = Path.Combine(Path.GetDirectoryName(f), "ffprobe.exe"); return File.Exists(p) ? p : ""; } }
-        public static string De { get { var c = Path.Combine(Dir, "deno.exe"); return File.Exists(c) ? c : EnPath("deno.exe"); } }
+        public static string De => Vale(DePropio) ? DePropio : SoloPropio ? "" : EnPath("deno.exe").FirstOrDefault() ?? "";
+    }
+
+    // ================= bajar cosas de internet =================
+    public static class Red
+    {
+        /// el error de una descarga, en cristiano
+        public static string Explicar(Exception ex)
+        {
+            while (ex is AggregateException && ex.InnerException != null) ex = ex.InnerException;
+            var t = ex.Message; for (var e = ex.InnerException; e != null; e = e.InnerException) t += " " + e.Message;
+            return Explicar(t);
+        }
+        public static string Explicar(string t)
+        {
+            bool Es(string p) => Regex.IsMatch(t ?? "", p, RegexOptions.IgnoreCase);
+            if (Es("espacio en disco|espacio suficiente|not enough space|disk full|os error 112")) return "no queda sitio en el disco.";
+            if (Es("resolver el nombre|resolve|dns error|No such host|conectar con el servidor|connect to the remote|unreachable")) return "no hay internet (o algo lo está cortando).";
+            if (Es(@"\(429\)|\(403\)|429 |403 ")) return "GitHub no deja bajar más por ahora. Prueba en un rato.";
+            if (Es(@"\(404\)|404 ")) return "ya no está en su web oficial.";
+            if (Es(@"\(5\d\d\)|50\d ")) return "la web oficial está fallando. Prueba en un rato.";
+            if (Es("canceled|cancelada|tiempo de espera|timed out|se ha agotado|no responde|parada")) return "internet va muy lento o se ha cortado.";
+            if (Es("denegado|denied")) return "Windows no deja escribir en la carpeta (¿el antivirus, o el programa está en uso?).";
+            if (Es("MSVCP|VCRUNTIME|DLL load failed")) return "falta el «Visual C++» de Microsoft (busca «vc_redist x64» en microsoft.com, instálalo y prueba otra vez).";
+            return (t ?? "").Trim();
+        }
+        /// baja un archivo pequeño a memoria y comprueba su huella. Si se corta, lo intenta 3 veces
+        public static async System.Threading.Tasks.Task<byte[]> Bajar(string url, string sha256)
+        {
+            System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+            for (int vez = 1; ; vez++)
+            {
+                try
+                {
+                    byte[] b;
+                    using (var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(3) }) b = await http.GetByteArrayAsync(url);
+                    string h; using (var s = System.Security.Cryptography.SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(b)).Replace("-", "").ToLowerInvariant();
+                    if (h != sha256) throw new Exception("lo que ha llegado no es el archivo oficial (su huella no coincide). No se instala, por seguridad.");
+                    return b;
+                }
+                catch (Exception) when (vez < 3) { }
+                await System.Threading.Tasks.Task.Delay(1500 * vez);
+            }
+        }
     }
 
     // ================= textos y números =================

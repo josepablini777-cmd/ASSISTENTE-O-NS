@@ -33,16 +33,16 @@ namespace Exe
     public static class Descargador
     {
         // ---------- piezas del motor ----------
-        internal sealed class Pieza { public string Nombre, Clave, Url, Sumas, Linea, Filtro; public int Mb; public bool Zip; }
+        internal sealed class Pieza { public string Nombre, Clave, Url, Sumas, Linea; public int Mb; public bool Zip; }
         static readonly Pieza[] Piezas =
         {
             new Pieza { Nombre = "yt-dlp", Clave = "yt", Mb = 23, Zip = false,
                 Url = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe",
                 Sumas = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS", Linea = "yt-dlp.exe" },
-            new Pieza { Nombre = "ffmpeg", Clave = "ff", Mb = 88, Zip = true, Filtro = "*/bin/*",
+            new Pieza { Nombre = "ffmpeg", Clave = "ff", Mb = 88, Zip = true,
                 Url = "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip",
                 Sumas = "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/checksums.sha256", Linea = "ffmpeg-master-latest-win64-gpl-shared.zip" },
-            new Pieza { Nombre = "deno", Clave = "de", Mb = 42, Zip = true, Filtro = "*deno.exe",
+            new Pieza { Nombre = "deno", Clave = "de", Mb = 42, Zip = true,
                 Url = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip",
                 Sumas = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip.sha256sum", Linea = "Hash" },
         };
@@ -60,7 +60,7 @@ namespace Exe
             public Process Proc; public Task<string> TOut, TErr;
             // instalar
             public List<Pieza> Cola = new List<Pieza>(); public Pieza Pz; public int NPiezas, IPieza; public string Paso = "", Tmp = "", Huella = "";
-            public int VelT; public double VelB; public Process ZipProc; public Task<string> Hash;
+            public int VelT; public double VelB; public Task<string> ZipT; public Task<string> Hash;
             // spotify
             public List<Cancion> Canciones; public int SpI; public string SpNombre = "", SpTipo = "", SpCarpeta = "", SpAlbum = "", SpPaso = "", SpTmp = "";
             public bool SpBloqueo; public WebClient SpWc; public Task<string> SpPedido; public int SpT0, SpHasta;
@@ -103,13 +103,36 @@ namespace Exe
         }
 
         // ---------- motor ----------
-        static string MotorDe(string clave) => clave == "yt" ? Motor.Yt : clave == "ff" ? Motor.Ff : Motor.De;
+        // ffmpeg sin su ffprobe no vale: el Taller y el Editor necesitan los dos
+        static string MotorDe(string clave) => clave == "yt" ? Motor.Yt : clave == "ff" ? (Motor.Fp != "" ? Motor.Ff : "") : Motor.De;
+        internal static string[] LoQueFalta => Faltan().Select(p => p.Nombre).ToArray();
+        internal static int MbQueFaltan => Faltan().Sum(p => p.Mb);
         static List<Pieza> Faltan() => Piezas.Where(p => MotorDe(p.Clave) == "").ToList();
         static bool Ocupado() => dsc != null && dsc.Trabajo != null;
         internal static bool EstaOcupado => Ocupado();
         internal static bool Instalando => dsc != null && dsc.Trabajo == "instalar";
-        // desde Ajustes > Descargas: abre el descargador y baja lo que falte del motor (se ve el progreso en su ventana)
-        public static void InstalarMotor() { Mostrar(); Instalar(); }
+        internal static bool Actualizando => dsc != null && dsc.Trabajo == "actualizar";
+        /// por qué ha fallado la última instalación o actualización ("" = no ha fallado)
+        internal static string UltimoError { get; private set; } = "";
+        internal static double Avance => dsc?.Pct ?? 0;
+        /// lo que está haciendo al instalar, para enseñarlo en Ajustes > Descargas
+        internal static string Detalle
+        {
+            get
+            {
+                var d = dsc; if (d == null || d.Trabajo == null) return "";
+                if (d.Trabajo == "actualizar") return "Buscando una versión nueva de yt-dlp...";
+                if (d.Trabajo != "instalar" || d.Pz == null) return "";
+                var cual = d.NPiezas > 1 ? $" ({d.IPieza} de {d.NPiezas})" : "";
+                if (d.Paso == "huella") return $"Comprobando {d.Pz.Nombre}{cual}...";
+                if (d.Paso == "zip") return $"Descomprimiendo {d.Pz.Nombre}{cual}...";
+                return $"Bajando {d.Pz.Nombre}{cual}" + (d.Tot > 0 ? $"  ·  {Util.Tam(d.Got)} de {Util.Tam(d.Tot)}" : "...") + (d.Vel > 0 ? $"  ·  {Util.Tam(d.Vel)}/s" : "");
+            }
+        }
+        /// baja lo que falte del motor. Desde Ajustes > Descargas va sin abrir el Descargador (el progreso se ve allí)
+        public static void InstalarMotor(bool ventana = true) { if (ventana) Mostrar(); else dsc ??= new Estado(); Instalar(); }
+        internal static void ActualizarMotor() { dsc ??= new Estado(); Actualizar(); }
+        internal static void CancelarInstalacion() { if (Instalando) Parar(); }
 
         // ---------- textos ----------
         // errores de yt-dlp (en inglés) a algo que se entienda
@@ -231,10 +254,15 @@ namespace Exe
         static void Instalar()
         {
             if (Ocupado()) return;
-            var faltan = Faltan();
+            Instalar(Faltan());
+        }
+        static void Instalar(List<Pieza> faltan)
+        {
+            UltimoError = "";
             if (faltan.Count == 0) { Log("El motor ya está completo."); ActualizarEstado(); return; }
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             try { Directory.CreateDirectory(MotorDir); } catch { Fallo($"No se puede crear la carpeta {MotorDir}."); return; }
+            LimpiarRestos();
             var d = dsc;
             d.Trabajo = "instalar"; d.Error = null; d.Cola = new List<Pieza>(faltan);
             d.NPiezas = faltan.Count; d.IPieza = 0; d.Pct = 0.0; d.Got = 0; d.Tot = -1; d.Vel = -1; d.Eta = -1; d.Titulo = "";
@@ -244,9 +272,66 @@ namespace Exe
             SiguientePieza();
             ActualizarEstado(); Arrancar(); timer.Start();
         }
-        static void SiguientePieza()
+        // lo que pudo quedar de una instalación cortada a medias
+        static void LimpiarRestos()
+        {
+            foreach (var p in Piezas)
+            {
+                foreach (var ext in new[] { ".sumas", ".zip", ".exe" }) Borrar(Path.Combine(MotorDir, "_" + p.Nombre + ext));
+                BorrarCarpeta(Path.Combine(MotorDir, "_" + p.Nombre));
+            }
+        }
+        static void BorrarCarpeta(string c) { try { if (Directory.Exists(c)) Directory.Delete(c, true); } catch { } }
+        // si se corta internet, la misma pieza se intenta 3 veces antes de rendirse
+        static int intento, esperaHasta;
+        static bool OtraVez(string porque)
+        {
+            var d = dsc; Borrar(d.Tmp);
+            if (++intento >= 3) return false;
+            Log($"[{d.Pz.Nombre}] {porque} Lo intento otra vez...", "gris");
+            esperaHasta = Environment.TickCount + 2000 * intento; d.Paso = "esperar"; return true;
+        }
+        static void PedirSumas()
         {
             var d = dsc;
+            d.Paso = "sumas"; d.Pct = 0.0; d.Got = 0; d.Tot = -1; d.Vel = -1; d.Eta = -1;
+            d.Tmp = Path.Combine(MotorDir, "_" + d.Pz.Nombre + ".sumas");
+            ultGot = -1; HttpEmpezar(d.Pz.Sumas, d.Tmp);
+        }
+        // saca los archivos a una carpeta aparte y solo al final los pone en su sitio: si se corta, no queda un ffmpeg a medias
+        // (antes se quedaba ffmpeg.exe sin sus .dll: salía como instalado y no arrancaba). Devuelve null si ha ido bien.
+        static volatile bool pararZip;
+        static string Descomprimir(string zip, string clave, string dir)
+        {
+            var nueva = Path.Combine(dir, clave == "ff" ? "_ffmpeg" : "_deno");
+            try
+            {
+                BorrarCarpeta(nueva); Directory.CreateDirectory(nueva);
+                using (var z = System.IO.Compression.ZipFile.OpenRead(zip))
+                    foreach (var e in z.Entries)
+                    {
+                        if (pararZip) return "cancelado";
+                        if (e.Name == "" || e.Name == "ffplay.exe" || !(clave == "ff" ? e.FullName.Contains("/bin/") : e.Name == "deno.exe")) continue;
+                        System.IO.Compression.ZipFileExtensions.ExtractToFile(e, Path.Combine(nueva, e.Name), true);
+                    }
+                foreach (var n in clave == "ff" ? new[] { "ffmpeg.exe", "ffprobe.exe" } : new[] { "deno.exe" })
+                    if (!File.Exists(Path.Combine(nueva, n))) return "el archivo de internet no trae " + n + ".";
+                if (pararZip) return "cancelado";
+                if (clave == "ff")
+                {
+                    var dest = Path.Combine(dir, "ffmpeg");
+                    if (Directory.Exists(dest)) Directory.Delete(dest, true);
+                    Directory.Move(nueva, dest);
+                }
+                else { var dest = Path.Combine(dir, "deno.exe"); if (File.Exists(dest)) File.Delete(dest); File.Move(Path.Combine(nueva, "deno.exe"), dest); }
+                return null;
+            }
+            catch (Exception ex) { App.Log("motor: descomprimir " + clave, ex); return Red.Explicar(ex); }
+            finally { BorrarCarpeta(nueva); }
+        }
+        static void SiguientePieza()
+        {
+            var d = dsc; intento = 0;
             if (d.Cola.Count == 0)
             {
                 Log("MOTOR INSTALADO. Ya puedes descargar.");
@@ -255,29 +340,22 @@ namespace Exe
                 return;
             }
             d.Pz = d.Cola[0]; d.Cola.RemoveAt(0); d.IPieza++;
-            d.Paso = "sumas"; d.Pct = 0.0; d.Got = 0; d.Tot = -1; d.Vel = -1; d.Eta = -1; d.Titulo = $"{d.Pz.Nombre} (última versión)";
-            d.Tmp = Path.Combine(MotorDir, "_" + d.Pz.Nombre + ".sumas");
+            d.Titulo = $"{d.Pz.Nombre} (última versión)";
             Log($"[{d.Pz.Nombre}] pidiendo su huella de seguridad...", "gris");
-            ultGot = -1; HttpEmpezar(d.Pz.Sumas, d.Tmp);
+            PedirSumas();
         }
-        // descomprime en otro proceso de PowerShell (sin ventana): así no hace falta System.IO.Compression y el panel no se congela
-        const string PlantillaZip = @"Add-Type -AssemblyName System.IO.Compression.FileSystem
-$z = [IO.Compression.ZipFile]::OpenRead('{ZIP}')
-New-Item -ItemType Directory -Force '{DEST}' | Out-Null
-foreach ($e in $z.Entries) {
-    if ($e.Name -and $e.FullName -like '{FILTRO}' -and $e.Name -ne 'ffplay.exe') { [IO.Compression.ZipFileExtensions]::ExtractToFile($e, (Join-Path '{DEST}' $e.Name), $true) }
-}
-$z.Dispose()
-";
         static void TickInstalar()
         {
             var d = dsc; var pz = d.Pz;
             switch (d.Paso)
             {
+                case "esperar":
+                    if (unchecked(Environment.TickCount - esperaHasta) >= 0) PedirSumas();
+                    return;
                 case "sumas":
                 {
                     if (!HttpTick()) return;
-                    if (http.Error != null) { Fallo($"No se pudo descargar la huella de {pz.Nombre}: {http.Error}"); return; }
+                    if (http.Error != null) { var ex = Red.Explicar(http.Error); if (!OtraVez(ex)) Fallo($"No se pudo bajar {pz.Nombre}: {ex}"); return; }
                     string linea = null;
                     try { linea = File.ReadAllLines(d.Tmp).FirstOrDefault(l => l.Contains(pz.Linea)); } catch { }
                     Borrar(d.Tmp);
@@ -303,7 +381,7 @@ $z.Dispose()
                     }
                     InvalidarBarra();
                     if (!fin) return;
-                    if (h.Error != null) { Borrar(d.Tmp); Fallo($"No se pudo descargar {pz.Nombre}: {h.Error}"); return; }
+                    if (h.Error != null) { var ex = Red.Explicar(h.Error); if (!OtraVez(ex)) Fallo($"No se pudo bajar {pz.Nombre}: {ex}"); return; }
                     // la huella se calcula en segundo plano (ffmpeg pesa ~90 MB)
                     d.Paso = "huella"; InvalidarBarra();
                     var ruta = d.Tmp;
@@ -321,38 +399,30 @@ $z.Dispose()
                     var hash = d.Hash.Result; d.Hash = null;
                     if (hash != d.Huella)
                     {
-                        Borrar(d.Tmp);
-                        Fallo($"La huella de {pz.Nombre} NO coincide con la oficial: lo he borrado por seguridad."); return;
+                        // también pasa si sacan una versión nueva justo en ese momento: por eso se vuelve a intentar
+                        if (!OtraVez("La huella no coincide con la oficial.")) Fallo($"La huella de {pz.Nombre} NO coincide con la oficial: lo he borrado por seguridad."); return;
                     }
                     Log($"[{pz.Nombre}] huella SHA-256 correcta ({hash.Substring(0, 12)}...)", "gris");
                     if (!pz.Zip)
                     {
                         var dest = Path.Combine(MotorDir, "yt-dlp.exe");
                         try { if (File.Exists(dest)) File.Delete(dest); File.Move(d.Tmp, dest); }
-                        catch (Exception ex) { Fallo($"No se pudo instalar {pz.Nombre}: {ex.Message}"); return; }
+                        catch (Exception ex) { Borrar(d.Tmp); Fallo($"No se pudo instalar {pz.Nombre}: {Red.Explicar(ex)}"); return; }
+                        Motor.PonerRoto(dest, false);
                         Log($"[{pz.Nombre}] instalado"); SiguientePieza(); return;
                     }
-                    var destZip = pz.Clave == "ff" ? Path.Combine(MotorDir, "ffmpeg") : MotorDir;
-                    var cmd = PlantillaZip.Replace("{ZIP}", d.Tmp.Replace("'", "''")).Replace("{DEST}", destZip.Replace("'", "''")).Replace("{FILTRO}", pz.Filtro);
-                    var enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(cmd));
-                    d.Paso = "zip";
-                    try
-                    {
-                        d.ZipProc = Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -EncodedCommand " + enc)
-                        { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden });
-                    }
-                    catch (Exception ex) { Borrar(d.Tmp); Fallo($"No se pudo descomprimir {pz.Nombre}: {ex.Message}"); return; }
+                    d.Paso = "zip"; pararZip = false;
+                    { string zip = d.Tmp, clave = pz.Clave, dir = MotorDir; d.ZipT = Task.Run(() => Descomprimir(zip, clave, dir)); }
                     Log($"[{pz.Nombre}] descomprimiendo...", "gris");
                     break;
                 }
                 case "zip":
                 {
-                    if (!d.ZipProc.HasExited) return;
-                    try { d.ZipProc.Dispose(); } catch { }
-                    d.ZipProc = null;
+                    if (!d.ZipT.IsCompleted) return;
+                    var mal = d.ZipT.Result; d.ZipT = null;
                     Borrar(d.Tmp);
-                    var exe = pz.Clave == "ff" ? Path.Combine(MotorDir, @"ffmpeg\ffmpeg.exe") : Path.Combine(MotorDir, "deno.exe");
-                    if (!File.Exists(exe)) { Fallo($"No se pudo descomprimir {pz.Nombre}."); return; }
+                    if (mal != null) { Fallo($"No se pudo descomprimir {pz.Nombre}: {mal}"); return; }
+                    Motor.PonerRoto(pz.Clave == "ff" ? Motor.FfPropio : Motor.DePropio, false);
                     Log($"[{pz.Nombre}] instalado"); SiguientePieza();
                     break;
                 }
@@ -506,6 +576,7 @@ $z.Dispose()
         {
             if (Ocupado()) return;
             if (Faltan().Count > 0) { Instalar(); return; }
+            UltimoError = "";
             var d = dsc; d.Trabajo = "actualizar"; d.Error = null; d.Cancelado = false; d.Pct = 0.0; d.Titulo = "yt-dlp"; d.Archivo = "";
             d.Got = -1; d.Tot = -1; d.Vel = -1; d.Eta = -1;
             Log("buscando una versión nueva de yt-dlp...");
@@ -521,7 +592,10 @@ $z.Dispose()
             if (trabajo == "actualizar")
             {
                 if (code == 0) { Log("motor al día."); d.Fase = "listo"; }
-                else { Log("No se pudo actualizar yt-dlp (si lo instalaste con winget, actualízalo con winget).", "rojo"); d.Fase = "error"; }
+                // el del PC a veces no se deja actualizar (winget, sin permisos): se baja uno al día para el panel, que tiene preferencia
+                else if (!string.Equals(Motor.Yt, Motor.YtPropio, StringComparison.OrdinalIgnoreCase))
+                { Log("el yt-dlp de tu PC no se deja actualizar: bajo uno nuevo solo para el panel.", "gris"); Instalar(Piezas.Where(p => p.Clave == "yt").ToList()); return; }
+                else { d.Fase = "error"; UltimoError = "No se pudo actualizar yt-dlp. ¿Hay internet? El que tienes sigue funcionando."; Log(UltimoError, "rojo"); }
                 ActualizarEstado(); return;
             }
             if (d.Cancelado)
@@ -568,6 +642,7 @@ $z.Dispose()
         static void Fallo(string texto)
         {
             var d = dsc; if (d == null) return;
+            if (d.Trabajo == "instalar" || d.Trabajo == null) UltimoError = texto;
             Log(texto, "rojo");
             HttpCerrar();
             if (d.Proc != null) { Matar(d.Proc); try { d.Proc.Dispose(); } catch { } d.Proc = null; }
@@ -582,7 +657,8 @@ $z.Dispose()
             if (d.Trabajo == "instalar")
             {
                 HttpCerrar();
-                if (d.ZipProc != null) try { if (!d.ZipProc.HasExited) d.ZipProc.Kill(); } catch { }
+                pararZip = true; try { d.ZipT?.Wait(4000); } catch { }
+                d.ZipT = null;
                 if (!string.IsNullOrEmpty(d.Tmp)) Borrar(d.Tmp);
                 d.Trabajo = null; d.Fase = "cancelado"; Log("instalación cancelada.", "rojo"); ActualizarEstado(); return;
             }

@@ -54,7 +54,7 @@ namespace Exe.Pruebas
                         else if (paso == 4) for (int i = 0; i < 4; i++) { Foto(Ventana(i), Nombres[i] + "_b_1.5"); Ventana(i)?.Hide(); }
                         else if (paso == 5) { App.Aj.Tamano = 1.0; App.K = (float)(App.DpiBase * 1.0); p.Construir(); Herramientas.Reescalar(); for (int i = 0; i < 4; i++) Abrir(i); }
                         else if (paso == 6) for (int i = 0; i < 4; i++) Foto(Ventana(i), Nombres[i] + "_c_1.0");
-                        else if (paso == 7) { VentanaAjustes.Mostrar(); var cb = VentanaAjustes.VAj.Controls.OfType<ComboBox>().First(c => c.Items.Contains("Grande")); L("ajustes antes: " + VentanaAjustes.VAj.Width + "x" + VentanaAjustes.VAj.Height); cb.SelectedIndex = cb.Items.IndexOf("Grande"); }
+                        else if (paso == 7) { VentanaAjustes.Mostrar(); var cb = VentanaAjustes.VAj.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Opciones>()).First(c => (string)c.Tag == "Tamano"); L("ajustes antes: " + VentanaAjustes.VAj.Width + "x" + VentanaAjustes.VAj.Height); cb.Elegido = 2; }
                         else if (paso == 8) { var a = VentanaAjustes.VAj; L("ajustes después: " + (a == null ? "null" : a.Width + "x" + a.Height + " visible=" + a.Visible)); if (a != null) Foto(a, "ajustes_1.5"); }
                         else { L(File.Exists(errores) ? "ERRORES:\n" + File.ReadAllText(errores) : "0 errores internos"); reloj.Stop(); Herramientas.CerrarTodo(); p.Close(); return; }
                         paso++;

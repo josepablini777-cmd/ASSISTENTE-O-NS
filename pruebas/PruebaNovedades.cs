@@ -176,7 +176,7 @@ namespace Exe.Pruebas
                                 {
                                     var d = VentanaAjustes.VDes;
                                     var est = Todos(d).OfType<Label>().Select(l => l.Text).ToList();
-                                    Ok(est.Contains("Compresor (7-Zip)") && est.Any(t => t.Contains("Usa el 7-Zip de tu PC")), "Descargas: 7-Zip sale como el del PC");
+                                    Ok(est.Contains("Compresor (7-Zip)") && est.Any(t => t.Contains("usa el 7-Zip de tu PC")), "Descargas: 7-Zip sale como el del PC");
                                     Foto(d, "7_descargas");
                                     d.Close();
                                     break;

@@ -1,9 +1,12 @@
 // =====================================================================
-//  VENTANA DE AJUSTES (c00lgui: Mostrar-Ajustes, Aj-Casilla, Aj-Etiqueta, Aj-Lista, Aj-Barra, Aplicar-Ajustes,
-//  Iniciar-Con-Windows, Opacidad-Base) y los ayudantes de las ventanitas de esta zona (Ventana-Boton, Ventana-Texto, Nueva-Ventana).
-//  Las otras ventanas: Archivadas.cs, EditorBotones.cs, Tutorial.cs.
+//  VENTANA DE AJUSTES (rehecha el 22/12/2026): secciones a la izquierda y, a la derecha, los mandos de la elegida (Mandos.cs).
+//  Cada ajuste se guarda y se nota al momento. Añadir uno = una línea en su sección (Casilla / Barra / Elegir): el campo de Ajustes.cs,
+//  el texto, la explicación y qué hacer al cambiar. Eso ya lo mete en "volver a como venía" y lo pone al día si cambia en otro sitio.
+//  También están aquí los ayudantes de las ventanitas de esta zona (Boton, Texto, Nueva, Vestir, Centrar) y "abrir al encender".
+//  Las otras ventanas: Descargas.cs, Archivadas.cs, EditorBotones.cs, Tutorial.cs.
 // =====================================================================
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -15,119 +18,228 @@ namespace Exe
     public static partial class VentanaAjustes
     {
         public static Form VAj;           // la ventana abierta ($script:vAj)
-        static Form ajF; static int ajY;
-        static readonly Color Amarillo = G.C(255, 200, 90);
+        static readonly Color Amarillo = G.C(255, 200, 90), Verde = G.C(120, 220, 130), Rojo = G.C(255, 120, 110);
 
-        public static void Mostrar()
+        // ---------- secciones ----------
+        const int AjW = 620, NavW = 142, PagX = 166, PagW = 440, PagH = 388;
+        static readonly (string clave, string nombre, Action hacer)[] Secciones =
         {
-            if (VAj != null && !VAj.IsDisposed) { VAj.Activate(); return; }
+            ("panel", "Panel", PagPanel), ("personaje", "Personaje", PagPersonaje), ("sonido", "Sonido", PagSonido), ("barra", "Barra de tareas", PagBarra),
+            ("voz", "Voz y YouTube", PagVoz), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("ayuda", "Ayuda", PagAyuda),
+        };
+        static readonly Dictionary<string, System.Windows.Forms.Panel> paginas = new Dictionary<string, System.Windows.Forms.Panel>();
+        static readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
+        static readonly List<Action> releer = new List<Action>(), deSerie = new List<Action>();
+        static string seccion = "panel";
+        static System.Windows.Forms.Panel pag; static int ajY;
+        static Label ajAviso; static int ajAvisoHasta; static Timer ajReloj;
+        /// la sección que se ve (y para las pruebas)
+        public static string Seccion => seccion;
+
+        public static void Mostrar() => Mostrar(null);
+        public static void Mostrar(string cual)
+        {
+            if (VAj != null && !VAj.IsDisposed) { if (cual != null) IrA(cual); VAj.Activate(); return; }
             var p = App.Panel;
             var f = new Form { Text = "Ajustes", FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, ShowInTaskbar = false };
             f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);
             f.Owner = p; f.TopMost = App.Aj.Encima;
-            ajF = f; ajY = 12;
-            ajY = 8;
-            Casilla("Sonido activado", "Sonido");
-            Casilla("Sonidos que salen solos (el error de c00lgui...)", "SonidosAzar");
-            Barra("Volumen", "Volumen", 0, 100);
-            Casilla("Discusiones con invitados", "Invitados");
-            Casilla("Intros al cambiar de skin", "Intros");
-            Casilla("Modo seguro (epilepsia): sin destellos ni temblores", "Epilepsia");
-            var charla = Lista("Frases solas", "Charla", new[] { "Muchas", "Normal", "Pocas", "Nunca" }, new object[] { "mucha", "normal", "poca", "nunca" });
-            charla.SelectedIndexChanged += (s, e) => Seguro(() => { Poner("Charla", charla.SelectedIndex >= 0 ? new[] { "mucha", "normal", "poca", "nunca" }[charla.SelectedIndex] : "normal"); App.Aj.Guardar(); Aplicar(); });
-            var tam = Lista("Tamaño", "Tamano", new[] { "Pequeño", "Normal", "Grande", "Enorme" }, new object[] { 1.0, 1.2, 1.5, 1.8 });
-            tam.SelectedIndexChanged += (s, e) => Seguro(() =>
+            f.ClientSize = new Size(AjW, PagH + 62);
+            paginas.Clear(); nav.Clear(); releer.Clear(); deSerie.Clear();
+            int ny = 12;
+            foreach (var (clave, nombre, hacer) in Secciones)
             {
-                double nuevo = new[] { 1.0, 1.2, 1.5, 1.8 }[Math.Max(0, tam.SelectedIndex)];
-                if (nuevo == App.Aj.Tamano || App.Panel.Ocupado) return;
-                App.Aj.Tamano = nuevo; App.Aj.Guardar();
-                App.K = (float)(App.DpiBase * nuevo);
-                App.Panel.Construir(); Aplicar(); App.Panel.Decir("Tamaño cambiado.", "abiertos");
-                // las ventanas ya abiertas se hicieron con la escala de antes: se rehacen a la nueva
-                // (en c00lgui se quedaban con los botones del tamaño viejo y los dibujos del nuevo, y se veían rotas)
-                Herramientas.Reescalar();
-                if (VDes != null && !VDes.IsDisposed) { var pd = VDes.Location; VDes.Close(); MostrarDescargas(); VDes.Location = pd; }
-                var vieja = VAj; var pos = vieja.Location;
-                App.Panel.BeginInvoke(new Action(() =>
-                {
-                    try { vieja.Close(); vieja.Dispose(); } catch { }
-                    VAj = null; Mostrar(); if (VAj != null) VAj.Location = pos;
-                }));
-            });
-            Barra("Opacidad", "Opacidad", 40, 100);
-            Casilla("Siempre encima de las demás ventanas", "Encima");
-            Casilla("Recordar dónde dejé la ventana", "Posicion");
-            Casilla("Abrir al encender (escondido junto al reloj)", "Inicio");
-            var alCerrar = Lista("Al pulsar la X", "AlCerrar", new[] { "Esconder junto al reloj", "Salir del todo" }, new object[] { "esconder", "salir" });
-            alCerrar.SelectedIndexChanged += (s, e) => Seguro(() => { Poner("AlCerrar", alCerrar.SelectedIndex == 1 ? "salir" : "esconder"); App.Aj.Guardar(); });
-            var orden = Lista("Ordenar botones", "OrdenBotones", new[] { "A mano", "Por uso" }, new object[] { "mano", "uso" });
-            orden.SelectedIndexChanged += (s, e) => Seguro(() =>
-            {
-                Poner("OrdenBotones", orden.SelectedIndex == 1 ? "uso" : "mano"); App.Aj.Guardar();
-                if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
-            });
-            // personalizar los botones del panel (orden y botones propios) y su tutorial
-            var bEd = Boton("Editar botones...", 16, ajY + 6, 170, () => MostrarEditorBotones(), Tema.TC(255));
-            var bTu = Boton("Tutorial", 196, ajY + 6, 118, () => MostrarTutorial(), Tema.Subir(Tema.F, 80));
-            bEd.ForeColor = Tema.Txt; f.Controls.AddRange(new Control[] { bEd, bTu }); ajY += 42;
-            // la guía del panda rojo (la que sale la primera vez)
-            var bGu = Boton("Guía del panda", 16, ajY + 2, 298, () => { VAj.Close(); App.Panel.AbrirGuia(); }, G.C(232, 110, 40));
-            bGu.ForeColor = Color.White; f.Controls.Add(bGu); ajY += 38;
-            // lo que se baja de internet (motor de vídeos, IA): ver qué hay, bajarlo o borrarlo. Las herramientas siguen en el panel.
-            var bDes = Boton("Descargas", 16, ajY + 2, 298, () => MostrarDescargas(), Tema.TC(130));
-            bDes.ForeColor = Color.White; bDes.FlatAppearance.BorderColor = Tema.TC(255); f.Controls.Add(bDes); ajY += 38;
-            // skins archivadas: no salen en el menú Skins; solo se ponen desde aquí
-            f.Controls.Add(Boton($"Skins archivadas ({App.Archivadas.Count})...", 16, ajY + 2, 298, () => MostrarArchivadas(), Tema.Subir(Tema.F, 62))); ajY += 38;
-            var cerrar = new Button { Text = "Cerrar", FlatStyle = FlatStyle.Flat, BackColor = Tema.Subir(Tema.F, 52), Location = new Point(120, ajY + 6), Size = new Size(90, 30) };
-            cerrar.Click += (s, e) => VAj.Close(); f.Controls.Add(cerrar);
-            f.ClientSize = new Size(330, ajY + 48);
+                var cl = clave;
+                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 40, () => IrA(cl), 9.5); b.TabStop = true; ny += 48;
+                nav[clave] = b; f.Controls.Add(b);
+                pag = new System.Windows.Forms.Panel { Location = new Point(PagX, 12), Size = new Size(PagW, PagH), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10), Visible = false };
+                paginas[clave] = pag; f.Controls.Add(pag); ajY = 12;
+                Titulo(nombre); hacer();
+            }
+            ajAviso = new Label { Location = new Point(PagX, PagH + 22), Size = new Size(PagW - 110, 30), ForeColor = Amarillo, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
+            var cerrar = HBoton.Nuevo("Cerrar", AjW - 14 - 100, PagH + 20, 100, 32, () => VAj.Close()); cerrar.TabStop = true;
+            f.Controls.AddRange(new Control[] { ajAviso, cerrar });
             Vestir(f, "Ajustes");
             G.Escalar(f);
             // al lado del panel, donde quepa
             var wa = Screen.FromControl(p).WorkingArea;
-            int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : Math.Max(wa.Left, p.Left - f.Width - 8);
-            f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - f.Height)));
-            // skins con marco propio (Aero, Miku, tiempo, MVP): el dibujo de fondo se ve detrás de las etiquetas
-            if (Tema.ConMarco)
-            {
-                foreach (Control c in f.Controls) if (c is Label || c is CheckBox) c.BackColor = Color.Transparent;
-                foreach (var tb in f.Controls.OfType<TrackBar>()) tb.BackColor = Tema.F;
-            }
+            int alto = f.Height + (int)(CabA * App.K);   // Vestir la alarga al abrirse
+            int x = p.Right + f.Width + 8 <= wa.Right ? p.Right + 8 : p.Left - f.Width - 8 >= wa.Left || p.Right < wa.Left ? p.Left - f.Width - 8 : Math.Max(wa.Left, wa.Right - f.Width);
+            f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - alto)));
             VAj = f;
-            f.FormClosed += (s, e) => { if (VAj == f) VAj = null; };
-            f.Show();
+            // lo que se cambie en otro sitio (el icono del reloj, el Browser, la voz...) se ve aquí solo
+            ajReloj?.Dispose(); ajReloj = new Timer { Interval = 1000 };
+            ajReloj.Tick += (s, e) => Seguro(() => { foreach (var r in releer) r(); if (ajAviso.Text != "" && unchecked(Environment.TickCount - ajAvisoHasta) > 0) ajAviso.Text = ""; });
+            f.FormClosed += (s, e) => { if (VAj == f) { VAj = null; ajReloj?.Stop(); } };
+            IrA(cual ?? seccion);
+            f.Show(); ajReloj.Start();
+        }
+        public static void IrA(string cual)
+        {
+            if (!paginas.ContainsKey(cual)) cual = "panel";
+            seccion = cual; foreach (var r in releer) r();
+            foreach (var kv in paginas) kv.Value.Visible = kv.Key == cual;
+            foreach (var kv in nav) HBoton.Marcar(kv.Value, kv.Key == cual);
         }
         public static void CerrarAjustes() { if (VAj != null && !VAj.IsDisposed) VAj.Close(); }
         static void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("ajustes", ex); } }
+        static void AvisoAj(string t) { if (ajAviso == null || ajAviso.IsDisposed) return; ajAviso.Text = t; ajAvisoHasta = Environment.TickCount + 6000; }
 
-        // ---- ayudantes ----
-        static void Poner(string clave, object v) { var f = typeof(Ajustes).GetField(clave); if (f != null) f.SetValue(App.Aj, v); }
-        static object Leer(string clave) => typeof(Ajustes).GetField(clave)?.GetValue(App.Aj);
+        // ---------- lo que hay en cada sección ----------
+        static readonly double[] Tamanos = { 1.0, 1.2, 1.5, 1.8 };
+        static void PagPanel()
+        {
+            Elegir("Tamaño", "Tamano", new[] { "Pequeño", "Normal", "Grande", "Enorme" }, Tamanos.Cast<object>().ToArray(), CambiarTamano);
+            Barra("Opacidad", "Opacidad", 40, 100, "Menos = más transparente");
+            Casilla("Siempre encima de las demás ventanas", "Encima", "El panel no se queda detrás de nada");
+            Casilla("Recordar dónde dejé la ventana", "Posicion", "La próxima vez se abre en el mismo sitio");
+            Elegir("Orden de los botones", "OrdenBotones", new[] { "A mano", "Los más usados primero" }, new object[] { "mano", "uso" }, () =>
+            {
+                if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
+            });
+            Botones2(("Editar botones...", () => MostrarEditorBotones()));
+        }
+        static void PagPersonaje()
+        {
+            Elegir("Frases que dice solo", "Charla", new[] { "Muchas", "Normal", "Pocas", "Nunca" }, new object[] { "mucha", "normal", "poca", "nunca" });
+            Casilla("Discusiones con invitados", "Invitados", "A veces viene otro personaje a charlar");
+            Casilla("Intros al cambiar de skin", "Intros", "La animación de entrada de cada personaje");
+            Casilla("Modo seguro (epilepsia)", "Epilepsia", "Sin destellos ni temblores. También quita las intros");
+            Botones2(($"Skins archivadas ({App.Archivadas.Count})...", () => MostrarArchivadas()));
+        }
+        static void PagSonido()
+        {
+            Casilla("Sonido activado", "Sonido", "Los sonidos y la música de los personajes");
+            Barra("Volumen", "Volumen", 0, 100, "Solo de los personajes");
+            Casilla("Sonidos que salen solos", "SonidosAzar", "Sin esto, solo suena lo que haces tú");
+            // no es un ajuste guardado: dura un rato (lo mismo que en el icono del reloj)
+            var o = Poner(new Opciones("No molestar: ni habla solo ni hace ruido", new[] { "Apagado", "1 hora", "2 horas", "Sin límite" }, PagW - 32), 58);
+            Action leer = () => o.Poner(!NoMolestar.Activo ? 0 : NoMolestar.SinFin ? 3 : o.Elegido == 2 ? 2 : 1);
+            o.Cambia += (s, e) => Seguro(() =>
+            {
+                if (o.Elegido == 0) NoMolestar.Quitar(); else NoMolestar.Poner(new[] { 0, 60, 120, 0 }[o.Elegido]);
+                AvisoAj(NoMolestar.Activo ? "No molestar " + NoMolestar.Hasta + "." : "Ya puede hablar.");
+            });
+            leer(); releer.Add(leer); deSerie.Add(() => o.Elegido = 0);
+        }
+        static void PagBarra()
+        {
+            var quien = App.OrdenSkins.Where(Sentado.TieneSkin).ToList(); var sk = App.Panel.SkinNombre;
+            Nota(Sentado.TieneSkin(sk) ? "El personaje se pone de pie encima de la barra de Windows. Puedes cogerlo y lanzarlo."
+                : $"{sk} todavía no tiene personaje para la barra. De momento: {string.Join(" y ", quien)}.", 34);
+            Elegir("¿Cuándo sale?", "Sentado", new[] { "Al esconder el panel", "Siempre", "Nunca" }, new object[] { "escondido", "siempre", "nunca" }, Sentado.Actualizar);
+            Elegir("Su tamaño", "SentadoTam", new[] { "Pequeño", "Normal", "Grande" }, new object[] { 0.7, 1.0, 1.4 }, () => Sentado.PonerTam(App.Aj.SentadoTam));
+            Casilla("Asomar la cabeza si una ventana ocupa su sitio", "SentadoAsoma", "Sin esto, se esconde del todo", () => Sentado.PonerAsoma(App.Aj.SentadoAsoma));
+            Casilla("Esconderse si acerco el ratón", "SentadoHuye", "Solo cuando está asomado. Así cuesta más cogerlo");
+            Casilla("Salir también encima de los juegos", "SentadoJuegos", "En los vídeos a pantalla completa no sale nunca", Sentado.Actualizar);
+        }
+        static void PagVoz()
+        {
+            Casilla($"Dar órdenes de voz con {Voz.Tecla}", "VozTecla", "Pulsa, espera el «te escucho» y habla", () => { if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_PRUEBA"))) Voz.PonerTecla(App.Aj.VozTecla); });
+            Casilla("Escuchar siempre («oye cool...»)", "VozMagica", "El micro se queda encendido. Solo hace caso si dices «oye cool»", () => Voz.Siempre(App.Aj.VozMagica));
+            Botones2(("Micrófono y lista de órdenes...", VozVentana.Mostrar));
+            Casilla("El botón YouTube abre el Browser integrado", "YtPanel", "Sin anuncios. Sin esto, abre tu navegador de siempre");
+            Casilla("Usar también uBlock en el Browser", "YtUblock", "La protección principal contra los anuncios", () => YouTube.PonerUblock(App.Aj.YtUblock));
+            Casilla("Vídeo ligero, para PCs viejos o portátiles", "YtH264", "El PC trabaja menos. Máximo 1080p", () => YouTube.PonerLigero(App.Aj.YtH264));
+            Casilla("Pausar el vídeo al minimizar el Browser", "YtPausar", "Sin esto, sigue sonando");
+        }
+        static void PagInicio()
+        {
+            Interruptor ini = null;
+            ini = Casilla("Abrir al encender el PC", "Inicio", "Empieza escondido junto al reloj", () =>
+            {
+                var mal = IniciarConWindows(App.Aj.Inicio); if (mal == null) return;
+                // Windows no ha dejado: el interruptor vuelve a su sitio en vez de decir que sí
+                App.Aj.Inicio = !App.Aj.Inicio; App.Aj.Guardar(); AvisoAj("No se ha podido: " + mal); foreach (var r in releer) r();
+            });
+            Elegir("Al pulsar la X del panel", "AlCerrar", new[] { "Esconder junto al reloj", "Salir del todo" }, new object[] { "esconder", "salir" });
+            Nota("Escondido casi no gasta, y las descargas y la música siguen. Para volver a verlo, pulsa su icono junto al reloj.", 34);
+        }
+        static void PagDescargas()
+        {
+            Nota("Lo que el panel baja de internet para sus herramientas.", 22);
+            var filas = Extensiones.Todas.Select(e =>
+            {
+                pag.Controls.Add(new Label { Text = e.Nombre, Location = new Point(16, ajY), Size = new Size(170, 22), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5) });
+                var l = new Label { Location = new Point(190, ajY), Size = new Size(PagW - 206, 22), AutoEllipsis = true, UseMnemonic = false }; pag.Controls.Add(l); ajY += 30; return (e, l);
+            }).ToList();
+            Action leer = () => { if (seccion == "descargas") foreach (var (e, l) in filas) { var (t, c) = TextoEstado(e); if (l.Text != t) l.Text = t; l.ForeColor = c; } };
+            leer(); releer.Add(leer); ajY += 6;
+            Botones2(("Abrir Descargas", MostrarDescargas));
+        }
+        static void PagAyuda()
+        {
+            Nota("La guía la cuenta el panda rojo: qué hace cada parte del panel, en un minuto.", 34);
+            Botones2(("Guía del panda", () => { VAj.Close(); App.Panel.AbrirGuia(); }), ("Tutorial", () => MostrarTutorial()));
+            Nota("Si algo se ha quedado raro, esto pone todos los ajustes de esta ventana como venían. No toca tus botones, tus skins ni tus archivos.", 34);
+            int hasta = 0; Button b = null;
+            b = Botones2(("Volver a como venía", () =>
+            {
+                if (hasta == 0 || unchecked(Environment.TickCount - hasta) > 0) { hasta = Environment.TickCount + 4000; b.Text = "Pulsa otra vez"; return; }
+                hasta = 0; b.Text = "Volver a como venía"; foreach (var a in deSerie.ToList()) a(); AvisoAj("Hecho: todo como venía.");
+            }))[0];
+            releer.Add(() => { if (hasta != 0 && unchecked(Environment.TickCount - hasta) > 0) { hasta = 0; b.Text = "Volver a como venía"; } });
+        }
+        // Tamaño: se rehace todo a la escala nueva (los controles se escalan al crearlos, pero lo dibujado usa App.K al pintar)
+        static void CambiarTamano()
+        {
+            float nueva = (float)(App.DpiBase * App.Aj.Tamano); if (App.K == nueva) return;
+            if (App.Panel.Ocupado)
+            {
+                App.Aj.Tamano = Tamanos.OrderBy(t => Math.Abs(t - App.K / App.DpiBase)).First(); App.Aj.Guardar();
+                AvisoAj("Espera a que el personaje acabe y prueba otra vez."); foreach (var r in releer) r(); return;
+            }
+            App.K = nueva;
+            App.Panel.Construir(); Aplicar(); App.Panel.Decir("Tamaño cambiado.", "abiertos");
+            Herramientas.Reescalar();
+            if (VDes != null && !VDes.IsDisposed) { var pd = VDes.Location; VDes.Close(); MostrarDescargas(); VDes.Location = pd; }
+            var vieja = VAj; if (vieja == null) return; var pos = vieja.Location;
+            App.Panel.BeginInvoke(new Action(() => Seguro(() =>
+            {
+                if (!vieja.IsDisposed) { vieja.Close(); vieja.Dispose(); }
+                VAj = null; Mostrar(); if (VAj != null) VAj.Location = pos;
+            })));
+        }
 
-        static void Casilla(string texto, string clave)
+        // ---------- las piezas de una sección ----------
+        static object Leer(string clave) => typeof(Ajustes).GetField(clave).GetValue(App.Aj);
+        static void Guardar(string clave, object v, Action alCambiar) { typeof(Ajustes).GetField(clave).SetValue(App.Aj, v); App.Aj.Guardar(); if (clave != "Tamano") Aplicar(); alCambiar?.Invoke(); }
+        static readonly Ajustes serie = new Ajustes();
+        static object Serie(string clave) => typeof(Ajustes).GetField(clave).GetValue(serie);
+        static T Poner<T>(T c, int alto) where T : Control { c.Location = new Point(16, ajY); pag.Controls.Add(c); ajY += alto; return c; }
+
+        static void Titulo(string t)
         {
-            var c = new CheckBox { Text = texto, Checked = (bool)Leer(clave), Tag = clave, Location = new Point(16, ajY), Size = new Size(300, 24), FlatStyle = FlatStyle.Flat };
-            c.CheckedChanged += (s, e) => Seguro(() => { Poner(clave, c.Checked); App.Aj.Guardar(); Aplicar(); });
-            ajF.Controls.Add(c); ajY += 28;
+            Poner(new Label { Text = t.ToUpperInvariant(), Size = new Size(PagW - 32, 24), ForeColor = Tema.TCL(60), Font = G.Fnt("Segoe UI", 11, FontStyle.Bold) }, 32);
         }
-        static void Etiqueta(string texto) => ajF.Controls.Add(new Label { Text = texto, Location = new Point(16, ajY + 3), Size = new Size(120, 22) });
-        static ComboBox Lista(string texto, string clave, string[] opciones, object[] valores)
+        static void Nota(string t, int alto) => Poner(new Label { Text = t, Size = new Size(PagW - 32, alto), ForeColor = Mando.Gris, UseMnemonic = false }, alto + 8);
+        static Interruptor Casilla(string texto, string clave, string explica, Action alCambiar = null)
         {
-            Etiqueta(texto);
-            var cb = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Location = new Point(140, ajY), Size = new Size(170, 24) };
-            foreach (var o in opciones) cb.Items.Add(o);
-            int idx = Array.FindIndex(valores, v => Equals(v, Leer(clave))); if (idx < 0) idx = 1;
-            cb.SelectedIndex = idx; cb.Tag = clave;
-            ajF.Controls.Add(cb); ajY += 32; return cb;
+            var c = Poner(new Interruptor { Text = texto, Explica = explica, Checked = (bool)Leer(clave), Tag = clave, Size = new Size(PagW - 32, 38) }, 44);
+            c.CheckedChanged += (s, e) => Seguro(() => { if (c.Checked != (bool)Leer(clave)) Guardar(clave, c.Checked, alCambiar); });
+            releer.Add(() => c.Checked = (bool)Leer(clave)); deSerie.Add(() => c.Checked = (bool)Serie(clave)); return c;
         }
-        static TrackBar Barra(string texto, string clave, int min, int max)
+        static Deslizador Barra(string texto, string clave, int min, int max, string explica)
         {
-            Etiqueta(texto);
-            var tb = new TrackBar { Minimum = min, Maximum = max, TickFrequency = 10, Tag = clave };
-            tb.Value = Math.Max(min, Math.Min(max, (int)Leer(clave)));
-            tb.Location = new Point(134, ajY - 2); tb.Size = new Size(182, 30);
-            tb.ValueChanged += (s, e) => Seguro(() => { Poner(clave, tb.Value); App.Aj.Guardar(); Aplicar(); });
-            ajF.Controls.Add(tb); ajY += 36; return tb;
+            var d = Poner(new Deslizador { Text = texto, Explica = explica, Minimo = min, Maximo = max, Tag = clave, Size = new Size(PagW - 32, 38) }, 46);
+            d.Poner((int)Leer(clave)); d.Cambia += (s, e) => Seguro(() => Guardar(clave, d.Valor, null));
+            releer.Add(() => { if (d.Valor != (int)Leer(clave)) d.Poner((int)Leer(clave)); }); deSerie.Add(() => d.Valor = (int)Serie(clave)); return d;
+        }
+        static Opciones Elegir(string texto, string clave, string[] opciones, object[] valores, Action alCambiar = null)
+        {
+            var o = Poner(new Opciones(texto, opciones, PagW - 32) { Tag = clave }, 58);
+            Func<object, int> cual = v => { int i = Array.FindIndex(valores, x => Equals(x, v)); return i < 0 ? Array.FindIndex(valores, x => Equals(x, Serie(clave))) : i; };
+            o.Poner(cual(Leer(clave))); o.Cambia += (s, e) => Seguro(() => Guardar(clave, valores[o.Elegido], alCambiar));
+            releer.Add(() => o.Poner(cual(Leer(clave))));
+            // el tamaño, el último: rehace la ventana
+            if (clave == "Tamano") deSerie.Add(() => App.Panel.BeginInvoke(new Action(() => o.Elegido = cual(Serie(clave))))); else deSerie.Add(() => o.Elegido = cual(Serie(clave)));
+            return o;
+        }
+        static Button[] Botones2(params (string texto, Action accion)[] l)
+        {
+            int w = (PagW - 32 - 8) / 2;
+            var r = l.Select((x, i) => { var b = HBoton.Nuevo(x.texto, 16 + i * (w + 8), ajY, w, 32, x.accion); b.TabStop = true; pag.Controls.Add(b); return b; }).ToArray();
+            ajY += 42; return r;
         }
 
         // ---- ventanitas (Ventana-Boton, Ventana-Texto, Nueva-Ventana) ----
@@ -213,13 +325,14 @@ namespace Exe
         {
             var p = App.Panel; if (p == null) return;
             if (VAj != null && !VAj.IsDisposed) VAj.TopMost = App.Aj.Encima;
+            if (VDes != null && !VDes.IsDisposed) VDes.TopMost = App.Aj.Encima;
             p.AplicarAjustesPanel();
-            IniciarConWindows(App.Aj.Inicio);
         }
 
         // acceso directo en la carpeta Inicio de Windows. EXE_INICIO cambia la carpeta (las pruebas no tocan la real).
         public static string CarpetaInicio => Environment.GetEnvironmentVariable("EXE_INICIO") is string s && s.Length > 0 ? s : Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-        public static void IniciarConWindows(bool si)
+        /// null = bien; si no, por qué no se ha podido
+        public static string IniciarConWindows(bool si)
         {
             try
             {
@@ -237,8 +350,9 @@ namespace Exe
                     ta.InvokeMember("Save", BindingFlags.InvokeMethod, null, a, null);
                 }
                 else if (File.Exists(lnk)) File.Delete(lnk);
+                return null;
             }
-            catch { }
+            catch (Exception ex) { App.Log("abrir al encender", ex); return Red.Explicar((ex as TargetInvocationException)?.InnerException ?? ex); }
         }
     }
 }

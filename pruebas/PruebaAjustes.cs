@@ -118,23 +118,23 @@ namespace Exe.Pruebas
                                 {
                                     var a = VentanaAjustes.VAj; Foto(a, "2_ajustes");
                                     Ok(a != null && a.Location.X < -1000, "Ajustes se abre al lado del panel (fuera de la pantalla en la prueba)");
-                                    var enc = Hallar<CheckBox>(a, c => c.Text.StartsWith("Siempre encima"));
+                                    var enc = Hallar<Interruptor>(a, c => c.Text.StartsWith("Siempre encima"));
                                     enc.Checked = true;
                                     Ok(Leer("ajustes.txt").Contains("Encima = si") && p.TopMost && a.TopMost, "casilla 'Siempre encima' -> Encima = si, ventanas TopMost");
                                     enc.Checked = false;
                                     Ok(Leer("ajustes.txt").Contains("Encima = no") && !p.TopMost, "desmarcada -> Encima = no");
-                                    var tb = Hallar<TrackBar>(a, x => (string)x.Tag == "Opacidad");
-                                    tb.Value = 70;
+                                    var tb = Hallar<Deslizador>(a, x => (string)x.Tag == "Opacidad");
+                                    tb.Valor = 70;
                                     Ok(App.Aj.Opacidad == 70 && Leer("ajustes.txt").Contains("Opacidad = 70") && Math.Abs(p.Opacity - p.OpacidadBase) < 0.01, "slider Opacidad = 70 guardado y aplicado (Opacity=" + p.Opacity.ToString("0.00") + ")");
-                                    tb.Value = 100;
-                                    var cb = Hallar<ComboBox>(a, x => (string)x.Tag == "Charla");
-                                    cb.SelectedIndex = 2;
+                                    tb.Valor = 100;
+                                    var cb = Hallar<Opciones>(a, x => (string)x.Tag == "Charla");
+                                    cb.Elegido = 2;
                                     Ok(App.Aj.Charla == "poca" && Leer("ajustes.txt").Contains("Charla = poca"), "lista Frases solas = Pocas -> Charla = poca");
-                                    cb.SelectedIndex = 1;
+                                    cb.Elegido = 1;
                                     Ok(App.Aj.Charla == "normal", "vuelve a Normal");
-                                    var ini = Hallar<CheckBox>(a, c => c.Text.StartsWith("Abrir al encender"));
+                                    var ini = Hallar<Interruptor>(a, c => c.Text.StartsWith("Abrir al encender"));
                                     ini.Checked = true;
-                                    var lnk = Path.Combine(inicioTmp, "c00lgui.lnk");
+                                    var lnk = Path.Combine(inicioTmp, "ASSISTENTE-O-NS.lnk");
                                     Ok(File.Exists(lnk) && Leer("ajustes.txt").Contains("Inicio = si"), "Abrir al encender -> acceso directo creado (en una carpeta de prueba, no en Inicio real)");
                                     ini.Checked = false;
                                     Ok(!File.Exists(lnk) && Leer("ajustes.txt").Contains("Inicio = no"), "desmarcada -> acceso directo borrado");
@@ -143,15 +143,15 @@ namespace Exe.Pruebas
                                 }
                                 if (sub == 2)
                                 {
-                                    var a = VentanaAjustes.VAj; var cb = Hallar<ComboBox>(a, x => (string)x.Tag == "Tamano");
-                                    var w0 = p.Width; cb.SelectedIndex = 2;   // Grande
+                                    var a = VentanaAjustes.VAj; var cb = Hallar<Opciones>(a, x => (string)x.Tag == "Tamano");
+                                    var w0 = p.Width; cb.Elegido = 2;   // Grande
                                     Ok(App.Aj.Tamano == 1.5 && p.Width > w0, "Tamaño Grande: ajustes.txt y el panel se reconstruye más grande");
                                     sub = 3; return;
                                 }
                                 if (sub == 3)
                                 {
                                     if (!Libre()) return;
-                                    var cb = Hallar<ComboBox>(VentanaAjustes.VAj, x => (string)x.Tag == "Tamano"); cb.SelectedIndex = 1;
+                                    var cb = Hallar<Opciones>(VentanaAjustes.VAj, x => (string)x.Tag == "Tamano"); cb.Elegido = 1;
                                     Ok(App.Aj.Tamano == 1.2, "Tamaño Normal otra vez");
                                     sub = 4; return;
                                 }
@@ -167,7 +167,7 @@ namespace Exe.Pruebas
                                 if (!Libre()) return;
                                 if (sub == 0)
                                 {
-                                    skinOrig = p.SkinNombre; VentanaAjustes.Mostrar(); nBot = App.Archivadas.Count;
+                                    skinOrig = p.SkinNombre; VentanaAjustes.Mostrar("personaje"); nBot = App.Archivadas.Count;
                                     Hallar<Button>(VentanaAjustes.VAj, b => b.Text.StartsWith("Skins archivadas")).PerformClick();
                                     sub = 1; return;
                                 }
@@ -210,7 +210,7 @@ namespace Exe.Pruebas
                                 if (!Libre()) return;
                                 if (sub == 0)
                                 {
-                                    VentanaAjustes.Mostrar();
+                                    VentanaAjustes.Mostrar("panel");
                                     Hallar<Button>(VentanaAjustes.VAj, b => b.Text.StartsWith("Editar botones")).PerformClick();
                                     sub = 1; return;
                                 }

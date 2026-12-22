@@ -1,4 +1,4 @@
-// Prueba: Ajustes > Descargas (ver, borrar), sonidos que salen solos y skins archivadas en las opiniones. FUERA de la pantalla.
+// Prueba: sonidos que salen solos y skins archivadas en las opiniones. FUERA de la pantalla. (Ajustes > Descargas: PruebaExtensiones)
 // No baja nada de internet: EXE_MOTOR apunta a una carpeta falsa con archivos de mentira.
 // compilar.ps1 -Salida pruebas\bin\PruebaDescargas.exe -Extra pruebas\PruebaDescargas.cs -Main Exe.Pruebas.PruebaDescargas
 using System;
@@ -53,47 +53,6 @@ namespace Exe.Pruebas
                         switch (paso++)
                         {
                             case 0:
-                                VentanaAjustes.Mostrar(); var aj = VentanaAjustes.VAj;
-                                Ok(aj.Left < -1000, "Ajustes fuera de la pantalla");
-                                var textos = Todos(aj).Select(c => c.Text).ToList();
-                                Ok(textos.Contains("Descargas"), "Ajustes tiene el botón Descargas");
-                                Ok(!textos.Any(t => t == "Música" || t == "Taller" || t == "Editor" || t == "Descargador de vídeos"), "Ajustes ya no tiene un botón por herramienta");
-                                Ok(textos.Any(t => t.StartsWith("Sonidos que salen solos")), "Ajustes tiene la casilla de sonidos que salen solos");
-                                Foto(aj, "1_ajustes");
-                                // el panel sigue teniendo sus botones de herramientas
-                                var panelTxt = Todos(p).Select(c => c.Text.ToLowerInvariant()).ToList();
-                                L("botones del panel: " + string.Join(" | ", Todos(p).OfType<Button>().Select(b => b.Text).Where(t => t.Length > 0)));
-                                ((Button)Buscar(aj, "Descargas")).PerformClick();
-                                d = VentanaAjustes.VDes;
-                                Ok(d != null && d.Left < -1000, "Descargas se abre fuera de la pantalla");
-                                break;
-                            case 1: case 2: break;   // deja que mida los tamaños en segundo plano
-                            case 3:
-                                var est = Todos(d).OfType<Label>().Select(l => l.Text).ToList();
-                                foreach (var t in est) L("  · " + t.Replace("\n", " "));
-                                Ok(est.Any(t => t.Contains("A medias") && t.Contains("deno")), "motor: a medias, falta deno");
-                                Ok(est.Any(t => t.StartsWith("✔ Instalado") && t.Contains("MB")), "IA de fondos: instalada con su tamaño");
-                                Ok(est.Any(t => t.StartsWith("✖ No instalado")), "IA de voces: no instalada");
-                                Ok(est.Any(t => t.Contains("comparten Python (")), "se ve lo que ocupa la base de Python");
-                                Foto(d, "2_descargas");
-                                // borrar la IA de fondos: el primer clic solo pregunta
-                                var borrar = Todos(d).OfType<Button>().Where(b => b.Text == "Borrar").ToList();
-                                Ok(borrar.Count(b => b.Enabled) == 2, "se pueden borrar el motor y la IA de fondos (la de voces no, no está)");
-                                var bFondo = borrar[1];
-                                bFondo.PerformClick();
-                                Ok(bFondo.Text == "Pulsa otra vez" && File.Exists(Path.Combine(Mot, @"ia\fondo.ok")), "el primer clic pide confirmación y no borra");
-                                Foto(d, "3_confirmar");
-                                bFondo.PerformClick();
-                                Ok(!Directory.Exists(Path.Combine(Mot, "ia")), "IA de fondos borrada y, como no queda otra, también Python");
-                                Ok(File.Exists(Path.Combine(Mot, "yt-dlp.exe")), "el motor sigue ahí");
-                                var bMotor = borrar[0]; bMotor.PerformClick(); bMotor.PerformClick();
-                                Ok(!File.Exists(Path.Combine(Mot, "yt-dlp.exe")) && !Directory.Exists(Path.Combine(Mot, "ffmpeg")), "motor borrado");
-                                break;
-                            case 4:
-                                var est2 = Todos(d).OfType<Label>().Select(l => l.Text).ToList();
-                                Ok(est2.Count(t => t.StartsWith("✖ No instalado")) == 3, "ahora los tres salen como no instalados");
-                                Ok(Todos(d).OfType<Button>().Count(b => b.Text == "Descargar" && b.Enabled) == 3, "los tres se pueden descargar");
-                                Foto(d, "4_vacio");
                                 // sonidos que salen solos
                                 App.Aj.Sonido = true; App.Aj.SonidosAzar = false;
                                 Sonidos.Azar = true; Ok(Sonidos.Mudo, "con la casilla quitada, lo que sale solo no suena");

@@ -26,7 +26,7 @@ namespace Exe
         const string Sha = "67d015301eef0b612191212d564c5bb0a14b5b9c4796b76454276a4d28d9b288";
         public static string Dir => Path.Combine(Motor.Dir, "aria2");
         public static string Exe => Path.Combine(Dir, "aria2c.exe");
-        public static bool Hay => File.Exists(Exe);
+        public static bool Hay => File.Exists(Exe) && !Motor.Roto(Exe);
         /// sesión, DHT...: fuera de la carpeta del programa (en pruebas, EXE_TOR_DATOS)
         public static string Datos => Environment.GetEnvironmentVariable("EXE_TOR_DATOS") is string d && d.Length > 0 ? d
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "torrent");
@@ -42,21 +42,17 @@ namespace Exe
         };
 
         public static bool Instalando { get; private set; }
+        public static string UltimoError { get; private set; } = "";
         /// baja aria2 a herramientas\aria2. estado = textos para enseñar; fin(true) si ha ido bien
         public static async Task<bool> Instalar(Action<string> estado)
         {
             if (Instalando) return false;
-            Instalando = true;
+            Instalando = true; UltimoError = "";
             try
             {
                 Directory.CreateDirectory(Dir);
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
                 estado?.Invoke("bajando el motor de torrents (aria2, 2,4 MB) de GitHub...");
-                byte[] zip;
-                using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) }) zip = await http.GetByteArrayAsync(Url);
-                string huella;
-                using (var s = SHA256.Create()) huella = BitConverter.ToString(s.ComputeHash(zip)).Replace("-", "").ToLowerInvariant();
-                if (huella != Sha) { estado?.Invoke("la huella del motor no coincide: no se instala (por seguridad)."); return false; }
+                byte[] zip = await Red.Bajar(Url, Sha);
                 using (var ms = new MemoryStream(zip))
                 using (var z = new ZipArchive(ms))
                     foreach (var e in z.Entries)
@@ -64,11 +60,12 @@ namespace Exe
                         var n = e.Name;
                         if (n == "aria2c.exe" || n == "COPYING" || n == "LICENSE.OpenSSL") e.ExtractToFile(Path.Combine(Dir, n), true);
                     }
-                bool ok = Hay;
+                Motor.PonerRoto(Exe, false);
+                bool ok = Hay; if (!ok) UltimoError = "No se ha podido sacar aria2c.exe del zip (¿el antivirus?).";
                 estado?.Invoke(ok ? "motor de torrents listo ✓" : "no se pudo sacar aria2c.exe del zip");
                 return ok;
             }
-            catch (Exception ex) { App.Log("aria2 instalar", ex); estado?.Invoke("no se pudo bajar el motor: " + ex.Message); return false; }
+            catch (Exception ex) { App.Log("aria2 instalar", ex); UltimoError = "No se ha podido bajar: " + Red.Explicar(ex); estado?.Invoke("no se pudo bajar el motor: " + Red.Explicar(ex)); return false; }
             finally { Instalando = false; }
         }
 

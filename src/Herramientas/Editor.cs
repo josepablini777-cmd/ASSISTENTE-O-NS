@@ -402,9 +402,10 @@ namespace Exe
         static void FinTrabajo()
         {
             int cod = E.Proc.ExitCode; E.Proc.Dispose(); E.Proc = null;
+            bool eraIa = E.Trabajo != null && E.Trabajo.StartsWith("INSTALANDO IA");
             var fin = E.Fin; E.Fin = null; E.Trabajo = null; E.Detalle = "";
             BtnExp.Text = "EXPORTAR";
-            if (cod != 0) { Msg("Ha fallado: " + string.Join(" | ", E.Errores.Skip(Math.Max(0, E.Errores.Count - 2))), true); return; }
+            if (cod != 0) { Msg(eraIa ? "No se ha podido instalar la IA: " + Taller.ExplicarIa(E.Errores) : "Ha fallado: " + string.Join(" | ", E.Errores.Skip(Math.Max(0, E.Errores.Count - 2))), true); return; }
             fin?.Invoke();
         }
 
@@ -424,13 +425,15 @@ namespace Exe
             E.VozClip = c;
             if (!EdiIa.Lista())
             {
+                if (EdiIa.Instalando || Taller.InstalandoKit != null) { Msg("La IA ya se está instalando (Ajustes > Descargas). Cuando acabe, vuelve a elegirlo.", true); return; }
                 EdiIa.Escribir();
                 Msg($"Primera vez: se instala la IA que separa voces (~{EdiIa.Mb} MB en herramientas\\ia). Solo una vez.");
                 Lanzar(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe"),
                     new List<string> { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", EdiIa.Instalador, "-Dir", EdiIa.Dir, "-Paquetes", EdiIa.Paquetes, "-Modelos", EdiIa.Modelos, "-Marca", "voz.ok" },
                     "INSTALANDO IA (SEPARAR VOCES)", 0, () =>
                     {
-                        if (EdiIa.Lista()) { Msg("IA de voces instalada."); PrepararVoz(E.VozClip); } else Msg("No se ha podido instalar la IA. ¿Hay internet?", true);
+                        Taller.IaRota = false;   // el instalador la ha probado
+                        if (EdiIa.Lista()) { Msg("IA de voces instalada."); PrepararVoz(E.VozClip); } else Msg("No se ha podido instalar la IA: " + Taller.ExplicarIa(E.Errores), true);
                     });
                 return;
             }

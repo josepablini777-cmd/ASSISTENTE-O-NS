@@ -538,10 +538,12 @@ namespace Exe
             if (t.Instalando != null)
             {
                 var kit = t.Instalando; t.Instalando = null;
+                if (cod == 0) IaRota = false;   // el instalador la prueba antes de darla por buena
                 if (cod != 0 || !IaLista(kit))
                 {
+                    UltimoErrorKit = ExplicarIa(t.Errores);
                     foreach (var l in t.Errores.Skip(Math.Max(0, t.Errores.Count - 4))) Log("   " + l, "gris");
-                    Fallo("No se ha podido instalar la IA (mira las líneas grises). ¿Hay internet? Vuelve a pulsar para reintentar."); return;
+                    Fallo("No se ha podido instalar la IA: " + UltimoErrorKit + " Vuelve a pulsar para reintentar."); return;
                 }
                 t.Trabajo = null; t.Detalle = "";
                 Log($"IA instalada en {Math.Round((Environment.TickCount - t.Inicio) / 1000.0)} s. Ya no hará falta más.", "oscuro");
@@ -618,10 +620,34 @@ namespace Exe
             },
         };
         static string IaDir => Path.Combine(Motor.Dir, "ia");
-        static string IaPython() { var p = Path.Combine(IaDir, @"venv\Scripts\python.exe"); return File.Exists(p) ? p : ""; }
+        /// el Python de la IA está pero no arranca (lo apunta Extensiones al probarlo): cuenta como sin instalar, y al instalar se repara
+        internal static bool IaRota;
+        internal static string IaPython()
+        {
+            var p = Path.Combine(IaDir, @"venv\Scripts\python.exe"); if (!File.Exists(p)) return "";
+            // venv\pyvenv.cfg apunta a la carpeta del Python con la ruta entera: si se mueve o se copia la carpeta del panel, la IA
+            // salía como instalada y no arrancaba. Se corrige la ruta y ya está, no hay que bajar nada.
+            try
+            {
+                var cfg = Path.Combine(IaDir, @"venv\pyvenv.cfg"); if (!File.Exists(cfg)) return "";
+                var l = File.ReadAllLines(cfg); int i = Array.FindIndex(l, x => Regex.IsMatch(x, @"^\s*home\s*=")); if (i < 0) return "";
+                var casa = l[i].Substring(l[i].IndexOf('=') + 1).Trim();
+                bool suya = casa.StartsWith(Path.Combine(IaDir, "python"), StringComparison.OrdinalIgnoreCase);
+                if (suya && File.Exists(Path.Combine(casa, "python.exe"))) return p;
+                var bases = Path.Combine(IaDir, "python");
+                var nueva = Directory.Exists(bases) ? Directory.GetDirectories(bases).OrderByDescending(x => x.Length).FirstOrDefault(x => File.Exists(Path.Combine(x, "python.exe"))) : null;
+                if (nueva == null) return File.Exists(Path.Combine(casa, "python.exe")) ? p : "";
+                // el python.exe que pone uv lleva la ruta vieja grabada dentro: se cambia por el lanzador normal de Python, que lee pyvenv.cfg
+                foreach (var n in new[] { "python.exe", "pythonw.exe" })
+                { var lanz = Path.Combine(nueva, @"Lib\venv\scripts\nt", n); if (File.Exists(lanz)) File.Copy(lanz, Path.Combine(IaDir, @"venv\Scripts", n), true); }
+                l[i] = "home = " + nueva; File.WriteAllLines(cfg, l, new UTF8Encoding(false));
+                return p;
+            }
+            catch (Exception ex) { App.Log("IA: ruta de Python", ex); return p; }
+        }
         static bool IaLista(string kit)
         {
-            if (IaPython() == "" || !File.Exists(Path.Combine(IaDir, kit + ".ok"))) return false;
+            if (IaRota || IaPython() == "" || !File.Exists(Path.Combine(IaDir, kit + ".ok"))) return false;
             foreach (var m in IaKits[kit].Modelos) if (!File.Exists(Path.Combine(IaDir, "modelos", m.Archivo))) return false;
             return true;
         }
@@ -637,11 +663,27 @@ namespace Exe
         }
         // desde Ajustes > Descargas: abre el taller y solo instala (al acabar no se pone a trabajar)
         static bool iaSolo;
-        public static void InstalarKit(string kit)
+        // sin ventana: el progreso se ve en Ajustes > Descargas
+        public static void InstalarKit(string kit, bool ventana = true)
         {
-            Mostrar();
+            if (ventana) Mostrar(); else tal ??= new Estado();
             if (Trabajando) { Log("Espera a que termine lo que está haciendo (o dale a CANCELAR).", "rojo"); return; }
             InstalarIa(kit, true);
+        }
+        internal static void CancelarKit() { if (InstalandoKit != null) Parar(); }
+        internal static double AvanceKit => tal?.Pct ?? 0;
+        internal static string DetalleKit => tal?.Detalle ?? "";
+        /// por qué ha fallado la última instalación de la IA ("" = no ha fallado)
+        internal static string UltimoErrorKit { get; private set; } = "";
+        /// de lo que ha escrito el instalador, la línea que explica el fallo, en cristiano
+        internal static string ExplicarIa(IEnumerable<string> errores)
+        {
+            var todo = errores.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+            if (todo.Count == 0) return "el instalador se ha cerrado sin decir por qué (¿el antivirus?).";
+            var junto = string.Join(" ", todo); var claro = Red.Explicar(junto);
+            if (claro != junto.Trim()) return claro;
+            var ult = todo.LastOrDefault(x => x.StartsWith("ERROR: ")) ?? todo.Last();
+            return ult.StartsWith("ERROR: ") ? ult.Substring(7) : ult;
         }
         internal static bool KitListo(string kit) => IaLista(kit);
         internal static string InstalandoKit => tal?.Trabajo != null ? tal.Instalando : null;
@@ -649,9 +691,11 @@ namespace Exe
         internal static int KitMb(string kit) => IaKits[kit].Mb + IaKits[kit].Modelos.Sum(m => m.Mb);
         static void InstalarIa(string kit, bool solo = false)
         {
-            iaSolo = solo;
+            iaSolo = solo; UltimoErrorKit = "";
             var t = tal; var k = IaKits[kit];
-            IaEscribir();
+            if (EdiIa.Instalando) { UltimoErrorKit = "el Editor ya está instalando la IA. Espera a que acabe."; Log(UltimoErrorKit, "rojo"); return; }
+            try { IaEscribir(); }
+            catch (Exception ex) { UltimoErrorKit = Red.Explicar(ex); Fallo("No se ha podido preparar la carpeta de la IA: " + UltimoErrorKit); return; }
             var mods = string.Join(";", k.Modelos.Select(m => $"{m.Url}|{m.Md5}|{m.Archivo}|{m.Mb}"));
             t.Exe = Path.Combine(Environment.GetEnvironmentVariable("SystemRoot") ?? @"C:\Windows", @"System32\WindowsPowerShell\v1.0\powershell.exe");
             t.Pasos = new List<string[]> { L("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", IaInstaladorRuta, "-Dir", IaDir, "-Paquetes", k.Paquetes, "-Modelos", mods, "-Marca", kit + ".ok") };
@@ -660,7 +704,7 @@ namespace Exe
             t.Trabajo = "ia"; t.Fase = ""; t.Pct = 0; t.Inicio = Environment.TickCount;
             Log($"Primera vez: se instala la IA para {k.Nombre} (~{k.Mb} MB, en herramientas\\ia). Solo hace falta una vez.", "oscuro");
             try { LanzarPaso(); }
-            catch (Exception ex) { Fallo("No se ha podido arrancar: " + ex.Message); return; }
+            catch (Exception ex) { UltimoErrorKit = Red.Explicar(ex); Fallo("No se ha podido arrancar: " + ex.Message); return; }
             PintarEstado(); Reloj().Start();
         }
 
@@ -729,7 +773,7 @@ namespace Exe
             {
                 if (vTal == null || vTal.IsDisposed) return;
                 if (ok) { Log("7-Zip listo.", "oscuro"); PintarEstado(); Go(); }
-                else { Log("No se ha podido bajar 7-Zip. ¿Hay internet? Vuelve a pulsar para reintentar.", "rojo"); PintarEstado(); }
+                else { Log(Siete.UltimoError + " Vuelve a pulsar para reintentar.", "rojo"); PintarEstado(); }
             });
             PintarEstado();
         }
@@ -1026,14 +1070,25 @@ namespace Exe
             if (vTal != null && !vTal.IsDisposed) { saliendo = true; try { vTal.Close(); vTal.Dispose(); } catch { } }
         }
 
-        // ---------- textos de la IA (copiados tal cual de c00lgui.ps1: $IaInstalador y $IaTrabajador) ----------
-        static readonly string IaInstalador = @"param($Dir, $Paquetes, $Modelos, $Marca)
+        // ---------- textos de la IA. El trabajador es el de c00lgui.ps1 tal cual; el instalador, no: reintenta si se corta, prueba lo que instala y repara ----------
+        internal static readonly string IaInstalador = @"param($Dir, $Paquetes, $Modelos, $Marca)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 function Dime($pct, $txt) { [Console]::Out.WriteLine('C00LIA|' + ([string][Math]::Round($pct, 3)).Replace(',', '.') + '|' + $txt); [Console]::Out.Flush() }
 function Apunta($txt) { [Console]::Out.WriteLine('C00LLOG|' + $txt); [Console]::Out.Flush() }
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
 function Bajar($url, $dest, $p0, $p1, $txt) {
-    $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = 'c00lgui'; $req.AllowAutoRedirect = $true
+    for ($vez = 1; ; $vez++) {
+        try { BajarUna $url $dest $p0 $p1 $txt; return }
+        catch { if ($vez -ge 3) { throw }; Apunta ('se ha cortado (' + $_.Exception.Message + '): lo intento otra vez...'); Start-Sleep -Seconds (2 * $vez) }
+    }
+}
+function Arranca($exe, $argumentos) {
+    if (-not (Test-Path $exe)) { return $false }
+    try { Correr $exe $argumentos $true; return $true } catch { return $false }
+}
+function BajarUna($url, $dest, $p0, $p1, $txt) {
+    $req = [Net.HttpWebRequest]::Create($url); $req.UserAgent = 'c00lgui'; $req.AllowAutoRedirect = $true; $req.Timeout = 30000; $req.ReadWriteTimeout = 30000
     $res = $req.GetResponse(); $tot = $res.ContentLength
     $in = $res.GetResponseStream(); $out = [IO.File]::Create($dest)
     $buf = New-Object byte[] 262144; $got = 0; $ult = -1
@@ -1042,23 +1097,25 @@ function Bajar($url, $dest, $p0, $p1, $txt) {
             $out.Write($buf, 0, $n); $got += $n
             if ($tot -gt 0) { $q = [int](100 * $got / $tot); if ($q -ne $ult) { $ult = $q; Dime ($p0 + ($p1 - $p0) * $got / $tot) ('{0}  {1} / {2} MB' -f $txt, [int]($got / 1MB), [int]($tot / 1MB)) } }
         }
+        if ($tot -gt 0 -and $got -ne $tot) { throw 'timed out: la descarga ha llegado incompleta' }
     } finally { $out.Close(); $in.Close(); $res.Close() }
 }
-function Correr($exe, $argumentos) {
+function Correr($exe, $argumentos, $callado) {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $exe; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
     $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
     $psi.Arguments = (@($argumentos | ForEach-Object { if ($_ -match '\s') { '""' + $_ + '""' } else { $_ } }) -join ' ')
     $p = [System.Diagnostics.Process]::Start($psi)
     $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEnd(); $p.WaitForExit()
-    if ($p.ExitCode -ne 0) { foreach ($l in @(($o.Result + ""`n"" + $e) -split ""`r?`n"" | Where-Object { $_.Trim() } | Select-Object -Last 4)) { [Console]::Error.WriteLine($l) }; throw ([IO.Path]::GetFileName($exe) + ' ha fallado') }
+    if ($p.ExitCode -ne 0) { if (-not $callado) { foreach ($l in @(($o.Result + ""`n"" + $e) -split ""`r?`n"" | Where-Object { $_.Trim() } | Select-Object -Last 4)) { [Console]::Error.WriteLine($l) } }; throw ([IO.Path]::GetFileName($exe) + ' ha fallado') }
 }
 try {
     [void](New-Item -ItemType Directory -Force (Join-Path $Dir 'modelos'))
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $Dir 'python'; $env:UV_CACHE_DIR = Join-Path $Dir 'cache'
     $env:UV_PYTHON_PREFERENCE = 'only-managed'; $env:UV_LINK_MODE = 'copy'; $env:UV_NO_CONFIG = '1'
     $uv = Join-Path $Dir 'uv.exe'
-    if (-not (Test-Path $uv)) {
+    if (Test-Path (Join-Path $Dir $Marca)) { Remove-Item (Join-Path $Dir $Marca) -Force }
+    if (-not (Arranca $uv @('--version'))) {
         Apunta 'bajando uv (el instalador de Python) de GitHub...'
         $zip = Join-Path $Dir 'uv.zip'; $base = 'https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip'
         Bajar $base $zip 0 0.04 'bajando uv'
@@ -1072,12 +1129,20 @@ try {
         Apunta 'uv: huella SHA-256 correcta.'
     }
     $py = Join-Path $Dir 'venv\Scripts\python.exe'
-    if (-not (Test-Path $py)) {
+    if (-not (Arranca $py @('-c', 'import sys'))) {
+        if (Test-Path (Join-Path $Dir 'venv')) { Apunta 'el Python que había no arranca: lo hago de nuevo...'; Remove-Item (Join-Path $Dir 'venv') -Recurse -Force; Remove-Item (Join-Path $Dir '*.ok') -Force }
         Dime 0.05 'instalando Python 3.12 (solo para el panel)...'; Apunta 'instalando Python 3.12 (solo para el panel, en herramientas\ia)...'
         Correr $uv @('venv', (Join-Path $Dir 'venv'), '--python', '3.12', '--quiet')
     }
     Dime 0.12 'instalando paquetes...'; Apunta ""instalando paquetes: $Paquetes""
     Correr $uv (@('pip', 'install', '--python', $py, '--quiet') + @($Paquetes -split ' '))
+    Dime 0.28 'probando que arranca...'
+    $prueba = @('-c', 'import onnxruntime, numpy')
+    if (-not (Arranca $py $prueba)) {
+        Dime 0.12 'reparando paquetes...'; Apunta 'los paquetes no arrancan: los bajo de nuevo...'
+        Correr $uv (@('pip', 'install', '--reinstall', '--python', $py, '--quiet') + @($Paquetes -split ' '))
+        Correr $py $prueba
+    }
     try { Remove-Item (Join-Path $Dir 'cache') -Recurse -Force -ErrorAction SilentlyContinue } catch {}
     $lista = @($Modelos -split ';' | Where-Object { $_ })
     $total = 0; foreach ($m in $lista) { $total += [double]($m.Split('|')[3]) }
