@@ -204,8 +204,8 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 - **Método B (solo explicarlo): en el router.** Protege toda la casa (móviles, consola), pero cada router es distinto: c00lgui solo puede dar instrucciones.
 - **Método C (más adelante, fase 3): filtro propio dentro de c00lgui.** Un mini servidor DNS local (tipo AdGuard Home / dnsproxy) con listas de bloqueo. Permite **contar lo bloqueado** y que el personaje lo comente ("hoy te he quitado 1.234 anuncios"), listas propias y excepciones. Más difícil: tiene que estar siempre encendido y necesita administrador.
 
-### 9. Personaje sentado encima de la barra de tareas 🟡 ✅ (21/12/2026: SeaDrive y Static Miku)
-- ✅ Hecho en `Panel\Sentado.cs`: ventana transparente encima de la barra (abajo a la derecha), clic = abrir el panel, arrastrar por la barra, frases sueltas y avisos en un bocadillo, se esconde en pantalla completa. Ajuste: cuando el panel está escondido (de serie), siempre o nunca. Static Miku sale recortada del videoclip y a veces se da la vuelta (de espaldas, con estática de tele).
+### 9. Personaje sentado encima de la barra de tareas 🟡 ✅ (21/12/2026: SeaDrive y Static Miku) · rehecho el 22/12/2026
+- ✅ Hecho en `Panel\Sentado.cs`, versión 2: de pie en la barra, se coge y se lanza, se queda en el borde de las ventanas, asoma la cabeza cuando una ventana ocupa su sitio, parpadea, mira, duerme, baila y celebra. Detalles en `CLAUDE.md`.
 - ⬜ c00lgui (c00lkidd): falta que un artista dibuje los fotogramas (hoja de encargo hecha). Más skins: igual, con sus fotogramas.
 - Necesita el 4 (que el programa viva en segundo plano).
 - Una ventanita sin bordes, transparente y siempre encima, colocada **justo sobre el borde de la barra de tareas** (calcular dónde está y en qué lado con `Screen.WorkingArea` contra `Screen.Bounds`; puede estar abajo, arriba o a un lado). Meterse *dentro* de la barra no se puede hacer bien; sentarse encima, sí (como las "mascotas de escritorio").

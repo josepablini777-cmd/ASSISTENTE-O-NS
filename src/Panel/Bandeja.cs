@@ -38,8 +38,8 @@ namespace Exe
             Pausar();
             Escondido = true;
             Hide();
-            Sentado.Actualizar();   // el personaje se sienta en la barra (si la skin tiene)
-            if (!Sentado.DecirUnaVez("Me quedo aquí abajo. Haz clic en mí para abrir el panel. Puedes arrastrarme por la barra; clic derecho, más cosas."))
+            Sentado.Actualizar();   // sale el personaje de la barra (si la skin tiene)
+            if (!Sentado.DecirUnaVez("Me quedo aquí abajo. Doble clic en mí abre el panel. También puedes cogerme y lanzarme."))
                 Bandeja.AvisarUnaVez("Sigo aquí, junto al reloj. Doble clic en el icono para abrirme; clic derecho para el menú o para salir.");
         }
 
@@ -201,7 +201,7 @@ namespace Exe
             var p = App.Panel;
             if (string.IsNullOrEmpty(texto) || p == null || !p.Escondido || NoMolestar.Activo) return;
             UltimoGlobo = texto;
-            if (Sentado.SeVe && Sentado.Decir(texto)) return;   // el personaje de la barra lo dice en su bocadillo (si no lo tapa una ventana)
+            if (Sentado.Avisar(texto)) return;   // el personaje de la barra lo dice en su bocadillo (y lo celebra)
             if (ni == null || !ni.Visible) return;
             try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
         }

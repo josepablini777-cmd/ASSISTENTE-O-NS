@@ -366,6 +366,17 @@ namespace Exe
             }
         }
 
+        /// por qué golpe va la música (con decimales): el de verdad si se sabe el BPM; si no, 110 por minuto. Lo usa el personaje de la barra
+        internal static double Golpes()
+        {
+            if (sonando && Actual != null)
+            {
+                var inf = Info(Actual);
+                if (inf != null && inf.Ok && inf.Bpm > 0 && inf.Conf >= 2.5) return Math.Max(0, (Posicion - inf.GIni) * inf.Bpm / 60.0);
+            }
+            return (Environment.TickCount & int.MaxValue) * 110 / 60000.0;
+        }
+
         // ---------- las barras que se mueven (al ritmo si se sabe el BPM de la canción) ----------
         static readonly float[] visAlto = new float[28];
         static readonly Random visRnd = new Random();

@@ -26,9 +26,12 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Guia = true;   // sin la guía del panda (en una carpeta nueva saldría y la prueba se quedaría esperando)
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
-                var lista = App.OrdenSkins.ToList(); int i = -1, fase = 0, espera = 0, t0 = Environment.TickCount;
+                var lista = App.OrdenSkins.ToList();
+                // EXE_PANEL_PARTE = 0/5 ... 4/5: solo esas skins (para lanzar varias a la vez, cada una en su carpeta y con su TEMP)
+                if (Environment.GetEnvironmentVariable("EXE_PANEL_PARTE") is string pt && pt.Contains("/")) { var q = pt.Split((char)47); lista = lista.Where((x, j) => j % int.Parse(q[1]) == int.Parse(q[0])).ToList(); }
+                int i = -1, fase = 0, espera = 0, t0 = Environment.TickCount;
                 var reloj = new Timer { Interval = 150 };
                 reloj.Tick += (s, e) =>
                 {
