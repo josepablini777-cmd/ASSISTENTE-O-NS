@@ -113,9 +113,14 @@ namespace Exe.Pruebas
                 Sentado.PruebaVentanas.Clear(); Ok(await Esperar(() => !Sentado.SobreVentana && !Sentado.EnAire && Math.Abs(Sentado.Y - z.Bottom) < 1, 4000), "si la cierras, se cae a la barra");
                 // ---- una ventana ocupa su sitio ----
                 Sentado.PruebaVentanas.Add(V(2, z.Left, z.Top, z.Width, z.Height));
-                Ok(await Esperar(() => Sentado.Tapado && Math.Abs(Sentado.Hundido - 0.53) < 0.02, 4000), "con una ventana maximizada solo asoma la cabeza"); await Callado(); Foto("09_asomada");
-                Sentado.PruebaRaton = new Point((int)Sentado.X, z.Bottom - 60); Ok(await Esperar(() => Sentado.Hundido > 0.99, 2000), "si acercas el ratón, se agacha del todo");
-                Sentado.PruebaRaton = new Point(z.Left + 200, 200); Ok(await Esperar(() => Sentado.Hundido < 0.55, 4000), "y vuelve a asomarse cuando te vas");
+                Ok(await Esperar(() => Sentado.Tapado && Math.Abs(Sentado.Hundido - 0.53) < 0.02, 14000), "con una ventana maximizada solo asoma la cabeza"); await Callado(); Foto("09_asomada");
+                // asomado: el ratón encima no lo asusta, se coge, y al soltarlo se queda entero un rato
+                Sentado.PruebaRaton = new Point((int)Sentado.X, z.Bottom - 60); await Task.Delay(900); Ok(Math.Abs(Sentado.Hundido - 0.53) < 0.02, "asomado, con el ratón encima NO se esconde"); Foto("09b_raton_encima");
+                await Llevar((int)Sentado.X - 200, z.Bottom - 250); Ok(Sentado.Cogido && Sentado.Hundido == 0, "asomado, se puede coger y sale entero"); Sentado.PruebaRaton = new Point(z.Left + 200, 200); Sentado.Soltar();
+                await Esperar(() => !Sentado.EnAire, 4000); await Task.Delay(1500); Ok(Sentado.Hundido == 0, "al soltarlo se queda entero un rato"); Ok(await Esperar(() => Math.Abs(Sentado.Hundido - 0.53) < 0.02, 12000), "y luego vuelve a asomarse");
+                Sentado.Toque(); Ok(await Esperar(() => Sentado.Hundido < 0.01, 1500), "un clic asomado: sale entero"); Ok(await Esperar(() => Math.Abs(Sentado.Hundido - 0.53) < 0.02, 14000), "y se vuelve a agachar");
+                App.Aj.SentadoHuye = true; Sentado.PruebaRaton = new Point((int)Sentado.X, z.Bottom - 60); Ok(await Esperar(() => Sentado.Hundido > 0.99, 2000), "con «esconderme si acercas el ratón», se agacha del todo");
+                Sentado.PruebaRaton = new Point(z.Left + 200, 200); Ok(await Esperar(() => Sentado.Hundido < 0.55, 4000), "y vuelve a asomarse cuando te vas"); App.Aj.SentadoHuye = false;
                 Sentado.PonerAsoma(false); Ok(await Esperar(() => Sentado.Hundido > 0.99, 2000) && !Sentado.SeVe, "sin «asomarme», se esconde del todo (y los avisos van en globo)"); Sentado.PonerAsoma(true);
                 Sentado.PruebaVentanas.Clear(); Ok(await Esperar(() => Sentado.Hundido == 0, 3000), "al quitar la ventana, sale entero");
                 }
@@ -133,7 +138,7 @@ namespace Exe.Pruebas
                 // ---- tamaños: nítida y con los pies en el suelo ----
                 foreach (var t in new[] { 0.7, 1.4, 1.0 }) { Sentado.PonerTam(t); await Task.Delay(700); Ok(Math.Abs(Sentado.AltoSprite - alto * t) < 2, $"tamaño {t}: {Sentado.AltoSprite} px"); Foto("12_tam_" + (int)(t * 10)); }
                 // ---- bocadillo en la esquina ----
-                App.Aj.SentadoX = 1; Sentado.PonerTam(0.7); Sentado.PonerTam(1); await Task.Delay(500); Sentado.Decir("En la esquina del todo el bocadillo no se sale de la pantalla, se corre hacia dentro."); await Task.Delay(3200); Foto("13_esquina"); App.Aj.SentadoX = -1; App.Aj.SentadoTam = 1; App.Aj.SentadoAsoma = true; App.Aj.SentadoJuegos = true; await Callado();
+                App.Aj.SentadoX = 1; Sentado.PonerTam(0.7); Sentado.PonerTam(1); await Task.Delay(500); Sentado.Decir("En la esquina del todo el bocadillo no se sale de la pantalla, se corre hacia dentro."); await Task.Delay(3200); Foto("13_esquina"); App.Aj.SentadoX = -1; App.Aj.SentadoTam = 1; App.Aj.SentadoAsoma = true; App.Aj.SentadoHuye = false; App.Aj.SentadoJuegos = true; await Callado();
                 // ---- gasto ----
                 foreach (var (que, mus, inac) in new[] { ("quieta", false, 0), ("bailando", true, 0), ("dormida", false, 300000) })
                 {

@@ -39,6 +39,7 @@ namespace Exe
         public double SentadoX = -1;       // dónde está a lo largo de la barra (0..1 del ancho; -1 = la esquina de la derecha)
         public double SentadoTam = 1;      // tamaño del personaje de la barra (0.7 / 1 / 1.4)
         public bool SentadoAsoma = true;   // si una ventana ocupa su sitio, asoma la cabeza (si no, se esconde del todo)
+        public bool SentadoHuye = false;   // asomado, se esconde si acercas el ratón (de serie no: no se podría coger)
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");

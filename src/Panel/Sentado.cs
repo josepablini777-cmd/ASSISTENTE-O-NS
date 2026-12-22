@@ -3,7 +3,8 @@
 //  El personaje de la skin, de pie encima de la barra de tareas. Solo skins con "Sentado" en skins.json.
 //   - Cuándo sale (ajuste Sentado): "escondido" (con el panel escondido, de serie), "siempre" o "nunca".
 //   - Nunca tapa tus ventanas: si una ocupa su sitio se agacha y solo asoma la cabeza (SentadoAsoma; si no, se esconde
-//     del todo). Asomado, se agacha entero cuando acercas el ratón: se puede pulsar lo que hay debajo.
+//     del todo). Asomado se puede coger y pulsar; al hacerle caso sale entero 10 s (Salir). SentadoHuye (apagado de serie):
+//     se esconde al acercar el ratón. Así era al principio y el usuario no podía cogerlo.
 //   - Pantalla completa: en vídeos (navegadores y reproductores) se va; en juegos sale si SentadoJuegos.
 //   - Se coge con el ratón, se lanza y cae rebotando. Si lo sueltas encima de una ventana, se queda de pie en su borde y la
 //     sigue cuando la mueves (si la cierras, minimizas o tapas, se cae a la barra).
@@ -80,7 +81,7 @@ namespace Exe
         static double aplasta, vAplasta, angulo;     // muelle: aplasta > 0 = más bajo y ancho
         static bool pulsado; static Point raton0; static double cogX, cogY; static readonly Queue<(double t, Point p)> rastro = new Queue<(double, Point)>();
         static string texto = ""; static List<string> lineas = new List<string>(); static float anchoTexto; static int inicioTexto, finTexto;
-        static int proxFrase, proxRaro, proxParpadeo, finParpadeo, finFeliz, finRaro, inicioRaro, inicioGiro = -1, huyeHasta, proxMirar, proxNota, proxMundo, saltitos, dirSalto = 1;
+        static int proxFrase, proxRaro, proxParpadeo, finParpadeo, finFeliz, finRaro, inicioRaro, inicioGiro = -1, huyeHasta, enteroHasta, proxMirar, proxNota, proxMundo, saltitos, dirSalto = 1;
         static string mira = "normal"; static double hundidoMeta;
         static readonly List<Flota> flotan = new List<Flota>();
         static bool dichoHola, enJuego; static string ultimaClave = "";
@@ -120,7 +121,7 @@ namespace Exe
                 if (Ventana == null || Ventana.IsDisposed) Crear();
                 if (!Ventana.Visible)
                 {
-                    ALaEsquina(); Hundido = 1; Dormido = false; flotan.Clear(); texto = "";
+                    ALaEsquina(); Hundido = 1; enteroHasta = Ahora; Dormido = false; flotan.Clear(); texto = "";
                     Mundo(true);
                     Ventana.Show(); ultimo = sw.Elapsed.TotalSeconds; Pintar(true); reloj.Start();
                 }
@@ -160,7 +161,7 @@ namespace Exe
         static readonly string[] CariciasDeSerie = { "¡Jiji! Eso hace cosquillas.", "Otra vez, otra vez.", "Vale, vale, ya me caes bien.", "Mmm... qué a gusto." };
         public static void Acariciar()
         {
-            if (!Visible) return;
+            if (!Visible) return; Salir();
             Despertar(false);
             bool ya = Feliz; finFeliz = Ahora + 1900; vAplasta += 1.6;
             for (int i = 0; i < 5; i++) Flotar("♥", ((i * 3) % 5 - 2) * 0.2 * AnchoSprite, -AltoSprite * 0.75, 0, -75, 1100, 20 + i % 3 * 5, Color.FromArgb(255, 70, 120), i * 150);
@@ -170,7 +171,7 @@ namespace Exe
         /// un clic: salta, gira o se alegra, y a veces dice una de sus frases de clic
         public static void Toque()
         {
-            if (!Visible) return;
+            if (!Visible) return; Salir();
             if (Dormido) { Despertar(true); return; }
             int r = azar.Next(3);
             if (r == 0) Saltar(34); else if (r == 1) Girar(); else { finFeliz = Ahora + 1300; vAplasta += 2.2; }
@@ -184,7 +185,7 @@ namespace Exe
         /// "¡Haz algo!": saltitos, un salto con vuelta o su momento raro
         public static void HazAlgo()
         {
-            if (!Visible) return;
+            if (!Visible) return; Salir();
             Despertar(false);
             int r = azar.Next(tele ? 3 : 2);
             if (r == 2) { Raro(); return; }
@@ -203,6 +204,8 @@ namespace Exe
             proxRaro = finRaro + azar.Next(300, 900) * 1000;
             return true;
         }
+        /// le has hecho caso: sale entero un rato aunque haya una ventana en su sitio
+        static void Salir() { enteroHasta = Ahora + 10000; }
         static void Girar() { if (inicioGiro < 0) inicioGiro = Ahora; }
         static void Saltar(double alto) { if (EnAire || Cogido || Hundido > 0.3) { vAplasta -= 2; return; } vy = -Math.Sqrt(2 * Gravedad * alto * Dpi); EnAire = true; }
         static void Saltito() { if (Hundido > 0.3) { saltitos = 0; return; } saltitos--; Saltar(16); vx = dirSalto * 95 * Dpi; }
@@ -236,7 +239,7 @@ namespace Exe
             if (!pulsado) return false;
             pulsado = false;
             if (!Cogido) return true;
-            Cogido = false; EnAire = true; soloSuelo = false; guardarAlCaer = true;
+            Cogido = false; EnAire = true; soloSuelo = false; guardarAlCaer = true; Salir();
             if (rastro.Count > 1)
             {
                 var a = rastro.Peek(); var b = rastro.Last(); double dt = Math.Max(0.02, sw.Elapsed.TotalSeconds - a.t), max = 2200 * Dpi;
@@ -388,6 +391,7 @@ namespace Exe
             { var vv = v; tam.DropDownItems.Add(new ToolStripMenuItem(t, null, (s, e) => Seguro(() => PonerTam(vv))) { Checked = Math.Abs(App.Aj.SentadoTam - v) < 0.01 }); }
             m.Items.Add(tam);
             m.Items.Add(new ToolStripMenuItem("Asomarme cuando una ventana ocupa mi sitio", null, (s, e) => Seguro(() => PonerAsoma(!App.Aj.SentadoAsoma))) { Checked = App.Aj.SentadoAsoma });
+            m.Items.Add(new ToolStripMenuItem("Esconderme si acercas el ratón (cuando me asomo)", null, (s, e) => Seguro(() => { App.Aj.SentadoHuye = !App.Aj.SentadoHuye; App.Aj.Guardar(); })) { Checked = App.Aj.SentadoHuye });
             m.Items.Add(new ToolStripMenuItem("Salir también encima de juegos", null, (s, e) => Seguro(() => PonerJuegos(!App.Aj.SentadoJuegos))) { Checked = App.Aj.SentadoJuegos });
             m.Items.Add("Volver a la esquina", null, (s, e) => Seguro(() => { App.Aj.SentadoX = -1; App.Aj.Guardar(); ALaEsquina(); Pintar(true); }));
             m.Items.Add(new ToolStripSeparator());
@@ -565,9 +569,11 @@ namespace Exe
             hundidoMeta = 0;
             if (abajo)
             {
-                var p = Raton; int marg = (int)(45 * Dpi), visto = (int)(AltoSprite * asoma);
-                if (new Rectangle((int)X - AnchoSprite / 2 - marg, Suelo - visto - marg, AnchoSprite + 2 * marg, visto + marg + (int)(8 * Dpi)).Contains(p)) huyeHasta = Ahora + 1200;
-                hundidoMeta = App.Aj.SentadoAsoma && Ahora - huyeHasta > 0 ? 1 - asoma : 1;
+                var p = Raton; bool entero = Ahora - enteroHasta < 0; int marg = (int)((App.Aj.SentadoHuye && !entero ? 45 : 4) * Dpi), visto = (int)(AltoSprite * (entero ? 1 : asoma));
+                bool cerca = new Rectangle((int)X - AnchoSprite / 2 - marg, Suelo - visto - marg, AnchoSprite + 2 * marg, visto + marg + (int)(8 * Dpi)).Contains(p);
+                if (cerca && entero) enteroHasta = Math.Max(enteroHasta, Ahora + 3000);   // mientras juegas con él no se agacha
+                else if (cerca && App.Aj.SentadoHuye) huyeHasta = Ahora + 1200;
+                hundidoMeta = entero ? 0 : App.Aj.SentadoAsoma && Ahora - huyeHasta > 0 ? 1 - asoma : 1;
             }
             Hundido += (hundidoMeta - Hundido) * Math.Min(1, dt * (hundidoMeta > Hundido ? 16 : 7));
             if (Math.Abs(Hundido - hundidoMeta) < 0.003) Hundido = hundidoMeta;
