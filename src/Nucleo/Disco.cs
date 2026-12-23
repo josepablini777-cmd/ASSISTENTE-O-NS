@@ -29,7 +29,7 @@ namespace Exe
             public string Ruta => Padre == null ? Nombre : Path.Combine(Padre.Ruta, Nombre);
         }
         public class Archivo { public string Ruta; public long Tam; public DateTime Fecha; public Clase Clase; public bool Nube; }
-        public class Juego { public string Nombre, De = "", Quitar = ""; public List<string> Rutas = new List<string>(); public DateTime? Jugado; public long Tam; public bool Programa; }
+        public class Juego { public string Nombre, De = "", Quitar = "", Jugar = "", Foto = ""; public List<string> Rutas = new List<string>(); public DateTime? Jugado; public long Tam; public bool Programa; }
         public class Resultado
         {
             public Nodo Raiz; public List<Archivo> Grandes; public List<Juego> Juegos; public long Total, Libre; public int SinPermiso, Archivos; public double Segundos;
@@ -103,14 +103,19 @@ namespace Exe
         // ---------- juegos y programas ----------
         static string Vdf(string t, string k) { var m = Regex.Match(t, "\"" + k + "\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value.Replace(@"\\", @"\") : ""; }
         static string Reg(RegistryKey b, string k, string v) { try { using (var r = b.OpenSubKey(k)) return r?.GetValue(v) as string ?? ""; } catch { return ""; } }
+        // la de pie, si está; Steam las guarda sueltas o, desde 2025, en subcarpetas y a veces con el idioma detrás
+        static string CaratulaSteam(string d)
+        {
+            try { if (!Directory.Exists(d)) return ""; var l = Directory.GetFiles(d, "library_*.jpg", SearchOption.AllDirectories); foreach (var q in new[] { "library_600x900", "library_capsule", "library_header" }) { var f = l.FirstOrDefault(x => Path.GetFileName(x).StartsWith(q)); if (f != null) return f; } var h = Path.Combine(d, "header.jpg"); return File.Exists(h) ? h : ""; } catch { return ""; }
+        }
         public static List<Juego> BuscarJuegos()
         {
             var l = new List<Juego>(); var ya = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            void Mas(string nombre, string de, string quitar, DateTime? jugado, bool prog, params string[] rutas)
+            Juego Mas(string nombre, string de, string quitar, DateTime? jugado, bool prog, params string[] rutas)
             {
                 var rr = rutas.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => { try { return Limpia(x.Trim('"', ' ')); } catch { return null; } }).Where(x => x != null && x.Length > 3 && Directory.Exists(x) && !ya.Contains(x)).ToList();
-                if (rr.Count == 0 || string.IsNullOrWhiteSpace(nombre)) return; foreach (var x in rr) ya.Add(x);
-                l.Add(new Juego { Nombre = nombre.Trim(), De = de, Quitar = quitar, Jugado = jugado, Rutas = rr, Programa = prog });
+                if (rr.Count == 0 || string.IsNullOrWhiteSpace(nombre)) return new Juego(); foreach (var x in rr) ya.Add(x);
+                var ju = new Juego { Nombre = nombre.Trim(), De = de, Quitar = quitar, Jugado = jugado, Rutas = rr, Programa = prog }; l.Add(ju); return ju;
             }
             void Cada(string dir, string de, string quitar) { try { if (Directory.Exists(dir)) foreach (var d in Directory.GetDirectories(dir)) if (!Path.GetFileName(d).Equals("GameSave", StringComparison.OrdinalIgnoreCase)) Mas(Path.GetFileName(d), de, quitar, null, false, d); } catch { } }
             void Con(Action a) { try { a(); } catch (Exception ex) { App.Log("disco juegos", ex); } }
@@ -128,7 +133,8 @@ namespace Exe
                         var t = File.ReadAllText(f); var id = Vdf(t, "appid"); if (id == "" || id == "228980" || !id.All(char.IsDigit)) continue;
                         long.TryParse(Vdf(t, "LastPlayed"), out var lp); var ins = Vdf(t, "installdir"); if (ins == "") continue;
                         var nom = Vdf(t, "name"); if (nom == "" || nom.StartsWith("appid_")) nom = ins;   // a veces Steam no apunta el nombre
-                        Mas(nom, "Steam", "steam://uninstall/" + id, lp > 86400 * 365 ? DateTimeOffset.FromUnixTimeSeconds(lp).LocalDateTime : (DateTime?)null, false, sa + @"\common\" + ins, sa + @"\workshop\content\" + id, sa + @"\downloading\" + id);
+                        var js = Mas(nom, "Steam", "steam://uninstall/" + id, lp > 86400 * 365 ? DateTimeOffset.FromUnixTimeSeconds(lp).LocalDateTime : (DateTime?)null, false, sa + @"\common\" + ins, sa + @"\workshop\content\" + id, sa + @"\downloading\" + id); js.Jugar = "steam://rungameid/" + id;
+                        js.Foto = CaratulaSteam(st + @"\appcache\librarycache\" + id);
                     }
                 }
             });
@@ -137,13 +143,14 @@ namespace Exe
                 Con(() =>
                 {
                     var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (!Directory.Exists(d)) return;
-                    foreach (var f in Directory.GetFiles(d, "*.item")) { var j = Json.Leer(f) as Dictionary<string, object>; if (j == null) continue; string V(string k) => j.TryGetValue(k, out var o) ? o as string ?? "" : ""; Mas(V("DisplayName"), "Epic Games", "com.epicgames.launcher://library", null, false, V("InstallLocation")); }
+                    foreach (var f in Directory.GetFiles(d, "*.item")) { var j = Json.Leer(f) as Dictionary<string, object>; if (j == null) continue; string V(string k) => j.TryGetValue(k, out var o) ? o as string ?? "" : ""; var je = Mas(V("DisplayName"), "Epic Games", "com.epicgames.launcher://library", null, false, V("InstallLocation")); if (V("AppName") != "") je.Jugar = "com.epicgames.launcher://apps/" + (V("CatalogNamespace") != "" && V("CatalogItemId") != "" ? Uri.EscapeDataString(V("CatalogNamespace") + ":" + V("CatalogItemId") + ":" + V("AppName")) : Uri.EscapeDataString(V("AppName"))) + "?action=launch&silent=true"; }
                 });
-                Con(() => { using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (var s in k.GetSubKeyNames()) Mas(Reg(k, s, "gameName"), "GOG", "ms-settings:appsfeatures", null, false, Reg(k, s, "path")); });
+                Con(() => { using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (var s in k.GetSubKeyNames()) { var jg = Mas(Reg(k, s, "gameName"), "GOG", "ms-settings:appsfeatures", null, false, Reg(k, s, "path")); var ex = Reg(k, s, "exe"); if (File.Exists(ex)) jg.Jugar = ex; } });
             }
             const string Apps = "ms-settings:appsfeatures";
             Cada(Sis + @"\XboxGames", "Xbox", Apps); Cada(Sis + @"\Riot Games", "Riot", Apps); Cada(Sis + @"\Program Files\EA Games", "EA", Apps); Cada(Sis + @"\Program Files (x86)\Ubisoft\Ubisoft Game Launcher\games", "Ubisoft", Apps); Cada(Sis + @"\Program Files\Epic Games", "Epic Games", "com.epicgames.launcher://library");
-            Mas("Minecraft", "Mojang", "", null, false, Roaming + @"\.minecraft"); Mas("Roblox", "Roblox", Apps, null, false, Datos + @"\Roblox"); Cada(Sis + @"\Games", "carpeta Games", Apps);
+            var mc = Mas("Minecraft", "Mojang", "", null, false, Roaming + @"\.minecraft"); if (Directory.Exists(Datos + @"\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe")) mc.Jugar = @"shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft";
+            var rb = Mas("Roblox", "Roblox", Apps, null, false, Datos + @"\Roblox"); if (!Prueba) using (var k = Registry.ClassesRoot.OpenSubKey("roblox")) if (k != null) rb.Jugar = "roblox://"; Cada(Sis + @"\Games", "carpeta Games", Apps);
             // lo demás instalado
             if (!Prueba) foreach (var (b, k) in new[] { (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"), (Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"), (Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Uninstall") })
                 Con(() =>

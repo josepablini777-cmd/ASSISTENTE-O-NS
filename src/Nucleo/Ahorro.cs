@@ -79,6 +79,7 @@ namespace Exe
             int pf = (Escritorio.Fuente as VideoFondo)?.Pid ?? 0; var fo = new Parte { Nombre = "Fondo animado", Abierta = Escritorio.Activo, Boton = "QUITAR", Estado = Escritorio.Activo && pf == 0 ? "sumado en el panel" : "", Hacer = () => Escritorio.Quitar() }; if (pf != 0) fo.P.Add(pf); l.Add(fo);
             var ia = new Parte { Nombre = "IA de hablar", Abierta = Cerebro.Vivo, Boton = "DORMIR", Hacer = Cerebro.Parar }; if (Cerebro.Vivo) ia.P.Add(Cerebro.Pid); l.Add(ia);
             if (LucesMotor.Hay) { var lu = new Parte { Nombre = "Luces LED", Abierta = LucesMotor.Vivo, Boton = "APAGAR", Hacer = () => { App.Aj.LucesActivo = false; App.Aj.Guardar(); Luces.Aplicar(); } }; if (LucesMotor.Vivo) lu.P.Add(LucesMotor.Pid); l.Add(lu); }
+            if (TraductorMotor.Vivo) { var tr = new Parte { Nombre = "Traductor", Abierta = true, Boton = "CERRAR", Hacer = TraductorMotor.Cerrar }; tr.P.UnionWith(TraductorMotor.Procesos()); l.Add(tr); }
             var ot = new Parte { Nombre = "Otros trabajos", Estado = "descargas, conversiones…" }; l.Add(ot);
             await Task.Run(() =>
             {

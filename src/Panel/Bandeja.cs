@@ -164,10 +164,13 @@ namespace Exe
             m.Opening += (s, e) => { clip.Visible = App.Aj.ClipActivo; clip.Text = "Guardar clip (los últimos " + App.Aj.ClipSeg + " s)"; };
             m.Items.Add("Clips", null, (s, e) => Seguro(Clips.Mostrar));
             m.Items.Add("Juegos gratis", null, (s, e) => Seguro(JuegosGratis.Mostrar));
+            m.Items.Add("¿A qué juego?", null, (s, e) => Seguro(Ruleta.Mostrar));
+            m.Items.Add("Traductor de pantalla", null, (s, e) => Seguro(Traductor.Mostrar));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
             m.Items.Add("Browser integrado (YouTube sin anuncios)", null, (s, e) => Seguro(YouTube.Mostrar));
             m.Items.Add("Anti-anuncios PC (DNS)", null, (s, e) => Seguro(SinAnuncios.Mostrar));
+            m.Items.Add("Windows sin anuncios", null, (s, e) => Seguro(WindowsLimpio.Mostrar));
             m.Items.Add("Torrents", null, (s, e) => Seguro(Torrent.Mostrar));
             m.Items.Add("Drivers y actualizaciones", null, (s, e) => Seguro(Drivers.Mostrar));
             m.Items.Add("Hablar con el personaje", null, (s, e) => Seguro(Hablar.Mostrar));

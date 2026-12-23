@@ -27,7 +27,7 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar, 9 = Ruleta, Traductor y Windows sin anuncios)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0; public bool TorDespierto = true;
         public bool AhorroMemoria = true;  // YouTube Music y el Browser gastan menos cuando no se ven (Nucleo\Ahorro.cs)
@@ -45,6 +45,8 @@ namespace Exe
         public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G"; public bool ClipResumen = false; public bool ClipVertical = true; public string ClipMusica = "";   // ClipMusica: "" = la de c00lgui, "no" = sin música, o un archivo
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
+        public string RulNo = "";          // ¿a qué juego?: los que no quiere que salgan, separados por |
+        public string TraTecla = "Ctrl+Alt+T"; public string TraDe = "en";   // traducir la pantalla: la tecla y el idioma del juego
         public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
         // luces LED (Nucleo\Luces.cs): apagado de serie. LucesModo = "skin", "fijo" o "arco"; LucesNo = aparatos quitados; LucesSi = placa, RAM y gráfica marcadas a mano; LucesTecla = la luz del teclado va con Bloq Despl
         public bool LucesActivo = false; public string LucesModo = "skin"; public string LucesColor = "FF0000"; public string LucesNo = ""; public string LucesSi = ""; public bool LucesTecla = false; public bool LucesReacciona = true;
@@ -105,12 +107,15 @@ namespace Exe
             new BotonDef("Editor", "c00lgui:editor"),
             new BotonDef("Clips", "c00lgui:clips"),
             new BotonDef("Juegos gratis", "c00lgui:juegos"),
+            new BotonDef("¿A qué juego?", "c00lgui:ruleta"),
+            new BotonDef("Traductor", "c00lgui:traductor"),
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
             new BotonDef("Drivers", "c00lgui:drivers"),
             new BotonDef("Mi disco", "c00lgui:disco"),
             new BotonDef("Hablar", "c00lgui:hablar"),
             new BotonDef("Anti-anuncios PC", "c00lgui:dns"),
+            new BotonDef("Windows sin anuncios", "c00lgui:limpio"),
             new BotonDef("Comandos de voz", "c00lgui:voz"),
             new BotonDef("Word", "winword.exe", "https://www.office.com/launch/word"),
             new BotonDef("Excel", "excel.exe", "https://www.office.com/launch/excel"),
@@ -135,7 +140,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 8)
+            if (App.Aj != null && App.Aj.BotonesV < 9)
             {
                 if (File.Exists(Archivo))
                 {
@@ -173,19 +178,21 @@ namespace Exe
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:editor"); if (i < 0) i = l0.Count - 1;
                         foreach (var (n, a) in new[] { ("Clips", "c00lgui:clips"), ("Juegos gratis", "c00lgui:juegos") }) if (!l0.Any(b => b.Abrir == a)) l0.Insert(++i, new BotonDef(n, a));
                     }
-                    if (!l0.Any(b => b.Abrir == "c00lgui:disco"))
+                    if (App.Aj.BotonesV < 7 && !l0.Any(b => b.Abrir == "c00lgui:disco"))
                     {
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:drivers");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Mi disco", "c00lgui:disco"));
                     }
-                    if (!l0.Any(b => b.Abrir == "c00lgui:hablar"))
+                    if (App.Aj.BotonesV < 8 && !l0.Any(b => b.Abrir == "c00lgui:hablar"))
                     {
                         int i = l0.FindIndex(b => b.Abrir == "c00lgui:disco");
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Hablar", "c00lgui:hablar"));
                     }
+                    foreach (var (n, a, tras) in new[] { ("¿A qué juego?", "c00lgui:ruleta", "c00lgui:juegos"), ("Traductor", "c00lgui:traductor", "c00lgui:ruleta"), ("Windows sin anuncios", "c00lgui:limpio", "c00lgui:dns") })
+                        if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 8; App.Aj.Guardar();
+                App.Aj.BotonesV = 9; App.Aj.Guardar();
             }
             return l0;
         }

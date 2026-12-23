@@ -448,6 +448,10 @@ namespace Exe
             O("Herramientas", "clipéalo» · «guarda el clip", s => _ = Clips.Guardar(), "clipéalo", "clipea", "guarda el clip", "guarda clip", "haz un clip");
             O("Herramientas", "abre los clips» · «juegos gratis", s => Herr("clips"), "abre los clips", "abre clips", "mis clips");
             O("Herramientas", null, s => Herr("juegos"), "juegos gratis", "abre juegos gratis", "abre los juegos gratis", "qué juegos regalan");
+            O("Herramientas", "a qué juego» · «traduce la pantalla", s => Herr("ruleta"), "a qué juego", "elige un juego", "elígeme un juego", "la ruleta de juegos", "abre la ruleta");
+            O("Herramientas", null, s => _ = Traductor.Ya(), "traduce la pantalla", "traduce esto", "tradúceme esto", "qué pone aquí");
+            O("Herramientas", null, s => Herr("traductor"), "abre el traductor");
+            O("Herramientas", "windows sin anuncios", s => Herr("limpio"), "windows sin anuncios", "quita los anuncios de windows", "limpia windows de anuncios");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
             O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");
             O("Herramientas", "abre el taller» · «abre el editor", s => Herr("taller"), "abre el taller");

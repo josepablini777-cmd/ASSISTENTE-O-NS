@@ -28,6 +28,10 @@ $dlls += @('PresentationCore', 'PresentationFramework', 'WindowsBase', 'WindowsF
 $dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem', 'System.Speech') | ForEach-Object { "$refDir\$_.dll" }
 # el navegador mini de YouTube (WebView2 de Microsoft): sus DLL van junto a EXE.exe y solo se cargan al abrirlo
 $dlls += @('Microsoft.Web.WebView2.Core', 'Microsoft.Web.WebView2.WinForms') | ForEach-Object { "$R\$_.dll" }
+# leer texto de la pantalla (OCR de Windows 10/11): viene con Windows, solo hace falta para compilar
+$dlls += @('Foundation', 'Globalization', 'Graphics', 'Media', 'Storage') | ForEach-Object { "$env:SystemRoot\System32\WinMetadata\Windows.$_.winmd" }
+$fac = $(if (Test-Path "$refDir\Facades") { "$refDir\Facades" } else { $refDir }); $dlls += @('System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime') | ForEach-Object { "$fac\$_.dll" }
+$dlls += "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.WindowsRuntime.dll"
 $fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { (Resolve-Path $_).Path })
 if ($Version) { $vf = Join-Path $env:TEMP "exe_version_$PID.cs"; [IO.File]::WriteAllText($vf, "namespace Exe { public static class EstaVersion { public const string Num = `"$Version`"; } }"); $fuentes = @($fuentes | Where-Object { $_ -notlike "*\Nucleo\Version.cs" }) + $vf }   # solo pruebas: como si fuera otra versión
 $out = $(if ([IO.Path]::IsPathRooted($Salida)) { $Salida } else { Join-Path $R $Salida })

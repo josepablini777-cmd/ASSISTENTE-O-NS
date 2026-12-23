@@ -51,6 +51,9 @@ namespace Exe
                 case "hablar": Hablar.Mostrar(); return Hablar.Frase;
                 case "actualizar": Actualizar.Mostrar(); return "Miro si hay una versión nueva de c00lgui. Tengo la " + EstaVersion.Num + ".";
                 case "disco": MiDisco.Mostrar(); return "Mi disco: miro qué lo llena y tú decides qué quitar. Tarda un poco.";
+                case "ruleta": Ruleta.Mostrar(); return "¿A qué juego? Dale a GIRAR y te elijo uno de los que tienes instalados.";
+                case "limpio": WindowsLimpio.Mostrar(); return "Windows sin anuncios: QUITARLO TODO y listo. DEJAR COMO ESTABA lo deshace.";
+                case "traductor": Traductor.Mostrar(); return "Traductor: pulsa " + App.Aj.TraTecla + " en un juego y te pongo la pantalla en español.";
                 case "juegos": JuegosGratis.Mostrar(); return "Juegos gratis: lo que regalan ahora en Epic, Steam y GOG.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
             }
@@ -76,6 +79,9 @@ namespace Exe
                 (() => Clips.Ventana, Clips.Mostrar),
                 (() => JuegosGratis.Ventana, JuegosGratis.Mostrar),
                 (() => MiDisco.Ventana, MiDisco.Mostrar),
+                (() => Ruleta.Ventana, Ruleta.Mostrar),
+                (() => WindowsLimpio.Ventana, WindowsLimpio.Mostrar),
+                (() => Traductor.Ventana, Traductor.Mostrar),
                 (() => Hablar.Ventana, Hablar.Mostrar),
                 (() => Actualizar.Ventana, Actualizar.Mostrar),
             };
@@ -101,7 +107,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
+            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Ruleta.CerrarTodo, WindowsLimpio.CerrarTodo, Traductor.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }

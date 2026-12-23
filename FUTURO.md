@@ -338,13 +338,13 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ¿Por qué se me ha cerrado el juego?: leer el registro de errores de Windows y decirlo en cristiano | 🟢 | propuesta 23/12/2026; registro Aplicación (programa, módulo, código). Decir «lo más probable», no asegurar; a veces Windows no apunta nada |
 | Minecraft con mods se cierra: soltar el crash report en el panel y la IA dice qué mod parece | 🟡 | propuesta 23/12/2026; primero reglas fijas (mods sospechosos del propio informe), la IA solo lo explica |
 | Pasar fotos y vídeos del móvil al PC con un QR, sin cuenta ni nube, directos al Editor o al Taller | 🟡 | propuesta 23/12/2026; misma wifi, página en el navegador del móvil. Clave al azar, solo abierto mientras la ventana está abierta; el cortafuegos de Windows puede preguntar |
-| ¿A qué juego?: ruleta con tus juegos instalados, con los que llevas tiempo sin tocar | 🟢 | propuesta 23/12/2026; `Disco` ya lee las tiendas y cuándo jugaste (Steam) |
+| ✅ ¿A qué juego?: ruleta con tus juegos instalados, con los que llevas tiempo sin tocar | 🟢 | hecho (23/12/2026): botón ¿A qué juego? |
 | Volumen por programa: juego, música y amigos, y que se acuerde | 🟢 | propuesta 23/12/2026; mezclador de Windows. Avisar de la «atenuación» de Discord, que baja lo demás. Va con lo de fijar micro/cascos |
 | Probar el mando: palancas, botones y si se mueve solo (drift) | 🟢 | propuesta 23/12/2026; XInput es fácil, el de PlayStation necesita leer HID. Solo prueba, no arregla la pieza |
 | Avisar si la gráfica se calienta demasiado jugando | 🟡 | propuesta 23/12/2026; NVIDIA con NVML (por comprobar sin administrador); procesador: por comprobar, puede pedirlo |
-| Traducir lo que pone en la pantalla (juegos en japonés o inglés) y copiar texto de una imagen | 🟡 | propuesta 23/12/2026; OCR de Windows + IA local, sobre una captura con tecla. Nada encima de juegos online (antitrampas) |
+| ✅ Traducir lo que pone en la pantalla (juegos en japonés o inglés) y copiar texto de una imagen | 🟡 | hecho (23/12/2026): botón Traductor, Ctrl+Alt+T. Con el traductor de Firefox, no con la IA de hablar (se apaga al jugar) |
 | Botonera de sonidos para Discord y los juegos | 🔴 | propuesta 23/12/2026; lo difícil es meter el sonido por el micro (suele hacer falta un micro virtual = driver) |
 | Buscador rápido: una tecla, escribes y abre apps, juegos, skins o archivos | 🟡 | propuesta 23/12/2026; tipo PowerToys Run |
 | El personaje te avisa de descansar o de la hora («llevas 3 horas») | 🟢 | propuesta 23/12/2026; apagado de serie, nunca en mitad de una partida |
-| Quitar anuncios y pesadeces de Windows, con botón para dejarlo como estaba | 🟡 | propuesta 23/12/2026; solo ajustes normales del usuario, nada de borrar piezas de Windows |
+| ✅ Quitar anuncios y pesadeces de Windows, con botón para dejarlo como estaba | 🟡 | hecho (23/12/2026): botón Windows sin anuncios |
 | Hacer que vaya un juego viejo (dgVoodoo, modo compatibilidad) | 🔴 | propuesta 23/12/2026; cada juego es un mundo; prioridad baja |
