@@ -54,6 +54,8 @@ namespace Exe
   // el aviso de cookies de Google es transparente: sin esto sale negro sobre negro
   if (/^consent\./.test(location.hostname)) document.addEventListener('DOMContentLoaded', function () { document.documentElement.style.background = '#fff'; });
   if (window.top !== window || window.__c00lMus) return; window.__c00lMus = 1;
+  // «¿Quieres salir de este sitio?» al cambiar de canción dejaba la página parada esperando un clic
+  window.addEventListener('beforeunload', function (e) { e.stopImmediatePropagation(); }, true);
   function di(m) { try { chrome.webview.postMessage(m); } catch (e) {} }
   function es(e) { return e.target && e.target.tagName === 'VIDEO'; }
   document.addEventListener('play', function (e) { if (es(e)) di('mus:play'); }, true);

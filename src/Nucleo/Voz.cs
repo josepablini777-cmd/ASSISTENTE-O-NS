@@ -343,6 +343,8 @@ namespace Exe
             ["SeaDrive"] = new[] { "sea drive", "si draiv" }, ["Soft Fuzzy Man"] = new[] { "fuzzy man" }, ["Evil Scary"] = new[] { "evil" },
             ["Lei Heng"] = new[] { "lei" }, ["Weathergirl"] = new[] { "weather girl", "la chica del tiempo" },
         };
+        /// la skin que se llama así (o con uno de sus apodos), o null
+        public static string SkinDe(string t) { var q = Limpia(t); if (q == "") return null; return App.OrdenSkins.FirstOrDefault(n => Limpia(n) == q || Apodos.TryGetValue(n, out var a) && a.Any(x => Limpia(x) == q)) ?? (q.Length < 4 ? null : App.OrdenSkins.FirstOrDefault(n => Limpia(n).Contains(q))); }
         static string Firma()
         {
             var b = App.Botones == null ? "" : string.Join("|", App.Botones.Select(x => x.Nombre));

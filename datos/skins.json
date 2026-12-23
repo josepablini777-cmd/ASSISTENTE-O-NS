@@ -34,7 +34,7 @@
       "Fuente": "Segoe UI",
       "Titulo": "SeaDrive",
       "Gif": "skins\\seadrive\\seadrive.gif",
-      "Sentado": {"Carpeta": "skins\\seadrive\\barra", "Alto": 150, "Fps": 6, "Asoma": 0.47, "Caricias": ["¡Ay! Suave como una burbuja.", "Glub glub ♥", "Me siento limpio y sincronizado.", "¡Gracias! Tus archivos también te quieren.", "Ooh, eso ha sido muy Frutiger."]},
+      "Sentado": {"Carpeta": "skins\\seadrive\\barra", "Alto": 150, "Fps": 6, "Asoma": 0.47, "Caricias": ["¡Ay! Suave como una burbuja.", "Glub glub ♥", "Me siento limpia y sincronizada.", "¡Gracias! Tus archivos también te quieren.", "Ooh, eso ha sido muy Frutiger."]},
       "BtnTexto": "#FF141414",
       "BarraBtnTexto": "#FF141414",
       "Barra2": "#FF2882C8",
