@@ -134,7 +134,7 @@ El usuario pidió «cosas difíciles», las apuntó todas y eligió empezar por 
 | # | Idea | Dificultad | Depende de |
 |---|---|---|---|
 | G1 | ✅ **Hablar con los personajes (IA)**: escribirles o hablarles y que contesten como ellos; IA en el PC, gratis, sin internet; se apaga sola al jugar | 🔴 | – |
-| G2 | 🟡 (hecho para SeaDrive, 23/12/2026: `Obedecer.cs`; coolkid después) **Que el personaje haga cosas por ti**: «baja esta canción, ponla de fondo y quítame los anuncios» y lo hace. Lo de borrar o instalar pregunta siempre antes. Es el #14 sin MCP: que la IA de G1 elija de la lista central de acciones | 🔴 | G1 + lista de acciones |
+| G2 | ✅ (SeaDrive y c00lgui, 23/12/2026: `Obedecer.cs`) **Que el personaje haga cosas por ti**: «baja esta canción, ponla de fondo y quítame los anuncios» y lo hace. Lo de borrar o instalar pregunta siempre antes. Es el #14 sin MCP: que la IA de G1 elija de la lista central de acciones | 🔴 | G1 + lista de acciones |
 | G3 | ⬜ **Resumen de tu partida**: al acabar de jugar busca los mejores momentos (gritos, tiros, subidas de sonido) y monta un vídeo con música y cortes, también en vertical para TikTok. Clips y el editor ya están | 🔴 | Clips + editor |
 | G4 | ⬜ **Crear tus propias skins**: dibujo o GIF, colores, frases y sonidos → skin nueva, para compartir con colegas. Hay que cambiar cómo se guardan las 40 sin romper ninguna (fase 0) | 🔴 | skins como datos |
 | G5 | ⬜ **Personajes vivos por el escritorio**: andan por encima de las ventanas, trepan, se caen, se pelean entre ellos. Hacen falta dibujos de cada personaje; empezar con uno o dos | 🔴 | #9 + dibujos |
@@ -239,13 +239,13 @@ El usuario pidió «cosas difíciles», las apuntó todas y eligió empezar por 
 - Opción mejor: Whisper (ya se usó faster-whisper para las voces de Painter) en el Python de `herramientas\ia`. Se activa con una tecla (pulsar para hablar), no escuchando siempre.
 - El personaje contesta a la orden con su frase.
 
-- 🟡 **Decidido por el usuario (23/12/2026); SeaDrive ✅ hecha (falta su visto bueno), coolkid ⬜:** de momento Hablar solo para DOS personajes: 1.º **SeaDrive**, 2.º **coolkid** (la skin c00lgui / c00lkidd). Las demás skins, sin IA por ahora.
+- ✅ **Decidido por el usuario (23/12/2026); SeaDrive hecha y aprobada, coolkid hecho (falta su visto bueno):** de momento Hablar solo para DOS personajes: 1.º **SeaDrive**, 2.º **coolkid** (la skin c00lgui / c00lkidd). Las demás skins, sin IA por ahora.
   - Primero SeaDrive: la ventana de Hablar copia la estética del vídeo «Top 10 things to do before you die» (está en sus Descargas): replicar la página que sale, recortando dibujos del vídeo si hace falta.
   - Lo que se sabe de SeaDrive (wiki de fans kennyon.fandom.com, leída el 23/12/2026): de YonKaGor; pronombres they/them; gato; «quite cynical and sarcastic», «irreverent and jaded»; iba a llamarse SeaCleaner (por CCleaner) y quedó en SeaDrive (por C: Drive); lleva uniforme de HowTo; en píxeles habla como un asistente de texto a voz; el pez es un lábrido limpiador (Bluestreak Cleaner Wrasse). Lo de «asistente de HowTo.com» es cosa de fans.
   - El vídeo es una sátira sobre el suicidio con final esperanzador («I guess I'll live another while»). Memes: recortar los dibujos SIN el texto de la lista, y nunca mandar uno si la persona está mal.
   - El usuario la quiere en **femenino** (es la asistente virtual). El dibujo de la nota de despedida se quedó fuera.
   - Pedido (hecho): que recuerde el nombre, que mande como memes los dibujos del vídeo y que haga cosas (música, descargas, abrir…). Resultado final: 70 de 71 órdenes de prueba bien, 1,4 s cada una.
-  - coolkid después, cuando SeaDrive esté aprobado.
+  - coolkid = el PANEL c00lgui (no c00lkidd): terminal roja, con la personalidad de sus diálogos. Al instalar la IA se elige con quién (cambian fondo, barra y canción). Las charlas se pueden guardar para que el usuario se las pase a Claude: lo siguiente es mejorar a los dos con esos documentos.
 
 ### 12. IA local (sin internet) 🔴 ✅ (23/12/2026: llama.cpp + Gemma 4; no se enlaza a Ollama ni a LM Studio)
 - Como el 10, pero el "cerebro" corre en el PC: gratis y privado, pero pesa varios GB y necesita buena gráfica o mucha RAM.

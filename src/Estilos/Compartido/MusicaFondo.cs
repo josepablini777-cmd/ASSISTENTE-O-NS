@@ -13,6 +13,8 @@ namespace Exe
         public double Factor = 1.0;   // multiplicador del volumen (p. ej. más baja en un momento del juego, fundidos)
         double Vol => Math.Max(0.0, Math.Min(1.0, basev * Factor * App.Aj.Volumen / 100.0));
 
+        /// mientras suene esta, las demás se callan solas (la de instalar la IA: PaginaElegir)
+        public static MusicaFondo Unica; bool Tapada => Unica != null && Unica != this;
         public string Ruta => rel;
         public double Base { get { return basev; } set { basev = value; } }
         public bool Repetir = true;                 // false: no vuelve a empezar al acabar
@@ -39,7 +41,7 @@ namespace Exe
 
         public void On()
         {
-            if (!App.Sonido || Musica.Sonando || mp != null) return;
+            if (!App.Sonido || Musica.Sonando || Tapada || mp != null) return;
             try
             {
                 var m = new MediaPlayer(); m.Open(new Uri(App.Ruta(rel))); m.Volume = Vol;
@@ -55,7 +57,7 @@ namespace Exe
         /// llamar cada tick: arranca, ajusta el volumen, repite al acabar, o se calla
         public void Tick()
         {
-            if (!App.Sonido) { Off(); return; }
+            if (!App.Sonido || Tapada) { Off(); return; }
             if (mp == null) { On(); return; }
             try
             {

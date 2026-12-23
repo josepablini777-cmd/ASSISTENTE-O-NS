@@ -1,5 +1,5 @@
 // =====================================================================
-//  OBEDECER: lo que SeaDrive puede HACER cuando se lo pides hablando (la charla es Cerebro.cs; la ventana, Hablar.cs).
+//  OBEDECER: lo que SeaDrive y c00lgui pueden HACER cuando se lo pides hablando (la charla es Cerebro.cs; la ventana, Hablar.cs).
 //  - Decidir() pregunta a la IA, aparte de la charla y sin imaginación (temperatura 0), qué se le está pidiendo. Solo puede contestar con
 //    un JSON de una LISTA CERRADA (Acciones): lo que no está en la lista no existe. Nada de borrar, comprar, instalar ni apagar el PC.
 //  - Hacer() lo hace y devuelve una nota con lo que ha pasado DE VERDAD; la charla la recibe y por eso no presume de cosas que no ha hecho.
@@ -22,7 +22,9 @@ namespace Exe
 {
     public static class Obedecer
     {
-        public class Decision { public bool Mal, Pide; public string Dibujo = ""; public List<(string accion, string que)> Acciones = new List<(string, string)>(); }
+        public class Decision { public bool Mal, Pide; public string Dibujo = ""; public List<(string accion, string que)> Acciones = new List<(string, string)>();
+            /// para el documento de la charla (Apuntes)
+            public override string ToString() => string.Join(" + ", (Acciones.Count > 0 ? Acciones.Select(x => x.accion + (x.que != "" ? " (" + x.que + ")" : "")) : new[] { "nada que hacer, solo charlar" }).Concat(Mal ? new[] { "lo está pasando mal" } : new string[0]).Concat(Pide ? new[] { "pide un dibujo" } : new string[0])); }
         /// hecho = se enseña con ✔ (o ✖) en la charla; nota = lo que se le cuenta a ella
         public class Hecho { public bool Bien = true; public string Texto = "", Nota = ""; }
 
