@@ -129,7 +129,7 @@ namespace Exe.Pruebas
         {
             Ok(Botones.DeSerie.Any(b => b.Abrir == "c00lgui:clips") && Botones.DeSerie.Any(b => b.Abrir == "c00lgui:juegos"), "botones Clips y Juegos gratis en los de serie");
             // un botones.txt viejo los gana una vez
-            File.WriteAllText(App.Ruta("botones.txt"), "Editor | c00lgui:editor\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 5; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Editor|Clips|Juegos gratis|Mío", "un botones.txt viejo los recibe junto al Editor"); 
+            File.WriteAllText(App.Ruta("botones.txt"), "Editor | c00lgui:editor\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 5; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Editor|Clips|Juegos gratis|Mío|Mi disco", "un botones.txt viejo los recibe junto al Editor"); 
             File.WriteAllText(App.Ruta("botones.txt"), "Mío | notepad.exe\r\n"); Ok(Botones.Cargar().Count == 1, "y si los quitas, no vuelven"); File.Delete(App.Ruta("botones.txt"));
             foreach (var o in new[] { "clipéalo", "guarda el clip", "juegos gratis", "abre los clips" }) Ok(Voz.Ordenes().Any(x => x.Frases.Contains(o)), "voz: «" + o + "»");
             Ok(Clips.EscribirTecla(Keys.Control | Keys.Alt | Keys.G) == "Ctrl+Alt+G" && Clips.EscribirTecla(Keys.G) == null && Clips.EscribirTecla(Keys.F8) == "F8" && Clips.EscribirTecla(Keys.Shift | Keys.W) == null && Clips.EscribirTecla(Keys.Alt | Keys.D5) == "Alt+5" && Clips.EscribirTecla(Keys.ControlKey | Keys.Control) == null, "teclas: valen las combinaciones y las F, no una letra sola");
