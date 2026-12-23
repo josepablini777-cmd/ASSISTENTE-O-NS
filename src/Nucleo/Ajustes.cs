@@ -46,7 +46,7 @@ namespace Exe
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
         public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
-        // luces LED (Nucleo\Luces.cs): apagado de serie. LucesModo = "skin" o "fijo"; LucesNo = aparatos quitados; LucesSi = placa, RAM y gráfica marcadas a mano; LucesTecla = la luz del teclado va con Bloq Despl
+        // luces LED (Nucleo\Luces.cs): apagado de serie. LucesModo = "skin", "fijo" o "arco"; LucesNo = aparatos quitados; LucesSi = placa, RAM y gráfica marcadas a mano; LucesTecla = la luz del teclado va con Bloq Despl
         public bool LucesActivo = false; public string LucesModo = "skin"; public string LucesColor = "FF0000"; public string LucesNo = ""; public string LucesSi = ""; public bool LucesTecla = false;
         public bool CharlaGuardar = false; // guardar en un documento lo hablado con SeaDrive y c00lgui (Nucleo\Apuntes.cs)
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;

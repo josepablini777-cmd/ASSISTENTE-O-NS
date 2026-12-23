@@ -6,6 +6,8 @@
 //   - OpenRGB, si la persona lo tiene abierto con su servidor (127.0.0.1:6742): miles de aparatos. Aquí solo se habla con él, nunca se abre solo:
 //     al buscar aparatos ESCRIBE en la placa base (le puede cambiar las luces) y en placas MSI eso fue peligroso.
 //     Placa, RAM y gráfica salen en la lista pero apagadas (Delicada): hay que marcarlas.
+//   - iCUE (Corsair: su RAM, ventiladores, teclados...), si está instalado y abierto: con su kit oficial, que se baja de su GitHub con huella fija (ICue).
+//     El de MSI (Mystic Light) no se usa: pide ser administrador siempre.
 //   - Teclados sin color que se puede cambiar: la luz se enciende con Bloq Despl (LucesTecla).
 //  REGLAS: a un aparato que no se reconoce no se le manda NADA (ni para probar). Solo se manda cuando cambia el color: nada de animaciones
 //  ni seguir la música (no se sabe si estos chips guardan el color en una memoria que se gasta, y así tampoco hay destellos).
@@ -30,7 +32,7 @@ namespace Exe
 {
     public static class Luces
     {
-        public class Luz { public string Id = "", Nombre = "", Tipo = "", Via = ""; public bool Delicada; internal Func<Color, bool> Poner; internal Action Soltar; }
+        public class Luz { public string Id = "", Nombre = "", Tipo = "", Via = ""; public bool Delicada; internal Func<Color, bool> Poner; internal Action Soltar; internal Func<bool> Arco; }
         /// lo último que se encontró (se cambia entera: se puede leer desde cualquier hilo)
         public static volatile List<Luz> Lista = new List<Luz>();
         public static volatile bool Buscado, Buscando;
@@ -53,7 +55,11 @@ namespace Exe
             var c = Tema.TC(255); int mn = (int)(Math.Min(c.R, Math.Min(c.G, c.B)) * 0.8), mx = Math.Max(c.R, Math.Max(c.G, c.B)) - mn; if (mx < 40) return Color.White;
             return Color.FromArgb((c.R - mn) * 255 / mx, (c.G - mn) * 255 / mx, (c.B - mn) * 255 / mx);
         }
-        public static Color Toca => App.Aj.LucesModo == "fijo" ? DeHexa(App.Aj.LucesColor) : DeSkin();
+        /// «arcoíris»: no es un color, es que cada aparato ponga el suyo
+        public static readonly Color ElArco = Color.FromArgb(0, 1, 2, 3);
+        /// n colores repartidos por el arcoíris (0..1)
+        internal static Color DeArco(double p) { double h = (p % 1 + 1) % 1 * 6; int f = (int)(255 * (h - Math.Floor(h))); switch ((int)h) { case 0: return Color.FromArgb(255, f, 0); case 1: return Color.FromArgb(255 - f, 255, 0); case 2: return Color.FromArgb(0, 255, f); case 3: return Color.FromArgb(0, 255 - f, 255); case 4: return Color.FromArgb(f, 0, 255); default: return Color.FromArgb(255, 0, 255 - f); } }
+        public static Color Toca => App.Aj.LucesModo == "arco" ? ElArco : App.Aj.LucesModo == "fijo" ? DeHexa(App.Aj.LucesColor) : DeSkin();
 
         // ---------- qué aparatos sí ----------
         static HashSet<string> Conjunto(string t) => new HashSet<string>((t ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));
@@ -103,7 +109,7 @@ namespace Exe
                     foreach (var l in Lista.Where(Usa))
                     {
                         if (!todo && puesto.TryGetValue(l.Id, out var ya) && ya.ToArgb() == c.Value.ToArgb()) continue;
-                        if (l.Poner(c.Value)) puesto[l.Id] = c.Value; else puesto.Remove(l.Id);
+                        if (c.Value.A == 0 ? l.Arco != null && l.Arco() : l.Poner(c.Value)) puesto[l.Id] = c.Value; else puesto.Remove(l.Id);
                     }
                 }
                 catch (Exception ex) { Buscando = false; App.Log("luces", ex); }
@@ -113,13 +119,14 @@ namespace Exe
         /// espera a que acabe de buscar (para cuando se pide hablando)
         public static async Task<List<Luz>> YaBuscado() { if (!Buscado) BuscarOtraVez(); for (int i = 0; i < 60 && !Buscado; i++) await Task.Delay(100); return Lista; }
 
-        static string Huella() => Prueba ? "prueba " + Puerto : !DeVerdad ? "" : string.Join(";", Hid.Rutas().Where(r => r.Contains("vid_")).OrderBy(x => x)) + (OpenRgb.Abierto ? " orgb" + OpenRgb.Cuantos() : "");
+        static string Huella() => Prueba ? "prueba " + Puerto + ICue.Estado() : !DeVerdad ? "" : string.Join(";", Hid.Rutas().Where(r => r.Contains("vid_")).OrderBy(x => x)) + (OpenRgb.Abierto ? " orgb" + OpenRgb.Cuantos() : "") + ICue.Estado();
         static List<Luz> Buscar()
         {
             var l = new List<Luz>();
-            if (Prueba) { foreach (var (id, n, t) in new[] { ("p1", "Ratón de prueba", "ratón"), ("p2", "Teclado de prueba", "teclado") }) l.Add(new Luz { Id = id, Nombre = n, Tipo = t, Via = "prueba", Poner = c => { lock (Apuntado) Apuntado.Add(id + " " + Hexa(c)); return true; }, Soltar = () => { lock (Apuntado) Apuntado.Add(id + " suelta"); } }); }
+            if (Prueba) { foreach (var (id, n, t) in new[] { ("p1", "Ratón de prueba", "ratón"), ("p2", "Teclado de prueba", "teclado") }) l.Add(new Luz { Id = id, Nombre = n, Tipo = t, Via = "prueba", Poner = c => { lock (Apuntado) Apuntado.Add(id + " " + Hexa(c)); return true; }, Soltar = () => { lock (Apuntado) Apuntado.Add(id + " suelta"); }, Arco = () => { lock (Apuntado) Apuntado.Add(id + " arco"); return true; } }); }
             else if (DeVerdad) foreach (var r in Hid.Rutas()) try { var x = Instant.Es(r) ?? LampArray.Es(r); if (x != null) l.Add(x); } catch (Exception ex) { App.Log("luces buscar", ex); }
             if (OpenRgb.Abierto) try { l.AddRange(OpenRgb.Aparatos().Where(x => !(x.Id.IndexOf("vid_30fa", StringComparison.OrdinalIgnoreCase) >= 0 && l.Any(y => y.Via == "directo")))); } catch (Exception ex) { App.Log("luces openrgb", ex); }
+            try { l.AddRange(ICue.Aparatos()); } catch (Exception ex) { App.Log("luces icue", ex); }
             foreach (var g in l.GroupBy(x => x.Id).Where(g => g.Count() > 1)) { int n = 1; foreach (var x in g.Skip(1).ToList()) x.Id += "#" + ++n; }   // dos aparatos iguales
             return l;
         }
@@ -130,12 +137,12 @@ namespace Exe
         public static async Task<(bool bien, string texto)> Pedir(string que)
         {
             var q = Voz.Limpia(que); var a = App.Aj; (string nombre, string re, Color color) col = default;
-            if (Regex.IsMatch(q, @"\b(suelt|sol[ao]s|arco ?[ií]ris|de colores|rgb|normal|de f[aá]brica|dej)")) { if (!a.LucesActivo) return (true, "Las luces ya iban solas"); a.LucesActivo = false; a.Guardar(); Aplicar(); return (true, "Las luces van solas otra vez"); }
-            bool skin = Regex.IsMatch(q, @"skin|personaje|panel|a juego|\btuy[oa]s?\b|\btu color");
-            if (!skin && q != "") { col = Colores.FirstOrDefault(x => Regex.IsMatch(q, @"\b(" + x.re + @")\b")); if (col.nombre == null) return (false, "Ese color de luces no lo tengo: " + que); }
+            if (Regex.IsMatch(q, @"\b(suelt|sol[ao]s|normal|de f[aá]brica|dej)")) { if (!a.LucesActivo) return (true, "Las luces ya iban solas"); a.LucesActivo = false; a.Guardar(); Aplicar(); return (true, "Las luces van solas otra vez"); }
+            bool arco = Regex.IsMatch(q, @"arco ?[ií]ris|colores|rgb|gamer"); bool skin = !arco && Regex.IsMatch(q, @"skin|personaje|panel|a juego|\btuy[oa]s?\b|\btu color");
+            if (!skin && !arco && q != "") { col = Colores.FirstOrDefault(x => Regex.IsMatch(q, @"\b(" + x.re + @")\b")); if (col.nombre == null) return (false, "Ese color de luces no lo tengo: " + que); }
             var l = await YaBuscado(); if (!l.Any(Usa) && !a.LucesTecla) return (false, "No encuentro luces que pueda cambiar. Mira en Ajustes, en Luces");
-            a.LucesActivo = true; if (skin) a.LucesModo = "skin"; else if (col.nombre != null) { a.LucesModo = "fijo"; a.LucesColor = Hexa(col.color); } a.Guardar(); Aplicar(true);
-            return (true, a.LucesModo == "skin" ? "Luces del color de " + App.Panel?.SkinNombre : col.nombre == "negro" ? "Luces apagadas" : col.nombre != null ? "Luces: " + col.nombre : "Luces puestas");
+            a.LucesActivo = true; if (arco) a.LucesModo = "arco"; else if (skin) a.LucesModo = "skin"; else if (col.nombre != null) { a.LucesModo = "fijo"; a.LucesColor = Hexa(col.color); } a.Guardar(); Aplicar(true);
+            return (true, a.LucesModo == "arco" ? "Luces de arcoíris" : a.LucesModo == "skin" ? "Luces del color de " + App.Panel?.SkinNombre : col.nombre == "negro" ? "Luces apagadas" : col.nombre != null ? "Luces: " + col.nombre : "Luces puestas");
         }
 
         // ---------- la luz de los teclados sin color: Bloq Despl ----------
@@ -194,8 +201,10 @@ namespace Exe
             {
                 if (!Conocidos.IsMatch(ruta)) return null;
                 using (var h = Hid.Abrir(ruta, false)) { if (h.IsInvalid || Hid.Que(h) != (0xFF01, 1, 8)) return null; }
-                return new Luz { Id = "hid:" + Regex.Match(ruta, @"vid_\w+&pid_\w+").Value, Nombre = "Ratón gaming USB", Tipo = "ratón", Via = "directo", Poner = c => Poner(ruta, c), Soltar = () => { using (var h = Hid.Abrir(ruta, true)) if (!h.IsInvalid && Hid.Que(h) == (0xFF01, 1, 8)) Hid.HidD_SetFeature(h, new byte[] { 7, 0x13, 0xFF, 0x62, 0x0B, 0x08, 0, 0 }, 8); } };   // 6 = va pasando despacio por todos los colores
+                return new Luz { Id = "hid:" + Regex.Match(ruta, @"vid_\w+&pid_\w+").Value, Nombre = "Ratón gaming USB", Tipo = "ratón", Via = "directo", Poner = c => Poner(ruta, c), Soltar = () => Efecto(ruta, 6), Arco = () => Efecto(ruta, App.Aj.Epilepsia ? 6 : 7) };
             }
+            /// efectos del propio ratón: 6 = va pasando despacio por todos los colores; 7 = onda de arcoíris
+            static bool Efecto(string ruta, int modo) { using (var h = Hid.Abrir(ruta, true)) return !h.IsInvalid && Hid.Que(h) == (0xFF01, 1, 8) && Hid.HidD_SetFeature(h, new byte[] { 7, 0x13, 0xFF, (byte)(modo << 4 | 2), 0x0B, 0x08, 0, 0 }, 8); }
             static bool Poner(string ruta, Color c)
             {
                 using (var h = Hid.Abrir(ruta, true))
@@ -219,7 +228,7 @@ namespace Exe
                 {
                     if (h.IsInvalid) return null; var (p, u, _) = Hid.Que(h); if (p != Pag || u != 1) return null; var n = Hid.Nombre(h); var tipo = "";
                     try { using (var e = Hid.Abrir(ruta, true)) if (!e.IsInvalid) tipo = Con(e, (pp, us, largo) => Leer(e, pp, us, largo, 7) is uint k ? k == 1 ? "teclado" : k == 2 ? "ratón" : k == 3 ? "mando" : k == 5 ? "escena" : "" : ""); } catch { }
-                    return new Luz { Id = "lamp:" + Regex.Match(ruta, @"vid_\w+&pid_\w+").Value, Nombre = n != "" ? n : "Luces compatibles con Windows", Tipo = tipo, Via = "Windows", Poner = c => Poner(ruta, c), Soltar = () => { using (var e = Hid.Abrir(ruta, true)) if (!e.IsInvalid) Con(e, (pp, us, largo) => Solo(e, pp, us, largo, true)); } };
+                    return new Luz { Id = "lamp:" + Regex.Match(ruta, @"vid_\w+&pid_\w+").Value, Nombre = n != "" ? n : "Luces compatibles con Windows", Tipo = tipo, Via = "Windows", Poner = c => Poner(ruta, c), Soltar = () => { using (var e = Hid.Abrir(ruta, true)) if (!e.IsInvalid) Con(e, (pp, us, largo) => Solo(e, pp, us, largo, true)); }, Arco = () => { using (var e = Hid.Abrir(ruta, true)) return !e.IsInvalid && Con(e, (pp, us, largo) => Solo(e, pp, us, largo, true)); } };   // su propio efecto suele ser un arcoíris
                 }
             }
             static T Con<T>(SafeFileHandle h, Func<IntPtr, Dictionary<int, (byte id, ushort link, int max)>, int, T> f)
@@ -280,13 +289,13 @@ namespace Exe
                 public byte[] Espera(int id) { for (int i = 0; i < 50; i++) { var c = Lee(16); if (Encoding.ASCII.GetString(c, 0, 4) != "ORGB") throw new IOException("eso no es OpenRGB"); int n = BitConverter.ToInt32(c, 12); if (n < 0 || n > 8 << 20) throw new IOException("OpenRGB: tamaño raro"); var d = Lee(n); if (BitConverter.ToInt32(c, 8) == id) return d; } throw new IOException("OpenRGB no contesta"); }
                 public void Dispose() { try { t.Client.Shutdown(SocketShutdown.Send); } catch { } t.Close(); }
             }
-            class Ficha { public int Tipo, Leds; public string Nombre = "", Serie = "", Sitio = ""; }
+            class Ficha { public int Tipo, Leds, ModoArco = -1; public byte[] Modo; public string Nombre = "", Serie = "", Sitio = ""; }
             static Ficha Leer(byte[] d, int v)
             {
                 int o = 4; void Salta(int n) { o += n; }   // (con «o += U()» se perderían los 2 bytes que lee U)
                 int I() { o += 4; return BitConverter.ToInt32(d, o - 4); } int U() { o += 2; return BitConverter.ToUInt16(d, o - 2); } string T() { int n = U(); o += n; return Encoding.UTF8.GetString(d, o - n, n).TrimEnd('\0').Trim(); }
                 var f = new Ficha { Tipo = I(), Nombre = T() }; if (v >= 1) T(); T(); T(); f.Serie = T(); f.Sitio = T(); int modos = U(); I();
-                for (int i = 0; i < modos; i++) { T(); o += v >= 3 ? 48 : 36; Salta(4 * U()); }
+                for (int i = 0; i < modos; i++) { int de = o; var mn = T(); o += v >= 3 ? 48 : 36; Salta(4 * U()); if (f.ModoArco < 0 && Regex.IsMatch(mn, "rainbow|spectrum|color cycle", RegexOptions.IgnoreCase)) { f.ModoArco = i; f.Modo = d.Skip(de).Take(o - de).ToArray(); } }
                 int zonas = U(); for (int i = 0; i < zonas; i++) { T(); o += 16; Salta(U()); if (v >= 4) { int se = U(); for (int k = 0; k < se; k++) { T(); o += 12; } } }
                 int leds = U(); for (int i = 0; i < leds; i++) { T(); o += 4; } f.Leds = U(); if (o + 4 * f.Leds > d.Length) throw new IOException("OpenRGB: ficha cortada"); return f;
             }
@@ -299,7 +308,7 @@ namespace Exe
             }
             public static List<Luz> Aparatos()
             {
-                using (var h = new Hilo()) return Fichas(h).Where(x => x.f.Leds > 0).Select(x => new Luz { Id = x.id, Nombre = x.f.Nombre, Tipo = x.f.Tipo >= 0 && x.f.Tipo < Tipos.Length ? Tipos[x.f.Tipo] : "", Via = "OpenRGB", Delicada = x.f.Tipo >= 0 && x.f.Tipo <= 2, Poner = c => Poner(x.id, c) }).ToList();
+                using (var h = new Hilo()) return Fichas(h).Where(x => x.f.Leds > 0).Select(x => new Luz { Id = x.id, Nombre = x.f.Nombre, Tipo = x.f.Tipo >= 0 && x.f.Tipo < Tipos.Length ? Tipos[x.f.Tipo] : "", Via = "OpenRGB", Delicada = x.f.Tipo >= 0 && x.f.Tipo <= 2, Poner = c => Poner(x.id, c), Arco = () => Poner(x.id, ElArco) }).ToList();
             }
             static bool Poner(string id, Color c)
             {
@@ -307,9 +316,63 @@ namespace Exe
                 using (var h = new Hilo())
                 {
                     var x = Fichas(h).FirstOrDefault(y => y.id == id); if (x.f == null) return false;   // el número de cada aparato puede cambiar: se busca por su nombre
-                    h.Mandar(x.n, 1100); int n = x.f.Leds; var d = new byte[6 + 4 * n]; BitConverter.GetBytes(d.Length).CopyTo(d, 0); BitConverter.GetBytes((ushort)n).CopyTo(d, 4); for (int i = 0; i < n; i++) { d[6 + 4 * i] = c.R; d[7 + 4 * i] = c.G; d[8 + 4 * i] = c.B; }
+                    if (c.A == 0 && x.f.Modo != null) { h.Mandar(x.n, 1101, BitConverter.GetBytes(8 + x.f.Modo.Length).Concat(BitConverter.GetBytes(x.f.ModoArco)).Concat(x.f.Modo).ToArray()); h.Mandar(0, 0); h.Espera(0); return true; }   // su propio efecto de arcoíris
+                    h.Mandar(x.n, 1100); int n = x.f.Leds; var d = new byte[6 + 4 * n]; BitConverter.GetBytes(d.Length).CopyTo(d, 0); BitConverter.GetBytes((ushort)n).CopyTo(d, 4); for (int i = 0; i < n; i++) { var k = c.A == 0 ? DeArco(i / (double)n) : c; d[6 + 4 * i] = k.R; d[7 + 4 * i] = k.G; d[8 + 4 * i] = k.B; }
                     h.Mandar(x.n, 1050, d); h.Mandar(0, 0); h.Espera(0); return true;   // la pregunta del final: así no se cuelga antes de que lo haya leído
                 }
+            }
+        }
+        // ---------- iCUE de Corsair (RAM, ventiladores, teclados...): su kit oficial, iCUESDK 4. Solo si iCUE está abierto ----------
+        internal static class ICue
+        {
+            const string Dll = "iCUESDK.x64_2019.dll", Url = "https://github.com/CorsairOfficial/cue-sdk/releases/download/v4.0.84/iCUESDK_4.0.84.zip", Sha = "eb4414cf505145f3e507dc839ad587bf7ca684d64be3d9a834f416a136736d5d", ShaDll = "d72fd819b91fd1d3b0c3db2ea17a47dcfe3b38e26269aa967ecfee10d2e93884";
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibrary(string p);
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Aviso(IntPtr ctx, IntPtr dato);
+            [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] static extern int CorsairConnect(Aviso a, IntPtr ctx);
+            [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] static extern int CorsairGetDevices(ref int filtro, int max, [Out] Info[] l, out int n);
+            [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] static extern int CorsairGetLedPositions(byte[] id, int max, [Out] Sitio[] l, out int n);
+            [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)] static extern int CorsairSetLedColors(byte[] id, int n, [In] Led[] l);
+            [StructLayout(LayoutKind.Sequential)] struct Info { public int tipo; [MarshalAs(UnmanagedType.ByValArray, SizeConst = 128)] public byte[] id; [MarshalAs(UnmanagedType.ByValArray, SizeConst = 128)] public byte[] serie; [MarshalAs(UnmanagedType.ByValArray, SizeConst = 128)] public byte[] modelo; public int leds, canales; }
+            [StructLayout(LayoutKind.Sequential)] struct Sitio { public uint id; public double x, y; }
+            [StructLayout(LayoutKind.Sequential)] struct Led { public uint id; public byte r, g, b, a; }
+            static readonly Dictionary<int, string> Tipos = new Dictionary<int, string> { [1] = "teclado", [2] = "ratón", [4] = "alfombrilla", [8] = "cascos", [16] = "soporte de cascos", [32] = "ventiladores", [64] = "tiras de luces", [128] = "memoria RAM", [256] = "refrigeración", [512] = "placa base", [1024] = "gráfica", [4096] = "mando" };
+            static bool listo, pedido; static int fallos; static volatile int estado; static readonly Aviso aviso = (c, d) => { try { estado = Marshal.ReadInt32(d); timbre.Set(); } catch { } };   // (guardado en un campo: si no, se lo lleva la basura)
+            static string Carpeta => Environment.GetEnvironmentVariable("EXE_LUCES_ICUE") is string s && s != "" ? s : Path.Combine(Motor.Dir, "icue");
+            static bool Abierto { get { if (Prueba) return Environment.GetEnvironmentVariable("EXE_LUCES_ICUE") is string s && s != ""; if (!DeVerdad) return false; var l = System.Diagnostics.Process.GetProcessesByName("iCUE"); foreach (var p in l) p.Dispose(); return l.Length > 0; } }
+            /// conecta si hace falta. Cambia cuando iCUE se abre, se cierra o nos deja entrar: entonces se vuelve a buscar
+            public static string Estado()
+            {
+                if (!listo && Abierto && fallos < 3) try { Preparar(); } catch (Exception ex) { fallos++; App.Log("luces icue", ex); }
+                if (!listo || estado != 6) return "";   // (mientras espera va cambiando de estado: eso no cuenta, o se repetirían los envíos)
+                int f = -1; CorsairGetDevices(ref f, 64, new Info[64], out int n); return " icue" + n;
+            }
+            static void Preparar()
+            {
+                var dll = Path.Combine(Carpeta, Dll);
+                if (!Prueba && (!File.Exists(dll) || Huella(dll) != ShaDll))
+                {
+                    var z = Task.Run(() => Red.Bajar(Url, Sha)).Result; Directory.CreateDirectory(Carpeta);
+                    using (var a = new System.IO.Compression.ZipArchive(new MemoryStream(z))) using (var de = a.Entries.First(e => e.Name == Dll).Open()) using (var f = File.Create(dll)) de.CopyTo(f);
+                }
+                if (LoadLibrary(dll) == IntPtr.Zero) throw new IOException("no se ha podido cargar " + Dll + " (" + Marshal.GetLastWin32Error() + ")");
+                if (!pedido) { int r = CorsairConnect(aviso, IntPtr.Zero); if (r != 0) throw new IOException("iCUE dice " + r); pedido = true; }
+                listo = true;
+            }
+            static string Huella(string f) { using (var s = System.Security.Cryptography.SHA256.Create()) using (var x = File.OpenRead(f)) return BitConverter.ToString(s.ComputeHash(x)).Replace("-", "").ToLowerInvariant(); }
+            static string T(byte[] b) { int n = Array.IndexOf(b, (byte)0); return Encoding.UTF8.GetString(b, 0, n < 0 ? b.Length : n); }
+            public static List<Luz> Aparatos()
+            {
+                var l = new List<Luz>(); if (!listo || estado != 6) return l; int todos = -1; var d = new Info[64]; if (CorsairGetDevices(ref todos, 64, d, out int n) != 0) return l;
+                for (int i = 0; i < n; i++) if (d[i].leds > 0) { var id = d[i].id; int cu = d[i].leds; l.Add(new Luz { Id = "icue:" + T(id).Replace("|", "/"), Nombre = T(d[i].modelo), Tipo = Tipos.TryGetValue(d[i].tipo, out var t) ? t : "", Via = "iCUE", Poner = c => Pintar(id, cu, c), Soltar = () => Pintar(id, cu, null), Arco = () => Pintar(id, cu, ElArco) }); }
+                return l;
+            }
+            /// null = transparente: se vuelve a ver lo que tenga puesto en iCUE
+            static bool Pintar(byte[] id, int cuantas, Color? c)
+            {
+                if (estado != 6) return false; var s = new Sitio[Math.Max(512, cuantas)]; if (CorsairGetLedPositions(id, s.Length, s, out int n) != 0 || n <= 0) return false; s = s.Take(n).ToArray();
+                double x0 = s.Min(p => p.x), ax = s.Max(p => p.x) - x0, y0 = s.Min(p => p.y), ay = s.Max(p => p.y) - y0; bool alto = ay > ax;
+                var l = s.Select(p => { var k = c == null ? Color.Black : c.Value.A == 0 ? DeArco((alto ? p.y - y0 : p.x - x0) / Math.Max(1e-6, alto ? ay : ax) * 0.85) : c.Value; return new Led { id = p.id, r = k.R, g = k.G, b = k.B, a = (byte)(c == null ? 0 : 255) }; }).ToArray();
+                return CorsairSetLedColors(id, n, l) == 0;
             }
         }
     }

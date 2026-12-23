@@ -53,7 +53,7 @@ a = lista de acciones, cada una con a (la acción) y q (el dato, o vacío). Haz 
 - descargar_musica (q), descargar_video (q), descargar_la_que_suena, youtube_buscar (q): solo si pide buscar o ver algo en YouTube
 - abrir (q = una de: " + string.Join(", ", Sitios.Select(x => x.id)) + @"): recortar vídeos = editor; virus = antivirus; qué ocupa el disco = disco; quitar anuncios = anuncios; juegos gratis = juegos
 - abrir_programa (q = nombre del programa o juego, o de cualquier cosa que no esté en la lista de abrir), cambiar_skin (q = el nombre del personaje, nunca otra palabra; coolkid y coolgui son personajes), clip = guardar lo que acaba de pasar jugando
-- luces: cambiar las luces LED del ratón, el teclado o el PC (q = el color; «skin» si las quiere a juego con el personaje; «negro» para apagarlas; «suelta» para que vayan solas)
+- luces: cambiar las luces LED del ratón, el teclado o el PC (q = el color; «skin» si las quiere a juego con el personaje; «negro» para apagarlas; «arcoíris» si las quiere de colores o en RGB; «suelta» para que vayan solas)
 - algo_guay: pide que hagas algo guay, chulo o divertido, una sorpresa, un truco, o que hackees algo, sin decir qué
 - recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides
 - no_puedo: pide que borres, compres, instales, apagues el PC, mandes mensajes u otra cosa del PC que no está aquí

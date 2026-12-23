@@ -30,7 +30,7 @@ namespace Exe.Pruebas
         {
             var m = new MemoryStream(); var w = new BinaryWriter(m); void T(string t) { var b = Encoding.UTF8.GetBytes(t + "\0"); w.Write((ushort)b.Length); w.Write(b); }
             w.Write(0); w.Write(tipo); T(nombre); T("Marca"); T("Descripción"); T("1.0"); T("S" + tipo); T("HID: " + tipo); w.Write((ushort)2); w.Write(0);
-            foreach (var mo in new[] { "Direct", "Arcoíris" }) { T(mo); for (int i = 0; i < 12; i++) w.Write(i); w.Write((ushort)2); w.Write(1); w.Write(2); }
+            foreach (var mo in new[] { "Direct", "Rainbow Wave" }) { T(mo); for (int i = 0; i < 12; i++) w.Write(i); w.Write((ushort)2); w.Write(1); w.Write(2); }
             w.Write((ushort)1); T("Zona"); w.Write(2); w.Write(leds); w.Write(leds); w.Write(leds); w.Write((ushort)(8 + 4 * leds)); w.Write(1); w.Write(leds); for (int i = 0; i < leds; i++) w.Write(i); w.Write((ushort)1); T("Trozo"); w.Write(0); w.Write(0); w.Write(leds);
             w.Write((ushort)leds); for (int i = 0; i < leds; i++) { T("Tecla ñ" + i); w.Write(i); } w.Write((ushort)leds); for (int i = 0; i < leds; i++) w.Write(0); var r = m.ToArray(); BitConverter.GetBytes(r.Length).CopyTo(r, 0); return r;
         }
@@ -86,7 +86,7 @@ namespace Exe.Pruebas
                     // por aparato, y soltar
                     Limpiar(); var ra = Luces.Lista[0]; Luces.Usar(ra, false); await Esperar(() => Ap().Count >= 1); Ok(string.Join(",", Ap()) == "p1 suelta", "quitar uno: solo ese vuelve a lo suyo"); Limpiar(); Luces.Usar(ra, true); await Esperar(() => Ap().Count >= 1); Ok(string.Join(",", Ap()) == "p1 0000FF", "volver a ponerlo");
                     // hablando
-                    foreach (var (q, bien, fin) in new[] { ("morado", true, "9600FF"), ("Moradas", true, "9600FF"), ("un azul clarito", true, "0000FF"), ("negro", true, "000000"), ("skin", true, "FF0000"), ("suelta", true, "suelta"), ("marrón pocho", false, ""), ("", true, "FF0000") })
+                    foreach (var (q, bien, fin) in new[] { ("morado", true, "9600FF"), ("Moradas", true, "9600FF"), ("un azul clarito", true, "0000FF"), ("negro", true, "000000"), ("skin", true, "FF0000"), ("arcoíris", true, "arco"), ("rgb", true, "arco"), ("rojo", true, "FF0000"), ("suelta", true, "suelta"), ("marrón pocho", false, ""), ("", true, "FF0000") })
                     { Limpiar(); var r = await Luces.Pedir(q); await Task.Delay(300); Ok(r.bien == bien && (fin == "" ? Ap().Count == 0 : Ap().Count == 2 && Ap().All(x => x.EndsWith(fin))), "pedir «" + q + "»: " + r.texto + " → " + string.Join(",", Ap())); }
                     Limpiar(); Ok(Voz.Hacer("pon las luces verdes"), "la voz lo entiende"); await Esperar(() => Ap().Count >= 2); Ok(Ap().All(x => x.EndsWith("00FF00")), "y las pone verdes: " + string.Join(",", Ap())); Ok(Voz.Hacer("apaga las luces") && Voz.Hacer("deja las luces solas"), "apagar y dejar solas"); await Esperar(() => !a.LucesActivo); Ok(!a.LucesActivo, "solas = c00lgui ya no manda");
                     }
@@ -96,18 +96,28 @@ namespace Exe.Pruebas
                     await Esperar(() => Luces.Lista.Count == 4 && recibido.Count >= 2); Ok(Luces.Lista.Count == 4, "OpenRGB: " + string.Join(", ", Luces.Lista.Select(x => x.Nombre + "/" + x.Tipo + "/" + x.Delicada)));
                     var pl = Luces.Lista.FirstOrDefault(x => x.Nombre == "Placa"); Ok(pl != null && pl.Delicada && !Luces.Usa(pl), "la placa base sale, pero sin marcar"); List<string> re; lock (recibido) re = recibido.ToList();
                     Ok(string.Join("|", re) == "1 1100 |1 1050 12-00-00-00-03-00-FF-50-00-00-FF-50-00-00-FF-50-00-00", "al teclado le llega el naranja, y a la placa nada: " + string.Join("|", re));
+                    Limpiar(); a.LucesModo = "arco"; Luces.Aplicar(); await Esperar(() => recibido.Count >= 1); lock (recibido) re = recibido.ToList(); Ok(re.Count == 1 && re[0].StartsWith("1 1101 51-00-00-00-01-00-00-00-0D-00-52-61-69-6E"), "arcoíris: le pide su propio efecto, el modo 1: " + string.Join("|", re)); a.LucesModo = "fijo"; Luces.Aplicar(); await Esperar(() => recibido.Count >= 3);
                     Limpiar(); Luces.Usar(pl, true); await Esperar(() => recibido.Count >= 2); Ok(recibido.Count == 2 && recibido.All(x => x.StartsWith("0 ")), "marcada a mano, la placa también"); Luces.Usar(pl, false);
+                    // iCUE de mentira (pruebas\icue_falso.cpp, compilado con la cabecera oficial): 2 barras de RAM y un aparato sin luces
+                    if (Environment.GetEnvironmentVariable("ICUE_FALSO") is string ic && ic != "")
+                    {
+                        var ap = Path.Combine(dir, "icue.txt"); string[] Ic() { try { return File.ReadAllLines(ap); } catch { return new string[0]; } } Environment.SetEnvironmentVariable("EXE_LUCES_ICUE", ic); Luces.Aplicar(); await Esperar(() => Luces.Lista.Count(x => x.Via == "iCUE") == 2 && Ic().Length >= 2, 9000);
+                        Ok(Luces.Lista.Count(x => x.Via == "iCUE" && x.Tipo == "memoria RAM" && x.Nombre == "VENGEANCE RGB DDR5 ñ" && Luces.Usa(x)) == 2, "iCUE: salen las dos barras de RAM"); Ok(Ic().Length == 2 && Ic().All(x => x.EndsWith("10 luces: FF5000FF*10")), "y se ponen naranjas: " + string.Join(" | ", Ic()));
+                        File.Delete(ap); await Luces.Pedir("arcoíris"); await Esperar(() => Ic().Length >= 2); Ok(Ic().Length == 2 && Ic()[0].Contains("FF0000FF") && Ic()[0].Split(' ').Length > 9, "arcoíris repartido: " + Ic().FirstOrDefault());
+                        File.Delete(ap); Luces.Usar(Luces.Lista.First(x => x.Via == "iCUE"), false); await Esperar(() => Ic().Length >= 1); Ok(Ic().Length == 1 && Ic()[0].EndsWith("00000000*10"), "quitar una: vuelve a lo de iCUE: " + string.Join(" | ", Ic())); a.LucesNo = ""; a.LucesModo = "fijo"; a.LucesColor = "FF5000"; Luces.Aplicar();
+                    }
+                    int cuantos = Luces.Lista.Count;
                     // Ajustes > Luces
                     foreach (var sk in new[] { "c00lgui", "SeaDrive", "Static Miku" }) { await Skin(sk); VentanaAjustes.Mostrar("luces"); var v = VentanaAjustes.VAj; v.Location = new Point(-5000, 500); await Task.Delay(1300); Foto(v, "aj_" + sk.Replace(" ", "")); if (sk != "Static Miku") VentanaAjustes.CerrarAjustes(); }
-                    var va = VentanaAjustes.VAj; var its = Todos(va).OfType<Interruptor>().Where(x => x.Tag is Luces.Luz).ToList(); Ok(its.Count == 4 && its.Count(x => x.Checked) == 3, "salen los 4, la placa sin marcar");
+                    var va = VentanaAjustes.VAj; var its = Todos(va).OfType<Interruptor>().Where(x => x.Tag is Luces.Luz).ToList(); Ok(its.Count == cuantos && its.Count(x => x.Checked) == cuantos - 1, "salen los " + cuantos + ", la placa sin marcar");
                     var nav = va.Controls.OfType<Button>().Where(x => x.Left < 100).OrderBy(x => x.Top).ToList(); Ok(nav.Count == 10 && nav.Zip(nav.Skip(1), (x, y) => y.Top >= x.Bottom).All(x => x) && nav.Last().Bottom < va.ClientSize.Height, "las 10 secciones caben sin pisarse");
                     var pg = its[0].Parent.Parent; Ok(pg.Controls.Cast<Control>().All(c => c.Bottom <= pg.Height), "la página cabe: " + pg.Controls.Cast<Control>().Max(c => c.Bottom) + " de " + pg.Height);
                     Limpiar(); Todos(va).OfType<Button>().First(x => (x.Tag as string) == "luz rosa").PerformClick(); await Esperar(() => Ap().Count >= 2); Ok(Ap().All(x => x.EndsWith("FF0078")), "pulsar el rosa: " + string.Join(",", Ap()));
                     // el teclado de Bloq Despl (de mentira: solo se apunta)
-                    Todos(va).OfType<Button>().First(x => x.Text.StartsWith("Mi teclado")).PerformClick(); var vt = VentanaAjustes.VTec; vt.Location = new Point(-5000, 500); Limpiar(); Button B(string t) => Todos(vt).OfType<Button>().First(x => x.Text == t); B("PROBAR").PerformClick(); await Task.Delay(700); Foto(vt, "teclado1"); await Esperar(() => B("NO").Visible, 9000); Foto(vt, "teclado2");
+                    Todos(va).OfType<Button>().First(x => x.Text.StartsWith("¿Falta")).PerformClick(); var vt = VentanaAjustes.VTec; vt.Location = new Point(-5000, 500); Limpiar(); Button B(string t) => Todos(vt).OfType<Button>().First(x => x.Text == t); B("PROBAR").PerformClick(); await Task.Delay(700); Foto(vt, "teclado1"); await Esperar(() => B("NO").Visible, 9000); Foto(vt, "teclado2");
                     bool ini = Luces.BloqPuesto; Ok(string.Join(",", Ap()) == $"bloq {!ini},bloq {ini},bloq {!ini},bloq {ini}", "PROBAR: 4 cambios y queda como estaba"); Limpiar(); B("SÍ, CAMBIA").PerformClick(); Ok(a.LucesTecla && Ap().Contains("bloq True"), "SÍ: la luz del teclado va con las demás"); Limpiar(); await Luces.Pedir("negro"); Ok(Ap().Contains("bloq False"), "apagar las luces lo apaga"); Limpiar(); await Luces.Pedir("azul"); Ok(Ap().Contains("bloq True"), "y un color lo enciende");
                     Limpiar(); await Luces.Pedir("suelta"); await Task.Delay(300); Ok(Ap().Contains("bloq False") && Ap().Contains("p1 suelta"), "soltar: " + string.Join(",", Ap())); vt.Close(); VentanaAjustes.CerrarAjustes();
-                    srv.Stop(); a.LucesActivo = true; Luces.BuscarOtraVez(); await Esperar(() => Luces.Lista.Count == 2, 9000); Ok(Luces.Lista.Count == 2, "se cierra OpenRGB: sus aparatos se van de la lista");
+                    srv.Stop(); a.LucesActivo = true; Luces.BuscarOtraVez(); await Esperar(() => Luces.Lista.All(x => x.Via != "OpenRGB"), 9000); Ok(Luces.Lista.Count == cuantos - 2, "se cierra OpenRGB: sus aparatos se van de la lista");
                     }
                     var err = Path.Combine(dir, "exe_errores.txt"); Ok(!File.Exists(err), "errores internos: " + (File.Exists(err) ? File.ReadAllText(err) : "0"));
                 }

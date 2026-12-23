@@ -148,8 +148,8 @@ namespace Exe
         // luces LED (Nucleo\Luces.cs): el color, los aparatos encontrados y el teclado que solo se enciende y se apaga
         static void PagLuces()
         {
-            Casilla("Cambiar las luces LED", "LucesActivo", "Ratón, teclado y lo que haya. Al quitarlo, van solas otra vez", () => Luces.Aplicar());
-            Elegir("Color", "LucesModo", new[] { "El de la skin", "Uno fijo" }, new object[] { "skin", "fijo" }, () => Luces.Aplicar());
+            Casilla("Cambiar las luces LED", "LucesActivo", "Ratón, teclado y componentes. Al quitarlo, van solas otra vez", () => Luces.Aplicar());
+            Elegir("Color", "LucesModo", new[] { "El de la skin", "Uno fijo", "Arcoíris" }, new object[] { "skin", "fijo", "arco" }, () => Luces.Aplicar());
             var cs = Luces.Colores; int w = 34; var bolas = new List<(Button b, string h)>();
             for (int i = 0; i < cs.Length; i++)
             {
@@ -161,7 +161,7 @@ namespace Exe
             }
             ajY += 32; var estado = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Mando.Gris, UseMnemonic = false, AutoEllipsis = true }, 22);
             var caja = Poner(new System.Windows.Forms.Panel { Size = new Size(PagW - 32, 114), AutoScroll = true, BackColor = pag.BackColor, Tag = "aparatos" }, 120);
-            Botones2(("Buscar otra vez", () => { Luces.BuscarOtraVez(); AvisoAj("Buscando..."); }), ("Mi teclado no sale...", MostrarTeclado));
+            Botones2(("Buscar otra vez", () => { Luces.BuscarOtraVez(); AvisoAj("Buscando..."); }), ("¿Falta algo?", MostrarTeclado));
             List<Luces.Luz> vista = null;
             Action leer = () =>
             {
@@ -179,15 +179,15 @@ namespace Exe
             };
             leer(); releer.Add(leer); deSerie.Add(() => { App.Aj.LucesNo = App.Aj.LucesSi = ""; App.Aj.LucesTecla = false; App.Aj.LucesColor = "FF0000"; App.Aj.Guardar(); Luces.Aplicar(); });
         }
-        /// el teclado que no sale solo: probar si su luz va con la tecla Bloq Despl, y qué más se puede hacer
+        /// lo que no sale solo: el teclado de Bloq Despl (con prueba), lo de Corsair y lo demás
         public static Form VTec;
         static void MostrarTeclado()
         {
             if (VTec != null && !VTec.IsDisposed) { VentanaHerr.AlaVista(VTec); VTec.Activate(); return; }
-            var f = Nueva("Mi teclado", 440, 318); f.Owner = VAj; VTec = f;
-            var gris = Mando.Gris; var hoja = new System.Windows.Forms.Panel { Location = new Point(12, 6), Size = new Size(416, 254), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10) };
+            var f = Nueva("¿Falta algo?", 440, 400); f.Owner = VAj; VTec = f;
+            var gris = Mando.Gris; var hoja = new System.Windows.Forms.Panel { Location = new Point(12, 6), Size = new Size(416, 336), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10) };
             void T(string t, int y, int h, bool titulo = false) => hoja.Controls.Add(new Label { Text = t, Location = new Point(10, y - 6), Size = new Size(398, h), ForeColor = titulo ? Color.White : gris, Font = G.Fnt("Segoe UI", titulo ? 10 : 9, titulo ? FontStyle.Bold : FontStyle.Regular), UseMnemonic = false });
-            T("1. ¿Se enciende y se apaga?", 12, 22, true);
+            T("1. Mi teclado no sale", 12, 22, true);
             T("En muchos teclados baratos los colores son fijos, y la luz se maneja con la tecla Bloq Despl (Scroll Lock). Pulsa PROBAR y míralo: la cambio cuatro veces, despacio.", 36, 50);
             var res = new Label { Location = new Point(10, 128), Size = new Size(398, 22), ForeColor = Amarillo, UseMnemonic = false };
             Button bp = null, bs = null, bn = null; Timer r = null; bool antes = false; int paso = 0;
@@ -197,12 +197,15 @@ namespace Exe
                 r.Tick += (s, e) => Seguro(() => { if (paso < 4) { uno(); return; } r.Dispose(); r = null; res.Text = "¿Ha cambiado la luz del teclado?"; bs.Visible = bn.Visible = true; }); uno(); r.Start();
             }, 10);
             bs = HBoton.Nuevo("SÍ, CAMBIA", 142, 86, 120, 32, () => { App.Aj.LucesTecla = true; App.Aj.LucesActivo = true; App.Aj.Guardar(); Luces.Aplicar(true); res.Text = "Hecho: se enciende con las luces, y se apaga con el negro."; bs.Visible = bn.Visible = false; }, 10);
-            bn = HBoton.Nuevo("NO", 274, 86, 80, 32, () => { App.Aj.LucesTecla = false; App.Aj.Guardar(); Luces.Aplicar(); res.Text = "Entonces ese teclado no se maneja así. Mira el punto 2."; bs.Visible = bn.Visible = false; }, 10); bs.Visible = bn.Visible = false;
+            bn = HBoton.Nuevo("NO", 274, 86, 80, 32, () => { App.Aj.LucesTecla = false; App.Aj.Guardar(); Luces.Aplicar(); res.Text = "Entonces ese teclado no se maneja así. Mira el punto 3."; bs.Visible = bn.Visible = false; }, 10); bs.Visible = bn.Visible = false;
             hoja.Controls.AddRange(new Control[] { bp, bs, bn, res }); f.Controls.Add(hoja);
-            T("2. Con OpenRGB", 166, 22, true);
-            T("Es un programa gratis que conoce muchísimos teclados. Si lo tienes abierto y con su servidor encendido (SDK Server > Start Server), aquí salen solos los que él conozca. Aviso: al abrirse toca también las luces de la placa base.", 190, 66);
-            f.Controls.Add(HBoton.Nuevo("Ver su web", 12, 270, 120, 32, () => { if (!Luces.DeVerdad) return; System.Diagnostics.Process.Start("https://openrgb.org"); }, 9));
-            f.Controls.Add(HBoton.Nuevo("Cerrar", 328, 270, 100, 32, () => f.Close()));
+            T("2. RAM, ventiladores y todo lo de Corsair", 162, 22, true);
+            T("Instala iCUE (el programa de Corsair) y déjalo abierto: lo suyo sale aquí solo a los pocos segundos.", 186, 34);
+            T("3. Placa base, gráfica y otras marcas", 228, 22, true);
+            T("Con OpenRGB (gratis), abierto y con su servidor encendido: SDK Server > Start Server. La placa, la RAM y la gráfica salen sin marcar, y eliges tú. OJO: OpenRGB cambia luces de la placa nada más abrirse, y con alguna placa MSI ha dado problemas.", 252, 80);
+            f.Controls.Add(HBoton.Nuevo("Web de iCUE", 12, 352, 120, 32, () => { if (Luces.DeVerdad) System.Diagnostics.Process.Start("https://www.corsair.com/icue"); }, 9));
+            f.Controls.Add(HBoton.Nuevo("Web de OpenRGB", 140, 352, 140, 32, () => { if (Luces.DeVerdad) System.Diagnostics.Process.Start("https://openrgb.org"); }, 9));
+            f.Controls.Add(HBoton.Nuevo("Cerrar", 328, 352, 100, 32, () => f.Close()));
             f.FormClosed += (s, e) => { if (r != null) { r.Dispose(); r = null; Luces.BloqPuesto = antes; } VTec = null; };
             G.Escalar(f); Centrar(f, VAj); f.Show();
         }
