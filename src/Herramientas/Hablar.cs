@@ -54,7 +54,7 @@ namespace Exe
         /// guardar la charla en un documento: sí o no (Apuntes)
         public static void AlternarGuardar()
         {
-            bool si = !Apuntes.Activo, va = Apuntes.Poner(si), sea = skin == "SeaDrive"; Suelta(!va ? "No he podido escribir en " + Apuntes.Dir : si ? (sea ? "Vale, lo apunto todo en un documento, desde el principio de hoy. Está en Documentos, en «Charlas de c00lgui». Que conste en acta." : "> log ON. guardo la charla de hoy en Documentos, en \"Charlas de c00lgui\". no sale de tu pc.")
+            bool si = !Apuntes.Activo, va = Apuntes.Poner(si), sea = skin == "SeaDrive"; Suelta(!va ? "No he podido escribir en " + Apuntes.Dir : si ? (sea ? "Vale, lo apunto todo en un documento, desde el principio de hoy. Lo tienes en «Abrir carpeta». Que conste en acta." : "> log ON. guardo la charla de hoy. está en [abrir carpeta]. no sale de tu pc.")
                 : sea ? "Ya no apunto nada. Lo de antes sigue en su carpeta." : "> log OFF. lo de antes sigue en su carpeta."); Refrescar();
         }
         /// marca la última respuesta para que quien lea el documento la vea
@@ -63,7 +63,7 @@ namespace Exe
             var m = Apuntes.Mala(skin); bool sea = skin == "SeaDrive"; var como = Apuntes.Activo ? "" : sea ? " Pero no estoy guardando la charla: enciéndelo al lado." : " pero el log está OFF: enciéndelo al lado.";
             Suelta(m == null ? (sea ? "Todavía no he dicho nada. Ya me criticas por adelantado." : "> aún no he dicho nada. 0 errores. perfecto.") : m == true ? (sea ? "Apuntada como mala. Tomo nota, qué remedio." : "> respuesta marcada como fallo.") + como : sea ? "Vale, ya no está marcada. Sabía que recapacitarías." : "> marca quitada. sabía que era buena."); Refrescar();
         }
-        public static string Privado => Apuntes.Activo ? "Guardando en Documentos." : "La charla no se guarda.";
+        public static string Privado => Apuntes.Activo ? "Guardando la charla." : "La charla no se guarda.";
         /// lo que dice el panel al abrirla
         public static string Frase => !Cerebro.Lista ? "Para hablar hay que bajar la IA. Elige con quién." : !Cerebro.Habla(P?.SkinNombre ?? "") ? "Yo todavía no sé hablar. De momento hablan SeaDrive y c00lgui." : Cerebro.Jugando ? "Estás jugando: hablamos cuando cierres el juego." : Cerebro.Charla(skin).LastOrDefault(x => !x.Tuya && !x.Mal && x.Texto != "")?.Texto ?? "Dime.";
         public static void CerrarTodo() { Cerebro.Cancelar(); Cerebro.Parar(); if (Viva) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }

@@ -1,6 +1,7 @@
 // =====================================================================
 //  APUNTES: guardar en un documento lo hablado con SeaDrive y c00lgui, para enseñárselo a quien los mejora (lo pidió el usuario).
-//  - Apagado de serie (ajuste CharlaGuardar). Un .txt por sesión (= desde que se abre c00lgui) en Documentos\Charlas de c00lgui. No sale del PC.
+//  - Apagado de serie (ajuste CharlaGuardar). Un .txt por sesión (= desde que se abre c00lgui) en %LOCALAPPDATA%\ASSISTENTE-O-NS\charla\charlas. No sale del PC.
+//    NO en Documentos ni en el Escritorio: con OneDrive esas carpetas se suben solas a la nube (al usuario le pasó).
 //  - Además de lo dicho, apunta lo que la IA ENTENDIÓ y lo que HIZO: así se ve si falló al entender, al hacerlo o al contarlo.
 //  - La sesión se lleva siempre en memoria: si se enciende a mitad, el documento sale desde el principio. «Respuesta mala» marca la última.
 //  En pruebas: EXE_HAB_DIR.
@@ -18,7 +19,7 @@ namespace Exe
     {
         class Vez { public DateTime Hora; public string Skin, Dice; public bool Voz, Corte; public int Ms; public Cerebro.Linea R; }
         static readonly List<Vez> sesion = new List<Vez>(); static readonly DateTime empezo = DateTime.Now; static string escrito;
-        public static string Dir => Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? Path.Combine(d, "charlas") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Charlas de c00lgui");
+        public static string Dir => Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? Path.Combine(d, "charlas") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "charla", "charlas");
         public static string Archivo => Path.Combine(Dir, "Charla " + empezo.ToString("yyyy-MM-dd HH.mm.ss") + ".txt");
         public static bool Activo => App.Aj.CharlaGuardar;
 

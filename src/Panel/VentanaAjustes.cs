@@ -105,7 +105,7 @@ namespace Exe
             Casilla("Discusiones con invitados", "Invitados", "A veces viene otro personaje a charlar");
             Casilla("Intros al cambiar de skin", "Intros", "La animación de entrada de cada personaje");
             Casilla("Avisarme cuando regalen un juego", "JuegosAviso", "Epic, Steam y GOG. Lo dice el personaje, con un botón para cogerlo");
-            Casilla("Guardar las charlas", "CharlaGuardar", "Lo que hablas con SeaDrive y c00lgui, en Documentos. No sale de tu PC", () => Apuntes.Poner(App.Aj.CharlaGuardar));
+            Casilla("Guardar las charlas", "CharlaGuardar", "Lo que hablas con SeaDrive y c00lgui, en un documento. No sale de tu PC", () => Apuntes.Poner(App.Aj.CharlaGuardar));
             Casilla("Modo seguro (epilepsia)", "Epilepsia", "Sin destellos ni temblores. También quita las intros");
             Botones2(($"Skins archivadas ({App.Archivadas.Count})...", () => MostrarArchivadas()));
         }
