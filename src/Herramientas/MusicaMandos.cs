@@ -23,9 +23,22 @@ namespace Exe
             if (Actual == null) { Mostrar(); if (Vista == null || Vista.Count == 0) return false; }
             PlayPausa(); return sonando;
         }
+        // YouTube Music tiene dos diseños y los reparte al azar (dic. 2026): en el nuevo (ytmusic-wiz-player-controls) no existe el botón de siempre; la cola de al lado es igual en los dos
+        static string Saltar(int d) => "(function(d){var b=document.querySelector('ytmusic-player-bar .'+(d>0?'next':'previous')+'-button');if(b){(b.querySelector('button')||b).click();return 'si'}var l=[].slice.call(document.querySelectorAll('ytmusic-player-queue-item')).filter(function(x){return !x.closest('#counterpart-renderer')}),i=l.findIndex(function(x){return x.hasAttribute('selected')}),o=i<0?null:l[i+d];if(i==0&&d<0){var v=document.querySelector('video');if(v){v.currentTime=0;return 'si'}}var p=o&&o.querySelector('ytmusic-play-button-renderer');if(!p)return 'no';p.click();return 'si'})(" + d + ")";
         public static async Task<bool> Otra(int d)
         {
-            if (!sonando && YtUsable && YtAhora.Id != "") { YtV.Despertar(); return await YtJs("(function(){var b=document.querySelector('ytmusic-player-bar ." + (d > 0 ? "next" : "previous") + "-button');if(!b)return '';(b.querySelector('button')||b).click();return 'si'})()") == "si"; }
+            if (!sonando && YtUsable && YtAhora.Id == "" && Cola == null) await Hasta(() => !YtUsable || YtAhora.Id != "", 5000);   // la web aún no ha dicho qué suena
+            if (!sonando && YtUsable && YtAhora.Id != "")
+            {
+                // con la página lenta el botón tarda en salir o la web no contesta: se insiste un rato. "si" = pulsado; "no" = aún no está; "" = sin respuesta (quizá sí lo ha pulsado: antes de repetir se mira si cambia)
+                YtV.Despertar(); var antes = YtAhora.Id; int t = Environment.TickCount;
+                while (YtUsable && unchecked(Environment.TickCount - t) < 15000)
+                {
+                    var r = await YtJs(Saltar(d)); if (r == "si") return true;
+                    if (r == "" && await Hasta(() => YtAhora.Id != "" && YtAhora.Id != antes, 4000)) return true; await Task.Delay(400);
+                }
+                return false;
+            }
             if (Cola == null) return false; if (d > 0) Siguiente(false); else Anterior(); return true;
         }
         /// si la tienes en tu carpeta, la pone (todas las que cuadren, seguidas). Devuelve cuál suena, o null

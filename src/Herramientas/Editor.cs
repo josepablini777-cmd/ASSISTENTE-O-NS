@@ -1141,7 +1141,7 @@ namespace Exe
             if (timer == null) { timer = new Timer { Interval = 40 }; timer.Tick += (s, e) => { try { Tick(); } catch (Exception ex) { App.Log("editor tick", ex); E.Msg = "Error interno del editor: " + ex.Message; E.MsgRojo = true; RepintarEstado(); } }; }
             if (V != null && !V.IsDisposed)
             {
-                V.Show(); V.Activate();
+                V.Show(); VentanaHerr.AlaVista(V); V.Activate();
                 if (!string.IsNullOrEmpty(ruta)) Anadir(new[] { ruta });
                 E.GlitchHasta = Environment.TickCount + 400; timer.Start(); return;
             }

@@ -112,7 +112,7 @@ namespace Exe
             {
                 if (!string.IsNullOrEmpty(url) && Vista != null && Vista.Listo) Vista.Ir(url);
                 if (Ventana.WindowState == FormWindowState.Minimized) Ventana.WindowState = FormWindowState.Normal;
-                Ventana.Show(); Ventana.Activate(); Ahorro.Ya(); return;
+                Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Ahorro.Ya(); return;
             }
             Tema.Recolorear();
             Problema = ""; Estado = "";

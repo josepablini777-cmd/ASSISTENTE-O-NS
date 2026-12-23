@@ -25,7 +25,7 @@ namespace Exe
 
         public static void MostrarDescargas()
         {
-            if (VDes != null && !VDes.IsDisposed) { VDes.Show(); VDes.Activate(); return; }
+            if (VDes != null && !VDes.IsDisposed) { VDes.Show(); VentanaHerr.AlaVista(VDes); VDes.Activate(); return; }
             var f = Nueva("Descargas", DesW, 400);
             var fondo = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10);
             desTotal = Texto("", 14, 14, 250); desTotal.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); desTotal.ForeColor = Color.White;

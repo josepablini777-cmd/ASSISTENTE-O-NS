@@ -126,7 +126,7 @@ namespace Exe
                 f.Disposed += (s, e) => { if (Ventana == f) Ventana = null; };
                 Ventana = f; VentanaHerr.Colocar(f);
             }
-            if (Todos.Count == 0) Cargar(); Refrescar(); Construir(); Ventana.Show(); Ventana.Activate();
+            if (Todos.Count == 0) Cargar(); Refrescar(); Construir(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate();
             if (Caducada || Todos.Count == 0) _ = Mirar();
         }
         public static void CerrarTodo() { reloj?.Stop(); Tarjeta.Quitar(); if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }

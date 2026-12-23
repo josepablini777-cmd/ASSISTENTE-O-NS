@@ -35,7 +35,7 @@ namespace Exe
                 saliendo = false; tipo = Toca(); int alto = Math.Max(480, Math.Min(620, (int)((P != null ? Screen.FromControl(P) : Screen.PrimaryScreen).WorkingArea.Height / App.K) - 4)); var f = tipo == "howto" ? new PaginaHowTo(alto) : tipo == "terminal" ? new PaginaTerminal(alto) : (PaginaHablar)new PaginaElegir(alto);
                 f.FormClosing += (s, e) => { if (e.CloseReason == CloseReason.UserClosing && !saliendo) { e.Cancel = true; f.Hide(); } }; Enganchar(f);
             }
-            CambiarSkin(); Ventana.Show(); Ventana.Activate(); Texto?.Focus(); if (tipo != "elegir" && !Cerebro.Jugando) _ = Cerebro.Arrancar();   // que se vaya despertando mientras escribes
+            CambiarSkin(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Texto?.Focus(); if (tipo != "elegir" && !Cerebro.Jugando) _ = Cerebro.Arrancar();   // que se vaya despertando mientras escribes
         }
         static void Enganchar(PaginaHablar f)
         {

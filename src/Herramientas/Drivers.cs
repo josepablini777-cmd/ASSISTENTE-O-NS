@@ -49,7 +49,7 @@ namespace Exe
 
         public static void Mostrar()
         {
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); return; }
             saliendo = false;
             Tema.Recolorear();
             var f = new Form

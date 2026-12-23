@@ -67,14 +67,14 @@ namespace Exe
             if (!Escondido)
             {
                 if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
-                if (!Visible) Show();
+                if (!Visible) Show(); VentanaHerr.AlaVista(this);
                 Activate(); return;
             }
             Escondido = false;
             Seguro(Construir);   // vuelve a montar la skin (Es.Entrar: su música, sus imágenes)
             twTimer.Start(); actTimer.Start(); idleTimer.Start();
             bool primera = !yaVisto;
-            Show();
+            Show(); VentanaHerr.AlaVista(this);
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
             // la primera vez sale el aviso de epilepsia (por el evento Shown) y luego el arranque; si no, solo saluda

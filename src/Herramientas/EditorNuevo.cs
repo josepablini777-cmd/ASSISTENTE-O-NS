@@ -66,7 +66,7 @@ namespace Exe
                 if (Ventana != null && !Ventana.IsDisposed)
                 {
                     if (Ventana.WindowState == FormWindowState.Minimized) Ventana.WindowState = FormWindowState.Normal;
-                    Ventana.Show(); Ventana.Activate();
+                    Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate();
                     if (!string.IsNullOrEmpty(ruta)) { if (listo) Enviar("medios", await Registrar(new[] { ruta })); else pendientes = pendientes.Concat(new[] { ruta }).ToArray(); }
                     return;
                 }

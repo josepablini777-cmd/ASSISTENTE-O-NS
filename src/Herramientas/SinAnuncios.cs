@@ -58,7 +58,7 @@ namespace Exe
 
         public static void Mostrar()
         {
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); Refrescar(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Refrescar(); return; }
             saliendo = false;
             Tema.Recolorear();
             var f = new Form

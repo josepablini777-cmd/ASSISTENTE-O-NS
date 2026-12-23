@@ -39,7 +39,7 @@ namespace Exe
         public static void Mostrar() => Mostrar(null);
         public static void Mostrar(string cual)
         {
-            if (VAj != null && !VAj.IsDisposed) { if (cual != null) IrA(cual); VAj.Activate(); return; }
+            if (VAj != null && !VAj.IsDisposed) { if (cual != null) IrA(cual); VentanaHerr.AlaVista(VAj); VAj.Activate(); return; }
             var p = App.Panel;
             var f = new Form { Text = "Ajustes", FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, ShowInTaskbar = false };
             f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);

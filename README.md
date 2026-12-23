@@ -176,6 +176,10 @@ Díselo como te salga:
 - Si la nueva no arranca, **vuelve solo a la de antes**.
 - Esta versión todavía hay que bajarla a mano. **De la siguiente ya te avisa él.**
 
+#### 🩹 Arreglado
+- **El botón de Música (o cualquier otro) parecía no hacer nada**: si la ventana se quedaba fuera de la pantalla, se abría allí, donde no se ve. Ahora vuelve siempre a la vista, también si cambia la resolución (por ejemplo, al ver el PC desde el móvil).
+- «Pon la siguiente» ya funciona con el diseño nuevo de YouTube Music (YouTube se lo está poniendo a algunas personas).
+
 #### ⚠️ Lo que aún falla
 - Es una IA pequeña que corre en tu PC: a veces entiende mal o **se inventa cosas**. No te fíes de ella para nada importante.
 - La primera vez que le pidas música, Google te pregunta por las cookies en la ventana de Música. Contesta y pídesela otra vez.

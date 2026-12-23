@@ -111,6 +111,27 @@ namespace Exe
             else f.Location = new Point(wa.Left + (wa.Width - f.Width) / 2, wa.Top + Math.Max(0, (wa.Height - f.Height) / 2));
             Herramientas.Registrar(f);
         }
+        /// si la ventana se ha quedado fuera de la pantalla (arrastrada abajo del todo, u otra resolución: al ver el PC desde el móvil), la trae entera. Las que se esconden recuerdan su sitio, y el botón parecía no hacer nada (23/12/2026, Música). Toda ventana que se vuelva a enseñar pasa por aquí
+        public static void AlaVista(Form f)
+        {
+            if (f == null || f.IsDisposed || f.WindowState != FormWindowState.Normal || f.Left < -4000) return;   // -5000 = pruebas
+            var arriba = new Rectangle(f.Left, f.Top, f.Width, G.Z(40));   // la cabecera: por donde se coge
+            foreach (var s in Screen.AllScreens) { var c = Rectangle.Intersect(arriba, s.WorkingArea); if (c.Width >= Math.Min(f.Width, G.Z(120)) && c.Height >= G.Z(24)) return; }
+            var wa = Screen.FromControl(f).WorkingArea;
+            f.Location = new Point(Math.Max(wa.Left, Math.Min(f.Left, wa.Right - f.Width)), Math.Max(wa.Top, Math.Min(f.Top, wa.Bottom - f.Height)));
+        }
+        public static void TraerTodas() { AlaVista(App.Panel); foreach (var f in Application.OpenForms.Cast<Form>().Where(x => Herramientas.Ventanas.Contains(x)).ToList()) AlaVista(f); }
+        static bool vigilando;
+        /// al cambiar la resolución o quitar una pantalla: las que se hayan quedado fuera, dentro (con un respiro: Windows las mueve él también)
+        public static void VigilarPantalla()
+        {
+            if (vigilando) return; vigilando = true;
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (s, e) => System.Threading.Tasks.Task.Delay(1500).ContinueWith(t =>
+            {
+                var p = App.Panel; if (p == null || p.IsDisposed || !p.IsHandleCreated) return;
+                try { p.BeginInvoke((Action)(() => p.Seguro(TraerTodas))); } catch (Exception ex) { App.Log("VigilarPantalla", ex); }
+            });
+        }
         public static System.Windows.Forms.Panel Zona(int x, int y, int w, int h) { var c = new System.Windows.Forms.Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = Tema.F, AutoScroll = true }; G.DobleBuffer(c); return c; }
         public static void Vaciar(System.Windows.Forms.Panel c) { c.AutoScrollPosition = Point.Empty; foreach (Control k in c.Controls.Cast<Control>().ToArray()) { c.Controls.Remove(k); (k as PictureBox)?.Image?.Dispose(); k.Dispose(); } }
         public static Label Texto(string t, int x, int y, int w, int h, double tam, Color c, FontStyle e = FontStyle.Regular) =>

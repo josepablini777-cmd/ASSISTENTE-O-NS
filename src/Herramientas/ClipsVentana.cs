@@ -23,7 +23,7 @@ namespace Exe
 
         public static void Mostrar()
         {
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); Refrescar(); Lista(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Refrescar(); Lista(); return; }
             saliendo = cogiendo = false; marcas.Clear();
             var f = VentanaHerr.Nueva("Clips", CW, CH, Pintar, () => saliendo);
             bActivar = HBoton.Nuevo("", 16, 58, 240, 42, () => { if (Problema.StartsWith("Falta")) { VentanaAjustes.MostrarDescargas(); return; } Activar(!App.Aj.ClipActivo); Refrescar(); }, 11);

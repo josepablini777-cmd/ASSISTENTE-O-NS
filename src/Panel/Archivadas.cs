@@ -13,7 +13,7 @@ namespace Exe
 
         public static void MostrarArchivadas()
         {
-            if (VAr != null && !VAr.IsDisposed) { VAr.Activate(); return; }
+            if (VAr != null && !VAr.IsDisposed) { VentanaHerr.AlaVista(VAr); VAr.Activate(); return; }
             var f = Nueva("Skins archivadas", 420, 330);
             var t = Texto("SKINS ARCHIVADAS", 14, 10, 390); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = Tema.TCL(60);
             var ay = Texto("No salen en el menú Skins ni en las charlas con invitados. Conservan sus frases y opiniones.", 14, 30, 390, true, 34);

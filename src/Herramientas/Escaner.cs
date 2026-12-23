@@ -72,7 +72,7 @@ namespace Exe
         public static void Mostrar() => Mostrar(null);
         public static void Mostrar(IEnumerable<string> rutas)
         {
-            if (Ventana == null || Ventana.IsDisposed) Crear(); else { Ventana.Show(); Ventana.Activate(); }
+            if (Ventana == null || Ventana.IsDisposed) Crear(); else { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); }
             if (rutas != null) { Anadir(rutas); if (!trabajando) Go(); }
             Refrescar();
         }

@@ -807,7 +807,7 @@ namespace Exe
         static void MostrarVentana()
         {
             tal ??= new Estado();
-            if (vTal != null && !vTal.IsDisposed) { vTal.Show(); vTal.Activate(); PintarEstado(); Glitch(400); return; }
+            if (vTal != null && !vTal.IsDisposed) { vTal.Show(); VentanaHerr.AlaVista(vTal); vTal.Activate(); PintarEstado(); Glitch(400); return; }
             saliendo = false;
             btnModo.Clear(); btnTam.Clear(); btnFmt.Clear(); btnGif.Clear(); btnZip.Clear(); btnTrozo.Clear();
             var f = new Form

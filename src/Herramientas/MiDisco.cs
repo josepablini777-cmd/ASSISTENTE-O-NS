@@ -45,7 +45,7 @@ namespace Exe
                 reloj = new Timer { Interval = 300 }; reloj.Tick += (s, e) => Tic(); reloj.Start(); var rel = reloj; f.Disposed += (s, e) => { rel.Dispose(); if (Ventana == f) Ventana = null; };
                 f.VisibleChanged += (s, e) => escondida = f.Visible ? 0 : Environment.TickCount | 1; Ventana = f; VentanaHerr.Colocar(f);
             }
-            escondida = 0; if (disco == "") disco = Disco.Discos().FirstOrDefault() ?? @"C:\"; Construir(); Ventana.Show(); Ventana.Activate(); if (Res == null && !Mirando) _ = Mirar();
+            escondida = 0; if (disco == "") disco = Disco.Discos().FirstOrDefault() ?? @"C:\"; Construir(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); if (Res == null && !Mirando) _ = Mirar();
         }
         public static void CerrarTodo() { corta?.Cancel(); if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
         static bool Viva => Ventana != null && !Ventana.IsDisposed;

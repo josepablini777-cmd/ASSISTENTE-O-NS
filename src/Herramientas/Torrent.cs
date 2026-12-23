@@ -55,7 +55,7 @@ namespace Exe
         public static void Mostrar()
         {
             Enganchar(); TorrentLista.Leer();
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); EmpezarReloj(); Refrescar(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); EmpezarReloj(); Refrescar(); return; }
             saliendo = false; marcas.Clear(); Tema.Recolorear(); var f = VentanaHerr.Nueva("Torrents", TW, TH, Pintar, () => saliendo); f.AllowDrop = true; var tt = new ToolTip();
             Button B(Control donde, string t, int x, int y, int w, int h, Action a, double tam, string ayuda = null) { var b = HBoton.Nuevo(t, x, y, w, h, a, tam); donde.Controls.Add(b); if (ayuda != null) tt.SetToolTip(b, ayuda); return b; }
             // el enlace

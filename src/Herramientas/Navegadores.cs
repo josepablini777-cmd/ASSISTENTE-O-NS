@@ -284,7 +284,7 @@ namespace Exe
 
         public static void Mostrar()
         {
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); Construir(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Construir(); return; }
             saliendo = false; aviso = "";
             Tema.Recolorear();
             var f = new Form

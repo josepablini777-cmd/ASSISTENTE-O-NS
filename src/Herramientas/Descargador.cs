@@ -1029,7 +1029,7 @@ namespace Exe
             if (dsc == null) dsc = new Estado();
             if (vDsc != null && !vDsc.IsDisposed)
             {
-                vDsc.Show(); vDsc.Activate(); ActualizarEstado(); Glitch(400); return;
+                vDsc.Show(); VentanaHerr.AlaVista(vDsc); vDsc.Activate(); ActualizarEstado(); Glitch(400); return;
             }
             saliendo = false;
             // el acento se calcula la primera vez que se pide; el panel lo pide en su constructor, cuando App.Panel aún es null

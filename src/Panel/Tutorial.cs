@@ -92,7 +92,7 @@ namespace Exe
 
         public static void MostrarTutorial()
         {
-            if (VTut != null && !VTut.IsDisposed) { VTut.Activate(); return; }
+            if (VTut != null && !VTut.IsDisposed) { VentanaHerr.AlaVista(VTut); VTut.Activate(); return; }
             var f = Nueva("Tutorial: tus botones", 520, 500); f.BackColor = G.C(206, 198, 186);
             // marco con barra de desplazamiento y, dentro, la hoja de papel
             var marco = new System.Windows.Forms.Panel { Location = new Point(16, 14), Size = new Size(488, 434), BackColor = Color.White, AutoScroll = true };

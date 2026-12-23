@@ -41,7 +41,7 @@ namespace Exe
 
         public static void MostrarEditorBotones()
         {
-            if (VEd != null && !VEd.IsDisposed) { VEd.Activate(); return; }
+            if (VEd != null && !VEd.IsDisposed) { VentanaHerr.AlaVista(VEd); VEd.Activate(); return; }
             edLista = App.Botones.Select(b => b.Copia()).ToList();
             var f = Nueva("Editar botones", 470, 420);
             var t = Texto("TUS BOTONES  (el de arriba es el primero del panel)", 14, 10, 440); t.Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold); t.ForeColor = Tema.TCL(60);

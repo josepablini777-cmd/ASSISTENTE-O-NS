@@ -102,7 +102,7 @@ namespace Exe
                 var r = new Rectangle(x, y, Width, Height);
                 if (Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r))) { StartPosition = FormStartPosition.Manual; Location = new Point(x, y); }
             }
-            TopMost = App.Aj.Encima;
+            TopMost = App.Aj.Encima; VentanaHerr.VigilarPantalla();
             twTimer.Start(); actTimer.Start(); idleTimer.Start();
             Shown += (s, e) => MostrarAviso();   // siempre sale antes el aviso de epilepsia; al cerrarlo sigue Arranque
         }

@@ -141,7 +141,7 @@ namespace Exe
                 rv = new Timer { Interval = 200 }; rv.Tick += (s, e) => Tic(); rv.Start(); var r = rv; f.Disposed += (s, e) => { r.Dispose(); if (Ventana == f) Ventana = null; }; f.VisibleChanged += (s, e) => { if (!f.Visible) cuenta = 0; }; Ventana = f; VentanaHerr.Colocar(f);
             }
             if (App.Aj.ActVisto != (Ultima?.Num ?? "") && HayNueva) { App.Aj.ActVisto = Ultima.Num; App.Aj.Guardar(); }
-            Refrescar(); Ventana.Show(); Ventana.Activate(); if ((DateTime.Now - mirado).TotalMinutes > 10) _ = Mirar();
+            Refrescar(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); if ((DateTime.Now - mirado).TotalMinutes > 10) _ = Mirar();
         }
         static void Si() { if (Lista) Reiniciar(); else if (HayNueva) _ = Bajar(); else _ = Mirar(); }
         static void Tic()

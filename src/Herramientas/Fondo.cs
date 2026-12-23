@@ -46,7 +46,7 @@ namespace Exe
         public static void Mostrar()
         {
             if (!enganchado) { Escritorio.Cambio += () => { if (Ventana != null && !Ventana.IsDisposed) Refrescar(); }; enganchado = true; }
-            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); Ventana.Activate(); tPrev?.Start(); PausarPrevia(false); Refrescar(); return; }
+            if (Ventana != null && !Ventana.IsDisposed) { Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); tPrev?.Start(); PausarPrevia(false); Refrescar(); return; }
             saliendo = false;
             Tema.Recolorear();
             var f = new Form
