@@ -125,7 +125,7 @@ namespace Exe
                 if (pct != k.Pct || curso) { k.Pct = pct; k.Caja.Invalidate(new Rectangle(0, k.Caja.Height - (int)(4 * App.K) - 1, k.Caja.Width, (int)(4 * App.K) + 2)); }
             }
             Cambiar(desTotal, Extensiones.BytesTotal < 0 ? "Midiendo..." : Extensiones.BytesTotal == 0 ? "No ocupa nada" : "En total ocupa " + Mb(Extensiones.BytesTotal));
-            desTodo.Visible = fichas.Any(k => !Extensiones.Lista(k.E) && !Extensiones.EnCurso(k.E) && !Extensiones.EnCola(k.E));
+            desTodo.Visible = fichas.Any(k => k.E.Clave != "charla" && k.E.Clave != "luces" && !Extensiones.Lista(k.E) && !Extensiones.EnCurso(k.E) && !Extensiones.EnCola(k.E));
             Cambiar(desProbar, Extensiones.Revisando ? "Probando..." : "Comprobar"); HBoton.Marcar(desProbar, false, Extensiones.Revisando || Extensiones.Trabajando);
             bool restos = Extensiones.HayRestosIa;
             desRestos.Visible = restos;

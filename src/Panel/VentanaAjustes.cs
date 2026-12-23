@@ -201,10 +201,11 @@ namespace Exe
             hoja.Controls.AddRange(new Control[] { bp, bs, bn, res }); f.Controls.Add(hoja);
             T("2. RAM, ventiladores y todo lo de Corsair", 162, 22, true);
             T("Instala iCUE (el programa de Corsair) y déjalo abierto: lo suyo sale aquí solo a los pocos segundos.", 186, 34);
-            T("3. Placa base, gráfica y otras marcas", 228, 22, true);
-            T("Con OpenRGB (gratis), abierto y con su servidor encendido: SDK Server > Start Server. La placa, la RAM y la gráfica salen sin marcar, y eliges tú. OJO: OpenRGB cambia luces de la placa nada más abrirse, y con alguna placa MSI ha dado problemas.", 252, 80);
+            T("3. Otras marcas (Razer, Logitech, HyperX, Redragon...)", 228, 22, true);
+            T(LucesMotor.Hay ? "Ya tienes puesta la extensión «Luces de más marcas». Si tu teclado, ratón o cascos no salen en la lista, es que tampoco los conoce." : "Baja la extensión «Luces de más marcas»: reconoce unos 600 teclados, ratones y cascos. Va sola, sin abrir ninguna ventana.", 252, 34);
+            T("La placa base y la gráfica no las toca, por seguridad. El programa OpenRGB entero sí, pero cambia luces de la placa nada más abrirse, y con alguna placa MSI ha dado problemas.", 290, 50);
             f.Controls.Add(HBoton.Nuevo("Web de iCUE", 12, 352, 120, 32, () => { if (Luces.DeVerdad) System.Diagnostics.Process.Start("https://www.corsair.com/icue"); }, 9));
-            f.Controls.Add(HBoton.Nuevo("Web de OpenRGB", 140, 352, 140, 32, () => { if (Luces.DeVerdad) System.Diagnostics.Process.Start("https://openrgb.org"); }, 9));
+            f.Controls.Add(HBoton.Nuevo(LucesMotor.Hay ? "Descargas" : "Bajar extensión", 140, 352, 140, 32, () => { MostrarDescargas(); if (!LucesMotor.Hay) Extensiones.Instalar(Extensiones.De("luces")); f.Close(); }, 9));
             f.Controls.Add(HBoton.Nuevo("Cerrar", 328, 352, 100, 32, () => f.Close()));
             f.FormClosed += (s, e) => { if (r != null) { r.Dispose(); r = null; Luces.BloqPuesto = antes; } VTec = null; };
             G.Escalar(f); Centrar(f, VAj); f.Show();
@@ -238,11 +239,11 @@ namespace Exe
         {
             Casilla("Ahorrar memoria", "AhorroMemoria", "Las webs gastan menos si no las ves. Lo que suena no se corta", Ahorro.Ya);
             ajY += 4; var filas = new List<(Label n, Label t, Button b)>(); var partes = new List<Ahorro.Parte>(); Label total = null;
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 10; i++)
             {
-                int k = i; var n = new Label { Location = new Point(16, ajY + 3), Size = new Size(130, 20), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5), UseMnemonic = false }; var t = new Label { Location = new Point(148, ajY + 4), Size = new Size(186, 20), AutoEllipsis = true, UseMnemonic = false };
-                var b = HBoton.Nuevo("", PagW - 16 - 84, ajY, 84, 26, () => { if (k < partes.Count && partes[k].Hacer != null) { AvisoAj(partes[k].Nombre + ": hecho."); partes[k].Hacer(); } }, 8); b.Visible = false; b.TabStop = true;
-                pag.Controls.AddRange(new Control[] { n, t, b }); filas.Add((n, t, b)); ajY += 33;
+                int k = i; var n = new Label { Location = new Point(16, ajY + 2), Size = new Size(130, 20), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5), UseMnemonic = false }; var t = new Label { Location = new Point(148, ajY + 3), Size = new Size(186, 20), AutoEllipsis = true, UseMnemonic = false };
+                var b = HBoton.Nuevo("", PagW - 16 - 84, ajY, 84, 24, () => { if (k < partes.Count && partes[k].Hacer != null) { AvisoAj(partes[k].Nombre + ": hecho."); partes[k].Hacer(); } }, 8); b.Visible = false; b.TabStop = true;
+                pag.Controls.AddRange(new Control[] { n, t, b }); filas.Add((n, t, b)); ajY += 27;
             }
             total = Poner(new Label { Size = new Size(PagW - 32, 22), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold), Text = "Mirando…" }, 24);
             bool ocupado = false; int hecho = 0;

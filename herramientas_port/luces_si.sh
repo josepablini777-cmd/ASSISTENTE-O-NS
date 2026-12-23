@@ -1,0 +1,9 @@
+# luces_si.sh <carpeta Controllers del código de OpenRGB> : saca datos\luces_si.txt, lo ÚNICO que se deja encendido en el OpenRGB de c00lgui
+# (teclados, ratones, cascos y alfombrillas por USB). Todo lo demás se apaga: placa, RAM, gráfica, ventiladores, portátiles, monitores, y Sinowealth
+# (hay teclados con ese chip que se han estropeado). Si se cambia la versión de OpenRGB (Nucleo\LucesMotor.cs), vuelve a pasarlo y lee la lista entera.
+R=$(cd "$(dirname "$0")/.."; pwd); cd "$1" || exit 1; T=$(mktemp -d)
+grep -rE "REGISTER_HID_(WRAPPED_)?DETECTOR" --include=*.cpp . | sed -nE 's#^\./([^/]+)/[^"]*REGISTER_HID[A-Z_]* *\( *"([^"]+)".*#\1\t\2#p' > $T/hid
+SI="^(A4Tech|AOCKeyboard|AOCMouse|AOCMousemat|AnnePro2|Areson|AlienwareKeyboard|AsusAuraUSB|CherryKeyboard|CoolerMaster|CorsairPeripheral|CorsairPeripheralV2|Cougar|DasKeyboard|DuckyKeyboard|EVisionKeyboard|FnaticStreak|GaiZongGaiKeyboard|GigabyteAorusMouse|Holtek|HYTEKeyboard|HyperX[A-Za-z0-9]*|KeychronKeyboard|LexipMouse|Logitech|MSIVigor|MadCatzCyborg|MintakaKeyboard|MountainKeyboard|N5312A|NZXTMouse|PatriotViperMouse|Razer|RedSquareKeyrox|Redragon|Roccat|RoyuanKeyboard|Skyloong|SteelSeries|Tecknet|ThermaltakePoseidonZRGB|Trust|TurtleBeachKP7|ValkyrieKeyboard|WinbondGamingKeyboard|WitmodKeyboard|WootingKeyboard|XPGSummonerKeyboard|ZETKeyboard)Controller"$'\t'
+NO="\bAIO\b|Strix (LC|XG)|PG32UQ|ROG Ally|Razer Book|Razer Core|Hanbo|Chroma HDK|Cooler Master RGB$|HID\+\+ 2\.0|motherboard|mainboard|addressable|aura core|terminal|ARGB|LED controller|RGB controller|\bfans?\b|cooler master (small|radeon)|laptop|blade|monitor|tower|pump|strip|\bhub\b|GPU|graphics|core x|dock|chair|tomahawk atx|case\b|lian li"
+grep -P "$SI" $T/hid | cut -f2 | grep -viP "$NO" | sort -u > $T/si; { grep -vP "$SI" $T/hid; grep -P "$SI" $T/hid | grep -iP "\t.*($NO)"; } | cut -f2 | sort -u > $T/no
+comm -23 $T/si $T/no > $R/datos/luces_si.txt; wc -l < $R/datos/luces_si.txt; rm -r $T

@@ -262,7 +262,7 @@ namespace Exe
 
         // ---------- si c00lgui muere, el motor también ----------
         static IntPtr job;
-        static void Job(Process p)
+        internal static void Job(Process p)
         {
             try
             {

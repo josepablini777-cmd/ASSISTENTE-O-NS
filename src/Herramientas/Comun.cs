@@ -101,7 +101,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Extensiones.CerrarTodo, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
+            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }

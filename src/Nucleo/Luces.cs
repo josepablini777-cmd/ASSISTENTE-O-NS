@@ -3,9 +3,10 @@
 //  Cómo se llega a cada aparato (Buscar):
 //   - Ratones con chip INSTANT (30FA:xxxx): 8 bytes por HID, sin drivers ni administrador. Probado con el ratón del usuario (30FA:1440).
 //   - Teclados y ratones con «Iluminación dinámica» de Windows (HID LampArray, página 0x59): un estándar, da igual la marca.
-//   - OpenRGB, si la persona lo tiene abierto con su servidor (127.0.0.1:6742): miles de aparatos. Aquí solo se habla con él, nunca se abre solo:
+//   - OpenRGB, si la persona lo tiene abierto con su servidor (127.0.0.1:6742): miles de aparatos. Ese no se abre solo:
 //     al buscar aparatos ESCRIBE en la placa base (le puede cambiar las luces) y en placas MSI eso fue peligroso.
 //     Placa, RAM y gráfica salen en la lista pero apagadas (Delicada): hay que marcarlas.
+//   - Lo mismo sin instalar nada aparte: la extensión «Luces de más marcas» (LucesMotor.cs), un OpenRGB escondido que solo puede mirar teclados, ratones y cascos.
 //   - iCUE (Corsair: su RAM, ventiladores, teclados...), si está instalado y abierto: con su kit oficial, que se baja de su GitHub con huella fija (ICue).
 //     El de MSI (Mystic Light) no se usa: pide ser administrador siempre.
 //   - Teclados sin color que se puede cambiar: la luz se enciende con Bloq Despl (LucesTecla).
@@ -89,21 +90,23 @@ namespace Exe
             bool? b = App.Aj.LucesTecla ? c.R + c.G + c.B > 0 : (bool?)null; if (b == null) { if (bloqMio) BloqPuesto = false; bloqMio = false; bloqAntes = null; } else if (b != bloqAntes || todo) { bloqAntes = b; bloqMio = true; BloqPuesto = b.Value; }
             Llamar();
         }
-        public static void BuscarOtraVez() { lock (llave) pideBuscar = true; Buscando = true; Llamar(); }
+        public static void BuscarOtraVez() { LucesMotor.OtraVez(); lock (llave) pideBuscar = true; Buscando = true; Llamar(); }
+        /// se acaba de instalar la extensión: mirar otra vez si ya se había mirado
+        internal static void BuscarSiHaceFalta() { if (App.Aj.LucesActivo || Buscado) BuscarOtraVez(); }
         static string huella = ""; static bool bloqMio; static bool? bloqAntes;
         static void Bucle()
         {
             while (true)
             {
                 // cada 15 s se mira si han enchufado o quitado algo (un ratón que se reenchufa vuelve con sus luces de fábrica)
-                bool llaman = timbre.WaitOne(App.Aj.LucesActivo ? 15000 : Timeout.Infinite);
+                bool llaman = timbre.WaitOne(App.Aj.LucesActivo ? 15000 : Timeout.Infinite), miro = false;
                 try
                 {
                     Color? c; bool buscar, todo, soltar; lock (llave) { c = pide; buscar = pideBuscar; todo = pideTodo; soltar = pideSoltar; pideBuscar = pideTodo = pideSoltar = false; }
                     if (soltar) { foreach (var l in Lista.Where(l => puesto.ContainsKey(l.Id))) try { l.Soltar?.Invoke(); } catch (Exception ex) { App.Log("luces soltar", ex); } puesto.Clear(); }
                     if (!llaman && c == null) continue;
                     var h = Huella(); if (h != huella || !Buscado) buscar = true;
-                    if (buscar) { Buscando = true; var antes = huella; huella = h; Lista = Buscar(); Buscado = true; Buscando = false; if (h != antes) puesto.Clear(); else foreach (var k in puesto.Keys.Where(k => Lista.All(l => l.Id != k)).ToList()) puesto.Remove(k); Avisar(); }
+                    if (buscar) { miro = true; Buscando = true; var antes = huella; huella = h; Lista = Buscar(); Buscado = true; Buscando = LucesMotor.HaceFalta; if (h != antes) puesto.Clear(); else foreach (var k in puesto.Keys.Where(k => Lista.All(l => l.Id != k)).ToList()) puesto.Remove(k); Avisar(); }
                     if (c == null || !App.Aj.LucesActivo) continue;
                     foreach (var l in Lista.Where(l => !Usa(l) && puesto.ContainsKey(l.Id)).ToList()) { puesto.Remove(l.Id); l.Soltar?.Invoke(); }
                     foreach (var l in Lista.Where(Usa))
@@ -113,11 +116,21 @@ namespace Exe
                     }
                 }
                 catch (Exception ex) { Buscando = false; App.Log("luces", ex); }
+                // la extensión (OpenRGB escondido): primero lo de arriba, que es rápido, y luego se abre y se vuelve a mirar. Sin las luces activas solo se abre para mirar
+                finally
+                {
+                    try
+                    {
+                        if (LucesMotor.HaceFalta && (miro || App.Aj.LucesActivo)) { Buscando = true; if (LucesMotor.Abrir()) OpenRgb.Quieto(); lock (llave) pideBuscar = true; timbre.Set(); }
+                        else if (!App.Aj.LucesActivo && LucesMotor.Vivo) LucesMotor.Parar();
+                    }
+                    catch (Exception ex) { Buscando = false; App.Log("luces motor", ex); }
+                }
             }
         }
         static void Avisar() { try { var p = App.Panel; if (p != null && !p.IsDisposed && p.IsHandleCreated) p.BeginInvoke((Action)(() => Cambio?.Invoke())); } catch { } }
         /// espera a que acabe de buscar (para cuando se pide hablando)
-        public static async Task<List<Luz>> YaBuscado() { if (!Buscado) BuscarOtraVez(); for (int i = 0; i < 60 && !Buscado; i++) await Task.Delay(100); return Lista; }
+        public static async Task<List<Luz>> YaBuscado() { if (!Buscado) BuscarOtraVez(); for (int i = 0; i < (LucesMotor.Hay ? 250 : 60) && (!Buscado || Buscando); i++) await Task.Delay(100); return Lista; }
 
         static string Huella() => Prueba ? "prueba " + Puerto + ICue.Estado() : !DeVerdad ? "" : string.Join(";", Hid.Rutas().Where(r => r.Contains("vid_")).OrderBy(x => x)) + (OpenRgb.Abierto ? " orgb" + OpenRgb.Cuantos() : "") + ICue.Estado();
         static List<Luz> Buscar()
@@ -125,12 +138,13 @@ namespace Exe
             var l = new List<Luz>();
             if (Prueba) { foreach (var (id, n, t) in new[] { ("p1", "Ratón de prueba", "ratón"), ("p2", "Teclado de prueba", "teclado") }) l.Add(new Luz { Id = id, Nombre = n, Tipo = t, Via = "prueba", Poner = c => { lock (Apuntado) Apuntado.Add(id + " " + Hexa(c)); return true; }, Soltar = () => { lock (Apuntado) Apuntado.Add(id + " suelta"); }, Arco = () => { lock (Apuntado) Apuntado.Add(id + " arco"); return true; } }); }
             else if (DeVerdad) foreach (var r in Hid.Rutas()) try { var x = Instant.Es(r) ?? LampArray.Es(r); if (x != null) l.Add(x); } catch (Exception ex) { App.Log("luces buscar", ex); }
-            if (OpenRgb.Abierto) try { l.AddRange(OpenRgb.Aparatos().Where(x => !(x.Id.IndexOf("vid_30fa", StringComparison.OrdinalIgnoreCase) >= 0 && l.Any(y => y.Via == "directo")))); } catch (Exception ex) { App.Log("luces openrgb", ex); }
-            try { l.AddRange(ICue.Aparatos()); } catch (Exception ex) { App.Log("luces icue", ex); }
+            if (OpenRgb.Abierto) try { { var ya = new HashSet<string>(l.Select(y => Aparato(y.Id)).Where(y => y != "")); l.AddRange(OpenRgb.Aparatos().Where(x => !ya.Contains(Aparato(x.Id)))); } } catch (Exception ex) { App.Log("luces openrgb", ex); }
+            try { var cs = ICue.Aparatos().ToList(); if (cs.Count > 0) l.RemoveAll(x => x.Via == "OpenRGB" && x.Nombre.StartsWith("Corsair")); l.AddRange(cs); } catch (Exception ex) { App.Log("luces icue", ex); }
             foreach (var g in l.GroupBy(x => x.Id).Where(g => g.Count() > 1)) { int n = 1; foreach (var x in g.Skip(1).ToList()) x.Id += "#" + ++n; }   // dos aparatos iguales
             return l;
         }
-        internal static int Puerto => int.TryParse(Environment.GetEnvironmentVariable("EXE_LUCES_PUERTO"), out var p) ? p : DeVerdad ? 6742 : 0;
+        static string Aparato(string id) => Regex.Match(id, @"vid_\w{4}&pid_\w{4}", RegexOptions.IgnoreCase).Value.ToLowerInvariant();   // el mismo aparato por dos caminos: gana el directo
+        internal static int Puerto => int.TryParse(Environment.GetEnvironmentVariable("EXE_LUCES_PUERTO"), out var p) ? p : !DeVerdad ? 0 : LucesMotor.Puerto is int m && m > 0 ? m : 6742;
 
         // ---------- pedirlo hablando (la voz y la charla) ----------
         /// que = un color, "skin", "suelta" (que vayan solas) o vacío. bien = si se ha podido; el texto, para la persona
@@ -300,6 +314,8 @@ namespace Exe
                 int leds = U(); for (int i = 0; i < leds; i++) { T(); o += 4; } f.Leds = U(); if (o + 4 * f.Leds > d.Length) throw new IOException("OpenRGB: ficha cortada"); return f;
             }
             public static int Cuantos() { try { using (var h = new Hilo()) { h.Mandar(0, 0); return BitConverter.ToInt32(h.Espera(0), 0); } } catch { return -1; } }
+            /// espera a que deje de encontrar cosas (recién abierto va mirando los aparatos uno a uno)
+            public static void Quieto() { int a = -2, iguales = 0; for (int i = 0; i < 30 && iguales < 5; i++) { int c = Cuantos(); iguales = c == a ? iguales + 1 : 0; a = c; Thread.Sleep(400); } }
             static List<(int n, string id, Ficha f)> Fichas(Hilo h)
             {
                 h.Mandar(0, 0); int cu = Math.Min(200, BitConverter.ToInt32(h.Espera(0), 0)); var l = new List<(int, string, Ficha)>();
