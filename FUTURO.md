@@ -348,3 +348,11 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | El personaje te avisa de descansar o de la hora («llevas 3 horas») | 🟢 | propuesta 23/12/2026; apagado de serie, nunca en mitad de una partida |
 | ✅ Quitar anuncios y pesadeces de Windows, con botón para dejarlo como estaba | 🟡 | hecho (23/12/2026): botón Windows sin anuncios |
 | Hacer que vaya un juego viejo (dgVoodoo, modo compatibilidad) | 🔴 | propuesta 23/12/2026; cada juego es un mundo; prioridad baja |
+| Tu personaje sube de nivel: monedas por jugar, accesorios (gorros, gafas) para el de la barra | 🟡 | propuesta 23/12/2026 (2ª tanda); mascotas de escritorio + juego tranquilo, de moda en Steam. Los accesorios necesitan dibujos. Nada de dinero real |
+| Letra flotante de la canción que suena, al ritmo | 🟡 | propuesta 23/12/2026 (2ª tanda); letras de LRCLIB. Se le manda el título de la canción: decirlo y apagado de serie |
+| ¿Está caído?: Steam, Discord, Roblox, Epic, Minecraft | 🟢 | propuesta 23/12/2026 (2ª tanda); páginas de estado oficiales, que a veces tardan en avisar. Va con «¿Por qué me va lag?» |
+| Avisar cuando baje de precio un juego que quieres | 🟡 | propuesta 23/12/2026 (2ª tanda); va con Juegos gratis. Por comprobar: si IsThereAnyDeal deja usar su API gratis y con qué clave |
+| Historial de lo que copias, con buscador, y capturas que se quedan pegadas en la pantalla | 🟡 | propuesta 23/12/2026 (2ª tanda); tipo Ditto. Ojo con las contraseñas: solo en memoria y no apuntar lo que venga de un gestor de contraseñas |
+| Minecraft: copia de tus mundos y aviso de mods que no cuadran o a los que les falta otro | 🟡 | propuesta 23/12/2026 (2ª tanda); va con lo del crash report y con la copia de saves |
+| Mira en el centro de la pantalla y tiempo que llevas jugando | 🟢 | propuesta 23/12/2026 (2ª tanda); ventana encima, sin tocar el juego. Avisar: algunos juegos pueden prohibir la mira |
+| Quitar el ruido del micro (teclado, ventilador) para Discord | 🔴 | propuesta 23/12/2026 (2ª tanda); hace falta un micro virtual = driver. Con gráfica RTX ya lo hace NVIDIA Broadcast: mejor mandar ahí |
