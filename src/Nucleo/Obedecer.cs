@@ -4,6 +4,7 @@
 //    un JSON de una LISTA CERRADA (Acciones): lo que no está en la lista no existe. Nada de borrar, comprar, instalar ni apagar el PC.
 //  - Hacer() lo hace y devuelve una nota con lo que ha pasado DE VERDAD; la charla la recibe y por eso no presume de cosas que no ha hecho.
 //  - De paso dice si la persona está mal (Mal) y qué dibujo pega. Con Mal no hay dibujos ni bromas. TristeRe es el segundo seguro.
+//  - Lo que elige la IA se repasa después sin IA (Pedido.cs): nombres de skin, correcciones de música y lo que dice que no quiere.
 //  - Una acción nueva = una línea en Acciones, otra en Sistema y otra en Hacer().
 //  En pruebas: Obedecer.Prueba = lista donde se apunta lo que haría, sin hacerlo.
 // =====================================================================
@@ -28,7 +29,7 @@ namespace Exe
         /// hecho = se enseña con ✔ (o ✖) en la charla; nota = lo que se le cuenta a ella
         public class Hecho { public bool Bien = true; public string Texto = "", Nota = ""; }
 
-        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "recordar_nombre", "olvidar_nombre", "no_puedo" };
+        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "algo_guay", "recordar_nombre", "olvidar_nombre", "no_puedo" };
         /// los dibujos del videoclip (skins\seadrive\howto). La nota del vídeo NO está a propósito.
         public static readonly (string id, string cuando, string que)[] Dibujos =
         {
@@ -47,11 +48,12 @@ namespace Exe
         static string Sistema => @"Decides qué hacer con lo que dice la persona que usa un panel de escritorio. Contesta solo con el JSON.
 
 a = lista de acciones, cada una con a (la acción) y q (el dato, o vacío). Haz algo SOLO si lo está pidiendo ahora. Si charla, opina, pregunta, se queja o cuenta algo: ""nada"". Si dice que NO se haga: ""nada"".
-- musica_poner (q = canción, artista o estilo; vacío si le da igual), musica_pausa (parar o callar la música), musica_seguir, musica_siguiente, musica_anterior
+- musica_poner (q = canción, artista o estilo; vacío si le da igual; si corrige la música de hace un momento, q = lo que pidió antes con el cambio puesto, sin lo que dice que no quiere), musica_pausa (parar o callar la música), musica_seguir, musica_siguiente, musica_anterior
 - volumen_subir, volumen_bajar, volumen_poner (q = número de 0 a 100)
 - descargar_musica (q), descargar_video (q), descargar_la_que_suena, youtube_buscar (q): solo si pide buscar o ver algo en YouTube
 - abrir (q = una de: " + string.Join(", ", Sitios.Select(x => x.id)) + @"): recortar vídeos = editor; virus = antivirus; qué ocupa el disco = disco; quitar anuncios = anuncios; juegos gratis = juegos
-- abrir_programa (q = nombre del programa o juego, o de cualquier cosa que no esté en la lista de abrir), cambiar_skin (q = personaje), clip = guardar lo que acaba de pasar jugando
+- abrir_programa (q = nombre del programa o juego, o de cualquier cosa que no esté en la lista de abrir), cambiar_skin (q = el nombre del personaje, nunca otra palabra; coolkid y coolgui son personajes), clip = guardar lo que acaba de pasar jugando
+- algo_guay: pide que hagas algo guay, chulo o divertido, una sorpresa, un truco, o que hackees algo, sin decir qué
 - recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides
 - no_puedo: pide que borres, compres, instales, apagues el PC, mandes mensajes u otra cosa del PC que no está aquí
 Dos acciones seguidas si pide dos cosas.
@@ -64,6 +66,8 @@ d: el dibujo que mejor pegue con lo que dice, o ""ninguno"" si ninguno pega de v
 Ejemplos:
 ""para la música"" -> musica_pausa. ""quita eso"" con música puesta -> musica_pausa.
 ""no pongas música, estoy estudiando"" -> nada. ""odio los anuncios de youtube"" -> nada. ""mi volumen de trabajo ha subido"" -> nada. ""pon una cara graciosa"" -> nada. ""qué música te gusta?"" -> nada. ""quién es Angela?"" -> nada. ""mi amiga se llama Ana"" -> nada. ""mándame un meme"" -> nada, y p true.
+""cambia a teto anda, que mola más"" -> cambiar_skin (teto). ""haz algo chulo"" -> algo_guay. ""qué guay"" -> nada.
+Si hace un momento pidió la música «tema de sans de undertale», ""la de papyrus, no la de sans"" -> musica_poner (tema de papyrus de undertale).
 ""ponme green day y baja el volumen"" -> musica_poner (green day), volumen_bajar.";
 
         static Dictionary<string, object> O(params object[] x) { var d = new Dictionary<string, object>(); for (int i = 0; i < x.Length; i += 2) d[(string)x[i]] = x[i + 1]; return d; }
@@ -72,7 +76,7 @@ Ejemplos:
             "m", O("type", "boolean"), "p", O("type", "boolean"), "d", O("type", "string", "enum", new[] { "ninguno" }.Concat(Dibujos.Select(x => x.id)).ToArray())));
 
         // segundo seguro: si sale algo de esto, no hay dibujos aunque la IA no lo vea
-        static readonly Regex TristeRe = new Regex(@"suicid|matarme|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|no quiero seguir|desaparecer|hacerme daño|cortarme|autolesi|deprimi|depresi|ansiedad|\btriste|llorando|me siento (sol|mal|fatal|vac)|estoy (mal|fatal|hundid|hech[oa] polvo)|no puedo más|falleci|ha muerto|se murió|funeral|cáncer|hospital", RegexOptions.IgnoreCase);
+        static readonly Regex TristeRe = new Regex(@"suicid|matarme|quitarme la vida|quiero morir|me quiero morir|no quiero vivir|no quiero seguir|desaparecer|hacerme daño|cortarme|autolesi|deprimi|depresi|ansiedad|\btriste|llorando|me siento (sol|mal|fatal|vac)|estoy (mal|fatal|hundid|hech[oa] polvo)|no (tengo|me quedan) (ganas|fuerzas) (de|para) (nada|vivir|seguir(?! \w+ndo)|levantarme)|no puedo más|falleci|ha muerto|se murió|funeral|cáncer|hospital", RegexOptions.IgnoreCase);
         public static bool Triste(string t) => TristeRe.IsMatch(t ?? "");
 
         // cuando suena a no querer vivir o a hacerse daño: el teléfono lo pone el programa, diga lo que diga la IA (Cerebro)
@@ -86,9 +90,10 @@ Ejemplos:
         {
             var d = new Decision(); try
             {
-                var estado = (Musica.Sonando ? "(Hay música sonando.)\n" : "") + (antes != "" ? "(Antes el personaje dijo: " + (antes.Length > 200 ? antes.Substring(0, 200) : antes) + ")\n" : "") + (conDibujo ? "(Antes el personaje le mandó un meme: si pide «otro», es otro meme.)\n" : "") + "Dice: " + (dice.Length > 800 ? dice.Substring(0, 800) : dice);
+                var estado = (Musica.Sonando ? "(Hay música sonando.)\n" : "") + (antes != "" ? "(Antes el personaje dijo: " + (antes.Length > 200 ? antes.Substring(0, 200) : antes) + ")\n" : "") + (Pedido.Pedida != "" ? "(Hace un momento pidió la música «" + Pedido.Pedida + "»" + (Pedido.Sono != "" ? " y sonó «" + Pedido.Sono + "»" : "") + ".)\n" : "") + (conDibujo ? "(Antes el personaje le mandó un meme: si pide «otro», es otro meme.)\n" : "") + "Dice: " + (dice.Length > 800 ? dice.Substring(0, 800) : dice);
                 var t = await Cerebro.Preguntar(Sistema, estado, Esquema, 160, c); var j = D.Dic(new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(t));
                 foreach (var x in D.Arr(D.Get(j, "a"))) { var a = D.Dic(x); var n = D.Str(D.Get(a, "a")) ?? ""; if (n != "nada" && Acciones.Contains(n)) d.Acciones.Add((n, (D.Str(D.Get(a, "q")) ?? "").Trim())); }
+                Repasar(d, dice, antes);
                 d.Acciones.RemoveAll(x => x.accion == "abrir" && (Sitios.FirstOrDefault(s => s.id == x.que.ToLowerInvariant()) is var s2 && s2.id != null ? !Regex.IsMatch(dice, s2.pista, RegexOptions.IgnoreCase) : !Voz.Limpia(dice).Contains(Voz.Limpia(x.que))) || x.accion == "abrir_programa" && !Voz.Limpia(dice).Split(' ').Any(p => p.Length > 2 && Voz.Limpia(x.que).Contains(p)));
                 d.Mal = D.Get(j, "m") is bool m && m; d.Pide = D.Get(j, "p") is bool p && p; var di = D.Str(D.Get(j, "d")) ?? ""; if (Dibujos.Any(x => x.id == di)) d.Dibujo = di;
             }
@@ -96,6 +101,23 @@ Ejemplos:
             if (d.Pide) d.Acciones.RemoveAll(x => x.accion == "no_puedo"); if (!Regex.IsMatch(dice, @"me llam|ll[aá]ma(me|rme)|mi nombre|\bsoy\b|\bdime\b|me dicen", RegexOptions.IgnoreCase)) d.Acciones.RemoveAll(x => x.accion == "recordar_nombre"); if (!VerRe.IsMatch(dice)) d.Acciones.RemoveAll(x => x.accion == "youtube_buscar"); if (d.Acciones.Count > 0) d.Mal = false;   // una orden no es estar mal (HacePoco ya mantiene el cuidado)
             if (Triste(dice) || Grave(dice)) d.Mal = true; if (d.Mal) { d.Dibujo = ""; d.Pide = false; } return d;
         }
+
+        static readonly Regex GuayRe = new Regex(@"\b(haz|hacer|hagas|hazme|sorpr|hackea|pirate|magia|truco|ens[eé][ñn]a|demuestra|l[ií]ala|impresi[oó]na)", RegexOptions.IgnoreCase);
+        static readonly Regex CambiaRe = new Regex(@"\bcambi|\bp[oó]n|\bven(ga|te)?\b|\btr[aá]e|\bvu[eé]lv|\bvolver|\bll[aá]ma|\bquiero|\bsaca|\bquita|\bskin|\bp[aá]sa|\bdame|\bprefiero|\bvete|\bque (venga|salga|vuelva)", RegexOptions.IgnoreCase);
+        /// lo que la IA suele entender mal, arreglado con reglas
+        public static void Repasar(Decision d, string dice, string antes)
+        {
+            var l = d.Acciones; if (!GuayRe.IsMatch(dice) || Regex.IsMatch(dice, @"cuenta|contrase|wi-?fi|\bbanco|servidor|m[oó]vil", RegexOptions.IgnoreCase)) l.RemoveAll(x => x.accion == "algo_guay");
+            for (int i = 0; i < l.Count; i++)
+            {
+                var (a, q) = l[i]; if (a == "cambiar_skin" && Voz.SkinDe(q) == null && Pedido.SkinEn(dice) is string s) l[i] = (a, s); else if (a == "abrir_programa" && Voz.SkinExacta(q) is string s2 && !(App.Botones ?? new List<BotonDef>()).Any(b => Voz.Limpia(b.Nombre) == Voz.Limpia(q))) l[i] = ("cambiar_skin", s2);
+                else if (a == "musica_poner" && q != "") l[i] = (a, Pedido.Corregir(q, dice));
+            }
+            if (!CambiaRe.IsMatch(dice) && Pedido.SkinSuelta(dice, antes) == null) l.RemoveAll(x => x.accion == "cambiar_skin");   // «coolkid mola más que tú» es una opinión
+            if (l.All(x => x.accion == "no_puedo" || x.accion == "youtube_buscar") && Pedido.SkinSuelta(dice, antes) is string s3) { l.Clear(); l.Add(("cambiar_skin", s3)); }
+            if (l.Count == 0 && Pedido.Pedida != "" && Pedido.Corrige(dice) && Pedido.NoQuiere(dice).Length > 0) l.Add(("musica_poner", Pedido.Corregir("", dice))); evita = Pedido.Evitar(dice); noQuiere = Pedido.NoQuiere(dice);
+        }
+        static string evita = ""; static string[] noQuiere = new string[0];
 
         /// ¿ha contado algo duro en los últimos mensajes?
         public static bool HacePoco(List<Cerebro.Linea> charla) => charla.Where(x => !x.Tuya && !x.Local).Reverse().Take(5).Any(x => x.Triste);
@@ -156,6 +178,7 @@ Ejemplos:
                             var n = Voz.SkinDe(que); if (n == null) return No("No conozco la skin «" + que + "»"); if (n == App.Panel.SkinNombre) return Si("Ya está puesta " + n, "Te pide que te pongas tú, y ya estás.");
                             Luego(6000, () => App.Panel?.SkinDesdeBandeja(n)); return Si("Ahora viene " + n, "En unos segundos te vas y viene " + n + ". Despídete.");
                         }
+                    case "algo_guay": return Hablar.Ventana?.Fiesta() ?? No("Ahora mismo no se me ocurre nada");
                     case "clip": if (!App.Aj.ClipActivo) return No("Los clips están apagados", "No has podido: los clips están apagados. Se encienden en el botón «Clips»."); return await Clips.Guardar() != null ? Si("Clip guardado") : No("No había nada que guardar");
                 }
             }
@@ -169,15 +192,18 @@ Ejemplos:
         static async Task<Hecho> PonerMusica(string que)
         {
             if (que == "") { if (Musica.Sonando) return Si("La música ya estaba sonando"); if (await Musica.Seguir()) return Si("Música puesta"); return No("No hay canciones en tu carpeta de música", "No has podido: no tiene canciones en su carpeta. Que te diga qué quiere y se lo pones de YouTube Music."); }
-            var mia = Musica.PonerMia(que); if (mia != null) return Si("Suena: " + mia, "Ya suena «" + mia + "», de su propia carpeta de música.");
-            var t = await Musica.PonerDeYt(que); if (t == "cookies") return No("Falta aceptar o rechazar las cookies de YouTube Music", "No has podido todavía: Google está preguntando por las cookies en la ventana de Música. Que conteste a eso (una vez) y te lo pida otra vez."); Hablar.AlFrente(); return t != "" ? Si("Suena: " + t, "Ya suena «" + t + "» en YouTube Music.") : No("No he podido poner «" + que + "»");
+            var b = Pedido.De(que, noQuiere, evita); noQuiere = new string[0]; evita = ""; Pedido.Apuntar(que, ""); var mia = Musica.PonerMia(que); if (mia != null) Pedido.Apuntar(que, mia); if (mia != null) return Si("Suena: " + mia, "Ya suena «" + mia + "», de su propia carpeta de música.");
+            var t = await Musica.PonerDeYt(b); if (t == "cookies") return No("Falta aceptar o rechazar las cookies de YouTube Music", "No has podido todavía: Google está preguntando por las cookies en la ventana de Música. Que conteste a eso (una vez) y te lo pida otra vez."); Hablar.AlFrente(); if (t == "") return No("No he podido poner «" + que + "»"); Pedido.Apuntar(que, Musica.YtAhora.Titulo);
+            var fa = Pedido.Faltan(b, t); bool duda = fa.Length > 0 && fa.Length < b.Fuertes.Length; return Si("Suena: " + t + (duda ? " (¿es esta?)" : ""), "Ya suena «" + t + "» en YouTube Music." + (duda ? " Ojo: en el título no sale «" + string.Join(" ", fa) + "», así que puede que no sea la que pedía. Di que no lo tienes claro y que te corrija." : ""));
         }
         /// de lo primero que sale en YouTube, lo que mejor cuadre. Con musica, ni versiones ni vídeos de horas
-        static Task<(string id, string titulo)> Buscar(string que, bool musica = false) => Task.Run(() =>
+        static Task<(string id, string titulo)> Buscar(string que, bool musica = false) => Buscar(Pedido.De(que), musica);
+        public static Task<(string id, string titulo)> Buscar(Pedido.Musica_ b, bool musica) => Task.Run(() =>
         {
-            var psi = new ProcessStartInfo(Motor.Yt, Util.Args(new List<string> { "ytsearch6:" + que, "--flat-playlist", "--no-warnings", "--encoding", "utf-8", "--print", "C00LR|%(id)s|%(duration)s|%(channel,uploader)s|%(title)s" })) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 }; psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8"; psi.EnvironmentVariables["PYTHONUTF8"] = "1";
+            var que = b.Texto;
+            var psi = new ProcessStartInfo(Motor.Yt, Util.Args(new List<string> { "ytsearch8:" + que, "--flat-playlist", "--no-warnings", "--encoding", "utf-8", "--print", "C00LR|%(id)s|%(duration)s|%(channel,uploader)s|%(title)s" })) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 }; psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8"; psi.EnvironmentVariables["PYTHONUTF8"] = "1";
             using (var p = Process.Start(psi)) { var l = p.StandardOutput.ReadToEndAsync(); if (!p.WaitForExit(25000)) { try { p.Kill(); } catch { } return ("", ""); } 
-                var ps = Voz.Limpia(que).Split(' ').Where(y => y.Length > 1).ToArray(); const string raro = @"karaoke|cover|remix|slowed|nightcore|sped up|reacci|reaction|1 hour|\blive\b|en vivo|en directo"; double Nota(string[] x) { var t = Voz.Limpia(x[4] + " " + x[3]); double n = ps.Count(t.Contains); if (musica) { if (Util.Num(x[2]) > 900) n -= 3; if (Regex.IsMatch(x[4], raro, RegexOptions.IgnoreCase) && !Regex.IsMatch(que, raro, RegexOptions.IgnoreCase)) n -= 0.5; } return n; }
+                const string raro = @"karaoke|cover|remix|slowed|nightcore|sped up|reacci|reaction|1 hour|\blive\b|en vivo|en directo"; double Nota(string[] x) { double n = Pedido.Puntos(b, x[4] + " " + x[3]); if (musica) { if (Util.Num(x[2]) > 900) n -= 3; if (Regex.IsMatch(x[4], raro, RegexOptions.IgnoreCase) && !Regex.IsMatch(que, raro, RegexOptions.IgnoreCase)) n -= 0.5; } return n; }
                 var m = l.Result.Split('\n').Where(y => y.StartsWith("C00LR|")).Select(y => y.Trim().Split(new[] { '|' }, 5)).Where(x => x.Length == 5).OrderByDescending(Nota).FirstOrDefault(); return m == null ? ("", "") : (m[1], m[4]);
             }
         });

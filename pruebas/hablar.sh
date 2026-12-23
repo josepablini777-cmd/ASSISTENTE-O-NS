@@ -3,6 +3,8 @@
 cd "$(dirname "$0")/.."; R=$PWD; D=$1; [ -z "$D" ] && { echo "falta la carpeta"; exit 1; }
 powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas/bin/PruebaHablar.exe -Extra pruebas/PruebaHablar.cs -Main Exe.Pruebas.PruebaHablar | grep -E " error |FALLO" && exit 1
 H=~/Downloads/ASSISTENTE-O-NS/herramientas; I="${EXE_IA_DIR:-$(cygpath -w "$H/charla")}"; M="${EXE_MOTOR:-$(cygpath -w "$H")}"
+# seguro: sin el modelo ya puesto, una prueba podría ponerse a instalarlo en la carpeta del usuario
+case " ${PARTES:-a} " in *" m "*|*" n "*|*" p "*|*" o "*|*" k "*|*" c "*) ls "$(cygpath -u "$I")"/*.gguf >/dev/null 2>&1 || { echo "FALLO: no está el modelo en $I"; exit 1; };; esac
 for x in ${PARTES:-a m}; do (
   d="$D/$x"; mkdir -p "$d/tmp"; cp pruebas/bin/PruebaHablar.exe *.dll icono.ico archivadas.txt "$d/"
   for c in skins datos dialogos lore editor; do cmd //c mklink //J "$(cygpath -w "$d/$c")" "$(cygpath -w "$R/$c")" >/dev/null; done

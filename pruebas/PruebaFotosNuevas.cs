@@ -1,5 +1,6 @@
 // Fotos para las notas del parche (la v9.2 y siguientes). Fuera de la pantalla, con carpetas de mentira: nada del usuario.
 //   EXE_FOTOS_PARTE=0/3, 1/3, 2/3 : el panel con cada skin.   n : clips, juegos gratis, torrents, qué gasta, menú y pantalla completa.
+//   h : hablar con SeaDrive y c00lgui (necesita la IA: EXE_IA_DIR; respuestas de verdad) y la instalación (demo).
 // Uso: bash pruebas/fotos.sh <carpeta nueva>
 using System;
 using System.Collections.Generic;
@@ -70,18 +71,27 @@ namespace Exe.Pruebas
             }
         }
 
+        static async Task Charlas(VentanaPanel p)
+        {
+            async Task Abre() { Herramientas.Abrir("hablar", null); Hablar.Ventana.Location = new Point(-5000, 50); await Task.Delay(500); }
+            async Task Di(string t) { Hablar.Texto.Text = t; Hablar.Enviar(); await Esperar(() => !Cerebro.Pensando, 30000); await Task.Delay(300); L("> " + t + "\n    " + Cerebro.Charla(Hablar.Skin).Last().Texto); }
+            await Skin(p, "SeaDrive"); await Abre(); await Esperar(() => Cerebro.Listo, 60000); await Di("no sé qué cenar"); await Di("mándame un meme"); Hablar.HowTo.Ir(0); Foto(Hablar.Ventana, "hablar_seadrive"); Hablar.HowTo.AlFinal(); Foto(Hablar.Ventana, "hablar_seadrive_2"); Hablar.Nuevo(); await Di("haz algo guay"); await Task.Delay(700); Foto(Hablar.Ventana, "hablar_seadrive_guay");
+            await Skin(p, "c00lgui"); await Esperar(() => Hablar.Terminal != null, 5000); Hablar.Ventana.Location = new Point(-5000, 50); await Di("he perdido 8 partidas seguidas"); await Di("no sé qué cenar"); await Di("eres coolkid?"); Foto(Hablar.Ventana, "hablar_c00lgui"); await Di("haz algo guay"); await Task.Delay(700); Foto(Hablar.Ventana, "hablar_c00lgui_guay"); await Task.Delay(6000);
+            Hablar.Texto.Text = "demo instalar"; Hablar.Enviar(); await Esperar(() => Hablar.Elegir != null, 5000); Hablar.Ventana.Location = new Point(-5000, 50); await Task.Delay(900); Foto(Hablar.Ventana, "hablar_elegir"); foreach (var s in new[] { "c00lgui", "SeaDrive" }) { Hablar.Elegir?.Pulsar("ELEGIR OTRA VEZ"); await Task.Delay(400); Hablar.Elegir?.Pulsar(s); await Task.Delay(7000); Foto(Hablar.Ventana, "hablar_instalar_" + Limpio(s)); }
+        }
+
         [STAThread]
         public static void Main()
         {
             if (Directory.Exists(Sal)) Directory.Delete(Sal, true); Directory.CreateDirectory(Sal); var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);
-            foreach (var (k, v) in new[] { ("EXE_UNICO", "EXE-fotosn-" + Parte.Replace("/", "")), ("EXE_USUARIO", "jugador"), ("EXE_VOZ_PRUEBA", "1"), ("EXE_SENTADO_PRUEBA", "1"), ("EXE_GRANDE_PRUEBA", "1920x1080"), ("EXE_CLIP_DIR", Path.Combine(Falsa, "Clips c00lgui")), ("EXE_JUE_DIR", Path.Combine(Sal, "jue")), ("EXE_TOR_DATOS", Path.Combine(Sal, "tor")), ("EXE_YT_DIR", Path.Combine(Sal, "yt")), ("EXE_YT_PRUEBA", "1"), ("EXE_YT_MUDO", "1") }) Environment.SetEnvironmentVariable(k, v);
+            foreach (var (k, v) in new[] { ("EXE_UNICO", "EXE-fotosn-" + Parte.Replace("/", "")), ("EXE_USUARIO", "jugador"), ("EXE_VOZ_PRUEBA", "1"), ("EXE_SENTADO_PRUEBA", "1"), ("EXE_GRANDE_PRUEBA", "1920x1080"), ("EXE_CLIP_DIR", Path.Combine(Falsa, "Clips c00lgui")), ("EXE_JUE_DIR", Path.Combine(Sal, "jue")), ("EXE_TOR_DATOS", Path.Combine(Sal, "tor")), ("EXE_YT_DIR", Path.Combine(Sal, "yt")), ("EXE_YT_PRUEBA", "1"), ("EXE_YT_MUDO", "1"), ("EXE_HAB_DIR", Path.Combine(Sal, "nombre")) }) Environment.SetEnvironmentVariable(k, v);
             Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; App.Aj.TorCarpeta = Path.Combine(Falsa, "Torrents"); App.Aj.Tamano = 1.2; App.K = (float)(App.DpiBase * 1.2);
             var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false); bool ya = false; var reloj = new Timer { Interval = 300 };
             reloj.Tick += async (s, e) =>
             {
                 var cont = p.Controls.OfType<Control>().SelectMany(c => new[] { c }.Concat(c.Controls.OfType<Control>())).OfType<Button>().FirstOrDefault(b => b.Text.Contains("CONTINUAR")); if (cont != null) { cont.PerformClick(); return; }
                 if (ya || p.Ocupado || p.IntroActiva) return; ya = true; reloj.Stop();
-                try { if (Parte == "n") await Nuevas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
+                try { if (Parte == "n") await Nuevas(p); else if (Parte == "h") await Charlas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
                 L(File.Exists(errores) ? "ERRORES INTERNOS:\r\n" + File.ReadAllText(errores) : "0 errores internos"); L("FIN"); Grande.Cerrar(); p.Close(); Application.ExitThread();
             };
             p.Shown += (s, e) => reloj.Start(); Application.Run(p); Bandeja.Quitar();

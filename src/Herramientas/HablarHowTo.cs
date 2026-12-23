@@ -45,6 +45,19 @@ namespace Exe
         public override void Refrescar() { if (!nombre.Focused && nombre.Text != Nombre.Es) nombre.Text = Nombre.Es; art.Medir(); Invalidate(); }
         public override void Alegre(int ms) => contenta = Environment.TickCount + ms;
 
+        // «haz algo guay»: suelta un banco de peces por toda la página
+        protected override Obedecer.Hecho AlFiesta() { contenta = Environment.TickCount + FiestaMs; return new Obedecer.Hecho { Texto = "Peces sueltos por la página", Nota = "Lo acabas de hacer de verdad: has soltado un banco de peces que cruza toda tu página HowTo durante unos segundos. Son como los dos peces limpiadores que te acompañan. No has tocado nada más del PC." }; }
+        void Peces(Graphics g, float ox, float oy)
+        {
+            if (!EnFiesta) return; int t = FiestaT; var st = g.Save(); g.TranslateTransform(-ox, -oy); g.SetClip(new RectangleF(3, Cuerpo, W - 6, Pie - 12 - Cuerpo), CombineMode.Intersect); g.InterpolationMode = InterpolationMode.Bilinear;
+            for (int i = 0; i < 34; i++)
+            {
+                var r = new Random(semilla * 100 + i); var im = Im(i % 2 == 0 ? @"howto\pez1.png" : @"howto\pez2.png"); if (im == null) continue; float k = 0.6f + (float)r.NextDouble() * 1.1f, w = 80 * k, h = w * im.Height / im.Width, y = Cuerpo + (float)r.NextDouble() * (Pie - Cuerpo - 30) - h / 2; int sale = r.Next(2600), tarda = 2300 + r.Next(1500); bool der = i % 2 == 1;   // cada pez mira hacia un lado
+                float q = (t - sale) / (float)tarda; if (q < 0 || q > 1) continue; float x = -w + q * (W + 2 * w); if (!der) x = W - w - x; g.DrawImage(im, x, y + (float)Math.Sin(t / 260.0 + i) * 9, w, h);
+            }
+            g.Restore(st);
+        }
+
         internal Image Im(string n) => Dibujo(@"seadrive\" + n);
         // la cara: habla mientras escribe y un rato después (según lo largo que sea); parpadea; se alegra
         Image Sea()
@@ -101,6 +114,7 @@ namespace Exe
                 g.DrawString("¿Cómo te llamo?", fn, os, 718, Pie + 7); g.DrawString(Hablar.Estado(), fn, os, new RectangleF(168, Pie + 8, 250, 20), iz); g.DrawString("Es una IA en tu PC: a veces se inventa cosas.", fp, os, new RectangleF(420, Pie + 10, 290, 18), iz); g.DrawString(Hablar.Privado, fp, os, new RectangleF(512, Pie + 31, 202, 18), iz);
                 using (var p = new Pen(VerdeOsc, 2)) g.DrawRectangle(p, 1, 1, W - 2, H - 2);
             }
+            Peces(g, 0, 0);
         }
 
         // ---------- el artículo: la charla ----------
@@ -148,7 +162,7 @@ namespace Exe
                         if (x.Mala) using (var p = new Pen(Rojo, 3)) g.DrawLine(p, Mx - 9, y + 3, Mx - 9, y + z.HT);
                         var i = Dib(x); if (i != null) { var s = Foto(i); var ri = new RectangleF(Mx, y + z.HT + 10, s.Width, s.Height); using (var p = Redondo(ri, 5)) using (var t = new TextureBrush(i, WrapMode.Clamp)) { t.TranslateTransform(ri.X, ri.Y); t.ScaleTransform(ri.Width / i.Width, ri.Height / i.Height); g.FillPath(t, p); } }
                     }
-                g.TranslateTransform(0, y0); Barra(g, Verde, 3);
+                g.TranslateTransform(0, y0); Barra(g, Verde, 3); P.Peces(g, ColX, Cuerpo);
             }
             /// letras de píxeles gordos, como el «Here's information for:»
             internal static void Pixel(Graphics g, string t, float x, float y, int q, Color c)

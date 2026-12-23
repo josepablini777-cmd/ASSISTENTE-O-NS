@@ -49,8 +49,8 @@ namespace Exe
         public static void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("hablar", ex); } }
         /// algo que dice ella sin pasar por la IA
         public static void Suelta(string t) { if (Cerebro.Pensando || string.IsNullOrEmpty(t)) return; Cerebro.Charla(skin).Add(new Cerebro.Linea { Texto = t, Local = true }); Refrescar(); Abajo(); }
-        public static void Ayuda() => Suelta(skin == "SeaDrive" ? "Lo que hago, si me lo pides: poner, parar o pasar música. Subir o bajar el volumen. Bajar canciones y vídeos. Buscar en YouTube. Abrir las herramientas y los botones del panel. Cambiar de skin. Guardar un clip. Acordarme de tu nombre. Mandarte dibujos. Lo que no hago: borrar, comprar, instalar ni apagarte el PC. De nada."
-            : "> música: ponla, párala, pásala. volumen: sube y baja.\n> bajar canciones y vídeos. buscar en youtube.\n> abrir herramientas y botones del panel. cambiar de skin. guardar un clip.\n> dime tu nombre y me lo quedo.\n> comandos: cls (empezar de cero), guardar, exit.\n> no borro, no compro, no instalo y no apago tu pc. soy malware con principios.");
+        public static void Ayuda() => Suelta(skin == "SeaDrive" ? "Lo que hago, si me lo pides: poner, parar o pasar música. Subir o bajar el volumen. Bajar canciones y vídeos. Buscar en YouTube. Abrir las herramientas y los botones del panel. Cambiar de skin. Guardar un clip. Algo guay, si me pillas con ganas. Acordarme de tu nombre. Mandarte dibujos. Lo que no hago: borrar, comprar, instalar ni apagarte el PC. De nada."
+            : "> música: ponla, párala, pásala. volumen: sube y baja.\n> bajar canciones y vídeos. buscar en youtube.\n> abrir herramientas y botones del panel. cambiar de skin. guardar un clip.\n> di \"haz algo guay\". bajo tu responsabilidad.\n> dime tu nombre y me lo quedo.\n> comandos: cls (empezar de cero), guardar, exit.\n> no borro, no compro, no instalo y no apago tu pc. soy malware con principios.");
         /// guardar la charla en un documento: sí o no (Apuntes)
         public static void AlternarGuardar()
         {
@@ -72,7 +72,7 @@ namespace Exe
             var s = P?.SkinNombre ?? ""; if (s == skin || !App.Skins.ContainsKey(s)) { Refrescar(); return; } if (Cerebro.Pensando) Cerebro.Callar(); skin = s; Saludo(); Refrescar(); Abajo();
         }
         static void Saludo() { var l = Cerebro.Charla(skin); if (l.Count == 0 && Cerebro.Habla(skin) && App.Skins[skin].Hola.Count > 0) l.Add(new Cerebro.Linea { Texto = App.Azar(App.Skins[skin].Hola).Replace("{usuario}", Estilo.PcUsuario) }); }
-        public static void Nuevo() { Cerebro.Callar(); Apuntes.Corte(skin); Cerebro.Olvidar(skin); Saludo(); Refrescar(); Abajo(); Texto?.Focus(); }
+        public static void Nuevo() { Cerebro.Callar(); Apuntes.Corte(skin); Cerebro.Olvidar(skin); Pedido.Olvidar(); Saludo(); Refrescar(); Abajo(); Texto?.Focus(); }
         public static string Estado()
         {
             if (!Cerebro.Lista || !Cerebro.Habla(skin)) return ""; if (Grabando) return "Te escucho… Cállate un momento y te contesto."; if (oyendo) return "Entendiendo lo que has dicho…"; if (Cerebro.Pensando) return Cerebro.Listo ? "Está escribiendo…" : "Despertando… (la primera vez tarda un poco)";

@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.2</h1>
+<h1 align="center">c00lgui v9.3</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -8,31 +8,32 @@
 <p align="center">
 Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
 Cada skin es un personaje con su escena, su música, su intro y sus manías.<br>
-Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus y comandos de voz.
+Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus, comandos de voz y <b>dos personajes con IA que hablan contigo</b>.
 </p>
 
 <p align="center">
   <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.2 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.3 ✦</h3>
 
 <p align="center">
-<i>Clipéalo.</i><br>
-<b>Clips</b> de lo que acaba de pasar en tu partida, <b>juegos gratis</b> con aviso, <b>pantalla completa</b> para el móvil y los <b>torrents</b> rehechos.<br>Además: <b>gasta menos memoria</b>, el editor mueve los textos con su clip y <b>ninguna letra se corta</b>.
+<i>Háblame.</i><br>
+<b>SeaDrive y c00lgui ya hablan contigo</b> y hacen lo que les pides: música, volumen, descargas, abrir cosas…<br>con una IA que vive en tu PC, gratis y sin internet.<br>Además: <b>Mi disco</b>, para saber qué te lo llena, y a partir de ahora <b>se actualiza con un botón</b>.
 </p>
 
 <p align="center">
-  <img src="capturas/pantalla_completa/grande_static_miku.jpg" width="900" alt="el panel a pantalla completa">
+  <img src="capturas/ventanas/ventana_hablar_seadrive.jpg" width="440" alt="hablando con SeaDrive">
+  <img src="capturas/ventanas/ventana_hablar_c00lgui.jpg" width="440" alt="hablando con c00lgui">
 </p>
 <p align="center">
-  <img src="capturas/ventanas/ventana_clips_c00lgui.jpg" width="440" alt="Clips">
-  <img src="capturas/ventanas/ventana_juegos_seadrive.jpg" width="440" alt="Juegos gratis">
+  <img src="capturas/ventanas/ventana_hablar_elegir.jpg" width="440" alt="elegir con quién instalar la IA">
+  <img src="capturas/ventanas/ventana_disco_seadrive.jpg" width="330" alt="Mi disco">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.2.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.3.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -84,6 +85,7 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 | **Editor de vídeo**: capas, transiciones, efectos, voces y exportar con la gráfica.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
 | **Drivers y actualizaciones**: qué le falta a tu PC, con enlaces oficiales.<br><img src="capturas/ventanas/ventana_drivers_c00lgui.jpg" width="420"> | **Mis navegadores**: abre cualquier perfil con tu cuenta ya iniciada.<br><img src="capturas/ventanas/ventana_navegadores_c00lgui.jpg" width="420"> |
 | **Clips**: guarda lo último que ha pasado en tu partida.<br><img src="capturas/ventanas/ventana_clips_static_miku.jpg" width="420"> | **Juegos gratis**: lo que regalan en Epic, Steam y GOG.<br><img src="capturas/ventanas/ventana_juegos_c00lgui.jpg" width="420"> |
+| **Hablar**: charla con SeaDrive o c00lgui, y pídeles cosas.<br><img src="capturas/ventanas/ventana_hablar_c00lgui.jpg" width="420"> | **Mi disco**: qué te llena el disco, y limpiarlo sin sustos.<br><img src="capturas/ventanas/ventana_disco_seadrive.jpg" width="420"> |
 
 ### La misma ventana con tres skins
 
@@ -102,6 +104,85 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
 | **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.3
+
+> **Háblame.** SeaDrive y c00lgui ya contestan, y si les pides algo, lo hacen. Todo con una IA que vive en tu PC: gratis y sin mandar tu charla a ningún sitio.
+
+#### 💬 Hablar con los personajes (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_hablar_seadrive.jpg" width="820" alt="hablando con SeaDrive en su página HowTo"></p>
+
+- Botón **Hablar** del panel. De momento hablan dos: **SeaDrive** y **c00lgui**. Escribes, o pulsas el micro y se lo dices.
+- **SeaDrive** te atiende en su web, *HowTo*: cada cosa que le dices es un paso del tutorial. Es sarcástica, está cansada y a veces te contesta con un dibujo. Pídele un meme.
+- **c00lgui** vive en una **terminal roja** y se cree el hacker más peligroso del mundo. Ojo, que es el panel, no c00lkidd: si le confundes, te lo aclara.
+
+<p align="center"><img src="capturas/ventanas/ventana_hablar_c00lgui.jpg" width="820" alt="hablando con c00lgui en su terminal roja"></p>
+
+- La IA funciona **en tu PC**: es gratis y, una vez bajada, va **sin internet**. La charla no sale de ahí (si le pides música o un vídeo, eso sí lo busca en YouTube).
+- Recuerda la charla mientras el programa está abierto, y tu nombre también para otro día (si se lo dices).
+- **Si abres un juego, se apaga al momento** para dejarte la tarjeta gráfica. Y si no la usas en 5 minutos, se duerme.
+
+#### 🫡 Y además, te hacen caso (nuevo)
+
+Díselo como te salga:
+
+| Le dices… | Y lo hace |
+|---|---|
+| «ponme algo de Green Day», «para la música», «otra» | Busca la canción en tu carpeta o en YouTube Music, la para o la cambia |
+| «el tema de persecución de coolkid de Forsaken» | Encuentra también temas de juegos que en YouTube Music no salen bien |
+| «el de coolkid, no el de 1x» | Entiende que le estás corrigiendo y cambia la canción |
+| «sube el volumen», «ponlo al 30» | El volumen del PC |
+| «bájame esta canción», «descarga el vídeo de…» | MP3 o MP4, a tu carpeta |
+| «cambia a Miku», «coolkid» | Cambia de skin |
+| «quiero recortar un vídeo», «¿qué me llena el disco?», «abre Discord» | Abre la herramienta o el botón que toca |
+| «haz algo guay» | Pruébalo |
+
+<p align="center"><img src="capturas/ventanas/ventana_hablar_seadrive_guay.jpg" width="406" alt="SeaDrive haciendo algo guay"> <img src="capturas/ventanas/ventana_hablar_c00lgui_guay.jpg" width="406" alt="c00lgui haciendo algo guay"></p>
+
+- Lo que hace de verdad sale marcado encima de la respuesta, para que sepas si es verdad o solo presume.
+- **Nunca** borra, compra, instala ni apaga nada, aunque se lo pidas.
+
+#### 📥 Elige con quién instalar la IA
+
+<p align="center"><img src="capturas/ventanas/ventana_hablar_elegir.jpg" width="820" alt="elegir con quién instalar la IA"></p>
+<p align="center"><img src="capturas/ventanas/ventana_hablar_instalar_c00lgui.jpg" width="406" alt="instalando con c00lgui"> <img src="capturas/ventanas/ventana_hablar_instalar_seadrive.jpg" width="406" alt="instalando con SeaDrive"></p>
+
+- La primera vez eliges: cambian el fondo, la barra de descarga **y la canción**. Se baja lo mismo, y luego puedes hablar con los dos.
+- Son **6,7 GB** si tu gráfica tiene 10 GB o más de memoria. Si tiene menos, baja sola otra más ligera, de unos **5 GB**.
+- ¿Quieres volver a ver esa pantalla? Escribe `demo instalar` en la charla.
+
+#### 📝 Guardar la charla
+
+- Casilla **Guardar charla**: lo apunta todo en un documento de texto **en tu PC**. Viene **apagada**.
+- Con **Respuesta mala** marcas las veces que ha metido la pata.
+
+#### 💾 Mi disco (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_disco_c00lgui.jpg" width="406" alt="Mi disco, resumen"> <img src="capturas/ventanas/ventana_disco_seadrive.jpg" width="406" alt="Mi disco, juegos"></p>
+
+- Te dice **qué te llena el disco**: juegos, vídeos, descargas, programas y Windows, de más a menos, en unos segundos.
+- En **JUEGOS** salen en amarillo los que llevas más de 3 meses sin abrir (Steam, Epic, Xbox y más), con el botón para desinstalarlos.
+- Nada se borra solo: lo marcas, lo confirmas y va a la **Papelera**. Windows y los programas no los deja borrar, y para quitar un juego abre su desinstalador.
+
+#### 🔄 Actualizar con un botón (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_actualizar_c00lgui.jpg" width="406" alt="ventana de Actualizar con c00lgui"> <img src="capturas/ventanas/ventana_actualizar_seadrive.jpg" width="406" alt="ventana de Actualizar con SeaDrive"></p>
+
+- Cuando salga una versión nueva, te avisa **una vez**. Pulsas **ACTUALIZAR** y él se cierra, se cambia y se vuelve a abrir.
+- **Nunca se actualiza sin que lo pulses**, y no toca tus ajustes, tus botones ni lo que hayas descargado.
+- Si la nueva no arranca, **vuelve solo a la de antes**.
+- Esta versión todavía hay que bajarla a mano. **De la siguiente ya te avisa él.**
+
+#### ⚠️ Lo que aún falla
+- Es una IA pequeña que corre en tu PC: a veces entiende mal o **se inventa cosas**. No te fíes de ella para nada importante.
+- La primera vez que le pidas música, Google te pregunta por las cookies en la ventana de Música. Contesta y pídesela otra vez.
+- Para hablarle con el micro hace falta *IA: subtítulos* (Ajustes → Descargas).
+- En las ventanas de Static Miku, algún texto gris pequeño se lee mal sobre el fondo rojo.
+
+**Gracias a:** [YonKaGor](https://www.youtube.com/@YonKaGor) por SeaDrive y su página HowTo, [llama.cpp](https://github.com/ggml-org/llama.cpp) por el motor de la IA y [Gemma](https://ai.google.dev/gemma), de Google, por el modelo.
 
 ---
 

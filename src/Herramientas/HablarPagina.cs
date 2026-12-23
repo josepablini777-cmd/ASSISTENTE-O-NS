@@ -29,9 +29,13 @@ namespace Exe
             Point? arr = null; MouseDown += (s, e) => { var z = En(e.Location); if (e.Button != MouseButtons.Left) return; if (z != null) { AlTexto(); Hablar.Seguro(z.Hacer); Invalidate(); } else if (e.Y < agarre * K) arr = e.Location; };
             MouseMove += (s, e) => { if (arr != null && e.Button == MouseButtons.Left) { Location = new Point(Left + e.X - arr.Value.X, Top + e.Y - arr.Value.Y); return; } var z = En(e.Location); if (z != encima) { encima = z; Cursor = z != null ? Cursors.Hand : Cursors.Default; Invalidate(); } }; MouseUp += (s, e) => arr = null; MouseLeave += (s, e) => { if (encima != null) { encima = null; Invalidate(); } }; MouseWheel += (s, e) => Rueda(-e.Delta / 2f);
             KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Hide(); };
-            var reloj = new Timer { Interval = ms }; reloj.Tick += (s, e) => { if (Visible) Hablar.Seguro(Anima); }; VisibleChanged += (s, e) => reloj.Enabled = Visible;
+            reloj = new Timer { Interval = ms }; reloj.Tick += (s, e) => { if (!Visible) return; if (fiesta != 0 && !EnFiesta) { fiesta = 0; reloj.Interval = ms; Invalidate(true); } Hablar.Seguro(Anima); if (EnFiesta) Invalidate(true); }; VisibleChanged += (s, e) => reloj.Enabled = Visible;
             Disposed += (s, e) => { reloj.Dispose(); foreach (var i in img.Values) i?.Dispose(); };
         }
+        // «haz algo guay»: unos segundos de espectáculo en la propia página. Sin destellos: vale con el modo epilepsia
+        readonly Timer reloj; int fiesta; protected const int FiestaMs = 6500; protected bool EnFiesta => fiesta != 0 && fiesta - Environment.TickCount > 0; protected int FiestaT => FiestaMs - (fiesta - Environment.TickCount); protected int semilla;
+        public Obedecer.Hecho Fiesta() { semilla = App.Rnd.Next(1000); fiesta = (Environment.TickCount + FiestaMs) | 1; reloj.Interval = 40; Invalidate(true); return AlFiesta(); }
+        protected virtual Obedecer.Hecho AlFiesta() => null;
         protected void AlTexto() { if (Texto != null) ActiveControl = Texto; }
         protected void Z(float x, float y, float w, float h, string t, string c, Action a, Func<bool> si = null) => zonas.Add(new Zona { R = new RectangleF(x, y, w, h), Txt = t, Clase = c, Hacer = a, Si = si });
         protected static bool Va(Zona z) => z.Si == null || z.Si();

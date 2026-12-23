@@ -48,6 +48,22 @@ namespace Exe
             int t = Environment.TickCount / 1000; if (t != seg) { seg = t; Invalidate(new Rectangle(0, G.Z(Pie + 56), ClientSize.Width, G.Z(38))); }
         }
         int seg;
+        // se «hackea» a sí mismo: llueve código rojo por la terminal y al panel le da su glitch de siempre
+        protected override Obedecer.Hecho AlFiesta()
+        {
+            glitch = App.Aj.Epilepsia ? 0 : 60; if (!App.Aj.Epilepsia && App.Panel is VentanaPanel p && !p.IsDisposed && !p.Escondido && !p.Ocupado && p.SkinNombre == Quien) p.Glitch(14, null);
+            return new Obedecer.Hecho { Texto = "c00lgui.exe hackeado por c00lgui.exe", Nota = "Lo acabas de hacer de verdad: te has hackeado a ti mismo. Por la terminal llueve código rojo unos segundos y luego todo vuelve a su sitio. No has tocado nada más del PC." };
+        }
+        static readonly string[] Gotas = { "c00lkidd", "team c00lkidd", "GRANTED", "0xDEADBEEF", "payload", "bypass", "127.0.0.1", "jk", "PWNED", "gui.exe", "too easy", "0110100" };
+        void Lluvia(Graphics g, float w, float h)
+        {
+            if (!EnFiesta) return; int t = FiestaT; float a = Math.Min(1, Math.Min(t / 500f, (FiestaMs - t) / 900f)); using (var b = new SolidBrush(Color.FromArgb((int)(205 * a), 0, 0, 0))) g.FillRectangle(b, 0, 0, w, h);
+            using (var f = Mono(12, FontStyle.Bold)) using (var ca = new SolidBrush(Color.FromArgb((int)(255 * a), 255, 210, 210))) for (int c = 0; c * 17 < w; c++)
+            {
+                var r = new Random(semilla * 1000 + c); string s = Gotas[r.Next(Gotas.Length)] + "  " + Gotas[r.Next(Gotas.Length)]; float v = 0.10f + (float)r.NextDouble() * 0.16f, largo = s.Length * 16 + h, y = (t * v + (float)r.NextDouble() * largo) % largo;
+                for (int i = 0; i < s.Length; i++) { float yy = y - i * 16; if (yy < -16 || yy > h) continue; if (i == 0) g.DrawString(s[s.Length - 1].ToString(), f, ca, c * 17, yy); else using (var b = new SolidBrush(Color.FromArgb((int)(a * Math.Max(50, 255 - i * 11)), 255, 30, 30))) g.DrawString(s[s.Length - 1 - i].ToString(), f, b, c * 17, yy); }
+            }
+        }
         /// c00lgui dice varias cosas seguidas: cada «> » en su renglón
         internal static string Renglones(string t) => Regex.Replace(t, @"(?<=[.!?…:)""»]) > ", "\n> ");
         internal static void Lineas(Graphics g, float w, float h, float desde = 0) { using (var p = new Pen(Raya, 1)) for (float y = desde; y < h; y += 4) g.DrawLine(p, 0, y, w, y); }
@@ -78,7 +94,7 @@ namespace Exe
         {
             class Trozo { public float Y, H; public Cerebro.Linea L; } readonly List<Trozo> l = new List<Trozo>(); const float Mx = 8; float Ancho => An - Mx - 26;
             static string Arranque => "c00lgui [versión " + EstaVersion.Num + "]  (c) team c00lkidd. ningún derecho reservado.\nia: local · internet: no hace falta · antivirus: llorando\nescribe \"ayuda\" para ver lo que hago. \"cls\" para borrar las pruebas.";
-            public Consola(PaginaHablar p) : base(p) { BackColor = Color.Black; }
+            readonly PaginaTerminal T; public Consola(PaginaTerminal p) : base(p) { T = p; BackColor = Color.Black; }
             static string De(Cerebro.Linea x) => x.Tuya ? Yo + " " + x.Texto : x.Mal ? "[FALLO] " + x.Texto : Renglones(x.Texto.StartsWith(">") || x.Texto == "" ? x.Texto : "> " + x.Texto); static string DeH(Obedecer.Hecho h) => (h.Bien ? "[ OK ] " : "[FALLO] ") + h.Texto;
             float Alto(Graphics g, Font f, string t) => t == "" ? 20 : g.MeasureString(t, f, (int)Ancho).Height;
             public override void Medir()
@@ -101,7 +117,7 @@ namespace Exe
                         if (vivo) using (var sf = new StringFormat()) { sf.SetMeasurableCharacterRanges(new[] { new CharacterRange(s.Length - 1, 1) }); var u = g.MeasureCharacterRanges(s, f, r, sf)[0].GetBounds(g); if (u.Width > 0) g.FillRectangle(ro, u.Right + 2, u.Y + 1, 9, u.Height - 3); }
                     }
                 }
-                g.TranslateTransform(0, y0); Barra(g, Vivo, 0);
+                g.TranslateTransform(0, y0); Barra(g, Vivo, 0); T.Lluvia(g, An, Vh);
             }
         }
     }
