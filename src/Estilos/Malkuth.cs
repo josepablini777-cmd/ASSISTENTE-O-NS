@@ -239,6 +239,7 @@ namespace Exe
                 g.FillPolygon(b, new[] { new PointF(x + w - 24, y - 6), new PointF(x + w - 14, y - 6), new PointF(x + w - 14, y + 12), new PointF(x + w - 19, y + 8), new PointF(x + w - 24, y + 12) });
         }
         // botón como el lomo de un libro: cuero marrón con filetes dorados; al pasar el ratón, dorado
+        public override float MargenBoton => 12;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height; bool enBarra = EnBarra(b);
@@ -253,7 +254,7 @@ namespace Exe
                 using (var fil = new Pen(C(140, 236, 196, 106), Z))
                     foreach (float fx in new[] { 8 * Z, W - 11 * Z }) g.DrawLine(fil, fx, 6 * Z, fx, H - 8 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(50, 32, 14) : C(250, 236, 200))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(50, 32, 14) : C(250, 236, 200))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

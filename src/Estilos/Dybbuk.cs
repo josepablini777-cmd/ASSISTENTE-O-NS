@@ -245,6 +245,8 @@ namespace Exe
         }
 
         // tarjeta de papel con borde de tinta irregular; al pasar el ratón, rosa lengua
+        public override float MargenBoton => 6;
+        public override float SombraBoton => 3;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height;
@@ -262,7 +264,7 @@ namespace Exe
             using (var br = new SolidBrush(hover ? C(226, 128, 146) : C(238, 236, 226))) g.FillPolygon(br, pts);
             using (var tinta = new Pen(C(22, 22, 26), 2.5f * Z) { LineJoin = LineJoin.Round }) g.DrawPolygon(tinta, pts);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(22, 22, 26))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W - 3 * Z, H - 3 * Z), fmt);
+            using (var br = new SolidBrush(C(22, 22, 26))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

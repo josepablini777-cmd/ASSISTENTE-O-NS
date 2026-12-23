@@ -258,6 +258,7 @@ namespace Exe
         }
 
         // ---- botones ----
+        public override float MargenBoton => 14;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height; bool enBarra = EnBarra(b);
@@ -270,7 +271,7 @@ namespace Exe
                 using (var pen = new Pen(C(220, 176, 70), 1.6f * Z)) g.DrawPath(pen, rr);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(20, 20, 20) : C(245, 245, 245))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(20, 20, 20) : C(245, 245, 245))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             if (b.Tag is BotonDef bd) EfectosBoton(g, bd, W, H);
             return true;
         }

@@ -253,7 +253,7 @@ namespace Exe
                 using (var pen = new Pen(enBarra ? C(236, 170, 190) : C(92, 70, 52), 2 * Z)) g.DrawPath(pen, rr);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush((enBarra && !hover) ? C(252, 240, 214) : C(60, 44, 34))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush((enBarra && !hover) ? C(252, 240, 214) : C(60, 44, 34))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

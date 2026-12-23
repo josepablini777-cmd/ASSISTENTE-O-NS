@@ -292,7 +292,7 @@ namespace Exe
             using (var br = new SolidBrush(hover ? C(230, 20, 40) : C(255, 255, 255))) g.FillRectangle(br, Z, Z, W - 4 * Z, H - 4 * Z);
             using (var p = new Pen(Color.Black, 2 * Z)) g.DrawRectangle(p, Z, Z, W - 4 * Z, H - 4 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString(b.Text, b.Font, hover ? Brushes.White : Brushes.Black, new RectangleF(0, 0, W, H), fmt);
+                g.DrawString(b.Text, b.Font, hover ? Brushes.White : Brushes.Black, HuecoBoton(b), fmt);
             return true;
         }
     }

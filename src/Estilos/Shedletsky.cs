@@ -191,7 +191,7 @@ namespace Exe
                 using (var pen = new Pen(hover ? C(50, 120, 220) : C(80, 80, 84), 1.4f * Z)) g.DrawPath(pen, rr);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(20, 20, 20))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(C(20, 20, 20))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

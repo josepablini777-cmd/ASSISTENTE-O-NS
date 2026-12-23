@@ -205,6 +205,7 @@ namespace Exe
             P.PintarFlotantes(g);
         }
         // tajos y explosiones sobre los botones
+        public override float MargenBoton => 13;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             Boton(g, b, hover, EnBarra(b));

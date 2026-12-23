@@ -293,7 +293,7 @@ namespace Exe
                 using (var p = new Pen(C(170, 20, 30), 1.6f * Z)) g.DrawPath(p, r);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(236, 220, 220))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(C(236, 220, 220))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

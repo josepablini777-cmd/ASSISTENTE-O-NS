@@ -1026,7 +1026,7 @@ namespace Exe
             }
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString(b.Text, b.Font, hover ? Brushes.White : Brushes.Black, new RectangleF(0, 0, W, H), fmt);
+                g.DrawString(b.Text, b.Font, hover ? Brushes.White : Brushes.Black, HuecoBoton(b), fmt);
             return true;
         }
     }

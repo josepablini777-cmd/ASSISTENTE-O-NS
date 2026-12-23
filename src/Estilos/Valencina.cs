@@ -259,6 +259,7 @@ namespace Exe
             P.PintarFlotantes(g);
         }
         // la presa marcada (mira roja) y los tajos de Disposal, dentro de cada botón
+        public override float MargenBoton => 13;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             Boton(g, b, hover, EnBarra(b));

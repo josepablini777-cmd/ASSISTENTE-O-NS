@@ -361,7 +361,7 @@ namespace Exe
             using (var br = new SolidBrush(hover ? C(40, 240, 140) : C(18, 12, 26))) g.FillPolygon(br, pp);
             using (var pen = new Pen(hover ? C(40, 240, 140) : C(255, 30, 110), 1.8f * Z)) g.DrawPolygon(pen, pp);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(10, 8, 14) : C(230, 240, 235))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(10, 8, 14) : C(230, 240, 235))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

@@ -160,9 +160,9 @@ namespace Exe
 
             var bCerrar = NuevoBoton("X", W - 40, 12, 28, 28); bCerrar.ForeColor = k.BarraBtnTexto; bCerrar.Click += (s, e) => CerrarConX();
             var bMin = NuevoBoton(k.Fuente == "Impact" ? "–" : "_", W - 74, 12, 28, 28); bMin.ForeColor = k.BarraBtnTexto; bMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
-            var bSkins = NuevoBoton("Skins", W - 150, 12, 70, 28); bSkins.ForeColor = k.BarraBtnTexto;
+            var bSkins = NuevoBoton("Skins", W - 142, 12, 62, 28); bSkins.ForeColor = k.BarraBtnTexto;
             bSkins.Click += (s, e) => { if (Ocupado) return; ModoSkins = !ModoSkins; if (ModoSkins) PagSkins = PaginaDeSkin(SkinNombre); MostrarPagina(); };
-            var bAjustes = NuevoBoton("Ajustes", W - 218, 12, 64, 28); bAjustes.ForeColor = k.BarraBtnTexto; bAjustes.Click += (s, e) => VentanaAjustes.Mostrar();
+            var bAjustes = NuevoBoton("Ajustes", W - 218, 12, 72, 28); bAjustes.ForeColor = k.BarraBtnTexto; bAjustes.Click += (s, e) => VentanaAjustes.Mostrar();
 
             var bGrande = NuevoBoton("⛶", W - 246, 12, 26, 28); bGrande.ForeColor = k.BarraBtnTexto; bGrande.Click += (s, e) => Grande.Abrir();
             while (sub.Left + sub.PreferredWidth > bGrande.Left && sub.Text.Contains(" · ")) sub.Text = sub.Text.Substring(0, sub.Text.LastIndexOf(" · "));   // que no lo pise
@@ -220,6 +220,8 @@ namespace Exe
             var loc = Location;
             Escalar(this);
             Location = loc;
+            foreach (var b in Controls.OfType<Button>()) Encajar(b);
+            if (sub.Right > bGrande.Left) sub.Left = Math.Max(titulo.Right - Z(12), bGrande.Left - sub.Width);   // la versión no pisa el botón
             ContarPaginas();
             MostrarPagina();
             twTexto = ""; twPos = 0; Status.Text = ""; twBloqueo = 0;
@@ -250,7 +252,7 @@ namespace Exe
                 {
                     var bb = (Button)s;
                     bool hover = bb.ClientRectangle.Contains(bb.PointToClient(Cursor.Position));
-                    Es.PintarBoton(e.Graphics, bb, hover);
+                    if (!Es.PintarBoton(e.Graphics, bb, hover)) BotonNormal(e.Graphics, bb, hover);
                 }
                 catch (Exception ex) { App.Log("PintarBoton", ex); }
             };
@@ -258,6 +260,31 @@ namespace Exe
             return b;
         }
         int bi;
+        /// el texto del botón, entero: si con la letra de la skin no cabe, se achica solo la de ese botón (llamar ya escalado)
+        public void Encajar(Button b)
+        {
+            if (b.Text.Length <= 2) return;
+            var r = Es.HuecoBoton(b); b.Font = G.Encajar(b.Text, b.Font, r.Width, r.Height);
+        }
+        /// el botón plano de las skins que no tienen el suyo. Se pinta aquí y no Windows, que deja menos sitio al texto y lo cortaba
+        void BotonNormal(Graphics g, Button b, bool hover)
+        {
+            var a = b.FlatAppearance; bool pulsado = hover && (Control.MouseButtons & MouseButtons.Left) != 0;
+            g.Clear(pulsado ? a.MouseDownBackColor : hover ? a.MouseOverBackColor : b.BackColor);
+            using (var br = new SolidBrush(a.BorderColor))
+            {
+                int n = a.BorderSize, w = b.Width, h = b.Height;
+                g.FillRectangle(br, 0, 0, w, n); g.FillRectangle(br, 0, h - n, w, n); g.FillRectangle(br, 0, 0, n, h); g.FillRectangle(br, w - n, 0, n, h);
+            }
+            using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var br = new SolidBrush(b.ForeColor)) g.DrawString(b.Text, b.Font, br, Es.HuecoBoton(b), fmt);
+        }
+        /// el texto de entre las flechas (página, grupo de skins...)
+        public void PonerPagina(string t, double tam = 10)
+        {
+            LblPag.Text = t;
+            LblPag.Font = G.Encajar(t, Fnt(LblPag.Font.FontFamily.Name, tam, LblPag.Font.Style), LblPag.Width - 2, LblPag.Height);
+        }
         void HoverColor(Button b)
         {
             var col = b.ForeColor; var hov = Sk.BtnTextoHover;
@@ -299,7 +326,6 @@ namespace Exe
             var viejos = Grid.Controls.Cast<Control>().ToList();
             Grid.Controls.Clear(); bi = 0;
             foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("MostrarPagina quitar", ex); } }
-            LblPag.Font = Fnt(LblPag.Font.FontFamily.Name, 10, LblPag.Font.Style);
             if (ModoSkins)
             {
                 var ps = PaginasSkins(); if (PagSkins < 0 || PagSkins >= ps.Count) PagSkins = 0;
@@ -309,15 +335,26 @@ namespace Exe
                     var txt = it.Nombre == SkinNombre ? $"[ {it.Nombre} ]" : it.Nombre;
                     if (!string.IsNullOrEmpty(it.Origen)) txt += "\n" + it.Origen;
                     var b = NuevoBoton(txt, (i % 3) * 128, (i / 3) * 44, 120, 36);
-                    b.Font = Fnt(b.Font.FontFamily.Name, it.Nombre.Length > 12 ? 7 : 7.5, b.Font.Style);
+                    // la letra de Mewgenics no se lee tan pequeña: aquí va otra parecida a mano
+                    b.Font = Fnt(EsPrivada(Sk.Fuente) ? "Comic Sans MS" : b.Font.FontFamily.Name, it.Nombre.Length > 12 ? 7 : 7.5, b.Font.Style);
                     var n = it.Nombre;
                     b.Click += (s, e) => AplicarSkin(n);
                     b.MouseEnter += (s, e) => { if (!Ocupado) Decir(Opinion(n), "abiertos"); };   // al pasar el ratón, opina de esa skin
                     if (Es.TextoHover) HoverColor(b);
-                    Escalar(b); Grid.Controls.Add(b); i++;
+                    Escalar(b); Grid.Controls.Add(b);
+                    // de dónde es, si es muy largo, se acorta con «…» antes que hacer la letra diminuta
+                    var orig = it.Origen ?? ""; var grande = b.Font;
+                    if (orig != "") { b.Text = txt.Substring(0, txt.Length - orig.Length) + "x"; Encajar(b); }
+                    double minimo = Math.Min(6.9 * 96 / 72 * App.K, b.Font.Size - 0.01);   // lo más grande que puede salir con dos líneas
+                    b.Font = grande; b.Text = txt;
+                    for (Encajar(b); b.Font.Size < minimo && orig.Length > 8; Encajar(b))
+                    {
+                        orig = orig.Substring(0, orig.Length - 1);
+                        b.Font = grande; b.Text = txt.Substring(0, txt.Length - it.Origen.Length) + orig.TrimEnd(' ', '·', ':') + "…";
+                    }
+                    i++;
                 }
-                LblPag.Font = Fnt(LblPag.Font.FontFamily.Name, 8.5, LblPag.Font.Style);
-                LblPag.Text = $"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})";
+                PonerPagina($"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})", EsPrivada(Sk.Fuente) ? 10 : 8.5);
                 return;
             }
             if (Es.MostrarPaginaPropia()) return;
@@ -328,9 +365,9 @@ namespace Exe
                 var b = NuevoBoton(item.Nombre, (j % 3) * 128, (j / 3) * 44, 120, 36);
                 var it = item; b.Tag = it; b.Click += (s, e) => Seguro(() => { Usos.Contar(it); Lanzar(it); });
                 if (Es.TextoHover) HoverColor(b);
-                Escalar(b); Grid.Controls.Add(b); j++;
+                Escalar(b); Grid.Controls.Add(b); Encajar(b); j++;
             }
-            LblPag.Text = $"Page {Pagina + 1}/{TotalPaginas}";
+            PonerPagina($"Page {Pagina + 1}/{TotalPaginas}");
         }
 
         public void AplicarSkin(string nombre)
@@ -450,7 +487,7 @@ namespace Exe
         {
             var c = Caja; var l = Status; if (c == null) return;
             int ancho = Math.Max(10, c.ClientSize.Width - l.Padding.Horizontal);
-            int alto = TextRenderer.MeasureText(l.Text + " ", l.Font, new Size(ancho, 100000), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height + l.Padding.Vertical + 6;
+            int alto = Math.Max(TextRenderer.MeasureText(l.Text + " ", l.Font, new Size(ancho, 100000), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height + l.Padding.Vertical, l.GetPreferredSize(new Size(c.ClientSize.Width, 0)).Height) + 6;
             alto = Math.Max(alto, c.ClientSize.Height);
             if (l.Height != alto) l.Height = alto;
             l.Width = c.ClientSize.Width;

@@ -64,7 +64,7 @@ namespace Exe
                 using (var bo = new SolidBrush(hover ? C(110, 24, 32) : C(214, 176, 100)))
                     foreach (float by in new[] { H / 2f - 6 * Z, H / 2f + 2 * Z }) g.FillEllipse(bo, 7 * Z, by, 4 * Z, 4 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(40, 10, 12) : C(246, 230, 200))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(40, 10, 12) : C(246, 230, 200))) g.DrawString(b.Text, b.Font, br, App.Panel.Es.HuecoBoton(b), fmt);
         }
 
         /// Fondo-Escena de c00lgui: se pinta una vez en un bitmap a tamaño base y luego se estira (así no salen costuras entre degradados).

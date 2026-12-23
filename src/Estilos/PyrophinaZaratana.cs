@@ -344,8 +344,8 @@ namespace Exe
             using (var pen = new Pen(C(255, 120, 30), 2 * Z)) g.DrawRectangle(pen, Z, Z, W - 2 * Z, H - 2 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             {
-                g.DrawString(b.Text, b.Font, Brushes.Black, new RectangleF(1.5f * Z, 1.5f * Z, W, H), fmt);
-                using (var br = new SolidBrush(hover ? C(255, 250, 230) : C(255, 236, 200))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+                g.DrawString(b.Text, b.Font, Brushes.Black, Corrido(HuecoBoton(b), 1.5f * Z, 1.5f * Z), fmt);
+                using (var br = new SolidBrush(hover ? C(255, 250, 230) : C(255, 236, 200))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             }
             return true;
         }

@@ -141,11 +141,13 @@ namespace Exe
                 b.Tag = it;
                 var o = it; b.Click += (s, e) => P.Seguro(() => Comprar(o));
                 Escalar(b); P.Grid.Controls.Add(b); i++;
+                float ico = b.Height - 8 * App.K;   // el dibujo a la izquierda y el precio a la derecha
+                b.Font = G.Encajar(b.Text, b.Font, b.Width - ico - 34 * App.K, b.Height - 4 * App.K);
             }
             var bs = P.NuevoBoton("Salir", (i % 3) * 128, (i / 3) * 44, 120, 36);
             bs.Click += (s, e) => P.Seguro(TiendaSalir);
-            Escalar(bs); P.Grid.Controls.Add(bs);
-            P.LblPag.Text = "Tienda";
+            Escalar(bs); P.Grid.Controls.Add(bs); P.Encajar(bs);
+            P.PonerPagina("Tienda");
             return true;
         }
         void TiendaEntrar()
@@ -344,7 +346,7 @@ namespace Exe
             }
             else
                 using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                using (var br = new SolidBrush(hover ? C(255, 255, 255) : C(220, 240, 245))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+                using (var br = new SolidBrush(hover ? C(255, 255, 255) : C(220, 240, 245))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

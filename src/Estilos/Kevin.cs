@@ -202,6 +202,8 @@ namespace Exe
             Trozo(g, x + w - 12, y + h - 10, 12, 200);
         }
 
+        public override float MargenBoton => 3;
+        public override float SombraBoton => 3;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height; bool enBarra = EnBarra(b);
@@ -213,13 +215,13 @@ namespace Exe
                 using (var br = new SolidBrush(hover ? C(70, 200, 40) : C(255, 255, 255))) g.FillPath(br, r);
                 using (var pen = new Pen(C(20, 20, 20), 2 * Z)) g.DrawPath(pen, r);
             }
-            var rt = new RectangleF(0, 0, W - 3 * Z, H - 3 * Z);
+            var rt = HuecoBoton(b);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             using (var neg = new SolidBrush(C(20, 20, 20)))
             {
                 if (hover)
                 {
-                    g.DrawString(b.Text, b.Font, neg, new RectangleF(1.5f * Z, 1.5f * Z, W - 3 * Z, H - 3 * Z), fmt);
+                    g.DrawString(b.Text, b.Font, neg, Corrido(rt, 1.5f * Z, 1.5f * Z), fmt);
                     g.DrawString(b.Text, b.Font, Brushes.White, rt, fmt);
                 }
                 else g.DrawString(b.Text, b.Font, neg, rt, fmt);

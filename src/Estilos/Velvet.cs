@@ -498,7 +498,7 @@ namespace Exe
                     g.DrawLine(tp, 0, 0, 14 * Z, 6 * Z); g.DrawLine(tp, 0, 0, 6 * Z, 14 * Z);
                 }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(236, 228, 232))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(C(236, 228, 232))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             var def = b.Tag as BotonDef;
             if (telarana != null && def != null && ReferenceEquals(def, telarana)) TelaranaBoton(g, W, H);
             else if (TrampaT > TrampaFin && b.Parent == P.Grid) TelaranaBoton(g, W, H);

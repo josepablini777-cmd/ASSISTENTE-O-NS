@@ -521,6 +521,12 @@ namespace Exe
         }
 
         // icono de escritorio de cristal: cuadradito de color con la inicial de la app y su nombre
+        // a la izquierda va el cuadrito con la inicial
+        public override RectangleF HuecoBoton(Button b)
+        {
+            var r = base.HuecoBoton(b); if (b.Parent == P || b.Text.Length <= 2) return r;
+            r.X = 24 * App.K; r.Width = b.Width - 27 * App.K; return r;
+        }
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K, W = b.Width, H = b.Height;
@@ -542,9 +548,9 @@ namespace Exe
                     using (var ri = RutaRedonda(ix, iy, ic, ic, 4 * Z)) using (var br = new SolidBrush(cols[ci])) g.FillPath(br, ri);
                     using (var f = new Font(Familia("Segoe UI"), 7.5f * Z, FontStyle.Bold, GraphicsUnit.Point)) using (var br = new SolidBrush(C(20, 14, 40)))
                         g.DrawString(b.Text.Substring(0, 1).ToUpper(), f, br, new RectangleF(ix, iy, ic, ic), fmt);
-                    g.DrawString(b.Text, b.Font, Brushes.White, new RectangleF(12 * Z, 0, W - 12 * Z, H), fmt);
+                    g.DrawString(b.Text, b.Font, Brushes.White, HuecoBoton(b), fmt);
                 }
-                else g.DrawString(b.Text, b.Font, Brushes.White, new RectangleF(0, 0, W, H), fmt);
+                else g.DrawString(b.Text, b.Font, Brushes.White, HuecoBoton(b), fmt);
             }
             return true;
         }

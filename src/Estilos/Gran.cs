@@ -147,7 +147,7 @@ namespace Exe
                 using (var pen = new Pen(C(32, 208, 44), 1.6f * Z)) g.DrawPath(pen, rr);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(8, 10, 9) : C(200, 255, 205))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(8, 10, 9) : C(200, 255, 205))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

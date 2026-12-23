@@ -121,6 +121,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Botones del panel**
   - Para saber si un botón es de la barra de arriba, usa `EnBarra(b)`.
   - Los botones de apps llevan su `BotonDef` en `b.Tag`.
+- **Letras de los botones (23/12/2026):** cada fuente mide distinto (Comic Sans es alta, Arial Black ancha) y se cortaban. Ahora `Estilo.HuecoBoton(b)` es el sitio del texto y lo usan a la vez quien pinta y `VentanaPanel.Encajar(b)`, que achica la letra solo de ese botón. **Un `PintarBoton` nuevo escribe dentro de `HuecoBoton(b)`** (con adornos: `MargenBoton`; con sombra: `SombraBoton`), y un botón nuevo del panel llama a `Encajar` ya escalado. Si la skin no pinta sus botones, lo hace `BotonNormal` (no Windows, que deja menos sitio). En ventanas de Static Miku, `Tema.Negrita`. Prueba: `bash pruebas/letras.sh <carpeta nueva>` (todas las skins, páginas y 4 tamaños, 1 min; mira también las fotos).
 - **Música de skin:** siempre por `Compartido\MusicaFondo`.
   - No suena si el sonido está apagado ni si `Musica.Sonando` (la del usuario).
   - Durante una intro, protege el `musica.Tick()` para que la canción no empiece antes de tiempo: `if (!P.Transicion || musica.Activa) musica.Tick();` (ver `Tetra.cs`, `Clima.cs`).

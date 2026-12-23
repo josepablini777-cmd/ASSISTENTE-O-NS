@@ -232,7 +232,7 @@ namespace Exe
                 using (var p = new Pen(C(255, 90, 230), 1.6f * Z)) g.DrawPath(p, r);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(40, 10, 60) : C(255, 225, 250))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(40, 10, 60) : C(255, 225, 250))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

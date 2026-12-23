@@ -264,10 +264,10 @@ namespace Exe
             {
                 if (hover)
                 {
-                    using (var br = new SolidBrush(C(90, 230, 255))) g.DrawString(b.Text, b.Font, br, new RectangleF(-1.5f * Z, 0, W, H), fmt);
-                    using (var br = new SolidBrush(C(255, 40, 90))) g.DrawString(b.Text, b.Font, br, new RectangleF(1.5f * Z, 0, W, H), fmt);
+                    using (var br = new SolidBrush(C(90, 230, 255))) g.DrawString(b.Text, b.Font, br, Corrido(HuecoBoton(b), -1.5f * Z, 0), fmt);
+                    using (var br = new SolidBrush(C(255, 40, 90))) g.DrawString(b.Text, b.Font, br, Corrido(HuecoBoton(b), 1.5f * Z, 0), fmt);
                 }
-                using (var br = new SolidBrush(C(255, 236, 244))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+                using (var br = new SolidBrush(C(255, 236, 244))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             }
             return true;
         }

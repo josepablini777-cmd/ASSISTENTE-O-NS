@@ -451,7 +451,7 @@ namespace Exe
                 using (var pen = new Pen(C(25, 25, 25), 2 * Z)) g.DrawPath(pen, rr);
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(25, 25, 25))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(C(25, 25, 25))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

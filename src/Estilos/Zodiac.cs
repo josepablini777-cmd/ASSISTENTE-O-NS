@@ -336,6 +336,7 @@ namespace Exe
         }
 
         // cartel de madera con vetas y clavos
+        public override float MargenBoton => 11;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height;
@@ -356,8 +357,8 @@ namespace Exe
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
             {
-                using (var br = new SolidBrush(C(50, 28, 12))) g.DrawString(b.Text, b.Font, br, new RectangleF(1.5f * Z, 1.5f * Z, W, H), fmt);
-                using (var br = new SolidBrush(C(252, 238, 205))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+                using (var br = new SolidBrush(C(50, 28, 12))) g.DrawString(b.Text, b.Font, br, Corrido(HuecoBoton(b), 1.5f * Z, 1.5f * Z), fmt);
+                using (var br = new SolidBrush(C(252, 238, 205))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             }
             return true;
         }

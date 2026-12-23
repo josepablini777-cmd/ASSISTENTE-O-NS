@@ -42,6 +42,29 @@ namespace Exe
         public static Font Fnt(string fam, double pt, FontStyle st = FontStyle.Regular) => new Font(Familia(fam), (float)(pt * 96 / 72 * App.K), st, GraphicsUnit.Pixel);
         public static Font FntP(string fam, double pt, FontStyle st = FontStyle.Regular) => new Font(Familia(fam), (float)(pt * 96 / 72), st, GraphicsUnit.Pixel);
 
+        // ---- letras que caben: cada fuente mide distinto (Comic Sans es más alta, Arial Black más ancha) ----
+        static readonly Graphics medidor = Graphics.FromImage(new Bitmap(1, 1));
+        /// ¿cabe el texto en w x h (píxeles de pantalla) sin cortar líneas ni partir palabras? Mide como pinta DrawString.
+        public static bool Cabe(string t, Font f, float w, float h)
+        {
+            if (string.IsNullOrEmpty(t)) return true;
+            if (medidor.MeasureString(t, f, new SizeF(w, 100000)).Height > h) return false;
+            foreach (var p in t.Split(' ', '\n')) if (p.Length > 0 && medidor.MeasureString(p, f).Width > w) return false;
+            return true;
+        }
+        /// la misma fuente, más pequeña (de medio en medio píxel) solo si hace falta para que quepa
+        public static Font Encajar(string t, Font f, float w, float h)
+        {
+            if (Cabe(t, f, w, h)) return f;
+            float min = 6 * 96f / 72 * App.K; Font r = f;
+            for (float s = f.Size - 0.5f; ; s -= 0.5f)
+            {
+                if (r != f) r.Dispose();
+                r = new Font(f.FontFamily, Math.Max(s, min), f.Style, f.Unit);
+                if (s <= min || Cabe(t, r, w, h)) return r;
+            }
+        }
+
         public static Color C(int r, int g, int b) => Color.FromArgb(r, g, b);
         public static Color C(int a, int r, int g, int b) => Color.FromArgb(a, r, g, b);
 

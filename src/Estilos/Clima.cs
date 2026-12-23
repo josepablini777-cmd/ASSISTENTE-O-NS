@@ -685,7 +685,7 @@ namespace Exe
             using (var br = new SolidBrush(hover ? C(63, 91, 217) : enBarra ? C(38, 48, 92) : C(248, 249, 253))) g.FillRectangle(br, Z, Z, W - 4 * Z, H - 4 * Z);
             using (var p = new Pen(C(38, 48, 92), Z)) g.DrawRectangle(p, Z, Z, W - 4 * Z, H - 4 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover || enBarra ? Color.White : C(30, 38, 74))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover || enBarra ? Color.White : C(30, 38, 74))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

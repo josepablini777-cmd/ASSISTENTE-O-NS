@@ -605,7 +605,7 @@ namespace Exe
                 new PointF((float)(mg + rn.NextDouble() * 1.5 * Z), (float)(H - mg - rn.NextDouble() * Z)) };
             using (var pen = new Pen(hover ? C(230, 50, 50) : C(210, 236, 232, 226), 1.4f * Z)) g.DrawPolygon(pen, pts);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(255, 90, 90) : C(236, 232, 226))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(255, 90, 90) : C(236, 232, 226))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             // las balas, explosiones y quemaduras del tanque también se ven encima de los botones
             if (b.Parent == P.Grid && marcas.Count + explos.Count + balas.Count + humo.Count > 0)
             {

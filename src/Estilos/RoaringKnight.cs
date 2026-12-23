@@ -210,7 +210,7 @@ namespace Exe
             var col = hover ? C(255, 255, 0) : Color.White;
             using (var pen = new Pen(col, 2 * Z)) g.DrawRectangle(pen, 2 * Z, 2 * Z, W - 5 * Z, H - 5 * Z);
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(col)) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(col)) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
 

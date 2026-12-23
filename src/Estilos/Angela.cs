@@ -515,7 +515,7 @@ namespace Exe
                 g.DrawLines(esq, new[] { new PointF(W - 2 * Z, H - 2 * Z - L), new PointF(W - 2 * Z, H - 2 * Z), new PointF(W - 2 * Z - L, H - 2 * Z) });
             }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(hover ? C(12, 14, 18) : C(220, 232, 240))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(hover ? C(12, 14, 18) : C(220, 232, 240))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }

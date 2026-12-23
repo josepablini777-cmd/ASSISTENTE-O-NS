@@ -91,6 +91,20 @@ namespace Exe
         public virtual int BordePanel => 3;
         /// Pintar-Boton de este estilo. Devuelve false para el botón plano normal (colores de la skin).
         public virtual bool PintarBoton(Graphics g, Button b, bool hover) => false;
+        /// hueco a cada lado del texto de un botón de la rejilla (tamaño base), para que las letras no pisen los adornos (clavos, barras...)
+        public virtual float MargenBoton => 3;
+        /// lo que ocupa la sombra del botón por la derecha y por abajo (tamaño base)
+        public virtual float SombraBoton => 0;
+        /// el rectángulo donde va el texto de un botón del panel. Lo usan a la vez quien pinta y quien elige el tamaño de letra
+        /// (VentanaPanel.Encajar): así nunca se corta. Un PintarBoton nuevo tiene que escribir aquí dentro.
+        public virtual RectangleF HuecoBoton(Button b)
+        {
+            float Z = App.K, W = b.Width - SombraBoton * Z, H = b.Height - SombraBoton * Z, bo = K.BtnBordeAncho;
+            if (b.Text.Length <= 2) return new RectangleF(0, 0, W, H);   // X, _, <, >
+            float mx = Math.Max(b.Parent == App.Panel ? 2 : MargenBoton, bo + 1) * Z, my = (bo + 0.5f) * Z;
+            return new RectangleF(mx, my, W - 2 * mx, H - 2 * my);
+        }
+        protected static RectangleF Corrido(RectangleF r, float x, float y) { r.Offset(x, y); return r; }
         /// ¿Los botones cambian el color del texto al pasar el ratón? (Hover-Color: hacker, mlg, gunsaw)
         public virtual bool TextoHover => false;
 

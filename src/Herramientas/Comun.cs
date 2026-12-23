@@ -247,7 +247,23 @@ namespace Exe
             var txt = elegido ? d.GelTxtElegido : apagado ? Color.FromArgb(160, 175, 195) : Color.White;
             TextRenderer.DrawText(g, b.Text, b.Font, Rectangle.Round(rc), txt, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
-        static readonly Dictionary<Font, Font> negritas = new Dictionary<Font, Font>();
+        static readonly Dictionary<string, Font> negritas = new Dictionary<string, Font>();
+        /// la negrita de este botón, más pequeña si el texto no cabe en su hueco
+        static Font Negrita(string t, Font f, int w, int h)
+        {
+            string clave = $"{f.Name}|{f.Size}|{f.Unit}|{w}x{h}|{t}";
+            if (negritas.TryGetValue(clave, out var r)) return r;
+            if (negritas.Count > 400) negritas.Clear();   // textos que cambian mucho (porcentajes...)
+            const TextFormatFlags fl = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+            var suelto = new Size(99999, 99999);
+            for (float s = f.Size; ; s -= 0.5f)
+            {
+                r = new Font(f.FontFamily, s, FontStyle.Bold, f.Unit);
+                if (s <= f.Size * 0.65f || TextRenderer.MeasureText(t, r, new Size(w, 99999), fl).Height <= h
+                    && t.Split(' ', '\n').All(p => TextRenderer.MeasureText(p, r, suelto, TextFormatFlags.NoPrefix).Width <= w)) return negritas[clave] = r;
+                r.Dispose();
+            }
+        }
         /// botón plano de dibujos animados (Static Miku): un color por botón, borde negro gordo, lado de abajo y derecho más oscuros
         static void PlanoBoton(Graphics g, Button b, Deco d, bool elegido, bool apagado, bool encima)
         {
@@ -261,8 +277,8 @@ namespace Exe
             using (var br = new SolidBrush(d.GelBorde)) { g.FillRectangle(br, 0, 0, W, gr); g.FillRectangle(br, 0, H - gr, W, gr); g.FillRectangle(br, 0, 0, gr, H); g.FillRectangle(br, W - gr, 0, gr, H); }
             // cada botón ya es de un color: el elegido se distingue por el marco blanco de dentro
             if (elegido) using (var pen = new Pen(Color.White, gr + 1)) g.DrawRectangle(pen, gr * 2, gr * 2, W - gr * 4 - sb, H - gr * 4 - sb);
-            if (!negritas.TryGetValue(b.Font, out var fb)) negritas[b.Font] = fb = new Font(b.Font, FontStyle.Bold);
-            TextRenderer.DrawText(g, b.Text, fb, new Rectangle(gr, gr, W - 2 * gr - sb, H - 2 * gr - sb), apagado ? Color.FromArgb(70, 60, 90) : Color.Black,
+            var hueco = new Rectangle(gr, gr, W - 2 * gr - sb, H - 2 * gr - sb);
+            TextRenderer.DrawText(g, b.Text, Negrita(b.Text, b.Font, hueco.Width, hueco.Height), hueco, apagado ? Color.FromArgb(70, 60, 90) : Color.Black,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
         /// las etiquetas sobre el fondo de la ventana se vuelven transparentes (así se ve el cielo de Aero detrás)

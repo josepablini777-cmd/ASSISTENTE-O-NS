@@ -250,6 +250,7 @@ namespace Exe
         }
 
         // losa del templo con borde rojo y rombos dorados
+        public override float MargenBoton => 9;
         public override bool PintarBoton(Graphics g, Button b, bool hover)
         {
             float Z = App.K; int W = b.Width, H = b.Height;
@@ -269,7 +270,7 @@ namespace Exe
                     g.FillPolygon(oro, new[] { new PointF(qx, qy - d), new PointF(qx + d, qy), new PointF(qx, qy + d), new PointF(qx - d, qy) });
                 }
             using (var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var br = new SolidBrush(C(238, 226, 200))) g.DrawString(b.Text, b.Font, br, new RectangleF(0, 0, W, H), fmt);
+            using (var br = new SolidBrush(C(238, 226, 200))) g.DrawString(b.Text, b.Font, br, HuecoBoton(b), fmt);
             return true;
         }
     }
