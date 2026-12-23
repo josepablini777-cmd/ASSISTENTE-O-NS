@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.1</h1>
+<h1 align="center">c00lgui v9.2</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -15,24 +15,24 @@ Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un 
   <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.1 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.2 ✦</h3>
 
 <p align="center">
-<i>El editor trabaja por ti.</i><br>
-<b>Subtítulos automáticos</b> con IA, <b>quitar silencios</b> con un botón, <b>grabar tu voz</b> y exportar para que <b>quepa en Discord</b>.<br>Además: un <b>personaje en la barra de tareas</b>, <b>drivers</b>, tus <b>navegadores</b> y <b>YouTube Music</b>.
+<i>Clipéalo.</i><br>
+<b>Clips</b> de lo que acaba de pasar en tu partida, <b>juegos gratis</b> con aviso, <b>pantalla completa</b> para el móvil y los <b>torrents</b> rehechos.<br>Además: <b>gasta menos memoria</b>, el editor mueve los textos con su clip y <b>ninguna letra se corta</b>.
 </p>
 
 <p align="center">
-  <img src="capturas/editor/editor_subtitulos.jpg" width="900" alt="subtítulos automáticos en el editor">
+  <img src="capturas/pantalla_completa/grande_static_miku.jpg" width="900" alt="el panel a pantalla completa">
 </p>
 <p align="center">
-  <img src="capturas/editor/editor_silencios.jpg" width="440" alt="quitar silencios">
-  <img src="capturas/personaje/barra_seadrive.jpg" width="440" alt="SeaDrive en la barra de tareas">
+  <img src="capturas/ventanas/ventana_clips_c00lgui.jpg" width="440" alt="Clips">
+  <img src="capturas/ventanas/ventana_juegos_seadrive.jpg" width="440" alt="Juegos gratis">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.2.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -83,14 +83,14 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 | **Escáner de virus**: Windows Defender + VirusTotal (solo la huella).<br><img src="capturas/ventanas/ventana_escaner_shedletsky.jpg" width="420"> | **Anti-anuncios PC**: un DNS que quita anuncios en todo el PC.<br><img src="capturas/ventanas/ventana_antianuncios_kasane_teto.jpg" width="420"> |
 | **Editor de vídeo**: capas, transiciones, efectos, voces y exportar con la gráfica.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> | **Ajustes**: sonido, intros, tamaño, abrir al encender, botones…<br><img src="capturas/ventanas/ventana_ajustes_seadrive.jpg" width="300"> |
 | **Drivers y actualizaciones**: qué le falta a tu PC, con enlaces oficiales.<br><img src="capturas/ventanas/ventana_drivers_c00lgui.jpg" width="420"> | **Mis navegadores**: abre cualquier perfil con tu cuenta ya iniciada.<br><img src="capturas/ventanas/ventana_navegadores_c00lgui.jpg" width="420"> |
+| **Clips**: guarda lo último que ha pasado en tu partida.<br><img src="capturas/ventanas/ventana_clips_static_miku.jpg" width="420"> | **Juegos gratis**: lo que regalan en Epic, Steam y GOG.<br><img src="capturas/ventanas/ventana_juegos_c00lgui.jpg" width="420"> |
 
-### La misma ventana con cuatro skins
+### La misma ventana con tres skins
 
 <p align="center">
   <img src="capturas/ventanas/ventana_torrents_c00lgui.jpg" width="430" alt="Torrents con c00lgui">
   <img src="capturas/ventanas/ventana_torrents_seadrive.jpg" width="430" alt="Torrents con SeaDrive">
-  <img src="capturas/ventanas/ventana_torrents_kasane_teto.jpg" width="430" alt="Torrents con Kasane Teto">
-  <img src="capturas/ventanas/ventana_torrents_shedletsky.jpg" width="430" alt="Torrents con Shedletsky">
+  <img src="capturas/ventanas/ventana_torrents_static_miku.jpg" width="430" alt="Torrents con Static Miku">
 </p>
 
 Hay más en [`capturas/ventanas`](capturas/ventanas).
@@ -102,6 +102,80 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
 | **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.2
+
+> **Clipéalo.** Guarda la jugada que acaba de pasar, coge los juegos que regalan, maneja el panel desde el móvil y baja torrents enormes sin sustos.
+
+#### 🎮 ¡Clipéalo! (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_clips_c00lgui.jpg" width="430" alt="Clips con c00lgui"> <img src="capturas/ventanas/ventana_clips_static_miku.jpg" width="430" alt="Clips con Static Miku"></p>
+
+- Mientras juegas, recuerda siempre lo último: **15 s, 30 s, 1 min o 2 min**. Pulsas **Ctrl+Alt+G** y se guarda, con su sonido.
+- **No escribe nada en el disco** hasta que pulsas la tecla: lo lleva en la memoria. Comprime con la tarjeta gráfica.
+- Graba la ventana del juego, así que si haces Alt+Tab no sale tu Discord.
+- **EDITAR** lo abre en el editor de vídeo, y **COPIAR PARA DISCORD** lo deja en menos de 20 MB, listo para pegar.
+- Viene **apagado**: se activa en el botón *Clips*. También puedes decir «clipéalo» con los comandos de voz.
+
+#### 🎁 Juegos gratis (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_juegos_seadrive.jpg" width="560" alt="Juegos gratis con SeaDrive"></p>
+
+- Lo que regalan ahora mismo en **Epic, Steam y GOG**, con lo que costaba y hasta cuándo.
+- Cuando sale uno nuevo, tu personaje te avisa una sola vez, y nunca en mitad de una partida.
+- **IR A POR ÉL** te lleva a la oferta. Los que piden registrarse en otra web van aparte.
+
+#### 📱 Pantalla completa, para usar el PC desde el móvil (nuevo)
+
+<p align="center"><img src="capturas/pantalla_completa/grande_static_miku.jpg" width="820" alt="el panel a pantalla completa con Static Miku"></p>
+<p align="center"><img src="capturas/pantalla_completa/grande_skins.jpg" width="406" alt="cambiar de skin a pantalla completa"> <img src="capturas/pantalla_completa/grande_cambiar_cosas.jpg" width="406" alt="cambiar cosas a pantalla completa"></p>
+
+- Botón **⛶** del panel o tecla **F11**: todo en grande, para tocarlo con el dedo si ves tu PC con Moonlight o Steam Link.
+- Botones, skins, volumen, música, no molestar, cambiar de ventana, teclado en pantalla, captura…
+- Vale tumbado y de pie, y una bolita te devuelve al panel desde otra ventana.
+
+#### 🧲 Torrents, rehecho
+
+<p align="center"><img src="capturas/ventanas/ventana_torrents_c00lgui.jpg" width="640" alt="la ventana de Torrents nueva"></p>
+
+- Con archivos enormes (200 GB, por ejemplo) podía decir todo el rato que no se estaba bajando **cuando sí bajaba**. Ya no.
+- Los archivos grandes ya no lo dejan atascado mientras prepara el disco.
+- **Eliges qué archivos** del torrent quieres y en qué carpeta.
+- Si no cabe, te avisa **antes** de empezar. Si el disco se llena a medias, para y sigue solo cuando haya sitio.
+- **COMPROBAR** mira que lo bajado esté bien y lo arregla. Recuerda la lista aunque cierres, y nunca pisa ni borra un archivo tuyo que ya estuviera.
+
+#### 🪶 Gasta menos memoria
+
+<p align="center"><img src="capturas/ventanas/ventana_gasta_c00lgui.jpg" width="560" alt="Ajustes, Qué gasta"></p>
+
+- YouTube Music y el Browser integrado **se duermen** si están cerrados y en pausa: de más de 500 MB a menos de 10. Al volver, siguen donde estaban.
+- **Lo que está sonando no se corta nunca.**
+- **Ajustes → Qué gasta** te dice cuánta memoria usa cada parte, con un botón para cerrarla.
+
+#### 🎬 Editor de vídeo
+
+- Al borrar o recortar un clip, los **textos, efectos y sonidos** que llevaba encima se van o se mueven con él. La música larga se queda en su sitio.
+- La tecla **Q** ya no descoloca la música.
+- **Copias de tus proyectos:** se guardan solas mientras trabajas. Si uno se estropea, vuelve la última copia buena, y con **VERSIONES** recuperas una de antes.
+- Los nombres de las pestañas se leen enteros.
+
+#### 🔤 Letras enteras en todas las skins
+
+<p align="center"><img src="capturas/skins/panel_static_miku.jpg" width="430" alt="Static Miku con los botones enteros"> <img src="capturas/skins/panel_tetra.jpg" width="430" alt="Tetra con los botones enteros"></p>
+
+- En algunas skins, como Static Miku, los nombres de los botones salían cortados. Ahora la letra se ajusta sola y **se lee todo**, a cualquier tamaño del panel.
+- El texto ya no pisa los adornos de los botones, y el menú de skins se lee mejor con Guillotina, Dybbuk, Zodiac y Pyrophina.
+
+#### 🩹 También
+- El límite gratis de Discord es de 20 MB: cambiado en el Taller y en el editor.
+
+#### ⚠️ Lo que aún falla
+- En las ventanas de Static Miku, algún texto gris pequeño se lee mal sobre el fondo rojo.
+- Alguna vez YouTube Music puede abrirse en blanco. Si te pasa, sal de c00lgui del todo y vuelve a abrirlo.
+
+**Gracias a:** [GamerPower](https://www.gamerpower.com) por los datos de los juegos gratis, [aria2](https://github.com/aria2/aria2) por el motor de torrents y [FFmpeg](https://ffmpeg.org) por los clips.
 
 ---
 
