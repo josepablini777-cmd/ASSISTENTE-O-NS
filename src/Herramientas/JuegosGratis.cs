@@ -104,7 +104,7 @@ namespace Exe
             var u = n[0]; var fin = Acaba(u);
             var t = n.Count == 1 ? $"¡{u.Nombre} está gratis en {u.Tienda}!" + (fin != "" ? " " + char.ToUpper(fin[0]) + fin.Substring(1) + "." : "") : $"¡Hay {n.Count} juegos gratis! " + string.Join(", ", n.Take(3).Select(j => j.Nombre)) + (n.Count > 3 ? "…" : ".");
             if (p.Escondido) { Bandeja.UltimoGlobo = t; Sentado.Avisar(t); } else p.Decir(t);
-            Tarjeta.Poner(new Tarjeta.Datos
+            Luces.Reaccion(System.Drawing.Color.FromArgb(255, 190, 0)); Tarjeta.Poner(new Tarjeta.Datos
             {
                 Titulo = n.Count == 1 ? "¡Juego gratis!" : $"¡{n.Count} juegos gratis!", Texto = n.Count == 1 ? u.Nombre + "\n" + u.Tienda + (u.Precio != "" ? " · antes " + u.Precio : "") + (fin != "" ? " · " + fin : "") : string.Join(" · ", n.Select(j => j.Nombre)),
                 Foto = FotoDe(u), Ms = 20000, Botones = n.Count == 1 ? new (string, Action)[] { ("VER TODOS", Mostrar), ("IR A POR ÉL", () => Ir(u)) } : new (string, Action)[] { ("LUEGO", null), ("VERLOS", Mostrar) }

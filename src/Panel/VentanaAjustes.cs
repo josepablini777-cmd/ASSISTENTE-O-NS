@@ -160,7 +160,8 @@ namespace Exe
                 pag.Controls.Add(b); bolas.Add((b, h));
             }
             ajY += 32; var estado = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Mando.Gris, UseMnemonic = false, AutoEllipsis = true }, 22);
-            var caja = Poner(new System.Windows.Forms.Panel { Size = new Size(PagW - 32, 114), AutoScroll = true, BackColor = pag.BackColor, Tag = "aparatos" }, 120);
+            var caja = Poner(new System.Windows.Forms.Panel { Size = new Size(PagW - 32, 84), AutoScroll = true, BackColor = pag.BackColor, Tag = "aparatos" }, 88);
+            Casilla("Que reaccionen a lo que pasa", "LucesReacciona", "Un color, un momento: clip guardado, descarga lista, juego gratis");
             Botones2(("Buscar otra vez", () => { Luces.BuscarOtraVez(); AvisoAj("Buscando..."); }), ("¿Falta algo?", MostrarTeclado));
             List<Luces.Luz> vista = null;
             Action leer = () =>

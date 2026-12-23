@@ -44,12 +44,12 @@ namespace Exe
         const int Margen = 12;
 
         // ---------- encender y apagar ----------
-        public static void AlArrancar() { try { if (App.Aj.ClipActivo) Encender(); } catch (Exception ex) { App.Log("clips arrancar", ex); } }
+        public static void AlArrancar() { try { LimpiarMomentos(); if (App.Aj.ClipActivo) Encender(); } catch (Exception ex) { App.Log("clips arrancar", ex); } }
         public static int Pid => video?.Pid ?? 0;
         public static void Activar(bool si)
         {
             App.Aj.ClipActivo = si; App.Aj.Guardar(); fallos = 0; noAntesDe = Environment.TickCount; Problema = "";
-            if (si) Encender(); else { Apagar(); reloj?.Stop(); PonerTecla(false); AbrirPendientes(); }
+            if (si) Encender(); else { Apagar(); SinJuego(true); reloj?.Stop(); PonerTecla(false); AbrirPendientes(); }
         }
         static void Encender()
         {
@@ -66,7 +66,7 @@ namespace Exe
         public static void Rehacer() { App.Aj.Guardar(); if (video != null && !Guardando) { Apagar(); fallos = 0; Seguro(Mirar); } }
         public static void CerrarTodo()
         {
-            reloj?.Stop(); PonerTecla(false); var v = video; video = null; sonido?.Parar(); micro?.Parar(); sonido = micro = null; v?.Parar();
+            BorrarSesion(sesion); sesion = null; reloj?.Stop(); PonerTecla(false); var v = video; video = null; sonido?.Parar(); micro?.Parar(); sonido = micro = null; v?.Parar();
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
             Ventana = null;
         }
@@ -97,7 +97,7 @@ namespace Exe
                         else medidaVeces = 0;
                     }
                 }
-                if (o == null) { if (video != null && !Guardando) Apagar(); if (!Jugando) AbrirPendientes(); return; }
+                if (o == null) { if (video != null && !Guardando) Apagar(); if (!Jugando) { AbrirPendientes(); SinJuego(); } return; }
                 if (video != null && !video.Vivo)
                 {
                     // ffmpeg se ha parado: se vuelve a intentar, cada vez más tarde
@@ -107,7 +107,7 @@ namespace Exe
                     if (fallos >= 3) { GrabaVideo.Olvidar(); Problema = "No consigo grabar " + o.Nombre + ". Prueba con SIEMPRE o con el juego en «ventana sin bordes»."; }
                     return;
                 }
-                if (video != null && o.Es(video.Que)) { if (fallos > 0 && Environment.TickCount - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; return; }
+                if (video != null && o.Es(video.Que)) { if (fallos > 0 && Environment.TickCount - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; Oir(); return; }
                 if (preparando || Guardando || Environment.TickCount - noAntesDe < 0) return;
                 Empezar(o);
             }
@@ -194,13 +194,13 @@ namespace Exe
                 {
                     var tr = v.Escribir(ts, hasta, cuanto) ?? throw new Exception("no había nada grabado.");
                     var a = new int[(int)((tr.b - tr.a) * GrabaSonido.Hz) * 2]; so?.Sumar(a, tr.a); mi?.Sumar(a, tr.a); Wav(wav, a);
-                    var (cod, err) = Correr(new[] { "-y", "-hide_banner", "-loglevel", "error", "-nostdin", "-i", ts, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", parte }, 60000);
+                    var (cod, err) = Unir(ts, wav, parte);
                     if (cod != 0 || !File.Exists(parte)) throw new Exception("el motor de vídeos ha fallado. " + err);
                     if (File.Exists(sal)) sal = Path.Combine(Carpeta, nombre + " (2).mp4");
                     File.Move(parte, sal);
                     Mini(sal);
                 });
-                Hecho(sal, Medio.Info(sal).Dur); return sal;
+                var du = Medio.Info(sal).Dur; MomentoSuyo(sal, du); Luces.Reaccion(Color.FromArgb(0, 255, 0)); Hecho(sal, du); return sal;
             }
             catch (Exception ex) { App.Log("clips guardar", ex); Decir("No se ha guardado el clip", ex.Message, null, true); return null; }
             finally { foreach (var f in new[] { ts, wav, parte }) try { if (f != null) File.Delete(f); } catch { } Guardando = false; Lista(); }
@@ -235,10 +235,12 @@ namespace Exe
                 f.Write(b);
             }
         }
-        static (int cod, string err) Correr(IEnumerable<string> a, int ms)
+        static (int cod, string err) Unir(string ts, string wav, string sal) => Correr(new[] { "-y", "-hide_banner", "-loglevel", "error", "-nostdin", "-i", ts, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", sal }, 60000);
+        static (int cod, string err) Correr(IEnumerable<string> a, int ms, bool suave = false)
         {
             using (var p = Process.Start(new ProcessStartInfo(Motor.Ff, Util.Args(a)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true }))
             {
+                if (suave) try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
                 var e = p.StandardError.ReadToEndAsync(); if (!p.WaitForExit(ms)) { try { p.Kill(); } catch { } return (-1, "ha tardado demasiado."); }
                 p.WaitForExit(); var t = e.Result.Trim(); return (p.ExitCode, t.Length > 200 ? t.Substring(t.Length - 200) : t);
             }

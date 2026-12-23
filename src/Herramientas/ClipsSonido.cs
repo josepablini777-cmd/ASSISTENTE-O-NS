@@ -105,6 +105,13 @@ namespace Exe
             }
         }
 
+        /// cuánto ha sonado entre a y b (segundos desde la hora base), en dB (-90 = nada)
+        public double Nivel(double a, double b)
+        {
+            double s = 0; int n = 0;
+            lock (anillo) for (long p = Math.Max((long)(a * Hz), Math.Max(0, sig - largo)), f = (long)(b * Hz); p < f; p += 2, n++) if (p < sig) { int k = (int)(p % largo) * 2; double x = (anillo[k] + anillo[k + 1]) / 65536.0; s += x * x; }
+            return n == 0 || s <= 0 ? -90 : Math.Max(-90, 10 * Math.Log10(s / n));
+        }
         static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
 
         [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Formato { public ushort Tag, Canales; public uint Hz, BytesSeg; public ushort Bloque, Bits, Extra; }

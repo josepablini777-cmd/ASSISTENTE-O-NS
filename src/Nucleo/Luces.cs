@@ -60,7 +60,16 @@ namespace Exe
         public static readonly Color ElArco = Color.FromArgb(0, 1, 2, 3);
         /// n colores repartidos por el arcoíris (0..1)
         internal static Color DeArco(double p) { double h = (p % 1 + 1) % 1 * 6; int f = (int)(255 * (h - Math.Floor(h))); switch ((int)h) { case 0: return Color.FromArgb(255, f, 0); case 1: return Color.FromArgb(255 - f, 255, 0); case 2: return Color.FromArgb(0, 255, f); case 3: return Color.FromArgb(0, 255 - f, 255); case 4: return Color.FromArgb(f, 0, 255); default: return Color.FromArgb(255, 0, 255 - f); } }
-        public static Color Toca => App.Aj.LucesModo == "arco" ? ElArco : App.Aj.LucesModo == "fijo" ? DeHexa(App.Aj.LucesColor) : DeSkin();
+        public static Color Toca => toque ?? Suyo; static Color? toque; static int toqueEra; static System.Threading.Timer toqueFin;
+        /// las luces reaccionan a algo (un clip guardado, un juego gratis...): un color unos segundos y vuelta. Solo 2 envíos y como mucho una vez cada 10 s:
+        /// nada de parpadeos. Si la persona las tiene apagadas (negro), no se encienden
+        public static void Reaccion(Color c, int ms = 2500)
+        {
+            var a = App.Aj; var s = Suyo; if (!a.LucesActivo || !a.LucesReacciona || a.Epilepsia || s.A != 0 && s.R + s.G + s.B == 0 || toqueEra != 0 && unchecked(Environment.TickCount - toqueEra) < 10000) return;
+            if (s.A != 0 && Math.Abs(s.R - c.R) + Math.Abs(s.G - c.G) + Math.Abs(s.B - c.B) < 160) c = s.R + s.G + s.B > 600 ? Color.FromArgb(0, 80, 255) : Color.White;   // se parece al que ya hay: no se notaría
+            toqueEra = Environment.TickCount | 1; toque = c; Aplicar(); toqueFin?.Dispose(); toqueFin = new System.Threading.Timer(_ => { toque = null; try { var p = App.Panel; if (p != null && !p.IsDisposed && p.IsHandleCreated) p.BeginInvoke((Action)(() => Aplicar())); else Aplicar(); } catch (InvalidOperationException) { } }, null, ms, Timeout.Infinite);
+        }
+        static Color Suyo => App.Aj.LucesModo == "arco" ? ElArco : App.Aj.LucesModo == "fijo" ? DeHexa(App.Aj.LucesColor) : DeSkin();
 
         // ---------- qué aparatos sí ----------
         static HashSet<string> Conjunto(string t) => new HashSet<string>((t ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));

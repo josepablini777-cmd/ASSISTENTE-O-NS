@@ -598,6 +598,7 @@ namespace Exe
     {
         public static void Avisar(string normal)
         {
+            Luces.Reaccion(System.Drawing.Color.FromArgb(0, 255, 220));   // ha acabado una descarga, un trabajo del Taller...
             try
             {
                 // con el panel escondido: un globo junto al reloj (el personaje no está a la vista)

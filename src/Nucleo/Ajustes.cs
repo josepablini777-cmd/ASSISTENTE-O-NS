@@ -42,12 +42,12 @@ namespace Exe
         public bool SentadoAsoma = true;   // si una ventana ocupa su sitio, asoma la cabeza (si no, se esconde del todo)
         public bool SentadoHuye = false;   // asomado, se esconde si acercas el ratón (de serie no: no se podría coger)
         // clips (¡clipéalo!): apagado de serie; ClipSiempre = toda la pantalla, y no solo el juego; ClipCalidad = 720 / 1080 / original
-        public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G";
+        public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G"; public bool ClipResumen = false; public bool ClipVertical = true; public string ClipMusica = "";   // ClipMusica: "" = la de c00lgui, "no" = sin música, o un archivo
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
         public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
         // luces LED (Nucleo\Luces.cs): apagado de serie. LucesModo = "skin", "fijo" o "arco"; LucesNo = aparatos quitados; LucesSi = placa, RAM y gráfica marcadas a mano; LucesTecla = la luz del teclado va con Bloq Despl
-        public bool LucesActivo = false; public string LucesModo = "skin"; public string LucesColor = "FF0000"; public string LucesNo = ""; public string LucesSi = ""; public bool LucesTecla = false;
+        public bool LucesActivo = false; public string LucesModo = "skin"; public string LucesColor = "FF0000"; public string LucesNo = ""; public string LucesSi = ""; public bool LucesTecla = false; public bool LucesReacciona = true;
         public bool CharlaGuardar = false; // guardar en un documento lo hablado con SeaDrive y c00lgui (Nucleo\Apuntes.cs)
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 

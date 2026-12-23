@@ -135,7 +135,7 @@ El usuario pidió «cosas difíciles», las apuntó todas y eligió empezar por 
 |---|---|---|---|
 | G1 | ✅ **Hablar con los personajes (IA)**: escribirles o hablarles y que contesten como ellos; IA en el PC, gratis, sin internet; se apaga sola al jugar | 🔴 | – |
 | G2 | ✅ (SeaDrive y c00lgui, 23/12/2026: `Obedecer.cs`) **Que el personaje haga cosas por ti**: «baja esta canción, ponla de fondo y quítame los anuncios» y lo hace. Lo de borrar o instalar pregunta siempre antes. Es el #14 sin MCP: que la IA de G1 elija de la lista central de acciones | 🔴 | G1 + lista de acciones |
-| G3 | ⬜ **Resumen de tu partida**: al acabar de jugar busca los mejores momentos (gritos, tiros, subidas de sonido) y monta un vídeo con música y cortes, también en vertical para TikTok. Clips y el editor ya están | 🔴 | Clips + editor |
+| G3 | ✅ (23/12/2026: `ClipsResumen.cs`) **Resumen de tu partida**: al acabar de jugar busca los mejores momentos (gritos, tiros, subidas de sonido) y monta un vídeo con música y cortes, también en vertical para TikTok. Clips y el editor ya están | 🔴 | Clips + editor |
 | G4 | ⬜ **Crear tus propias skins**: dibujo o GIF, colores, frases y sonidos → skin nueva, para compartir con colegas. Hay que cambiar cómo se guardan las 40 sin romper ninguna (fase 0) | 🔴 | skins como datos |
 | G5 | ⬜ **Personajes vivos por el escritorio**: andan por encima de las ventanas, trepan, se caen, se pelean entre ellos. Hacen falta dibujos de cada personaje; empezar con uno o dos | 🔴 | #9 + dibujos |
 
@@ -322,3 +322,10 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ✅ Pantalla completa para verlo desde el móvil | 🟡 | hecho (22/12/2026): botón ⛶, F11 |
 | ✅ Luces LED del ratón y el teclado | 🟡 | hecho (23/12/2026): Ajustes > Luces. Teclados, ratones y cascos de más marcas con la extensión «Luces de más marcas» (OpenRGB escondido y con candado). Corsair (RAM) con iCUE; arcoíris. Falta: placa y gráfica sin OpenRGB (delicado) |
 | Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |
+| ✅ Luces que reaccionan (clip, resumen, descarga, juego gratis) | 🟢 | hecho (23/12/2026): `Luces.Reaccion` |
+| Modo partida: al abrir un juego se pone solo «no molestar», pausa torrents y cambia luces; al cerrarlo, todo vuelve | 🟡 | propuesta 23/12/2026 (`Clips.Jugando`) |
+| Tu mes en juegos (tipo Wrapped): horas por juego, clips, canción más oída; imagen para compartir | 🟡 | propuesta 23/12/2026 |
+| Una skin para cada juego (abres Minecraft y cambia sola) | 🟢 | propuesta 23/12/2026 |
+| El personaje comenta tu partida al acabar (IA, con los momentos del resumen) | 🟡 | propuesta 23/12/2026 |
+| El personaje de la barra se asusta si gritas y celebra los clips | 🟢 | propuesta 23/12/2026 (`Oido`, `Avisar`) |
+| Editar como meme: zooms, sonidos y subtítulos solos en los subidones | 🔴 | propuesta 23/12/2026 (editor + `Oido`) |

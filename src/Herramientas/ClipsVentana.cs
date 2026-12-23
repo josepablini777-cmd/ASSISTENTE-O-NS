@@ -13,9 +13,9 @@ namespace Exe
 {
     public static partial class Clips
     {
-        const int CW = 640, CH = 740, YO = 156, YL = 362;
+        const int CW = 640, CH = 740, YO = 156, YL = 400;
         public static Form Ventana; static bool saliendo, cogiendo;
-        static System.Windows.Forms.Panel lista; static Button bActivar, bYa, bTecla; static readonly List<(Button b, Func<bool> si)> marcas = new List<(Button, Func<bool>)>();
+        static System.Windows.Forms.Panel lista; static Button bActivar, bYa, bTecla, bMusica; static readonly List<(Button b, Func<bool> si)> marcas = new List<(Button, Func<bool>)>();
         static string estado = ""; static bool estadoMal; static int estadoHasta; static string confirmar = ""; static int nLista;
         static readonly Color Claro = Color.FromArgb(225, 225, 225), Verde = Color.FromArgb(70, 220, 110), Rojo = Color.FromArgb(255, 120, 110);
         static Color Gris => VentanaHerr.Gris;
@@ -46,6 +46,11 @@ namespace Exe
                 .Concat(new[] { 30, 60 }.Select(q => (q + " FPS", 80, (Func<bool>)(() => App.Aj.ClipFps == q), (Action)(() => App.Aj.ClipFps = q), (string)null))).ToArray());
             Fila(("TAMBIÉN MI MICRO", 170, () => App.Aj.ClipMicro, () => App.Aj.ClipMicro = !App.Aj.ClipMicro, "Mete tu voz en el clip, con el micro que tengas puesto en Windows."),
                  ("ABRIR EN EL EDITOR", 180, () => App.Aj.ClipAbrir, () => App.Aj.ClipAbrir = !App.Aj.ClipAbrir, "Al guardar un clip se abre en el editor. Si estás jugando, espera a que cierres el juego."));
+            // el resumen de la partida (ClipsResumen.cs): no hace falta empezar a grabar de nuevo
+            void Res(string t, int px, int w, Func<bool> si, Action pon, string ayuda) { var b = HBoton.Nuevo(t, px, y, w, 30, () => { pon(); App.Aj.Guardar(); Refrescar(); }, 8.5); marcas.Add((b, si)); f.Controls.Add(b); var tip = new ToolTip(); tip.SetToolTip(b, ayuda); f.Disposed += (s, e) => tip.Dispose(); }
+            Res("AL ACABAR DE JUGAR", 130, 170, () => App.Aj.ClipResumen, () => App.Aj.ClipResumen = !App.Aj.ClipResumen, "Mientras juegas guardo los mejores momentos (gritos, tiros, subidones) y, al cerrar el juego, te monto un vídeo.");
+            Res("TAMBIÉN DE PIE", 308, 130, () => App.Aj.ClipVertical, () => App.Aj.ClipVertical = !App.Aj.ClipVertical, "Otro vídeo igual en vertical, para TikTok, Shorts o Reels.");
+            bMusica = HBoton.Nuevo("", 446, y, 178, 30, () => MenuMusica(), 8.5); f.Controls.Add(bMusica); y += 38;
             bTecla = HBoton.Nuevo("", 130, y, 230, 30, () => { cogiendo = !cogiendo; f.Tag = cogiendo ? "tecla" : null; PonerTecla(!cogiendo && App.Aj.ClipActivo); Refrescar(); }, 8.5); f.Controls.Add(bTecla);
             f.KeyDown += (s, e) =>
             {
@@ -66,8 +71,17 @@ namespace Exe
             if (Ventana == null || Ventana.IsDisposed) return; var aj = App.Aj;
             bActivar.Text = Problema.StartsWith("Falta") ? "INSTALAR MOTOR" : aj.ClipActivo ? "✔ CLIPS ACTIVADOS" : "ACTIVAR CLIPS"; HBoton.Marcar(bActivar, aj.ClipActivo);
             bYa.Text = "¡CLIPÉALO!  (" + aj.ClipTecla + ")"; HBoton.Marcar(bYa, false, !aj.ClipActivo);
+            bMusica.Text = "MÚSICA: " + (aj.ClipMusica == "no" ? "NO" : aj.ClipMusica == "" ? "C00LGUI" : "LA TUYA");
             foreach (var (b, si) in marcas) HBoton.Marcar(b, si());
             bTecla.Text = cogiendo ? "PULSA LA TECLA NUEVA… (Esc = no)" : aj.ClipTecla; HBoton.Marcar(bTecla, cogiendo); Ventana.Invalidate();
+        }
+
+        static void MenuMusica()
+        {
+            var m = new ContextMenuStrip(); void P(string t, bool si, Action a) { var i = new ToolStripMenuItem(t) { Checked = si }; i.Click += (s, e) => { a(); App.Aj.Guardar(); Refrescar(); }; m.Items.Add(i); } var aj = App.Aj; bool tuya = aj.ClipMusica != "" && aj.ClipMusica != "no";
+            P("La que hago yo (no te la quitan de TikTok)", aj.ClipMusica == "", () => aj.ClipMusica = "");
+            P(tuya ? "La tuya: " + Path.GetFileName(aj.ClipMusica) + "…" : "Elegir una canción tuya…", tuya, () => { using (var d = new OpenFileDialog { Title = "Música para el resumen", Filter = "Música|*.mp3;*.m4a;*.wav;*.flac;*.ogg;*.opus;*.aac|Todo|*.*" }) if (d.ShowDialog(Ventana) == DialogResult.OK) aj.ClipMusica = d.FileName; });
+            P("Sin música", aj.ClipMusica == "no", () => aj.ClipMusica = "no"); m.Closed += (s, e) => m.BeginInvoke((Action)m.Dispose); m.Show(bMusica, new Point(0, bMusica.Height));
         }
 
         static void Pintar(Graphics g)
@@ -81,13 +95,15 @@ namespace Exe
                 else if (Grabando) { a = "● Recordando: " + QueGraba; b = $"Los últimos {Math.Min(aj.ClipSeg, (int)Segundos)} s, en la memoria ({Memoria >> 20} MB). Comprime: {ConQue}."; c = ve; }
                 else if (preparando || video != null) { a = "Preparándome…"; b = "Un par de segundos."; }
                 else { a = "Esperando a que juegues"; b = "Abre un juego. Si no lo reconozco, ponlo a pantalla completa o elige SIEMPRE."; }
+                if (aj.ClipActivo && aj.ClipResumen && Problema == "") { if (aj.ClipSiempre) b += " El resumen solo va con SOLO JUGANDO."; else if (Grabando) b += $" Momentos buenos: {Momentos}."; }
+                if (Montando) { a = "Montando el resumen de tu partida…"; b = "Te aviso cuando esté. Puedes seguir usando el PC."; c = ve; }
                 if (Guardando) { a = "Guardando el clip…"; b = "Un momento."; }
                 else if (estado != "" && Environment.TickCount - estadoHasta < 0) { a = estado; b = ""; c = estadoMal ? ro : ve; }
                 g.DrawString(a, b == "" ? fe : ff, c, new RectangleF(16, 106, CW - 32, b == "" ? 38 : 18), sf); g.DrawString(b, fp, gr, new RectangleF(16, 126, CW - 32, 30), sf);
-                int y = YO + 8; foreach (var t in new[] { "CUÁNDO", "LOS ÚLTIMOS", "CALIDAD", "EXTRAS", "LA TECLA" }) { g.DrawString(t, fe, ac, 16, y); y += 38; }
+                int y = YO + 8; foreach (var t in new[] { "CUÁNDO", "LOS ÚLTIMOS", "CALIDAD", "EXTRAS", "RESUMEN", "LA TECLA" }) { g.DrawString(t, fe, ac, 16, y); y += 38; }
                 if (aj.ClipActivo && !cogiendo && !Prueba && !TeclaPuesta) g.DrawString("⚠ Otro programa ya usa esa tecla.", fp, ro, 370, y - 37); else g.DrawString("Púlsalo y pulsa la que quieras.", fp, gr, 370, y - 37);
                 using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, YL - 8, CW - 12, YL - 8); g.DrawLine(pen, 12, CH - 30, CW - 12, CH - 30); }
-                g.DrawString($"TUS CLIPS ({nLista})", ff, ac, 16, YL + 6); g.DrawString("No se escribe nada en el disco hasta que pulsas la tecla. Se guardan en Vídeos\\Clips c00lgui.", fp, gr, 16, CH - 23);
+                g.DrawString($"TUS CLIPS ({nLista})", ff, ac, 16, YL + 6); g.DrawString((aj.ClipResumen ? "Para el resumen guardo hasta 10 momentos cortos, y luego los borro." : "No se escribe nada en el disco hasta que pulsas la tecla.") + " Todo va a Vídeos\\Clips c00lgui.", fp, gr, 16, CH - 23);
             }
         }
 
