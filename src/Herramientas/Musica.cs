@@ -788,7 +788,7 @@ namespace Exe
 
         public static void Mostrar()
         {
-            if (Vivo) { v.Show(); v.Activate(); Escanear(); Estado(); return; }
+            if (Vivo) { v.Show(); v.Activate(); if (modoYt && YtV == null) Modo(true); Ahorro.Ya(); Escanear(); Estado(); return; }
             var f = new Form
             {
                 Text = "c00lgui music play3r", FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,

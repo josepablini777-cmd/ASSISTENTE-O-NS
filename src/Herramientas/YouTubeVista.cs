@@ -53,7 +53,7 @@ namespace Exe
             var s = c.Settings;
             s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.IsPasswordAutosaveEnabled = false;
             s.IsGeneralAutofillEnabled = false; s.IsSwipeNavigationEnabled = false; s.AreBrowserAcceleratorKeysEnabled = true;
-            c.IsMuted = YouTube.Mudo;
+            c.IsMuted = YouTube.Mudo || EmpezarMudo;
             scriptId = await c.AddScriptToExecuteOnDocumentCreatedAsync(YouTube.Script(App.Aj.YtH264));
             if (extra != null) await c.AddScriptToExecuteOnDocumentCreatedAsync(extra);
             foreach (var f in YouTube.Cortar) c.AddWebResourceRequestedFilter(f, CoreWebView2WebResourceContext.All);
@@ -129,10 +129,10 @@ namespace Exe
         }
 
         // ---------- lo que piden los botones ----------
-        public void Ir(string url) { if (C != null) C.Navigate(url); }
+        public void Ir(string url) { Despertar(); if (C != null) C.Navigate(url); }
         public void Atras() { if (C != null && C.CanGoBack) C.GoBack(); }
         public void Adelante() { if (C != null && C.CanGoForward) C.GoForward(); }
-        public void Recargar() => C?.Reload();
+        public void Recargar() { Despertar(); C?.Reload(); }
         public bool PuedeAtras => C != null && C.CanGoBack;
         public bool PuedeAdelante => C != null && C.CanGoForward;
         public string Titulo => C?.DocumentTitle ?? "";
@@ -140,10 +140,35 @@ namespace Exe
         public bool Mudo { set { if (C != null) C.IsMuted = value; } }
         public void Salir_PantallaCompleta() { _ = Js("if(document.fullscreenElement)document.exitFullscreen()"); }
 
+        public bool EmpezarMudo;
+        public bool SinSonido { set { if (C != null) C.IsMuted = value || YouTube.Mudo; } }
+        /// ¿suena algo ahora mismo?
+        public async Task<bool> Suena() => Nivel < 2 && await Js("[].some.call(document.querySelectorAll('video,audio'),function(v){return !v.paused&&!v.ended})") == "true";
+
+        // ---------- ahorrar (lo decide Nucleo\Ahorro.cs): 0 normal, 1 poca memoria, 2 dormida ----------
+        public int Nivel { get; private set; }
+        // el control no deja decir «no se ve» cuando lo que se esconde es su ventana: hay que ir a su CoreWebView2Controller
+        CoreWebView2Controller Mando { get { try { return typeof(WebView2).GetField("_coreWebView2Controller", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(Wv) as CoreWebView2Controller; } catch { return null; } } }
+        bool oculta;
+        public async Task Ahorrar(int n, bool ocultar)
+        {
+            var c = C; if (c == null || n == Nivel && ocultar == oculta) return;
+            if (n == 0) { Despertar(); return; }
+            Nivel = n; oculta = ocultar; var m = Mando; if (m != null) m.IsVisible = !ocultar;
+            c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
+            if (n == 2 && ocultar && m != null) await c.TrySuspendAsync();   // si no puede, se queda con poca memoria
+        }
+        public bool Dormida => C != null && C.IsSuspended;
+        public void Despertar()
+        {
+            var c = C; if (c == null || Nivel == 0 && !oculta) return; Nivel = 0; oculta = false;
+            var m = Mando; if (m != null) m.IsVisible = true; if (c.IsSuspended) c.Resume(); c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
+        }
+
         /// minimizado: menos memoria (y pausa el vídeo si el ajuste lo pide)
         public void Minimizado(bool si)
         {
-            var c = C; if (c == null) return;
+            var c = C; if (c == null) return; if (!si) Despertar(); Ahorro.Ya();
             try { c.MemoryUsageTargetLevel = si ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal; } catch { }
             if (si && App.Aj.YtPausar) _ = Js("(function(){var v=document.querySelector('video');if(v)v.pause();})()");
         }

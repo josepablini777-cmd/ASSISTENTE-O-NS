@@ -26,7 +26,7 @@ namespace Exe
         {
             var wv = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = padre.BackColor }; wvc = wv; padre.Controls.Add(wv); origen = new Uri(url).GetLeftPart(UriPartial.Authority) + "/";
             var env = await CoreWebView2Environment.CreateAsync(null, datos, new CoreWebView2EnvironmentOptions(Args + (mudo ? " --use-fake-device-for-media-stream" : "")));
-            await wv.EnsureCoreWebView2Async(env); var c = wv.CoreWebView2; var s = c.Settings;
+            env0 = env; await wv.EnsureCoreWebView2Async(env); var c = wv.CoreWebView2; var s = c.Settings;
             s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.AreDefaultContextMenusEnabled = false; s.AreBrowserAcceleratorKeysEnabled = false; s.IsZoomControlEnabled = false; s.IsSwipeNavigationEnabled = false; s.IsPinchZoomEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsPasswordAutosaveEnabled = false;
             s.IsNonClientRegionSupportEnabled = true;   // arrastrar la ventana por la cabecera de la página
             c.IsMuted = mudo;
@@ -49,6 +49,7 @@ namespace Exe
         public Task<string> Js(string codigo) => C.ExecuteScriptAsync(codigo);
         public async Task Foto(string ruta) { using (var s = File.Create(ruta)) await C.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, s); }
         public Task<string> Cdp(string metodo, string json) => C.CallDevToolsProtocolMethodAsync(metodo, json);
+        CoreWebView2Environment env0; public int[] Procesos() { try { return env0.GetProcessInfos().Select(p => p.ProcessId).ToArray(); } catch { return new int[0]; } }
         public void Cerrar() { Listo = false; wvc?.Dispose(); wvc = null; }
     }
 }

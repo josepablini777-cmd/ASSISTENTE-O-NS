@@ -33,6 +33,7 @@ namespace Exe
         // también se cambian desde Ajustes > Voz y YouTube
         public static void PonerUblock(bool si) { App.Aj.YtUblock = si; App.Aj.Guardar(); if (Vista != null) _ = Vista.UBlockSiNo(si); }
         public static void PonerLigero(bool si) { App.Aj.YtH264 = si; App.Aj.Guardar(); if (Vista != null) _ = Vista.CambiarScript(); }
+        public static bool Ocupada => trabajandoUb;
         public static string Estado = "";        // línea de uBlock (bajando, actualizado, error...)
         public static string Problema = "";      // si no se puede abrir (faltan cosas): se dibuja en medio
         static Control cuerpo;
@@ -111,7 +112,7 @@ namespace Exe
             {
                 if (!string.IsNullOrEmpty(url) && Vista != null && Vista.Listo) Vista.Ir(url);
                 if (Ventana.WindowState == FormWindowState.Minimized) Ventana.WindowState = FormWindowState.Normal;
-                Ventana.Show(); Ventana.Activate(); return;
+                Ventana.Show(); Ventana.Activate(); Ahorro.Ya(); return;
             }
             Tema.Recolorear();
             Problema = ""; Estado = "";
@@ -234,7 +235,7 @@ namespace Exe
             var v = new YtVista();
             v.Cambio += () => { try { Ventana?.BeginInvoke((Action)Repintar); } catch { } };
             v.PantallaCompleta += si => Seguro(() => PantallaCompleta(si));
-            Vista = v;
+            Vista = v; Ahorro.Empezar();
             await v.Iniciar(cuerpo, Path.Combine(Dir, "datos"), url, ub, ub == null ? null : Path.GetFileName(ub));
             if (AyudaVisible) ayuda.BringToFront();   // la ayuda, siempre encima del vídeo
         }

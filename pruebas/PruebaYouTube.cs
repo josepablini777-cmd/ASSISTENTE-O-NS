@@ -93,14 +93,14 @@ namespace Exe.Pruebas
                 L("WebView2 Runtime: " + YouTube.Runtime());
 
                 // ===== los botones del panel =====
-                var nombres = p.Grid.Controls.OfType<Button>().Where(x => x.Tag is BotonDef).Select(x => ((BotonDef)x.Tag).Nombre).ToList();
+                var nombres = Botones.Cargar().Select(x => x.Nombre).ToList();
                 Ok(nombres.Contains("Browser integrado") && nombres.Contains("Anti-anuncios PC") && !nombres.Contains("Sin anuncios"), "el panel tiene «Browser integrado» y «Anti-anuncios PC»: " + string.Join(", ", nombres.Take(10)));
                 using (var b = new Bitmap(p.Width, p.Height)) { p.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "0_panel.png")); }
                 // un botones.txt viejo: se renombra y se añade el nuevo (una sola vez)
                 File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Sin anuncios | c00lgui:dns", "Mío | notepad.exe" });
                 App.Aj.BotonesV = 0;
                 var lb = Botones.Cargar();
-                Ok(string.Join("|", lb.Select(x => x.Nombre)) == "YouTube|Browser integrado|Anti-anuncios PC|Comandos de voz|Mío" && App.Aj.BotonesV == 2, "botones.txt viejo: " + string.Join(" | ", lb.Select(x => x.Nombre)));
+                Ok(new[] { "YouTube", "Browser integrado", "Anti-anuncios PC", "Comandos de voz", "Mío" }.All(n => lb.Count(x => x.Nombre == n) == 1) && !lb.Any(x => x.Nombre == "Sin anuncios") && App.Aj.BotonesV >= 6, "botones.txt viejo: " + string.Join(" | ", lb.Select(x => x.Nombre)));
                 File.WriteAllLines(Path.Combine(App.Raiz, "botones.txt"), new[] { "YouTube | https://www.youtube.com", "Mío | notepad.exe" });
                 Ok(Botones.Cargar().Count == 2, "si luego lo quita, no vuelve a salir");
                 File.Delete(Path.Combine(App.Raiz, "botones.txt"));

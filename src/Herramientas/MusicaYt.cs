@@ -42,6 +42,9 @@ namespace Exe
         internal static readonly List<Bajada> Bajando = new List<Bajada>();
         internal static readonly HashSet<string> YtBajadas = new HashSet<string>();
         internal static bool ModoYt => modoYt;
+        internal static bool YtOcupada => ytArrancando || ytCallar;
+        // al cerrarla para ahorrar: qué sonaba y por dónde iba. ytCallar = al volver se abre muda y en pausa
+        internal static string YtVolver; internal static double YtSegundo; static bool ytCallar;
         internal static bool SonandoLocal => sonando;
         static readonly Timer ytTimer = new Timer { Interval = 1000 };
         static readonly Timer visTimer = new Timer { Interval = 60 };
@@ -126,7 +129,7 @@ namespace Exe
                 else YtV?.Control?.Focus();
             }
             else ytTimer.Stop();
-            Estado(); RepintarYt();
+            Estado(); RepintarYt(); Ahorro.Ya();
         }
 
         internal static void BuscarYt(string t)
@@ -175,8 +178,22 @@ namespace Exe
             var w = new YtVista();
             w.Cambio += () => { try { if (Vivo) v.BeginInvoke((Action)RepintarYt); } catch { } };
             w.Mensaje += m => { try { if (Vivo) v.BeginInvoke((Action)(() => YtMensaje(m))); } catch { } };
-            YtV = w;
-            await w.Iniciar(ytCaja, Path.Combine(YouTube.Dir, "datos"), YtInicio, ub, ub == null ? null : Path.GetFileName(ub), Extra);
+            YtV = w; Ahorro.Empezar(); var url = YtVolver ?? YtInicio; YtVolver = null; ytCallar = w.EmpezarMudo = IdDe(url) != "";
+            if (ytCallar) _ = Task.Delay(25000).ContinueWith(t => { if (YtV == w && ytCallar) { ytCallar = false; w.SinSonido = false; } }, TaskScheduler.FromCurrentSynchronizationContext());   // por si no llega a sonar nunca
+            await w.Iniciar(ytCaja, Path.Combine(YouTube.Dir, "datos"), url, ub, ub == null ? null : Path.GetFileName(ub), Extra);
+        }
+        /// la cierra del todo recordando la canción (la próxima vez sale en pausa y por donde iba). bajar = si se está viendo, vuelve a MI MÚSICA
+        internal static async void YtSoltar(bool yo = false)
+        {
+            var w = YtV; if (w == null) return;
+            try
+            {
+                w.Despertar(); double s = 0; var r = await w.Js("(function(){var v=document.querySelector('video');return v?v.currentTime:0})()"); double.TryParse(r, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s);
+                if (YtV != w || !yo && await w.Suena()) return; var d = w.Direccion; var id = YtAhora.Id;
+                YtVolver = IdDe(d) != "" ? d : id != "" ? "https://music.youtube.com/watch?v=" + id : d.StartsWith(YtInicio) ? d : null; YtSegundo = s;
+            }
+            catch (Exception ex) { App.Log("Musica.YtSoltar", ex); }
+            CerrarYt(); if (yo && modoYt && Vivo && v.Visible) Modo(false); RepintarYt();
         }
         static void CerrarYt()
         {
@@ -189,6 +206,11 @@ namespace Exe
 
         static void YtMensaje(string m)
         {
+            if (ytCallar && m == "mus:play")
+            {
+                ytCallar = false; var w = YtV; if (w == null) return;
+                _ = w.Js("(function(){var v=document.querySelector('video');if(v){v.pause();v.currentTime=" + YtSegundo.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "}})()").ContinueWith(t => Task.Delay(400).ContinueWith(x => w.SinSonido = false, TaskScheduler.FromCurrentSynchronizationContext()), TaskScheduler.FromCurrentSynchronizationContext()); return;
+            }
             if (m == "mus:play") SuenaYt(true);
             else if (m == "mus:pausa") SuenaYt(false);
         }
@@ -214,7 +236,7 @@ namespace Exe
 
         static async Task Preguntar()
         {
-            if (ytPreguntando || YtV == null || !YtV.Listo) return;
+            if (ytPreguntando || YtV == null || !YtV.Listo || YtV.Nivel == 2) return;
             ytPreguntando = true;
             try
             {

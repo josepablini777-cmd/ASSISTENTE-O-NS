@@ -45,6 +45,7 @@ namespace Exe
 
         // ---------- encender y apagar ----------
         public static void AlArrancar() { try { if (App.Aj.ClipActivo) Encender(); } catch (Exception ex) { App.Log("clips arrancar", ex); } }
+        public static int Pid => video?.Pid ?? 0;
         public static void Activar(bool si)
         {
             App.Aj.ClipActivo = si; App.Aj.Guardar(); fallos = 0; noAntesDe = Environment.TickCount; Problema = "";

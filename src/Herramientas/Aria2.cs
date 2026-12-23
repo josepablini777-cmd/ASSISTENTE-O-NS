@@ -80,11 +80,14 @@ namespace Exe
         static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) }, lento = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };   // lento = añadir y parar: hay que esperar la respuesta
         static readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         public static bool Vivo { get { try { return proc != null && !proc.HasExited; } catch { return false; } } }
+        public static int Pid { get { try { return Vivo ? proc.Id : 0; } catch { return 0; } } }
+        static Task cierre; public static Task Apagar() => cierre = Task.Run(() => Parar());
         public static string Problema = "";
 
         /// arranca aria2 (si no lo está ya). Las opciones de compartir y límite van con los ajustes de ahora.
         public static bool Arrancar()
         {
+            var ci = cierre; if (ci != null && !ci.IsCompleted) ci.Wait(10000);   // se estaba cerrando por no hacer nada
             if (Vivo) return true;
             if (!Hay) { Problema = "falta el motor de torrents"; return false; }
             try
@@ -164,12 +167,12 @@ namespace Exe
         {
             var p = new List<object> { "token:" + clave }; p.AddRange(args);
             var cuerpo = json.Serialize(new Dictionary<string, object> { ["jsonrpc"] = "2.0", ["id"] = "c", ["method"] = "aria2." + metodo, ["params"] = p });
-            Exception ultimo = null;
+            Exception ultimo = null; int pu = puerto;   // el de esta clave: si se reinicia a medias, no se mezclan
             for (int i = 0; i < 25; i++)   // recién arrancado tarda un poco en escuchar
             {
                 try
                 {
-                    using (var r = await (metodo.StartsWith("tell") || metodo.StartsWith("get") ? http : lento).PostAsync($"http://127.0.0.1:{puerto}/jsonrpc", new StringContent(cuerpo, Encoding.UTF8, "application/json")))
+                    using (var r = await (metodo.StartsWith("tell") || metodo.StartsWith("get") ? http : lento).PostAsync($"http://127.0.0.1:{pu}/jsonrpc", new StringContent(cuerpo, Encoding.UTF8, "application/json")))
                     {
                         var txt = await r.Content.ReadAsStringAsync();
                         var d = json.Deserialize<Dictionary<string, object>>(txt);
@@ -177,7 +180,7 @@ namespace Exe
                         return d.TryGetValue("result", out var res) ? res : null;
                     }
                 }
-                catch (HttpRequestException ex) { ultimo = ex; if (!Vivo) break; await Task.Delay(200); }
+                catch (HttpRequestException ex) { ultimo = ex; if (!Vivo || pu != puerto) break; await Task.Delay(200); }
             }
             throw ultimo ?? new InvalidOperationException("el motor no contesta");
         }

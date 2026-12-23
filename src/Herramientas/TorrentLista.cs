@@ -316,6 +316,7 @@ namespace Exe
                 Ocupado = false;
                 foreach (var f in Fichas.Where(x => x.Gid != null && !x.Empezando).ToList())
                     if (por.TryGetValue(f.Gid, out var d)) await Una(f, d); else if (!f.Acabado) f.Gid = null; else { f.Gid = null; f.Comparte = false; }
+                ocioso = HayTrabajo || Fichas.Any(x => x.Empezando) ? 0 : ocioso + 1; if (ocioso > OciosoMax) { ocioso = 0; await Aria2.Apagar(); foreach (var f in Fichas) f.Gid = null; return; }
                 if (vueltas % 5 == 0) await Sitio(); if (vueltas % 20 == 0 && Fichas.Any(f => f.Activo)) Guardar();
                 if (App.Aj.TorDespierto && Fichas.Any(f => f.Estado == "bajando" && f.Vel > 0)) SetThreadExecutionState(1);   // que el PC no se duerma a medias
             }
@@ -323,6 +324,9 @@ namespace Exe
             catch (Exception ex) { App.Log("torrents", ex); }
             finally { pidiendo = false; }
         }
+        public static int OciosoMax = 180; static int ocioso;   // segundos sin nada que hacer antes de cerrar el motor
+        /// de «Qué gasta»: pausa lo que baja, deja de compartir y cierra el motor
+        public static async Task PararTodo() { foreach (var f in Fichas.ToList()) try { await Pausar(f); } catch (Exception ex) { App.Log("torrent parar todo", ex); } await Aria2.Apagar(); }
         static async Task Una(FichaTor f, Dictionary<string, object> d)
         {
             string S(string k) => d.TryGetValue(k, out var v) ? v?.ToString() ?? "" : ""; long N(string k) => long.TryParse(S(k), out var n) ? n : 0; var st = S("status");

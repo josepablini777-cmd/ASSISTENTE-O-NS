@@ -97,7 +97,7 @@ namespace Exe.Pruebas
             foreach (var s in new[] { "c00lgui", "SeaDrive", "Static Miku", "Mikaela", "Angela" })
             {
                 VentanaAjustes.CerrarAjustes(); VentanaAjustes.VDes?.Close(); await Skin(s); VentanaAjustes.Mostrar("panel"); a = VentanaAjustes.VAj; await Task.Delay(200);
-                foreach (var pg in s == "c00lgui" || s == "SeaDrive" ? new[] { "panel", "personaje", "sonido", "barra", "voz", "inicio", "descargas", "ayuda" } : new[] { "panel", "voz" }) { VentanaAjustes.IrA(pg); Foto(a, "b_" + s + "_" + pg); }
+                foreach (var pg in s == "c00lgui" || s == "SeaDrive" ? new[] { "panel", "personaje", "sonido", "barra", "voz", "inicio", "descargas", "gasta", "ayuda" } : new[] { "panel", "voz" }) { VentanaAjustes.IrA(pg); Foto(a, "b_" + s + "_" + pg); }
                 VentanaAjustes.MostrarDescargas(); await Task.Delay(700); Foto(VentanaAjustes.VDes, "b_" + s + "_zdescargas");
             }
         }

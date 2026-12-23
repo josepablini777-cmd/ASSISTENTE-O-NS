@@ -173,7 +173,7 @@ namespace Exe
         public double Fps, Duracion;
         public string Fallo = "";        // si ffmpeg se ha cerrado solo
         public bool Grande;              // abierto al tamaño de la pantalla (el de la vista previa es pequeño)
-        Process ff;
+        Process ff; public int Pid { get { try { return ff != null && !ff.HasExited ? ff.Id : 0; } catch { return 0; } } }
         Thread hilo;
         Bitmap frente, detras;
         readonly object cerrojo = new object();

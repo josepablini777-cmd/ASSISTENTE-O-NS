@@ -25,7 +25,7 @@ namespace Exe
         static readonly (string clave, string nombre, Action hacer)[] Secciones =
         {
             ("panel", "Panel", PagPanel), ("personaje", "Personaje", PagPersonaje), ("sonido", "Sonido", PagSonido), ("barra", "Barra de tareas", PagBarra),
-            ("voz", "Voz y YouTube", PagVoz), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("ayuda", "Ayuda", PagAyuda),
+            ("voz", "Voz y YouTube", PagVoz), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
         };
         static readonly Dictionary<string, System.Windows.Forms.Panel> paginas = new Dictionary<string, System.Windows.Forms.Panel>();
         static readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
@@ -167,6 +167,35 @@ namespace Exe
             Action leer = () => { if (seccion == "descargas") foreach (var (e, l) in filas) { var (t, c) = TextoEstado(e); if (l.Text != t) l.Text = t; l.ForeColor = c; } };
             leer(); releer.Add(leer); ajY += 6;
             Botones2(("Abrir Descargas", MostrarDescargas));
+        }
+        // qué gasta cada parte (Nucleo\Ahorro.cs), con un botón para cerrarla. Solo se mira con la sección a la vista
+        static void PagGasta()
+        {
+            Casilla("Ahorrar memoria", "AhorroMemoria", "Las webs gastan menos si no las ves. Lo que suena no se corta", Ahorro.Ya);
+            ajY += 4; var filas = new List<(Label n, Label t, Button b)>(); var partes = new List<Ahorro.Parte>(); Label total = null;
+            for (int i = 0; i < 8; i++)
+            {
+                int k = i; var n = new Label { Location = new Point(16, ajY + 3), Size = new Size(130, 20), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5), UseMnemonic = false }; var t = new Label { Location = new Point(148, ajY + 4), Size = new Size(186, 20), AutoEllipsis = true, UseMnemonic = false };
+                var b = HBoton.Nuevo("", PagW - 16 - 84, ajY, 84, 26, () => { if (k < partes.Count && partes[k].Hacer != null) { AvisoAj(partes[k].Nombre + ": hecho."); partes[k].Hacer(); } }, 8); b.Visible = false; b.TabStop = true;
+                pag.Controls.AddRange(new Control[] { n, t, b }); filas.Add((n, t, b)); ajY += 33;
+            }
+            total = Poner(new Label { Size = new Size(PagW - 32, 22), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5, FontStyle.Bold), Text = "Mirando…" }, 24);
+            bool ocupado = false; int hecho = 0;
+            releer.Add(async () =>
+            {
+                if (seccion != "gasta" || ocupado || hecho != 0 && unchecked(Environment.TickCount - hecho) < 1800) return; ocupado = true;
+                try
+                {
+                    var l = await Ahorro.Partes(); hecho = Environment.TickCount | 1; if (total.IsDisposed) return; partes = l;
+                    for (int i = 0; i < filas.Count && i < l.Count; i++)
+                    {
+                        var (n, t, b) = filas[i]; var p = l[i]; n.Text = p.Nombre; t.Text = !p.Abierta ? "cerrado" : p.MB > 0 ? $"{p.MB:N0} MB · {p.Cpu:0.0} %" + (p.Estado != "" ? " · " + p.Estado : "") : p.Estado; t.ForeColor = !p.Abierta ? Mando.Gris : p.MB > 400 ? Amarillo : p.Estado == "dormido" || p.Estado == "ahorrando" ? Verde : Color.White;
+                        bool ver = p.Abierta && p.Boton != null; if (b.Visible != ver) b.Visible = ver; if (ver && b.Text != p.Boton) b.Text = p.Boton;
+                    }
+                    total.Text = $"En total: {l.Sum(x => x.MB):N0} MB de memoria y {l.Sum(x => x.Cpu):0.0} % del procesador";
+                }
+                catch (Exception ex) { App.Log("ajustes qué gasta", ex); } finally { ocupado = false; }
+            });
         }
         static void PagAyuda()
         {

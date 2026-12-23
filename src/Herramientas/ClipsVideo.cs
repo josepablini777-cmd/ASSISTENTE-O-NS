@@ -100,6 +100,7 @@ namespace Exe
         double ultimo = -1; long sumaPts, ptsAntes = -1; byte[] pat, pmt;
         public readonly int Empezo = Environment.TickCount;
         public bool Vivo => !parado && hilo.IsAlive;
+        public int Pid { get { try { return Vivo && !proc.HasExited ? proc.Id : 0; } catch { return 0; } } }
         public string Error => error;
         public double Ultimo { get { lock (trozos) return ultimo; } }
         public double Ahora => (GrabaSonido.Ahora100() - Q0) / 1e7;
