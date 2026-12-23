@@ -199,6 +199,8 @@ namespace Exe
         }
         static void PagAyuda()
         {
+            Casilla("Avisarme cuando haya versión nueva", "ActAviso", "Tienes la " + EstaVersion.Num + ". Nunca se actualiza sin que tú lo digas");
+            Botones2(("Buscar actualizaciones", Actualizar.Mostrar));
             Nota("La guía la cuenta el panda rojo: qué hace cada parte del panel, en un minuto.", 34);
             Botones2(("Guía del panda", () => { VAj.Close(); App.Panel.AbrirGuia(); }), ("Tutorial", () => MostrarTutorial()));
             Nota("Si algo se ha quedado raro, esto pone todos los ajustes de esta ventana como venían. No toca tus botones, tus skins ni tus archivos.", 34);

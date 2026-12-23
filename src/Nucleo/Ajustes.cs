@@ -45,6 +45,7 @@ namespace Exe
         public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G";
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
+        public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");

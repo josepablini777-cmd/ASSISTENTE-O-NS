@@ -177,6 +177,7 @@ namespace Exe
             m.Items.Add("Escuchar una orden de voz (" + Voz.Tecla + ")", null, (s, e) => Seguro(Voz.Escuchar));
             m.Items.Add("Comandos de voz…", null, (s, e) => Seguro(VozVentana.Mostrar));
             m.Items.Add(new ToolStripSeparator());
+            var act = new ToolStripMenuItem("Buscar actualizaciones", null, (s, e) => Seguro(Actualizar.Mostrar)); m.Items.Add(act); m.Opening += (s, e) => act.Text = Actualizar.HayNueva ? "¡Hay versión nueva: " + Actualizar.Ultima.Num + "!" : "Buscar actualizaciones";
             m.Items.Add("Salir", null, (s, e) => App.Panel?.Salir());
             ni.ContextMenuStrip = m;
             ni.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) App.Panel?.Reaparecer(); };

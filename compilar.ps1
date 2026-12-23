@@ -2,7 +2,7 @@
 # Uso:  powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1                        -> EXE.exe
 #       ... -File compilar.ps1 -Salida pruebas\bin\Prueba.exe -Extra pruebas\PruebaX.cs -Main Exe.Pruebas.PruebaX
 #   -Extra: archivos .cs de más (pruebas); -Main: clase con el Main que manda (si hay dos Main); -Consola: exe con consola.
-param([string]$Salida = 'EXE.exe', [string[]]$Extra = @(), [string]$Main = '', [switch]$Consola)
+param([string]$Salida = 'EXE.exe', [string[]]$Extra = @(), [string]$Main = '', [switch]$Consola, [string]$Version = '')
 $ErrorActionPreference = 'Stop'
 $R = $PSScriptRoot
 # 1) el compilador: el kit oficial de .NET si está; si no, el Roslyn que trae Unity 2021+
@@ -29,6 +29,7 @@ $dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem', 'System.
 # el navegador mini de YouTube (WebView2 de Microsoft): sus DLL van junto a EXE.exe y solo se cargan al abrirlo
 $dlls += @('Microsoft.Web.WebView2.Core', 'Microsoft.Web.WebView2.WinForms') | ForEach-Object { "$R\$_.dll" }
 $fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { (Resolve-Path $_).Path })
+if ($Version) { $vf = Join-Path $env:TEMP "exe_version_$PID.cs"; [IO.File]::WriteAllText($vf, "namespace Exe { public static class EstaVersion { public const string Num = `"$Version`"; } }"); $fuentes = @($fuentes | Where-Object { $_ -notlike "*\Nucleo\Version.cs" }) + $vf }   # solo pruebas: como si fuera otra versión
 $out = $(if ([IO.Path]::IsPathRooted($Salida)) { $Salida } else { Join-Path $R $Salida })
 [void](New-Item -ItemType Directory -Force (Split-Path $out))
 $args2 = @('-nologo', '-nostdlib+', "-target:$(if ($Consola) { 'exe' } else { 'winexe' })", '-langversion:9', '-optimize+', '-debug:portable', '-utf8output', '-nowarn:1701,1702,8632',
@@ -41,7 +42,7 @@ $rsp = Join-Path $env:TEMP "exe_csc_$PID.rsp"
 [IO.File]::WriteAllLines($rsp, @($args2 + $fuentes | ForEach-Object { '"' + $_ + '"' }))
 $sw = [Diagnostics.Stopwatch]::StartNew()
 & $csc[0] $csc[1] -noconfig "@$rsp"
-$cod = $LASTEXITCODE; Remove-Item $rsp -ErrorAction SilentlyContinue
+$cod = $LASTEXITCODE; Remove-Item $rsp -ErrorAction SilentlyContinue; if ($Version) { Remove-Item $vf -ErrorAction SilentlyContinue }
 if ($cod -ne 0) { Write-Host "FALLO al compilar ($cod)"; exit $cod }
 # las DLL de WebView2 tienen que estar junto al .exe (las pruebas van en otra carpeta)
 $dest = Split-Path $out

@@ -14,11 +14,12 @@ namespace Exe
         [STAThread]
         public static void Main(string[] args)
         {
+            if (Cambiazo.AlEmpezar(args)) return;   // es el ayudante de una actualización, o hay que arreglar una que se cortó
             // solo uno abierto: si ya está (por ejemplo escondido junto al reloj), se enseña ese y este se cierra
             if (!Bandeja.SoyElPrimero()) return;
             Iniciar();
             var p = App.Panel = new VentanaPanel();
-            Bandeja.Crear();
+            Bandeja.Crear(!Cambiazo.Prueba);
             // --segundo-plano = al encender el ordenador: solo el icono junto al reloj, sin aviso ni intro
             if (Array.IndexOf(args, "--segundo-plano") >= 0) p.EsconderAlArrancar(); else p.Show();
             Escritorio.AlArrancar();   // si había un fondo animado puesto, vuelve
@@ -27,8 +28,9 @@ namespace Exe
             Voz.Arrancar();            // Ctrl+Alt+V (y la palabra mágica si está puesta)
             Clips.AlArrancar();        // si los clips están activados, empieza a mirar si juegas
             JuegosGratis.AlArrancar(); // mira si regalan juegos (al minuto y cada 6 horas)
+            Actualizar.AlArrancar();   // dice que ha abierto bien (si se acaba de actualizar) y mira si hay versión nueva
             var ctx = new ApplicationContext();
-            p.FormClosed += (s, e) => { Voz.Parar(); try { Clips.CerrarTodo(); JuegosGratis.CerrarTodo(); } catch (Exception ex) { App.Log("clips salir", ex); } try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };
+            p.FormClosed += (s, e) => { try { Cambiazo.Confirmar(); } catch (Exception ex) { App.Log("confirmar al salir", ex); } Voz.Parar(); try { Clips.CerrarTodo(); JuegosGratis.CerrarTodo(); } catch (Exception ex) { App.Log("clips salir", ex); } try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };
             Application.Run(ctx);
         }
 
