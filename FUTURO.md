@@ -329,3 +329,9 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | El personaje comenta tu partida al acabar (IA, con los momentos del resumen) | 🟡 | propuesta 23/12/2026 |
 | El personaje de la barra se asusta si gritas y celebra los clips | 🟢 | propuesta 23/12/2026 (`Oido`, `Avisar`) |
 | Editar como meme: zooms, sonidos y subtítulos solos en los subidones | 🔴 | propuesta 23/12/2026 (editor + `Oido`) |
+| Copia de tus partidas guardadas (saves) antes y después de jugar, y volver atrás | 🟡 | propuesta 23/12/2026; Ludusavi (código abierto, 19.000 juegos) como extensión; ojo con el disco |
+| ¿Por qué me va lag?: tu wifi, tu internet o el servidor, en cristiano | 🟡 | propuesta 23/12/2026; ping al router y fuera, también con la línea cargada |
+| Detector de timos «prueba mi juego» (Discord): avisar al bajar un .exe raro | 🟡 | propuesta 23/12/2026; Escáner + vigilar Descargas. Nunca prometer que algo es seguro |
+| Revisión del PC para jugar: Hz, RAM lenta (EXPO/XMP), cosas que arrancan solas | 🟢 | propuesta 23/12/2026; solo mira y explica |
+| Que nadie toque mi micro ni mis cascos: fijar volumen y aparato | 🟢 | propuesta 23/12/2026 |
+| Ventanas en su sitio al despertar el monitor | 🟢 | propuesta 23/12/2026; sirve con 2 pantallas |
