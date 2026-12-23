@@ -25,7 +25,7 @@ namespace Exe
         static readonly (string clave, string nombre, Action hacer)[] Secciones =
         {
             ("panel", "Panel", PagPanel), ("personaje", "Personaje", PagPersonaje), ("sonido", "Sonido", PagSonido), ("barra", "Barra de tareas", PagBarra),
-            ("voz", "Voz y YouTube", PagVoz), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
+            ("voz", "Voz y YouTube", PagVoz), ("luces", "Luces", PagLuces), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
         };
         static readonly Dictionary<string, System.Windows.Forms.Panel> paginas = new Dictionary<string, System.Windows.Forms.Panel>();
         static readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
@@ -50,7 +50,7 @@ namespace Exe
             foreach (var (clave, nombre, hacer) in Secciones)
             {
                 var cl = clave;
-                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 40, () => IrA(cl), 9.5); b.TabStop = true; ny += 48;
+                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 36, () => IrA(cl), 9.5); b.TabStop = true; ny += 43;
                 nav[clave] = b; f.Controls.Add(b);
                 pag = new System.Windows.Forms.Panel { Location = new Point(PagX, 12), Size = new Size(PagW, PagH), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10), Visible = false };
                 paginas[clave] = pag; f.Controls.Add(pag); ajY = 12;
@@ -144,6 +144,67 @@ namespace Exe
             Casilla("Usar también uBlock en el Browser", "YtUblock", "La protección principal contra los anuncios", () => YouTube.PonerUblock(App.Aj.YtUblock));
             Casilla("Vídeo ligero, para PCs viejos o portátiles", "YtH264", "El PC trabaja menos. Máximo 1080p", () => YouTube.PonerLigero(App.Aj.YtH264));
             Casilla("Pausar el vídeo al minimizar el Browser", "YtPausar", "Sin esto, sigue sonando");
+        }
+        // luces LED (Nucleo\Luces.cs): el color, los aparatos encontrados y el teclado que solo se enciende y se apaga
+        static void PagLuces()
+        {
+            Casilla("Cambiar las luces LED", "LucesActivo", "Ratón, teclado y lo que haya. Al quitarlo, van solas otra vez", () => Luces.Aplicar());
+            Elegir("Color", "LucesModo", new[] { "El de la skin", "Uno fijo" }, new object[] { "skin", "fijo" }, () => Luces.Aplicar());
+            var cs = Luces.Colores; int w = 34; var bolas = new List<(Button b, string h)>();
+            for (int i = 0; i < cs.Length; i++)
+            {
+                var c = cs[i]; var h = Luces.Hexa(c.color);
+                var b = new Button { Location = new Point(16 + i * (w + 7), ajY), Size = new Size(w, 24), FlatStyle = FlatStyle.Flat, BackColor = c.color, Cursor = Cursors.Hand, AccessibleName = c.nombre, Tag = "luz " + c.nombre };
+                b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = c.color; b.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 100);
+                b.Click += (s, e) => Seguro(() => { App.Aj.LucesModo = "fijo"; App.Aj.LucesColor = h; App.Aj.Guardar(); Luces.Aplicar(); AvisoAj((c.nombre == "negro" ? "Luces apagadas" : "Color: " + c.nombre) + (App.Aj.LucesActivo ? "." : ". Activa las luces, arriba, para verlo.")); foreach (var r in releer) r(); });
+                pag.Controls.Add(b); bolas.Add((b, h));
+            }
+            ajY += 32; var estado = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Mando.Gris, UseMnemonic = false, AutoEllipsis = true }, 22);
+            var caja = Poner(new System.Windows.Forms.Panel { Size = new Size(PagW - 32, 114), AutoScroll = true, BackColor = pag.BackColor, Tag = "aparatos" }, 120);
+            Botones2(("Buscar otra vez", () => { Luces.BuscarOtraVez(); AvisoAj("Buscando..."); }), ("Mi teclado no sale...", MostrarTeclado));
+            List<Luces.Luz> vista = null;
+            Action leer = () =>
+            {
+                foreach (var (b, h) in bolas) b.FlatAppearance.BorderSize = App.Aj.LucesModo == "fijo" && App.Aj.LucesColor == h ? 3 : 1;
+                foreach (var (b, h) in bolas) b.FlatAppearance.BorderColor = b.FlatAppearance.BorderSize == 3 ? h == "FFFFFF" ? Color.FromArgb(120, 120, 130) : Color.White : Color.FromArgb(90, 90, 100);
+                if (seccion != "luces") return; if (!Luces.Buscado && !Luces.Buscando) Luces.BuscarOtraVez();
+                var l = Luces.Lista; estado.Text = Luces.Buscando ? "Buscando aparatos con luces..." : l.Count == 0 ? App.Aj.LucesTecla ? "Tu teclado: la luz se enciende y se apaga (sin colores)." : "No he encontrado ninguno que sepa manejar." : "Lo que he encontrado:";
+                if (Luces.Buscando || l == vista) { foreach (Control c in caja.Controls) if (c is Interruptor it && c.Tag is Luces.Luz x && it.Checked != Luces.Usa(x)) it.Checked = Luces.Usa(x); return; }
+                vista = l; foreach (var c in caja.Controls.Cast<Control>().ToList()) c.Dispose(); int y = 0; float K = caja.Width / (float)(PagW - 32);
+                foreach (var x in l)
+                {
+                    var it = new Interruptor { Text = x.Nombre, Tag = x, Checked = Luces.Usa(x), Explica = (x.Tipo != "" ? char.ToUpper(x.Tipo[0]) + x.Tipo.Substring(1) : "Aparato") + (x.Via == "directo" || x.Via == "prueba" ? "" : ", por " + x.Via) + (x.Delicada ? ". Delicado: solo si quieres" : ""), Location = new Point(0, (int)(y * K)), Size = new Size((int)((PagW - 54) * K), (int)(38 * K)) };
+                    it.CheckedChanged += (s, e) => Seguro(() => { if (it.Checked != Luces.Usa(x)) Luces.Usar(x, it.Checked); }); caja.Controls.Add(it); y += 40;
+                }
+            };
+            leer(); releer.Add(leer); deSerie.Add(() => { App.Aj.LucesNo = App.Aj.LucesSi = ""; App.Aj.LucesTecla = false; App.Aj.LucesColor = "FF0000"; App.Aj.Guardar(); Luces.Aplicar(); });
+        }
+        /// el teclado que no sale solo: probar si su luz va con la tecla Bloq Despl, y qué más se puede hacer
+        public static Form VTec;
+        static void MostrarTeclado()
+        {
+            if (VTec != null && !VTec.IsDisposed) { VentanaHerr.AlaVista(VTec); VTec.Activate(); return; }
+            var f = Nueva("Mi teclado", 440, 318); f.Owner = VAj; VTec = f;
+            var gris = Mando.Gris; var hoja = new System.Windows.Forms.Panel { Location = new Point(12, 6), Size = new Size(416, 254), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10) };
+            void T(string t, int y, int h, bool titulo = false) => hoja.Controls.Add(new Label { Text = t, Location = new Point(10, y - 6), Size = new Size(398, h), ForeColor = titulo ? Color.White : gris, Font = G.Fnt("Segoe UI", titulo ? 10 : 9, titulo ? FontStyle.Bold : FontStyle.Regular), UseMnemonic = false });
+            T("1. ¿Se enciende y se apaga?", 12, 22, true);
+            T("En muchos teclados baratos los colores son fijos, y la luz se maneja con la tecla Bloq Despl (Scroll Lock). Pulsa PROBAR y míralo: la cambio cuatro veces, despacio.", 36, 50);
+            var res = new Label { Location = new Point(10, 128), Size = new Size(398, 22), ForeColor = Amarillo, UseMnemonic = false };
+            Button bp = null, bs = null, bn = null; Timer r = null; bool antes = false; int paso = 0;
+            bp = HBoton.Nuevo("PROBAR", 10, 86, 120, 32, () =>
+            {
+                if (r != null) return; antes = Luces.BloqPuesto; paso = 0; bs.Visible = bn.Visible = false; r = new Timer { Interval = 1500 }; Action uno = () => { Luces.BloqPuesto = paso % 2 == 0 ? !antes : antes; res.Text = "Mira el teclado... " + (paso + 1) + " de 4"; paso++; };
+                r.Tick += (s, e) => Seguro(() => { if (paso < 4) { uno(); return; } r.Dispose(); r = null; res.Text = "¿Ha cambiado la luz del teclado?"; bs.Visible = bn.Visible = true; }); uno(); r.Start();
+            }, 10);
+            bs = HBoton.Nuevo("SÍ, CAMBIA", 142, 86, 120, 32, () => { App.Aj.LucesTecla = true; App.Aj.LucesActivo = true; App.Aj.Guardar(); Luces.Aplicar(true); res.Text = "Hecho: se enciende con las luces, y se apaga con el negro."; bs.Visible = bn.Visible = false; }, 10);
+            bn = HBoton.Nuevo("NO", 274, 86, 80, 32, () => { App.Aj.LucesTecla = false; App.Aj.Guardar(); Luces.Aplicar(); res.Text = "Entonces ese teclado no se maneja así. Mira el punto 2."; bs.Visible = bn.Visible = false; }, 10); bs.Visible = bn.Visible = false;
+            hoja.Controls.AddRange(new Control[] { bp, bs, bn, res }); f.Controls.Add(hoja);
+            T("2. Con OpenRGB", 166, 22, true);
+            T("Es un programa gratis que conoce muchísimos teclados. Si lo tienes abierto y con su servidor encendido (SDK Server > Start Server), aquí salen solos los que él conozca. Aviso: al abrirse toca también las luces de la placa base.", 190, 66);
+            f.Controls.Add(HBoton.Nuevo("Ver su web", 12, 270, 120, 32, () => { if (!Luces.DeVerdad) return; System.Diagnostics.Process.Start("https://openrgb.org"); }, 9));
+            f.Controls.Add(HBoton.Nuevo("Cerrar", 328, 270, 100, 32, () => f.Close()));
+            f.FormClosed += (s, e) => { if (r != null) { r.Dispose(); r = null; Luces.BloqPuesto = antes; } VTec = null; };
+            G.Escalar(f); Centrar(f, VAj); f.Show();
         }
         static void PagInicio()
         {

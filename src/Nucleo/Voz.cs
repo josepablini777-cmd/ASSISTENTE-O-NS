@@ -387,6 +387,13 @@ namespace Exe
             O("PC", "haz una captura", s => { try { System.Diagnostics.Process.Start("ms-screenclip:"); } catch (Exception ex) { App.Log("voz captura", ex); } }, "haz una captura", "captura de pantalla", "haz captura", "recorte de pantalla");
             O("PC", "abre el administrador de tareas", s => { try { System.Diagnostics.Process.Start("taskmgr.exe"); } catch (Exception ex) { App.Log("voz taskmgr", ex); } }, "abre el administrador de tareas", "administrador de tareas");
             O("Herramientas", null, s => YouTube.CerrarTodo(), "cierra el navegador", "cierra el browser", "cierra youtube");
+            // luces LED
+            async void Luz(string q) { try { var (bien, t) = await Luces.Pedir(q); Di(t + "."); VozAviso.Poner((bien ? "✔ " : "✖ ") + t, false); } catch (Exception ex) { App.Log("voz luces", ex); } }
+            O("Luces", "luces del color de la skin", s => Luz("skin"), "luces del color de la skin", "luces de la skin", "pon las luces de la skin", "luces a juego");
+            O("Luces", "deja las luces solas", s => Luz("suelta"), "deja las luces solas", "suelta las luces", "luces normales");
+            O("Luces", "pon las luces moradas» · «luces rojas", s => Luz("morado"), "luces moradas", "pon las luces moradas", "luces violetas", "pon las luces violetas", "luces lilas");
+            foreach (var (co, fem) in new[] { ("rojo", "rojas"), ("naranja", "naranjas"), ("amarillo", "amarillas"), ("verde", "verdes"), ("turquesa", "turquesas"), ("azul", "azules"), ("rosa", "rosas"), ("blanco", "blancas") }) O("Luces", null, s => Luz(co), "luces " + fem, "pon las luces " + fem, "luces en " + co);
+            O("Luces", "apaga las luces", s => Luz("negro"), "apaga las luces", "luces apagadas", "quita las luces");
             // skins
             O("Skins", "skin al azar", s =>
             {

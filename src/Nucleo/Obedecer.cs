@@ -29,7 +29,7 @@ namespace Exe
         /// hecho = se enseña con ✔ (o ✖) en la charla; nota = lo que se le cuenta a ella
         public class Hecho { public bool Bien = true; public string Texto = "", Nota = ""; }
 
-        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "algo_guay", "recordar_nombre", "olvidar_nombre", "no_puedo" };
+        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "luces", "algo_guay", "recordar_nombre", "olvidar_nombre", "no_puedo" };
         /// los dibujos del videoclip (skins\seadrive\howto). La nota del vídeo NO está a propósito.
         public static readonly (string id, string cuando, string que)[] Dibujos =
         {
@@ -53,6 +53,7 @@ a = lista de acciones, cada una con a (la acción) y q (el dato, o vacío). Haz 
 - descargar_musica (q), descargar_video (q), descargar_la_que_suena, youtube_buscar (q): solo si pide buscar o ver algo en YouTube
 - abrir (q = una de: " + string.Join(", ", Sitios.Select(x => x.id)) + @"): recortar vídeos = editor; virus = antivirus; qué ocupa el disco = disco; quitar anuncios = anuncios; juegos gratis = juegos
 - abrir_programa (q = nombre del programa o juego, o de cualquier cosa que no esté en la lista de abrir), cambiar_skin (q = el nombre del personaje, nunca otra palabra; coolkid y coolgui son personajes), clip = guardar lo que acaba de pasar jugando
+- luces: cambiar las luces LED del ratón, el teclado o el PC (q = el color; «skin» si las quiere a juego con el personaje; «negro» para apagarlas; «suelta» para que vayan solas)
 - algo_guay: pide que hagas algo guay, chulo o divertido, una sorpresa, un truco, o que hackees algo, sin decir qué
 - recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides
 - no_puedo: pide que borres, compres, instales, apagues el PC, mandes mensajes u otra cosa del PC que no está aquí
@@ -66,7 +67,7 @@ d: el dibujo que mejor pegue con lo que dice, o ""ninguno"" si ninguno pega de v
 Ejemplos:
 ""para la música"" -> musica_pausa. ""quita eso"" con música puesta -> musica_pausa.
 ""no pongas música, estoy estudiando"" -> nada. ""odio los anuncios de youtube"" -> nada. ""mi volumen de trabajo ha subido"" -> nada. ""pon una cara graciosa"" -> nada. ""qué música te gusta?"" -> nada. ""quién es Angela?"" -> nada. ""mi amiga se llama Ana"" -> nada. ""mándame un meme"" -> nada, y p true.
-""cambia a teto anda, que mola más"" -> cambiar_skin (teto). ""haz algo chulo"" -> algo_guay. ""qué guay"" -> nada.
+""cambia a teto anda, que mola más"" -> cambiar_skin (teto). ""pon las luces moradas"" -> luces (morado). ""haz algo chulo"" -> algo_guay. ""qué guay"" -> nada.
 Si hace un momento pidió la música «tema de sans de undertale», ""la de papyrus, no la de sans"" -> musica_poner (tema de papyrus de undertale).
 ""ponme green day y baja el volumen"" -> musica_poner (green day), volumen_bajar.";
 
@@ -98,7 +99,7 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
                 d.Mal = D.Get(j, "m") is bool m && m; d.Pide = D.Get(j, "p") is bool p && p; var di = D.Str(D.Get(j, "d")) ?? ""; if (Dibujos.Any(x => x.id == di)) d.Dibujo = di;
             }
             catch (Exception ex) when (!c.IsCancellationRequested) { App.Log("obedecer decidir", ex); }
-            if (d.Pide) d.Acciones.RemoveAll(x => x.accion == "no_puedo"); if (!Regex.IsMatch(dice, @"me llam|ll[aá]ma(me|rme)|mi nombre|\bsoy\b|\bdime\b|me dicen", RegexOptions.IgnoreCase)) d.Acciones.RemoveAll(x => x.accion == "recordar_nombre"); if (!VerRe.IsMatch(dice)) d.Acciones.RemoveAll(x => x.accion == "youtube_buscar"); if (d.Acciones.Count > 0) d.Mal = false;   // una orden no es estar mal (HacePoco ya mantiene el cuidado)
+            if (!Regex.IsMatch(dice, @"\b(luz|luces|leds?|rgb|teclado|rat[oó]n|perif[eé]ricos?)\b", RegexOptions.IgnoreCase)) d.Acciones.RemoveAll(x => x.accion == "luces"); if (d.Pide) d.Acciones.RemoveAll(x => x.accion == "no_puedo"); if (!Regex.IsMatch(dice, @"me llam|ll[aá]ma(me|rme)|mi nombre|\bsoy\b|\bdime\b|me dicen", RegexOptions.IgnoreCase)) d.Acciones.RemoveAll(x => x.accion == "recordar_nombre"); if (!VerRe.IsMatch(dice)) d.Acciones.RemoveAll(x => x.accion == "youtube_buscar"); if (d.Acciones.Count > 0) d.Mal = false;   // una orden no es estar mal (HacePoco ya mantiene el cuidado)
             if (Triste(dice) || Grave(dice)) d.Mal = true; if (d.Mal) { d.Dibujo = ""; d.Pide = false; } return d;
         }
 
@@ -114,6 +115,9 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
                 else if (a == "musica_poner" && q != "") l[i] = (a, Pedido.Corregir(q, dice));
             }
             if (!CambiaRe.IsMatch(dice) && Pedido.SkinSuelta(dice, antes) == null) l.RemoveAll(x => x.accion == "cambiar_skin");   // «coolkid mola más que tú» es una opinión
+            // claras y que a veces se le escapan (23/12/2026, al añadir las luces)
+            if (l.Count == 0 && Regex.IsMatch(dice, @"^\W*(oye )?(qu[ií]ta(me)?|bloquea(me)?) (los|estos|esos|todos los) anuncios", RegexOptions.IgnoreCase)) l.Add(("abrir", "anuncios"));
+            if (l.Count == 0 && Regex.IsMatch(dice, @"^\W*(oye )?(que (venga|salga|vuelva)|cambia a|trae a|llama a)\b", RegexOptions.IgnoreCase) && Pedido.SkinEn(dice) is string s4) l.Add(("cambiar_skin", s4));
             if (l.All(x => x.accion == "no_puedo" || x.accion == "youtube_buscar") && Pedido.SkinSuelta(dice, antes) is string s3) { l.Clear(); l.Add(("cambiar_skin", s3)); }
             if (l.Count == 0 && Pedido.Pedida != "" && Pedido.Corrige(dice) && Pedido.NoQuiere(dice).Length > 0) l.Add(("musica_poner", Pedido.Corregir("", dice))); evita = Pedido.Evitar(dice); noQuiere = Pedido.NoQuiere(dice);
         }
@@ -178,6 +182,7 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
                             var n = Voz.SkinDe(que); if (n == null) return No("No conozco la skin «" + que + "»"); if (n == App.Panel.SkinNombre) return Si("Ya está puesta " + n, "Te pide que te pongas tú, y ya estás.");
                             Luego(6000, () => App.Panel?.SkinDesdeBandeja(n)); return Si("Ahora viene " + n, "En unos segundos te vas y viene " + n + ". Despídete.");
                         }
+                    case "luces": { var (bien, t) = await Luces.Pedir(que); return bien ? Si(t, "Has cambiado las luces LED de su PC. " + t + ".") : No(t); }
                     case "algo_guay": return Hablar.Ventana?.Fiesta() ?? No("Ahora mismo no se me ocurre nada");
                     case "clip": if (!App.Aj.ClipActivo) return No("Los clips están apagados", "No has podido: los clips están apagados. Se encienden en el botón «Clips»."); return await Clips.Guardar() != null ? Si("Clip guardado") : No("No había nada que guardar");
                 }

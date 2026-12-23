@@ -320,4 +320,5 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ✅ Actualizarse solo desde GitHub (avisa y con un botón) | 🟡 | hecho (23/12/2026). Se podría mejorar: bajar solo lo que cambia, no los 260 MB |
 | ✅ Qué llena mi disco | 🟢 | hecho (23/12/2026): botón Mi disco |
 | ✅ Pantalla completa para verlo desde el móvil | 🟡 | hecho (22/12/2026): botón ⛶, F11 |
+| ✅ Luces LED del ratón y el teclado | 🟡 | hecho (23/12/2026): Ajustes > Luces. Falta: placa, RAM y gráfica sin OpenRGB (delicado) |
 | Copia de seguridad de los ajustes | 🟡 | ajustes, botones y archivadas en un archivo, para otro PC |

@@ -227,7 +227,7 @@ namespace Exe
             twTexto = ""; twPos = 0; Status.Text = ""; twBloqueo = 0;
             try { Es.Entrar(); } catch (Exception ex) { App.Log("Entrar " + SkinNombre, ex); }
             Invalidate();
-            Tema.Recolorear();
+            Tema.Recolorear(); Luces.Aplicar();   // las luces LED cambian con la skin (si están activadas)
             Sentado.Actualizar();   // el personaje de la barra cambia con la skin (o se va si la nueva no tiene)
         }
 
