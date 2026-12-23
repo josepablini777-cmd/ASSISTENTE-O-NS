@@ -77,6 +77,7 @@ namespace Exe
             var c = new Parte { Nombre = "Clips", Abierta = Clips.Pid != 0, Boton = "APAGAR", Hacer = () => Clips.Activar(false) }; if (Clips.Pid != 0) c.P.Add(Clips.Pid); l.Add(c);
             bool tra = TorrentLista.HayTrabajo; var t = new Parte { Nombre = "Torrents", Abierta = Aria2.Pid != 0, Boton = tra ? "PAUSAR" : "CERRAR", Hacer = () => _ = TorrentLista.PararTodo() }; if (Aria2.Pid != 0) t.P.Add(Aria2.Pid); l.Add(t);
             int pf = (Escritorio.Fuente as VideoFondo)?.Pid ?? 0; var fo = new Parte { Nombre = "Fondo animado", Abierta = Escritorio.Activo, Boton = "QUITAR", Estado = Escritorio.Activo && pf == 0 ? "sumado en el panel" : "", Hacer = () => Escritorio.Quitar() }; if (pf != 0) fo.P.Add(pf); l.Add(fo);
+            var ia = new Parte { Nombre = "IA de hablar", Abierta = Cerebro.Vivo, Boton = "DORMIR", Hacer = Cerebro.Parar }; if (Cerebro.Vivo) ia.P.Add(Cerebro.Pid); l.Add(ia);
             var ot = new Parte { Nombre = "Otros trabajos", Estado = "descargas, conversiones…" }; l.Add(ot);
             await Task.Run(() =>
             {

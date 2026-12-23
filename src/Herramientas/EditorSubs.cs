@@ -105,7 +105,7 @@ namespace Exe
             finally { Instalando = false; corta = null; c.Dispose(); }
         }
         // archivos grandes: a disco (.part), sigue por donde iba si se corta, y al final se comprueba la huella
-        static async Task Bajar(string url, string destino, long tam, string sha, Action<long> va, CancellationToken ct)
+        internal static async Task Bajar(string url, string destino, long tam, string sha, Action<long> va, CancellationToken ct)
         {
             System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var part = destino + ".part";
             for (int vez = 1; ; vez++)

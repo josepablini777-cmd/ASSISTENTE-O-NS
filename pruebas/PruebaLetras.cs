@@ -85,7 +85,7 @@ namespace Exe.Pruebas
         }
         static async Task Ventanas(VentanaPanel p)
         {
-            foreach (var q in new[] { "voz", "descargador", "musica", "taller", "fondos", "escaner", "dns", "youtube", "torrent", "drivers", "navegadores", "clips", "disco", "juegos" }) { try { Herramientas.Abrir(q, null); } catch (Exception ex) { L("no abre " + q + ": " + ex.Message); } await Task.Delay(150); }
+            foreach (var q in new[] { "voz", "descargador", "musica", "taller", "fondos", "escaner", "dns", "youtube", "torrent", "drivers", "navegadores", "clips", "disco", "hablar", "juegos" }) { try { Herramientas.Abrir(q, null); } catch (Exception ex) { L("no abre " + q + ": " + ex.Message); } await Task.Delay(150); }
             await Task.Delay(1500);
             foreach (var tam in new[] { 1.2, 1.0, 1.8 }) foreach (var n in new[] { "Static Miku", "c00lgui", "SeaDrive" })
             {

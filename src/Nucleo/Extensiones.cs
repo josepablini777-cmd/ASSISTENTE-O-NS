@@ -32,6 +32,7 @@ namespace Exe
             new Extension { Clave = "fondo", Nombre = "IA: quitar fondos", Para = "Para el Taller: quita el fondo de las fotos." },
             new Extension { Clave = "voz", Nombre = "IA: separar voces", Para = "Para el Editor: SIN VOZ y SOLO VOZ." },
             new Extension { Clave = "subs", Nombre = "IA: subtítulos", Para = "Para el Editor: escribe solo lo que se dice." },
+            new Extension { Clave = "charla", Nombre = "IA: hablar", Para = "Para hablar con los personajes (botón Hablar)." },
         };
         public static Extension De(string clave) => Todas.First(e => e.Clave == clave);
         /// algo ha cambiado (para repintar) / un mensaje para el usuario
@@ -44,11 +45,11 @@ namespace Exe
         static string FfDir => Path.Combine(Motor.Dir, "ffmpeg");
 
         // ================= qué hay =================
-        public static bool Lista(Extension e) => e.Clave == "motor" ? Descargador.LoQueFalta.Length == 0 : e.Clave == "torrent" ? Aria2.Hay : e.Clave == "7zip" ? Siete.Exe != "" : e.Clave == "subs" ? Subs.Lista : Taller.KitListo(e.Clave);
+        public static bool Lista(Extension e) => e.Clave == "motor" ? Descargador.LoQueFalta.Length == 0 : e.Clave == "torrent" ? Aria2.Hay : e.Clave == "7zip" ? Siete.Exe != "" : e.Clave == "subs" ? Subs.Lista : e.Clave == "charla" ? Cerebro.Lista : Taller.KitListo(e.Clave);
         /// hay algo suyo en herramientas\ (se puede borrar)
         public static bool Propia(Extension e) =>
             e.Clave == "motor" ? File.Exists(Motor.YtPropio) || File.Exists(Motor.DePropio) || Directory.Exists(FfDir)
-            : e.Clave == "torrent" ? Directory.Exists(Aria2.Dir) : e.Clave == "7zip" ? Directory.Exists(Siete.Dir) : e.Clave == "subs" ? Subs.HayAlgo
+            : e.Clave == "torrent" ? Directory.Exists(Aria2.Dir) : e.Clave == "7zip" ? Directory.Exists(Siete.Dir) : e.Clave == "subs" ? Subs.HayAlgo : e.Clave == "charla" ? Cerebro.HayAlgo
             : File.Exists(Path.Combine(IaDir, e.Clave + ".ok")) || Taller.KitModelos(e.Clave).Any(m => File.Exists(Path.Combine(IaDir, "modelos", m)) || File.Exists(Path.Combine(IaDir, "modelos", m + ".part")));
         static bool EsPropio(string ruta) => ruta.StartsWith(Motor.Dir, StringComparison.OrdinalIgnoreCase);
         /// lo que usa del PC en vez de lo del panel ("yt-dlp", "ffmpeg"...)
@@ -63,7 +64,7 @@ namespace Exe
             e.Clave == "motor" ? new[] { Motor.YtPropio, Motor.FfPropio, Motor.DePropio }.Any(p => Motor.Roto(p) && File.Exists(p))
             : e.Clave == "torrent" ? Motor.Roto(Aria2.Exe) && File.Exists(Aria2.Exe)
             : e.EsIa && File.Exists(Path.Combine(IaDir, e.Clave + ".ok")) && !Lista(e);
-        public static int Mb(Extension e) => e.Clave == "motor" ? (Lista(e) ? 153 : Descargador.MbQueFaltan) : e.Clave == "torrent" ? 3 : e.Clave == "7zip" ? Siete.Mb : e.Clave == "subs" ? Subs.Mb(Subs.Modelos[0]) : Taller.KitMb(e.Clave);
+        public static int Mb(Extension e) => e.Clave == "motor" ? (Lista(e) ? 153 : Descargador.MbQueFaltan) : e.Clave == "torrent" ? 3 : e.Clave == "7zip" ? Siete.Mb : e.Clave == "subs" ? Subs.Mb(Subs.Modelos[0]) : e.Clave == "charla" ? Cerebro.Mb : Taller.KitMb(e.Clave);
         /// carpeta de la IA sin ninguna IA dentro (una instalación cancelada): ocupa y no sirve
         public static bool HayRestosIa => Directory.Exists(IaDir) && !Todas.Any(e => e.EsIa && (Propia(e) || EnCurso(e) || cola.Contains(e.Clave)));
 
@@ -74,17 +75,17 @@ namespace Exe
         public static bool EnCola(Extension e) => cola.Contains(e.Clave);
         public static bool Trabajando => lanzada != null || cola.Count > 0;
         public static bool EnCurso(Extension e) =>
-            e.Clave == "motor" ? Descargador.Instalando || Descargador.Actualizando : e.Clave == "torrent" ? Aria2.Instalando : e.Clave == "7zip" ? Siete.Instalando : e.Clave == "subs" ? Subs.Instalando
+            e.Clave == "motor" ? Descargador.Instalando || Descargador.Actualizando : e.Clave == "torrent" ? Aria2.Instalando : e.Clave == "7zip" ? Siete.Instalando : e.Clave == "subs" ? Subs.Instalando : e.Clave == "charla" ? Cerebro.Instalando
             : Taller.InstalandoKit == e.Clave || e.Clave == "voz" && EdiIa.Instalando;
         /// 0..1, o -1 si no se sabe
-        public static double Avance(Extension e) => e.Clave == "motor" ? (Descargador.Actualizando ? -1 : Descargador.Avance) : e.Clave == "subs" ? Subs.Pct : e.EsIa && Taller.InstalandoKit == e.Clave ? Taller.AvanceKit : -1;
+        public static double Avance(Extension e) => e.Clave == "motor" ? (Descargador.Actualizando ? -1 : Descargador.Avance) : e.Clave == "subs" ? Subs.Pct : e.Clave == "charla" ? Cerebro.Pct : e.EsIa && Taller.InstalandoKit == e.Clave ? Taller.AvanceKit : -1;
         public static string Detalle(Extension e)
         {
-            string d = e.Clave == "motor" ? Descargador.Detalle : e.Clave == "subs" ? Subs.Detalle : e.EsIa ? (Taller.InstalandoKit == e.Clave ? Taller.DetalleKit : "La está instalando el Editor...") : "";
+            string d = e.Clave == "motor" ? Descargador.Detalle : e.Clave == "subs" ? Subs.Detalle : e.Clave == "charla" ? Cerebro.Detalle : e.EsIa ? (Taller.InstalandoKit == e.Clave ? Taller.DetalleKit : "La está instalando el Editor...") : "";
             if (d == "") d = "Bajando...";
             return char.ToUpper(d[0]) + d.Substring(1);
         }
-        public static bool SePuedeCancelar(Extension e) => EnCola(e) || e.Clave == "motor" && Descargador.Instalando || e.Clave == "subs" && Subs.Instalando || e.EsIa && Taller.InstalandoKit == e.Clave;
+        public static bool SePuedeCancelar(Extension e) => EnCola(e) || e.Clave == "motor" && Descargador.Instalando || e.Clave == "subs" && Subs.Instalando || e.Clave == "charla" && Cerebro.Instalando || e.EsIa && Taller.InstalandoKit == e.Clave;
         /// por qué no se puede empezar ahora mismo (null = se puede)
         public static string Espera(Extension e)
         {
@@ -96,6 +97,7 @@ namespace Exe
         public static string EnUso(Extension e)
         {
             if (EnCurso(e) || EnCola(e)) return "se está instalando";
+            if (e.Clave == "charla") return Cerebro.Pensando ? "te está contestando" : null;
             if (e.Clave == "torrent") return null;   // al borrar se para aria2 (guarda lo que va a medias)
             if (Taller.Trabajando) return "el Taller está trabajando";
             if (e.Clave == "7zip") return null;
@@ -110,7 +112,7 @@ namespace Exe
             if (EnCurso(e) || EnCola(e) || Lista(e)) { Cambia(); return; }
             e.Error = ""; cola.Add(e.Clave); Arrancar(); Tick();
         }
-        public static void InstalarTodo() { foreach (var e in Todas) if (!Lista(e) && !EnCurso(e) && !EnCola(e)) { e.Error = ""; cola.Add(e.Clave); } Arrancar(); Tick(); }
+        public static void InstalarTodo() { foreach (var e in Todas) if (e.Clave != "charla" && !Lista(e) && !EnCurso(e) && !EnCola(e)) { e.Error = ""; cola.Add(e.Clave); } Arrancar(); Tick(); }
         /// el yt-dlp nuevo (YouTube cambia a menudo y el viejo deja de bajar)
         public static void Actualizar(Extension e)
         {
@@ -123,7 +125,7 @@ namespace Exe
             if (cola.Remove(e.Clave)) { Di(e.Nombre + ": quitado de la cola."); Cambia(); return; }
             if (!SePuedeCancelar(e)) return;
             cancelada = true;
-            if (e.Clave == "motor") Descargador.CancelarInstalacion(); else if (e.Clave == "subs") Subs.Cancelar(); else Taller.CancelarKit();
+            if (e.Clave == "motor") Descargador.CancelarInstalacion(); else if (e.Clave == "subs") Subs.Cancelar(); else if (e.Clave == "charla") Cerebro.Cancelar(); else Taller.CancelarKit();
             Tick();
         }
         static void Arrancar()
@@ -149,7 +151,7 @@ namespace Exe
             try
             {
                 Directory.CreateDirectory(Motor.Dir);
-                long libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Motor.Dir))).AvailableFreeSpace, hace = (Mb(e) * 3L + 100) << 20;
+                long libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Motor.Dir))).AvailableFreeSpace, hace = (e.Clave == "charla" ? Mb(e) + 1024L : Mb(e) * 3L + 100) << 20;
                 if (libre < hace) { e.Error = $"No hay sitio en el disco: quedan {Util.Tam(libre)} y hacen falta unos {Util.Tam(hace)}."; return; }
             }
             catch (IOException ex) { e.Error = Red.Explicar(ex); return; }
@@ -160,12 +162,13 @@ namespace Exe
             else if (e.Clave == "torrent") { _ = Aria2.Instalar(null); }
             else if (e.Clave == "7zip") Siete.Instalar(null, null);
             else if (e.Clave == "subs") { _ = Subs.Instalar("buena"); }
+            else if (e.Clave == "charla") { _ = Cerebro.Instalar(); }
             else Taller.InstalarKit(e.Clave, false);
             Arrancar();
         }
         static void Acabada(Extension e)
         {
-            string mal = e.Clave == "motor" ? Descargador.UltimoError : e.Clave == "torrent" ? Aria2.UltimoError : e.Clave == "7zip" ? Siete.UltimoError : e.Clave == "subs" ? Subs.UltimoError : Taller.UltimoErrorKit;
+            string mal = e.Clave == "motor" ? Descargador.UltimoError : e.Clave == "torrent" ? Aria2.UltimoError : e.Clave == "7zip" ? Siete.UltimoError : e.Clave == "subs" ? Subs.UltimoError : e.Clave == "charla" ? Cerebro.UltimoError : Taller.UltimoErrorKit;
             if (cancelada) { e.Error = ""; Di(e.Nombre + ": cancelado."); }
             else if (mal == "" && Lista(e)) { e.Error = ""; Di(actualizando ? "yt-dlp está al día." : e.Nombre + ": listo, ya se puede usar."); if (!actualizando && Mensaje == null) Gratis.Avisar(e.Nombre + ": instalado."); }
             else e.Error = mal == "" ? "No se ha terminado de instalar. Prueba otra vez." : char.ToUpper(mal[0]) + mal.Substring(1);
@@ -184,6 +187,7 @@ namespace Exe
             else if (e.Clave == "torrent") { Aria2.Parar(); Fuera(Aria2.Dir, fallos); }
             else if (e.Clave == "7zip") Fuera(Siete.Dir, fallos);
             else if (e.Clave == "subs") Fuera(Subs.Dir, fallos);
+            else if (e.Clave == "charla") { Cerebro.Parar(); Fuera(Cerebro.Dir, fallos); }
             else
             {
                 Fuera(Path.Combine(IaDir, e.Clave + ".ok"), fallos);
@@ -229,7 +233,7 @@ namespace Exe
                 var r = new Dictionary<string, long>
                 {
                     ["motor"] = Tam(Path.Combine(dir, "yt-dlp.exe")) + Tam(Path.Combine(dir, "ffmpeg")) + Tam(Path.Combine(dir, "deno.exe")),
-                    ["torrent"] = Tam(Path.Combine(dir, "aria2")), ["7zip"] = Tam(Path.Combine(dir, "7zip")), ["subs"] = Tam(Path.Combine(dir, "subtitulos")),
+                    ["torrent"] = Tam(Path.Combine(dir, "aria2")), ["7zip"] = Tam(Path.Combine(dir, "7zip")), ["subs"] = Tam(Path.Combine(dir, "subtitulos")), ["charla"] = Tam(Path.Combine(dir, "charla")),
                 };
                 foreach (var kv in modelos) r[kv.Key] = kv.Value.Sum(m => Tam(Path.Combine(ia, "modelos", m)) + Tam(Path.Combine(ia, "modelos", m + ".part")));
                 r["python"] = Math.Max(0, Tam(ia) - modelos.Keys.Sum(k => r[k])); r["total"] = r.Values.Sum();
@@ -271,7 +275,7 @@ namespace Exe
         static string Version(string ruta) { lock (versiones) return ruta != "" && versiones.TryGetValue(Huella(ruta), out var v) ? v : ""; }
         public static string Versiones(Extension e)
         {
-            if (e.Clave == "subs") return Subs.Texto;
+            if (e.Clave == "subs") return Subs.Texto; if (e.Clave == "charla") return Cerebro.Texto;
             IEnumerable<(string, string)> l = e.Clave == "motor" ? new[] { ("yt-dlp", Motor.Yt), ("ffmpeg", Motor.Ff), ("deno", Motor.De) } : e.Clave == "torrent" ? new[] { ("aria2", Aria2.Hay ? Aria2.Exe : "") } : e.Clave == "7zip" ? new[] { ("7-Zip", Siete.Exe) } : new (string, string)[0];
             return string.Join("  ·  ", l.Select(x => (x.Item1, Version(x.Item2))).Where(x => x.Item2 != "").Select(x => x.Item1 + " " + x.Item2));
         }

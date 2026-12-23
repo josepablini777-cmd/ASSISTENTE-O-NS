@@ -114,7 +114,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 | 7 | ✅ Escáner de virus (Defender + VirusTotal por huella) | 🟡 | 6 (combo) |
 | 8 | ✅ DNS que bloquea anuncios (método A, con COMO ESTABA) | 🟡 | – |
 | 9 | ✅ Personaje sentado encima de la barra de tareas (SeaDrive y Static Miku; c00lgui espera el dibujo del artista) | 🟡 | 4 |
-| 10 | Hablar con los personajes con IA por API | 🟡 | – |
+| 10 | ✅ Hablar con los personajes con IA (hecho con IA local, 23/12/2026; falta la clave de API, si algún día se quiere) | 🟡 | – |
 | 11 | ✅ Comandos de voz | 🟡 | lista de acciones |
 
 ### Fase 3 · Difíciles
@@ -122,10 +122,22 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 | # | Idea | Dificultad | Depende de |
 |---|---|---|---|
 | 14 | La IA hace acciones en el panel (MCP) | 🔴 | 10 + lista de acciones |
-| 12 | IA local (sin internet) | 🔴 | 10 |
+| 12 | ✅ IA local (sin internet), hecha con el #10 | 🔴 | 10 |
 | 13 | Aprovechar la NPU | 🔴 | 11 o 12 |
 | 15 | Asset ripper | 🔴 | – |
 | 16 | SDK para modders (público, con documentación) | 🔴 | skins como datos |
+
+### Fase 4 · Las cinco grandes (apuntadas el 23/12/2026)
+
+El usuario pidió «cosas difíciles», las apuntó todas y eligió empezar por la 1. De una en una y solo cuando lo pida.
+
+| # | Idea | Dificultad | Depende de |
+|---|---|---|---|
+| G1 | ✅ **Hablar con los personajes (IA)**: escribirles o hablarles y que contesten como ellos; IA en el PC, gratis, sin internet; se apaga sola al jugar | 🔴 | – |
+| G2 | ⬜ **Que el personaje haga cosas por ti**: «baja esta canción, ponla de fondo y quítame los anuncios» y lo hace. Lo de borrar o instalar pregunta siempre antes. Es el #14 sin MCP: que la IA de G1 elija de la lista central de acciones | 🔴 | G1 + lista de acciones |
+| G3 | ⬜ **Resumen de tu partida**: al acabar de jugar busca los mejores momentos (gritos, tiros, subidas de sonido) y monta un vídeo con música y cortes, también en vertical para TikTok. Clips y el editor ya están | 🔴 | Clips + editor |
+| G4 | ⬜ **Crear tus propias skins**: dibujo o GIF, colores, frases y sonidos → skin nueva, para compartir con colegas. Hay que cambiar cómo se guardan las 40 sin romper ninguna (fase 0) | 🔴 | skins como datos |
+| G5 | ⬜ **Personajes vivos por el escritorio**: andan por encima de las ventanas, trepan, se caen, se pelean entre ellos. Hacen falta dibujos de cada personaje; empezar con uno o dos | 🔴 | #9 + dibujos |
 
 ### 1. Iniciar con Windows 🟢 (ya existe)
 - **Ya está hecho en la versión de PowerShell** (se pasa en la fase 0): ajuste `Inicio` en Ajustes, función `Iniciar-Con-Windows` (acceso directo `c00lgui.lnk` en la carpeta Inicio del usuario). Solo hay que pasarlo a C#.
@@ -213,7 +225,8 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 - Cada skin necesita un sprite "sentado" (o usar el normal recortado). Empezar con 2-3 skins.
 - Esconderse si hay un juego o vídeo a pantalla completa.
 
-### 10. Hablar con los personajes con IA 🟡
+### 10. Hablar con los personajes con IA 🟡 ✅ (23/12/2026, con IA local: `Nucleo\Cerebro.cs` + `Herramientas\Hablar.cs`)
+- ⬜ Mejorar a los personajes sin ficha en `lore\personajes\` (22 de 40 hablan solo a partir de sus frases): escribir su ficha es lo que más se nota.
 - **Decisión: tres formas, que elige el usuario en Ajustes:** (a) **clave de API**, (b) **IA local** (#12) y (c) **suscripción de Claude a través de MCP** (#14).
 - OJO con (c): una suscripción de Claude (Pro/Max) **no se puede usar como si fuera una clave de API** dentro de otro programa (no está permitido por las condiciones de Anthropic; revisarlas antes). La forma correcta es al revés: c00lgui ofrece un **servidor MCP** y el usuario lo conecta en **la app de Claude o Claude Code**, que sí usan su suscripción. Se habla en la app de Claude, y el personaje dice sus respuestas en el bocadillo del panel con la herramienta MCP `decir` (ver #14).
 - Con (a) y (b): cuadro de texto para hablar con el personaje activo. La IA responde **como ese personaje**: su ficha de `lore\personajes\` y sus frases del JSON van en las instrucciones.
@@ -226,7 +239,7 @@ Dificultad: 🟢 fácil · 🟡 medio · 🔴 difícil. Los números (#) son los
 - Opción mejor: Whisper (ya se usó faster-whisper para las voces de Painter) en el Python de `herramientas\ia`. Se activa con una tecla (pulsar para hablar), no escuchando siempre.
 - El personaje contesta a la orden con su frase.
 
-### 12. IA local (sin internet) 🔴
+### 12. IA local (sin internet) 🔴 ✅ (23/12/2026: llama.cpp + Gemma 4; no se enlaza a Ollama ni a LM Studio)
 - Como el 10, pero el "cerebro" corre en el PC: gratis y privado, pero pesa varios GB y necesita buena gráfica o mucha RAM.
 - **Decisión: la IA por defecto será una IA local básica, como extensión** (Ajustes → Descargas) o enlazando a un programa de IA local que el usuario ya tenga (Ollama o LM Studio).
 - "Básica" = un modelo pequeño (de los que caben en unos pocos GB), que funciona en casi cualquier PC aunque vaya más lento sin buena gráfica. Hablará peor que una IA grande, sobre todo haciendo de personaje en español: probar varios modelos pequeños y quedarse con el que mejor respete la ficha.

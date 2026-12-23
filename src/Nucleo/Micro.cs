@@ -69,6 +69,7 @@ namespace Exe
         public static float Nivel;               // 0..1, el último trozo
         public static bool Mudo;                 // solo ceros: Windows no deja (privacidad) o el micro está silenciado
         public static long Bytes;                // leídos desde que se abrió
+        public static event Action<byte[]> Llega;   // cada trozo de audio (lo usa Hablar.cs)
         public static Flujo Actual;              // lo que lee ahora el reconocimiento de voz (o null)
 
         /// true si el micro está abierto (o ya lo estaba)
@@ -184,7 +185,7 @@ namespace Exe
                     Mudo = ceros > 40;    // 2 s de ceros exactos
                     Bytes += n;
                     var f = Actual;
-                    if (f != null) { var c = new byte[n]; Buffer.BlockCopy(buf, 0, c, 0, n); f.Meter(c); }
+                    var lle = Llega; if (f != null || lle != null) { var c = new byte[n]; Buffer.BlockCopy(buf, 0, c, 0, n); f?.Meter(c); lle?.Invoke(c); }
                 }
                 w.dwBytesRecorded = 0; w.dwFlags &= ~WHDR_DONE;
                 Marshal.StructureToPtr(w, p, false);
