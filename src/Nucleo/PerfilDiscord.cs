@@ -23,7 +23,7 @@ namespace Exe
 {
     public static class PerfilDiscord
     {
-        public const string Frase = "join the revolution coolgui", Web = "https://discord.com/developers/applications";
+        public const string Frase = "join the revolution coolgui", Web = "https://discord.com/developers/applications", Boton = "Join the revolution", Descarga = "https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest";
         public static bool DeVerdad;
         static string Tubo => Environment.GetEnvironmentVariable("EXE_PERFIL_TUBO") ?? "";
         static bool Prueba => Tubo != "";
@@ -82,6 +82,8 @@ namespace Exe
             if (a != null) { ultima = a; ultimaVez = Environment.TickCount; }
             else if (App.Aj.PerfilMusica && ultima != null && unchecked(Environment.TickCount - ultimaVez) < 3000) return;
             else { ultima = null; a = new Acto { Clave = "", Ini = abierto, D = new Dictionary<string, object> { ["type"] = 0, ["details"] = Frase, ["status_display_type"] = 2, ["timestamps"] = new Dictionary<string, object> { ["start"] = abierto } } }; }
+            // el botón lleva a la descarga (enseña el usuario de GitHub del proyecto: el usuario dijo que sí el 24/12/2026)
+            if (App.Aj.PerfilBoton) { a.D["buttons"] = new object[] { new Dictionary<string, object> { ["label"] = Boton, ["url"] = Descarga } }; a.Clave += "|boton"; }
             quiero = a;
         }
         static Acto Cancion()
@@ -159,7 +161,7 @@ namespace Exe
                     }
                     if (!listo) { if (unchecked(Environment.TickCount - entro) > 15000) return false; continue; }
                     var q = quiero; if (q == null || Igual(q, puesto) || unchecked(Environment.TickCount - cuando) < Hueco) continue;
-                    var a = new Dictionary<string, object>(q.D); if (simple) { a.Remove("status_display_type"); a.Remove("assets"); }
+                    var a = new Dictionary<string, object>(q.D); if (simple) { a.Remove("status_display_type"); a.Remove("assets"); a.Remove("buttons"); }
                     puesto = q; cuando = Environment.TickCount;
                     await Manda(p, 1, new Dictionary<string, object> { ["cmd"] = "SET_ACTIVITY", ["nonce"] = Guid.NewGuid().ToString(), ["args"] = new Dictionary<string, object> { ["pid"] = Process.GetCurrentProcess().Id, ["activity"] = a } }, t);
                 }

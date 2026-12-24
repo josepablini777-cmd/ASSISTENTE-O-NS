@@ -85,9 +85,12 @@ namespace Exe.Pruebas
                     abierto = true; Ok(await Esperar(() => E() == "puesto"), "se abre Discord y se pone solo"); Ok(saludos.Last().Contains("\"v\":1") && saludos.Last().Contains(Bueno), "saludo: " + saludos.Last());
                     Ok(P().Count == 1 && P()[0].S("details") == F && P()[0].S("type") == "0", "sin música: la frase"); await Task.Delay(5000); Ok(P().Count == 1, "no se repite si no cambia nada"); Ok(pongs == 1, "contesta al ping");
                     if (Environment.GetEnvironmentVariable("EXE_PERFIL_PARTE") != "b") {
+                    // el botón de descarga
+                    string Bo(Puesto x) { var b = D.Dic(D.Arr(D.Get(x.A, "buttons")).FirstOrDefault()); return b == null ? "" : D.Str(D.Get(b, "label")) + " > " + D.Str(D.Get(b, "url")); }
+                    Ok(Bo(P()[0]) == "Join the revolution > https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest", "botón con la frase: " + Bo(P()[0])); Limpiar(); a.PerfilBoton = false; PerfilDiscord.Aplicar(); await Esperar(() => P().Count >= 1); Ok(P().Count == 1 && Bo(P()[0]) == "", "quitar el botón"); a.PerfilBoton = true; Limpiar(); PerfilDiscord.Aplicar(); await Esperar(() => P().Count >= 1); Ok(Bo(P()[0]) != "", "y ponerlo otra vez");
                     // canción
                     Limpiar(); var t0 = DateTime.UtcNow; can = new Letra.Cancion { Titulo = "Canción ñ «guay»", Artista = "Alguien", Dura = 200, Va = 30, Suena = true, Foto = "https://lh3.googleusercontent.com/abc=w544-h544" }; var va = new System.Windows.Forms.Timer { Interval = 100 }; double ini = 30; va.Tick += (x, y) => { if (can != null) can.Va = ini + (DateTime.UtcNow - t0).TotalSeconds; }; va.Start();
-                    await Esperar(() => P().Count >= 1); var u = P()[0]; long hora = DateTimeOffset.UtcNow.ToUnixTimeSeconds(); var ts = u.Dic("timestamps");
+                    await Esperar(() => P().Count >= 1); var u = P()[0]; Ok(Bo(u) != "", "con canción también sale el botón"); long hora = DateTimeOffset.UtcNow.ToUnixTimeSeconds(); var ts = u.Dic("timestamps");
                     Ok(u.S("type") == "2" && u.S("details") == "Canción ñ «guay»" && u.S("state") == "Alguien" && D.Str(D.Get(u.Dic("assets"), "large_text")) == F && D.Str(D.Get(u.Dic("assets"), "large_image")) == can.Foto, "Escuchando, con portada y la frase");
                     Ok(Math.Abs(D.Num(D.Get(ts, "end")) - D.Num(D.Get(ts, "start")) - 200) <= 1 && Math.Abs(hora - 31 - D.Num(D.Get(ts, "start"))) < 5, "la barrita va por donde va la canción"); await Task.Delay(5000); Ok(P().Count == 1, "mientras suena no se manda nada más: " + P().Count);
                     Limpiar(); ini += 90; Ok(await Esperar(() => P().Count == 1), "saltar dentro de la canción se nota");
@@ -104,7 +107,7 @@ namespace Exe.Pruebas
                     // Discord se cierra y vuelve
                     abierto = false; ahora.Dispose(); Ok(await Esperar(() => E() == "buscando"), "se cierra Discord: espera"); Limpiar(); abierto = true; Ok(await Esperar(() => P().Count >= 1 && E() == "puesto"), "vuelve Discord: se pone otra vez");
                     // Discord viejo
-                    viejo = true; u = await Pon(new Letra.Cancion { Titulo = "Vieja", Artista = "Y", Suena = true }); await Esperar(() => P().Count >= 2); Ok(P().Count == 2 && !P()[1].A.ContainsKey("status_display_type") && P()[1].S("details") == "Vieja", "si Discord no conoce un campo, se manda lo justo"); await Esperar(() => E() == "puesto"); Ok(E() == "puesto", "y queda puesto"); viejo = false; can = null;
+                    viejo = true; u = await Pon(new Letra.Cancion { Titulo = "Vieja", Artista = "Y", Suena = true }); await Esperar(() => P().Count >= 2); Ok(P().Count == 2 && !P()[1].A.ContainsKey("status_display_type") && Bo(P()[1]) == "" && P()[1].S("details") == "Vieja", "si Discord no conoce un campo, se manda lo justo"); await Esperar(() => E() == "puesto"); Ok(E() == "puesto", "y queda puesto"); viejo = false; can = null;
                     }
                     if (Environment.GetEnvironmentVariable("EXE_PERFIL_PARTE") != "a") {
                     // Ajustes
