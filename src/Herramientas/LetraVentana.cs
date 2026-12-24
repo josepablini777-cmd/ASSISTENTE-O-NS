@@ -15,7 +15,7 @@ namespace Exe
     public static partial class Letra
     {
         // ---------- guardar el aspecto ----------
-        public class Archivo_ { public LetraEstilo Ahora; public LetraEstilo[] Mios = new LetraEstilo[3]; }
+        public class Archivo_ { public LetraEstilo Ahora; public LetraEstilo[] Mios = new LetraEstilo[3]; public bool Portada; }
         static Archivo_ suyo; static string RutaEstilo => Path.Combine(Dir, "estilo.json"); static Timer guarda;
         static LetraEstilo LeerEstilo()
         {
@@ -27,7 +27,7 @@ namespace Exe
         /// pone un aspecto entero. Se guarda al medio segundo (al arrastrar una barra cambia muchas veces)
         public static void PonerEstilo(LetraEstilo e)
         {
-            _ = Estilo; estilo = suyo.Ahora = e; quieta = false; if (Moviendo) capa.Repintar();
+            _ = Estilo; if (e.Reparto != suyo.Ahora.Reparto) donde.Clear(); estilo = suyo.Ahora = e; quieta = false; if (Moviendo) { if (e.Suelta) Mover(false); else capa.Repintar(); }
             if (guarda == null) { guarda = new Timer { Interval = 500 }; guarda.Tick += (s, x) => GuardarEstilo(); } guarda.Stop(); guarda.Start(); vistaPrevia?.Invalidate();
         }
         public static void Cambia(Action<LetraEstilo> que) { var e = Estilo.Copia(); que(e); PonerEstilo(e); }
@@ -40,9 +40,9 @@ namespace Exe
         static readonly List<Linea> demo = Rellenar(Leer("[00:00.40]<00:00.40>Hoy <00:00.80>la <00:01.05>música <00:01.75>no <00:02.10>para <00:02.90>\n[00:03.40]<00:03.40>canta <00:03.95>conmigo <00:04.75>esta <00:05.20>canción <00:06.10>\n[00:06.60]<00:06.60>¡que <00:06.90>se <00:07.15>entere <00:07.80>todo <00:08.25>el <00:08.50>barrio! <00:09.60>"), "");
         class Vista : Control
         {
-            readonly LetraPintor p = new LetraPintor(); readonly Timer t = new Timer { Interval = 33 }; readonly int t0 = Environment.TickCount;
+            readonly LetraPintor p = new LetraPintor(), p2 = new LetraPintor(); readonly Timer t = new Timer { Interval = 33 }; readonly int t0 = Environment.TickCount;
             public Vista() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); t.Tick += (s, e) => { if (Visible) Invalidate(); }; t.Start(); }
-            protected override void Dispose(bool d) { if (d) { t.Dispose(); p.Dispose(); } base.Dispose(d); }
+            protected override void Dispose(bool d) { if (d) { t.Dispose(); p.Dispose(); p2.Dispose(); } base.Dispose(d); }
             protected override void OnPaint(PaintEventArgs e)
             {
                 try
@@ -51,7 +51,13 @@ namespace Exe
                     using (var b = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(24, 26, 38), Color.FromArgb(150, 185, 210), 0f)) g.FillRectangle(b, 0, 0, w, h);
                     using (var b = new HatchBrush(HatchStyle.LargeCheckerBoard, Color.FromArgb(14, 255, 255, 255), Color.Transparent)) g.FillRectangle(b, 0, 0, w, h);
                     var ls = demo; double ya = (Environment.TickCount & 0xFFFFFFF) / 1000.0, seg = unchecked(Environment.TickCount - t0) / 1000.0 % 10; bool deverdad = App.Aj.LetActivo && vistas.Count > 0 && actual != null && actual.Suena; if (deverdad) { ls = vistas; seg = va + Ajuste + 0.05; } if (PruebaSeg >= 0) { ls = demo; seg = PruebaSeg; ya = PruebaSeg; }
-                    float em = (float)(27 * App.K * Math.Max(60, Math.Min(125, Estilo.Tam)) / 100); p.Pintar(g, w, h, em, Estilo, ls, Toca(ls, seg), seg, ya, Claro()); g.ResetTransform(); using (var pe = new Pen(Tema.TC(120), 1)) g.DrawRectangle(pe, 0, 0, w - 1, h - 1);
+                    var es = Vivo; int n = Toca(ls, seg); float em = (float)((es.Reparto == "hondo" ? 23 : 27) * App.K * Math.Max(60, Math.Min(125, es.Tam)) / 100);
+                    if (!es.Suelta || n < 0) { p.Sola = false; p.Pintar(g, w, h, em, es, ls, n, seg, ya, Claro()); }
+                    else
+                    {   // la ventana hace de pantalla: las frases donde caerían, en pequeño
+                        em *= 0.6f; int fw = w * 3 / 10, fh = LetraPintor.AltoSola(em, 3); foreach (var z in Repartir(es, ls, n, seg, new Rectangle(0, 0, w, h), fw, Math.Min(fh, h), i => i * 3 % 8)) { var q = z.Capa == 0 ? p : p2; q.Sola = true; q.Filas = 3; q.Lado = z.Lado; q.SinSalida = es.Reparto != "lados"; using (var b = new Bitmap(fw, fh, System.Drawing.Imaging.PixelFormat.Format32bppPArgb)) { using (var gb = Graphics.FromImage(b)) q.Pintar(gb, fw, fh, em, es, ls, z.Linea, seg, ya, Claro(), z.Sale, z.Apaga); g.DrawImageUnscaled(b, z.Donde.X, Math.Max((h - fh) / 2 * (fh > h ? 1 : 0), z.Donde.Y)); } }
+                    }
+                    g.ResetTransform(); using (var pe = new Pen(Tema.TC(120), 1)) g.DrawRectangle(pe, 0, 0, w - 1, h - 1);
                 }
                 catch (Exception ex) { t.Stop(); App.Log("letra vista", ex); }
             }
@@ -59,31 +65,31 @@ namespace Exe
         static Vista vistaPrevia; public static double PruebaSeg = -1;
 
         // ---------- la ventana ----------
-        const int LW = 760, LH = 640, PY = 292, PH = LH - PY - 66; public static Form Ventana; static bool saliendo; static Button bOn; static System.Windows.Forms.Panel hoja; static string pestana = "estilos"; static readonly List<(Button b, string id)> pests = new List<(Button, string)>(); static Button bMover, bTarde, bAntes; static Font[] fuentesLista;
+        const int LW = 760, LH = 640, PY = 292, PH = LH - PY - 66; public static Form Ventana; static bool saliendo; static Button bOn, bPortada; static System.Windows.Forms.Panel hoja; static string pestana = "estilos"; static readonly List<(Button b, string id)> pests = new List<(Button, string)>(); static Button bMover, bTarde, bAntes; static Font[] fuentesLista;
         public static void Mostrar()
         {
             if (Ventana == null || Ventana.IsDisposed)
             {
                 saliendo = false; pests.Clear(); var f = VentanaHerr.Nueva("Letra flotante", LW, LH, Pinta, () => saliendo);
-                bOn = HBoton.Nuevo("", 16, 58, 200, 32, () => Poner(!App.Aj.LetActivo), 9.5); f.Controls.Add(bOn); f.Controls.Add(HBoton.Nuevo("ABRIR LA MÚSICA", 224, 58, 160, 32, Musica.Mostrar, 9)); f.Controls.Add(HBoton.Nuevo("SORPRÉNDEME", LW - 176, 58, 160, 32, () => { PonerEstilo(LetraEstilo.Sorpresa()); Pestana(); }, 9));
+                bOn = HBoton.Nuevo("", 16, 58, 200, 32, () => Poner(!App.Aj.LetActivo), 9.5); f.Controls.Add(bOn); f.Controls.Add(HBoton.Nuevo("ABRIR LA MÚSICA", 224, 58, 160, 32, Musica.Mostrar, 9)); bPortada = HBoton.Nuevo("COLORES DE LA PORTADA", 392, 58, 184, 32, () => { PonerPortada(!ConPortada); Refrescar(); if (pestana == "colores") Pestana(); }, 8.5); f.Controls.Add(bPortada); f.Controls.Add(HBoton.Nuevo("SORPRÉNDEME", LW - 176, 58, 160, 32, () => { PonerEstilo(LetraEstilo.Sorpresa()); Pestana(); }, 9));
                 vistaPrevia = new Vista { Location = new Point(16, 100), Size = new Size(LW - 32, 146) }; f.Controls.Add(vistaPrevia); int x = 16;
-                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "TIPO DE LETRA"), ("colores", "COLORES"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO Y SITIO") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 140, 28, () => { pestana = i; Pestana(); }, 8.5); pests.Add((b, id)); f.Controls.Add(b); x += 147; }
+                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "FUENTE"), ("colores", "COLORES"), ("aparecer", "APARECER"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 118, 28, () => { pestana = i; Pestana(); }, 8.5); pests.Add((b, id)); f.Controls.Add(b); x += 122; }
                 hoja = new System.Windows.Forms.Panel { Location = new Point(12, PY), Size = new Size(LW - 24, PH), BackColor = Tema.F }; G.DobleBuffer(hoja); f.Controls.Add(hoja);
                 f.Disposed += (s, e) => { if (Ventana == f) { Ventana = null; vistaPrevia = null; hoja = null; } }; f.VisibleChanged += (s, e) => { if (!f.Visible) Mover(false); }; Ventana = f; VentanaHerr.Colocar(f); Pestana();
             }
             Refrescar(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate();
         }
-        public static void CerrarTodo() { reloj.Stop(); if (guarda != null && guarda.Enabled) GuardarEstilo(); if (capa != null) { capa.Dispose(); capa = null; } if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
+        public static void CerrarTodo() { reloj.Stop(); if (guarda != null && guarda.Enabled) GuardarEstilo(); if (capa != null) { capa.Dispose(); capa = null; } if (capa2 != null) { capa2.Dispose(); capa2 = null; } if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
         static void Refrescar()
         {
-            if (Ventana == null || Ventana.IsDisposed || bOn == null) return; bool on = App.Aj.LetActivo, hay = lineas.Count > 0; bOn.Text = on ? "APAGAR LA LETRA" : "ENCENDER LA LETRA"; HBoton.Marcar(bOn, !on);
-            if (bMover != null && !bMover.IsDisposed) { bMover.Text = Moviendo ? "LISTO, DÉJALA AHÍ" : "MOVERLA CON EL RATÓN"; HBoton.Marcar(bMover, Moviendo); HBoton.Marcar(bTarde, false, !hay); HBoton.Marcar(bAntes, false, !hay); hoja.Invalidate(); } Ventana.Invalidate();
+            if (Ventana == null || Ventana.IsDisposed || bOn == null) return; bool on = App.Aj.LetActivo, hay = lineas.Count > 0; bOn.Text = on ? "APAGAR LA LETRA" : "ENCENDER LA LETRA"; HBoton.Marcar(bOn, !on); HBoton.Marcar(bPortada, ConPortada);
+            if (bMover != null && !bMover.IsDisposed) { bool sola = Estilo.Suelta; bMover.Text = sola ? "AQUÍ VA SOLA (APARECER)" : Moviendo ? "LISTO, DÉJALA AHÍ" : "MOVERLA CON EL RATÓN"; HBoton.Marcar(bMover, Moviendo, sola); HBoton.Marcar(bTarde, false, !hay); HBoton.Marcar(bAntes, false, !hay); hoja.Invalidate(); } Ventana.Invalidate();
         }
         static void Pinta(Graphics g)
         {
             using (var fp = G.FntP("Arial", 9)) using (var cl = new SolidBrush(Color.FromArgb(230, 230, 230))) using (var gr = new SolidBrush(VentanaHerr.Gris)) using (var pen = new Pen(Tema.TC(90), 1)) using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter })
             {
-                g.DrawLine(pen, 12, LH - 60, LW - 12, LH - 60); g.DrawString(!App.Aj.LetActivo ? "Está apagada: arriba ves una muestra." : (estado == "" ? "Encendida." : estado) + (lineas.Count > 0 ? lineas.Any(x => x.DeVerdad) ? "  ·  palabra a palabra" : "  ·  frase a frase (las palabras, a ojo)" : ""), fp, cl, new RectangleF(16, LH - 54, LW - 32, 17), sf);
+                g.DrawLine(pen, 12, LH - 60, LW - 12, LH - 60); g.DrawString(!App.Aj.LetActivo ? "Está apagada: arriba ves una muestra." : (estado == "" ? "Encendida." : estado) + (lineas.Count > 0 ? lineas.Any(x => x.DeVerdad) ? "  ·  palabra a palabra" : "  ·  frase a frase (las palabras, a ojo)" : "") + (ConPortada && App.Aj.LetActivo && actual != null && Paleta == null ? "  ·  sin portada: van tus colores" : ""), fp, cl, new RectangleF(16, LH - 54, LW - 32, 17), sf);
                 g.DrawString("Vale para el botón Música (lo tuyo y YouTube Music). Para buscarla se manda a lrclib.net el título, el artista y cuánto dura; solo si está encendida.", fp, gr, new RectangleF(16, LH - 35, LW - 32, 30));
             }
         }
@@ -102,7 +108,7 @@ namespace Exe
             ("1", "LETRA", e => e.Color1, (e, c) => { e.Color1 = c; if (e.Modo == "skin" || e.Modo == "arco") e.Modo = "fijo"; }), ("2", "2.º DEL DEGRADADO", e => e.Color2, (e, c) => { e.Color2 = c; if (e.Modo != "lado") e.Modo = "abajo"; }), ("s", "SIN CANTAR AÚN", e => e.Sin, (e, c) => e.Sin = c), ("o", "LAS OTRAS FRASES", e => e.Otras, (e, c) => e.Otras = c),
             ("b", "BORDE", e => e.ColBorde, (e, c) => { e.ColBorde = c; if (e.Borde == 0) e.Borde = 40; }), ("r", "BRILLO", e => e.ColBrillo == "" ? e.Color1 : e.ColBrillo, (e, c) => { e.ColBrillo = c; if (e.Brillo == 0) e.Brillo = 50; }), ("f", "FONDO", e => e.ColFondo, (e, c) => { e.ColFondo = c; if (e.Fondo == "nada") e.Fondo = "pastilla"; }),
         };
-        static readonly string[] Paleta = { "FFFFFF", "C8C8D2", "787882", "000000", "FF3C3C", "FF7828", "FFB41E", "FFF03C", "B4FF3C", "3CDC50", "28DCB4", "78FFFF", "28B4FF", "3C64FF", "8C50FF", "C83CFF", "FF28C8", "FF8CC8", "8C1E1E", "8C5A28", "D2AA46", "1E6432", "14508C", "28145A" };
+        static readonly string[] Muestras = { "FFFFFF", "C8C8D2", "787882", "000000", "FF3C3C", "FF7828", "FFB41E", "FFF03C", "B4FF3C", "3CDC50", "28DCB4", "78FFFF", "28B4FF", "3C64FF", "8C50FF", "C83CFF", "FF28C8", "FF8CC8", "8C1E1E", "8C5A28", "D2AA46", "1E6432", "14508C", "28145A" };
         public static void IrA(string p) { pestana = p; Pestana(); }
         static void Pestana()
         {
@@ -111,27 +117,32 @@ namespace Exe
             {
                 case "estilos":
                     Rotulo("Elige uno y retócalo en las otras pestañas", 4, 4, 500); var hs = LetraEstilo.Hechos; Botones_(hs.Select(h => (h.Nombre, h.Nombre)).ToArray(), () => Estilo.Nombre, n => PonerHecho(hs.First(h => h.Nombre == n)), 4, 28, W - 4, 5, 9);
-                    Rotulo("Los tuyos", 4, 134); for (int i = 0; i < 3; i++)
+                    Rotulo("Los tuyos", 4, 164); for (int i = 0; i < 3; i++)
                     {
-                        int k = i, x = 4 + i * 243; var m = Mio(i); var u = HBoton.Nuevo("MÍO " + (i + 1) + (m == null ? " (vacío)" : ""), x, 158, 116, 30, () => { if (Mio(k) != null) PonerEstilo(Mio(k).Copia()); Pestana(); }, 8.5); hoja.Controls.Add(u); HBoton.Marcar(u, e.Nombre == "MÍO " + (i + 1), m == null); hoja.Controls.Add(HBoton.Nuevo("GUARDAR AQUÍ", x + 122, 158, 114, 30, () => { if (Mio(k) != null && seguro != k) { seguro = k; Aviso_("El MÍO " + (k + 1) + " ya tiene un estilo. Pulsa GUARDAR AQUÍ otra vez para cambiarlo por este."); return; } seguro = -1; GuardarMio(k); var g = Mio(k).Copia(); PonerEstilo(g); Pestana(); Aviso_("Guardado en MÍO " + (k + 1) + "."); }, 8));
+                        int k = i, x = 4 + i * 243; var m = Mio(i); var u = HBoton.Nuevo("MÍO " + (i + 1) + (m == null ? " (vacío)" : ""), x, 188, 116, 30, () => { if (Mio(k) != null) PonerEstilo(Mio(k).Copia()); Pestana(); }, 8.5); hoja.Controls.Add(u); HBoton.Marcar(u, e.Nombre == "MÍO " + (i + 1), m == null); hoja.Controls.Add(HBoton.Nuevo("GUARDAR AQUÍ", x + 122, 188, 114, 30, () => { if (Mio(k) != null && seguro != k) { seguro = k; Aviso_("El MÍO " + (k + 1) + " ya tiene un estilo. Pulsa GUARDAR AQUÍ otra vez para cambiarlo por este."); return; } seguro = -1; GuardarMio(k); var g = Mio(k).Copia(); PonerEstilo(g); Pestana(); Aviso_("Guardado en MÍO " + (k + 1) + "."); }, 8));
                     }
-                    seguro = -1; aviso_ = VentanaHerr.Texto("Guarda aquí tu combinación para no perderla al probar otras.", 4, 196, W, 18, 9, VentanaHerr.Gris); hoja.Controls.Add(aviso_); break;
+                    seguro = -1; aviso_ = VentanaHerr.Texto("Guarda aquí tu combinación para no perderla al probar otras.", 4, 226, W, 18, 9, VentanaHerr.Gris); hoja.Controls.Add(aviso_); break;
                 case "letra": Fuentes_(false); break;
                 case "colores":
                     Rotulo("Cómo se pinta la letra", 4, 2); Botones_(LetraEstilo.Modos, () => Estilo.Modo, v => Cambia(x => x.Modo = v), 4, 24, W - 4, 5, 8.5);
                     int y = 60; var ms = new List<(Button b, string id)>(); Panel_ muestra_ = null; void Marca() { foreach (var (b, id) in ms) HBoton.Marcar(b, id == cual); hoja.Controls.OfType<Panel_>().ToList().ForEach(p => p.Invalidate()); }
-                    foreach (var c in Colores) { var cc = c; hoja.Controls.Add(muestra_ = new Panel_(() => LetraPintor.Hex(cc.lee(Estilo))) { Location = new Point(4, y + 1), Size = new Size(24, 21) }); var b = HBoton.Nuevo(c.t, 33, y, 176, 23, () => { cual = cc.id; Marca(); }, 8); ms.Add((b, c.id)); hoja.Controls.Add(b); y += 25; }
-                    void Pon(string h) { Cambia(x => Colores.First(c => c.id == cual).pon(x, h)); hoja.BeginInvoke((Action)Pestana); }
-                    for (int i = 0; i < Paleta.Length; i++) { var h = Paleta[i]; var b = new Panel_(() => LetraPintor.Hex(h)) { Location = new Point(222 + i % 6 * 32, 62 + i / 6 * 30), Size = new Size(28, 26), Cursor = Cursors.Hand, AccessibleName = h }; b.Click += (s, x) => Pon(h); hoja.Controls.Add(b); }
+                    foreach (var c in Colores) { var cc = c; hoja.Controls.Add(muestra_ = new Panel_(() => LetraPintor.Hex(cc.lee(Vivo))) { Location = new Point(4, y + 1), Size = new Size(24, 21) }); var b = HBoton.Nuevo(c.t, 33, y, 176, 23, () => { cual = cc.id; Marca(); }, 8); ms.Add((b, c.id)); hoja.Controls.Add(b); y += 25; }
+                    void Pon(string h) { if (ConPortada) PonerPortada(false); Cambia(x => Colores.First(c => c.id == cual).pon(x, h)); hoja.BeginInvoke((Action)Pestana); }
+                    for (int i = 0; i < Muestras.Length; i++) { var h = Muestras[i]; var b = new Panel_(() => LetraPintor.Hex(h)) { Location = new Point(222 + i % 6 * 32, 62 + i / 6 * 30), Size = new Size(28, 26), Cursor = Cursors.Hand, AccessibleName = h }; b.Click += (s, x) => Pon(h); hoja.Controls.Add(b); }
                     hoja.Controls.Add(HBoton.Nuevo("OTRO COLOR…", 222, 186, 188, 26, () => { using (var d = new ColorDialog { FullOpen = true, Color = LetraPintor.Hex(Colores.First(c => c.id == cual).lee(Estilo)) }) if (d.ShowDialog(Ventana) == DialogResult.OK) Pon(Luces.Hexa(d.Color)); }, 8.5));
                     Botones_(LetraEstilo.Fondos, () => Estilo.Fondo, v => Cambia(x => x.Fondo = v), 424, 60, W - 424, 4, 7.5); Barra("Borde", 0, 100, () => e.Borde, v => Cambia(x => x.Borde = v), 424, 92, W - 424, 142); Barra("Sombra", 0, 100, () => e.Sombra, v => Cambia(x => x.Sombra = v), 424, 122, W - 424, 142); Barra("Brillo", 0, 100, () => e.Brillo, v => Cambia(x => x.Brillo = v), 424, 152, W - 424, 142); Barra("Lo que tapa el fondo", 10, 100, () => e.FondoOpaco, v => Cambia(x => x.FondoOpaco = v), 424, 182, W - 424, 142); Barra("Lo que se ve la letra", 20, 100, () => e.Opaco, v => Cambia(x => x.Opaco = v), 424, 212, W - 424, 142);
+                    if (ConPortada) { hoja.Controls.Add(VentanaHerr.Texto(Paleta == null ? "Los colores saldrán de la portada de la canción que suene." : "Ahora mandan los colores de la portada. Si eliges tú uno, se quita.", 222, 222, 190, 46, 8.5, VentanaHerr.Gris)); if (Paleta != null) for (int i = 0; i < Paleta.Tonos.Length; i++) { int k = i; hoja.Controls.Add(new Panel_(() => Paleta != null && k < Paleta.Tonos.Length ? Paleta.Tonos[k] : Color.Black) { Location = new Point(4 + i * 28, 246), Size = new Size(24, 21) }); } }
                     Marca(); break;
+                case "aparecer":
+                    Rotulo("Dónde sale", 4, 2); Botones_(LetraEstilo.Repartos, () => Estilo.Reparto, v => { Cambia(x => x.Reparto = v); hoja.BeginInvoke((Action)Pestana); }, 4, 22, W - 4, 5, 8.5);
+                    Rotulo("Cómo entra cada frase", 4, 56); Botones_(LetraEstilo.Entradas, () => Estilo.Entrada, v => Cambia(x => x.Entrada = v), 4, 76, W - 4, 5, 8.5);
+                    Rotulo("Cómo se va", 4, 174); Botones_(LetraEstilo.Salidas, () => Estilo.Salida, v => Cambia(x => x.Salida = v), 4, 194, W - 4, 7, 7.5);
+                    Barra("Altura a los lados", 10, 90, () => e.AltoLado, v => Cambia(x => x.AltoLado = v), 4, 232, 440); hoja.Controls.Add(VentanaHerr.Texto(e.Reparto == "hondo" ? "Con PROFUNDIDAD las frases entran y se van a su manera: lo de arriba no cuenta." : "EN VARIOS SITIOS: por los bordes, nunca en medio ni donde tengas el ratón.", 456, 236, W - 456, 32, 8.5, VentanaHerr.Gris)); break;
                 case "efectos":
-                    Rotulo("Cómo entra cada frase", 4, 2); Botones_(LetraEstilo.Entradas, () => Estilo.Entrada, v => Cambia(x => x.Entrada = v), 4, 22, W - 4, 5, 8.5);
-                    Rotulo("Karaoke", 4, 90); Botones_(LetraEstilo.Karaokes, () => Estilo.Karaoke, v => Cambia(x => x.Karaoke = v), 82, 86, W - 82, 4, 8.5);
-                    Rotulo("Mientras está", 4, 120, 120); Botones_(LetraEstilo.Movimientos, () => Estilo.Mueve, v => Cambia(x => x.Mueve = v), 4, 140, W - 4, 7, 8.5);
-                    Rotulo("Volando alrededor", 4, 174, 160); Botones_(LetraEstilo.Particulas_, () => Estilo.Particulas, v => Cambia(x => x.Particulas = v), 4, 194, W - 4, 7, 8);
-                    Barra("Fuerza de los efectos", 20, 200, () => e.Fuerza, v => Cambia(x => x.Fuerza = v), 4, 232, 440); hoja.Controls.Add(VentanaHerr.Texto(App.Aj.Epilepsia ? "Con el modo epilepsia casi todo esto está quieto." : "LATIDO va clavado con tu música si se sabe su ritmo; con YouTube Music, a ojo.", 456, 236, W - 456, 32, 8.5, VentanaHerr.Gris)); break;
+                    Rotulo("Karaoke", 4, 2); Botones_(LetraEstilo.Karaokes, () => Estilo.Karaoke, v => Cambia(x => x.Karaoke = v), 4, 22, W - 4, 4, 8.5);
+                    Rotulo("Mientras está", 4, 60, 160); Botones_(LetraEstilo.Movimientos, () => Estilo.Mueve, v => Cambia(x => x.Mueve = v), 4, 80, W - 4, 4, 8.5);
+                    Rotulo("Volando alrededor", 4, 150, 200); Botones_(LetraEstilo.Particulas_, () => Estilo.Particulas, v => Cambia(x => x.Particulas = v), 4, 170, W - 4, 4, 8.5);
+                    Barra("Fuerza de los efectos", 20, 200, () => e.Fuerza, v => Cambia(x => x.Fuerza = v), 4, 240, 440); hoja.Controls.Add(VentanaHerr.Texto(App.Aj.Epilepsia ? "Con el modo epilepsia casi todo esto está quieto." : "LATIDO va clavado con tu música si se sabe su ritmo; con YouTube Music, a ojo.", 456, 244, W - 456, 32, 8.5, VentanaHerr.Gris)); break;
                 default:
                     Barra("Tamaño", 40, 250, () => e.Tam, v => Cambia(x => x.Tam = v), 4, 4, 440); Barra("Ancho en la pantalla", 25, 100, () => e.Ancho, v => Cambia(x => x.Ancho = v), 4, 40, 440); Barra("Fuerza de las otras frases", 0, 100, () => e.Opaco2, v => Cambia(x => x.Opaco2 = v), 4, 76, 440);
                     Rotulo("Cuántas frases", 460, 2); Botones_(new[] { ("1", "SOLO UNA"), ("2", "DOS"), ("3", "TRES") }, () => Estilo.Lineas.ToString(), v => Cambia(x => x.Lineas = int.Parse(v)), 460, 22, W - 460, 3); Rotulo("Hacia dónde", 460, 56); Botones_(new[] { ("0", "IZQUIERDA"), ("1", "CENTRO"), ("2", "DERECHA") }, () => Estilo.Alinear.ToString(), v => Cambia(x => x.Alinear = int.Parse(v)), 460, 76, W - 460, 3);

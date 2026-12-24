@@ -349,11 +349,11 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ✅ Quitar anuncios y pesadeces de Windows, con botón para dejarlo como estaba | 🟡 | hecho (23/12/2026): botón Windows sin anuncios |
 | Hacer que vaya un juego viejo (dgVoodoo, modo compatibilidad) | 🔴 | propuesta 23/12/2026; cada juego es un mundo; prioridad baja |
 | Tu personaje sube de nivel: monedas por jugar, accesorios (gorros, gafas) para el de la barra | 🟡 | propuesta 23/12/2026 (2ª tanda); mascotas de escritorio + juego tranquilo, de moda en Steam. Los accesorios necesitan dibujos. Nada de dinero real |
-| ✅ Letra flotante de la canción que suena, al ritmo | 🟡 | hecho (24/12/2026): botón Letra flotante, con LRCLIB. Con 15 estilos, fuentes, colores, efectos y karaoke palabra a palabra. Solo Música y YouTube Music; Spotify, por hacer |
+| ✅ Letra flotante de la canción que suena, al ritmo | 🟡 | hecho (24/12/2026): botón Letra flotante, con LRCLIB. Con 20 estilos, dónde sale (profundidad, a los lados, en varios sitios), colores de la portada, fuentes, colores, efectos y karaoke palabra a palabra. Solo Música y YouTube Music; Spotify, por hacer |
 | ✅ ¿Está caído?: Steam, Discord, Roblox, Epic, Minecraft | 🟢 | hecho (24/12/2026): botón ¿Está caído? |
 | ✅ Avisar cuando baje de precio un juego que quieres | 🟡 | hecho (24/12/2026): botón Avísame si baja, con los precios de Steam. Otras tiendas: solo en dólares (CheapShark), no se ha hecho |
 | Historial de lo que copias, con buscador, y capturas que se quedan pegadas en la pantalla | 🟡 | propuesta 23/12/2026 (2ª tanda); tipo Ditto. Ojo con las contraseñas: solo en memoria y no apuntar lo que venga de un gestor de contraseñas |
 | Minecraft: copia de tus mundos y aviso de mods que no cuadran o a los que les falta otro | 🟡 | propuesta 23/12/2026 (2ª tanda); va con lo del crash report y con la copia de saves |
 | Mira en el centro de la pantalla y tiempo que llevas jugando | 🟢 | propuesta 23/12/2026 (2ª tanda); ventana encima, sin tocar el juego. Avisar: algunos juegos pueden prohibir la mira |
 | Quitar el ruido del micro (teclado, ventilador) para Discord | 🔴 | propuesta 23/12/2026 (2ª tanda); hace falta un micro virtual = driver. Con gráfica RTX ya lo hace NVIDIA Broadcast: mejor mandar ahí |
-| **Con la próxima cosa que pida el usuario:** botones ordenados por uso | 🟢 | apuntado 24/12/2026 («aún no»). Ya existe (Ajustes, `OrdenBotones`), pero viene en "mano": ponerlo en "uso" de serie y también para él. No tocar hasta que pida lo siguiente |
+| ✅ Botones ordenados por uso, puesto de serie | 🟢 | hecho (24/12/2026) |

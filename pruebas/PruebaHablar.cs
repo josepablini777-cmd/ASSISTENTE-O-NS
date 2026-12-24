@@ -103,7 +103,8 @@ namespace Exe.Pruebas
             var guard = new[] { "skin.txt", "ajustes.txt", "usos.txt", "botones.txt", "archivadas.txt" }.Select(a => Path.Combine(App.Raiz, a)).ToDictionary(a => a, a => File.Exists(a) ? File.ReadAllBytes(a) : null);
             try
             {
-                Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Intros = false; App.Aj.Posicion = false; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; if (parte != "a") Cerebro.PruebaJuego = false;
+                Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Intros = false; App.Aj.Posicion = false; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; if (parte == "a") Cerebro.PruebaJuego = false;   // que no cuente el juego que tenga abierto el usuario
+                if (parte != "a") Cerebro.PruebaJuego = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false); bool ya = false; var t = new Timer { Interval = 200 };
                 t.Tick += (s, e) => { var cont = p.Controls.OfType<Control>().SelectMany(c => new[] { c }.Concat(c.Controls.OfType<Control>())).OfType<Button>().FirstOrDefault(b => b.Text.Contains("CONTINUAR")); if (cont != null) { cont.PerformClick(); return; } if (ya || p.Ocupado || p.IntroActiva) return; ya = true; t.Stop(); _ = Pasos(p); }; p.Shown += (s, e) => t.Start(); Application.Run(p);
             }

@@ -27,14 +27,20 @@ namespace Exe
         public string Modo = "skin", Color1 = "78FFFF", Color2 = "FF5AC8", Sin = "FFFFFF", Otras = "FFFFFF", ColBorde = "000000", ColBrillo = "", ColFondo = "000000";   // ColBrillo vacío = el de la letra
         public int Borde = 50, Sombra = 30, Brillo = 0, Opaco = 100, Opaco2 = 70, FondoOpaco = 60; public string Fondo = "nada";
         public string Entrada = "aparecer", Karaoke = "nada", Mueve = "nada", Particulas = "nada"; public int Fuerza = 100;
+        // Reparto = dónde sale (ver Repartos); Salida = cómo se va la frase cantada; AltoLado = a qué altura en los modos de los lados (%); Tonos = los de la portada para el arcoíris (no se guarda)
+        public string Reparto = "uno", Salida = "nada"; public int AltoLado = 45; internal Color[] Tonos;
+        /// cada frase en su ventanita, sin las de antes y después
+        public bool Suelta => Reparto == "lados" || Reparto == "turnos" || Reparto == "sitios";
+        public static readonly (string id, string t)[] Repartos = { ("uno", "EN SU SITIO"), ("hondo", "PROFUNDIDAD"), ("lados", "LOS DOS LADOS"), ("turnos", "UN LADO Y OTRO"), ("sitios", "EN VARIOS SITIOS") };
+        public static readonly (string id, string t)[] Salidas = { ("nada", "SIN MÁS"), ("apagar", "SE APAGA"), ("cerca", "VIENE HACIA TI"), ("lejos", "SE ALEJA"), ("caer", "SE CAE"), ("romper", "SE DESHACE"), ("abrir", "SE ABRE") };
         public LetraEstilo Copia() => (LetraEstilo)MemberwiseClone();
 
         public static readonly (string id, string t)[] Modos = { ("skin", "EL DE LA SKIN"), ("fijo", "UN COLOR"), ("abajo", "DEGRADADO ↓"), ("lado", "DEGRADADO →"), ("arco", "ARCOÍRIS") };
         public static readonly (string id, string t)[] Fondos = { ("nada", "NINGUNO"), ("pastilla", "PASTILLA"), ("caja", "CAJA"), ("franja", "FRANJA") };
-        public static readonly (string id, string t)[] Entradas = { ("nada", "DE GOLPE"), ("aparecer", "APARECER"), ("subir", "SUBIR"), ("rodar", "RODAR"), ("zoom", "ZOOM"), ("maquina", "MÁQUINA"), ("caer", "CAER"), ("voltear", "VOLTERETA"), ("juntar", "JUNTARSE"), ("estirar", "ESTIRAR") };
+        public static readonly (string id, string t)[] Entradas = { ("nada", "DE GOLPE"), ("aparecer", "APARECER"), ("subir", "SUBIR"), ("rodar", "RODAR"), ("zoom", "ZOOM"), ("maquina", "MÁQUINA"), ("caer", "CAER"), ("voltear", "VOLTERETA"), ("juntar", "JUNTARSE"), ("estirar", "ESTIRAR"), ("lejos", "DESDE LEJOS"), ("cerca", "DESDE CERCA"), ("lados", "DE LOS LADOS"), ("centro", "DESDE EL CENTRO"), ("azar", "CADA VEZ UNA") };
         public static readonly (string id, string t)[] Karaokes = { ("nada", "NO"), ("relleno", "SE RELLENA"), ("palabra", "SALTA LA PALABRA"), ("saltito", "SALTAN LAS LETRAS") };
-        public static readonly (string id, string t)[] Movimientos = { ("nada", "QUIETA"), ("onda", "ONDA"), ("latido", "LATIDO"), ("flotar", "FLOTAR"), ("temblor", "TEMBLOR"), ("glitch", "GLITCH"), ("columpio", "COLUMPIO") };
-        public static readonly (string id, string t)[] Particulas_ = { ("nada", "NADA"), ("notas", "NOTAS"), ("estrellas", "ESTRELLAS"), ("corazones", "CORAZONES"), ("burbujas", "BURBUJAS"), ("nieve", "NIEVE"), ("chispas", "CHISPAS") };
+        public static readonly (string id, string t)[] Movimientos = { ("nada", "QUIETA"), ("onda", "ONDA"), ("latido", "LATIDO"), ("flotar", "FLOTAR"), ("temblor", "TEMBLOR"), ("glitch", "GLITCH"), ("columpio", "COLUMPIO"), ("fondo", "VA Y VIENE") };
+        public static readonly (string id, string t)[] Particulas_ = { ("nada", "NADA"), ("notas", "NOTAS"), ("estrellas", "ESTRELLAS"), ("corazones", "CORAZONES"), ("burbujas", "BURBUJAS"), ("nieve", "NIEVE"), ("chispas", "CHISPAS"), ("petalos", "PÉTALOS") };
 
         static LetraEstilo E(string n, string fuente, Action<LetraEstilo> pon) { var e = new LetraEstilo { Nombre = n, Fuente = fuente }; pon(e); return e; }
         /// los ya hechos. Fuente = la primera que haya en el PC (las de Office no las tiene todo el mundo)
@@ -55,6 +61,11 @@ namespace Exe
             E("KAWAII", "Kristen ITC|Comic Sans MS", e => { e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "FF8CC8"; e.ColBorde = "D23C8C"; e.Borde = 65; e.Particulas = "corazones"; e.Karaoke = "saltito"; e.Sin = "FFC8E1"; e.Entrada = "caer"; }),
             E("DISCOTECA", "Broadway|Arial Black", e => { e.Negrita = false; e.Modo = "lado"; e.Color1 = "FF3CB4"; e.Color2 = "3CC8FF"; e.Borde = 50; e.Brillo = 40; e.ColBrillo = "8C3CFF"; e.Mueve = "latido"; e.Particulas = "estrellas"; e.Entrada = "zoom"; }),
             E("DISCRETA", "Segoe UI", e => { e.Negrita = false; e.Modo = "fijo"; e.Color1 = "FFFFFF"; e.Tam = 60; e.Lineas = 1; e.Borde = 30; e.Sombra = 0; e.Opaco = 85; }),
+            E("PROFUNDA", "Bahnschrift|Segoe UI", e => { e.Reparto = "hondo"; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "96C8FF"; e.Otras = "B4D2FF"; e.ColBorde = "0A1432"; e.Borde = 55; e.Brillo = 30; e.ColBrillo = "3C78FF"; e.Karaoke = "relleno"; e.Sin = "6E82AA"; e.Tam = 115; }),
+            E("ESTÉREO", "Arial Black|Segoe UI Black", e => { e.Negrita = false; e.Reparto = "lados"; e.Modo = "abajo"; e.Color1 = "FFF03C"; e.Color2 = "FF46A0"; e.ColBorde = "28003C"; e.Borde = 70; e.Entrada = "zoom"; e.Salida = "apagar"; e.Mueve = "latido"; e.Karaoke = "palabra"; e.Sin = "FFFFFF"; }),
+            E("FANTASMA", "Segoe UI", e => { e.Negrita = false; e.Reparto = "sitios"; e.Modo = "fijo"; e.Color1 = "FFFFFF"; e.ColBorde = "0A1432"; e.Borde = 45; e.Brillo = 40; e.ColBrillo = "5A8CFF"; e.Entrada = "lejos"; e.Salida = "cerca"; e.Mueve = "flotar"; e.Tam = 110; }),
+            E("SAKURA", "Segoe Print|Ink Free|Segoe UI", e => { e.Reparto = "turnos"; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "FFAAD2"; e.ColBorde = "78284B"; e.Borde = 50; e.Entrada = "centro"; e.Salida = "romper"; e.Particulas = "petalos"; e.Karaoke = "relleno"; e.Sin = "C896AF"; }),
+            E("TRÁILER", "Impact|Arial Black", e => { e.Negrita = false; e.Mayus = true; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "A0AABE"; e.Lineas = 1; e.Entrada = "lados"; e.Salida = "abrir"; e.Borde = 45; e.Sombra = 70; e.Tam = 140; }),
         };
         static string Al(params string[] l) => l[App.Rnd.Next(l.Length)];
         /// al azar, pero que se pueda leer: letra clara con borde oscuro
@@ -63,7 +74,7 @@ namespace Exe
             string Vivo() { double h = App.Rnd.NextDouble() * 360; var c = LetraPintor.Tono(h, 0.35 + App.Rnd.NextDouble() * 0.5); return Luces.Hexa(c); }
             var fs = LetraFuentes.Buenas(); var a = Vivo();
             return new LetraEstilo { Nombre = "SORPRESA", Fuente = fs[App.Rnd.Next(fs.Count)], Negrita = App.Rnd.Next(2) == 0, Modo = Al("fijo", "abajo", "abajo", "lado", "arco"), Color1 = a, Color2 = Vivo(), Otras = "FFFFFF", Sin = Al("FFFFFF", "787882"), ColBorde = Al("000000", "14143C", "280014"), Borde = App.Rnd.Next(35, 90), Sombra = App.Rnd.Next(0, 80), Brillo = Al("0", "0", "40", "80") == "0" ? 0 : App.Rnd.Next(30, 90), ColBrillo = a,
-                Entrada = Entradas[App.Rnd.Next(1, Entradas.Length)].id, Karaoke = Al("nada", "relleno", "palabra", "saltito"), Mueve = Al("nada", "nada", "onda", "latido", "flotar", "columpio", "glitch"), Particulas = Al("nada", "nada", "notas", "estrellas", "corazones", "burbujas", "chispas"), Tam = 110 };
+                Entrada = Entradas[App.Rnd.Next(1, Entradas.Length)].id, Karaoke = Al("nada", "relleno", "palabra", "saltito"), Mueve = Al("nada", "nada", "onda", "latido", "flotar", "columpio", "glitch"), Reparto = Al("uno", "uno", "uno", "hondo", "lados", "turnos", "sitios"), Salida = Salidas[App.Rnd.Next(Salidas.Length)].id, Particulas = Al("nada", "nada", "petalos", "notas", "estrellas", "corazones", "burbujas", "chispas"), Tam = 110 };
         }
     }
 
@@ -113,10 +124,13 @@ namespace Exe
 
     public class LetraPintor : IDisposable
     {
-        class Pieza : IDisposable { public GraphicsPath P; public Bitmap Bajo; public float Bx, By, X0, X1; public double T0, T1; public int Pal; public void Dispose() { P.Dispose(); Bajo?.Dispose(); } }
+        class Pieza : IDisposable { public GraphicsPath P; public Bitmap Bajo; public float Bx, By, X0, X1, Dc; public double T0, T1; public int Pal; public bool Izq; public void Dispose() { P.Dispose(); Bajo?.Dispose(); } }
         class Fila_ : IDisposable { public List<Pieza> L = new List<Pieza>(); public float X0, X1, Em; public void Dispose() { foreach (var p in L) p.Dispose(); } }
         class Bloque : IDisposable { public List<Fila_> F = new List<Fila_>(); public float Em; public int Letras; public void Dispose() { foreach (var f in F) f.Dispose(); } }
-        readonly Dictionary<(Letra.Linea, bool), Bloque> hechos = new Dictionary<(Letra.Linea, bool), Bloque>(); LetraEstilo e = new LetraEstilo(); float em, W, H; Color skin; Bitmap capa;
+        readonly Dictionary<(Letra.Linea, bool), Bloque> hechos = new Dictionary<(Letra.Linea, bool), Bloque>(); LetraEstilo e = new LetraEstilo(); float em, W, H; Color skin; Bitmap capa; int hecho; string entra = "nada"; double sale = -1;
+        /// para las frases sueltas (a los lados, por sitios): renglones que caben y hacia dónde se pega (-1 izquierda, 0 centro, 1 derecha)
+        public bool Sola, SinSalida; public int Filas = 2, Lado;
+        int Al => Sola ? Lado + 1 : e.Alinear;
 
         public static Color Hex(string h, int a = 255) { try { var v = Convert.ToInt32(h, 16); return Color.FromArgb(a, (v >> 16) & 255, (v >> 8) & 255, v & 255); } catch { return Color.FromArgb(a, 255, 255, 255); } }
         public static Color Tono(double h, double luz = 0.6) { h = (h % 360 + 360) % 360; double c = 1 - Math.Abs(2 * luz - 1), x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = luz - c / 2; var (r, g, b) = h < 60 ? (c, x, 0.0) : h < 120 ? (x, c, 0.0) : h < 180 ? (0.0, c, x) : h < 240 ? (0.0, x, c) : h < 300 ? (x, 0.0, c) : (c, 0.0, x); return Color.FromArgb((int)((r + m) * 255), (int)((g + m) * 255), (int)((b + m) * 255)); }
@@ -127,10 +141,11 @@ namespace Exe
         public void Vaciar() { foreach (var b in hechos.Values) b.Dispose(); hechos.Clear(); }
         public void Dispose() { Vaciar(); capa?.Dispose(); capa = null; }
         /// em = alto de la letra que toca, en píxeles. Alto que hace falta para que quepa todo (dos renglones si la frase es larga)
-        public static int Alto(LetraEstilo e, float em) => (int)(em * (e.Lineas == 1 ? 3.6 : e.Lineas == 2 ? 4.7 : 5.6));
+        public static int AltoSola(float em, int filas) => (int)(em * (1.2 * filas + 1.6));
+        public static int Alto(LetraEstilo e, float em) => (int)(em * (e.Reparto == "hondo" ? 6.4 : e.Lineas == 1 ? 3.6 : e.Lineas == 2 ? 4.7 : 5.6));
         public static bool Quieto => App.Aj != null && App.Aj.Epilepsia;
         /// ¿hay que seguir dibujando aunque no cambie la línea?
-        public static bool Anima(LetraEstilo e, double lleva, bool conLetra) => e.Entrada != "nada" && lleva < (e.Entrada == "maquina" || e.Entrada == "caer" || e.Entrada == "voltear" || e.Entrada == "juntar" ? 2.2 : 0.7) || e.Karaoke != "nada" && conLetra || !Quieto && (e.Mueve != "nada" || e.Modo == "arco" || e.Particulas != "nada");
+        public static bool Anima(LetraEstilo e, double lleva, bool conLetra) => e.Entrada != "nada" && lleva < (e.Entrada == "azar" || e.Entrada == "maquina" || e.Entrada == "caer" || e.Entrada == "voltear" || e.Entrada == "juntar" ? 2.2 : 0.7) || (e.Salida != "nada" || e.Suelta || e.Reparto == "hondo") && lleva < 0.8 || e.Karaoke != "nada" && conLetra || !Quieto && (e.Mueve != "nada" || e.Modo == "arco" || e.Particulas != "nada");
 
         // ---------- preparar una línea ----------
         static bool Junta(string t) => Regex.IsMatch(t, @"[\u0590-\u08FF\u0900-\u0DFF]");   // árabe, hebreo, hindi…: las letras se unen o van al revés; la frase va entera
@@ -148,20 +163,38 @@ namespace Exe
             // muy larga: en dos renglones, partida por el espacio más cercano a la mitad; y si aún no cabe, más pequeña
             if (actual && total * tam > sitio) { float va = 0, mejor = float.MaxValue; for (int i = 0; i < el.Count; i++) { va += el[i].w; if (el[i].s == " " && Math.Abs(va - total / 2) < mejor) { mejor = Math.Abs(va - total / 2); corte = i; } } }
             var filas = corte < 0 ? new List<List<(string s, int i, float w, FontFamily f)>> { el } : new List<List<(string s, int i, float w, FontFamily f)>> { el.Take(corte).ToList(), el.Skip(corte + 1).ToList() }; float mayor = filas.Max(f => f.Sum(x => x.w)) * tam; if (mayor > sitio) tam *= sitio / mayor; b.Em = tam;
+            if (actual && Sola && total * el.Count > 0) (filas, b.Em) = Renglones(el, em, sitio); if (Sola && actual) tam = b.Em;
             foreach (var fi in filas)
             {
-                float an = fi.Sum(x => x.w) * tam, x0 = e.Alinear == 0 ? -sitio / 2 : e.Alinear == 2 ? sitio / 2 - an : -an / 2, x = x0; var r = new Fila_ { X0 = x0, X1 = x0 + an, Em = tam }; b.F.Add(r);
+                float an = fi.Sum(x => x.w) * tam, x0 = Al == 0 ? -sitio / 2 : Al == 2 ? sitio / 2 - an : -an / 2, x = x0; var r = new Fila_ { X0 = x0, X1 = x0 + an, Em = tam }; b.F.Add(r);
                 foreach (var (s, i, w, f) in fi)
                 {
                     float w2 = w * tam; if (!string.IsNullOrWhiteSpace(s))
                     {
                         var st = LetraFuentes.Estilo(f, e.Negrita, e.Cursiva); var p = new GraphicsPath(FillMode.Winding); float sube = f.GetCellAscent(st) / (float)f.GetEmHeight(st) * tam; p.AddString(s, f, (int)st, tam, new PointF(x, -sube), StringFormat.GenericTypographic);
-                        var z = new Pieza { P = p, X0 = x, X1 = x + w2 }; (z.T0, z.T1, z.Pal) = l.Cuando(i, s.Length); Bajo(z, tam, actual); r.L.Add(z); b.Letras++;
+                        var z = new Pieza { P = p, X0 = x, X1 = x + w2, Dc = x + w2 / 2 - (x0 + an / 2) }; (z.T0, z.T1, z.Pal) = l.Cuando(i, s.Length); Bajo(z, tam, actual); r.L.Add(z); b.Letras++;
                     }
                     x += w2;
                 }
+                // por qué lado entra o se abre: por palabras enteras (con una sola palabra, por letras)
+                bool una = r.L.Select(z => z.Pal).Distinct().Count() < 2; foreach (var gr in r.L.GroupBy(z => una ? z.X0 : z.Pal)) { bool iz = gr.Min(z => z.X0) + gr.Max(z => z.X1) < r.X0 + r.X1; foreach (var z in gr) z.Izq = iz; }
             }
             return b;
+        }
+        /// parte la frase en los renglones que hagan falta (hasta Filas); si no cabe, letra más pequeña
+        (List<List<(string s, int i, float w, FontFamily f)>>, float) Renglones(List<(string s, int i, float w, FontFamily f)> el, float tam, float sitio)
+        {
+            for (; ; tam *= 0.93f)
+            {
+                var r = new List<List<(string s, int i, float w, FontFamily f)>>(); float total = el.Sum(x => x.w) * tam, meta = Math.Min(sitio, Math.Max(total / Math.Max(1, (float)Math.Ceiling(total / sitio)) * 1.12f, sitio * 0.55f)); var fi = new List<(string s, int i, float w, FontFamily f)>(); float va = 0; bool cabe = true;
+                for (int i = 0; i < el.Count;)
+                {
+                    int j = i; float an = 0; while (j < el.Count && el[j].s != " ") an += el[j++].w * tam; if (an > sitio) cabe = false;
+                    if (fi.Count > 0 && va + an > meta) { r.Add(fi); fi = new List<(string s, int i, float w, FontFamily f)>(); va = 0; }
+                    if (fi.Count > 0) { fi.Add(el[i - 1]); va += el[i - 1].w * tam; } for (int k = i; k < j; k++) fi.Add(el[k]); va += an; i = j + 1;
+                }
+                if (fi.Count > 0) r.Add(fi); if (cabe && r.Count <= Filas || tam < 7) return (r, tam);
+            }
         }
         Color Brillante => e.ColBrillo != "" ? Hex(e.ColBrillo) : e.Modo == "skin" ? skin : Hex(e.Color1);
         void Bajo(Pieza z, float tam, bool actual)
@@ -186,7 +219,7 @@ namespace Exe
                 case "fijo": return new SolidBrush(Hex(e.Color1));
                 case "abajo": return new LinearGradientBrush(V(), Hex(e.Color1), Hex(e.Color2), LinearGradientMode.Vertical) { WrapMode = WrapMode.TileFlipXY };
                 case "lado": return new LinearGradientBrush(V(), Hex(e.Color1), Hex(e.Color2), LinearGradientMode.Horizontal) { WrapMode = WrapMode.TileFlipXY };
-                case "arco": { float w = Math.Max(em * 9, 60); var b = new LinearGradientBrush(new RectangleF(0, -a, w, a + d), Color.Red, Color.Red, LinearGradientMode.Horizontal) { InterpolationColors = new ColorBlend { Colors = Enumerable.Range(0, 7).Select(i => Tono(i * 60, 0.66)).ToArray(), Positions = Enumerable.Range(0, 7).Select(i => i / 6f).ToArray() } }; b.TranslateTransform((float)((Quieto ? 0 : t * em * 1.6) % w), 0); return b; }
+                case "arco": { float w = Math.Max(em * 9, 60); var b = new LinearGradientBrush(new RectangleF(0, -a, w, a + d), Color.Red, Color.Red, LinearGradientMode.Horizontal) { InterpolationColors = new ColorBlend { Colors = Enumerable.Range(0, 7).Select(i => e.Tonos != null ? e.Tonos[i % 6 % e.Tonos.Length] : Tono(i * 60, 0.66)).ToArray(), Positions = Enumerable.Range(0, 7).Select(i => i / 6f).ToArray() } }; b.TranslateTransform((float)((Quieto ? 0 : t * em * 1.6) % w), 0); return b; }
                 default: return new SolidBrush(skin);
             }
         }
@@ -195,8 +228,16 @@ namespace Exe
         {
             double x = 0, y = 0, g = 0, s = 1, f = e.Fuerza / 100.0; if (!actual) return (0, 0, 0, 1);
             double pasa = Math.Min(0.05, 0.7 / Math.Max(1, n)), v = lleva - i * pasa; bool q = Quieto;
-            if (!q) switch (e.Entrada)
+            if (!q && sale >= 0) switch (e.Salida)
             {
+                case "caer": { double k = Lim(sale * 1.3 - Azar(i * 3) * 0.3); y += k * k * em * 2.2; g += k * (Azar(i * 5) - 0.5) * 70; break; }
+                case "romper": { double k = sale * sale; x += k * (Azar(i * 7 + 1) - 0.5) * em * 7 * f; y += k * (Azar(i * 7 + 2) - 0.7) * em * 3 * f; g += k * (Azar(i * 7 + 3) - 0.5) * 300; s = Math.Max(0.05, 1 - k * 0.6); break; }
+                case "abrir": x += (z.Izq ? -1 : 1) * sale * sale * W * 0.45; break;
+            }
+            else if (!q) switch (entra)
+            {
+                case "lados": { double k = 1 - Suave(lleva / 0.5); x += (z.Izq ? -1 : 1) * k * W * 0.55; break; }
+                case "centro": { double k = Suave(lleva / 0.45); x -= (1 - k) * z.Dc; s = Math.Max(0.05, 0.3 + 0.7 * k); break; }
                 case "maquina": { double c = Math.Min(0.055, Math.Max(0.3, dura * 0.6) / Math.Max(1, n)); if (lleva < i * c) s = 0; break; }
                 case "caer": if (v < 0) s = 0; else { double k = Lim(v / 0.45); y -= em * 1.3 * (1 - Rebote(k)) * Math.Min(1.4, f); } break;
                 case "voltear": { double k = Suave(v / 0.4); if (v < 0) s = 0; else { s = Math.Max(0.01, k); g += (1 - k) * -200; } break; }
@@ -208,6 +249,7 @@ namespace Exe
             {
                 case "onda": y += Math.Sin(t * 4.2 - i * 0.45) * em * 0.1 * f; break;
                 case "temblor": { int k = (int)(t * 14); x += (Azar(i * 31 + k * 17) - 0.5) * em * 0.09 * f; y += (Azar(i * 37 + k * 13) - 0.5) * em * 0.09 * f; g += (Azar(i * 41 + k * 11) - 0.5) * 7 * f; break; }
+                case "fondo": s *= 1 + 0.2 * Math.Min(1.5, f) * Math.Sin(t * 2.8 - i * 0.4); break;
                 case "columpio": g += Math.Sin(t * 2.6 + i * 0.5) * 9 * f; break;
             }
             return ((float)x, (float)y, (float)g, (float)s);
@@ -236,53 +278,75 @@ namespace Exe
                     var z = f.L[i]; if (cs[i].Item4 <= 0) continue;
                     if (roto > 0) { var q = cs[i]; q.Item1 -= roto; Pon(g, m, z, q, ex[i]); g.FillPath(ci, z.P); q.Item1 += roto * 2; Pon(g, m, z, q, ex[i]); g.FillPath(ro, z.P); }
                     Pon(g, m, z, cs[i], ex[i]); double c = kar ? Lim((seg - z.T0) / Math.Max(0.02, z.T1 - z.T0)) : 1;
-                    if (c >= 1) g.FillPath(pi, z.P); else { g.FillPath(sin, z.P); if (c > 0) { var r = z.P.GetBounds(); g.SetClip(new RectangleF(r.X - 2, r.Y - 2, (float)((r.Width + 4) * c), r.Height + 4)); g.FillPath(pi, z.P); g.ResetClip(); } }
+                    if (c >= 1) g.FillPath(pi, z.P); else { g.FillPath(sin, z.P); if (c > 0) { var r = z.P.GetBounds(); using (var cl = g.Clip) { g.SetClip(new RectangleF(r.X - 2, r.Y - 2, (float)((r.Width + 4) * c), r.Height + 4), CombineMode.Intersect); g.FillPath(pi, z.P); g.Clip = cl; } } }
                 }
         }
         void Bloque_(Graphics g, Bloque b, float cy, float escala, double opaco, double lleva, double dura, double seg, double t, bool actual)
         {
-            if (b.F.Count == 0 || opaco <= 0.01) return; var gg = g; bool aparte = opaco < 0.99;
+            if (b.F.Count == 0 || opaco <= 0.01) return; var gg = g; bool aparte = opaco < 0.99; if (escala * b.Em < 3) return;
+            // solo la franja donde está la frase: con varias a la vez (PROFUNDIDAD), limpiar y copiar el lienzo entero era lo que más gastaba
+            float media = actual ? em * 3.2f * Math.Max(1, escala) + b.F.Count * b.Em * escala : b.Em * escala * 1.7f + 4; int f0 = (int)Math.Max(0, cy - media), f1 = (int)Math.Min(H, cy + media + 1); if (f1 <= f0) return; var franja = new Rectangle(0, f0, (int)W, f1 - f0);
             // medio transparente: se pinta aparte y se pone de una vez (si no, se verían unas letras a través de otras)
-            if (aparte) { if (capa == null || capa.Width != (int)W || capa.Height != (int)H) { capa?.Dispose(); capa = new Bitmap((int)W, (int)H, PixelFormat.Format32bppPArgb); } gg = Graphics.FromImage(capa); gg.Clear(Color.Transparent); gg.SmoothingMode = SmoothingMode.AntiAlias; gg.PixelOffsetMode = PixelOffsetMode.HighQuality; gg.InterpolationMode = InterpolationMode.Bilinear; }
+            if (aparte) { if (capa == null || capa.Width != (int)W || capa.Height != (int)H) { capa?.Dispose(); capa = new Bitmap((int)W, (int)H, PixelFormat.Format32bppPArgb); } gg = Graphics.FromImage(capa); gg.SetClip(franja); gg.Clear(Color.Transparent); gg.SmoothingMode = SmoothingMode.AntiAlias; gg.PixelOffsetMode = PixelOffsetMode.HighQuality; gg.InterpolationMode = InterpolationMode.Bilinear; }
             float paso = b.Em * 1.2f, alto = (b.F.Count - 1) * paso; int van = 0; double giro = 0, dy = 0; float sx = 1;
             if (actual && !Quieto)
             {
                 double f = e.Fuerza / 100.0; if (e.Mueve == "latido") { double go = Letra.Golpes(); escala *= (float)(1 + 0.11 * f * Math.Exp(-5 * (go - Math.Floor(go)))); } if (e.Mueve == "flotar") { giro = Math.Sin(t * 1.1) * 1.4 * f; dy = Math.Sin(t * 1.7) * em * 0.12 * f; }
-                if (e.Entrada == "zoom") escala *= (float)Math.Max(0.05, 0.4 + 0.6 * Rebote(lleva / 0.35)); if (e.Entrada == "estirar") sx = (float)(0.15 + 0.85 * Suave(lleva / 0.45)); if (e.Entrada == "subir") dy += em * 0.8 * (1 - Suave(lleva / 0.35));
+                if (entra == "lejos") escala *= (float)(0.06 + 0.94 * Suave(lleva / 0.55)); if (entra == "cerca") escala *= (float)(2.6 - 1.6 * Suave(lleva / 0.4)); if (sale >= 0 && e.Salida == "cerca") escala *= (float)(1 + (Sola ? 0.5 : 1.3) * sale * sale); if (sale >= 0 && e.Salida == "lejos") escala *= (float)(1 - 0.9 * sale);
+                if (entra == "zoom") escala *= (float)Math.Max(0.05, 0.4 + 0.6 * Rebote(lleva / 0.35)); if (entra == "estirar") sx = (float)(0.15 + 0.85 * Suave(lleva / 0.45)); if (entra == "subir") dy += em * 0.8 * (1 - Suave(lleva / 0.35));
             }
-            foreach (var f in b.F) { using (var m = new Matrix()) { m.Translate(W / 2, cy + (float)dy); if (giro != 0) m.Rotate((float)giro); if (escala != 1 || sx != 1) { float an = e.Alinear == 0 ? f.X0 : e.Alinear == 2 ? f.X1 : 0; m.Translate(an, 0); m.Scale(escala * sx, escala); m.Translate(-an, 0); } m.Translate(0, -alto / 2 + b.F.IndexOf(f) * paso + b.Em * 0.35f); Pinta(gg, b, f, m, van, lleva, dura, seg, t, actual); } van += f.L.Count; }
-            gg.ResetTransform(); if (!aparte) return; gg.Dispose(); using (var ia = new ImageAttributes()) { ia.SetColorMatrix(new ColorMatrix { Matrix33 = (float)opaco }); g.DrawImage(capa, new Rectangle(0, 0, capa.Width, capa.Height), 0, 0, capa.Width, capa.Height, GraphicsUnit.Pixel, ia); }
+            foreach (var f in b.F) { using (var m = new Matrix()) { m.Translate(W / 2, cy + (float)dy); if (giro != 0) m.Rotate((float)giro); if (escala != 1 || sx != 1) { float an = Al == 0 ? f.X0 : Al == 2 ? f.X1 : 0; if (entra == "lejos" || entra == "cerca" || sale >= 0) an = (f.X0 + f.X1) / 2; m.Translate(an, 0); m.Scale(escala * sx, escala); m.Translate(-an, 0); } m.Translate(0, -alto / 2 + b.F.IndexOf(f) * paso + b.Em * 0.35f); Pinta(gg, b, f, m, van, lleva, dura, seg, t, actual); } van += f.L.Count; }
+            gg.ResetTransform(); if (!aparte) return; gg.Dispose(); using (var ia = new ImageAttributes()) { ia.SetColorMatrix(new ColorMatrix { Matrix33 = (float)opaco }); g.DrawImage(capa, franja, 0, franja.Y, franja.Width, franja.Height, GraphicsUnit.Pixel, ia); }
         }
         static void Redonda(GraphicsPath p, RectangleF r, float q) { q = Math.Min(q, Math.Min(r.Width, r.Height)); p.AddArc(r.X, r.Y, q, q, 180, 90); p.AddArc(r.Right - q, r.Y, q, q, 270, 90); p.AddArc(r.Right - q, r.Bottom - q, q, q, 0, 90); p.AddArc(r.X, r.Bottom - q, q, q, 90, 90); p.CloseFigure(); }
 
         /// ls y n = la letra y la línea que toca (-1 = el título); seg = segundo de la canción; t = reloj para lo que se mueve siempre
-        public void Pintar(Graphics g, float w, float h, float em_, LetraEstilo es, IList<Letra.Linea> ls, int n, double seg, double t, Color skin_)
+        public void Pintar(Graphics g, float w, float h, float em_, LetraEstilo es, IList<Letra.Linea> ls, int n, double seg, double t, Color skin_, double yendose = -1, double apaga = 1)
         {
-            if (es != e || w != W || h != H || em_ != em || skin_ != skin || hechos.Count > 14) { Vaciar(); e = es; W = w; H = h; em = em_; skin = skin_; }
+            if (es != e || w != W || h != H || em_ != em || skin_ != skin || hecho != Lado * 100 + Filas + (Sola ? 1000 : 0) || hechos.Count > 14) { Vaciar(); e = es; W = w; H = h; em = em_; skin = skin_; hecho = Lado * 100 + Filas + (Sola ? 1000 : 0); }
             g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.InterpolationMode = InterpolationMode.Bilinear; g.CompositingQuality = CompositingQuality.HighSpeed;
-            if (n < 0 || n >= ls.Count) return; var l = ls[n]; double lleva = Math.Max(0, seg - l.T), dura = n + 1 < ls.Count ? ls[n + 1].T - l.T : 5; var b = Hacer(l, true); bool q = Quieto;
-            Bloque a = e.Lineas >= 3 && n > 0 ? Hacer(ls[n - 1], false) : null, s = e.Lineas >= 2 && n + 1 < ls.Count ? Hacer(ls[n + 1], false) : null; float medio = e.Lineas == 2 ? h / 2 - em * 0.55f : h / 2, mitad = Math.Max(1, b.F.Count) * b.Em * 0.6f, otra = mitad + em * 0.62f; double op = e.Opaco / 100.0, op2 = e.Opaco2 / 100.0;
+            if (n < 0 || n >= ls.Count) return; var l = ls[n]; double lleva = Math.Max(0, seg - l.T), dura = n + 1 < ls.Count ? ls[n + 1].T - l.T : 5; var b = Hacer(l, true); bool q = Quieto; sale = -1;
+            entra = e.Entrada != "azar" ? e.Entrada : Al_[(int)(Azar((int)(l.T * 100)) * Al_.Length)]; if (yendose >= 0) { sale = q ? -1 : Lim(yendose); apaga *= 1 - Lim(yendose); lleva = 9; entra = "nada"; if (apaga <= 0) return; }
+            if (e.Reparto == "hondo") { Hondo(g, ls, n, seg, t, lleva, dura); return; }
+            Bloque a = !Sola && e.Lineas >= 3 && n > 0 ? Hacer(ls[n - 1], false) : null, s = !Sola && e.Lineas >= 2 && n + 1 < ls.Count ? Hacer(ls[n + 1], false) : null; float medio = e.Lineas == 2 && !Sola ? h / 2 - em * 0.55f : h / 2, mitad = Math.Max(1, b.F.Count) * b.Em * 0.6f, otra = mitad + em * 0.62f; double op = e.Opaco / 100.0 * apaga, op2 = e.Opaco2 / 100.0;
             if (e.Fondo != "nada")
             {
-                var fi = b.F.Concat(a?.F ?? new List<Fila_>()).Concat(s?.F ?? new List<Fila_>()).ToList(); if (fi.Count > 0) using (var br = new SolidBrush(Hex(e.ColFondo, e.FondoOpaco * 255 / 100))) using (var p = new GraphicsPath())
+                var fi = b.F.Concat(a?.F ?? new List<Fila_>()).Concat(s?.F ?? new List<Fila_>()).ToList(); if (fi.Count > 0) using (var br = new SolidBrush(Hex(e.ColFondo, (int)(e.FondoOpaco * 2.55 * apaga)))) using (var p = new GraphicsPath())
                 {
                     if (e.Fondo == "franja") g.FillRectangle(br, 0, medio - (a != null ? otra + em * 0.5f : mitad + em * 0.25f), w, (a != null ? otra + em * 0.5f : mitad + em * 0.25f) + (s != null ? otra + em * 0.5f : mitad + em * 0.25f));
                     else if (e.Fondo == "caja") { float ar = medio - (a != null ? otra + em * 0.45f : mitad + em * 0.25f), ab = medio + (s != null ? otra + em * 0.45f : mitad + em * 0.25f); Redonda(p, new RectangleF(em * 0.08f, ar, w - em * 0.16f, ab - ar), em * 0.6f); g.FillPath(br, p); }
                     else if (b.F.Count > 0) { float x0 = b.F.Min(x => x.X0), x1 = b.F.Max(x => x.X1); Redonda(p, new RectangleF(w / 2 + x0 - em * 0.4f, medio - mitad - em * 0.12f, x1 - x0 + em * 0.8f, mitad * 2 + em * 0.24f), em * 0.9f); g.FillPath(br, p); }
                 }
             }
-            if (!q && e.Particulas != "nada") Particulas(g, t);
-            if (e.Entrada == "rodar" && !q)
+            if (!q && e.Particulas != "nada" && yendose < 0 && apaga > 0.99) Particulas(g, t);
+            // la que se acaba de cantar se va a su manera mientras entra la nueva
+            if (!q && yendose < 0 && e.Salida != "nada" && !(Sola && SinSalida) && entra != "rodar" && n > 0 && lleva < 0.5) { sale = lleva / 0.5; var en = entra; entra = "nada"; Bloque_(g, Hacer(ls[n - 1], true), medio, 1, op * 0.75 * Math.Pow(1 - sale, 1.8), 9, 9, seg, t, true); sale = -1; entra = en; }
+            if (entra == "rodar" && !q && !Sola)
             {   // como un marcador: la de abajo sube a su sitio y crece, y la que tocaba se va arriba
                 double k = Suave(lleva / 0.4); if (a != null) Bloque_(g, a, (float)(medio - otra * k), (float)(1 / 0.56 + (1 - 1 / 0.56) * k), op2 * (0.4 + 0.6 * k), 9, 9, seg, t, false);
                 if (s != null) Bloque_(g, s, (float)(medio + otra + em * (1 - k)), 1, op2 * k, 9, 9, seg, t, false); Bloque_(g, b, (float)(medio + otra * (1 - k)), (float)(0.56 + 0.44 * k), op * (0.6 + 0.4 * k), 9, dura, seg, t, true); return;
             }
-            double ap = e.Entrada == "nada" || e.Entrada == "maquina" && !q ? 1 : Lim(lleva / 0.22); if (a != null) Bloque_(g, a, medio - otra, 1, op2 * 0.8, 9, 9, seg, t, false); if (s != null) Bloque_(g, s, medio + otra, 1, op2 * (e.Entrada == "nada" ? 1 : 0.3 + 0.7 * ap), 9, 9, seg, t, false); Bloque_(g, b, medio, 1, op * ap, lleva, dura, seg, t, true);
+            double ap = entra == "nada" || entra == "maquina" && !q ? 1 : Lim(lleva / 0.22); if (a != null) Bloque_(g, a, medio - otra, 1, op2 * 0.8, 9, 9, seg, t, false); if (s != null) Bloque_(g, s, medio + otra, 1, op2 * (entra == "nada" ? 1 : 0.3 + 0.7 * ap), 9, 9, seg, t, false); Bloque_(g, b, medio, 1, op * ap, lleva, dura, seg, t, true);
+        }
+
+        static readonly string[] Al_ = { "subir", "zoom", "caer", "voltear", "juntar", "estirar", "lejos", "cerca", "lados", "centro" };
+        /// las frases vienen del fondo: las que faltan, pequeñas y lejos; la cantada pasa por tu lado y se va
+        void Hondo(Graphics g, IList<Letra.Linea> ls, int n, double seg, double t, double lleva, double dura)
+        {
+            bool q = Quieto; double k = q ? 1 : Suave(lleva / 0.55), op = e.Opaco / 100.0, op2 = e.Opaco2 / 100.0; float suelo = H * 0.7f; entra = "nada";
+            if (!q && e.Particulas != "nada") Particulas(g, t);
+            (float y, float s) En(double d) { float s = (float)(1 / (1 + 0.8 * d)); return (suelo - em * 3.6f * (1 - s) * (1 - s) - em * 1.55f * (1 - s), s); }
+            for (int i = Math.Min(ls.Count - 1, n + (e.Lineas >= 3 ? 4 : e.Lineas == 2 ? 2 : 1)); i > n; i--)
+            {
+                double d = i - n + 1 - k; var (y, s) = En(d); if (e.Lineas == 1 && i > n) continue; var b = Hacer(ls[i], false); Bloque_(g, b, y - Math.Max(0, Hacer(ls[n], true).F.Count - 1) * em * 0.55f, s * em / Math.Max(1, em * 0.56f), op2 * Math.Pow(s, 0.75) * Lim(5 - d), 9, 9, seg, t, false);
+            }
+            var (y0, s0) = En(1 - k); Bloque_(g, Hacer(ls[n], true), y0, s0, op * (0.5 + 0.5 * k), 9, dura, seg, t, true);
+            if (n > 0 && k < 0.98) { double z = k; Bloque_(g, Hacer(ls[n - 1], true), suelo + (float)(em * 1.1 * z), (float)(1 + 0.9 * z), op * Math.Pow(1 - z, 2), 9, 9, seg, t, true); }
         }
 
         void Particulas(Graphics g, double t)
         {
-            int n = (int)(16 * Math.Max(0.5, e.Fuerza / 100.0)); bool cae = e.Particulas == "nieve"; var c1 = e.Modo == "skin" ? skin : Hex(e.Color1);
+            int n = (int)(16 * Math.Max(0.5, e.Fuerza / 100.0)); bool cae = e.Particulas == "nieve" || e.Particulas == "petalos"; var c1 = e.Modo == "skin" ? skin : Hex(e.Color1);
             for (int i = 0; i < n; i++)
             {
                 double vida = 2.6 + 2.4 * Azar(i * 5 + 1), p = t / vida + Azar(i * 5 + 2), v = p - Math.Floor(p); int vez = (int)Math.Floor(p); double x = Azar(i * 5 + 3 + vez * 101) * W, tam = em * (0.12 + 0.2 * Azar(i * 5 + 4)); x += Math.Sin(t * 1.3 + i) * em * 0.35; double y = cae ? v * H : H * (1 - v), al = Math.Sin(Math.PI * v) * 0.9; float X = (float)x, Y = (float)y, T = (float)tam;
@@ -293,6 +357,7 @@ namespace Exe
                     {
                         case "burbujas": using (var pe = new Pen(Con(c, al), Math.Max(1, T * 0.16f))) { g.DrawEllipse(pe, X - T, Y - T, T * 2, T * 2); g.FillEllipse(b, X - T * 0.5f, Y - T * 0.6f, T * 0.5f, T * 0.4f); } continue;
                         case "nieve": using (var bl = new SolidBrush(Color.FromArgb((int)(al * 255), 255, 255, 255))) g.FillEllipse(bl, X - T / 2, Y - T / 2, T, T); continue;
+                        case "petalos": { var st = g.Save(); g.TranslateTransform(X, Y); g.RotateTransform((float)(t * 50 + i * 67) % 360); float fl = T * (float)(0.35 + 0.45 * Math.Abs(Math.Sin(t * 1.6 + i))); r.AddBezier(0, -T * 1.2f, fl * 1.6f, -T * 0.6f, fl * 1.2f, T * 0.8f, 0, T); r.AddBezier(0, T, -fl * 1.2f, T * 0.8f, -fl * 1.6f, -T * 0.6f, 0, -T * 1.2f); g.FillPath(b, r); g.Restore(st); continue; }
                         case "chispas": { float k = T * (float)(0.5 + 0.7 * Math.Abs(Math.Sin(t * 2 + i * 2))); r.AddPolygon(Estrella(X, Y, k * 1.4f, k * 0.28f, 4, 0)); g.FillPath(b, r); continue; }
                         case "estrellas": r.AddPolygon(Estrella(X, Y, T * 1.2f, T * 0.55f, 5, (float)(t * 0.8 + i))); break;
                         case "corazones": r.AddBezier(X, Y + T, X - T * 2.1f, Y - T * 0.3f, X - T * 0.8f, Y - T * 1.6f, X, Y - T * 0.4f); r.AddBezier(X, Y - T * 0.4f, X + T * 0.8f, Y - T * 1.6f, X + T * 2.1f, Y - T * 0.3f, X, Y + T); break;

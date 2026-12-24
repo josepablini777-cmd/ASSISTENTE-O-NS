@@ -26,7 +26,7 @@ namespace Exe
 {
     public static partial class Musica
     {
-        internal class YtCancion { public string Id = "", Titulo = "", Artista = ""; public bool Suena; }
+        internal class YtCancion { public string Foto = "", Id = "", Titulo = "", Artista = ""; public bool Suena; }
         internal class Bajada { public string Id, Nombre; public volatile Process P; public double Pct = -1; public bool Cancelada; }
 
         const string YtInicio = "https://music.youtube.com/";
@@ -70,7 +70,8 @@ namespace Exe
   var v = document.querySelector('video'); var b = document.querySelector('ytmusic-player-bar');
   var t = b && b.querySelector('.title'); var a = b && b.querySelector('.byline');
   return JSON.stringify({ id: (d && d.video_id) || '', t: ((t && t.textContent) || (d && d.title) || '').trim(),
-    a: ((a && a.textContent) || (d && d.author) || '').trim(), s: !!(v && !v.paused && !v.ended), c: v ? v.currentTime : 0, l: v && isFinite(v.duration) ? v.duration : 0 });
+    a: ((a && a.textContent) || (d && d.author) || '').trim(), s: !!(v && !v.paused && !v.ended), c: v ? v.currentTime : 0, l: v && isFinite(v.duration) ? v.duration : 0,
+    f: (function () { var m = navigator.mediaSession && navigator.mediaSession.metadata, w = m && m.artwork; return w && w.length ? w[w.length - 1].src : ''; })() });
 } catch (e) { return ''; } })()";
 
         static void EngancharYt()
@@ -254,15 +255,15 @@ namespace Exe
                     {
                         var d = D.Dic(js.DeserializeObject(s));
                         c.Id = D.Str(D.Get(d, "id")) ?? ""; c.Titulo = D.Str(D.Get(d, "t")) ?? ""; c.Artista = D.Str(D.Get(d, "a")) ?? "";
-                        c.Suena = D.Get(d, "s") is bool b && b;
+                        c.Suena = D.Get(d, "s") is bool b && b; c.Foto = D.Str(D.Get(d, "f")) ?? "";
                         ytVa = Convert.ToDouble(D.Get(d, "c") ?? 0, System.Globalization.CultureInfo.InvariantCulture); ytVaT = Environment.TickCount; YtDura = Convert.ToDouble(D.Get(d, "l") ?? 0, System.Globalization.CultureInfo.InvariantCulture);
                     }
                 }
                 catch { }
                 // la barra de YouTube Music pone "Artista • Álbum • año": solo el artista
                 int i = c.Artista.IndexOf(" • ", StringComparison.Ordinal); if (i > 0) c.Artista = c.Artista.Substring(0, i).Trim();
-                if (c.Id == "") c.Id = IdDe(YtV?.Direccion);
-                if (c.Id != YtAhora.Id || c.Titulo != YtAhora.Titulo || c.Artista != YtAhora.Artista || c.Suena != YtAhora.Suena) { YtAhora = c; RepintarYt(); }
+                if (c.Id == "") c.Id = IdDe(YtV?.Direccion); if (c.Foto == "" && c.Id != "") c.Foto = "https://i.ytimg.com/vi/" + c.Id + "/mqdefault.jpg";
+                if (c.Id != YtAhora.Id || c.Titulo != YtAhora.Titulo || c.Artista != YtAhora.Artista || c.Suena != YtAhora.Suena || c.Foto != YtAhora.Foto) { YtAhora = c; RepintarYt(); }
                 if (c.Suena != ytSuena) SuenaYt(c.Suena);
             }
             finally { ytPreguntando = false; }

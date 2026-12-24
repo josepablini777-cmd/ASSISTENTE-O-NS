@@ -15,7 +15,7 @@ namespace Exe
         public bool Encima = false; public double Tamano = 1.2; public int Opacidad = 100; public bool Posicion = true; public bool Inicio = false; public string X = ""; public string Y = "";
         public bool Guia = false;          // si ya se ha visto la guía del panda
         public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
-        public string OrdenBotones = "mano"; // botones del panel: "mano" (el orden de Editar botones) o "uso" (los más usados primero)
+        public string OrdenBotones = "uso"; // botones del panel: "mano" (el orden de Editar botones) o "uso" (los más usados primero)
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
         public bool SonidosAzar = true;    // los sonidos que salen solos (frases sueltas, glitch, charlas que empiezan solas)
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
@@ -27,7 +27,7 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar, 9 = Ruleta, Traductor y Windows sin anuncios, 10 = Letra flotante, Avísame si baja y ¿Está caído?)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar, 9 = Ruleta, Traductor y Windows sin anuncios, 10 = Letra flotante, Avísame si baja y ¿Está caído?, 11 = ordenados por uso)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0; public bool TorDespierto = true;
         public bool AhorroMemoria = true;  // YouTube Music y el Browser gastan menos cuando no se ven (Nucleo\Ahorro.cs)
@@ -144,7 +144,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 10)
+            if (App.Aj != null && App.Aj.BotonesV < 11)
             {
                 if (File.Exists(Archivo))
                 {
@@ -193,12 +193,13 @@ namespace Exe
                         l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef("Hablar", "c00lgui:hablar"));
                     }
                     var nue = new List<(string n, string a, string tras)>(); if (App.Aj.BotonesV < 9) nue.AddRange(new[] { ("¿A qué juego?", "c00lgui:ruleta", "c00lgui:juegos"), ("Traductor", "c00lgui:traductor", "c00lgui:ruleta"), ("Windows sin anuncios", "c00lgui:limpio", "c00lgui:dns") });
-                    nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
+                    if (App.Aj.BotonesV < 10) nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
                     foreach (var (n, a, tras) in nue)
                         if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);
                 }
-                App.Aj.BotonesV = 10; App.Aj.Guardar();
+                else App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
+                App.Aj.BotonesV = 11; App.Aj.Guardar();
             }
             return l0;
         }
