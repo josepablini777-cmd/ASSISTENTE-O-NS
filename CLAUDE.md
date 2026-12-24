@@ -163,10 +163,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - Al pintar con `ScaleTransform(App.K)`: fuentes con `G.FntP`.
 - **Cambiar de tamaño (Ajustes > Tamaño):** los controles se escalan al crearlos, pero lo dibujado usa `App.K` al pintar. Por eso, al cambiar `App.K`, toda ventana ya creada se tiene que rehacer: `Herramientas.Reescalar()` (herramientas) y la propia ventana de Ajustes. Si añades otra ventana que se esconde en vez de cerrarse, métela en `Reescalar`.
 - **`[int]` de PowerShell redondea**, no trunca. Para copiar cálculos usa `Math.Round` (en `Logo.cs` es `Ri()`).
+- **Versión OG (24/12/2026, lo pidió el usuario):** Ajustes > Panel, `PanelAspecto` = nuevo / og. Con `og` (`Disposicion.Og`) todas las skins llevan las páginas `<` `>` de antes, y c00lgui usa `Estilos\HackerOG.cs`. El nuevo es el de serie. Si tocas la disposición, mira los dos (`pestanas.sh`, parte `o`).
+- **Reloj:** nunca `Environment.TickCount`: se da la vuelta a los 25 días con el PC encendido. Usa `App.Ahora`.
+- **Guardar:** los archivos del usuario, siempre con `App.Escribir` (escribe aparte y cambia al final: un corte de luz no los deja a medias).
+- **Abrir programas desde el panel:** pasa por `VentanaPanel.Arrancar` (en pruebas se cambia: no abre nada de verdad).
+- **`G.ImagenCubrir` guarda el fondo ya reducido.** Pintar la foto grande en cada cuadro costaba 4 veces más. `PruebaRapidez`: menos de 25 ms por cuadro.
+- **Al cambiar de skin con Ajustes o Descargas abiertos**, se rehacen en su sitio (`Rehacer`). Prueba: `PruebaRecolor`.
+- **Torrents en pruebas:** cada carpeta nueva con un aria2c.exe saca el aviso del cortafuegos de Windows en la pantalla (despertó al usuario). Usa SIEMPRE la misma carpeta ya permitida, y nada de lanzar pruebas que pidan permisos sin avisar.
+- **Defender:** el código 2 de `MpCmdRun` es «hay amenaza» y también «no he podido mirar»: decide `Escaner.Peligro(codigo, salida)`. No poder mirar nunca se dice como «limpio» ni como «peligroso».
+- **Versiones de uBlock:** se comparan como números (`YouTube.UbVer`): como texto, 2026.923 parecía más nueva que 2026.1013.
+- **Fondos:** si Explorer se reinicia o ffmpeg se cierra solo, el fondo vuelve (`Escritorio.Vigilar`, `VideoFondo.Revivir`).
+- **Borrar al fallar:** Taller y Descargador solo borran lo que han empezado ellos y está a medias; antes se podía perder un archivo bueno ya acabado.
 - **Nombres prohibidos:** la ventana es `VentanaPanel` (no `Panel`, choca con WinForms) y el gancho es `AlAbrirApp` (no `App`). El espacio de nombres es `Exe`; las pruebas van en `Exe.Pruebas`.
 
 ## Pruebas
 - Cada cosa tiene su `pruebas\Prueba<Cosa>.cs`, con su propio `Main`. Ejemplos útiles:
+  - **De buscar fallos (24/12/2026):** `PruebaMono` (toca todo al azar: `EXE_MONO` = semilla, `EXE_MONO_SEG`; pasa unas cuantas semillas tras un cambio gordo), `PruebaFugas` (memoria), `PruebaRapidez` (milisegundos por cuadro), `PruebaCerrar` (cerrar en mitad de una intro), `PruebaRecolor` (cambiar de skin con Ajustes abierto). `PruebaMusicaYt` no va en una carpeta aislada: la ruta larga deja la web en blanco.
   - `PruebaPanel`: las 40 skins.
   - `PruebaIntrosA`…`H`: intros por grupos.
   - `PruebaSamurai`: el arranque.
