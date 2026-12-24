@@ -357,3 +357,11 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | Mira en el centro de la pantalla y tiempo que llevas jugando | 🟢 | propuesta 23/12/2026 (2ª tanda); ventana encima, sin tocar el juego. Avisar: algunos juegos pueden prohibir la mira |
 | Quitar el ruido del micro (teclado, ventilador) para Discord | 🔴 | propuesta 23/12/2026 (2ª tanda); hace falta un micro virtual = driver. Con gráfica RTX ya lo hace NVIDIA Broadcast: mejor mandar ahí |
 | ✅ Botones ordenados por uso, puesto de serie | 🟢 | hecho (24/12/2026) |
+| Letra flotante con Spotify, el navegador o cualquier programa | 🟡 | propuesta 24/12/2026. Windows dice qué suena (`GlobalSystemMediaTransportControlsSessionManager`, WinRT como `LectorOcr`): título, artista, foto y segundo. Comprobado en este PC: Brave da título, foto y segundo (a veces sin artista). Elegir programas uno a uno: si no, se mandarían a lrclib títulos de vídeos |
+| Vídeo con la letra (karaoke) para TikTok: canción + estilo de la letra, tumbado o de pie | 🟡 | propuesta 24/12/2026. `LetraPintor` ya dibuja cualquier segundo; falta ffmpeg y el fondo. Avisar de los derechos de la música |
+| La letra traducida debajo | 🟢 | propuesta 24/12/2026. `TraductorMotor` ya está; va mejor desde el inglés; el japonés pasa por el inglés |
+| Modo cantar: IA de separar voces quita la voz + letra karaoke | 🟡 | propuesta 24/12/2026. Solo con canciones del PC; puntuar con el micro sería otra fase (difícil) |
+| La letra o la canción sobre tu cabeza en VRChat | 🟢 | propuesta 24/12/2026. OSC local `/chatbox/input`, 144 letras y 9 líneas; por comprobar cada cuánto deja mandar. La persona activa OSC en VRChat |
+| «Escuchando…» en tu perfil de Discord con lo de Música | 🟡 | propuesta 24/12/2026. RPC local, tipo Listening (2). Hace falta una aplicación creada en la web de Discord por el usuario (número público). Apagado de serie |
+| Barras que bailan con la música en el escritorio o en la barra de tareas | 🟡 | propuesta 24/12/2026. Loopback de Clips + capa transparente de Letra + colores de la portada |
+| Relojes de ARK: crías, domar, huevos, con aviso | 🟢 | propuesta 24/12/2026. Solo relojes que pone la persona; nada que toque el juego (BattlEye) |
