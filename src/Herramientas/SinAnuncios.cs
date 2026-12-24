@@ -185,7 +185,7 @@ namespace Exe
             });
         }
 
-        public static string UltimoScript;   // para las pruebas
+        public static string UltimoScript, UltimoLog = "";   // para las pruebas
         static (string, bool) Ejecutar(string modo, string[] v4, string[] v6, string nombre)
         {
             var dir = Path.Combine(Path.GetTempPath(), "exe_dns"); Directory.CreateDirectory(dir);
@@ -205,7 +205,7 @@ namespace Exe
                     if (!p.WaitForExit(90000)) { try { p.Kill(); } catch { } return ("Windows ha tardado demasiado. No sé si ha cambiado: mira arriba qué DNS tienes ahora.", true); }
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return ("Cancelado: no has dado permiso, no se ha cambiado nada.", true); }
-            var res = File.Exists(log) ? File.ReadAllText(log, Encoding.UTF8).Trim() : "";
+            var res = File.Exists(log) ? File.ReadAllText(log, Encoding.UTF8).Trim() : ""; UltimoLog = res;
             if (res.StartsWith("OK"))
             {
                 if (modo == "volver") return ("DNS como estaba antes. Todo igual que al principio.", false);
@@ -240,7 +240,7 @@ function Volver {
             $i = [int]$p[0]
             $dirs = @(($p[2] -split ',') + ($p[3] -split ',') | Where-Object { $_ })
             if ($dirs.Count -eq 0) { Set-DnsClientServerAddress -InterfaceIndex $i -ResetServerAddresses -WhatIf:$Simular -ErrorAction SilentlyContinue }
-            else { Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses $dirs -WhatIf:$Simular -ErrorAction SilentlyContinue }
+            else { Set-DnsClientServerAddress -InterfaceIndex $i -ResetServerAddresses -WhatIf:$Simular -ErrorAction SilentlyContinue; Set-DnsClientServerAddress -InterfaceIndex $i -ServerAddresses $dirs -WhatIf:$Simular -ErrorAction SilentlyContinue }
         }
         if (-not $Simular) { Remove-Item $Copia -Force }
     } else {
@@ -248,13 +248,16 @@ function Volver {
     }
     Clear-DnsClientCache -WhatIf:$Simular
 }
+function Contesta([string]$s) { try { [void](Resolve-DnsName 'www.microsoft.com' -Server $s -Type A -DnsOnly -QuickTimeout -ErrorAction Stop); return $true } catch { return $false } }
 function Funciona([string]$n) {
     try { $r = Resolve-DnsName $n -DnsOnly -QuickTimeout -ErrorAction Stop; return [bool]($r | Where-Object { $_.IPAddress }) } catch { return $false }
 }
 try {
     if ($Modo -eq 'volver') { Volver; Escribir 'OK'; exit 0 }
-    $dirs = @(($V4 -split ',') + ($V6 -split ',') | Where-Object { $_ })
-    if ($dirs.Count -eq 0) { Escribir 'ERROR faltan las direcciones'; exit 1 }
+    # los de IPv6, solo si contestan: en un PC sin IPv6, Windows los prueba antes y espera 11 segundos con cada web nueva (24/12/2026)
+    $seis = @($V6 -split ',' | Where-Object { $_ }); if ($seis.Count -gt 0 -and -not ($seis | Where-Object { Contesta $_ } | Select-Object -First 1)) { $seis = @() }
+    $dirs = @(@($V4 -split ',') + $seis | Where-Object { $_ })
+    if ($dirs.Count -eq 0) { Escribir 'ERROR ese DNS no contesta desde tu PC'; exit 1 }
     $ads = Adaptadores
     if ($ads.Count -eq 0) { Escribir 'ERROR no hay ninguna conexión a internet'; exit 1 }
     # la copia de cómo estaba: solo la primera vez (así 'como estaba' es siempre lo de antes de c00lgui)
@@ -262,9 +265,10 @@ try {
         $l = foreach ($a in $ads) { '{0}|{1}|{2}|{3}' -f $a.InterfaceIndex, $a.InterfaceAlias, (Fijos $a.NetAdapter.InterfaceGuid 'Tcpip'), (Fijos $a.NetAdapter.InterfaceGuid 'Tcpip6') }
         [IO.File]::WriteAllLines($Copia, [string[]]$l, (New-Object Text.UTF8Encoding $true))
     }
-    foreach ($a in $ads) { Set-DnsClientServerAddress -InterfaceIndex $a.InterfaceIndex -ServerAddresses $dirs -WhatIf:$Simular }
+    # primero se quitan los de antes: al poner solo IPv4, los de IPv6 se quedarían
+    foreach ($a in $ads) { Set-DnsClientServerAddress -InterfaceIndex $a.InterfaceIndex -ResetServerAddresses -WhatIf:$Simular; Set-DnsClientServerAddress -InterfaceIndex $a.InterfaceIndex -ServerAddresses $dirs -WhatIf:$Simular }
     Clear-DnsClientCache -WhatIf:$Simular
-    if ($Simular) { Escribir ""OK simulado adaptadores=$($ads.Count)""; exit 0 }
+    if ($Simular) { Escribir ""OK simulado adaptadores=$($ads.Count) dns=$($dirs -join ',')""; exit 0 }
     Start-Sleep -Milliseconds 800
     $va = (Funciona 'www.google.com') -or (Funciona 'www.wikipedia.org') -or (Funciona 'www.microsoft.com')
     if (-not $va) { Volver; Escribir 'VUELTO'; exit 1 }
