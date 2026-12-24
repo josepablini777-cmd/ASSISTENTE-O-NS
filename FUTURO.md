@@ -378,7 +378,7 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | PDF en el Taller: juntar, separar, comprimir y fotos a PDF, sin subirlo a ninguna web | 🟡 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**; propuesta 24/12/2026; falta elegir la herramienta (licencia) |
 | Buscar archivos al instante en todo el PC | 🟡 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**; propuesta 24/12/2026; tipo Everything. `Disco.Mirar` ya recorre todo en 3-11 s; falta ponerlo al día. Puede ser parte del buscador rápido |
 | Mi disco: lo que guardan la gráfica y Steam para los juegos (shaders), con lo que ocupa | 🟢 | propuesta 24/12/2026; `%LOCALAPPDATA%\NVIDIA\DXCache` y `steamapps\shadercache`. Se rehace solo, pero al principio los juegos dan tirones: decirlo |
-| Abrir proyectos de Filmora (.wfp) en el editor de c00lgui | 🔴 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**. Formato de Wondershare sin documentar; solo una web de pago (CutConvert) dice leerlo. En su PC no hay Filmora ni .wfp (mirado en sus carpetas). Antes de nada hace falta un .wfp de verdad para mirarlo por dentro; dio permiso para bajar lo que haga falta. Realista: cortes, orden, pistas, textos y música; efectos y transiciones de Filmora, no. Los vídeos originales tienen que seguir en el PC |
+| Abrir proyectos de Filmora (.wfp) en el editor de c00lgui | 🟡 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**. Mirado el 24/12/2026 con un proyecto hecho en Filmora 16.2.1 (y uno de la 15 de Mac): **SÍ se puede**. Detalles en «Formato de Filmora», más abajo |
 | Fotos que no se abren (HEIC del iPhone, WebP, AVIF) a JPG o PNG, muchas a la vez | 🟢 | propuesta 24/12/2026 (prácticas, 3ª tanda); en el Taller con ffmpeg (HEIC por comprobar). Va con lo de pasar fotos del móvil |
 | Quitar la ubicación y los datos escondidos de una foto antes de mandarla | 🟢 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**; propuesta 24/12/2026; hace una copia limpia, no toca la original |
 | ¿Se ha filtrado mi contraseña? | 🟢 | **ELEGIDA por el usuario (24/12/2026), se hace cuando lo diga**; propuesta 24/12/2026; Have I Been Pwned (Pwned Passwords): solo salen los 5 primeros caracteres de la huella, nunca la contraseña; no guardarla. No dice «es segura», solo si sale en la lista |
@@ -391,3 +391,15 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | Medir tu internet: bajada, subida y ping, y guardar cómo ha ido cada día | 🟢 | propuesta 24/12/2026; va con «¿por qué me va lag?». Gasta datos: solo al pulsar |
 | Textos guardados: escribes un atajo y se pega entero (correo, dirección, frases) | 🟡 | propuesta 24/12/2026; que se elija de una lista con una tecla, sin leer el teclado (los antitrampas lo ven mal) |
 | Brillo del monitor desde el panel y más oscuro de noche | 🟢 | propuesta 24/12/2026; DDC/CI, por comprobar en su monitor |
+
+## Formato de Filmora (.wfp), mirado el 24/12/2026
+- Es un **ZIP normal** sin cifrar. `ProjectFolder/project_info.json` (nombre, tamaño, fps, `timeline_mediaId`) y `ProjectFolder/Medias/<timeline_mediaId>/timeline.wesproj` (JSON: todo lo importante). En Windows las carpetas llevan llaves.
+- Tiempos en unidades de 100 ns (10.000.000 = 1 s). `timelineInfos` = varias líneas de tiempo; manda `currentTimelineId` (o la del medio principal) y las demás son trozos anidados.
+- `trackInfos[].trackType`: 1 = vídeo, 2 = sonido; `clipList[]`: `filename` (`file:/C:/...`; en Mac `file://Users/...`), `tlBegin`/`tlEnd` = dónde va, `inPoint`/`outPoint` = qué trozo (las fotos empiezan en 3600 s: no cuenta), `speed` (`speedParam`, `reverse`), `pipBuf` (`Opacity`, `BlendMode`).
+- `type`: 1 vídeo o foto, 2 sonido, 4 texto, 5 transición, 7 línea anidada (`timelineId`): **un texto es un clip 7 que apunta a otra línea con un clip 4**.
+- El sonido de un vídeo va aparte, en otra pista con los mismos tiempos: hay que juntarlo con su vídeo para no oírlo dos veces.
+- `effectChainList[].effectList[]`: `video/effect/transform` (`Scale_x`/`Scale_y` en %, `Position_x`/`Position_y` de 0 a 1, 0,5 = centro), `video/effect/crop-pan-zoom`, `audio/effect/volume` (`VolumeGain` en dB), `audio/effect/fade`. Si un valor no está, es el de serie.
+- Texto: `scriptBuf` (JSON dentro de una cadena): `Text`, `PosX`/`PosY`, `TextData[].Basic` (`FontName`, `FontSize`, `FontBold`, `TextColor`, `TextAlpha`), `Border`, `Shadow`. Colores como número: falta comprobar si es RGB o BGR.
+- Transición: `postTransition` del clip (`id`, `tlBegin`, `tlEnd`). «Disolver» → fundido; las demás, a la más parecida o ninguna. Efectos, filtros y plantillas de pago: no se pasan, y se dice cuáles.
+- Falta mirar: fotogramas clave, velocidad distinta de 1, recorte, y si un archivo ya no está en su sitio (preguntar por la carpeta).
+- El proyecto de prueba lleva rutas con el usuario: no subirlo al repo; para la prueba, hacer uno con rutas inventadas.
