@@ -365,3 +365,9 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | «Escuchando…» en tu perfil de Discord con lo de Música | ✅ | hecho 24/12/2026 (`Nucleo\PerfilDiscord.cs`): también «join the revolution c00lgui» con el panel abierto. El Discord de verdad lo acepta |
 | Barras que bailan con la música en el escritorio o en la barra de tareas | 🟡 | propuesta 24/12/2026. Loopback de Clips + capa transparente de Letra + colores de la portada |
 | Relojes de ARK: crías, domar, huevos, con aviso | 🟢 | propuesta 24/12/2026. Solo relojes que pone la persona; nada que toque el juego (BattlEye) |
+| Actualizar todos tus programas de una vez (lista, marcar, un botón) | 🟡 | propuesta 24/12/2026 (prácticas); winget ya se usa en Drivers. Algunos piden administrador uno a uno. No tocar un programa abierto ni versiones fijadas |
+| «No me deja borrar esto»: sueltas el archivo y dice qué programa lo tiene abierto | 🟢 | propuesta 24/12/2026; Restart Manager de Windows (`RmGetList`), sin administrador. Cerrar el programa, solo si la persona pulsa |
+| Ordenar Descargas: fotos, vídeos, instaladores y ZIP en carpetas; repetidos aparte; con DESHACER | 🟢 | propuesta 24/12/2026; enseña antes lo que va a mover; no toca carpetas ni descargas a medias; las puertas de `Disco.PorQueNo` |
+| Qué arranca con Windows: lista en cristiano con interruptor | 🟢 | propuesta 24/12/2026; `StartupApproved` del registro (como el Administrador de tareas). Lo de todos los usuarios pide administrador |
+| Desinstalar bien: quita el programa y enseña los restos que ha dejado | 🟡 | propuesta 24/12/2026; con su desinstalador; restos solo carpetas, a la Papelera y marcados a mano. Nada de limpiar el registro |
+| Cambiar el nombre de muchos archivos a la vez, viendo antes cómo quedan | 🟢 | propuesta 24/12/2026; en el Taller, con DESHACER |
