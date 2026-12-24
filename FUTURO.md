@@ -356,3 +356,4 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | Minecraft: copia de tus mundos y aviso de mods que no cuadran o a los que les falta otro | 🟡 | propuesta 23/12/2026 (2ª tanda); va con lo del crash report y con la copia de saves |
 | Mira en el centro de la pantalla y tiempo que llevas jugando | 🟢 | propuesta 23/12/2026 (2ª tanda); ventana encima, sin tocar el juego. Avisar: algunos juegos pueden prohibir la mira |
 | Quitar el ruido del micro (teclado, ventilador) para Discord | 🔴 | propuesta 23/12/2026 (2ª tanda); hace falta un micro virtual = driver. Con gráfica RTX ya lo hace NVIDIA Broadcast: mejor mandar ahí |
+| **Con la próxima cosa que pida el usuario:** botones ordenados por uso | 🟢 | apuntado 24/12/2026 («aún no»). Ya existe (Ajustes, `OrdenBotones`), pero viene en "mano": ponerlo en "uso" de serie y también para él. No tocar hasta que pida lo siguiente |
