@@ -22,6 +22,8 @@ Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un 
 <b>Pestañas, buscador y todo a mano, en todas las skins</b> (y si te gustaba el de antes, está la versión OG).<br>Además: <b>letra flotante</b> para tu música, un <b>traductor</b> para los juegos, <b>luces LED</b>,<br>avisos de rebajas, una ruleta para elegir juego y muchos fallos arreglados.
 </p>
 
+<p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.4/trailer-letra-flotante.mp4"><img src="capturas/trailer_letra.jpg" width="720" alt="ver el tráiler de la letra flotante"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.4/trailer-letra-flotante.mp4">▶ Tráiler de la letra flotante</a></b> (1:25, con sonido; 280 MB, se descarga)</p>
+
 <p align="center">
   <img src="capturas/skins/panel_c00lgui.jpg" width="440" alt="el panel nuevo con c00lgui">
   <img src="capturas/skins/panel_static_miku.jpg" width="440" alt="el panel nuevo con Static Miku">
