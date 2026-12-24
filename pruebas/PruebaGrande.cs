@@ -84,7 +84,8 @@ namespace Exe.Pruebas
             var guard = new[] { "skin.txt", "ajustes.txt", "usos.txt", "botones.txt", "archivadas.txt" }.ToDictionary(a => Path.Combine(App.Raiz, a), a => Copia(Path.Combine(App.Raiz, a)));
             try
             {
-                Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; App.Aj.Tamano = 1.2; App.K = (float)(App.DpiBase * 1.2);
+                Programa.Iniciar(); App.Archivadas.Remove("Kalo");   // está en el vault, y esta prueba la usa
+                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; App.Aj.Tamano = 1.2; App.K = (float)(App.DpiBase * 1.2);
                 File.WriteAllText(Path.Combine(App.Raiz, "skin.txt"), "c00lgui"); var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false); bool ya = false; var reloj = new Timer { Interval = 300 };
                 reloj.Tick += async (s, e) =>
                 {

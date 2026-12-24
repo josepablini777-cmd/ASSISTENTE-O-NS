@@ -1,7 +1,13 @@
-# Skins archivadas: no salen en el menú Skins ni en las charlas. Se ponen desde Ajustes > Skins archivadas.
+# Vault de skins: las guardadas no salen en el menú Skins ni en las charlas. Se sacan desde Ajustes > Personaje > Vault de skins.
 # Un nombre por línea (el nombre exacto de la skin).
 Zodiac
 Dune
-Kevin
+Cordero y Cabra
+Pyrophina y Zaratana
 Averi
+Pursuer
 Kennyoung
+Evil Scary
+Soft Fuzzy Man
+Kalo
+Painter

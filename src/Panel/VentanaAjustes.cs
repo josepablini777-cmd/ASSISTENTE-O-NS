@@ -3,7 +3,7 @@
 //  Cada ajuste se guarda y se nota al momento. Añadir uno = una línea en su sección (Casilla / Barra / Elegir): el campo de Ajustes.cs,
 //  el texto, la explicación y qué hacer al cambiar. Eso ya lo mete en "volver a como venía" y lo pone al día si cambia en otro sitio.
 //  También están aquí los ayudantes de las ventanitas de esta zona (Boton, Texto, Nueva, Vestir, Centrar) y "abrir al encender".
-//  Las otras ventanas: Descargas.cs, Archivadas.cs, EditorBotones.cs, Tutorial.cs.
+//  Las otras ventanas: Descargas.cs, Vault.cs, EditorBotones.cs, Tutorial.cs.
 // =====================================================================
 using System;
 using System.Collections.Generic;
@@ -107,7 +107,7 @@ namespace Exe
             Casilla("Avisarme cuando regalen un juego", "JuegosAviso", "Epic, Steam y GOG. Lo dice el personaje, con un botón para cogerlo");
             Casilla("Guardar las charlas", "CharlaGuardar", "Lo que hablas con SeaDrive y c00lgui, en un documento. No sale de tu PC", () => Apuntes.Poner(App.Aj.CharlaGuardar));
             Casilla("Modo seguro (epilepsia)", "Epilepsia", "Sin destellos ni temblores. También quita las intros");
-            Botones2(($"Skins archivadas ({App.Archivadas.Count})...", () => MostrarArchivadas()));
+            BVault = Botones2((TextoVault, () => MostrarVault()))[0];
         }
         static void PagSonido()
         {

@@ -169,8 +169,8 @@ namespace Exe
         }
         public static void GuardarArchivadas()
         {
-            var l = new List<string> { "# Skins archivadas: no salen en el menú Skins ni en las charlas. Se ponen desde Ajustes > Skins archivadas.", "# Un nombre por línea (el nombre exacto de la skin)." };
-            l.AddRange(App.Archivadas);
+            var l = new List<string> { "# Vault de skins: las guardadas no salen en el menú Skins ni en las charlas. Se sacan desde Ajustes > Personaje > Vault de skins.", "# Un nombre por línea (el nombre exacto de la skin)." };
+            l.AddRange(App.OrdenSkins.Where(App.Archivadas.Contains));
             try { File.WriteAllLines(App.Ruta("archivadas.txt"), l, new UTF8Encoding(false)); } catch { }
         }
     }

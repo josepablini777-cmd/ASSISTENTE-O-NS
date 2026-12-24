@@ -164,7 +164,7 @@ namespace Exe
                 g.FillRectangle(fo, 10, 52, DW - 20, 112); g.FillRectangle(fo, 10, 170, DW - 20, DH - 264); g.DrawString("Tienes la " + EstaVersion.Num, f, gr, 18, 64); g.DrawString(Estado, f1, bl, new RectangleF(17, 90, DW - 34, 24), sf);
                 if (Bajando) { using (var a = new SolidBrush(Tema.TC(60))) using (var b = new SolidBrush(Tema.TC(255))) { g.FillRectangle(a, 20, 122, DW - 40, 10); g.FillRectangle(b, 20, 122, (float)((DW - 40) * Math.Min(1, pct)), 10); } g.DrawString(detalle + "  ·  puedes seguir usando c00lgui", fg, gr, 18, 140); }
                 else { var m = HayNueva && NoPuede != "" ? NoPuede : Error; g.DrawString(m != "" ? m : HayNueva ? "Me cierro, me cambio y vuelvo a abrirme. Guardo la de ahora por si la nueva falla." : "", f, m != "" ? am : gr, new RectangleF(18, 120, DW - 36, 38), sf); }
-                g.FillRectangle(fo, 10, DH - 34, DW - 20, 24); g.DrawString("No toco tus ajustes, tus botones, tus skins archivadas, la IA ni lo que hayas bajado.", fg, gr, new RectangleF(16, DH - 29, DW - 32, 16), sf);
+                g.FillRectangle(fo, 10, DH - 34, DW - 20, 24); g.DrawString("No toco tus ajustes, tus botones, tu vault de skins, la IA ni lo que hayas bajado.", fg, gr, new RectangleF(16, DH - 29, DW - 32, 16), sf);
             }
         }
         public static void CerrarTodo() { reloj?.Stop(); try { corta?.Cancel(); } catch (ObjectDisposedException) { } if (Viva) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }

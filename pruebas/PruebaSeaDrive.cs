@@ -86,7 +86,8 @@ namespace Exe.Pruebas
         static void Main()
         {
             Directory.CreateDirectory(Sal); if (parte == "a" || parte == "y") Environment.SetEnvironmentVariable("EXE_IA_DIR", Path.Combine(Path.GetTempPath(), "sin_ia")); Environment.SetEnvironmentVariable("EXE_HAB_DIR", Path.Combine(Path.GetTempPath(), "nombre")); Environment.SetEnvironmentVariable("EXE_YT_MUDO", "1"); Environment.SetEnvironmentVariable("EXE_YT_PRUEBA", "1"); Environment.SetEnvironmentVariable("EXE_YT_DIR", Path.Combine(Path.GetTempPath(), "yt"));
-            Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Intros = false; App.Aj.Posicion = false; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; Cerebro.PruebaJuego = false;
+            Programa.Iniciar(); App.Archivadas.Remove("Kalo");   // está en el vault, y esta prueba la usa
+                App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Intros = false; App.Aj.Posicion = false; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; Cerebro.PruebaJuego = false;
             var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false); bool ya = false; var t = new Timer { Interval = 200 };
             t.Tick += (s, e) => { var cont = p.Controls.OfType<Control>().SelectMany(c => new[] { c }.Concat(c.Controls.OfType<Control>())).OfType<Button>().FirstOrDefault(b => b.Text.Contains("CONTINUAR")); if (cont != null) { cont.PerformClick(); return; } if (ya || p.Ocupado || p.IntroActiva) return; ya = true; t.Stop(); _ = Pasos(p); }; p.Shown += (s, e) => t.Start(); Application.Run(p);
         }

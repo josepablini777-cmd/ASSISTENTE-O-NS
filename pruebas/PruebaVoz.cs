@@ -255,7 +255,8 @@ namespace Exe.Pruebas
             foreach (var a in new[] { "skin.txt", "ajustes.txt", "usos.txt", "botones.txt" }) guard[Path.Combine(App.Raiz, a)] = Copia(Path.Combine(App.Raiz, a));
             try
             {
-                Programa.Iniciar();
+                Programa.Iniciar(); App.Archivadas.Remove("Kalo");   // está en el vault, y esta prueba la usa
+               
                 App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca";
                 App.Aj.YtAyuda = true; App.Aj.VozMagica = false; App.Aj.VozMicro = "";
                 File.WriteAllText(Path.Combine(App.Raiz, "skin.txt"), "c00lgui");
