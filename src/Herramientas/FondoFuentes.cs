@@ -212,6 +212,19 @@ namespace Exe
             hilo.Start();
         }
 
+        int veces; DateTime ultima;
+        /// si ffmpeg se ha cerrado solo (suspender el PC, la gráfica se reinicia...) se vuelve a abrir: como mucho 5 veces seguidas, una cada 10 s
+        public bool Revivir()
+        {
+            if (Liberada || parar || pausa || hilo == null || hilo.IsAlive) return false;
+            var hace = (DateTime.UtcNow - ultima).TotalSeconds; if (hace > 600) veces = 0;
+            if (veces >= 5 || hace < 10) return false;
+            veces++; ultima = DateTime.UtcNow; Fallo = "";
+            try { if (!ff.HasExited) ff.Kill(); } catch { }
+            try { ff.Dispose(); } catch { }
+            Arrancar(); return true;
+        }
+
         void Leer()
         {
             int tam = W * H * 4;

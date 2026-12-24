@@ -124,6 +124,18 @@ namespace Exe.Pruebas
             L("anuncios quitados: " + Musica.YtV.Quitados + ", peticiones cortadas: " + Musica.YtV.Bloqueados);
             Foto("4_suena");
 
+            // volver a MI MÚSICA con YouTube Music sonando: se sigue sabiendo por dónde va (letra flotante, Discord)
+            Musica.Modo(false); await Task.Delay(1500);
+            double va0 = Musica.YtVaPor; await Task.Delay(3500);
+            Ok(Musica.YtAhora.Suena && Musica.YtVaPor > va0 + 1.5, $"en MI MÚSICA se sigue lo que suena en YouTube Music ({va0:0.0} -> {Musica.YtVaPor:0.0} s)");
+            // por voz: «pausa» la pausa a ella y no pone lo tuyo encima; «pon música» la sigue
+            Action<string> voz = t => Voz.Ordenes().First(o => o.Frases.Contains(t)).Hacer("");
+            voz("pausa la música"); await Task.Delay(2500);
+            Ok(!Musica.YtAhora.Suena && !Musica.SonandoLocal, "«pausa la música» pausa YouTube Music y no pone lo tuyo");
+            voz("pon música"); await Task.Delay(3500);
+            Ok(Musica.YtAhora.Suena && !Musica.SonandoLocal, "«pon música» sigue YouTube Music");
+            Musica.Modo(true); await Task.Delay(500);
+
             // y al revés: ▶ de lo tuyo pausa YouTube Music
             Musica.PlayPausa();
             await Task.Delay(2500);

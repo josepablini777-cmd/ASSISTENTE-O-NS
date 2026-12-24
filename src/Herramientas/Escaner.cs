@@ -231,8 +231,7 @@ namespace Exe
         static void Go()
         {
             if (trabajando) return;
-            List<Item> cola; lock (Lista) cola = Lista.Where(i => i.Estado == "cola").ToList();
-            if (cola.Count == 0) { Refrescar(); return; }
+            lock (Lista) if (!Lista.Any(i => i.Estado == "cola")) { Refrescar(); return; }
             trabajando = true; parar = false;
             Refrescar();
             var ui = Ventana ?? (Control)App.Panel;
@@ -240,12 +239,12 @@ namespace Exe
             {
                 try
                 {
-                    foreach (var it in cola)
+                    while (!parar)
                     {
-                        if (parar) break;
+                        Item it; lock (Lista) it = Lista.FirstOrDefault(i => i.Estado == "cola"); if (it == null) break;   // también lo que se añade mientras tanto
                         it.Estado = "analizando"; EnUi(RellenarLista);
                         Analizar(it);
-                        it.Estado = "hecho"; EnUi(RellenarLista);
+                        it.Estado = parar && it.Vt == "" ? "cola" : "hecho"; EnUi(RellenarLista);   // parado a medias: sigue pendiente
                     }
                 }
                 catch (Exception ex) { App.Log("escaner trabajo", ex); }
@@ -303,6 +302,7 @@ namespace Exe
                 return File.Exists(pf) ? pf : "";
             }
         }
+        public static bool Peligro(int codigo, string salida) => Regex.IsMatch(salida, @"found [1-9]\d* threat", RegexOptions.IgnoreCase) || codigo == 2 && !Regex.IsMatch(salida, @"failed with hr|\[Failed\]", RegexOptions.IgnoreCase);
         static void Defender(Item it)
         {
             var mp = MpCmdRun;
@@ -316,12 +316,14 @@ namespace Exe
                     var tOut = p.StandardOutput.ReadToEndAsync(); p.StandardError.ReadToEndAsync();
                     if (!p.WaitForExit(10 * 60 * 1000)) { try { p.Kill(); } catch { } it.Defender = "error"; return; }
                     var o = tOut.Result;
-                    if (p.ExitCode == 2 || Regex.IsMatch(o, @"found [1-9]\d* threat", RegexOptions.IgnoreCase))
+                    // el código 2 es «hay amenaza», pero también «no he podido mirar» (apagado, archivo cerrado con llave...): entonces dice «Failed with hr = 0x...»
+                    if (Peligro(p.ExitCode, o))
                     {
                         it.Defender = "peligro";
                         var m = Regex.Match(o, @"Threat\s*:\s*(.+)"); it.Amenaza = m.Success ? m.Groups[1].Value.Trim() : "amenaza";
                     }
                     else if (p.ExitCode == 0) it.Defender = "limpio";
+                    else if (Regex.IsMatch(o, @"0x8007000[2-5]|0x80070020", RegexOptions.IgnoreCase)) it.Defender = "error";   // no está, sin permiso o lo usa otro programa
                     else it.Defender = "apagado";   // otro antivirus manda, o Defender está desactivado
                 }
             }
@@ -435,8 +437,9 @@ namespace Exe
                 if (p != null && p.Escondido) Bandeja.Globo(t); else p?.DecirFijo(t);
             }
             else if (raros.Count > 0) Gratis.Avisar($"Análisis terminado: {raros.Count} sospechoso(s). Con 1-3 avisos suelen ser falsos positivos (pasa con mods y herramientas caseras).");
+            else if (hechos.Count(i => i.Veredicto == "SIN DATOS") is int sin && sin > 0) Gratis.Avisar(sin == hechos.Count ? "No he podido mirar " + (sin == 1 ? "el archivo" : "los archivos") + ", así que no sé si " + (sin == 1 ? "es" : "son") + " de fiar. En la lista pone por qué." : $"Análisis terminado: {hechos.Count - sin} sin avisos, pero {sin} no he podido mirarlos.");
             else if (hechos.Count > 0) Gratis.Avisar($"Análisis terminado: nadie ha marcado nada ({hechos.Count} archivo(s)). Los antivirus de pago cobran por esto.");
-            RellenarLista();
+            RellenarLista(); bool mas; lock (Lista) mas = Lista.Any(i => i.Estado == "cola"); if (mas && !parar) Go();   // añadido justo al acabar
         }
 
         // ---------- clic derecho en una fila ----------

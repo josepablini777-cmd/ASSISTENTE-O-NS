@@ -638,6 +638,8 @@ try {
                 else if (n > 0) { txt = $"⚠ {n} {(n == 1 ? "cosa" : "cosas")} por actualizar" + (mirandoWu ? "  (y buscando más " + Puntos() + ")" : ""); col = Amarillo; }
                 else if (mirandoWu) { txt = "Buscando en Windows Update " + Puntos(); col = Color.FromArgb(225, 225, 225); }
                 else if (ErrWu.Length > 0 && ErrComp.Length > 0) { txt = "✖ No se ha podido mirar"; col = Rojo; }
+                else if (ErrWu.Length > 0) { txt = "⚠ Windows Update no contesta"; col = Amarillo; }   // sin eso no se puede decir «todo al día»
+                else if (ErrComp.Length > 0) { txt = "⚠ No lo he podido mirar todo"; col = Amarillo; }
                 else { txt = "✔ Todo al día"; col = Verde; }
                 using (var bc = new SolidBrush(Color.FromArgb(140, 0, 0, 0))) g.DrawString(txt, fr, bc, 17, 55);
                 using (var bc = new SolidBrush(col)) g.DrawString(txt, fr, bc, 16, 54);

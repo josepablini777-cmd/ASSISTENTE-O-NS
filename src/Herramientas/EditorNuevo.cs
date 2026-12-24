@@ -196,7 +196,7 @@ namespace Exe
                 case "transcribir": return await Transcribir(R(), S("voz"), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")), S("idioma"), S("modelo"));
                 case "microPermiso": vista?.PedirMicro(D.Get(d, "si") is bool si && si); return null;
                 case "microAjustes": if (!EnPrueba) Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true }); return null;
-                case "prefs": File.WriteAllText(Path.Combine(Datos, "prefs.json"), S("json")); return null;
+                case "prefs": Escribir(Path.Combine(Datos, "prefs.json"), S("json")); return null;
                 case "error": App.Log("editor página", new Exception(S("texto"))); return null;
                 case "elegir":
                     using (var o = new OpenFileDialog { Title = "Añadir al proyecto", Multiselect = true, Filter = "Vídeos, música e imágenes|*" + string.Join(";*", Medio.DelEditor) + "|Todos los archivos|*.*" })

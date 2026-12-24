@@ -274,19 +274,29 @@ namespace Exe
         public static void Refrescar() { if (Activo) lz.Invalidate(); }
 
         // ===== cada segundo: ¿sigue enganchado? ¿hay que pausar? =====
-        static int vueltaZ;
+        static int vueltaZ, sinEscritorio;
         static void Vigilar()
         {
-            if (!Activo) return;
+            if (!Activo)
+            {
+                // Explorer se cerró y aún no había vuelto: se sigue probando unos minutos (antes se rendía a la primera y el fondo no volvía)
+                if (Fuente == null || Fuente.Liberada || ++sinEscritorio > 300) { tVigilar.Stop(); return; }
+                if (!Enganchar()) return;
+                sinEscritorio = 0; pausado = false; MotivoPausa = ""; Fuente.Pausar(false); reloj.Restart();
+                if (Fuente.SeMueve) tAnim.Start();
+                Avisar(); return;
+            }
+            sinEscritorio = 0;
             // Explorer se ha reiniciado (o ha cambiado el escritorio): se vuelve a enganchar
             if (!IsWindow(padre) || GetParent(lz.Handle) != padre || (Elevado && !IsWindow(defview)))
             {
                 Soltar();
-                if (!Enganchar()) { tAnim.Stop(); tVigilar.Stop(); Avisar(); return; }
+                if (!Enganchar()) { tAnim.Stop(); Avisar(); return; }
             }
             // 24H2: si Explorer ha recolocado las capas y hemos quedado encima de los iconos o debajo de su fondo, se arregla (cada 5 s)
             if (Elevado && ++vueltaZ % 5 == 0 && GetWindow(defview, GW_HWNDNEXT) != lz.Handle && !OtrosFondos().Any())
                 SetWindowPos(lz.Handle, defview, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            (Fuente as VideoFondo)?.Revivir();
             // pausa: con un juego a pantalla completa, o si las ventanas tapan todos los monitores (no gasta nada)
             string motivo = App.Aj.FonPausar ? MotivoParaPausar() : "";
             bool p = motivo != "";

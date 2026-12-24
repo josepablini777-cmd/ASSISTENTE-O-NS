@@ -133,7 +133,7 @@ namespace Exe
                 if (YtV == null && !ytArrancando) _ = ArrancarYt();
                 else YtV?.Control?.Focus();
             }
-            else ytTimer.Stop();
+            else if (YtV == null) ytTimer.Stop();   // si sigue sonando, se sigue mirando qué suena: lo usan la letra flotante y el perfil de Discord
             Estado(); RepintarYt(); Ahorro.Ya();
         }
 

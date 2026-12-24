@@ -661,7 +661,7 @@ namespace Exe
         static void Tick()
         {
             var j = mp;
-            if (j == null || Actual == null) { if (Ahora > AvisoHasta) timer.Stop(); return; }
+            if (j == null || Actual == null) { if (Ahora > AvisoHasta) { timer.Stop(); if (Aviso != "") { Aviso = ""; if (Vivo) v.Invalidate(); } } return; }   // sin nada sonando, el aviso también se va
             int ahora = Ahora;
             if (mpSale != null)
             {

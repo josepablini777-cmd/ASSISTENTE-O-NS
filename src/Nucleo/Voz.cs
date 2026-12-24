@@ -417,13 +417,11 @@ namespace Exe
             // música
             O("Música", "pon música» · «pausa la música", s =>
             {
-                if (Musica.Sonando) return;
-                if (Musica.Actual == null) { Musica.Mostrar(); if (Musica.Vista == null || Musica.Vista.Count == 0) return; }
-                Musica.PlayPausa();
+                _ = Musica.Seguir();   // lo tuyo o YouTube Music, lo último que sonaba
             }, "pon música", "música", "play", "dale a la música", "sigue la música", "reanuda");
-            O("Música", null, s => { if (Musica.Sonando) Musica.PlayPausa(); }, "pausa", "pausa la música", "para la música", "para", "stop");
-            O("Música", "siguiente canción» · «canción anterior", s => Musica.Siguiente(false), "siguiente", "siguiente canción", "pasa de canción", "otra canción", "salta canción");
-            O("Música", null, s => Musica.Anterior(), "anterior", "canción anterior", "la de antes");
+            O("Música", null, s => Musica.Pausa(), "pausa", "pausa la música", "para la música", "para", "stop");
+            O("Música", "siguiente canción» · «canción anterior", s => _ = Musica.Otra(1), "siguiente", "siguiente canción", "pasa de canción", "otra canción", "salta canción");
+            O("Música", null, s => _ = Musica.Otra(-1), "anterior", "canción anterior", "la de antes");
             // YouTube (dictado: lo que se dice detrás)
             l.Add(new Orden
             {

@@ -23,7 +23,7 @@ namespace Exe
             suyo ??= new Archivo_(); if (suyo.Mios == null || suyo.Mios.Length != 3) suyo.Mios = new LetraEstilo[3]; if (suyo.Ahora == null) { suyo.Ahora = LetraEstilo.Hechos[0].Copia(); suyo.Ahora.Tam = (int)(App.Aj.LetTam * 100); }   // el tamaño que tenía antes
             return suyo.Ahora;
         }
-        static void GuardarEstilo() { guarda?.Stop(); try { Directory.CreateDirectory(Dir); File.WriteAllText(RutaEstilo, new JavaScriptSerializer().Serialize(suyo), Encoding.UTF8); } catch (Exception ex) { App.Log("letra estilo", ex); } }
+        static void GuardarEstilo() { guarda?.Stop(); try { Directory.CreateDirectory(Dir); App.Escribir(RutaEstilo, new[] { new JavaScriptSerializer().Serialize(suyo) }, Encoding.UTF8); } catch (Exception ex) { App.Log("letra estilo", ex); } }
         /// pone un aspecto entero. Se guarda al medio segundo (al arrastrar una barra cambia muchas veces)
         public static void PonerEstilo(LetraEstilo e)
         {

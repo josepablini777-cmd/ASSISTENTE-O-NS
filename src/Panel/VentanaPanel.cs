@@ -90,7 +90,7 @@ namespace Exe
             MouseDown += RatonAbajo; MouseMove += RatonMueve; MouseUp += (s, e) => drag = false;
             FormClosing += (s, e) =>
             {
-                if (App.Aj.Posicion) { App.Aj.X = Left.ToString(); App.Aj.Y = Top.ToString(); App.Aj.Guardar(); }
+                if (App.Aj.Posicion) { var si = WindowState == FormWindowState.Normal ? Location : RestoreBounds.Location; App.Aj.X = si.X.ToString(); App.Aj.Y = si.Y.ToString(); App.Aj.Guardar(); }   // minimizado, donde estaba antes
                 try { Es?.Salir(); } catch { }
                 Herramientas.CerrarTodo();
             };
@@ -675,13 +675,13 @@ namespace Exe
         }
 
         // ================= glitch =================
-        int gTicks; string gTexto; Action gDespues; Point gBase; List<(Control c, string t)> gOrig = new List<(Control, string)>();
+        int gTicks; string gTexto; Action gDespues; Point gBase; bool gMueve; List<(Control c, string t)> gOrig = new List<(Control, string)>();
         static readonly string[] ErroresGlitch = { "FATAL ERROR 0x0000C00L", "MEMORY CORRUPTED AT 0xDEADBEEF", "gui.exe has stopped responding", "SEGMENTATION FAULT (core dumped)", "ACCESS VIOLATION 0xC0000005", "STACK OVERFLOW IN c00l.dll" };
         public void Glitch(int ticks, string texto, Action despues = null)
         {
             if (Glitching) return;
             Glitching = true;
-            gTicks = App.Aj.Epilepsia ? 0 : ticks; gTexto = texto; gDespues = despues; gBase = Location;
+            gTicks = App.Aj.Epilepsia ? 0 : ticks; gTexto = texto; gDespues = despues; gBase = Location; gMueve = WindowState == FormWindowState.Normal;   // minimizado, Windows dice que está en -32000: ahí no se vuelve
             gOrig.Clear();
             foreach (Control c in Controls.Cast<Control>().Concat(Grid.Controls.Cast<Control>()))
                 if (c != Status && c != Caja && !string.IsNullOrEmpty(c.Text)) gOrig.Add((c, c.Text));
@@ -694,7 +694,7 @@ namespace Exe
             {
                 gTimer.Stop();
                 foreach (var (c, t) in gOrig) if (!c.IsDisposed) c.Text = t;
-                BackColor = Sk.Fondo; Opacity = OpacidadBase; Location = gBase; Glitching = false; Invalidate();
+                BackColor = Sk.Fondo; Opacity = OpacidadBase; if (gMueve && WindowState == FormWindowState.Normal) Location = gBase; Glitching = false; Invalidate();
                 var d = gDespues; gDespues = null;
                 if (d != null) d(); else if (!string.IsNullOrEmpty(gTexto)) Decir(gTexto);
                 return;
@@ -703,7 +703,7 @@ namespace Exe
             var cols = new[] { C(0, 0, 0), C(120, 0, 0), C(255, 0, 0), C(20, 0, 0), Sk.Fondo };
             BackColor = cols[App.Rnd.Next(cols.Length)];
             Opacity = 0.55 + App.Rnd.NextDouble() * 0.45;
-            Location = new Point(gBase.X + App.Rnd.Next(-9, 10), gBase.Y + App.Rnd.Next(-6, 7));
+            if (gMueve && WindowState == FormWindowState.Normal) Location = new Point(gBase.X + App.Rnd.Next(-9, 10), gBase.Y + App.Rnd.Next(-6, 7));
             foreach (var (c, t) in gOrig) c.Text = App.Rnd.Next(2) == 0 ? Revolver(t) : t;
             if (Status != null) Status.Text = ErroresGlitch[App.Rnd.Next(ErroresGlitch.Length)];
             Invalidate();

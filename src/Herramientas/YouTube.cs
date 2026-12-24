@@ -250,6 +250,8 @@ namespace Exe
         }
 
         // ---------- uBlock Origin Lite ----------
+        /// 2026.923.1500 -> versión de verdad: como texto, la de septiembre (9) parecería más nueva que la de octubre (10)
+        public static Version UbVer(string t) => Version.TryParse(System.Text.RegularExpressions.Regex.Match(t ?? "", @"\d+(\.\d+){1,3}").Value, out var v) ? v : new Version(0, 0);
         static string UbRaiz => Path.Combine(Dir, "ubol");
         /// la carpeta de la versión que hay bajada (la más nueva con manifest.json), o null
         public static string UBlockLocal()
@@ -258,7 +260,7 @@ namespace Exe
             {
                 if (!Directory.Exists(UbRaiz)) return null;
                 return Directory.GetDirectories(UbRaiz).Where(d => File.Exists(Path.Combine(d, "manifest.json")) && !d.EndsWith("_tmp"))
-                    .OrderByDescending(d => Path.GetFileName(d), StringComparer.Ordinal).FirstOrDefault();
+                    .OrderByDescending(d => UbVer(Path.GetFileName(d))).FirstOrDefault();
             }
             catch { return null; }
         }
@@ -288,7 +290,7 @@ namespace Exe
                         throw new Exception("GitHub no da la versión de uBlock");
                     App.Aj.YtMirado = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); App.Aj.Guardar();
                     var local = UBlockLocal();
-                    if (local != null && string.CompareOrdinal(Path.GetFileName(local), tag) >= 0) { if (!actualizar) Estado = ""; else Estado = "uBlock ya está al día"; Repintar(); return; }
+                    if (local != null && (Path.GetFileName(local) == tag || UbVer(Path.GetFileName(local)) > UbVer(tag))) { if (!actualizar) Estado = ""; else Estado = "uBlock ya está al día"; Repintar(); return; }
                     if (D.Num(D.Get(asset, "size")) > 80 * 1024 * 1024) throw new Exception("el archivo de uBlock es demasiado grande");
                     Estado = "bajando uBlock Origin Lite " + tag + "…"; Repintar();
                     Directory.CreateDirectory(UbRaiz);

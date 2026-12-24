@@ -32,7 +32,7 @@ namespace Exe.Pruebas
 
         // ---- VirusTotal falso ----
         static string shaLimpio, shaMalo;
-        static int preguntasVt;
+        static int preguntasVt; static string tarde;
         static void ServidorVt(TcpListener srv)
         {
             while (true)
@@ -165,6 +165,13 @@ namespace Exe.Pruebas
                             {
                                 Ok(vFondo.CuadrosLeidos - leidos <= 1, "en pausa no lee cuadros (" + (vFondo.CuadrosLeidos - leidos) + ")");
                                 vFondo.Pausar(false);
+                                // el lector del vídeo se cierra solo (suspender el PC...): se levanta; y Explorer se reinicia: el fondo vuelve
+                                void Vigila() => typeof(Escritorio).GetMethod("Vigilar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null);
+                                using (var pf = Process.GetProcessById(vFondo.Pid)) pf.Kill();
+                                System.Threading.Thread.Sleep(700); int l0 = vFondo.CuadrosLeidos; Vigila(); System.Threading.Thread.Sleep(2000);
+                                Ok(vFondo.CuadrosLeidos > l0 + 10, $"si ffmpeg se cierra solo, el vídeo vuelve ({vFondo.CuadrosLeidos - l0} cuadros después)");
+                                typeof(Escritorio).GetMethod("Soltar", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, null);
+                                bool sin = !Escritorio.Activo; Vigila(); Ok(sin && Escritorio.Activo, "si el escritorio se reinicia, el fondo vuelve a engancharse");
                                 Todos(Fondo.Ventana).OfType<Button>().First(b => b.Text == "QUITAR FONDO").PerformClick();
                                 Ok(!Escritorio.Activo && (vFondo.Liberada || Fondo.Previa == vFondo), "QUITAR FONDO: fuera del escritorio (el vídeo sigue solo en la vista previa)");
                                 Fondo.Elegir(Path.Combine(App.Raiz, @"skins\cordero\cordero_baile.gif"));
@@ -188,12 +195,17 @@ namespace Exe.Pruebas
                                 Ok(File.Exists(Escaner.MpCmdRun), "antivirus de Windows: " + Escaner.MpCmdRun);
                                 p.SoltarArchivos(new[] { carpeta }).Items.OfType<ToolStripMenuItem>().First(i => i.Text.StartsWith("Buscar virus")).PerformClick();
                                 Ok(Escaner.Ventana != null && Escaner.Lista.Count == 3, "«Buscar virus» con la carpeta: 3 archivos en la lista");
+                                // el código 2 de Defender es «amenaza» y también «no he podido mirar»
+                                Ok(!Escaner.Peligro(2, "CmdTool: Failed with hr = 0x800106ba. Check MpCmdRun.log") && !Escaner.Peligro(0, "found no threats.") && Escaner.Peligro(2, "Scanning x found 1 threats.") && Escaner.Peligro(2, ""), "Defender apagado o fallando no es «PELIGROSO»; una amenaza sí");
+                                Ok(YouTube.UbVer("2026.1013.5") > YouTube.UbVer("2026.923.1500") && YouTube.UbVer("2027.105.1") > YouTube.UbVer("2026.1214.1444"), "uBlock: octubre es más nuevo que septiembre");
+                                tarde = Path.Combine(Path.GetTempPath(), "exe_pruebas", "tarde.txt"); File.Copy(limpio, tarde, true); Escaner.Anadir(new[] { tarde }); Ok(Escaner.Trabajando, "se añade otro mientras analiza");
                                 Escaner.Ventana.Left = -5000;
                                 espera = App.Ahora + 600;
                                 break;
                             }
                             case 5:
                             {
+                                Ok(Escaner.Lista.First(i => i.Ruta == tarde).Estado == "hecho", "lo añadido mientras analizaba también se mira"); Escaner.Lista.RemoveAll(i => i.Ruta == tarde);
                                 var it = Escaner.Lista.ToDictionary(i => i.Nombre);
                                 foreach (var i in Escaner.Lista) L($"  {i.Nombre}: {i.Veredicto} · {Escaner.Detalle(i)}");
                                 Ok(Escaner.Lista.All(i => i.Defender == "limpio"), "el antivirus de Windows los ha mirado (limpios)");
