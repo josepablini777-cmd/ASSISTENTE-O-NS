@@ -71,6 +71,20 @@ namespace Exe.Pruebas
             }
         }
 
+        // m = lo de la v9.4 que no sale en otras pruebas: Vault, version OG, menu de skins, buscador y Ajustes (Panel, Discord)
+        static async Task Panel94(VentanaPanel p)
+        {
+            await Skin(p, "c00lgui"); var sk = p.Controls.OfType<Button>().First(b => b.Text == "Skins"); sk.PerformClick(); await Task.Delay(600); Foto(p, "menu_skins"); sk.PerformClick(); await Task.Delay(400);
+            foreach (var s in new[] { "c00lgui", "SeaDrive" })
+            {
+                await Skin(p, s); VentanaAjustes.VAr?.Close(); VentanaAjustes.MostrarVault(); VentanaAjustes.VAr.Left = -5000; VentanaAjustes.VaultElegir("Kalo"); await Task.Delay(900); Foto(VentanaAjustes.VAr, "ventana_vault_" + Limpio(s)); VentanaAjustes.VAr.Close();
+                foreach (var a in new[] { "panel", "discord" }) { VentanaAjustes.VAj?.Close(); VentanaAjustes.Mostrar(a); VentanaAjustes.VAj.Left = -5000; await Task.Delay(700); Foto(VentanaAjustes.VAj, "ajustes_" + a + "_" + Limpio(s)); }
+                VentanaAjustes.VAj.Close();
+            }
+            App.Aj.PanelAspecto = "og"; foreach (var s in new[] { "c00lgui", "SeaDrive", "Static Miku" }) { await Skin(p, "Tetra"); await Skin(p, s); Foto(p, "og_" + Limpio(s)); }
+            App.Aj.PanelAspecto = "nuevo";
+        }
+
         static async Task Charlas(VentanaPanel p)
         {
             async Task Abre() { Herramientas.Abrir("hablar", null); Hablar.Ventana.Location = new Point(-5000, 50); await Task.Delay(500); }
@@ -91,7 +105,7 @@ namespace Exe.Pruebas
             {
                 var cont = p.Controls.OfType<Control>().SelectMany(c => new[] { c }.Concat(c.Controls.OfType<Control>())).OfType<Button>().FirstOrDefault(b => b.Text.Contains("CONTINUAR")); if (cont != null) { cont.PerformClick(); return; }
                 if (ya || p.Ocupado || p.IntroActiva) return; ya = true; reloj.Stop();
-                try { if (Parte == "n") await Nuevas(p); else if (Parte == "h") await Charlas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
+                try { if (Parte == "n") await Nuevas(p); else if (Parte == "m") await Panel94(p); else if (Parte == "h") await Charlas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
                 L(File.Exists(errores) ? "ERRORES INTERNOS:\r\n" + File.ReadAllText(errores) : "0 errores internos"); L("FIN"); Grande.Cerrar(); p.Close(); Application.ExitThread();
             };
             p.Shown += (s, e) => reloj.Start(); Application.Run(p); Bandeja.Quitar();

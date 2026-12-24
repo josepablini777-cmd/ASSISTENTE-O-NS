@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.3</h1>
+<h1 align="center">c00lgui v9.4</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -12,28 +12,28 @@ Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un 
 </p>
 
 <p align="center">
-  <img src="capturas/todas_las_skins.jpg" width="900" alt="las 35 skins de c00lgui">
+  <img src="capturas/todas_las_skins.jpg" width="900" alt="las 29 skins del menú de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.3 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.4 ✦</h3>
 
 <p align="center">
-<i>Háblame.</i><br>
-<b>SeaDrive y c00lgui ya hablan contigo</b> y hacen lo que les pides: música, volumen, descargas, abrir cosas…<br>con una IA que vive en tu PC, gratis y sin internet.<br>Además: <b>Mi disco</b>, para saber qué te lo llena, y a partir de ahora <b>se actualiza con un botón</b>.
+<i>Panel nuevo.</i><br>
+<b>Pestañas, buscador y todo a mano, en todas las skins</b> (y si te gustaba el de antes, está la versión OG).<br>Además: <b>letra flotante</b> para tu música, un <b>traductor</b> para los juegos, <b>luces LED</b>,<br>avisos de rebajas, una ruleta para elegir juego y muchos fallos arreglados.
 </p>
 
 <p align="center">
-  <img src="capturas/ventanas/ventana_hablar_seadrive.jpg" width="440" alt="hablando con SeaDrive">
-  <img src="capturas/ventanas/ventana_hablar_c00lgui.jpg" width="440" alt="hablando con c00lgui">
+  <img src="capturas/skins/panel_c00lgui.jpg" width="440" alt="el panel nuevo con c00lgui">
+  <img src="capturas/skins/panel_static_miku.jpg" width="440" alt="el panel nuevo con Static Miku">
 </p>
 <p align="center">
-  <img src="capturas/ventanas/ventana_hablar_elegir.jpg" width="440" alt="elegir con quién instalar la IA">
-  <img src="capturas/ventanas/ventana_disco_seadrive.jpg" width="330" alt="Mi disco">
+  <img src="capturas/ventanas/ventana_letra_estilos.jpg" width="440" alt="los estilos de la letra flotante">
+  <img src="capturas/ventanas/ventana_vault_seadrive.jpg" width="440" alt="el Vault de skins">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.3.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.4.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -48,13 +48,13 @@ Cada skin cambia el panel entero: colores, personaje, escena, música, frases e 
   <img src="capturas/skins/panel_c00lgui.jpg" width="430" alt="c00lgui">
   <img src="capturas/skins/panel_tetra.jpg" width="430" alt="Tetra">
   <img src="capturas/skins/panel_angela.jpg" width="430" alt="Angela">
-  <img src="capturas/skins/panel_pyrophina_y_zaratana.jpg" width="430" alt="Pyrophina y Zaratana">
+  <img src="capturas/skins/panel_seadrive.jpg" width="430" alt="SeaDrive">
   <img src="capturas/skins/panel_kasane_teto.jpg" width="430" alt="Kasane Teto">
   <img src="capturas/skins/panel_todd_howard.jpg" width="430" alt="Todd Howard">
   <img src="capturas/skins/panel_mikaela.jpg" width="430" alt="Mikaela">
   <img src="capturas/skins/panel_weathergirl.jpg" width="430" alt="Weathergirl">
   <img src="capturas/skins/panel_nanachi.jpg" width="430" alt="Nanachi">
-  <img src="capturas/skins/panel_painter.jpg" width="430" alt="Painter">
+  <img src="capturas/skins/panel_shedletsky.jpg" width="430" alt="Shedletsky">
 </p>
 
 El botón **Skins** abre el menú para elegir:
@@ -86,6 +86,9 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 | **Drivers y actualizaciones**: qué le falta a tu PC, con enlaces oficiales.<br><img src="capturas/ventanas/ventana_drivers_c00lgui.jpg" width="420"> | **Mis navegadores**: abre cualquier perfil con tu cuenta ya iniciada.<br><img src="capturas/ventanas/ventana_navegadores_c00lgui.jpg" width="420"> |
 | **Clips**: guarda lo último que ha pasado en tu partida.<br><img src="capturas/ventanas/ventana_clips_static_miku.jpg" width="420"> | **Juegos gratis**: lo que regalan en Epic, Steam y GOG.<br><img src="capturas/ventanas/ventana_juegos_c00lgui.jpg" width="420"> |
 | **Hablar**: charla con SeaDrive o c00lgui, y pídeles cosas.<br><img src="capturas/ventanas/ventana_hablar_c00lgui.jpg" width="420"> | **Mi disco**: qué te llena el disco, y limpiarlo sin sustos.<br><img src="capturas/ventanas/ventana_disco_seadrive.jpg" width="420"> |
+| **Letra flotante**: la letra de tu música, encima de todo.<br><img src="capturas/ventanas/ventana_letra_seadrive.jpg" width="420"> | **Traductor**: Ctrl+Alt+T y el juego sale en español.<br><img src="capturas/ventanas/ventana_traducir_despues.jpg" width="420"> |
+| **¿A qué juego?**: una ruleta con los que tienes instalados.<br><img src="capturas/ventanas/ventana_ruleta_c00lgui.jpg" width="420"> | **Avísame si baja**: rebajas de tus juegos de Steam.<br><img src="capturas/ventanas/ventana_precios_seadrive.jpg" width="420"> |
+| **¿Está caído?**: si eres tú o son Steam, Discord, Roblox…<br><img src="capturas/ventanas/ventana_caido_c00lgui.jpg" width="420"> | **¿Qué arranca?**: lo que se abre solo al encender el PC.<br><img src="capturas/ventanas/ventana_arranque_c00lgui.jpg" width="420"> |
 
 ### La misma ventana con tres skins
 
@@ -104,6 +107,112 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
 | **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.4
+
+> **Panel nuevo.** Pestañas, un buscador y todo a mano, en todas las skins. Y un montón de cosas nuevas: letra flotante para tu música, un traductor para los juegos, luces LED, avisos de rebajas…
+
+#### 🖥️ Panel nuevo, en todas las skins
+
+<p align="center"><img src="capturas/skins/panel_c00lgui.jpg" width="406" alt="el panel nuevo con c00lgui"> <img src="capturas/skins/panel_seadrive.jpg" width="406" alt="el panel nuevo con SeaDrive"></p>
+
+- **Pestañas por tema**: MÁS USADOS, VÍDEO, JUEGOS, MI PC y WEB. Se acabó pasar páginas.
+- **Buscador**: escribe lo que quieres, sin hacer clic en ningún sitio, y pulsa Intro.
+- **Números**: cada botón tiene su tecla, del 1 al 0. Con Tab cambias de pestaña.
+- Abajo ves cuánta **CPU y RAM** usa tu PC.
+- Los botones que más usas **salen primero**. Si prefieres tu orden: Ajustes → Panel → A mano.
+- **c00lgui**, rehecha: c00lkidd de fondo, el código escribiéndose detrás, más glitch y una pantalla de carga nueva.
+
+**¿Te gustaba el de antes?** Ajustes → Panel → Aspecto del panel → **OG**.
+
+<p align="center"><img src="capturas/skins/og_c00lgui.jpg" width="406" alt="la versión OG con c00lgui"> <img src="capturas/skins/og_static_miku.jpg" width="406" alt="la versión OG con Static Miku"></p>
+
+#### 👀 El Vault de skins (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_vault_c00lgui.jpg" width="640" alt="el Vault de skins"></p>
+
+- Las skins guardadas viven ahora en una caja fuerte, con su foto. Está en **Ajustes → Personaje**.
+- Hay 11 dentro. Te las puedes poner o sacarlas al menú, pero ojo: **pueden estar rotas**.
+- **Kevin** ha salido del Vault.
+- Si actualizas con el botón, se respeta tu lista de guardadas.
+
+#### 🎤 Letra flotante (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_letra_seadrive.jpg" width="406" alt="la ventana de Letra flotante"> <img src="capturas/ventanas/ventana_letra_estilos.jpg" width="406" alt="los 20 estilos de letra"></p>
+
+- La letra de lo que suena en **Música**, encima de todo y a su ritmo. Vale con tus canciones y con YouTube Music.
+- **20 estilos** (karaoke, neón, terror, sakura…) y puedes cambiarlo todo: fuente, colores, efectos y dónde sale. Guardas hasta 3 tuyos.
+- **COLORES DE LA PORTADA** pinta la letra con los colores del disco.
+- Viene **apagada**: para buscar la letra manda el título, el artista y la duración a [LRCLIB](https://lrclib.net).
+
+#### 🌍 Traductor de pantalla (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_traducir_antes.jpg" width="406" alt="un juego en inglés"> <img src="capturas/ventanas/ventana_traducir_despues.jpg" width="406" alt="el mismo juego en español"></p>
+
+- Pulsa **Ctrl+Alt+T** en un juego y verás la pantalla en español. La misma tecla la quita.
+- Funciona en tu PC y no usa la tarjeta gráfica. El inglés baja unos 40 MB una sola vez.
+- También japonés, coreano, chino, ruso, francés, alemán, italiano y portugués. Los cuatro primeros necesitan una pieza de Windows.
+- A veces se equivoca: mira la nota amarilla de la foto.
+
+#### 💡 Luces LED (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_luces_c00lgui.jpg" width="560" alt="Ajustes, Luces"></p>
+
+- El ratón, el teclado y otros aparatos, del **color de tu skin**, de uno fijo o en arcoíris. Está en **Ajustes → Luces** y viene apagado.
+- Pueden reaccionar un momento: verde al guardar un clip, dorado si regalan un juego…
+- Si no salen los tuyos, prueba *Luces de más marcas* (Ajustes → Descargas).
+
+#### 🎮 Para jugar
+
+<p align="center"><img src="capturas/ventanas/ventana_ruleta_seadrive.jpg" width="406" alt="¿A qué juego?"> <img src="capturas/ventanas/ventana_precios_seadrive.jpg" width="406" alt="Avísame si baja"></p>
+<p align="center"><img src="capturas/ventanas/ventana_caido_c00lgui.jpg" width="406" alt="¿Está caído?"> <img src="capturas/ventanas/ventana_discord_seadrive.jpg" width="406" alt="Ajustes, Discord"></p>
+
+- **¿A qué juego?** Una ruleta con los juegos que tienes instalados. Con OLVIDADOS solo salen los que llevas tiempo sin tocar.
+- **Avísame si baja.** Apuntas un juego de Steam y te avisa cuando se rebaje.
+- **¿Está caído?** Te dice si el problema es tu internet, o si han caído Steam, Discord, Roblox, Epic o Minecraft. Puede avisarte cuando vuelva.
+- **Tu perfil de Discord.** Enseña «join the revolution c00lgui» y la canción que suena. Viene apagado, en Ajustes → Discord.
+- **El resumen de tu partida.** Al cerrar el juego te monta un vídeo con los mejores momentos. Se activa en *Clips*.
+
+#### 🧰 Para tu PC
+
+<p align="center"><img src="capturas/ventanas/ventana_arranque_seadrive.jpg" width="406" alt="Qué arranca con Windows"> <img src="capturas/ventanas/ventana_limpio_c00lgui.jpg" width="406" alt="Windows sin anuncios"></p>
+<p align="center"><img src="capturas/ventanas/ventana_fotolimpia_seadrive.jpg" width="406" alt="Foto sin ubicación"> <img src="capturas/ventanas/ventana_atexto_seadrive.jpg" width="406" alt="Audio a texto"></p>
+<p align="center"><img src="capturas/ventanas/ventana_clave_seadrive.jpg" width="560" alt="¿Contraseña robada?"></p>
+
+- **¿Qué arranca?** Lo que se abre solo al encender el PC, qué es cada cosa y si puedes apagarlo.
+- **Windows sin anuncios.** Quita los del menú Inicio, la pantalla de bloqueo y otros sitios. Se deshace con un botón.
+- **Foto sin ubicación.** Hace una copia de tu foto sin el sitio, la fecha ni el modelo del móvil.
+- **Audio a texto.** Escribe lo que se dice en una clase, una nota de voz o un vídeo. Se hace en tu PC.
+- **¿Contraseña robada?** Mira si la tuya sale en listas de robos. **La contraseña no sale de tu PC**: solo manda un trocito de su huella.
+
+#### 🪶 Más ligero
+
+- En 15 skins, dibujar el fondo cuesta **cuatro veces menos**.
+
+#### 🩹 Arreglado
+
+- **Anti-anuncios PC** podía hacer que cada web nueva tardara unos 11 segundos. **Si lo usas, ábrelo y pulsa otra vez el modo que tenías.**
+- El **Taller** podía borrar un archivo ya terminado si algo fallaba justo después.
+- Al cancelar una **descarga**, podía borrar restos de otros programas, como los de Firefox.
+- El **escáner** decía PELIGROSO de archivos limpios cuando Windows Defender no podía mirarlos.
+- **Drivers** decía «Todo al día» aunque Windows Update no hubiera contestado.
+- Decir «pausa» con **YouTube Music** ponía además tu música encima.
+- El **fondo animado** no volvía si se reiniciaba el escritorio de Windows.
+- Si se iba la luz mientras guardaba, los ajustes podían quedarse rotos.
+- Con el PC encendido 25 días seguidos, los personajes dejaban de hablar.
+- Kasane Teto se rompía en algunos clics, y en la tienda de Sebastian Solace escribir un número compraba cosas.
+- Varios fallos al minimizar el panel, y al cambiar de skin con Ajustes abierto.
+
+#### ⚠️ Lo que aún falla
+
+- Las luces solo se han probado de verdad con un modelo de ratón. Con otras marcas puede que no vayan: si pasa, cuéntanoslo.
+- El traductor lee mal las letras raras o con dibujo detrás. Si juegas online con antitrampas, mira antes sus normas.
+- No todas las canciones tienen letra, y en algunas el ritmo de cada palabra va a ojo.
+- En las ventanas de Static Miku, algún texto gris pequeño se lee mal sobre el fondo rojo.
+
+**Gracias a:** [LRCLIB](https://lrclib.net) por las letras, [Mozilla](https://github.com/mozilla/translations) por el traductor, [OpenRGB](https://openrgb.org) por las luces de más marcas y [Have I Been Pwned](https://haveibeenpwned.com) por la lista de contraseñas robadas.
 
 ---
 
