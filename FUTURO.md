@@ -349,7 +349,7 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | ✅ Quitar anuncios y pesadeces de Windows, con botón para dejarlo como estaba | 🟡 | hecho (23/12/2026): botón Windows sin anuncios |
 | Hacer que vaya un juego viejo (dgVoodoo, modo compatibilidad) | 🔴 | propuesta 23/12/2026; cada juego es un mundo; prioridad baja |
 | Tu personaje sube de nivel: monedas por jugar, accesorios (gorros, gafas) para el de la barra | 🟡 | propuesta 23/12/2026 (2ª tanda); mascotas de escritorio + juego tranquilo, de moda en Steam. Los accesorios necesitan dibujos. Nada de dinero real |
-| ✅ Letra flotante de la canción que suena, al ritmo | 🟡 | hecho (24/12/2026): botón Letra flotante, con LRCLIB. Solo Música y YouTube Music; Spotify, por hacer |
+| ✅ Letra flotante de la canción que suena, al ritmo | 🟡 | hecho (24/12/2026): botón Letra flotante, con LRCLIB. Con 15 estilos, fuentes, colores, efectos y karaoke palabra a palabra. Solo Música y YouTube Music; Spotify, por hacer |
 | ✅ ¿Está caído?: Steam, Discord, Roblox, Epic, Minecraft | 🟢 | hecho (24/12/2026): botón ¿Está caído? |
 | ✅ Avisar cuando baje de precio un juego que quieres | 🟡 | hecho (24/12/2026): botón Avísame si baja, con los precios de Steam. Otras tiendas: solo en dólares (CheapShark), no se ha hecho |
 | Historial de lo que copias, con buscador, y capturas que se quedan pegadas en la pantalla | 🟡 | propuesta 23/12/2026 (2ª tanda); tipo Ditto. Ojo con las contraseñas: solo en memoria y no apuntar lo que venga de un gestor de contraseñas |

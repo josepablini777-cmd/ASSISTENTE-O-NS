@@ -62,7 +62,7 @@ namespace Exe
             set { int n = Math.Max(Minimo, Math.Min(Maximo, value)); if (n == v) return; v = n; Invalidate(); Cambia?.Invoke(this, EventArgs.Empty); }
         }
         public void Poner(int n) { v = Math.Max(Minimo, Math.Min(Maximo, n)); Invalidate(); }   // sin avisar
-        const float Bx = 210;   // donde empieza la barra (a tamaño base)
+        public float Bx = 210;   // donde empieza la barra (a tamaño base)
         float Bw => Width / App.K - Bx - 58;
         protected override void OnPaint(PaintEventArgs e)
         {
