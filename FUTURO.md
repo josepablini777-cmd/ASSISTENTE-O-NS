@@ -362,6 +362,6 @@ Cosas rápidas que Claude propuso al usuario. No se programan hasta que el usuar
 | La letra traducida debajo | 🟢 | propuesta 24/12/2026. `TraductorMotor` ya está; va mejor desde el inglés; el japonés pasa por el inglés |
 | Modo cantar: IA de separar voces quita la voz + letra karaoke | 🟡 | propuesta 24/12/2026. Solo con canciones del PC; puntuar con el micro sería otra fase (difícil) |
 | La letra o la canción sobre tu cabeza en VRChat | 🟢 | propuesta 24/12/2026. OSC local `/chatbox/input`, 144 letras y 9 líneas; por comprobar cada cuánto deja mandar. La persona activa OSC en VRChat |
-| «Escuchando…» en tu perfil de Discord con lo de Música | ✅ | hecho 24/12/2026 (`Nucleo\PerfilDiscord.cs`): también «join the revolution coolgui» con el panel abierto. Falta probarlo con el Discord de verdad (número del usuario) |
+| «Escuchando…» en tu perfil de Discord con lo de Música | ✅ | hecho 24/12/2026 (`Nucleo\PerfilDiscord.cs`): también «join the revolution coolgui» con el panel abierto. El Discord de verdad lo acepta |
 | Barras que bailan con la música en el escritorio o en la barra de tareas | 🟡 | propuesta 24/12/2026. Loopback de Clips + capa transparente de Letra + colores de la portada |
 | Relojes de ARK: crías, domar, huevos, con aviso | 🟢 | propuesta 24/12/2026. Solo relojes que pone la persona; nada que toque el juego (BattlEye) |
