@@ -169,6 +169,10 @@ namespace Exe
             m.Items.Add("Avísame si baja (precios de Steam)", null, (s, e) => Seguro(Precios.Mostrar));
             m.Items.Add("¿Está caído?", null, (s, e) => Seguro(Caido.Mostrar));
             m.Items.Add("Traductor de pantalla", null, (s, e) => Seguro(Traductor.Mostrar));
+            m.Items.Add("Audio a texto", null, (s, e) => Seguro(ATexto.Mostrar));
+            m.Items.Add("Foto sin ubicación", null, (s, e) => Seguro(FotoLimpia.Mostrar));
+            m.Items.Add("¿Se ha filtrado mi contraseña?", null, (s, e) => Seguro(Filtrada.Mostrar));
+            m.Items.Add("Qué arranca con Windows", null, (s, e) => Seguro(Arranques.Mostrar));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
             m.Items.Add("Browser integrado (YouTube sin anuncios)", null, (s, e) => Seguro(YouTube.Mostrar));

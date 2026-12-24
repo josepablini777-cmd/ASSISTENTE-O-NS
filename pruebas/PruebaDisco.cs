@@ -79,7 +79,7 @@ namespace Exe.Pruebas
             try
             {
                 Ok(Botones.DeSerie.Any(b => b.Abrir == "c00lgui:disco"), "botón de serie"); Ok(Voz.Ordenes().Any(o => o.Frases.Contains("qué llena mi disco")), "orden de voz");
-                File.WriteAllText(App.Ruta("botones.txt"), "Drivers | c00lgui:drivers\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 6; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Drivers|Mi disco|Hablar|Mío|¿A qué juego?|Traductor|¿Está caído?|Windows sin anuncios|Letra flotante|Avísame si baja", "un botones.txt viejo lo recibe tras Drivers");
+                File.WriteAllText(App.Ruta("botones.txt"), "Drivers | c00lgui:drivers\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 6; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Drivers|¿Qué arranca?|Mi disco|Hablar|Mío|¿A qué juego?|Traductor|¿Está caído?|Windows sin anuncios|Letra flotante|Avísame si baja|Audio a texto|Foto sin ubicación|¿Contraseña robada?", "un botones.txt viejo lo recibe tras Drivers");
                 if (parte == "f")
                     foreach (var (sk, k) in new[] { ("c00lgui", 1.0), ("Static Miku", 1.2), ("SeaDrive", 1.0), ("Mikaela", 1.8) })
                     {

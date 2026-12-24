@@ -7,7 +7,7 @@ namespace Exe.Pruebas
         [STAThread] static void Main()
         {
             var q = Environment.GetEnvironmentVariable("EXE_ORD"); if (q != "c") File.WriteAllText("ajustes.txt", "OrdenBotones = mano\r\nBotonesV = 10\r\n"); if (q == "b") File.WriteAllText("botones.txt", "Mío | notepad.exe\r\nMúsica | c00lgui:musica\r\n");
-            Programa.Iniciar(); var antes = App.Aj.OrdenBotones; bool bien = antes == (q == "b" ? "mano" : "uso") && App.Aj.BotonesV == 11; if (q == "b") bien &= Botones.Cargar().Count == 2;
+            Programa.Iniciar(); var antes = App.Aj.OrdenBotones; bool bien = antes == (q == "b" ? "mano" : "uso") && App.Aj.BotonesV == 12; if (q == "b") bien &= Botones.Cargar().Count == 6;
             App.Aj.OrdenBotones = "mano"; App.Aj.Guardar(); Programa.Iniciar(); bien &= App.Aj.OrdenBotones == "mano";   // si luego lo quita, no se lo vuelve a poner
             var b = App.Botones; for (int i = 0; i < 3; i++) Usos.Contar(b[b.Count - 1]); bien &= Usos.Ordenar(b)[0] == b[b.Count - 1];
             Console.WriteLine((bien ? "OK    " : "FALLO ") + q + ": " + antes + ", " + App.Aj.BotonesV + ", el más usado primero: " + Usos.Ordenar(b)[0].Nombre);

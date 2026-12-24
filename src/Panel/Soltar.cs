@@ -1,5 +1,6 @@
 // Arrastrar archivos al panel: sale un menú con lo que se puede hacer con ellos
 //   Abrir en el Taller (cualquier archivo o carpeta) · Abrir en el Editor (vídeo y audio)
+//   Pasar a texto (vídeo y audio) · Quitar la ubicación (fotos)
 //   Poner de fondo (GIF, imagen o vídeo) · Buscar virus (cualquiera, también varios a la vez)
 // Los controles del panel se rehacen al cambiar de skin (Construir): ControlAdded los engancha según aparecen.
 using System;
@@ -47,6 +48,10 @@ namespace Exe
             m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
             if (!carpeta && Medio.DelEditor.Contains(ext))
                 m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { EditorNuevo.Mostrar(r); Decir("Al Editor: " + nombre); }));
+            var sonido = rutas.Where(x => ExtVideo.Concat(ExtAudio).Concat(Medio.MasAudio).Contains(Path.GetExtension(x).ToLowerInvariant()) && File.Exists(x)).ToArray();
+            if (sonido.Length > 0) m.Items.Add("Pasar a texto lo que se dice", null, (s, e) => Seguro(() => ATexto.Mostrar(sonido)));
+            var fotos = rutas.Where(x => FotoLimpia.Ext.Contains(Path.GetExtension(x).ToLowerInvariant()) && File.Exists(x)).ToArray();
+            if (fotos.Length > 0) m.Items.Add(fotos.Length > 1 ? "Quitar la ubicación de las fotos" : "Quitar la ubicación de la foto", null, (s, e) => Seguro(() => FotoLimpia.Mostrar(fotos)));
             if (!carpeta && (Animacion.Validas.Contains(ext) || FuenteFondo.EsVideo(r)))
                 m.Items.Add("Poner de fondo", null, (s, e) => Seguro(() => { Fondo.Mostrar(); Fondo.Elegir(r); }));
             m.Items.Add(rutas.Length > 1 || carpeta ? "Buscar virus (todo)" : "Buscar virus", null, (s, e) => Seguro(() => Escaner.Mostrar(rutas)));

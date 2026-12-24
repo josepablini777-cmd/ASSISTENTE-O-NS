@@ -32,6 +32,7 @@ namespace Exe
             Precios.AlArrancar();      // si vigila precios de juegos, los mira (al abrir y cada 6 horas)
             Letra.AlArrancar();        // la letra flotante, si está encendida
             Actualizar.AlArrancar();   // dice que ha abierto bien (si se acaba de actualizar) y mira si hay versión nueva
+            Arranques.DeVerdad = true;   // «Qué arranca con Windows» puede cambiar el de verdad
             Luces.DeVerdad = true; Luces.AlArrancar();   // las luces LED, si están activadas
             PerfilDiscord.DeVerdad = true; PerfilDiscord.AlArrancar();   // lo que sale en su perfil de Discord, si lo ha activado
             var ctx = new ApplicationContext();

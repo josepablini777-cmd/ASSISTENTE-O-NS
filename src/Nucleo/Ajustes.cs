@@ -27,7 +27,7 @@ namespace Exe
         public string VtClave = "";        // clave gratis de VirusTotal (escáner de virus): solo en este PC
         // YouTube sin anuncios (navegador mini): capa uBlock, H.264, pausar al minimizar, el botón YouTube del panel abre ahí,
         // dónde estaba la ventana, cuándo se miró si hay uBlock nuevo y los anuncios quitados en total
-        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar, 9 = Ruleta, Traductor y Windows sin anuncios, 10 = Letra flotante, Avísame si baja y ¿Está caído?, 11 = ordenados por uso)
+        public int BotonesV = 0;           // botones nuevos ya añadidos a un botones.txt viejo (1 = Browser integrado, 2 = Comandos de voz, 3 = Torrents, 4 = Drivers, 5 = Mis navegadores, 6 = Clips y Juegos gratis, 7 = Mi disco, 8 = Hablar, 9 = Ruleta, Traductor y Windows sin anuncios, 10 = Letra flotante, Avísame si baja y ¿Está caído?, 11 = ordenados por uso, 12 = ¿Qué arranca?, Audio a texto, Foto sin ubicación y ¿Contraseña robada?)
         // torrents (aria2): carpeta, minutos compartiendo al acabar (0 = nada), límite de bajada en KB/s (0 = sin límite), y las descargas de antes
         public string TorCarpeta = ""; public int TorCompartir = 30; public int TorLimite = 0; public int TorSubida = 0; public bool TorDespierto = true;
         public bool AhorroMemoria = true;  // YouTube Music y el Browser gastan menos cuando no se ven (Nucleo\Ahorro.cs)
@@ -108,6 +108,8 @@ namespace Exe
             new BotonDef("Música", "c00lgui:musica"),
             new BotonDef("Letra flotante", "c00lgui:letra"),
             new BotonDef("Taller", "c00lgui:taller"),
+            new BotonDef("Audio a texto", "c00lgui:atexto"),
+            new BotonDef("Foto sin ubicación", "c00lgui:fotolimpia"),
             new BotonDef("Editor", "c00lgui:editor"),
             new BotonDef("Clips", "c00lgui:clips"),
             new BotonDef("Juegos gratis", "c00lgui:juegos"),
@@ -117,7 +119,9 @@ namespace Exe
             new BotonDef("¿Está caído?", "c00lgui:caido"),
             new BotonDef("Fondos", "c00lgui:fondos"),
             new BotonDef("Escáner", "c00lgui:escaner"),
+            new BotonDef("¿Contraseña robada?", "c00lgui:clave"),
             new BotonDef("Drivers", "c00lgui:drivers"),
+            new BotonDef("¿Qué arranca?", "c00lgui:arranque"),
             new BotonDef("Mi disco", "c00lgui:disco"),
             new BotonDef("Hablar", "c00lgui:hablar"),
             new BotonDef("Anti-anuncios PC", "c00lgui:dns"),
@@ -146,7 +150,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 11)
+            if (App.Aj != null && App.Aj.BotonesV < 12)
             {
                 if (File.Exists(Archivo))
                 {
@@ -196,12 +200,13 @@ namespace Exe
                     }
                     var nue = new List<(string n, string a, string tras)>(); if (App.Aj.BotonesV < 9) nue.AddRange(new[] { ("¿A qué juego?", "c00lgui:ruleta", "c00lgui:juegos"), ("Traductor", "c00lgui:traductor", "c00lgui:ruleta"), ("Windows sin anuncios", "c00lgui:limpio", "c00lgui:dns") });
                     if (App.Aj.BotonesV < 10) nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
+                    if (App.Aj.BotonesV < 12) nue.AddRange(new[] { ("Audio a texto", "c00lgui:atexto", "c00lgui:taller"), ("Foto sin ubicación", "c00lgui:fotolimpia", "c00lgui:atexto"), ("¿Contraseña robada?", "c00lgui:clave", "c00lgui:escaner"), ("¿Qué arranca?", "c00lgui:arranque", "c00lgui:drivers") });
                     foreach (var (n, a, tras) in nue)
                         if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);
                 }
-                else App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
-                App.Aj.BotonesV = 11; App.Aj.Guardar();
+                else if (App.Aj.BotonesV < 11) App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
+                App.Aj.BotonesV = 12; App.Aj.Guardar();
             }
             return l0;
         }

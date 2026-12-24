@@ -136,6 +136,13 @@ namespace Exe
         public static void Vaciar(System.Windows.Forms.Panel c) { c.AutoScrollPosition = Point.Empty; foreach (Control k in c.Controls.Cast<Control>().ToArray()) { c.Controls.Remove(k); (k as PictureBox)?.Image?.Dispose(); k.Dispose(); } }
         public static Label Texto(string t, int x, int y, int w, int h, double tam, Color c, FontStyle e = FontStyle.Regular) =>
             new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Text = t, Location = new Point(x, y), Size = new Size(w, h), BackColor = Tema.F, ForeColor = c, Font = G.Fnt("Arial", tam, e) };
+        /// soltar archivos encima de toda la ventana (también de sus controles, y de los que se pongan luego)
+        public static void Soltable(Control c, Action<string[]> al)
+        {
+            c.AllowDrop = true; c.DragEnter += (s, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy; };
+            c.DragDrop += (s, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] a && a.Length > 0) c.BeginInvoke((Action)(() => { try { al(a); } catch (Exception ex) { App.Log("soltar", ex); } })); };
+            foreach (Control h in c.Controls) Soltable(h, al); c.ControlAdded += (s, e) => { if (!e.Control.AllowDrop) Soltable(e.Control, al); };
+        }
         public static void EscalarNuevos(System.Windows.Forms.Panel c) { foreach (Control k in c.Controls) k.Scale(new SizeF(App.K, App.K)); }
     }
 }

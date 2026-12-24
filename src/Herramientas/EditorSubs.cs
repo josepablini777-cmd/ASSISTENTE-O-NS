@@ -240,7 +240,7 @@ namespace Exe
             finally { foreach (var f in new[] { raw, wav, sal }) try { File.Delete(f); } catch { } }
         }
         // un WAV con cada trozo relleno de silencio hasta 30 s justos: así ffmpeg le da a Whisper un trozo cada vez
-        static void EscribirTrozos(string raw, string wav, List<Subs.Rato> tr)
+        internal static void EscribirTrozos(string raw, string wav, List<Subs.Rato> tr)
         {
             const int T = 30 * 16000 * 2; long datos = (long)(tr[tr.Count - 1].Q + 1) * T; var buf = new byte[T];
             using (var o = File.Create(wav)) using (var w = new BinaryWriter(o)) using (var f = File.OpenRead(raw))
@@ -255,7 +255,7 @@ namespace Exe
             }
         }
         // lo que dice Whisper, colocado en su sitio y sin lo que se inventa
-        static List<object[]> Palabras(string[] lineas, List<Subs.Rato> tr, byte[] niv, double u, double desde)
+        internal static List<object[]> Palabras(string[] lineas, List<Subs.Rato> tr, byte[] niv, double u, double desde)
         {
             var l = new List<(double s, double e, string t)>(); string cor = "";
             foreach (var x in lineas)

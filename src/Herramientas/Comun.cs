@@ -56,6 +56,10 @@ namespace Exe
                 case "traductor": Traductor.Mostrar(); return "Traductor: pulsa " + App.Aj.TraTecla + " en un juego y te pongo la pantalla en español.";
                 case "letra": Letra.Mostrar(); return App.Aj.LetActivo ? "Letra flotante: está encendida. Pon música y canta." : "Letra flotante: enciéndela y verás la letra de lo que suena, al ritmo.";
                 case "precios": Precios.Mostrar(); return "Avísame si baja: dime qué juegos de Steam quieres y te aviso cuando estén más baratos.";
+                case "arranque": Arranques.Mostrar(); return "Qué arranca con Windows: apaga lo que no quieras. No se borra nada.";
+                case "atexto": if (ruta != null) ATexto.Mostrar(new[] { ruta }); else ATexto.Mostrar(); return "Audio a texto: suelta una grabación y te la escribo. No sale de tu PC.";
+                case "fotolimpia": if (ruta != null) FotoLimpia.Mostrar(new[] { ruta }); else FotoLimpia.Mostrar(); return "Foto sin ubicación: suelta la foto y te hago una copia que no dice dónde se hizo.";
+                case "clave": Filtrada.Mostrar(); return "Miro si esa contraseña sale en listas de robos. La contraseña no sale de tu PC.";
                 case "caido": Caido.Mostrar(); return "Miro si están fallando ellos o es cosa tuya.";
                 case "juegos": JuegosGratis.Mostrar(); return "Juegos gratis: lo que regalan ahora en Epic, Steam y GOG.";
                 default: Taller.Mostrar(ruta); return "Taller abierto. Arrastra un vídeo, audio o imagen y elige qué hacer.";
@@ -86,6 +90,10 @@ namespace Exe
                 (() => Letra.Ventana, Letra.Mostrar),
                 (() => Precios.Ventana, Precios.Mostrar),
                 (() => Caido.Ventana, Caido.Mostrar),
+                (() => Arranques.Ventana, Arranques.Mostrar),
+                (() => ATexto.Ventana, ATexto.Mostrar),
+                (() => FotoLimpia.Ventana, FotoLimpia.Mostrar),
+                (() => Filtrada.Ventana, Filtrada.Mostrar),
                 (() => WindowsLimpio.Ventana, WindowsLimpio.Mostrar),
                 (() => Traductor.Ventana, Traductor.Mostrar),
                 (() => Hablar.Ventana, Hablar.Mostrar),
@@ -113,7 +121,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Ruleta.CerrarTodo, Letra.CerrarTodo, Precios.CerrarTodo, Caido.CerrarTodo, WindowsLimpio.CerrarTodo, Traductor.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
+            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Ruleta.CerrarTodo, Letra.CerrarTodo, Precios.CerrarTodo, Caido.CerrarTodo, Arranques.CerrarTodo, ATexto.CerrarTodo, FotoLimpia.CerrarTodo, Filtrada.CerrarTodo, WindowsLimpio.CerrarTodo, Traductor.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
