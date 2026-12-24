@@ -56,7 +56,8 @@ namespace Exe.Pruebas
                             case 1: Ok(p.Visible && !p.Escondido, "doble clic en el icono: se enseña"); Ok(p.AvisoAbierto, "la primera vez sale el aviso de epilepsia"); Continuar(p); break;
                             case 2: Ok(!p.AvisoAbierto && TimerOn(p, "actTimer"), "tras el aviso, el panel va normal"); break;
                             case 3: p.CerrarConX(); Ok(p.Escondido && !p.Visible && !cerrado, "X con 'esconder': se esconde, no se cierra"); Ok(!TimerOn(p, "twTimer") && !TimerOn(p, "idleTimer"), "escondido: timers parados"); break;
-                            case 4: Ok(!Bandeja.SoyElPrimero(), "abrir otra vez el programa: el segundo no arranca"); break;
+                            case 4: bool otro = true; var hOtro = new System.Threading.Thread(() => otro = Bandeja.SoyElPrimero()); hOtro.Start(); hOtro.Join(5000); // desde otro hilo, como si fuera otro programa (al suyo el candado siempre le deja)
+                                Ok(!otro, "abrir otra vez el programa: el segundo no arranca"); break;
                             case 5: Ok(p.Visible && !p.Escondido, "...y el primero se enseña solo"); Ok(!p.AvisoAbierto, "la segunda vez no sale el aviso"); break;
                             case 6: Ok(!string.IsNullOrEmpty(Texto(p)), "al volver saluda: '" + Texto(p) + "'"); p.AplicarSkin(App.OrdenSkins.First(n => App.Skins[n].Estilo == "lobo")); break;
                             case 7: p.CerrarConX(); Ok(p.Escondido, "Angela escondida"); break;

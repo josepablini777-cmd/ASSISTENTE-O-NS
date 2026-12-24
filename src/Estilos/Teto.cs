@@ -62,7 +62,7 @@ namespace Exe
                 else if (h >= 21 || h < 6) m = "¡Good night! ...ah, no, que acabas de llegar. ¡Buenas noches igual! ¿No deberías dormir?";
             }
             var msg = string.IsNullOrEmpty(m) ? P.MensajeEntrada(prev) : m;
-            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            if (App.Aj.Intros && !App.Aj.Epilepsia && P.ClientSize.Width > 50 && Intro(msg)) return;
             Decir(msg);
         }
 

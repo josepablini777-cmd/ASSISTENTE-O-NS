@@ -24,7 +24,7 @@ namespace Exe
         public override void Llegar(string prev)
         {
             var msg = P.MensajeEntrada(prev);
-            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            if (App.Aj.Intros && !App.Aj.Epilepsia && P.ClientSize.Width > 50 && Intro(msg)) return;
             Decir(msg); Niebla_(1800, 255);
         }
 

@@ -256,7 +256,9 @@ namespace Exe
             if (!nuevo)
             {
                 try { EventWaitHandle.OpenExisting(NombreAbrir).Set(); } catch { }
-                return false;
+                // si el otro se estaba cerrando justo ahora (Salir y abrir otra vez enseguida), se queda este. Si sigue vivo, este se va
+                bool libre; try { libre = unico.WaitOne(1500); } catch (AbandonedMutexException) { libre = true; }
+                if (!libre) return false;
             }
             abrir = new EventWaitHandle(false, EventResetMode.AutoReset, NombreAbrir);
             var hilo = new Thread(() =>

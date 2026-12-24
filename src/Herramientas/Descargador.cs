@@ -141,6 +141,10 @@ namespace Exe
             bool Es(string p) => Regex.IsMatch(m ?? "", p, RegexOptions.IgnoreCase);
             if (Es("confirm your age|age-restricted|age restricted")) return "El vídeo tiene restricción de edad: hace falta iniciar sesión.";
             if (Es("not a bot")) return "YouTube cree que eres un bot y pide iniciar sesión. Espera un rato o prueba con otro vídeo.";
+            if (Es("No space left|Errno 28|not enough space")) return "No cabe: el disco está lleno. Haz sitio o cambia de carpeta.";
+            if (Es("DRM")) return "Ese vídeo está protegido (como los de Netflix) y no se puede bajar.";
+            if (Es("in your country|geo.?restrict|from your location")) return "Ese vídeo no se puede ver desde tu país.";
+            if (Es("HTTP Error 429|Too Many Requests")) return "La web dice que vas muy rápido. Espera unos minutos y prueba otra vez.";
             if (Es("Private video")) return "Ese vídeo es privado.";
             if (Es("members-only|Join this channel")) return "Ese vídeo es solo para miembros del canal.";
             if (Es("live event will begin|Premieres in|is upcoming")) return "Ese directo o estreno todavía no ha empezado.";
@@ -514,7 +518,7 @@ namespace Exe
         static void Descargar()
         {
             if (Ocupado()) return;
-            var url = dscUrl.Text.Trim();
+            var url = dscUrl.Text.Trim(); if (Regex.IsMatch(url, @"^[\w-]+(\.[\w-]+)+/\S+$")) dscUrl.Text = url = "https://" + url;   // copiado sin el https://
             if (!Regex.IsMatch(url, @"^https?://\S+$")) { Log("Pega primero un enlace (tiene que empezar por http).", "rojo"); Glitch(300); return; }
             var sp = SpEnlace(url);
             if (sp != null) { SpEmpezar(sp.Value.tipo, sp.Value.id); return; }
@@ -603,8 +607,10 @@ namespace Exe
                 // los trozos a medias (.part, .ytdl) que ha dejado esta descarga
                 try
                 {
-                    foreach (var f in new DirectoryInfo(d.CarpetaUsada).GetFiles())
-                        if ((f.Name.EndsWith(".part", StringComparison.OrdinalIgnoreCase) || f.Name.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase) ||
+                    // solo los nuestros, que llevan el [código] del vídeo en el nombre: Firefox también usa .part en Descargas
+                    var dirs = new List<DirectoryInfo> { new DirectoryInfo(d.CarpetaUsada) }; if (d.EsLista) dirs.AddRange(dirs[0].GetDirectories().Where(x => x.LastWriteTime >= d.Desde));
+                    foreach (var f in dirs.SelectMany(x => x.GetFiles()))
+                        if (Regex.IsMatch(f.Name, @"\[[^\]]+\]\.") && (f.Name.EndsWith(".part", StringComparison.OrdinalIgnoreCase) || f.Name.EndsWith(".ytdl", StringComparison.OrdinalIgnoreCase) ||
                              f.Name.IndexOf(".part-Frag", StringComparison.OrdinalIgnoreCase) >= 0) && f.LastWriteTime >= d.Desde)
                             try { f.Delete(); } catch { }
                 }

@@ -179,7 +179,7 @@ namespace Exe
         public override void Llegar(string prev)
         {
             var e = Reset();
-            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(P.MensajeEntrada(prev))) return;
+            if (App.Aj.Intros && !App.Aj.Epilepsia && P.ClientSize.Width > 50 && Intro(P.MensajeEntrada(prev))) return;
             // la intro es a pantalla completa (fuera del port): su voz de bienvenida sale aquí; si no, el saludo de siempre
             e.Saludado = Hablar("hola", false);
             if (!e.Saludado) Decir(P.MensajeEntrada(prev));

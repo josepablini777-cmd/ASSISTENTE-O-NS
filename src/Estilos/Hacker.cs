@@ -76,7 +76,7 @@ end
 
         void Preparar()
         {
-            Soltar(); kLienzo = App.K; int w = P.ClientSize.Width, h = (int)Math.Ceiling((Y1 - Y0) * App.K);
+            Soltar(); kLienzo = App.K; int w = P.ClientSize.Width, h = (int)Math.Ceiling((Y1 - Y0) * App.K); if (w < 50) w = (int)(K.Ancho * App.K);   // minimizado mide 0
             foto = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
             using (var g = Graphics.FromImage(foto)) using (var im = Img(@"skins\c00lgui\cielo.jpg"))
             {
@@ -163,7 +163,7 @@ end
         public override void Salir() => Soltar();
         public override void Tick(int dt)
         {
-            if (P.Ocupado || lienzo == null) return; if (kLienzo != App.K || lienzo.Width != P.ClientSize.Width) Preparar();
+            if (P.Ocupado || lienzo == null || P.ClientSize.Width < 50) return; if (kLienzo != App.K || lienzo.Width != P.ClientSize.Width) Preparar();
             Glitches(dt); if (Quieto) return; acum += dt; if (acum >= 40) { acum = 0; Teclear(); }
         }
         public override void PintarEscena(Graphics g, int W, int H)
@@ -260,7 +260,7 @@ end
         // ================= lo de siempre =================
         public override void Llegar(string prev)
         {
-            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(P.MensajeEntrada(prev))) return; P.Glitch(10, P.MensajeEntrada(prev));
+            if (App.Aj.Intros && !App.Aj.Epilepsia && P.ClientSize.Width > 50 && Intro(P.MensajeEntrada(prev))) return; P.Glitch(10, P.MensajeEntrada(prev));
         }
         public override void AlAbrirApp(BotonDef b, string linea) => P.Glitch(3, linea);
         public override void AbreWeb(BotonDef b) => Decir($"> {b.Nombre} not found. redirecting to web...");

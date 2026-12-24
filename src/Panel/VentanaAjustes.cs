@@ -68,8 +68,13 @@ namespace Exe
             f.Location = new Point(x, Math.Max(wa.Top, Math.Min(p.Top, wa.Bottom - alto)));
             VAj = f;
             // lo que se cambie en otro sitio (el icono del reloj, el Browser, la voz...) se ve aquí solo
-            ajReloj?.Dispose(); ajReloj = new Timer { Interval = 1000 };
-            ajReloj.Tick += (s, e) => Seguro(() => { foreach (var r in releer) r(); if (ajAviso.Text != "" && unchecked(App.Ahora - ajAvisoHasta) > 0) ajAviso.Text = ""; });
+            ajReloj?.Dispose(); ajReloj = new Timer { Interval = 1000 }; string conSkin = p.SkinNombre;
+            ajReloj.Tick += (s, e) => Seguro(() =>
+            {
+                // otra skin con Ajustes abierto: se rehace con sus colores, en el mismo sitio (como el Vault)
+                if (App.Panel != null && App.Panel.SkinNombre != conSkin && !App.Panel.Ocupado && !App.Panel.IntroActiva && (VTec == null || VTec.IsDisposed)) { ajReloj.Stop(); Rehacer(); return; }
+                foreach (var r in releer) r(); if (ajAviso.Text != "" && unchecked(App.Ahora - ajAvisoHasta) > 0) ajAviso.Text = "";
+            });
             f.FormClosed += (s, e) => { if (VAj == f) { VAj = null; ajReloj?.Stop(); } };
             IrA(cual ?? seccion);
             f.Show(); ajReloj.Start();
@@ -304,7 +309,12 @@ namespace Exe
             App.K = nueva;
             App.Panel.Construir(); Aplicar(); App.Panel.Decir("Tamaño cambiado.", "abiertos");
             Herramientas.Reescalar();
-            if (VDes != null && !VDes.IsDisposed) { var pd = VDes.Location; VDes.Close(); MostrarDescargas(); VDes.Location = pd; }
+            Rehacer();
+        }
+        // Ajustes y Descargas otra vez, en su sitio (al cambiar el tamaño o la skin)
+        static void Rehacer()
+        {
+            if (VDes != null && !VDes.IsDisposed) { var pd = VDes.Location; VDes.Close(); MostrarDescargas(); if (VDes != null) VDes.Location = pd; }
             var vieja = VAj; if (vieja == null) return; var pos = vieja.Location;
             App.Panel.BeginInvoke(new Action(() => Seguro(() =>
             {

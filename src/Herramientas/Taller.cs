@@ -147,7 +147,7 @@ namespace Exe
             for (int n = 1; ; n++)
             {
                 var r = Path.Combine(dir, b + (n == 1 ? " (c00l)" : $" (c00l {n})") + "." + ext);
-                if (!File.Exists(r) && !Directory.Exists(r)) return r;
+                if (!Existe(r)) return r;   // también mira nombre.zip.001 (en trozos)
             }
         }
 
@@ -395,7 +395,7 @@ namespace Exe
                     }
             }
             if (pasos.Count == 0) return false;
-            t.Pasos = pasos; t.PasoI = 0; t.DurSal = dur; t.Salida = sal; t.Que = que;
+            t.Pasos = pasos; t.PasoI = 0; t.DurSal = dur; t.Salida = sal; t.Que = que; aMedias = true;
             return true;
         }
 
@@ -491,15 +491,17 @@ namespace Exe
             var l = tal.PaseLog; if (l == "") return;
             foreach (var e in new[] { "-0.log", "-0.log.mbtree", "-0.log.temp", "-0.log.mbtree.temp" }) { try { if (File.Exists(l + e)) File.Delete(l + e); } catch { } }
         }
+        // solo mientras se está haciendo: si algo fallaba DESPUÉS de acabar (o al instalar la IA más tarde) se borraba el archivo ya terminado
+        static bool aMedias;
         static void BorrarSalida()
         {
-            var s = tal.Salida; if (s == "") return;
+            var s = tal.Salida; if (s == "" || !aMedias) return; aMedias = false;
             try
             {
                 if (File.Exists(s)) File.Delete(s);
                 // trozos (nombre.zip.001...) y la carpeta de EXTRAER (era nueva: la ha creado el taller)
                 for (int n = 1; n < 1000 && File.Exists($"{s}.{n:000}"); n++) File.Delete($"{s}.{n:000}");
-                if (tal.Siete && App.Aj.TalModo == "extraer" && Directory.Exists(s)) Directory.Delete(s, true);
+                if (tal.Siete && Directory.Exists(s)) Directory.Delete(s, true);
             }
             catch { }
         }
@@ -526,7 +528,7 @@ namespace Exe
         static void Fallo(string texto)
         {
             var t = tal; if (t == null) return;
-            try { if (t.Proc != null && !t.Proc.HasExited) t.Proc.Kill(); } catch { }
+            try { if (t.Proc != null && !t.Proc.HasExited) { t.Proc.Kill(); t.Proc.WaitForExit(2000); } } catch { }
             t.Proc = null; t.TOut = null; t.TErr = null; t.Trabajo = null; t.Fase = "error"; t.Error = texto; t.Instalando = null;
             BorrarSalida(); LimpiarPase();
             Log(texto, "rojo"); PintarEstado(); Glitch(500);
@@ -562,7 +564,7 @@ namespace Exe
             t.PasoI++;
             if (t.PasoI < t.Pasos.Count) { Log("primera pasada hecha, ahora la buena...", "gris"); LanzarPaso(); return; }
             // terminado
-            t.Trabajo = null; t.Fase = "listo"; t.Pct = 1.0; t.Ultimo = t.Salida;
+            aMedias = false; t.Trabajo = null; t.Fase = "listo"; t.Pct = 1.0; t.Ultimo = t.Salida;
             LimpiarPase();
             long antes = t.Info.Tam;
             double seg = (App.Ahora - t.Inicio) / 1000.0;

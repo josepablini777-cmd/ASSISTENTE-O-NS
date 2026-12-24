@@ -64,6 +64,7 @@ namespace Exe
             G.Escalar(f);
             VEd = f;
             f.FormClosed += (s, e) => { if (VEd == f) VEd = null; };
+            if (App.Aj.OrdenBotones == "uso") { t.Text = "TUS BOTONES  (ahora salen primero los que más usas)"; }
             RefrescarLista(0);
             Centrar(f);
             f.Show();
@@ -108,7 +109,7 @@ namespace Exe
             var p = App.Panel; p.ContarPaginas(); p.Pagina = 0;
             if (!p.ModoSkins) p.MostrarPagina();
             VEd.Close();
-            p.Decir("¡Botones guardados! Ya están en el panel, en tu orden.", "abiertos");
+            p.Decir(App.Aj.OrdenBotones == "uso" ? "¡Botones guardados! Los más usados salen primero; para tu orden: Ajustes, Panel, A mano." : "¡Botones guardados! Ya están en el panel, en tu orden.", "abiertos");
         }
         // para las pruebas
         public static List<BotonDef> EdListaActual => edLista; public static ListBox EdListBox => edLb;

@@ -78,7 +78,7 @@ namespace Exe
             var msg = App.Panel.MensajeEntrada(prev);
             // sin intros (o en modo seguro): solo saluda. Si la skin tiene intro, Intro(msg) la pone y devuelve true.
             if (P.IntroActiva) P.IntroQuitar(false);   // antes de que la nueva apunte sus dibujos: si no, se liberarían
-            if (App.Aj.Intros && !App.Aj.Epilepsia && Intro(msg)) return;
+            if (App.Aj.Intros && !App.Aj.Epilepsia && P.ClientSize.Width > 50 && Intro(msg)) return;
             Decir(msg, "abiertos");
         }
         /// Transicion-<Skin> de c00lgui: monta la intro con P.IntroOverlay(...) y devuelve true. msg = el saludo que va al final.
