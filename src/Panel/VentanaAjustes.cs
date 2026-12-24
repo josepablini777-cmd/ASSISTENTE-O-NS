@@ -150,12 +150,12 @@ namespace Exe
         {
             Casilla("Salir en mi perfil de Discord", "PerfilActivo", "«" + PerfilDiscord.Frase + "» mientras esté abierto", () => PerfilDiscord.Aplicar());
             Casilla("Enseñar la canción que suena", "PerfilMusica", "«Escuchando...» con lo de Música. Lo ve cualquiera que vea tu perfil", () => PerfilDiscord.Aplicar());
-            Casilla("Botón para bajarse el coolgui", "PerfilBoton", "Sale en tu perfil y lleva a la página de descarga (GitHub)", () => PerfilDiscord.Aplicar());
+            Casilla("Botón para bajarse c00lgui", "PerfilBoton", "Sale en tu perfil y lleva a la página de descarga (GitHub)", () => PerfilDiscord.Aplicar());
             var est = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Amarillo, UseMnemonic = false, AutoEllipsis = true, Tag = "perfil" }, 24);
             Action leer = () => est.Text = PerfilDiscord.EnCristiano();
             Botones2(("Abrir la web de Discord", () => { if (PerfilDiscord.DeVerdad) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PerfilDiscord.Web) { UseShellExecute = true }); }),
                 ("Pegar el número", () => { AvisoAj(PerfilDiscord.PegarNumero(Clipboard.ContainsText() ? Clipboard.GetText() : "")); leer(); }));
-            Nota("Cómo se hace (gratis y solo una vez):\n1. Abre la web y entra con tu cuenta de Discord.\n2. Pulsa New Application y ponle de nombre coolgui: es lo que leerán.\n3. Copia el Application ID (en General Information) y pégalo aquí.\nNo copies nunca el Token ni el Secret: no hacen falta y son secretos.\nSi dice Conectado y no sale: en Discord, Ajustes > Privacidad de actividad, deja que se comparta.", 142);
+            Nota("Cómo se hace (gratis y solo una vez):\n1. Abre la web y entra con tu cuenta de Discord.\n2. Pulsa New Application y ponle de nombre c00lgui: es lo que leerán.\n3. Copia el Application ID (en General Information) y pégalo aquí.\nNo copies nunca el Token ni el Secret: no hacen falta y son secretos.\nSi dice Conectado y no sale: en Discord, Ajustes > Privacidad de actividad, deja que se comparta.", 142);
             leer(); releer.Add(leer);
         }
         static void PagLuces()

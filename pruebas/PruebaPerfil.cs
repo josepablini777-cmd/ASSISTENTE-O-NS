@@ -77,7 +77,7 @@ namespace Exe.Pruebas
                 {
                     await Task.Delay(500); if (p.AvisoAbierto) Todos(p).OfType<Button>().First(x => x.Text.Contains("CONTINUAR")).PerformClick(); await Esperar(() => !p.Ocupado, 15000);
                     string E() => PerfilDiscord.Estado; string F = PerfilDiscord.Frase;
-                    Ok(F == "join the revolution coolgui", "la frase es la que pidió el usuario"); Ok(!PerfilDiscord.DeVerdad, "en las pruebas no se toca el Discord de verdad");
+                    Ok(F == "join the revolution c00lgui", "la frase es la que pidió el usuario"); Ok(!PerfilDiscord.DeVerdad, "en las pruebas no se toca el Discord de verdad");
                     abierto = true; PerfilDiscord.AlArrancar(); await Task.Delay(1500); Ok(!a.PerfilActivo && E() == "apagado" && dentro == 0, "de serie apagado: ni se conecta"); abierto = false; ahora?.Dispose();
                     a.PerfilActivo = true; PerfilDiscord.Aplicar(); Ok(E() == "falta", "sin número: lo dice");
                     foreach (var m in new[] { "", "hola", "12345", new string('a', 64), "MTIz.abc.def" }) { PerfilDiscord.PegarNumero(m); Ok(a.PerfilId == "", "no se guarda «" + m + "»"); }

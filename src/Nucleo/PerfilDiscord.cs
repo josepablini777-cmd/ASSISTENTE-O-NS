@@ -1,5 +1,5 @@
 // =====================================================================
-//  PERFIL DE DISCORD: «join the revolution coolgui» mientras c00lgui está abierto y «Escuchando...» con lo que suena en Música.
+//  PERFIL DE DISCORD: «join the revolution c00lgui» mientras c00lgui está abierto y «Escuchando...» con lo que suena en Música.
 //  Apagado de serie (PerfilActivo): lo ve toda la gente que ve tu perfil. Ajustes > Discord.
 //  Cómo va: la app de Discord del PC escucha en una tubería (\\.\pipe\discord-ipc-0 a 9). Se le manda el número (Application ID, es público) de una
 //  aplicación que la persona crea gratis en la web de Discord, y luego SET_ACTIVITY. Al cerrar la tubería, Discord lo quita solo.
@@ -23,7 +23,7 @@ namespace Exe
 {
     public static class PerfilDiscord
     {
-        public const string Frase = "join the revolution coolgui", Web = "https://discord.com/developers/applications", Boton = "Join the revolution", Descarga = "https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest";
+        public const string Frase = "join the revolution c00lgui", Web = "https://discord.com/developers/applications", Boton = "Join the revolution", Descarga = "https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest";
         public static bool DeVerdad;
         static string Tubo => Environment.GetEnvironmentVariable("EXE_PERFIL_TUBO") ?? "";
         static bool Prueba => Tubo != "";
