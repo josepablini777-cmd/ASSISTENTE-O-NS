@@ -49,6 +49,22 @@ namespace Exe
             using (var a = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillEllipse(a, x - 3, y - 2.5f, 7, 7);
             using (var b = new LinearGradientBrush(new RectangleF(x - 4, y - 4, 8, 8), Color.FromArgb(220, 226, 232), Color.FromArgb(92, 98, 108), 60f)) g.FillEllipse(b, x - 3, y - 3, 6, 6);
         }
+        /// 👀 dibujado a mano (GDI+ pinta los emojis en blanco y negro). Las pupilas miran al ratón; con epilepsia, quietas.
+        protected void Ojos(Graphics g, float x, float y, float h)
+        {
+            float w = h * .52f, dx = -.7f, dy = .25f;
+            if (!App.Aj.Epilepsia && IsHandleCreated) { var c = PointToScreen(new Point((int)((x + w) * App.K), (int)((y + h / 2) * App.K))); float a = Cursor.Position.X - c.X, b = Cursor.Position.Y - c.Y, l = (float)Math.Sqrt(a * a + b * b); if (l > 1) { l = Math.Max(l, 40); dx = a / l; dy = b / l; } }
+            using (var bl = new LinearGradientBrush(new RectangleF(x, y - 1, w * 2, h + 2), Color.White, Color.FromArgb(206, 212, 222), 90f)) using (var bo = new Pen(Color.FromArgb(40, 42, 50), Math.Max(1, h / 18))) using (var pu = new SolidBrush(Color.FromArgb(44, 32, 30)))
+                for (int i = 0; i < 2; i++)
+                {
+                    var r = new RectangleF(x + i * w * 1.04f, y, w * .94f, h); g.FillEllipse(bl, r); g.DrawEllipse(bo, r);
+                    float pw = r.Width * .5f, ph = r.Height * .42f, cx = r.X + r.Width / 2 + dx * r.Width * .19f, cy = r.Y + r.Height / 2 + dy * r.Height * .24f;
+                    g.FillEllipse(pu, cx - pw / 2, cy - ph / 2, pw, ph); g.FillEllipse(Brushes.White, cx - pw * .28f, cy - ph * .34f, pw * .3f, ph * .28f);
+                }
+        }
+        /// el trozo que hay que repintar cuando se mueve el ratón (vacío = nada)
+        public virtual RectangleF DondeOjos => RectangleF.Empty;
+        public void Mirar() { var r = DondeOjos; if (!r.IsEmpty) Invalidate(Rectangle.Ceiling(new RectangleF(r.X * App.K - 2, r.Y * App.K - 2, r.Width * App.K + 4, r.Height * App.K + 4))); }
         protected static void Candado(Graphics g, float x, float y, Color c)
         {
             using (var p = new Pen(c, 2)) g.DrawArc(p, x + 3, y, 8, 10, 180, 180);
@@ -68,6 +84,7 @@ namespace Exe
         protected override void OnMouseLeave(EventArgs e) { encima = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) Elegir?.Invoke(); base.OnMouseDown(e); }
         protected override void OnMouseDoubleClick(MouseEventArgs e) { if (e.Button == MouseButtons.Left) Ponerse?.Invoke(); base.OnMouseDoubleClick(e); }
+        public override RectangleF DondeOjos => Guardada ? new RectangleF(5, Al - 41, 21, 20) : RectangleF.Empty;
         protected override void Pinta(Graphics g, float w, float h)
         {
             bool puesta = App.Panel != null && App.Panel.SkinNombre == Skin, luz = encima || elegida || puesta; var ac = Tema.TC(255); var r = new RectangleF(0, 0, An, Al - 19);
@@ -76,6 +93,7 @@ namespace Exe
             else Linea(g, Skin, 11, FontStyle.Bold, ac, 4, 24, An - 8, StringAlignment.Center);
             if (Guardada && !luz) using (var b = new SolidBrush(Color.FromArgb(140, 8, 9, 12))) g.FillRectangle(b, r);
             if (Guardada) { using (var b = new SolidBrush(Color.FromArgb(170, 0, 0, 0))) g.FillRectangle(b, An - 21, 0, 21, 21); Candado(g, An - 17, 3, luz ? PiezaVault.Ambar : Color.FromArgb(190, 194, 202)); }
+            if (Guardada) Ojos(g, 6, Al - 40, 17);
             if (puesta) { using (var b = new SolidBrush(ac)) g.FillRectangle(b, 0, 0, 50, 14); Linea(g, "PUESTA", 7, FontStyle.Bold, Tema.Txt, 0, 1, 50, StringAlignment.Center); }
             Linea(g, Skin, 8.5f, FontStyle.Bold, luz ? Color.White : Color.FromArgb(186, 190, 200), 3, Al - 18, An - 6, StringAlignment.Center);
             g.SmoothingMode = SmoothingMode.None; float a = elegida ? 2 : 1;
@@ -87,6 +105,7 @@ namespace Exe
     /// La elegida, en grande, como una plancha de metal con remaches.
     public class DetalleVault : PiezaVault
     {
+        public override RectangleF DondeOjos => skin != null && App.Archivadas.Contains(skin) ? new RectangleF(Width / App.K - 90, (Width / App.K - 28) * 9 / 16 + 14 + 32, 80, 24) : RectangleF.Empty;
         string skin; Image foto; public string Skin { get => skin; set { skin = value; foto?.Dispose(); foto = value == null ? null : Foto(value); Invalidate(); } }
         protected override void Pinta(Graphics g, float w, float h)
         {
@@ -102,6 +121,7 @@ namespace Exe
                 using (var p = new Pen(Tema.TC(255), 1.5f)) g.DrawRectangle(p, r.X - 2, r.Y - 2, r.Width + 4, r.Height + 4);
                 Linea(g, skin, 14, FontStyle.Bold, Color.White, 12, r.Bottom + 8, w - 24); Linea(g, Origen(skin), 9, FontStyle.Regular, Color.FromArgb(196, 200, 210), 13, r.Bottom + 34, w - 26);
                 Linea(g, guardada ? "⚠ Puede estar rota" : "Sale en el menú Skins", 9, FontStyle.Bold, guardada ? Ambar : Color.FromArgb(150, 220, 160), 13, r.Bottom + 53, w - 26);
+                if (guardada) for (int i = 0; i < 3; i++) Ojos(g, w - 88 + i * 26, r.Bottom + 33, 20);
                 if (puesta) Linea(g, "La llevas puesta", 9, FontStyle.Bold, Color.White, 13, r.Bottom + 53, w - 26, StringAlignment.Far);
             }
             foreach (var x in new[] { 6f, w - 6 }) foreach (var y in new[] { 6f, h - 6 }) Remache(g, x, y);
@@ -113,7 +133,7 @@ namespace Exe
     /// La franja de arriba: con rayas de peligro (pueden estar rotas) o normal.
     public class AvisoVault : PiezaVault
     {
-        public string Titulo = ""; public bool Peligro;
+        public string Titulo = ""; public bool Peligro; public override RectangleF DondeOjos => Peligro ? new RectangleF(40, 0, Width / App.K - 80, Height / App.K) : RectangleF.Empty;
         protected override void Pinta(Graphics g, float w, float h)
         {
             g.Clear(Color.FromArgb(18, 18, 20)); float x = 12;
@@ -122,9 +142,23 @@ namespace Exe
                 x = 48; using (var b = new SolidBrush(Ambar)) foreach (var ini in new[] { 0f, w - 40 })
                 { var st = g.Save(); g.SetClip(new RectangleF(ini, 0, 40, h)); for (float q = -h; q < 60 + h; q += 18) g.FillPolygon(b, new[] { new PointF(ini + q, h), new PointF(ini + q + 9, h), new PointF(ini + q + 9 + h, 0), new PointF(ini + q + h, 0) }); g.Restore(st); }
             }
+            if (Peligro) for (int i = 0; i < 3; i++) { Ojos(g, 46 + i * 31, 8, 24); Ojos(g, w - 46 - 25 - i * 31, 8, 24); }
             Linea(g, Titulo, 10, FontStyle.Bold, Peligro ? Ambar : Color.White, x, Peligro ? 3 : 4, w - 2 * x, Peligro ? StringAlignment.Center : StringAlignment.Near);
             Linea(g, Text, 8.5f, FontStyle.Regular, Color.FromArgb(226, 228, 234), x, 21, w - 2 * x, Peligro ? StringAlignment.Center : StringAlignment.Near);
             using (var p = new Pen(Peligro ? Ambar : Color.FromArgb(90, 95, 106), 1)) g.DrawRectangle(p, .5f, .5f, w - 1.5f, h - 1.5f);
+        }
+    }
+
+    /// Un hueco lleno de 👀 (lo pidió el usuario: «spamea el emoji de los ojos»).
+    public class OjosVault : PiezaVault
+    {
+        public float Tam = 24; public OjosVault() { BackColor = Color.Transparent; }
+        public override RectangleF DondeOjos => new RectangleF(0, 0, Width / App.K, Height / App.K);
+        protected override void Pinta(Graphics g, float w, float h)
+        {
+            float px = Tam * 1.34f, py = Tam * 1.25f; int nx = Math.Max(1, (int)((w - Tam * 1.06f) / px) + 1), ny = Math.Max(1, (int)((h - Tam) / py) + 1);
+            float x0 = (w - (nx - 1) * px - Tam * 1.06f) / 2, y0 = (h - (ny - 1) * py - Tam) / 2;
+            for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) Ojos(g, x0 + i * px, y0 + j * py, Tam);
         }
     }
 
@@ -150,7 +184,7 @@ namespace Exe
     public static partial class VentanaAjustes
     {
         public static Form VAr; public static bool VaultMenu; public static Button BVault;
-        static Panel vaZona; static Label vaDice; static Button vaDentro, vaFuera, vaPoner, vaMover; static DetalleVault vaDet; static AvisoVault vaAviso; static RuedaVault vaRueda;
+        static Panel vaZona; static Label vaDice; static Button vaDentro, vaFuera, vaPoner, vaMover; static DetalleVault vaDet; static AvisoVault vaAviso; static RuedaVault vaRueda; static OjosVault vaOjos;
         public static string TextoVault => $"Vault de skins ({App.Archivadas.Count})...";
         public static List<FichaVault> VaultFichas => vaZona == null ? new List<FichaVault>() : vaZona.Controls.OfType<FichaVault>().ToList();
         public static string VaultDice => vaDice?.Text; public static string VaultElegida => vaDet?.Skin; public static AvisoVault VaultAviso => vaAviso;
@@ -163,6 +197,7 @@ namespace Exe
             var f = Nueva("VAULT DE SKINS", w, h); VAr = f;
             vaDentro = HBoton.Nuevo("", 14, 10, 160, 32, () => VaultPestana(false)); vaFuera = HBoton.Nuevo("", 182, 10, 160, 32, () => VaultPestana(true));
             vaDice = Texto("", 354, 17, w - 354 - 66); vaDice.BackColor = Color.Transparent; vaDice.ForeColor = Color.White; vaDice.Font = G.Fnt("Segoe UI", 9, FontStyle.Bold);
+            vaOjos = new OjosVault { Location = new Point(352, 12), Size = new Size(w - 352 - 66, 28) };
             vaRueda = new RuedaVault { Location = new Point(w - 58, 3), Size = new Size(44, 44) };
             vaAviso = new AvisoVault { Location = new Point(12, 50), Size = new Size(w - 24, 40) };
             vaZona = VentanaHerr.Zona(12, 98, dx - 20, h - 108); vaZona.BackColor = Color.FromArgb(24, 25, 29);
@@ -170,7 +205,7 @@ namespace Exe
             vaDet = new DetalleVault { Location = new Point(dx, 98), Size = new Size(dw, dh) };
             vaPoner = HBoton.Nuevo("PONÉRMELA", 12, dh - 82, dw - 24, 32, () => VaultPoner(vaDet.Skin));
             vaMover = HBoton.Nuevo("", 12, dh - 45, dw - 24, 32, () => { if (vaDet.Skin != null) VaultMover(vaDet.Skin); });
-            f.Controls.AddRange(new Control[] { vaDentro, vaFuera, vaDice, vaRueda, vaAviso, vaZona, vaDet }); vaDet.Controls.AddRange(new Control[] { vaPoner, vaMover });
+            f.Controls.AddRange(new Control[] { vaDentro, vaFuera, vaDice, vaOjos, vaRueda, vaAviso, vaZona, vaDet }); vaDet.Controls.AddRange(new Control[] { vaPoner, vaMover });
             G.Escalar(f);
             // al ponerse una skin (o cambiar el tamaño) la ventana se rehace con los colores nuevos, en su sitio
             string skin = App.Panel.SkinNombre; float k = App.K; var t = new Timer { Interval = 300 };
@@ -179,7 +214,11 @@ namespace Exe
                 if (App.Panel == null || App.Panel.Ocupado || App.Panel.IntroActiva || App.Panel.SkinNombre == skin && App.K == k) return;
                 t.Stop(); var p = f.Location; var el = vaDet.Skin; f.Close(); AbrirVault(p, el);
             });
-            f.FormClosed += (s, e) => { t.Dispose(); if (VAr == f) { VAr = null; vaZona = null; } };
+            // los ojos siguen al ratón
+            var mira = new Timer { Interval = 60 }; var raton = Point.Empty;
+            mira.Tick += (s, e) => { if (Cursor.Position == raton || App.Aj.Epilepsia || !f.Visible || vaZona == null) return; raton = Cursor.Position; foreach (var x in f.Controls.OfType<PiezaVault>().Concat(vaZona.Controls.OfType<PiezaVault>())) if (x.Visible) x.Mirar(); };
+            mira.Start();
+            f.FormClosed += (s, e) => { t.Dispose(); mira.Dispose(); if (VAr == f) { VAr = null; vaZona = null; } };
             Refrescar(); if (elegida != null) VaultElegir(elegida);
             if (donde == null) Centrar(f); else f.Location = donde.Value;
             f.Show(); if (donde != null) VentanaHerr.AlaVista(f);
@@ -204,7 +243,7 @@ namespace Exe
             if (vaZona == null) return;
             var l = App.OrdenSkins.Where(n => App.Archivadas.Contains(n) != VaultMenu).ToList();
             vaDentro.Text = $"EN EL VAULT ({App.Archivadas.Count})"; vaFuera.Text = $"EN EL MENÚ ({App.Skins.Count - App.Archivadas.Count})"; HBoton.Marcar(vaDentro, !VaultMenu); HBoton.Marcar(vaFuera, VaultMenu);
-            vaDice.Text = ""; vaAviso.Peligro = !VaultMenu;
+            VaultDecir(""); vaAviso.Peligro = !VaultMenu;
             vaAviso.Titulo = VaultMenu ? "Las que salen en el menú Skins" : "⚠ OJO: ESTAS SKINS PUEDEN ESTAR ROTAS";
             vaAviso.Text = VaultMenu ? "Si guardas una en el vault, deja de salir en el menú y en las charlas. No se borra nada." : "No se ponen al día como las demás: algo puede verse mal o fallar."; vaAviso.Invalidate();
             int sc = -vaZona.AutoScrollPosition.Y, antes = Math.Max(0, VaultFichas.FindIndex(x => x.Skin == vaDet.Skin)); vaZona.SuspendLayout();
@@ -216,18 +255,22 @@ namespace Exe
                 c.Elegir += () => Seguro(() => VaultElegir(n)); c.Ponerse += () => Seguro(() => VaultPoner(n));
                 G.Escalar(c); vaZona.Controls.Add(c);
             }
+            // el hueco que queda en la última fila
+            if (!VaultMenu && i % 3 > 0) { var o = new OjosVault { Tam = 30, Location = new Point(6 + i % 3 * (FichaVault.An + 7), 6 + i / 3 * (FichaVault.Al + 7)), Size = new Size((3 - i % 3) * (FichaVault.An + 7) - 7, FichaVault.Al) }; G.Escalar(o); vaZona.Controls.Add(o); }
             vaZona.ResumeLayout(); vaZona.AutoScrollPosition = new Point(0, sc);
             // si la elegida se ha ido, la que ocupa su sitio
             VaultElegir(l.Contains(vaDet.Skin) ? vaDet.Skin : l.Count == 0 ? null : l[Math.Min(antes, l.Count - 1)]);
         }
+        // arriba: el mensaje, y si no hay, ojos
+        static void VaultDecir(string t) { if (vaDice == null) return; vaDice.Text = t; vaDice.Visible = t != ""; vaOjos.Visible = t == "" && !VaultMenu; }
         /// Mete o saca una skin del vault. En el menú siempre se queda una por lo menos.
         public static void VaultMover(string n)
         {
             if (!App.Skins.ContainsKey(n)) return; bool sacar = App.Archivadas.Contains(n);
-            if (!sacar && App.Skins.Count - App.Archivadas.Count <= 1) { if (vaDice != null) vaDice.Text = "Es la última del menú: tiene que quedar una."; return; }
+            if (!sacar && App.Skins.Count - App.Archivadas.Count <= 1) { VaultDecir("Es la última del menú: tiene que quedar una."); return; }
             if (sacar) App.Archivadas.Remove(n); else App.Archivadas.Add(n);
             Cargador.GuardarArchivadas(); Refrescar(); if (vaZona == null) return;
-            vaDice.Text = sacar ? $"✔ {n} vuelve al menú." : $"✔ {n}, guardada."; vaRueda.Girar();
+            VaultDecir(sacar ? $"✔ {n} vuelve al menú." : $"✔ {n}, guardada."); vaRueda.Girar();
         }
     }
 }
