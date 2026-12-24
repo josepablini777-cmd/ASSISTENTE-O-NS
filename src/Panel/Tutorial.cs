@@ -21,7 +21,7 @@ namespace Exe
             new[] { "normal", "Pulsa el botón Ajustes (arriba del panel) y luego \"Editar botones...\". Verás la lista de todos tus botones, en orden." },
             new[] { "hueco", "" },
             new[] { "paso", "2. Cambia el orden" },
-            new[] { "normal", "Haz clic en un botón de la lista y pulsa ▲ Subir o ▼ Bajar. El de arriba del todo es el primero del panel. En cada página caben 12 botones; los demás pasan a la siguiente (con < y >)." },
+            new[] { "normal", "Haz clic en un botón de la lista y pulsa ▲ Subir o ▼ Bajar. El de arriba del todo es el primero del panel. Cada botón sale también en la pestaña de su tema (VÍDEO, JUEGOS, MI PC o WEB)." },
             new[] { "hueco", "" },
             new[] { "paso", "3. Añade un botón tuyo" },
             new[] { "normal", "Pulsa + Añadir y rellena:" },

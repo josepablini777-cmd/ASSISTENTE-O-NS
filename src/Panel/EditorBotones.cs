@@ -36,7 +36,7 @@ namespace Exe
             edLb.EndUpdate();
             if (edLb.Items.Count > 0) edLb.SelectedIndex = Math.Max(0, Math.Min(sel, edLb.Items.Count - 1));
             int pags = Math.Max(1, (int)Math.Ceiling(edLista.Count / (double)VentanaPanel.PorPagina));
-            edInfo.Text = $"{edLista.Count} botones  ·  {pags} página(s) de {VentanaPanel.PorPagina}";
+            edInfo.Text = $"{edLista.Count} botones  ·  {pags} hoja(s) de {VentanaPanel.PorPagina}";
         }
 
         public static void MostrarEditorBotones()

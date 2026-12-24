@@ -69,7 +69,7 @@ namespace Exe
         void Transicion(string final)
         {
             P.Transicion = true;
-            int W = (int)(P.ClientSize.Width / App.K), H = (int)(P.ClientSize.Height / App.K);
+            int W = (int)(P.ClientSize.Width / App.K), H = P.AltoEscena;
             ov = new System.Windows.Forms.Panel { Location = new Point(3, 89), Size = new Size(W - 6, H - 89 - 11), BackColor = Color.White };
             int ow = ov.Width;
             var t1 = new Label

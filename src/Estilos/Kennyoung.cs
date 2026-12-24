@@ -627,7 +627,7 @@ namespace Exe
 
         public override bool Intro(string msg)
         {
-            int W0 = (int)(P.ClientSize.Width / App.K), H0 = (int)(P.ClientSize.Height / App.K);
+            int W0 = (int)(P.ClientSize.Width / App.K), H0 = P.AltoEscena;
             var pared = new Bitmap(W0 + 24, H0 + 24);
             using (var gp = Graphics.FromImage(pared)) KyCuadros(gp, 0, 0, W0 + 24, H0 + 24);
             int pw = (int)(W0 * 0.2), ph = (int)(pw * 444 / 712);

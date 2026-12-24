@@ -18,7 +18,8 @@ namespace Exe
         {
             new[] { "nada", "¡Hola! Bienvenido a c00lgui. Soy el panda rojo de JOSEPABLINI CORPORATION y te voy a enseñar lo básico del panel. Es muy rápido, ¡prometido!" },
             new[] { "botones", "Estos botones abren tus cosas con un clic: YouTube, Word, Excel, el Bloc de notas... Si no tienes una app de Office instalada, te abro su versión web." },
-            new[] { "paginas", "Con < y > cambias de página. En la página 2 están los enlaces a GitHub y a Wikipedia, y algunas cosas más." },
+            new[] { "paginas", "Estas pestañas ordenan los botones por temas. En MÁS USADOS salen los que más abres. También puedes cambiar de pestaña con la rueda del ratón." },
+            new[] { "buscar", "¿No encuentras algo? Escribe su nombre, sin pulsar nada antes, y dale a Intro. A la derecha ves cuánto trabajan el procesador y la memoria del PC." },
             new[] { "skins", "En Skins cambias de personaje. Cada uno tiene su estilo, sus frases, su intro y su minijuego. Van por grupos (YouTube, Roblox...) y el panel recuerda el último que elegiste." },
             new[] { "personaje", "Este es tu asistente. Hazle clic y te contesta (o pasa algo, según la skin). Con clic derecho llama a otro personaje y se ponen a discutir." },
             new[] { "ajustes", "En Ajustes quitas el sonido o las intros, cambias el tamaño y la opacidad... y con \"Editar botones\" pones tus propios botones en el orden que quieras." },
@@ -81,10 +82,11 @@ namespace Exe
             switch (que)
             {
                 case "botones": if (Grid != null) return RectControl(Grid); break;
-                case "paginas": { var a = BuscarControl(this, "<"); var b = BuscarControl(this, ">"); if (a != null && b != null) return Rectangle.Union(RectControl(a), RectControl(b)); break; }
+                case "paginas": if (Tabs != null) return RectControl(Tabs); break;
+                case "buscar": if (Barra != null) return RectControl(Barra); break;
                 case "skins": { var c = BuscarControl(this, "Skins"); if (c != null) return RectControl(c); break; }
                 case "ajustes": { var c = BuscarControl(this, "Ajustes"); if (c != null) return RectControl(c); break; }
-                case "personaje": return new Rectangle((int)(404 * Z), (int)(56 * Z), (int)(cw - 410 * Z), (int)(ch - 62 * Z));
+                case "personaje": return new Rectangle((int)(404 * Z), (int)(56 * Z), (int)(cw - 410 * Z), (int)((AltoEscena - 62) * Z));
                 case "barra": return new Rectangle(0, 0, cw, (int)(52 * Z));
             }
             return Rectangle.Empty;

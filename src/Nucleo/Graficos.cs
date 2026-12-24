@@ -151,7 +151,7 @@ namespace Exe
         public static void Degradado(Graphics g, float x, float y, float w, float h, Color c1, Color c2, float ang)
         {
             if (w <= 0 || h <= 0) return;
-            using (var br = new LinearGradientBrush(new RectangleF(x, y, w, h), c1, c2, ang)) g.FillRectangle(br, x, y, w, h);
+            using (var br = new LinearGradientBrush(new RectangleF(x, y, w, h), c1, c2, ang) { WrapMode = WrapMode.TileFlipXY }) g.FillRectangle(br, x, y, w, h);
         }
 
         // Texto-Color: texto con relleno y borde de colores (tam en píxeles, como GraphicsPath.AddString)

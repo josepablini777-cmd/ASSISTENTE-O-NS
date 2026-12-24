@@ -136,7 +136,7 @@ namespace Exe
             Controls.Clear();
             foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("Construir quitar", ex); } }
             var k = Sk; int T = k.Top, W = k.Ancho;
-            Size = new Size(W, k.Alto);
+            var dis = Es.Disp; Size = new Size(W, k.Alto + dis.Barra);
             BackColor = k.Fondo;
             Opacity = OpacidadBase;
             Text = SkinNombre;
@@ -161,25 +161,26 @@ namespace Exe
             var bCerrar = NuevoBoton("X", W - 40, 12, 28, 28); bCerrar.ForeColor = k.BarraBtnTexto; bCerrar.Click += (s, e) => CerrarConX();
             var bMin = NuevoBoton(k.Fuente == "Impact" ? "–" : "_", W - 74, 12, 28, 28); bMin.ForeColor = k.BarraBtnTexto; bMin.Click += (s, e) => WindowState = FormWindowState.Minimized;
             var bSkins = NuevoBoton("Skins", W - 142, 12, 62, 28); bSkins.ForeColor = k.BarraBtnTexto;
-            bSkins.Click += (s, e) => { if (Ocupado) return; ModoSkins = !ModoSkins; if (ModoSkins) PagSkins = PaginaDeSkin(SkinNombre); MostrarPagina(); };
+            bSkins.Click += (s, e) => { if (Ocupado) return; ModoSkins = !ModoSkins; Busca = ""; if (ModoSkins) PagSkins = PaginaDeSkin(SkinNombre); MostrarPagina(); };
             var bAjustes = NuevoBoton("Ajustes", W - 218, 12, 72, 28); bAjustes.ForeColor = k.BarraBtnTexto; bAjustes.Click += (s, e) => VentanaAjustes.Mostrar();
 
             var bGrande = NuevoBoton("⛶", W - 246, 12, 26, 28); bGrande.ForeColor = k.BarraBtnTexto; bGrande.Click += (s, e) => Grande.Abrir();
             while (sub.Left + sub.PreferredWidth > bGrande.Left && sub.Text.Contains(" · ")) sub.Text = sub.Text.Substring(0, sub.Text.LastIndexOf(" · "));   // que no lo pise
 
-            Grid = new System.Windows.Forms.Panel { Location = new Point(16, 66 + T), Size = new Size(376, 168), BackColor = Color.Transparent };
+            // arriba de los botones, las pestañas; en el menú Skins y en la tienda de Sebastian, en su sitio salen < grupo > (ver Disposicion.cs)
+            var rp = dis.Pestanas; Grid = new System.Windows.Forms.Panel { Location = dis.Grid, Size = dis.TamGrid, BackColor = Color.Transparent };
             LblPag = new Label
             {
                 ForeColor = k.StatusColor, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleCenter,
-                Font = Fnt(k.Fuente, 10, k.Fuente == "Impact" ? FontStyle.Regular : FontStyle.Bold), Location = new Point(140, 242 + T), Size = new Size(128, 28),
+                Font = Fnt(k.Fuente, 10, k.Fuente == "Impact" ? FontStyle.Regular : FontStyle.Bold), Location = new Point(rp.X + 64, rp.Y), Size = new Size(rp.Width - 128, rp.Height),
                 UseCompatibleTextRendering = privada
             };
-            var bAnt = NuevoBoton("<", 16, 242 + T, 120, 28);
-            bAnt.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins - 1 + n) % n; MostrarPagina(); } else if (Pagina > 0) { Pagina--; MostrarPagina(); } };
-            var bSig = NuevoBoton(">", 272, 242 + T, 120, 28);
-            bSig.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins + 1) % n; MostrarPagina(); } else if (Pagina < TotalPaginas - 1) { Pagina++; MostrarPagina(); } };
+            bAnt = NuevoBoton("<", rp.X, rp.Y, 60, rp.Height);
+            bAnt.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins - 1 + n) % n; MostrarPagina(); } };
+            bSig = NuevoBoton(">", rp.Right - 60, rp.Y, 60, rp.Height);
+            bSig.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins + 1) % n; MostrarPagina(); } };
             Status = new Label { ForeColor = k.StatusColor, UseMnemonic = false };
-            Controls.AddRange(new Control[] { bGrande, bAjustes, bSkins, bMin, bCerrar, Grid, bAnt, LblPag, bSig, Status });
+            Controls.AddRange(new Control[] { bGrande, bAjustes, bSkins, bMin, bCerrar, Grid, bAnt, LblPag, bSig, Status }); MontarDisposicion();
             if (Es.TextoHover) foreach (var b in new[] { bGrande, bAjustes, bSkins, bMin, bCerrar, bAnt, bSig }) HoverColor(b);
 
             if (k.ConActores)
@@ -213,7 +214,7 @@ namespace Exe
             else
             {
                 Status.BackColor = Color.Black; Status.Font = Fnt("Consolas", 8.5);
-                Status.Location = new Point(14, 278); Status.Size = new Size(380, 22);
+                Status.Location = new Point(11, k.Alto - 37); Status.Size = new Size(W - 22, 34);
             }
             Status.MouseUp += (s, e) => { if (e.Button == MouseButtons.Right) IniciarDiscusion(); };
             MontarCajaTexto();
@@ -251,8 +252,8 @@ namespace Exe
                 try
                 {
                     var bb = (Button)s;
-                    bool hover = bb.ClientRectangle.Contains(bb.PointToClient(Cursor.Position));
-                    if (!Es.PintarBoton(e.Graphics, bb, hover)) BotonNormal(e.Graphics, bb, hover);
+                    bool hover = bb == teclado || bb.ClientRectangle.Contains(bb.PointToClient(Cursor.Position));
+                    if (!Es.PintarBoton(e.Graphics, bb, hover)) BotonNormal(e.Graphics, bb, hover); PintarNumero(e.Graphics, bb);
                 }
                 catch (Exception ex) { App.Log("PintarBoton", ex); }
             };
@@ -293,7 +294,7 @@ namespace Exe
 
         // ================= páginas de botones y menú Skins =================
         public int TotalPaginas;
-        public void ContarPaginas() => TotalPaginas = Math.Max(1, (int)Math.Ceiling(App.Botones.Count / (double)PorPagina));
+        public void ContarPaginas() => TotalPaginas = Math.Max(1, (int)Math.Ceiling(BotonesDeAhora().Count / (double)PorPagina));
 
         public class PaginaSkins { public string Grupo; public int Parte, Partes; public List<(string Nombre, string Origen)> Items = new List<(string, string)>(); }
         public List<PaginaSkins> PaginasSkins()
@@ -324,17 +325,18 @@ namespace Exe
         {
             // (antes: foreach + Dispose sobre la misma lista se saltaba la mitad, y esos se quedaban vivos)
             var viejos = Grid.Controls.Cast<Control>().ToList();
-            Grid.Controls.Clear(); bi = 0;
+            Grid.Controls.Clear(); bi = 0; teclado = null; var dis = Es.Disp;
             foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("MostrarPagina quitar", ex); } }
             if (ModoSkins)
             {
+                Tabs.Visible = false; LblPag.Visible = bAnt.Visible = bSig.Visible = true; PonerPista(null);
                 var ps = PaginasSkins(); if (PagSkins < 0 || PagSkins >= ps.Count) PagSkins = 0;
                 var pg = ps[PagSkins]; int i = 0;
                 foreach (var it in pg.Items)
                 {
                     var txt = it.Nombre == SkinNombre ? $"[ {it.Nombre} ]" : it.Nombre;
                     if (!string.IsNullOrEmpty(it.Origen)) txt += "\n" + it.Origen;
-                    var b = NuevoBoton(txt, (i % 3) * 128, (i / 3) * 44, 120, 36);
+                    var b = NuevoBoton(txt, (i % 3) * dis.PasoX, (i / 3) * dis.PasoY, dis.Boton.Width, dis.Boton.Height);
                     // la letra de Mewgenics no se lee tan pequeña: aquí va otra parecida a mano
                     b.Font = Fnt(EsPrivada(Sk.Fuente) ? "Comic Sans MS" : b.Font.FontFamily.Name, it.Nombre.Length > 12 ? 7 : 7.5, b.Font.Style);
                     var n = it.Nombre;
@@ -357,17 +359,17 @@ namespace Exe
                 PonerPagina($"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})", EsPrivada(Sk.Fuente) ? 10 : 8.5);
                 return;
             }
-            if (Es.MostrarPaginaPropia()) return;
-            if (Pagina >= TotalPaginas) Pagina = TotalPaginas - 1;
+            bool propia = Busca == "" && Es.MostrarPaginaPropia(); Tabs.Visible = !propia; LblPag.Visible = propia; bAnt.Visible = bSig.Visible = false; if (propia) return;
+            ContarPaginas(); if (Pagina >= TotalPaginas) Pagina = TotalPaginas - 1;
             int j = 0;
-            foreach (var item in BotonesEnOrden().Skip(Pagina * PorPagina).Take(PorPagina))
+            foreach (var item in BotonesDeAhora().Skip(Pagina * PorPagina).Take(PorPagina))
             {
-                var b = NuevoBoton(item.Nombre, (j % 3) * 128, (j / 3) * 44, 120, 36);
+                var b = NuevoBoton(item.Nombre, (j % 3) * dis.PasoX, (j / 3) * dis.PasoY, dis.Boton.Width, dis.Boton.Height); b.MouseEnter += (s, e) => PonerPista(b); b.MouseLeave += (s, e) => PonerPista(teclado);
                 var it = item; b.Tag = it; b.Click += (s, e) => Seguro(() => { Usos.Contar(it); Lanzar(it); });
                 if (Es.TextoHover) HoverColor(b);
                 Escalar(b); Grid.Controls.Add(b); Encajar(b); j++;
             }
-            PonerPagina($"Page {Pagina + 1}/{TotalPaginas}");
+            Tabs.Invalidate(); PonerPista(null);
         }
 
         public void AplicarSkin(string nombre)
@@ -378,7 +380,7 @@ namespace Exe
             ModoSkins = false;
             if (nombre == prev) { MostrarPagina(); return; }
             Sonidos.Callar();
-            if (App.Skins[nombre].Estilo == "hacker") { Glitch(14, null, () => { SkinNombre = nombre; Construir(); Glitch(16, MensajeEntrada(prev)); }); return; }
+            if (App.Skins[nombre].Estilo == "hacker") { Glitch(14, null, () => { SkinNombre = nombre; Construir(); Seguro(() => Es.Llegar(prev)); }); return; }
             SkinNombre = nombre; Construir();
             Seguro(() => Es.Llegar(prev));
         }
@@ -625,7 +627,7 @@ namespace Exe
             {
                 g.ScaleTransform(App.K, App.K);
                 int W = (int)(ClientSize.Width / App.K), H = (int)(ClientSize.Height / App.K);
-                Es.PintarEscena(g, W, H);
+                Es.PintarEscena(g, W, H - Es.Disp.Barra);
                 if (Glitching)
                     for (int i = 0; i < 6; i++)
                     {

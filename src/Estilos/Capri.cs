@@ -249,7 +249,7 @@ namespace Exe
             // panel de los botones: oscuro con borde magenta y esquina cortada
             using (var pan = new GraphicsPath())
             {
-                pan.AddPolygon(new[] { new PointF(8, 60), new PointF(380, 60), new PointF(402, 82), new PointF(402, H - 6), new PointF(30, H - 6), new PointF(8, H - 28) });
+                pan.AddPolygon(new[] { new PointF(8, 60), new PointF(392, 60), new PointF(402, 70), new PointF(402, H - 6), new PointF(30, H - 6), new PointF(8, H - 28) });
                 using (var b = new SolidBrush(C(225, 14, 10, 20))) g.FillPath(b, pan);
                 using (var pen = new Pen(C(255, 30, 110), 2)) g.DrawPath(pen, pan);
             }

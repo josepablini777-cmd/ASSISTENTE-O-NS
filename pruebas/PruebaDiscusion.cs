@@ -36,7 +36,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Epilepsia = false; App.Aj.Invitados = true;
+                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Epilepsia = false; App.Aj.Invitados = true; App.Aj.Guia = true;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var reloj = new Timer { Interval = 50 };
                 IEnumerator<int> co = null;
@@ -84,7 +84,9 @@ namespace Exe.Pruebas
             foreach (var x in Espera(1500)) yield return x;
 
             // ---- 1) discusiones completas en varias skins ----
-            foreach (var sk in new[] { "c00lgui", "Angela", "Kasane Teto", "Kalo", "Static Miku" })
+            // EXE_DISCU = 1 (dos skins), 2 (otras tres), 3 (todo lo demás); sin nada, entera
+            var parte = Environment.GetEnvironmentVariable("EXE_DISCU"); App.Archivadas.Remove("Kalo");
+            foreach (var sk in parte == "3" ? new string[0] : parte == "1" ? new[] { "c00lgui", "Angela" } : parte == "2" ? new[] { "Kasane Teto", "Kalo", "Static Miku" } : new[] { "c00lgui", "Angela", "Kasane Teto", "Kalo", "Static Miku" })
             {
                 foreach (var x in PonerSkin(p, sk)) yield return x;
                 while (p.TextoBloqueado) yield return 0;
@@ -111,6 +113,7 @@ namespace Exe.Pruebas
                 L($"  terminada a {Environment.TickCount - t1} ms, Inv cerrado={p.Inv == null}, texto='{p.Status?.Text}'");
             }
 
+            if (parte == "1" || parte == "2") yield break;
             // ---- 2) cambio de skin a mitad de discusión ----
             foreach (var x in PonerSkin(p, "Angela")) yield return x;
             while (p.TextoBloqueado) yield return 0;

@@ -61,8 +61,8 @@ namespace Exe.Pruebas
                     App.Aj.Tamano = tam; App.K = (float)(App.DpiBase * tam); p.SkinNombre = n; p.ModoSkins = false; p.Pagina = 0; p.Construir();
                     var barra = p.Controls.OfType<Button>().Where(b => b.Top < 40 * App.K).ToList();
                     foreach (var l in p.Controls.OfType<Label>().Where(l => l.AutoSize && l.Visible)) Ok(!barra.Any(b => b.Bounds.IntersectsWith(Rectangle.Inflate(l.Bounds, -2, -2))), $"{n} {tam}: «{l.Text}» pisa un botón de arriba");
-                    for (int pg = 0; pg < p.TotalPaginas; pg++) { p.Pagina = pg; p.MostrarPagina(); Panel(p, $"{n} {tam} p{pg + 1}"); }
-                    p.Pagina = 0; p.MostrarPagina(); if (tam == 1.2) { await Task.Delay(150); Foto(p).Save(Path.Combine(Sal, $"{i - 1:00}a.png")); }
+                    for (int te = 0; te < Temas.Todos.Length; te++) { p.Pestana = te; p.Pagina = 0; p.MostrarPagina(); for (int pg = 0; pg < p.TotalPaginas; pg++) { p.Pagina = pg; p.MostrarPagina(); Panel(p, $"{n} {tam} {Temas.Todos[te]} {pg + 1}"); } }
+                    p.Pestana = 0; p.Pagina = 0; p.MostrarPagina(); if (tam == 1.2) { await Task.Delay(150); Foto(p).Save(Path.Combine(Sal, $"{i - 1:00}a.png")); }
                     p.ModoSkins = true; for (int pg = 0; pg < p.PaginasSkins().Count; pg++) { p.PagSkins = pg; p.MostrarPagina(); Panel(p, $"{n} {tam} menú {pg + 1}"); }
                     p.PagSkins = p.PaginaDeSkin(n); p.MostrarPagina(); if (tam == 1.2) Foto(p).Save(Path.Combine(Sal, $"{i - 1:00}b.png"));
                     if (n == "Sebastian Solace")   // su tienda: dibujo, nombre y precio en cada botón

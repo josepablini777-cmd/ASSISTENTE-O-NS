@@ -23,7 +23,7 @@ namespace Exe
 {
     public partial class VentanaPanel
     {
-        protected override bool ProcessCmdKey(ref Message m, Keys k) { if (k == Keys.F11) { Grande.Alternar(); return true; } return base.ProcessCmdKey(ref m, k); }
+        protected override bool ProcessCmdKey(ref Message m, Keys k) { if (k == Keys.F11) { Grande.Alternar(); return true; } if (TeclaPanel(k)) return true; return base.ProcessCmdKey(ref m, k); }
 
         /// un clic en la escena desde otro sitio (la pantalla completa). p = en la escena, a tamaño base
         public void TocarEscena(PointF p)
@@ -339,7 +339,7 @@ namespace Exe
                     g.SetClip(p); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
                     using (var b = new SolidBrush(k.Fondo)) g.FillRectangle(b, rEsc);
                     var txt = P.Status?.Text ?? "";
-                    if (pw < 500 || P.Ocupado) { SinEscena(g, k, txt); fuente = RectangleF.Empty; }
+                    if (pw < 500 || k.Estilo == "hacker" || P.Ocupado) { SinEscena(g, k, txt); fuente = RectangleF.Empty; }
                     else
                     {
                         fuente = new RectangleF(405, 54, pw - 408, ph - 57); ze = Math.Min(rEsc.Width / fuente.Width, rEsc.Height / fuente.Height); origen = new PointF(rEsc.X + (rEsc.Width - fuente.Width * ze) / 2, rEsc.Y + (rEsc.Height - fuente.Height * ze) / 2);

@@ -37,7 +37,7 @@ namespace Exe
             iPintar = pintar; iTick = alTick; iFinal = final; IPaso = 0; ITotal = total; IDelPanel = false;
             ov.Paint += (s, e) =>
             {
-                try { e.Graphics.ScaleTransform(App.K, App.K); iPintar?.Invoke(e.Graphics, (int)(ov.Width / App.K), (int)(ov.Height / App.K), IPaso); }
+                try { e.Graphics.ScaleTransform(App.K, App.K); iPintar?.Invoke(e.Graphics, (int)(ov.Width / App.K), (int)(ov.Height / App.K) - (Es.IntroEntera && !IDelPanel ? 0 : Es.Disp.Barra), IPaso); }
                 catch (Exception ex) { App.Log("intro pintar", ex); }
             };
             // arrastrar la ventana durante la intro; un clic sin moverse es un clic en la intro
