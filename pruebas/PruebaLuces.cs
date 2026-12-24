@@ -110,7 +110,7 @@ namespace Exe.Pruebas
                     // Ajustes > Luces
                     foreach (var sk in new[] { "c00lgui", "SeaDrive", "Static Miku" }) { await Skin(sk); VentanaAjustes.Mostrar("luces"); var v = VentanaAjustes.VAj; v.Location = new Point(-5000, 500); await Task.Delay(1300); Foto(v, "aj_" + sk.Replace(" ", "")); if (sk != "Static Miku") VentanaAjustes.CerrarAjustes(); }
                     var va = VentanaAjustes.VAj; var its = Todos(va).OfType<Interruptor>().Where(x => x.Tag is Luces.Luz).ToList(); Ok(its.Count == cuantos && its.Count(x => x.Checked) == cuantos - 1, "salen los " + cuantos + ", la placa sin marcar");
-                    var nav = va.Controls.OfType<Button>().Where(x => x.Left < 100).OrderBy(x => x.Top).ToList(); Ok(nav.Count == 10 && nav.Zip(nav.Skip(1), (x, y) => y.Top >= x.Bottom).All(x => x) && nav.Last().Bottom < va.ClientSize.Height, "las 10 secciones caben sin pisarse");
+                    var nav = va.Controls.OfType<Button>().Where(x => x.Left < 100).OrderBy(x => x.Top).ToList(); Ok(nav.Count == 11 && nav.Zip(nav.Skip(1), (x, y) => y.Top >= x.Bottom).All(x => x) && nav.Last().Bottom < va.ClientSize.Height, "las 10 secciones caben sin pisarse");
                     var pg = its[0].Parent.Parent; Ok(pg.Controls.Cast<Control>().All(c => c.Bottom <= pg.Height), "la página cabe: " + pg.Controls.Cast<Control>().Max(c => c.Bottom) + " de " + pg.Height);
                     Limpiar(); Todos(va).OfType<Button>().First(x => (x.Tag as string) == "luz rosa").PerformClick(); await Esperar(() => Ap().Count >= 2); Ok(Ap().All(x => x.EndsWith("FF0078")), "pulsar el rosa: " + string.Join(",", Ap()));
                     // el teclado de Bloq Despl (de mentira: solo se apunta)

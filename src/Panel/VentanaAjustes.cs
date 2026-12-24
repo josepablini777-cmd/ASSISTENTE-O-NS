@@ -25,7 +25,7 @@ namespace Exe
         static readonly (string clave, string nombre, Action hacer)[] Secciones =
         {
             ("panel", "Panel", PagPanel), ("personaje", "Personaje", PagPersonaje), ("sonido", "Sonido", PagSonido), ("barra", "Barra de tareas", PagBarra),
-            ("voz", "Voz y YouTube", PagVoz), ("luces", "Luces", PagLuces), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
+            ("voz", "Voz y YouTube", PagVoz), ("luces", "Luces", PagLuces), ("discord", "Discord", PagDiscord), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
         };
         static readonly Dictionary<string, System.Windows.Forms.Panel> paginas = new Dictionary<string, System.Windows.Forms.Panel>();
         static readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
@@ -50,7 +50,7 @@ namespace Exe
             foreach (var (clave, nombre, hacer) in Secciones)
             {
                 var cl = clave;
-                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 36, () => IrA(cl), 9.5); b.TabStop = true; ny += 43;
+                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 34, () => IrA(cl), 9.5); b.TabStop = true; ny += 39;
                 nav[clave] = b; f.Controls.Add(b);
                 pag = new System.Windows.Forms.Panel { Location = new Point(PagX, 12), Size = new Size(PagW, PagH), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10), Visible = false };
                 paginas[clave] = pag; f.Controls.Add(pag); ajY = 12;
@@ -146,6 +146,18 @@ namespace Exe
             Casilla("Pausar el vídeo al minimizar el Browser", "YtPausar", "Sin esto, sigue sonando");
         }
         // luces LED (Nucleo\Luces.cs): el color, los aparatos encontrados y el teclado que solo se enciende y se apaga
+        static void PagDiscord()
+        {
+            Casilla("Salir en mi perfil de Discord", "PerfilActivo", "«" + PerfilDiscord.Frase + "» mientras esté abierto", () => PerfilDiscord.Aplicar());
+            Casilla("Enseñar la canción que suena", "PerfilMusica", "«Escuchando...» con lo de Música. Lo ve cualquiera que vea tu perfil", () => PerfilDiscord.Aplicar());
+            var est = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Amarillo, UseMnemonic = false, AutoEllipsis = true, Tag = "perfil" }, 22);
+            var num = Poner(new Label { Size = new Size(PagW - 32, 20), ForeColor = Mando.Gris, UseMnemonic = false }, 26);
+            Action leer = () => { est.Text = PerfilDiscord.EnCristiano(); num.Text = App.Aj.PerfilId == "" ? "Tu número: todavía no hay" : "Tu número: " + App.Aj.PerfilId; };
+            Botones2(("Abrir la web de Discord", () => { if (PerfilDiscord.DeVerdad) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PerfilDiscord.Web) { UseShellExecute = true }); }),
+                ("Pegar el número", () => { AvisoAj(PerfilDiscord.PegarNumero(Clipboard.ContainsText() ? Clipboard.GetText() : "")); leer(); }));
+            Nota("Cómo se hace (gratis y solo una vez):\n1. Abre la web y entra con tu cuenta de Discord.\n2. Pulsa New Application y ponle de nombre coolgui: es lo que leerán.\n3. En General Information, debajo de Application ID, pulsa Copy.\n4. Vuelve aquí y pulsa Pegar el número.\nNo copies nunca el Token ni el Secret: no hacen falta y son secretos.\nSi dice Conectado y no sale: en Discord, Ajustes > Privacidad de actividad, deja que se comparta.", 158);
+            leer(); releer.Add(leer);
+        }
         static void PagLuces()
         {
             Casilla("Cambiar las luces LED", "LucesActivo", "Ratón, teclado y componentes. Al quitarlo, van solas otra vez", () => Luces.Aplicar());

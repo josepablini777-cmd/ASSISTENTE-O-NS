@@ -49,6 +49,8 @@ namespace Exe
         public bool LetActivo = false; public bool LetJuegos = true; public double LetTam = 1; public double LetX = -1; public double LetY = -1;   // letra flotante: apagada de serie (manda el título a LRCLIB); también jugando, tamaño y sitio (0..1 de la pantalla; -1 = abajo en medio)
         public string TraTecla = "Ctrl+Alt+T"; public string TraDe = "en";   // traducir la pantalla: la tecla y el idioma del juego
         public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
+        // perfil de Discord (Nucleo\PerfilDiscord.cs): apagado de serie. PerfilId = el Application ID (público) de la aplicación que crea la persona
+        public bool PerfilActivo = false; public string PerfilId = ""; public bool PerfilMusica = true;
         // luces LED (Nucleo\Luces.cs): apagado de serie. LucesModo = "skin", "fijo" o "arco"; LucesNo = aparatos quitados; LucesSi = placa, RAM y gráfica marcadas a mano; LucesTecla = la luz del teclado va con Bloq Despl
         public bool LucesActivo = false; public string LucesModo = "skin"; public string LucesColor = "FF0000"; public string LucesNo = ""; public string LucesSi = ""; public bool LucesTecla = false; public bool LucesReacciona = true;
         public bool CharlaGuardar = false; // guardar en un documento lo hablado con SeaDrive y c00lgui (Nucleo\Apuntes.cs)

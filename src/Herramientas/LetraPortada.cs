@@ -62,7 +62,7 @@ namespace Exe
             if (de is Bitmap b) Pon(LetraPaleta.Sacar(b)); else if (de is string s) _ = Bajar(s); else Pon(null);
         }
         static void Pon(LetraPaleta p) { Paleta = p; quieta = false; vistaPrevia?.Invalidate(); Refrescar(); }
-        static bool DeGoogle(string u) => Uri.TryCreate(u, UriKind.Absolute, out var x) && x.Scheme == "https" && Regex.IsMatch(x.Host, @"(^|\.)(googleusercontent\.com|ggpht\.com|ytimg\.com)$");
+        internal static bool DeGoogle(string u) => Uri.TryCreate(u, UriKind.Absolute, out var x) && x.Scheme == "https" && Regex.IsMatch(x.Host, @"(^|\.)(googleusercontent\.com|ggpht\.com|ytimg\.com)$");
         static async Task Bajar(string u)
         {
             try { if (!DeGoogle(u)) return; var d = await httpFoto.GetByteArrayAsync(u); if (!Equals(fotoDe, u)) return; using (var m = new MemoryStream(d)) using (var i = Image.FromStream(m)) Pon(LetraPaleta.Sacar(i)); }

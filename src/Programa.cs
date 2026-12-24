@@ -33,8 +33,9 @@ namespace Exe
             Letra.AlArrancar();        // la letra flotante, si está encendida
             Actualizar.AlArrancar();   // dice que ha abierto bien (si se acaba de actualizar) y mira si hay versión nueva
             Luces.DeVerdad = true; Luces.AlArrancar();   // las luces LED, si están activadas
+            PerfilDiscord.DeVerdad = true; PerfilDiscord.AlArrancar();   // lo que sale en su perfil de Discord, si lo ha activado
             var ctx = new ApplicationContext();
-            p.FormClosed += (s, e) => { try { Cambiazo.Confirmar(); } catch (Exception ex) { App.Log("confirmar al salir", ex); } Voz.Parar(); try { Clips.CerrarTodo(); JuegosGratis.CerrarTodo(); } catch (Exception ex) { App.Log("clips salir", ex); } try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } Bandeja.Quitar(); ctx.ExitThread(); };
+            p.FormClosed += (s, e) => { try { Cambiazo.Confirmar(); } catch (Exception ex) { App.Log("confirmar al salir", ex); } Voz.Parar(); try { Clips.CerrarTodo(); JuegosGratis.CerrarTodo(); } catch (Exception ex) { App.Log("clips salir", ex); } try { Aria2.Parar(); } catch (Exception ex) { App.Log("aria2 salir", ex); } PerfilDiscord.Parar(); Bandeja.Quitar(); ctx.ExitThread(); };
             Application.Run(ctx);
         }
 
