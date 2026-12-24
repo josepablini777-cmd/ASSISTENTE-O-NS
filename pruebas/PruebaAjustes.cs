@@ -18,7 +18,7 @@ namespace Exe.Pruebas
         static void Foto(Control c, string n)
         {
             if (c == null || c.IsDisposed) return;
-            using (var b = new Bitmap(c.Width, c.Height)) { c.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); using (var h = new Bitmap(b, Math.Max(1, b.Width / 2), Math.Max(1, b.Height / 2))) h.Save(Path.Combine(Sal, n + ".png")); }
+            using (var b = new Bitmap(c.Width, c.Height)) { c.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); using (var h = n.StartsWith("3_") ? new Bitmap(b) : new Bitmap(b, Math.Max(1, b.Width / 2), Math.Max(1, b.Height / 2))) h.Save(Path.Combine(Sal, n + ".png")); }
         }
         static string Leer(string f) => File.Exists(Path.Combine(App.Raiz, f)) ? File.ReadAllText(Path.Combine(App.Raiz, f)) : "";
         static IEnumerable<Control> Todos(Control c) { foreach (Control x in c.Controls) { yield return x; foreach (var y in Todos(x)) yield return y; } }
@@ -181,13 +181,14 @@ namespace Exe.Pruebas
                                     Ok(fi.Count == App.Skins.Count - nBot && !fi.Any(x => App.Archivadas.Contains(x.Skin)), "la otra pestaña enseña las del menú: " + fi.Count);
                                     Ok(App.OrdenSkins.All(n => new FichaVault(n, true).TieneFoto), "todas las skins tienen foto");
                                     nArch = fi.First(x => x.Skin != skinOrig && App.Skins[x.Skin].Estilo != "hacker").Skin;
-                                    fi.First(x => x.Skin == nArch).Pulsar(FichaVault.An - 20, FichaVault.Al - 20); Application.DoEvents();
+                                    VentanaAjustes.VaultElegir(nArch); Ok(VentanaAjustes.VaultElegida == nArch && fi.Count(x => x.Elegida) == 1 && !VentanaAjustes.VaultAviso.Peligro, "elegir una la enseña en grande; en el menú no hay aviso de rotas");
+                                    Hallar<Button>(v, b => b.Text == "GUARDAR EN EL VAULT").PerformClick(); Foto(v, "3_vault_guardada");
                                     Ok(App.Archivadas.Contains(nArch) && !VentanaAjustes.VaultFichas.Any(x => x.Skin == nArch) && Leer("archivadas.txt").Split('\n').Any(l => l.Trim() == nArch) && !p.PaginasSkins().Any(g => g.Items.Any(x => x.Nombre == nArch)), "guardar '" + nArch + "': sale de la lista y del menú, y va a archivadas.txt. «" + VentanaAjustes.VaultDice + "»");
                                     Ok(Hallar<Button>(VentanaAjustes.VAj, b => b.Text.StartsWith("Vault")).Text.Contains("(" + (nBot + 1) + ")"), "el botón de Ajustes cuenta una más");
                                     // la última del menú no se puede guardar
                                     var antes = App.Archivadas.ToList(); foreach (var n in App.OrdenSkins.Where(n => n != skinOrig)) App.Archivadas.Add(n); VentanaAjustes.VaultMover(skinOrig);
                                     Ok(!App.Archivadas.Contains(skinOrig) && VentanaAjustes.VaultDice.Contains("última"), "la última del menú se queda"); App.Archivadas.Clear(); foreach (var n in antes) App.Archivadas.Add(n);
-                                    VentanaAjustes.VaultPestana(false); VentanaAjustes.VaultFichas.First(x => x.Skin == nArch).Pulsar(20, 20);
+                                    VentanaAjustes.VaultPestana(false); Ok(VentanaAjustes.VaultAviso.Peligro && VentanaAjustes.VaultAviso.Titulo.Contains("ROTAS"), "aviso de que pueden estar rotas"); VentanaAjustes.VaultElegir(nArch); Hallar<Button>(v, b => b.Text == "PONÉRMELA").PerformClick();
                                     sub = 2; return;
                                 }
                                 if (sub == 2)
@@ -200,7 +201,7 @@ namespace Exe.Pruebas
                                 {
                                     if (esp++ < 12) return; sub = 98; Foto(VentanaAjustes.VAr, "3_vault_otra_skin");   // se rehace sola con la skin nueva
                                     Ok(VentanaAjustes.VaultFichas.Any(x => x.Skin == nArch), "el vault sigue abierto tras cambiar de skin");
-                                    VentanaAjustes.VaultFichas.First(x => x.Skin == nArch).Pulsar(FichaVault.An - 20, FichaVault.Al - 20); Application.DoEvents();
+                                    Ok(VentanaAjustes.VaultElegida == nArch, "y sigue elegida la misma"); Hallar<Button>(VentanaAjustes.VAr, b => b.Text == "SACAR DEL VAULT").PerformClick();
                                     Ok(!App.Archivadas.Contains(nArch) && !Leer("archivadas.txt").Split('\n').Any(l => l.Trim() == nArch) && !VentanaAjustes.VaultFichas.Any(x => x.Skin == nArch), "sacar: vuelve al menú");
                                     p.AplicarSkin(skinOrig); sub = 4; return;
                                 }
