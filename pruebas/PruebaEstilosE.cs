@@ -44,32 +44,32 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var pasos = new List<(string n, Action a, int ms)>();
                 void S(string n, int ms, Action a) => pasos.Add((n, a, ms));
                 void Apl(string skin) { S("aplicar " + skin, 700, () => p.AplicarSkin(skin)); }
                 S("base", 300, () => { p.SkinNombre = "c00lgui"; p.Construir(); });
                 Apl("Soft Fuzzy Man");
-                S("niebla reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("niebla_reposo"); });
+                S("niebla reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("niebla_reposo"); });
                 S("niebla clics", 300, () => { p.Es.ClicActor("F"); p.Es.ClicActor("G"); p.Es.Idle(10); p.Es.Idle(35); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("niebla clic shot", 500, () => Shot("niebla_clic"));
                 S("niebla apps", 300, () => { for (int i = 0; i < 6; i++) p.Es.AlAbrirApp(Boton(), "Hecho."); });
                 S("niebla niebla shot", 700, () => Shot("niebla_niebla"));
                 S("niebla fin", 3500, () => { });
                 Apl("Evil Scary");
-                S("evil reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("evil_reposo"); });
+                S("evil reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("evil_reposo"); });
                 S("evil clic", 300, () => { p.Es.ClicActor("E"); p.Es.AlAbrirApp(Boton(), "Ruido."); p.Es.Idle(45); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("evil clic shot", 500, () => Shot("evil_clic"));
-                S("evil stall", 300, () => { var e = Priv(p.Es, "es"); Priv(e, "Fase", "aviso"); Priv(e, "Prox", Environment.TickCount + 100000); Priv(e, "Dist", 40.0); Priv(e, "Gigante", true); });
+                S("evil stall", 300, () => { var e = Priv(p.Es, "es"); Priv(e, "Fase", "aviso"); Priv(e, "Prox", App.Ahora + 100000); Priv(e, "Dist", 40.0); Priv(e, "Gigante", true); });
                 S("evil stall shot", 800, () => Shot("evil_stall"));
                 S("evil carga", 300, () => { var e = Priv(p.Es, "es"); Priv(e, "Fase", "carga"); });
                 S("evil carga shot", 600, () => Shot("evil_carga"));
-                S("evil susto", 300, () => { var e = Priv(p.Es, "es"); Priv(e, "Fase", "lento"); Priv(e, "Dist", 1.0); Priv(e, "Prox", Environment.TickCount + 100000); p.Es.AlAbrirApp(Boton(), "x"); });
+                S("evil susto", 300, () => { var e = Priv(p.Es, "es"); Priv(e, "Fase", "lento"); Priv(e, "Dist", 1.0); Priv(e, "Prox", App.Ahora + 100000); p.Es.AlAbrirApp(Boton(), "x"); });
                 S("evil susto shot", 250, () => Shot("evil_susto"));
                 S("evil fin", 2500, () => { });
                 Apl("Weathergirl");
-                S("clima reposo", 2500, () => { while (p.Ocupado) Application.DoEvents(); Shot("clima_reposo"); });
+                S("clima reposo", 2500, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("clima_reposo"); });
                 S("clima clics", 300, () => { p.Es.ClicActor("W"); p.Es.Idle(10); p.Es.Idle(30); p.Es.Idle(45); p.Es.Idle(70); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("clima lluvia", 300, () => { var e = Priv(p.Es, "wg"); Priv(e, "Cielo", "lluvia"); Priv(e, "Paraguas", 0); });
                 S("clima lluvia shot", 1200, () => Shot("clima_lluvia"));
@@ -80,7 +80,7 @@ namespace Exe.Pruebas
                 S("clima consuelo", 300, () => { for (int i = 0; i < 3; i++) p.Es.ClicActor("W"); });
                 S("clima vivos shot", 800, () => Shot("clima_vivos"));
                 Apl("Painter");
-                S("pintor reposo", 2500, () => { while (p.Ocupado) Application.DoEvents(); Shot("pintor_reposo"); });
+                S("pintor reposo", 2500, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("pintor_reposo"); });
                 S("pintor dibuja", 3000, () => { Priv(Priv(p.Es, "pr"), "DibProx", 0); });
                 S("pintor dibuja shot", 100, () => Shot("pintor_dibuja"));
                 S("pintor clics", 300, () => { p.Es.ClicActor("P"); p.Es.Idle(10); p.Es.Idle(40); p.Es.Idle(65); p.Es.Idle(90); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
@@ -93,7 +93,7 @@ namespace Exe.Pruebas
 
                 // un cambio de skin al final para comprobar el Salir()
                 Apl("c00lgui");
-                int idx = 0, espera = 0, t0 = Environment.TickCount;
+                int idx = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
@@ -101,13 +101,13 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
                         if (idx >= pasos.Count) { reloj.Stop(); p.Close(); return; }
                         var paso = pasos[idx++];
                         try { paso.a(); } catch (Exception ex) { L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
                         L("paso " + paso.n);
-                        espera = Environment.TickCount + paso.ms;
+                        espera = App.Ahora + paso.ms;
                     }
                     catch (Exception ex) { L("ERROR prueba: " + ex); reloj.Stop(); p.Close(); }
                 };

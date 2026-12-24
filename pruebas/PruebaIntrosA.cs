@@ -20,9 +20,10 @@ namespace Exe.Pruebas
             var err = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); long errIni = File.Exists(err) ? new FileInfo(err).Length : 0;
             try
             {
-                Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
+                Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var datos = new[] { ("SeaDrive", "web", 6500), ("Static Miku", "tele", 1500), ("Guillotina", "mew", 16300), ("Mikaela", "mlg", 2300), ("Zodiac", "oeste", 3600), ("Dune", "gunsaw", 2700) };
+                { var pt = (Environment.GetEnvironmentVariable("EXE_PARTE") ?? "0/1").Split('/'); int pq = int.Parse(pt[0]), pn = int.Parse(pt[1]); datos = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(datos, (_, n) => n % pn == pq)); }
                 var cola = new Queue<Trabajo>();
                 foreach (var d in datos) cola.Enqueue(new Trabajo { Skin = d.Item1, Id = d.Item2, Dur = d.Item3 });
                 foreach (var d in datos) cola.Enqueue(new Trabajo { Skin = d.Item1, Id = d.Item2 + "_saltar", Dur = d.Item3, Saltar = true });
@@ -44,12 +45,12 @@ namespace Exe.Pruebas
                                 if (++espera < 3 || p.Ocupado) { if (espera > 40) { if (p.IntroActiva) p.IntroQuitar(false); p.Glitching = false; } break; }
                                 p.AplicarSkin(cur.Skin); estado = 2; espera = 0; break;
                             case 2:
-                                if (p.IntroActiva || p.Transicion) { cur.T0 = Environment.TickCount; estado = 3; res.Add(cur.Id + ": intro activa, ocupado=" + p.Ocupado); }
+                                if (p.IntroActiva || p.Transicion) { cur.T0 = App.Ahora; estado = 3; res.Add(cur.Id + ": intro activa, ocupado=" + p.Ocupado); }
                                 else if (++espera > 20) { res.Add(cur.Id + ": FALLO la intro no arranca"); estado = 0; }
                                 break;
                             case 3:
                                 {
-                                    int ms = Environment.TickCount - cur.T0;
+                                    int ms = App.Ahora - cur.T0;
                                     if (!cur.Saltar)
                                     {
                                         foreach (var q in new[] { 400, cur.Dur / 2, cur.Dur - 700 })

@@ -100,7 +100,7 @@ namespace Exe
         /// lo arranca si hace falta. Llamar desde la ventana (hilo de la pantalla)
         public static Task<bool> Arrancar()
         {
-            usado = Environment.TickCount; if (Vivo && Listo) return Task.FromResult(true); if (arrancando != null && !arrancando.IsCompleted && deVez == vez) return arrancando;
+            usado = App.Ahora; if (Vivo && Listo) return Task.FromResult(true); if (arrancando != null && !arrancando.IsCompleted && deVez == vez) return arrancando;
             if (reloj == null) { reloj = new Timer { Interval = 1500 }; reloj.Tick += (s, e) => Vigilar(); } reloj.Start(); int yo = deVez = vez; return arrancando = Task.Run(() => Arranca(yo));
         }
         static async Task<bool> Arranca(int yo)
@@ -118,8 +118,8 @@ namespace Exe
                     psi.EnvironmentVariables["GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM"] = "1";   // sin esto, 2,4 GB del modelo se quedaban en la RAM y contestaba 4 veces más lento (medido en una RTX 5070)
                     var p = new Process { StartInfo = psi }; DataReceivedEventHandler oye = (s, e) => { if (e.Data != null) lock (log) { log.Enqueue(e.Data); if (log.Count > 30) log.Dequeue(); } }; p.ErrorDataReceived += oye; p.OutputDataReceived += oye;
                     p.Start(); Job(p); if (vez != yo) { try { p.Kill(); } catch { } return false; } proc = p; p.BeginErrorReadLine(); p.BeginOutputReadLine(); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
-                    for (int t = Environment.TickCount; vez == yo && !p.HasExited && unchecked(Environment.TickCount - t) < 120000; await Task.Delay(150))
-                        try { using (var c = new CancellationTokenSource(2000)) using (var r = await http.GetAsync($"http://127.0.0.1:{puerto}/health", c.Token)) if (r.IsSuccessStatusCode && vez == yo) { Listo = true; usado = Environment.TickCount; Cambia(); return true; } } catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException) { }
+                    for (int t = App.Ahora; vez == yo && !p.HasExited && unchecked(App.Ahora - t) < 120000; await Task.Delay(150))
+                        try { using (var c = new CancellationTokenSource(2000)) using (var r = await http.GetAsync($"http://127.0.0.1:{puerto}/health", c.Token)) if (r.IsSuccessStatusCode && vez == yo) { Listo = true; usado = App.Ahora; Cambia(); return true; } } catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException) { }
                     if (vez != yo) return false;
                 }
                 catch (Exception ex) { if (vez != yo) return false; App.Log("cerebro arrancar", ex); }
@@ -135,7 +135,7 @@ namespace Exe
         {
             if (!Vivo && !(arrancando != null && !arrancando.IsCompleted)) { reloj.Stop(); if (Listo) { Listo = false; Cambia(); } return; }
             if (Jugando) { Problema = "Me callo mientras juegas, para no quitarle fuerza al juego."; Parar(); return; }
-            if (!Pensando && Listo && unchecked(Environment.TickCount - usado) > ApagarMs) Parar();
+            if (!Pensando && Listo && unchecked(App.Ahora - usado) > ApagarMs) Parar();
         }
 
         // ---------- hablar ----------
@@ -211,7 +211,7 @@ namespace Exe
                 if (t == "") Problema = "Se ha quedado en blanco. Prueba otra vez."; return t == "" ? null : t;
             }
             catch (Exception ex) { if (!c.IsCancellationRequested) { App.Log("cerebro contestar", ex); if (Problema == "") Problema = "La IA se ha atascado. Prueba otra vez."; } else if (Problema == "") Problema = "Parado."; return null; }
-            finally { usado = Environment.TickCount; corta = null; c.Dispose(); }
+            finally { usado = App.Ahora; corta = null; c.Dispose(); }
         }
         public static void Callar() { try { corta?.Cancel(); } catch (ObjectDisposedException) { } }
         /// fuera lo que no es hablar: pensamientos, su nombre delante, comillas alrededor, emojis, negritas

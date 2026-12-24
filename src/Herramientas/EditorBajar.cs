@@ -96,7 +96,7 @@ namespace Exe
                     double got = Util.Num(m.Groups[1].Value), tot = Util.Num(m.Groups[2].Value); if (!(tot > 0)) tot = Util.Num(m.Groups[3].Value);
                     double vel = Util.Num(m.Groups[4].Value), f = tot > 0 ? Math.Min(1, got / tot) : 0;
                     if (f + 0.3 < antes) parte++; antes = f;
-                    if (unchecked(Environment.TickCount - visto) < 150 && f < 1) return; visto = Environment.TickCount;
+                    if (unchecked(App.Ahora - visto) < 150 && f < 1) return; visto = App.Ahora;
                     var t = (audio ? "sonido" : parte == 1 ? "imagen" : "sonido") + $" {f * 100:0} %" + (vel > 0 ? $" · {vel / 1048576:0.0} MB/s" : "");
                     Avisa(new Dictionary<string, object> { ["pct"] = audio ? f : Math.Min(1, (Math.Min(parte, 2) - 1 + f) / 2), ["txt"] = t });
                 }

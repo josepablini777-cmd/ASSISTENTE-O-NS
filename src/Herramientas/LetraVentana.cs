@@ -40,7 +40,7 @@ namespace Exe
         static readonly List<Linea> demo = Rellenar(Leer("[00:00.40]<00:00.40>Hoy <00:00.80>la <00:01.05>música <00:01.75>no <00:02.10>para <00:02.90>\n[00:03.40]<00:03.40>canta <00:03.95>conmigo <00:04.75>esta <00:05.20>canción <00:06.10>\n[00:06.60]<00:06.60>¡que <00:06.90>se <00:07.15>entere <00:07.80>todo <00:08.25>el <00:08.50>barrio! <00:09.60>"), "");
         class Vista : Control
         {
-            readonly LetraPintor p = new LetraPintor(), p2 = new LetraPintor(); readonly Timer t = new Timer { Interval = 33 }; readonly int t0 = Environment.TickCount;
+            readonly LetraPintor p = new LetraPintor(), p2 = new LetraPintor(); readonly Timer t = new Timer { Interval = 33 }; readonly int t0 = App.Ahora;
             public Vista() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); t.Tick += (s, e) => { if (Visible) Invalidate(); }; t.Start(); }
             protected override void Dispose(bool d) { if (d) { t.Dispose(); p.Dispose(); p2.Dispose(); } base.Dispose(d); }
             protected override void OnPaint(PaintEventArgs e)
@@ -50,7 +50,7 @@ namespace Exe
                     var g = e.Graphics; int w = Width, h = Height; // medio claro y medio oscuro: que se vea si se lee en los dos
                     using (var b = new LinearGradientBrush(new Rectangle(0, 0, w, h), Color.FromArgb(24, 26, 38), Color.FromArgb(150, 185, 210), 0f)) g.FillRectangle(b, 0, 0, w, h);
                     using (var b = new HatchBrush(HatchStyle.LargeCheckerBoard, Color.FromArgb(14, 255, 255, 255), Color.Transparent)) g.FillRectangle(b, 0, 0, w, h);
-                    var ls = demo; double ya = (Environment.TickCount & 0xFFFFFFF) / 1000.0, seg = unchecked(Environment.TickCount - t0) / 1000.0 % 10; bool deverdad = App.Aj.LetActivo && vistas.Count > 0 && actual != null && actual.Suena; if (deverdad) { ls = vistas; seg = va + Ajuste + 0.05; } if (PruebaSeg >= 0) { ls = demo; seg = PruebaSeg; ya = PruebaSeg; }
+                    var ls = demo; double ya = (App.Ahora & 0xFFFFFFF) / 1000.0, seg = unchecked(App.Ahora - t0) / 1000.0 % 10; bool deverdad = App.Aj.LetActivo && vistas.Count > 0 && actual != null && actual.Suena; if (deverdad) { ls = vistas; seg = va + Ajuste + 0.05; } if (PruebaSeg >= 0) { ls = demo; seg = PruebaSeg; ya = PruebaSeg; }
                     var es = Vivo; int n = Toca(ls, seg); float em = (float)((es.Reparto == "hondo" ? 23 : 27) * App.K * Math.Max(60, Math.Min(125, es.Tam)) / 100);
                     if (!es.Suelta || n < 0) { p.Sola = false; p.Pintar(g, w, h, em, es, ls, n, seg, ya, Claro()); }
                     else

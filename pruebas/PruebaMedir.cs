@@ -40,15 +40,15 @@ namespace Exe.Pruebas
                         p.Location = new Point(-5000, 100);
                         foreach (var f in Application.OpenForms.Cast<Form>().ToList()) if (f != p && f.Left > -3000) f.Left = -5000;
                         if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
-                        if (Environment.TickCount - espera < 0 || p.Ocupado || p.IntroActiva) return;
+                        if (App.Ahora - espera < 0 || p.Ocupado || p.IntroActiva) return;
                         switch (fase)
                         {
-                            case 0: fase = 1; espera = Environment.TickCount + 15000; break;
+                            case 0: fase = 1; espera = App.Ahora + 15000; break;
                             case 1: P("reposo=" + Mem()); fase = todo ? 2 : 9; break;
                             case 2:
                                 if (++i >= lista.Count) { P("skins=" + Mem()); fase = 3; break; }
-                                p.AplicarSkin(lista[i]); espera = Environment.TickCount + 1200; break;
-                            case 3: Descargador.Mostrar(); Musica.Mostrar(); Taller.Mostrar(); Editor.Mostrar(); fase = 4; espera = Environment.TickCount + 4000; break;
+                                p.AplicarSkin(lista[i]); espera = App.Ahora + 1200; break;
+                            case 3: Descargador.Mostrar(); Musica.Mostrar(); Taller.Mostrar(); Editor.Mostrar(); fase = 4; espera = App.Ahora + 4000; break;
                             case 4: P("herramientas=" + Mem()); fase = 9; break;
                             default: reloj.Stop(); Herramientas.CerrarTodo(); p.Close(); break;
                         }

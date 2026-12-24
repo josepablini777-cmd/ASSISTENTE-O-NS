@@ -122,13 +122,13 @@ namespace Exe
         static bool Oye(int p) { try { return IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(e => e.Port == p); } catch { return false; } }
         static int Libre() { var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); try { return ((IPEndPoint)l.LocalEndpoint).Port; } finally { l.Stop(); } }
         public static void OtraVez() => intentos = 0;
-        public static bool HaceFalta => Luces.DeVerdad && !quieto && !Instalando && (intentos < 3 || unchecked(Environment.TickCount - desde) > 600000) && !Vivo && Hay && !Oye(6742);
+        public static bool HaceFalta => Luces.DeVerdad && !quieto && !Instalando && (intentos < 3 || unchecked(App.Ahora - desde) > 600000) && !Vivo && Hay && !Oye(6742);
         /// lo abre y espera a que haya mirado los aparatos (unos segundos)
         public static bool Abrir()
         {
             lock (llave)
             {
-                if (!HaceFalta) return Vivo; if (unchecked(Environment.TickCount - desde) > 600000) intentos = 0; intentos++; desde = Environment.TickCount;
+                if (!HaceFalta) return Vivo; if (unchecked(App.Ahora - desde) > 600000) intentos = 0; intentos++; desde = App.Ahora;
                 try
                 {
                     Matar(proc); proc = null; Directory.CreateDirectory(Conf); Cerrojo(Path.Combine(Conf, "OpenRGB.json")); puerto = Libre(); proc = Abrir(Conf, puerto);

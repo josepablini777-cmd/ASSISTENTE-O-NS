@@ -108,7 +108,7 @@ namespace Exe.Pruebas
                         p.Location = new Point(-5000, 100);
                         foreach (var f in Application.OpenForms.Cast<Form>().ToList()) if (f != p && f.Left > -3000) f.Left = -5000;
                         if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
-                        if (Environment.TickCount - espera < 0 || p.Ocupado || p.IntroActiva) return;
+                        if (App.Ahora - espera < 0 || p.Ocupado || p.IntroActiva) return;
                         if (Escaner.Trabajando || SinAnuncios.Trabajando) { if (++esperas > 300) { Ok(false, "se queda trabajando"); paso = 99; } return; }
                         esperas = 0;
                         switch (paso++)
@@ -119,7 +119,7 @@ namespace Exe.Pruebas
                                 Ok(p.AllowDrop && p.Grid.AllowDrop && p.Grid.Controls.OfType<Button>().All(b => b.AllowDrop), "el panel y sus botones aceptan archivos");
                                 var m = p.SoltarArchivos(new[] { video });
                                 var t = Textos(m);
-                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Abrir en el Editor", "Poner de fondo", "Buscar virus" }), "un vídeo: " + string.Join(" / ", t));
+                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Abrir en el Editor", "Pasar a texto lo que se dice", "Poner de fondo", "Buscar virus" }), "un vídeo: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { limpio }));
                                 Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Buscar virus" }), "un .txt: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { carpeta }));
@@ -130,7 +130,7 @@ namespace Exe.Pruebas
                                 p.SoltarArchivos(new[] { video }).Items.OfType<ToolStripMenuItem>().First(i => i.Text == "Poner de fondo").PerformClick();
                                 Ok(Fondo.Ventana != null && Fondo.RutaPrevia == video && Fondo.Previa is VideoFondo, "«Poner de fondo» abre Fondos con el vídeo en la vista previa (" + Fondo.Aviso + ")");
                                 vPrevia = Fondo.Previa as VideoFondo;
-                                espera = Environment.TickCount + 1500;
+                                espera = App.Ahora + 1500;
                                 break;
                             }
                             // ===== 2. vídeo de fondo =====
@@ -145,7 +145,7 @@ namespace Exe.Pruebas
                                 Ok(Escritorio.Activo && vFondo != null && vFondo.Grande, "PONER DE FONDO con un vídeo: puesto" + (Escritorio.Error != "" ? " (" + Escritorio.Error + ")" : ""));
                                 Ok(vPrevia.Liberada && Fondo.Previa == vFondo, "el vídeo pequeño de la vista previa se cierra (no hay dos ffmpeg)");
                                 leidos = vFondo?.CuadrosLeidos ?? 0;
-                                espera = Environment.TickCount + 2000;
+                                espera = App.Ahora + 2000;
                                 break;
                             }
                             case 2:
@@ -158,7 +158,7 @@ namespace Exe.Pruebas
                                     for (int i = 0; i < 30; i++) vFondo.Pintar(g, new RectangleF(0, 0, 1920, 1080), "cubrir");
                                 L($"pintar un cuadro de vídeo a 1920x1080: {sw.Elapsed.TotalMilliseconds / 30:0.0} ms");
                                 vFondo.Pausar(true); leidos = vFondo.CuadrosLeidos;
-                                espera = Environment.TickCount + 1200;
+                                espera = App.Ahora + 1200;
                                 break;
                             }
                             case 3:
@@ -189,7 +189,7 @@ namespace Exe.Pruebas
                                 p.SoltarArchivos(new[] { carpeta }).Items.OfType<ToolStripMenuItem>().First(i => i.Text.StartsWith("Buscar virus")).PerformClick();
                                 Ok(Escaner.Ventana != null && Escaner.Lista.Count == 3, "«Buscar virus» con la carpeta: 3 archivos en la lista");
                                 Escaner.Ventana.Left = -5000;
-                                espera = Environment.TickCount + 600;
+                                espera = App.Ahora + 600;
                                 break;
                             }
                             case 5:
@@ -205,7 +205,7 @@ namespace Exe.Pruebas
                                 Foto(Escaner.Ventana, "3_escaner");
                                 // otra vez: sale de lo guardado, sin preguntar
                                 Escaner.Mostrar(new[] { limpio, malo });
-                                espera = Environment.TickCount + 600;
+                                espera = App.Ahora + 600;
                                 break;
                             }
                             case 6:
@@ -214,7 +214,7 @@ namespace Exe.Pruebas
                                 App.Aj.VtClave = "mala";
                                 var otro = Path.Combine(carpeta, "otro.bin"); File.WriteAllText(otro, "otro distinto " + DateTime.Now.Ticks);
                                 Escaner.Mostrar(new[] { otro });
-                                espera = Environment.TickCount + 600;
+                                espera = App.Ahora + 600;
                                 break;
                             }
                             case 7:
@@ -223,7 +223,7 @@ namespace Exe.Pruebas
                                 Ok(it.VtError.Contains("clave"), "clave mala: «" + Escaner.Detalle(it) + "»");
                                 App.Aj.VtClave = "";
                                 Escaner.Mostrar(new[] { raro });
-                                espera = Environment.TickCount + 600;
+                                espera = App.Ahora + 600;
                                 break;
                             }
                             case 8:
@@ -245,7 +245,7 @@ namespace Exe.Pruebas
                                 Todos(SinAnuncios.Ventana).OfType<Button>().First(b => b.Text == "EL MÍO").PerformClick();
                                 Ok(SinAnuncios.Resultado.Contains("Escribe") , "EL MÍO sin escribir nada: «" + SinAnuncios.Resultado + "»");
                                 Todos(SinAnuncios.Ventana).OfType<Button>().First(b => b.Text == "SIN ANUNCIOS").PerformClick();
-                                espera = Environment.TickCount + 800;
+                                espera = App.Ahora + 800;
                                 break;
                             }
                             case 10:
@@ -258,7 +258,7 @@ namespace Exe.Pruebas
                                 var res = File.ReadAllText(Path.Combine(Path.GetTempPath(), @"exe_dns\resultado.txt"));
                                 Ok(res.StartsWith("OK simulado"), "el PowerShell ha corrido: " + res);
                                 Todos(SinAnuncios.Ventana).OfType<Button>().First(b => b.Text == "COMO ESTABA").PerformClick();
-                                espera = Environment.TickCount + 800;
+                                espera = App.Ahora + 800;
                                 break;
                             }
                             case 11:

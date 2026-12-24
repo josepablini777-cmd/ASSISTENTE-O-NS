@@ -24,7 +24,7 @@ namespace Exe.Pruebas
         static byte[] Copia(string p) => File.Exists(p) ? File.ReadAllBytes(p) : null;
         static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); else if (File.Exists(p)) File.Delete(p); }
         static void Foto(Control f, string n) { using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(100); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(100); } return true; }
 
         // "di" con la voz de Windows y lo deja en un .wav (no suena: va a un archivo)
         static string Wav(string frase, int n)

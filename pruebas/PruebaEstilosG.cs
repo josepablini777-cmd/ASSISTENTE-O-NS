@@ -27,10 +27,10 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Intros = false; App.Aj.Posicion = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var lista = args.Length > 0 ? args.ToList() : new List<string> { "Mathew", "Artful", "Triple Baka", "Capri", "Todd Howard" };
-                int i = -1, fase = 0, espera = 0, t0 = Environment.TickCount, sub = 0;
+                int i = -1, fase = 0, espera = 0, t0 = App.Ahora, sub = 0;
                 var reloj = new Timer { Interval = 150 };
                 reloj.Tick += (s, e) =>
                 {
@@ -38,7 +38,7 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera || p.Ocupado) return;
                         if (fase == 0)
                         {

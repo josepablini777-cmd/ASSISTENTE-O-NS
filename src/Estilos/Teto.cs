@@ -38,8 +38,8 @@ namespace Exe
         int birdbrains, tetoVozT, tetoArrastre, tetoRisa, acc, ultimoSonido;
         readonly List<int> clics = new List<int>();
 
-        void Son(string c) { ultimoSonido = Environment.TickCount; Sonido(c); }
-        static int Ahora => Environment.TickCount;
+        void Son(string c) { ultimoSonido = App.Ahora; Sonido(c); }
+        static int Ahora => App.Ahora;
 
         public override void Entrar() { }
         public override void Salir()
@@ -84,7 +84,7 @@ namespace Exe
         // milisegundos de la intro según la canción (después del salto, la canción va por el estribillo)
         double IntroMs()
         {
-            double ms = tiT0 > 0 ? Environment.TickCount - tiT0 : 0;
+            double ms = tiT0 > 0 ? App.Ahora - tiT0 : 0;
             if (musica.Activa)
             {
                 double pm = musica.Posicion.TotalMilliseconds;
@@ -163,8 +163,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { tiT0 = Environment.TickCount; musica.On(); musica.Posicion = TimeSpan.Zero; }
-                int reloj = Environment.TickCount - tiT0;
+                if (p == 1) { tiT0 = App.Ahora; musica.On(); musica.Posicion = TimeSpan.Zero; }
+                int reloj = App.Ahora - tiT0;
                 if (reloj >= TiSalto && !tiSalto)
                 {
                     tiSalto = true; Sonido("pio");

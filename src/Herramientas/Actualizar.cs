@@ -114,7 +114,7 @@ namespace Exe
                     await Subs.Bajar(u.Zip, zip, u.Tam, u.Sha, l => { pct = l / (double)Math.Max(1, u.Tam); detalle = $"{Util.Tam(l)} de {Util.Tam(u.Tam)}"; }, c.Token); detalle = "Preparando los archivos…";
                     await Task.Run(() => Cambiazo.Preparar(zip, u.Num, c.Token)); File.Delete(zip);
                 }
-                if (Viva && Ventana.Visible && Ocupado() == "") cuenta = Environment.TickCount + 8000 | 1; else if (!(Viva && Ventana.Visible)) Contar($"Ya tengo la {u.Num}. Cuando quieras me cierro y me la pongo.", "Lista para actualizar", "c00lgui " + u.Num + " ya está bajada.", ("LUEGO", null), ("VERLA", Mostrar));
+                if (Viva && Ventana.Visible && Ocupado() == "") cuenta = App.Ahora + 8000 | 1; else if (!(Viva && Ventana.Visible)) Contar($"Ya tengo la {u.Num}. Cuando quieras me cierro y me la pongo.", "Lista para actualizar", "c00lgui " + u.Num + " ya está bajada.", ("LUEGO", null), ("VERLA", Mostrar));
             }
             catch (Exception) when (c.IsCancellationRequested) { Error = "Cancelado. Lo bajado se queda guardado."; }
             catch (Exception ex) { App.Log("actualizar bajar", ex); Error = "No se ha podido: " + Red.Explicar(ex); }
@@ -137,7 +137,7 @@ namespace Exe
                 saliendo = false; var f = VentanaHerr.Nueva("Actualizar", DW, DH, Pintar, () => saliendo);
                 notas = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None, BackColor = Tema.F, ForeColor = Color.FromArgb(225, 225, 225), Font = G.Fnt("Arial", 9.5), Location = new Point(20, 176), Size = new Size(DW - 40, DH - 176 - 100), TabStop = false }; f.Controls.Add(notas);
                 bSi = HBoton.Nuevo("", DW - 246, DH - 84, 230, 40, Si, 10); bNo = HBoton.Nuevo("", DW - 386, DH - 84, 130, 40, () => { if (Bajando) corta?.Cancel(); else { cuenta = 0; f.Hide(); } Refrescar(); }, 9); bWeb = HBoton.Nuevo("VER EN GITHUB", 16, DH - 84, 140, 40, () => { if (!Cambiazo.Prueba) Process.Start(new ProcessStartInfo(Web) { UseShellExecute = true }); }, 8.5);
-                bAntes = HBoton.Nuevo("", DW - 246, 58, 230, 28, () => { if (confirma == 0) { confirma = Environment.TickCount + 5000 | 1; Refrescar(); } else Reiniciar(true); }, 8); foreach (var b in new[] { bSi, bNo, bWeb, bAntes }) f.Controls.Add(b);
+                bAntes = HBoton.Nuevo("", DW - 246, 58, 230, 28, () => { if (confirma == 0) { confirma = App.Ahora + 5000 | 1; Refrescar(); } else Reiniciar(true); }, 8); foreach (var b in new[] { bSi, bNo, bWeb, bAntes }) f.Controls.Add(b);
                 rv = new Timer { Interval = 200 }; rv.Tick += (s, e) => Tic(); rv.Start(); var r = rv; f.Disposed += (s, e) => { r.Dispose(); if (Ventana == f) Ventana = null; }; f.VisibleChanged += (s, e) => { if (!f.Visible) cuenta = 0; }; Ventana = f; VentanaHerr.Colocar(f);
             }
             if (App.Aj.ActVisto != (Ultima?.Num ?? "") && HayNueva) { App.Aj.ActVisto = Ultima.Num; App.Aj.Guardar(); }
@@ -146,10 +146,10 @@ namespace Exe
         static void Si() { if (Lista) Reiniciar(); else if (HayNueva) _ = Bajar(); else _ = Mirar(); }
         static void Tic()
         {
-            if (!Viva || !Ventana.Visible) return; if (Bajando) Ventana.Invalidate(); if (confirma != 0 && unchecked(Environment.TickCount - confirma) > 0) { confirma = 0; Refrescar(); }
-            if (cuenta != 0) { if (unchecked(Environment.TickCount - cuenta) > 0) Reiniciar(); else Refrescar(); }
+            if (!Viva || !Ventana.Visible) return; if (Bajando) Ventana.Invalidate(); if (confirma != 0 && unchecked(App.Ahora - confirma) > 0) { confirma = 0; Refrescar(); }
+            if (cuenta != 0) { if (unchecked(App.Ahora - cuenta) > 0) Reiniciar(); else Refrescar(); }
         }
-        public static string Estado => Bajando ? "Bajando la " + Ultima.Num + "…" : Mirando ? "Mirando si hay una nueva…" : cuenta != 0 ? $"Lista. Me cierro y vuelvo en {Math.Max(1, unchecked(cuenta - Environment.TickCount) / 1000 + 1)}…" : Lista ? $"La {Ultima.Num} ya está bajada. Falta cerrar y volver a abrir." : HayNueva ? $"¡Hay una versión nueva, la {Ultima.Num}!" : Ultima != null ? "Tienes la última." : "";
+        public static string Estado => Bajando ? "Bajando la " + Ultima.Num + "…" : Mirando ? "Mirando si hay una nueva…" : cuenta != 0 ? $"Lista. Me cierro y vuelvo en {Math.Max(1, unchecked(cuenta - App.Ahora) / 1000 + 1)}…" : Lista ? $"La {Ultima.Num} ya está bajada. Falta cerrar y volver a abrir." : HayNueva ? $"¡Hay una versión nueva, la {Ultima.Num}!" : Ultima != null ? "Tienes la última." : "";
         static void Refrescar()
         {
             if (!Viva) return; if (Ventana.InvokeRequired) { Ventana.BeginInvoke((Action)Refrescar); return; } bool nueva = HayNueva, si = !nueva || NoPuede == "";

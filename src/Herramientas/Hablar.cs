@@ -90,11 +90,11 @@ namespace Exe
         public static void Enviar() { var t = Texto?.Text.Trim() ?? ""; if (t == "" || Cerebro.Pensando || !Cerebro.Lista || !Cerebro.Habla(skin)) return; Texto.Clear(); if (!Ventana.Orden(t)) _ = Decir(t); }
         public static async Task Decir(string t, bool voz = false)
         {
-            if (Cerebro.Pensando) return; var s = skin; var hora = DateTime.Now; int desde0 = Environment.TickCount; var l = Cerebro.Charla(s); l.Add(new Cerebro.Linea { Tuya = true, Texto = t }); var tarea = Cerebro.Contestar(s, out var r); if (!l.Contains(r)) l.Add(r); Refrescar(); Abajo();
+            if (Cerebro.Pensando) return; var s = skin; var hora = DateTime.Now; int desde0 = App.Ahora; var l = Cerebro.Charla(s); l.Add(new Cerebro.Linea { Tuya = true, Texto = t }); var tarea = Cerebro.Contestar(s, out var r); if (!l.Contains(r)) l.Add(r); Refrescar(); Abajo();
             r.Cambia = () => { try { if (Viva && s == skin) Ventana.BeginInvoke((Action)(() => { if (!Viva || s != skin) return; bool fin = Ventana.EnElFinal; Ventana.Medir(); if (fin) Abajo(); })); } catch (InvalidOperationException) { } };
             var res = await tarea; if (res != null) { r.Texto = res; if (r.Dibujo == "patitas" || r.Dibujo == "risa") Ventana?.Alegre(3000); if (P != null && !P.IsDisposed && !P.Escondido && P.SkinNombre == s && !P.Ocupado) P.DecirFijo(res); }
             else { if (r.Texto == "") { r.Mal = true; r.Texto = Cerebro.Problema; } }
-            Apuntes.Respuesta(s, t, voz, r, hora, Environment.TickCount - desde0); if (Viva) { Refrescar(); if (s == skin) Abajo(); }
+            Apuntes.Respuesta(s, t, voz, r, hora, App.Ahora - desde0); if (Viva) { Refrescar(); if (s == skin) Abajo(); }
         }
 
         // ---------- el micro ----------
@@ -104,14 +104,14 @@ namespace Exe
         {
             if (Grabando) { _ = Entender(); return; } if (oyendo || Cerebro.Pensando) return;
             if (!Subs.Lista) { Cerebro.Charla(skin).Add(new Cerebro.Linea { Mal = true, Texto = "Para hablarme con la voz falta «IA: subtítulos». Se baja en Ajustes > Descargas." }); Refrescar(); Abajo(); return; }
-            voz = new MemoryStream(); hablo = 0; fondo = 0.02f; desde = Environment.TickCount; Micro.Llega += Llega; if (!Micro.Usar("charla", true)) { PararMicro(); Cerebro.Charla(skin).Add(new Cerebro.Linea { Mal = true, Texto = Micro.Problema }); Refrescar(); Abajo(); return; } Grabando = true; Refrescar();
+            voz = new MemoryStream(); hablo = 0; fondo = 0.02f; desde = App.Ahora; Micro.Llega += Llega; if (!Micro.Usar("charla", true)) { PararMicro(); Cerebro.Charla(skin).Add(new Cerebro.Linea { Mal = true, Texto = Micro.Problema }); Refrescar(); Abajo(); return; } Grabando = true; Refrescar();
         }
         static void Llega(byte[] b) { var v = voz; if (v == null) return; lock (v) if (v.Length < Micro.Hz * 2 * 28) v.Write(b, 0, b.Length); }
         static void PararMicro() { Micro.Llega -= Llega; Micro.Usar("charla", false); Grabando = false; }
         // se acaba solo: 1,3 s callado después de hablar, 7 s sin decir nada o 28 s en total
         static void VerSilencio()
         {
-            int t = Environment.TickCount; if (Micro.Nivel > Math.Max(0.06f, fondo * 3)) hablo = t | 1; else fondo = fondo * 0.9f + Micro.Nivel * 0.1f;
+            int t = App.Ahora; if (Micro.Nivel > Math.Max(0.06f, fondo * 3)) hablo = t | 1; else fondo = fondo * 0.9f + Micro.Nivel * 0.1f;
             if (hablo != 0 && t - hablo > 1300 || t - desde > 28000) _ = Entender(); else if (hablo == 0 && t - desde > 7000) { PararMicro(); Cerebro.Charla(skin).Add(new Cerebro.Linea { Mal = true, Texto = Micro.Mudo ? "El micro está en silencio: mira la privacidad de Windows o elige otro en «Comandos de voz»." : "No te he oído nada." }); Refrescar(); Abajo(); }
         }
         static async Task Entender()

@@ -19,7 +19,7 @@ namespace Exe.Pruebas
         const string Url = "https://archive.org/download/1930-sam-lanin-exactly-like-you-smith-ballew-vocal/1930-sam-lanin-exactly-like-you-smith-ballew-vocal_archive.torrent";
         static readonly List<string> log = new List<string>();
         static void L(string t) { log.Add(DateTime.Now.ToString("HH:mm:ss ") + t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(100); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(100); } return true; }
         static Bitmap Foto(Control f)
         {
             if (f == null || f.IsDisposed || f.Width < 2) return null;
@@ -128,10 +128,10 @@ namespace Exe.Pruebas
                     await Esperar(() => !p.Ocupado && !p.IntroActiva, 30000);
                     p.AplicarSkin(n);
                     if (!await Esperar(() => p.IntroActiva, 5000)) { L("sin intro: " + n); continue; }
-                    int t0 = Environment.TickCount;
+                    int t0 = App.Ahora;
                     foreach (var ms in new[] { 1800, 4000 })
                     {
-                        while (Environment.TickCount - t0 < ms) await Task.Delay(50);
+                        while (App.Ahora - t0 < ms) await Task.Delay(50);
                         if (!p.IntroActiva) break;
                         using (var b = Foto(p)) Guardar(b, $"intro_{Limpio(n)}_{ms / 1000.0:0.0}".Replace(",", "_").Replace(".", "_"));
                     }

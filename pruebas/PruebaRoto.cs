@@ -32,12 +32,12 @@ namespace Exe.Pruebas
                 var skins = estilos.Select(e => App.OrdenSkins.FirstOrDefault(n => App.Skins[n].Estilo == e)).Where(n => n != null).ToList();
                 // una skin sin frase propia (o la primera que no esté en la tabla) para el "default"
                 skins.Add(App.OrdenSkins.First(n => !estilos.Contains(App.Skins[n].Estilo)));
-                int i = 0, fase = 0, t0 = 0, tIni = Environment.TickCount, ok = 0;
+                int i = 0, fase = 0, t0 = 0, tIni = App.Ahora, ok = 0;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
                     p.Location = new Point(-5000, 100);
-                    int ahora = Environment.TickCount;
+                    int ahora = App.Ahora;
                     if (ahora - tIni > 180000) { L("TIMEOUT"); reloj.Stop(); p.Close(); return; }
                     if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
                     if (p.Ocupado || p.IntroActiva) return;

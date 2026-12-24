@@ -79,7 +79,7 @@ namespace Exe.Pruebas
                 } } catch (IOException) { } }); }
             }) { IsBackground = true }.Start(); return (u, () => veces);
         }
-        static bool Esperar(Func<bool> c, int s) { for (int t = Environment.TickCount; Environment.TickCount - t < s * 1000; Thread.Sleep(100)) if (c()) return true; return false; }
+        static bool Esperar(Func<bool> c, int s) { for (int t = App.Ahora; App.Ahora - t < s * 1000; Thread.Sleep(100)) if (c()) return true; return false; }
 
         static void Caso(string q, string exe, int corteLuz = -1)
         {

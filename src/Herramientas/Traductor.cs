@@ -50,7 +50,7 @@ namespace Exe
         {
             if (Vista != null) { Quitar(); return; } if (ocupado) return;
             if (!Listo) { if (!Clips.Jugando) Mostrar(); else Tarjeta.Poner(new Tarjeta.Datos { Titulo = "Traductor", Texto = "Falta preparar el " + Idioma.Nombre.ToLower() + ". Abre «Traductor» en el panel.", Mal = true }); return; }
-            ocupado = true; Bitmap foto = null; VistaTraducida v = null; int t0 = Environment.TickCount;
+            ocupado = true; Bitmap foto = null; VistaTraducida v = null; int t0 = App.Ahora;
             try
             {
                 var r = Delante(); foto = PruebaFoto?.Invoke() ?? Sacar(r); if (PruebaFoto != null) r = new Rectangle(-6000, 0, foto.Width, foto.Height);
@@ -58,7 +58,7 @@ namespace Exe
                 if (!Prueba) esc = new TeclaGlobal(0xC004, 0, Keys.Escape, Quitar);
                 if (negra) { Ultimo = "negra"; return; }
                 var id = Idioma; using (var copia = new Bitmap(foto)) { var l = await LectorOcr.Leer(copia, id); if (Vista != v) return; if (l.Count == 0) { Ultimo = "nada"; v.Decir("No encuentro texto en " + id.Nombre.ToLower() + ".", true); return; } v.Decir("Traduciendo…", false);
-                    var es = await TraductorMotor.Traducir(id.Id, l.Select(x => x.Texto).ToArray()); if (Vista != v) return; for (int i = 0; i < l.Count; i++) l[i].En = es[i].Trim(); v.Poner(l, id); Ultimo = $"{l.Count} textos en {unchecked(Environment.TickCount - t0)} ms"; }
+                    var es = await TraductorMotor.Traducir(id.Id, l.Select(x => x.Texto).ToArray()); if (Vista != v) return; for (int i = 0; i < l.Count; i++) l[i].En = es[i].Trim(); v.Poner(l, id); Ultimo = $"{l.Count} textos en {unchecked(App.Ahora - t0)} ms"; }
             }
             catch (Exception ex) { App.Log("traductor", ex); Ultimo = "error"; if (v != null && Vista == v) v.Decir("No ha salido: " + ex.Message, true); }
             finally { ocupado = false; if (v == null) foto?.Dispose(); }

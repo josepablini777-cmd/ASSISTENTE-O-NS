@@ -32,7 +32,7 @@ namespace Exe
         {
             if (!P.Actores.TryGetValue("G", out var a)) return;
             if (a.Base != "tapada") { a.Base = "tapada"; P.ActorPose("G", "tapar", 360); }
-            tapa = Environment.TickCount + ms; if (tapa == 0) tapa = 1;
+            tapa = App.Ahora + ms; if (tapa == 0) tapa = 1;
         }
         public override void ClicActor(string id) { Tapar(5000); Decir(Azar(K.Clic)); }
 
@@ -65,14 +65,14 @@ namespace Exe
         public override void Tick(int dt)
         {
             musica.Tick();
-            if (tapa > 0 && Environment.TickCount - tapa >= 0)
+            if (tapa > 0 && App.Ahora - tapa >= 0)
             {
                 tapa = 0;
                 if (P.Actores.TryGetValue("G", out var a)) { a.Base = "main"; P.ActorPose("G", "main", 0); }
                 fx = 6; fxCol = C(32, 208, 44);
             }
             if (fx > 0) { fx--; P.InvalidarEscena(); }
-            if (Environment.TickCount / 600 != lastParp) { lastParp = Environment.TickCount / 600; P.InvalidarEscena(); }
+            if (App.Ahora / 600 != lastParp) { lastParp = App.Ahora / 600; P.InvalidarEscena(); }
         }
         int lastParp;
 
@@ -112,7 +112,7 @@ namespace Exe
             using (var pen = new Pen(verde, 2)) g.DrawRectangle(pen, 413, 61, 336, 206);
             using (var osd = FntP("Consolas", 8, FontStyle.Bold))
             {
-                if ((Environment.TickCount / 600) % 2 == 0) using (var b = new SolidBrush(C(230, 40, 60))) g.FillEllipse(b, 420, 68, 8, 8);
+                if ((App.Ahora / 600) % 2 == 0) using (var b = new SolidBrush(C(230, 40, 60))) g.FillEllipse(b, 420, 68, 8, 8);
                 using (var b = new SolidBrush(C(200, 255, 205))) g.DrawString("CAM 07 · CENTRAL TOWER", osd, b, 431, 65);
                 using (var b = new SolidBrush(verde)) g.DrawString("ANTIHUMAN INC.", osd, b, 654, 252);
             }
@@ -174,7 +174,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.Clear(Color.Black); g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                double ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                double ms = t0 > 0 ? App.Ahora - t0 : 0;
                 if (musica.Activa) { try { double pm = musica.Posicion.TotalMilliseconds - GMusica; if (pm > 200) ms = pm; } catch { } }
                 if (ms < GCartel)
                 {
@@ -245,8 +245,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; if (t0 == 0) t0 = 1; musica.Off(); musica.Inicio = TimeSpan.FromMilliseconds(GMusica); musica.On(); }
-                if (t0 > 0 && Environment.TickCount - t0 >= GFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+                if (p == 1) { t0 = App.Ahora; if (t0 == 0) t0 = 1; musica.Off(); musica.Inicio = TimeSpan.FromMilliseconds(GMusica); musica.On(); }
+                if (t0 > 0 && App.Ahora - t0 >= GFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
             };
             P.IntroOverlay(2000, pintar, alTick, msg);
             P.IClic = () => P.SaltarIntro();

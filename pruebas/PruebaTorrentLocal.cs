@@ -27,7 +27,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos, pTracker; static Process sem; static readonly HashSet<string> pares = new HashSet<string>();
         static void L(string t) { lock (log) { log.Add(DateTime.Now.ToString("HH:mm:ss ") + t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); } }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLA ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(100); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(100); } return true; }
         static void Foto(Control f, string n) { using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static Button Bot(Form f, string t) => f.Controls.OfType<Button>().First(b => b.Text.StartsWith(t));
         static FichaTor F(string nombre) => TorrentLista.Fichas.FirstOrDefault(f => f.Nombre == nombre);
@@ -138,9 +138,9 @@ namespace Exe.Pruebas
         {
             const long T = 1536L << 20; const int tr = 4 << 20; byte[] h; using (var sha = SHA1.Create()) h = sha.ComputeHash(new byte[tr]); var t = Hacer("dato.bin", new[] { ("dato.bin", T) }, tr, i => h); var r = Path.Combine(Sem, "dato.bin");
             Directory.CreateDirectory(Sem); File.Create(r).Dispose(); Process.Start(new ProcessStartInfo("fsutil", "sparse setflag " + Util.Arg(r)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }).WaitForExit(); using (var fs = File.OpenWrite(r)) fs.SetLength(T);
-            Semilla("0", t); Torrent.Mostrar(); Torrent.Añadir(t); await Esperar(() => F("dato.bin") != null, 5000); var f = F("dato.bin"); double peor = 0; bool ocup = false; int t0 = Environment.TickCount;
-            while (!f.Acabado && f.Estado != "error" && Environment.TickCount - t0 < 75000) { var sw = Stopwatch.StartNew(); if (Aria2.Vivo) try { await Aria2.Rpc("getGlobalStat"); } catch { } peor = Math.Max(peor, sw.Elapsed.TotalSeconds); ocup |= TorrentLista.Ocupado; await Task.Delay(100); }
-            Ok(f.Acabado, $"1,5 GB en {(Environment.TickCount - t0) / 1000.0:0.0} s ({f.Estado} {f.Error})"); Ok(peor < 3 && !ocup, $"lo más que tarda el motor en contestar: {peor:0.00} s"); await Task.Delay(1500);
+            Semilla("0", t); Torrent.Mostrar(); Torrent.Añadir(t); await Esperar(() => F("dato.bin") != null, 5000); var f = F("dato.bin"); double peor = 0; bool ocup = false; int t0 = App.Ahora;
+            while (!f.Acabado && f.Estado != "error" && App.Ahora - t0 < 75000) { var sw = Stopwatch.StartNew(); if (Aria2.Vivo) try { await Aria2.Rpc("getGlobalStat"); } catch { } peor = Math.Max(peor, sw.Elapsed.TotalSeconds); ocup |= TorrentLista.Ocupado; await Task.Delay(100); }
+            Ok(f.Acabado, $"1,5 GB en {(App.Ahora - t0) / 1000.0:0.0} s ({f.Estado} {f.Error})"); Ok(peor < 3 && !ocup, $"lo más que tarda el motor en contestar: {peor:0.00} s"); await Task.Delay(1500);
             var d = Path.Combine(Baj, "dato.bin"); Ok(File.Exists(d) && new FileInfo(d).Length == T, "el archivo está entero"); L("  sigue marcado como «hueco»: " + ((File.GetAttributes(d) & FileAttributes.SparseFile) != 0)); Foto(Torrent.Ventana, "g_acabado");
         }
 

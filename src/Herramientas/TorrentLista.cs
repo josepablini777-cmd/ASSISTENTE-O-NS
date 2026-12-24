@@ -304,9 +304,9 @@ namespace Exe
                     if (EsperanSitio && Aria2.Hay && vueltas % 5 == 0) await SiHaySitio();
                     if (Aria2.Vivo || !HayTrabajo || !Aria2.Hay) return;
                     // se ha cerrado solo (o es el arranque): se vuelve a abrir, pero no sin parar
-                    while (arranques.Count > 0 && unchecked(Environment.TickCount - arranques.Peek()) > 600000) arranques.Dequeue();
+                    while (arranques.Count > 0 && unchecked(App.Ahora - arranques.Peek()) > 600000) arranques.Dequeue();
                     if (arranques.Count >= 5) { foreach (var f in Fichas.Where(x => x.Activo)) { f.Estado = "error"; f.Error = "el motor se cierra solo todo el rato (¿el antivirus?). Mira Ajustes > Descargas"; } Guardar(); return; }
-                    arranques.Enqueue(Environment.TickCount); if (!Aria2.Arrancar()) return;
+                    arranques.Enqueue(App.Ahora); if (!Aria2.Arrancar()) return;
                 }
                 foreach (var f in Fichas.Where(x => x.Gid == null && !x.Empezando).ToList())
                     if (f.Activo) await Lanzar(f);

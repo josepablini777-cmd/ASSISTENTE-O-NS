@@ -113,8 +113,8 @@ namespace Exe
         /// Unas DNS que no contestan (las de IPv6 en un PC sin IPv6) son 11 segundos de espera en cada web, y parece que «va lento internet»
         static async Task<(Va, string)> Lentas()
         {
-            int t = Environment.TickCount; if (!Prueba) await Task.Run(() => { try { System.Net.Dns.GetHostAddresses("x" + Guid.NewGuid().ToString("N").Substring(0, 10) + ".example.com"); } catch { } });
-            int ms = PruebaDns >= 0 ? PruebaDns : unchecked(Environment.TickCount - t); bool cojas = !Prueba && SinIpv6(); if (ms < 3000 && !cojas) return (Va.Bien, "Tu internet va bien.");
+            int t = App.Ahora; if (!Prueba) await Task.Run(() => { try { System.Net.Dns.GetHostAddresses("x" + Guid.NewGuid().ToString("N").Substring(0, 10) + ".example.com"); } catch { } });
+            int ms = PruebaDns >= 0 ? PruebaDns : unchecked(App.Ahora - t); bool cojas = !Prueba && SinIpv6(); if (ms < 3000 && !cojas) return (Va.Bien, "Tu internet va bien.");
             return (Va.Regular, (cojas && ms < 3000 ? "Va, pero a ratos tarda unos 11 segundos en encontrar una web nueva (tienes unas DNS que no contestan). " : $"Va, pero tarda {Math.Round(ms / 1000.0)} segundos en encontrar cada web nueva (las DNS). ") + (SinAnuncios.OpcionActual() != null ? "Abre Anti-anuncios PC y vuelve a poner el que tienes: ya está arreglado." : "Prueba otro DNS en Anti-anuncios PC."));
         }
         static async Task<(Va, string)> Internet_()

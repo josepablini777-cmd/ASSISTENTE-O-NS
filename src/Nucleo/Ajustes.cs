@@ -16,6 +16,7 @@ namespace Exe
         public bool Guia = false;          // si ya se ha visto la guía del panda
         public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
         public string OrdenBotones = "uso"; // botones del panel: "mano" (el orden de Editar botones) o "uso" (los más usados primero)
+        public string PanelAspecto = "nuevo"; // "nuevo" (pestañas, buscador, CPU y RAM) u "og" (páginas con < y >, y c00lgui como era antes)
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
         public bool SonidosAzar = true;    // los sonidos que salen solos (frases sueltas, glitch, charlas que empiezan solas)
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
@@ -64,7 +65,8 @@ namespace Exe
         {
             var a = new Ajustes();
             if (!File.Exists(Archivo)) return a;
-            foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8))
+            string[] todo; try { todo = File.ReadAllLines(Archivo, Encoding.UTF8); } catch (Exception ex) { App.Log("ajustes.txt", ex); return a; }
+            foreach (var l in todo)
             {
                 var m = Regex.Match(l, @"^\s*(\w+)\s*=\s*(.*)$"); if (!m.Success) continue;
                 var f = typeof(Ajustes).GetField(m.Groups[1].Value); if (f == null) continue;
@@ -74,8 +76,12 @@ namespace Exe
                 else if (f.FieldType == typeof(double)) { if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)) f.SetValue(a, d); }
                 else f.SetValue(a, v);
             }
+            // un archivo tocado a mano con números imposibles dejaba el panel invisible o sin tamaño
+            a.Tamano = Entre(a.Tamano, .5, 3, 1.2); a.SentadoTam = Entre(a.SentadoTam, .3, 3, 1); a.LetTam = Entre(a.LetTam, .2, 5, 1);
+            a.Opacidad = Math.Max(30, Math.Min(100, a.Opacidad)); a.Volumen = Math.Max(0, Math.Min(100, a.Volumen)); a.MusVolumen = Math.Max(0, Math.Min(100, a.MusVolumen));
             return a;
         }
+        static double Entre(double v, double min, double max, double serie) => double.IsNaN(v) || v <= 0 ? serie : Math.Max(min, Math.Min(max, v));
         public void Guardar()
         {
             var l = Campos.Select(f =>
@@ -84,7 +90,7 @@ namespace Exe
                 string t = v is bool b ? (b ? "si" : "no") : v is double d ? d.ToString(CultureInfo.InvariantCulture) : Convert.ToString(v, CultureInfo.InvariantCulture);
                 return $"{f.Name} = {t}";
             });
-            try { File.WriteAllLines(Archivo, l, new UTF8Encoding(true)); } catch { }
+            try { App.Escribir(Archivo, l, new UTF8Encoding(true)); } catch (Exception ex) { App.Log("ajustes.txt", ex); }
         }
     }
 
@@ -219,7 +225,7 @@ namespace Exe
                 if (Regex.IsMatch(t, @"^\s*(#|$)")) continue;
                 var p = t.Split('|').Select(x => x.Trim()).ToArray();
                 if (p.Length < 2 || p[0] == "" || p[1] == "") continue;
-                l.Add(new BotonDef(p[0], p[1], p.Length >= 3 ? p[2] : ""));
+                l.Add(new BotonDef(p[0].StartsWith("\\#") ? p[0].Substring(1) : p[0], p[1], p.Length >= 3 ? p[2] : ""));
             }
             return l.Count == 0 ? DeSerie.Select(b => b.Copia()).ToList() : l;
         }
@@ -232,8 +238,9 @@ namespace Exe
                 "# Se puede cambiar desde el panel: Ajustes > Editar botones. Borra este archivo para volver a los de serie.",
                 ""
             };
-            l.AddRange(lista.Select(b => string.IsNullOrEmpty(b.Web) ? $"{b.Nombre} | {b.Abrir}" : $"{b.Nombre} | {b.Abrir} | {b.Web}"));
-            try { File.WriteAllLines(Archivo, l, new UTF8Encoding(true)); return true; } catch { return false; }
+            string N(string n) => n.StartsWith("#") ? "\\" + n : n;   // un nombre que empieza por # no es un comentario
+            l.AddRange(lista.Select(b => new BotonDef(N(b.Nombre), b.Abrir, b.Web)).Select(b => string.IsNullOrEmpty(b.Web) ? $"{b.Nombre} | {b.Abrir}" : $"{b.Nombre} | {b.Abrir} | {b.Web}"));
+            try { App.Escribir(Archivo, l, new UTF8Encoding(true)); return true; } catch (Exception ex) { App.Log("botones.txt", ex); return false; }
         }
     }
 }

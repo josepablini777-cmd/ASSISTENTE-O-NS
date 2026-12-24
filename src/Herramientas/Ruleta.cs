@@ -144,11 +144,11 @@ namespace Exe
                 var n = new List<Disco.Juego>(); var antes = EnMedio; if (antes != null) n.Add(antes); while (n.Count < 34) n.AddRange(Baraja(l)); n = n.Take(34).ToList(); while (n.Count < 34) n.Add(sale);
                 meta = 30; n[meta] = sale; for (int v = 1; v <= 2; v++) foreach (var i in new[] { meta - v, meta + v }) if (n[i] == sale && l.Count > 1) n[i] = l.First(x => x != sale); tira = n; fin = alAcabar;
                 if (App.Aj.Epilepsia) { pos = meta; Invalidate(); fin(); return; }
-                pos = 0; desde = Environment.TickCount; Girando = true; t.Start();
+                pos = 0; desde = App.Ahora; Girando = true; t.Start();
             }
             void Paso()
             {
-                double x = Math.Min(1, unchecked(Environment.TickCount - desde) / (double)MS); pos = meta * (1 - Math.Pow(1 - x, 3.4)); if (x >= 1) { pos = meta; t.Stop(); Girando = false; Invalidate(); fin?.Invoke(); return; } Invalidate();
+                double x = Math.Min(1, unchecked(App.Ahora - desde) / (double)MS); pos = meta * (1 - Math.Pow(1 - x, 3.4)); if (x >= 1) { pos = meta; t.Stop(); Girando = false; Invalidate(); fin?.Invoke(); return; } Invalidate();
             }
             protected override void OnPaint(PaintEventArgs e)
             {

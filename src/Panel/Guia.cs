@@ -14,7 +14,8 @@ namespace Exe
     {
         static readonly Color GuiaNaranja = G.C(232, 110, 40);
         // cada paso: qué se ilumina (nada, botones, paginas, skins, personaje, ajustes, barra) y el texto
-        static readonly string[][] PasosGuia =
+        static string[][] PasosGuia => !Disposicion.Og ? pasosGuia : pasosGuia.Where(p => p[0] != "buscar").Select(p => p[0] == "paginas" ? new[] { "paginas", "Con < y > cambias de página. En las siguientes están los enlaces, las herramientas y algunas cosas más." } : p).ToArray();
+        static readonly string[][] pasosGuia =
         {
             new[] { "nada", "¡Hola! Bienvenido a c00lgui. Soy el panda rojo de JOSEPABLINI CORPORATION y te voy a enseñar lo básico del panel. Es muy rápido, ¡prometido!" },
             new[] { "botones", "Estos botones abren tus cosas con un clic: YouTube, Word, Excel, el Bloc de notas... Si no tienes una app de Office instalada, te abro su versión web." },
@@ -82,11 +83,11 @@ namespace Exe
             switch (que)
             {
                 case "botones": if (Grid != null) return RectControl(Grid); break;
-                case "paginas": if (Tabs != null) return RectControl(Tabs); break;
+                case "paginas": if (Disposicion.Og && bAnt != null) return Rectangle.Union(RectControl(bAnt), RectControl(bSig)); if (Tabs != null) return RectControl(Tabs); break;
                 case "buscar": if (Barra != null) return RectControl(Barra); break;
                 case "skins": { var c = BuscarControl(this, "Skins"); if (c != null) return RectControl(c); break; }
                 case "ajustes": { var c = BuscarControl(this, "Ajustes"); if (c != null) return RectControl(c); break; }
-                case "personaje": return new Rectangle((int)(404 * Z), (int)(56 * Z), (int)(cw - 410 * Z), (int)((AltoEscena - 62) * Z));
+                case "personaje": if (!Sk.ConActores && !Sk.ConGif) return RectControl(Status); return new Rectangle((int)(404 * Z), (int)(56 * Z), (int)(cw - 410 * Z), (int)((AltoEscena - 62) * Z));
                 case "barra": return new Rectangle(0, 0, cw, (int)(52 * Z));
             }
             return Rectangle.Empty;

@@ -52,9 +52,9 @@ namespace Exe
                 var wa = Screen.PrimaryScreen.WorkingArea; int m = G.Z(14), px = wa.Right - v.Width - m;
                 if (Sentado.SeVe) { var s = Sentado.Ventana.Bounds; if (s.Right > px && s.Left < px + v.Width) px = s.Left - v.Width - 6 >= wa.Left ? s.Left - v.Width - 6 : s.Right + 6; }
                 v.Location = Fuera ? new Point(-5000, 900) : new Point(px, wa.Bottom - v.Height - m);
-                hasta = Environment.TickCount + d.Ms;
+                hasta = App.Ahora + d.Ms;
                 reloj = new Timer { Interval = 250 };   // con el ratón encima no se va
-                reloj.Tick += (s, e) => { if (v.Bounds.Contains(Cursor.Position)) hasta = Math.Max(hasta, Environment.TickCount + 1500); if (Environment.TickCount - hasta > 0) Quitar(); };
+                reloj.Tick += (s, e) => { if (v.Bounds.Contains(Cursor.Position)) hasta = Math.Max(hasta, App.Ahora + 1500); if (App.Ahora - hasta > 0) Quitar(); };
                 v.Show(); reloj.Start();
             }
             catch (Exception ex) { App.Log("tarjeta", ex); }

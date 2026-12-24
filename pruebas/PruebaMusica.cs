@@ -38,12 +38,12 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 App.Aj.MusCarpeta = Dir; App.Aj.MusUltCarpeta = ""; App.Aj.MusVolumen = 0;   // ¡sin sonido!
                 App.Aj.MusFundido = 6; App.Aj.MusAleatorio = false; App.Aj.MusRepetir = "todas"; App.Aj.MusIgualar = true;
                 P("motor ffmpeg: " + Motor.Ff);
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
-                int paso = 0, espera = 0, t0 = Environment.TickCount, limite = 0;
+                int paso = 0, espera = 0, t0 = App.Ahora, limite = 0;
                 var reloj = new Timer { Interval = 100 };
                 Action fuera = () => { if (Musica.Ventana != null) Musica.Ventana.Location = new Point(-5000, 700); };
                 reloj.Tick += (s, e) =>
@@ -52,7 +52,7 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100); fuera();
                         if (App.Aj.MusVolumen != 0) { App.Aj.MusVolumen = 0; P("AVISO: volumen distinto de 0, puesto a 0"); }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1200 || ahora < espera) return;
                         switch (paso)
                         {

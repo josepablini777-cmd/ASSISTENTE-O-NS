@@ -73,7 +73,7 @@ namespace Exe
         public bool Ocupado => Glitching || Transicion;
 
         readonly Timer twTimer = new Timer { Interval = 30 }, actTimer = new Timer { Interval = 40 }, idleTimer = new Timer { Interval = 18000 }, gTimer = new Timer { Interval = 45 };
-        int ultimoTick = Environment.TickCount;
+        int ultimoTick = App.Ahora;
 
         public VentanaPanel()
         {
@@ -123,7 +123,7 @@ namespace Exe
             FinDiscusion(true);   // cambio de skin: la ventanita del invitado se cierra ya (Fin-Discusion $true)
             try { Es?.Salir(); } catch (Exception ex) { App.Log("Salir " + SkinNombre, ex); }
             Sk = App.Skins[SkinNombre];
-            Es = Estilo.Crear(Sk.Estilo);
+            Es = Estilo.Crear(Disposicion.Og && Sk.Estilo == "hacker" ? "hacker-og" : Sk.Estilo);
             if (Pb != null) { Pb.Image = null; Controls.Remove(Pb); Pb.Dispose(); Pb = null; }
             foreach (var im in Imgs.Values) im?.Dispose();
             Imgs.Clear();
@@ -172,13 +172,13 @@ namespace Exe
             LblPag = new Label
             {
                 ForeColor = k.StatusColor, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleCenter,
-                Font = Fnt(k.Fuente, 10, k.Fuente == "Impact" ? FontStyle.Regular : FontStyle.Bold), Location = new Point(rp.X + 64, rp.Y), Size = new Size(rp.Width - 128, rp.Height),
+                Font = Fnt(k.Fuente, 10, k.Fuente == "Impact" ? FontStyle.Regular : FontStyle.Bold), Location = new Point(rp.X + dis.Flecha + 4, rp.Y), Size = new Size(rp.Width - 2 * dis.Flecha - 8, rp.Height),
                 UseCompatibleTextRendering = privada
             };
-            bAnt = NuevoBoton("<", rp.X, rp.Y, 60, rp.Height);
-            bAnt.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins - 1 + n) % n; MostrarPagina(); } };
-            bSig = NuevoBoton(">", rp.Right - 60, rp.Y, 60, rp.Height);
-            bSig.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins + 1) % n; MostrarPagina(); } };
+            bAnt = NuevoBoton("<", rp.X, rp.Y, dis.Flecha, rp.Height);
+            bAnt.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins - 1 + n) % n; MostrarPagina(); } else if (Pagina > 0) { Pagina--; MostrarPagina(); } };
+            bSig = NuevoBoton(">", rp.Right - dis.Flecha, rp.Y, dis.Flecha, rp.Height);
+            bSig.Click += (s, e) => { if (ModoSkins) { int n = PaginasSkins().Count; PagSkins = (PagSkins + 1) % n; MostrarPagina(); } else if (Pagina < TotalPaginas - 1) { Pagina++; MostrarPagina(); } };
             Status = new Label { ForeColor = k.StatusColor, UseMnemonic = false };
             Controls.AddRange(new Control[] { bGrande, bAjustes, bSkins, bMin, bCerrar, Grid, bAnt, LblPag, bSig, Status }); MontarDisposicion();
             if (Es.TextoHover) foreach (var b in new[] { bGrande, bAjustes, bSkins, bMin, bCerrar, bAnt, bSig }) HoverColor(b);
@@ -214,7 +214,7 @@ namespace Exe
             else
             {
                 Status.BackColor = Color.Black; Status.Font = Fnt("Consolas", 8.5);
-                Status.Location = new Point(11, k.Alto - 37); Status.Size = new Size(W - 22, 34);
+                Status.Location = Disposicion.Og ? new Point(14, 278) : new Point(11, k.Alto - 37); Status.Size = Disposicion.Og ? new Size(380, 22) : new Size(W - 22, 34);
             }
             Status.MouseUp += (s, e) => { if (e.Button == MouseButtons.Right) IniciarDiscusion(); };
             MontarCajaTexto();
@@ -329,7 +329,7 @@ namespace Exe
             foreach (var c in viejos) { try { c.Dispose(); } catch (Exception ex) { App.Log("MostrarPagina quitar", ex); } }
             if (ModoSkins)
             {
-                Tabs.Visible = false; LblPag.Visible = bAnt.Visible = bSig.Visible = true; PonerPista(null);
+                if (Tabs != null) Tabs.Visible = false; LblPag.Visible = bAnt.Visible = bSig.Visible = true; PonerPista(null);
                 var ps = PaginasSkins(); if (PagSkins < 0 || PagSkins >= ps.Count) PagSkins = 0;
                 var pg = ps[PagSkins]; int i = 0;
                 foreach (var it in pg.Items)
@@ -359,7 +359,7 @@ namespace Exe
                 PonerPagina($"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})", EsPrivada(Sk.Fuente) ? 10 : 8.5);
                 return;
             }
-            bool propia = Busca == "" && Es.MostrarPaginaPropia(); Tabs.Visible = !propia; LblPag.Visible = propia; bAnt.Visible = bSig.Visible = false; if (propia) return;
+            bool propia = Busca == "" && Es.MostrarPaginaPropia(); bool og = Disposicion.Og; if (Tabs != null) Tabs.Visible = !propia; LblPag.Visible = og || propia; bAnt.Visible = bSig.Visible = og; if (propia) return;
             ContarPaginas(); if (Pagina >= TotalPaginas) Pagina = TotalPaginas - 1;
             int j = 0;
             foreach (var item in BotonesDeAhora().Skip(Pagina * PorPagina).Take(PorPagina))
@@ -369,14 +369,14 @@ namespace Exe
                 if (Es.TextoHover) HoverColor(b);
                 Escalar(b); Grid.Controls.Add(b); Encajar(b); j++;
             }
-            Tabs.Invalidate(); PonerPista(null);
+            if (og) PonerPagina($"Page {Pagina + 1}/{TotalPaginas}"); else { Tabs.Invalidate(); PonerPista(null); }
         }
 
         public void AplicarSkin(string nombre)
         {
             if (Ocupado) return;
             var prev = SkinNombre;
-            try { System.IO.File.WriteAllText(App.Ruta("skin.txt"), nombre, new System.Text.UTF8Encoding(true)); } catch { }
+            try { App.Escribir(App.Ruta("skin.txt"), new[] { nombre }, new System.Text.UTF8Encoding(true)); } catch (Exception ex) { App.Log("skin.txt", ex); }
             ModoSkins = false;
             if (nombre == prev) { MostrarPagina(); return; }
             Sonidos.Callar();
@@ -386,6 +386,8 @@ namespace Exe
         }
 
         // ================= abrir una app (Lanzar) =================
+        /// el que abre de verdad. Las pruebas ponen aquí uno que no abre nada
+        public static Action<ProcessStartInfo> Arrancar = pi => { using (Process.Start(pi)) { } };
         public void Lanzar(BotonDef item)
         {
             if (Es.AntesDeAbrir(item)) return;
@@ -410,15 +412,17 @@ namespace Exe
             }
             try
             {
-                Process.Start(new ProcessStartInfo(Environment.ExpandEnvironmentVariables(item.Abrir)) { UseShellExecute = true });
+                var que = Environment.ExpandEnvironmentVariables(item.Abrir); var pi = new ProcessStartInfo(que) { UseShellExecute = true };
+                // un programa se abre desde su carpeta (si no, algunos juegos y .bat no encuentran sus archivos)
+                try { if (System.IO.Path.IsPathRooted(que) && System.IO.File.Exists(que)) pi.WorkingDirectory = System.IO.Path.GetDirectoryName(que); } catch (ArgumentException) { }
+                Arrancar(pi);
                 Es.AlAbrirApp(item, linea);
             }
             catch
             {
                 if (!string.IsNullOrEmpty(item.Web))
                 {
-                    try { Process.Start(new ProcessStartInfo(Environment.ExpandEnvironmentVariables(item.Web)) { UseShellExecute = true }); } catch { }
-                    Es.AbreWeb(item);
+                    try { Arrancar(new ProcessStartInfo(Environment.ExpandEnvironmentVariables(item.Web)) { UseShellExecute = true }); Es.AbreWeb(item); } catch (Exception ex) { App.Log("abrir web", ex); Es.NoEncontrada(item); }
                 }
                 else Es.NoEncontrada(item);
             }
@@ -436,23 +440,23 @@ namespace Exe
         }
 
         // ================= bocadillo: máquina de escribir =================
-        public bool TextoBloqueado => Environment.TickCount < twBloqueo;
+        public bool TextoBloqueado => App.Ahora < twBloqueo;
         string twTexto = ""; int twPos, twTick, twInicio, twBloqueo; bool twForzar, textoManual;
         public bool Escribiendo => twPos < twTexto.Length;
         public void Decir(string texto, string cara = null)
         {
             // si hay un mensaje importante a medias, las frases normales esperan su turno
-            if (Environment.TickCount < twBloqueo && !twForzar) return;
+            if (App.Ahora < twBloqueo && !twForzar) return;
             texto ??= "";
             if (texto.Contains("{usuario}")) texto = texto.Replace("{usuario}", Estilo.PcUsuario);
-            twTexto = texto; twPos = 0; twInicio = Environment.TickCount; textoManual = false;
+            twTexto = texto; twPos = 0; twInicio = App.Ahora; textoManual = false;
             try { Es?.AlDecir(texto, cara); } catch (Exception ex) { App.Log("AlDecir", ex); }
         }
         // frase importante: no la corta ninguna otra hasta que se ha escrito y ha dado tiempo a leerla
         public void DecirFijo(string texto, string cara = null, int extra = 3000)
         {
             twForzar = true; try { Decir(texto, cara); } finally { twForzar = false; }
-            twBloqueo = Environment.TickCount + (int)((texto ?? "").Length * 30.0 / Math.Max(1, Sk.Velocidad)) + extra;
+            twBloqueo = App.Ahora + (int)((texto ?? "").Length * 30.0 / Math.Max(1, Sk.Velocidad)) + extra;
         }
         void TwTick()
         {
@@ -461,7 +465,7 @@ namespace Exe
             bool escribiendo = twPos < twTexto.Length;
             if (escribiendo)
             {
-                int objetivo = (int)((Environment.TickCount - twInicio) / 30.0 * Sk.Velocidad);
+                int objetivo = (int)((App.Ahora - twInicio) / 30.0 * Sk.Velocidad);
                 twPos = Math.Min(twTexto.Length, Math.Max(twPos + Sk.Velocidad, objetivo));
             }
             var txt = twTexto.Substring(0, twPos);
@@ -494,7 +498,7 @@ namespace Exe
             if (l.Height != alto) l.Height = alto;
             l.Width = c.ClientSize.Width;
             if (!textoManual) l.Top = escribiendo ? c.ClientSize.Height - alto : (l.Top < c.ClientSize.Height - alto ? c.ClientSize.Height - alto : l.Top);
-            if (!escribiendo && !textoManual && Environment.TickCount - twInicio > 0 && alto <= c.ClientSize.Height) l.Top = 0;
+            if (!escribiendo && !textoManual && App.Ahora - twInicio > 0 && alto <= c.ClientSize.Height) l.Top = 0;
         }
         void DesplazarTexto(int delta)
         {
@@ -533,7 +537,7 @@ namespace Exe
         {
             if (!Actores.TryGetValue(id, out var a) || !a.Imgs.ContainsKey(pose) || a.Imgs[pose] == null) return;
             a.Pose = pose; a.Frame = 0; a.Acc = 0; a.SeleccionarFrame();
-            a.Hasta = ms > 0 ? Environment.TickCount + ms : 0;
+            a.Hasta = ms > 0 ? App.Ahora + ms : 0;
             InvalidarEscena();
         }
         public void ActorGolpe(string id) { if (Actores.TryGetValue(id, out var a)) { a.Flash = 6; a.Temblor = 9; } }
@@ -552,7 +556,7 @@ namespace Exe
         }
         void ActTick()
         {
-            int ahora = Environment.TickCount, dt = Math.Min(200, ahora - ultimoTick); ultimoTick = ahora;
+            int ahora = App.Ahora, dt = Math.Min(200, ahora - ultimoTick); ultimoTick = ahora;
             if (Ocupado) return;
             bool cambio = false;
             foreach (var a in Actores.Values)
@@ -622,7 +626,7 @@ namespace Exe
         // ================= dibujo =================
         protected override void OnPaint(PaintEventArgs e)
         {
-            var g = e.Graphics;
+            var g = e.Graphics; if (ClientSize.Width < 50 || ClientSize.Height < 50) return;   // al minimizar o cerrar, Windows lo pide con tamaño 0
             try
             {
                 g.ScaleTransform(App.K, App.K);

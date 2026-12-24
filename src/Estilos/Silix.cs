@@ -120,7 +120,7 @@ namespace Exe
             P.IntroOverlay(600, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 if (ms < SiMisil)
                 {
                     double lat = 0.5 + 0.5 * Math.Sin(ms / 120.0);
@@ -256,8 +256,8 @@ namespace Exe
                 }
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("alarma"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("alarma"); }
+                int ms = App.Ahora - t0;
                 var evs = new List<(int, string, string)> { (SiSilbido, "si", "silbido"), (SiBoom, "bo", "explosion"), (SiArdilla, "ar", "grito"), (SiZoom, "zo", "boom"), (SiFrase, "fr", "latido"), (SiSilix, "s1", "forsaken"), (SiPendeja, "s2", "forsaken") };
                 for (int i = 0; i < circulos.Length; i++) evs.Add((SiCreador + 200 + i * 330, "c" + i, "boom"));
                 foreach (var ev in evs) if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
@@ -283,19 +283,19 @@ namespace Exe
         // ================= rabia =================
         void Subir(char quien, double n)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (quien == 'S') { if (tanque) return; s = Math.Min(100.0, s + n); ultS = ahora; if (s >= 100) HacerTanque(); }
             else { if (furia) return; p = Math.Min(100.0, p + n); ultP = ahora; if (p >= 100) HacerFuria(); }
         }
-        void Aviso(string txt, Color col) { aviso = txt; avisoCol = col; avisoT = Environment.TickCount; }
+        void Aviso(string txt, Color col) { aviso = txt; avisoCol = col; avisoT = App.Ahora; }
         void HacerHumo(double x, double y, int n)
         {
             for (int i = 0; i < n; i++)
-                humo.Add(new Humo { X = x + Rnd.Next(-24, 25), Y = y + Rnd.Next(-14, 15), VX = (Rnd.NextDouble() - 0.5) * 30, VY = -10 - Rnd.NextDouble() * 22, R = 8 + Rnd.Next(10), T0 = Environment.TickCount, Vida = 900 + Rnd.Next(700) });
+                humo.Add(new Humo { X = x + Rnd.Next(-24, 25), Y = y + Rnd.Next(-14, 15), VX = (Rnd.NextDouble() - 0.5) * 30, VY = -10 - Rnd.NextDouble() * 22, R = 8 + Rnd.Next(10), T0 = App.Ahora, Vida = 900 + Rnd.Next(700) });
         }
         void HacerTanque()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             tanque = true; s = 100; tanqueHasta = ahora + TTanque; proxDisparo = ahora + Transforma;
             Actores(); Sonido("transforma");
             var d = Dibujo("T"); if (d != null) HacerHumo(d.Value.X + d.Value.Width * 0.5, d.Value.Y + d.Value.Height * 0.5, 10);
@@ -313,7 +313,7 @@ namespace Exe
                 x1 = (P.Grid.Left + b.Left + b.Width / 2.0) / App.K + Rnd.Next(-30, 31); y1 = (P.Grid.Top + b.Top + b.Height / 2.0) / App.K + Rnd.Next(-10, 11);
             }
             else { x1 = Rnd.Next(30, 380); y1 = Rnd.Next(80, 230); }
-            balas.Add(new Bala { X0 = x0, Y0 = y0, X1 = x1, Y1 = y1, T0 = Environment.TickCount });
+            balas.Add(new Bala { X0 = x0, Y0 = y0, X1 = x1, Y1 = y1, T0 = App.Ahora });
             retro = 1.0; fogonazo = 3;
             HacerHumo(x0 + 8, y0, 3);
             Sonido("canon");
@@ -325,7 +325,7 @@ namespace Exe
         }
         void Impacto(double x, double y)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             explos.Add(new Explo { X = x, Y = y, T0 = ahora, R = 26 + Rnd.Next(14) });
             marcas.Add(new Marc { X = x + Rnd.Next(-4, 5), Y = y + Rnd.Next(-3, 4), R = 16 + Rnd.Next(10), T0 = ahora });
             Sonido("impacto"); Sacudidor.Sacudir(4);
@@ -333,7 +333,7 @@ namespace Exe
         }
         void HacerFuria()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             furia = true; p = 100; furiaIni = ahora; furiaHasta = ahora + TFuria;
             if (P.Actores.TryGetValue("P", out var a)) a.Temblor = TFuria / 40;
             Sonido("rabia"); Sacudidor.Sacudir(12);
@@ -375,7 +375,7 @@ namespace Exe
         }
         void Paso()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!tanque && s > 0 && ahora - ultS > Calma) s = Math.Max(0.0, s - Baja / 20.0);
             if (!furia && p > 0 && ahora - ultP > Calma) p = Math.Max(0.0, p - Baja / 20.0);
             if (tanque)
@@ -485,7 +485,7 @@ namespace Exe
         // balas, explosiones, humo y quemaduras (coordenadas del panel en tamaño base); también dentro de cada botón
         void PintarEfectos(Graphics g)
         {
-            int ahora = Environment.TickCount; bool seguro = App.Aj.Epilepsia;
+            int ahora = App.Ahora; bool seguro = App.Aj.Epilepsia;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var m in marcas)
             {
@@ -525,7 +525,7 @@ namespace Exe
 
         void Pintar(Graphics g, int W, int H)
         {
-            int ahora = Environment.TickCount; bool seguro = App.Aj.Epilepsia;
+            int ahora = App.Ahora; bool seguro = App.Aj.Epilepsia;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // rabia alta: un brillo rojo a los pies de quien está a punto de estallar
             foreach (var id in new[] { "S", "P" })

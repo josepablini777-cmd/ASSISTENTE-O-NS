@@ -63,7 +63,7 @@ namespace Exe.Pruebas
             catch { return new Dictionary<string, object>(); }
         }
         static string S(Dictionary<string, object> d, string k) => D.Str(D.Get(d, k)) ?? "";
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(250); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(250); } return true; }
         // la memoria como la enseña el Administrador de tareas ("espacio de trabajo privado")
         public static long MemoriaMB(IEnumerable<int> pids)
         {
@@ -106,7 +106,7 @@ namespace Exe.Pruebas
                 File.Delete(Path.Combine(App.Raiz, "botones.txt"));
 
                 // ===== abrir (la primera vez baja uBlock) =====
-                int t0 = Environment.TickCount;
+                int t0 = App.Ahora;
                 var bb = p.Grid.Controls.OfType<Button>().First(x => x.Tag is BotonDef d && d.Nombre == "Browser integrado");
                 p.Lanzar((BotonDef)bb.Tag);
                 Ok(YouTube.Ventana != null && YouTube.Ventana.Left <= -4000, "el botón «Browser integrado» abre la ventana (fuera de la pantalla)");
@@ -118,11 +118,11 @@ namespace Exe.Pruebas
                 Ok(!YouTube.AyudaVisible && App.Aj.YtAyuda, "ENTENDIDO la cierra y no vuelve a salir sola");
 
                 bool listo = await Esperar(() => YouTube.Vista != null && YouTube.Vista.Listo, 30000);
-                Ok(listo, $"el navegador arranca ({Environment.TickCount - t0} ms, motor {YouTube.Vista?.Motor})");
+                Ok(listo, $"el navegador arranca ({App.Ahora - t0} ms, motor {YouTube.Vista?.Motor})");
                 if (!listo) { L("problema: " + YouTube.Problema); return; }
                 YouTube.Vista.Ir(Video);
                 bool ub = await Esperar(() => YouTube.Vista.UBlockActivo, 120000);
-                Ok(ub, $"uBlock Origin Lite bajado y puesto ({YouTube.Vista.UBlockTag}, {Environment.TickCount - t0} ms) estado='{YouTube.Estado}'");
+                Ok(ub, $"uBlock Origin Lite bajado y puesto ({YouTube.Vista.UBlockTag}, {App.Ahora - t0} ms) estado='{YouTube.Estado}'");
                 await Task.Delay(12000);
                 long memAviso = MemoriaMB(YouTube.Vista.Procesos());
                 L($"MEMORIA (vídeo cargado, aviso de cookies delante): {memAviso} MB en {YouTube.Vista.Procesos().Length} procesos");
@@ -208,10 +208,10 @@ namespace Exe.Pruebas
                 // ===== cerrar del todo =====
                 var pids = YouTube.Vista.Procesos();
                 YouTube.Ventana.Close();
-                int tc = Environment.TickCount, vivos = 0;
+                int tc = App.Ahora, vivos = 0;
                 Func<int> Vivos = () => pids.Count(id => { try { using (var pr = Process.GetProcessById(id)) return !pr.HasExited; } catch { return false; } });
                 await Esperar(() => (vivos = Vivos()) == 0, 15000);
-                Ok(YouTube.Ventana == null && YouTube.Vista == null && vivos == 0, $"al cerrar no queda nada ({vivos} de {pids.Length} procesos vivos, {Environment.TickCount - tc} ms)");
+                Ok(YouTube.Ventana == null && YouTube.Vista == null && vivos == 0, $"al cerrar no queda nada ({vivos} de {pids.Length} procesos vivos, {App.Ahora - tc} ms)");
 
                 // ===== el botón YouTube del panel =====
                 App.Aj.YtPanel = true;

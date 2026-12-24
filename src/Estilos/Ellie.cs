@@ -53,7 +53,7 @@ namespace Exe
             P.IntroOverlay(600, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 if (ms < EBoom1)
                 {
                     double lat = 0.5 + 0.5 * Math.Sin(ms / 140.0);
@@ -167,8 +167,8 @@ namespace Exe
                 }
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("sirena"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("sirena"); }
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { (EBoom1, "b1", "boom"), (EFlecha, "f", "tele"), (EBoom2, "b2", "boom"), (EGlitch, "g", "glitch"), (EEllie, "e", "tele") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
                 if (ms > EFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
@@ -192,7 +192,7 @@ namespace Exe
             for (int i = 0; i < 14; i++) using (var br = new SolidBrush(cols[rn.Next(4)])) g.FillRectangle(br, (float)rn.Next(446, 528), (float)rn.Next(6, 46), (float)rn.Next(4, 16), (float)rn.Next(3, 7));
 
             P.PintarActores(g);
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             double rab = rabia; bool glt = glitch;
             if (glt)
             {
@@ -326,7 +326,7 @@ namespace Exe
         }
         void EntraGlitch()
         {
-            glitch = true; glitchHasta = Environment.TickCount + TGlitch; veces++; fx = 20;
+            glitch = true; glitchHasta = App.Ahora + TGlitch; veces++; fx = 20;
             Sonido("boom"); Sonido("glitch"); Sacudidor.Sacudir(16);
             var c = Centro(); Bloques(40, c.x, c.y, 120);
             DecirFijo(Azar(K.L("Glitch")), null, 2500);
@@ -352,7 +352,7 @@ namespace Exe
         void Natillas()
         {
             if (P.Actores.TryGetValue("N", out var n)) n.Visible = false;
-            natHasta = Environment.TickCount + TNatillas; natillas++;
+            natHasta = App.Ahora + TNatillas; natillas++;
             Sonido("nam"); P.NuevoFlotante("¡ÑAM!", 440, 190, C(255, 214, 90), 24, "Arial Black");
             if (glitch) FinGlitch(true); else rabia = Math.Max(0.0, rabia - 45);
             DecirFijo(Azar(K.L("Natillas")), null, 1200);
@@ -364,7 +364,7 @@ namespace Exe
             var c = Centro(); Bloques(14, c.x, c.y, 70);
             int x = a.Rect.X == Casa ? OtroSitio : Casa;
             a.Rect = new Rectangle(x, a.Rect.Y, a.Rect.Width, a.Rect.Height);
-            teleHasta = x == Casa ? 0 : Environment.TickCount + TTele;
+            teleHasta = x == Casa ? 0 : App.Ahora + TTele;
             c = Centro(); Bloques(14, c.x, c.y, 70);
             Sonido("tele"); P.InvalidarEscena();
         }
@@ -382,7 +382,7 @@ namespace Exe
         {
             if (glitch) { }
             else if (r < 52) { Teleport(); Decir(Azar(K.L("Teleport"))); }
-            else if (r < 60) { if (P.Actores.TryGetValue("E", out var a)) a.Alfa = 0.25f; invHasta = Environment.TickCount + TInvisible; Decir(Azar(K.L("Invisible"))); }
+            else if (r < 60) { if (P.Actores.TryGetValue("E", out var a)) a.Alfa = 0.25f; invHasta = App.Ahora + TInvisible; Decir(Azar(K.L("Invisible"))); }
             else if (rabia >= 50) Decir(Azar(K.L("Silencio")));
             else Decir(Azar(K.Idle));
         }
@@ -394,7 +394,7 @@ namespace Exe
         }
         void Paso()
         {
-            int ahora = Environment.TickCount; bool cambio = false;
+            int ahora = App.Ahora; bool cambio = false;
             // el silencio la pone nerviosa: la rabia sube sola (cada paso son 50 ms)
             if (!glitch)
             {

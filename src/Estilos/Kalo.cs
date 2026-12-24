@@ -80,7 +80,7 @@ namespace Exe
         // cae: suelta su libro; con los dos Capos caídos (o Kalo) llega la victoria
         void Cae(string id)
         {
-            int ahora = Environment.TickCount; P.Actores.TryGetValue(id, out var a);
+            int ahora = App.Ahora; P.Actores.TryGetValue(id, out var a);
             e.Muere[id] = ahora; e.Libros++;
             e.BannerTxt = "Libro de " + En[id].Nombre + " obtenido"; e.BannerT0 = ahora; e.HayBanner = true;
             if (a != null) { var r = a.Rect; e.Suelo.Add((r.X + r.Width / 2f - 12, Math.Min(r.Y + r.Height - 14, 248), ahora)); }
@@ -104,7 +104,7 @@ namespace Exe
             else if (tuyo == suyo) { Sonido("choque"); P.NuevoFlotante("EMPATE", r.X + 20, r.Y + 60, C(240, 230, 200), 14, "Palatino Linotype"); }
             else
             {
-                e.AtaqueId = id; e.AtaqueT0 = Environment.TickCount;
+                e.AtaqueId = id; e.AtaqueT0 = App.Ahora;
                 Sonido(id == "K" && Rnd.Next(100) < 30 ? "disparo" : id == "C" && Rnd.Next(2) == 0 ? "baston" : en.Sonido);
                 Decir(Lista(id, "Ataca"));
             }
@@ -154,8 +154,8 @@ namespace Exe
             P.IDespues = despues;
             P.IntroOverlay(TVictoria, PintarVictoria, (ov, p) =>
             {
-                if (p == 1) { vT0 = Environment.TickCount; Sonido("victoria"); }
-                if (Environment.TickCount - vT0 > 4500 && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
+                if (p == 1) { vT0 = App.Ahora; Sonido("victoria"); }
+                if (App.Ahora - vT0 > 4500 && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
             }, null);
         }
 
@@ -163,7 +163,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             if (e == null) return;
-            int ahora = Environment.TickCount; bool escena = false;
+            int ahora = App.Ahora; bool escena = false;
             // su ataque: se lanza hacia ti y vuelve
             if (e.AtaqueId != null)
             {
@@ -263,7 +263,7 @@ namespace Exe
         void PintarVictoria(Graphics g, int W, int H, int paso)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            int ms = vT0 > 0 ? Environment.TickCount - vT0 : 0; int al = (int)(255 * Math.Min(1.0, ms / 450.0));
+            int ms = vT0 > 0 ? App.Ahora - vT0 : 0; int al = (int)(255 * Math.Min(1.0, ms / 450.0));
             g.Clear(C(6, 4, 3));
             if (vTipo == 1)
             {
@@ -345,8 +345,8 @@ namespace Exe
             kiT0 = 0; kiHechos.Clear();
             P.IntroOverlay(400, PintarIntro, (ov, p) =>
             {
-                if (p == 1) kiT0 = Environment.TickCount;
-                int ms = Environment.TickCount - kiT0;
+                if (p == 1) kiT0 = App.Ahora;
+                int ms = App.Ahora - kiT0;
                 foreach (var ev in new[] { (300, "baston"), (KiVineta, "libro"), (KiTrio, "golpe"), (KiTrio + 500, "tajo"), (KiTrio + 1100, "baston") })
                     if (ms >= ev.Item1 && kiHechos.Add(ev.Item1)) Sonido(ev.Item2);
                 if (ms > KiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -357,7 +357,7 @@ namespace Exe
         void PintarIntro(Graphics g, int W, int H, int paso)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-            int ms = kiT0 > 0 ? Environment.TickCount - kiT0 : 0;
+            int ms = kiT0 > 0 ? App.Ahora - kiT0 : 0;
             g.Clear(C(8, 5, 3));
             if (ms < KiVineta)
             {
@@ -430,7 +430,7 @@ namespace Exe
 
         void Pintar(Graphics g)
         {
-            int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
+            int ahora = App.Ahora; g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var l in e.Suelo) IconoLibro(g, l.X, l.Y, 24, 230);
             // barras de vida encima de cada uno (estilo Library of Ruina)
             foreach (var id in Vivos())

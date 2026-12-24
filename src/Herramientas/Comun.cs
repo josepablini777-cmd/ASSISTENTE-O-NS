@@ -484,12 +484,12 @@ namespace Exe
         static string[] carpetas; static int carpetasT;
         static string[] Carpetas()
         {
-            var c = carpetas; if (c != null && unchecked(Environment.TickCount - carpetasT) < 4000) return c;
+            var c = carpetas; if (c != null && unchecked(App.Ahora - carpetasT) < 4000) return c;
             var l = new List<string>();
             foreach (var donde in new[] { EnvironmentVariableTarget.Process, EnvironmentVariableTarget.User, EnvironmentVariableTarget.Machine })
                 try { l.AddRange((Environment.GetEnvironmentVariable("PATH", donde) ?? "").Split(';')); } catch { }
             l.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WinGet\Links"));
-            carpetasT = Environment.TickCount;
+            carpetasT = App.Ahora;
             return carpetas = l.Select(x => x.Trim().Trim('"')).Where(x => x != "").Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
         static bool Vale(string ruta) { try { return File.Exists(ruta) && !Roto(ruta); } catch { return false; } }

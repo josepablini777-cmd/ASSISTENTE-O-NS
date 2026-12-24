@@ -42,12 +42,42 @@ namespace Exe
         public static string Azar(IList<string> l) => l == null || l.Count == 0 ? "" : l[Rnd.Next(l.Count)];
         public static T Azar<T>(IList<T> l) => l == null || l.Count == 0 ? default : l[Rnd.Next(l.Count)];
 
-        public static int Ahora => Environment.TickCount;
+        /// los ms de un reloj propio. No se usa Environment.TickCount: a los 25 días de PC encendido (Windows «apaga» hibernando y no lo pone a cero)
+        /// se vuelve negativo, y todo lo que compara horas se atasca: el panel no volvía a hablar
+        public static int Ahora => (int)((10000000 + relojMs.ElapsedMilliseconds) & 0x7fffffff);
+        static readonly System.Diagnostics.Stopwatch relojMs = System.Diagnostics.Stopwatch.StartNew();
+
+        /// guarda un archivo del usuario de una vez: primero en otro y luego se cambia. Si se va la luz a medias, queda el de antes entero
+        public static void Escribir(string ruta, IEnumerable<string> lineas, System.Text.Encoding enc)
+        {
+            lock (llaveEscribir)
+            {
+                var l = lineas.ToList(); var tmp = ruta + ".tmp";
+                try
+                {
+                    using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write)) { using (var w = new StreamWriter(fs, enc, 4096, true)) foreach (var x in l) w.WriteLine(x); fs.Flush(true); }
+                    if (File.Exists(ruta)) File.Replace(tmp, ruta, null, true); else File.Move(tmp, ruta);
+                }
+                catch (Exception) { try { File.Delete(tmp); } catch { } File.WriteAllLines(ruta, l, enc); }   // carpeta rara (red, OneDrive): como siempre
+            }
+        }
+        static readonly object llaveEscribir = new object(), llaveLog = new object(); static string ultimoLog = ""; static int repes;
 
         // errores internos: se apuntan en %TEMP%\exe_errores.txt (el panel nunca enseña la ventana de error de .NET)
         public static void Log(string que, Exception ex = null)
         {
-            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "exe_errores.txt"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {que} {ex}\r\n"); } catch { }
+            try
+            {
+                lock (llaveLog)
+                {
+                    // el mismo error sin parar (al pintar, 25 veces por segundo) se apunta 5 veces y ya; y el archivo no pasa de 1 MB
+                    var t = $"{que} {ex}"; if (t == ultimoLog) { if (++repes >= 5) return; } else { ultimoLog = t; repes = 0; }
+                    var f = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); var fi = new FileInfo(f);
+                    if (fi.Exists && fi.Length > 1 << 20) { var viejo = f + ".viejo"; File.Delete(viejo); File.Move(f, viejo); }
+                    File.AppendAllText(f, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {t}\r\n");
+                }
+            }
+            catch { }
         }
     }
 }

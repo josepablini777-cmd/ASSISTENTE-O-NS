@@ -20,7 +20,7 @@ namespace Exe.Pruebas
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLA ") + t); }
         static IEnumerable<Control> Todos(Control c) { foreach (Control x in c.Controls) { yield return x; foreach (var y in Todos(x)) yield return y; } }
         static void Foto(Control f, string n) { if (f == null) return; f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height)); b.Save(Path.Combine(Sal, n + ".png")); } }
-        static async Task<bool> Hasta(Func<bool> c, int seg) { int t = Environment.TickCount; while (!c()) { if (Environment.TickCount - t > seg * 1000) return false; await Task.Delay(60); } return true; }
+        static async Task<bool> Hasta(Func<bool> c, int seg) { int t = App.Ahora; while (!c()) { if (App.Ahora - t > seg * 1000) return false; await Task.Delay(60); } return true; }
         static Button B(Control f, string texto) => Todos(f).OfType<Button>().FirstOrDefault(b => b.Text == texto && b.Visible);
         static Control Caja(string nombre) => Todos(VentanaAjustes.VDes).OfType<Label>().First(l => l.Text == nombre).Parent;
         static string Textos(string nombre) => string.Join(" | ", Caja(nombre).Controls.Cast<Control>().Where(c => c.Visible).Select(c => c.Text));
@@ -113,7 +113,7 @@ namespace Exe.Pruebas
             Foto(d, "c2_bajando"); L("a mitad: " + Textos(M)); B(Caja(M), "Cancelar").PerformClick(); await Task.Delay(700);
             Ok(!Extensiones.Trabajando && Textos(M).Contains("Falta ffmpeg y deno") && Extensiones.De("motor").Error == "", "cancelado: " + Textos(M));
             B(d, "Bajar todo lo que falta").PerformClick(); Extensiones.Cancelar(Extensiones.De("fondo")); Extensiones.Cancelar(Extensiones.De("voz"));
-            int t = Environment.TickCount; await Hasta(() => !Extensiones.Trabajando, 170); Ok(Extensiones.Lista(Extensiones.De("motor")) && Aria2.Hay, $"motor y torrents instalados en {(Environment.TickCount - t) / 1000} s");
+            int t = App.Ahora; await Hasta(() => !Extensiones.Trabajando, 170); Ok(Extensiones.Lista(Extensiones.De("motor")) && Aria2.Hay, $"motor y torrents instalados en {(App.Ahora - t) / 1000} s");
             await Hasta(() => !Extensiones.Revisando, 60); await Task.Delay(600); foreach (var e in Extensiones.Todas) L("  " + Textos(e.Nombre)); Foto(d, "c3_listo");
             Ok(Extensiones.Versiones(Extensiones.De("motor")).Split('·').Length == 3, "los tres arrancan: " + Extensiones.Versiones(Extensiones.De("motor")));
             Ok(!Directory.GetFileSystemEntries(Motor.Dir, "_*").Any(), "sin restos en la carpeta");
@@ -129,10 +129,10 @@ namespace Exe.Pruebas
 
         static async Task ParteD()
         {
-            VentanaAjustes.MostrarDescargas(); var d = VentanaAjustes.VDes; int t = Environment.TickCount;
+            VentanaAjustes.MostrarDescargas(); var d = VentanaAjustes.VDes; int t = App.Ahora;
             Extensiones.Instalar(Extensiones.De("voz")); Extensiones.Instalar(Extensiones.De("fondo")); await Task.Delay(9000); Foto(d, "d1_bajando"); L("a mitad: " + Textos("IA: separar voces") + " // " + Textos("IA: quitar fondos"));
             Ok(!Extensiones.EnCurso(Extensiones.De("fondo")) || Extensiones.Lista(Extensiones.De("voz")), "de una en una");
-            await Instalada("voz", 280, "voz"); await Instalada("fondo", 5, "fondo"); L($"las dos en {(Environment.TickCount - t) / 1000} s");
+            await Instalada("voz", 280, "voz"); await Instalada("fondo", 5, "fondo"); L($"las dos en {(App.Ahora - t) / 1000} s");
             await Hasta(() => !Extensiones.Revisando, 60); Ok(!Taller.IaRota && EdiIa.Lista(), "la IA arranca y el Editor la ve"); await Task.Delay(800); Foto(d, "d2_listo");
             // mover la carpeta
             var otra = Motor.Dir + "_movida"; Directory.Move(Motor.Dir, otra); Environment.SetEnvironmentVariable("EXE_MOTOR", otra);

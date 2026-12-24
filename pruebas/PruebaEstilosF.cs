@@ -41,7 +41,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var pasos = new List<(string n, Action a, int ms)>();
                 void S(string n, int ms, Action a) => pasos.Add((n, a, ms));
@@ -49,22 +49,22 @@ namespace Exe.Pruebas
                 S("base", 300, () => { p.SkinNombre = "c00lgui"; p.Construir(); });
 
                 Apl("Roaring Knight");
-                S("knight reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("knight_reposo"); });
+                S("knight reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("knight_reposo"); });
                 S("knight clics", 300, () => { p.Es.ClicActor("K"); p.Es.Idle(10); p.Es.Idle(35); p.Es.Idle(60); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("knight apps", 300, () => { for (int i = 0; i < 8; i++) p.Es.AlAbrirApp(Boton(), "Hecho."); });
                 S("knight roar shot", 500, () => Shot("knight_roar"));
                 S("knight fight", 300, () => { p.Es.RatonAbajo(new PointF(650, 250), MouseButtons.Left); });
                 S("knight fight shot1", 2500, () => ShotOv("knight_fight1"));
-                S("knight tiempo", 1500, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", Environment.TickCount - 12000); });
-                S("knight fight shot2", 1500, () => { { var e0 = Priv(p.Es, "kg"); L("txt=[" + Priv(e0, "Txt") + "] t0=" + Priv(e0, "TxtT0") + " now=" + Environment.TickCount); } ShotOv("knight_ov"); var ov = (Control)Priv(p.Es, "kgOv"); L("z=" + p.Controls.IndexOf(ov) + " vis=" + ov.Visible + " size=" + ov.Size + " panelsize=" + p.ClientSize); using (var b = new Bitmap(ov.Width, ov.Height)) { ov.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); using (var h = new Bitmap(b, b.Width / 2, b.Height / 2)) h.Save(Path.Combine(Sal, "knight_ov.png")); } Shot("knight_fight2"); });
-                S("knight lluvia", 300, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", Environment.TickCount - 17500); });
+                S("knight tiempo", 1500, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", App.Ahora - 12000); });
+                S("knight fight shot2", 1500, () => { { var e0 = Priv(p.Es, "kg"); L("txt=[" + Priv(e0, "Txt") + "] t0=" + Priv(e0, "TxtT0") + " now=" + App.Ahora); } ShotOv("knight_ov"); var ov = (Control)Priv(p.Es, "kgOv"); L("z=" + p.Controls.IndexOf(ov) + " vis=" + ov.Visible + " size=" + ov.Size + " panelsize=" + p.ClientSize); using (var b = new Bitmap(ov.Width, ov.Height)) { ov.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); using (var h = new Bitmap(b, b.Width / 2, b.Height / 2)) h.Save(Path.Combine(Sal, "knight_ov.png")); } Shot("knight_fight2"); });
+                S("knight lluvia", 300, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", App.Ahora - 17500); });
                 S("knight fight shot3", 600, () => ShotOv("knight_fight3"));
-                S("knight victoria", 300, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", Environment.TickCount - 28450); });
+                S("knight victoria", 300, () => { var e = Priv(p.Es, "kg"); Priv(e, "T0", App.Ahora - 28450); });
                 S("knight victoria shot", 1200, () => ShotOv("knight_victoria"));
                 S("knight salir", 300, () => { var ov = (Control)Priv(p.Es, "kgOv"); Llama(p.Es, "KgSalir", true); });
 
                 Apl("Dybbuk");
-                S("dybbuk reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("dybbuk_reposo"); });
+                S("dybbuk reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("dybbuk_reposo"); });
                 S("dybbuk clics", 300, () => { for (int i = 0; i < 4; i++) p.Es.ClicActor("D"); p.Es.Idle(10); p.Es.Idle(55); p.Es.Idle(62); p.Es.Idle(80); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("dybbuk apps", 300, () => { for (int i = 0; i < 5; i++) p.Es.AlAbrirApp(Boton(), "Hecho."); });
                 S("dybbuk wisps shot", 800, () => Shot("dybbuk_wisps"));
@@ -72,7 +72,7 @@ namespace Exe.Pruebas
                 S("dybbuk posee shot", 4000, () => Shot("dybbuk_posee"));
 
                 Apl("Ellie");
-                S("ellie reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("ellie_reposo"); });
+                S("ellie reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("ellie_reposo"); });
                 S("ellie clics", 300, () => { p.Es.ClicActor("E"); p.Es.ClicActor("N"); p.Es.Idle(10); p.Es.Idle(55); p.Es.Idle(80); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); p.Es.AlAbrirApp(Boton(), "x"); });
                 S("ellie rabia", 300, () => { Priv(p.Es, "rabia", 70.0); });
                 S("ellie rabia shot", 700, () => Shot("ellie_rabia"));
@@ -80,7 +80,7 @@ namespace Exe.Pruebas
                 S("ellie glitch shot", 900, () => Shot("ellie_glitch"));
 
                 Apl("Silix y Pendeja");
-                S("silix reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("silix_reposo"); });
+                S("silix reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("silix_reposo"); });
                 S("silix clics", 300, () => { p.Es.ClicActor("S"); p.Es.ClicActor("P"); p.Es.Idle(10); p.Es.Idle(80); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); p.Es.AlAbrirApp(Boton(), "x"); });
                 S("silix tanque", 300, () => { Priv(p.Es, "s", 99.0); p.Es.ClicActor("S"); });
                 S("silix tanque shot", 1500, () => Shot("silix_tanque"));
@@ -89,7 +89,7 @@ namespace Exe.Pruebas
                 S("silix furia shot", 800, () => Shot("silix_furia"));
 
                 Apl("Shedletsky");
-                S("shed reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("shed_reposo"); });
+                S("shed reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("shed_reposo"); });
                 S("shed clics", 300, () => { p.Es.ClicActor("S"); p.Es.ClicActor("P"); p.Es.Idle(10); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
                 S("shed duelo", 300, () => { p.Es.AlAbrirApp(Boton(), "x"); });
                 S("shed duelo shot", 1100, () => Shot("shed_duelo"));
@@ -99,7 +99,7 @@ namespace Exe.Pruebas
                 S("shed malo shot", 800, () => Shot("shed_malo"));
 
                 Apl("c00lgui");
-                int idx = 0, espera = 0, t0 = Environment.TickCount;
+                int idx = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
@@ -107,13 +107,13 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
                         if (idx >= pasos.Count) { reloj.Stop(); p.Close(); return; }
                         var paso = pasos[idx++];
                         try { paso.a(); } catch (Exception ex) { L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
                         L("paso " + paso.n);
-                        espera = Environment.TickCount + paso.ms;
+                        espera = App.Ahora + paso.ms;
                     }
                     catch (Exception ex) { L("ERROR prueba: " + ex); reloj.Stop(); p.Close(); }
                 };

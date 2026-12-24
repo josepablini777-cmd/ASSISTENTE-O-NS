@@ -47,7 +47,7 @@ namespace Exe.Pruebas
                 var cajas = new List<string>();
                 VentanaAjustes.Caja = (d, t, c, b, i) => { cajas.Add(t + ": " + c); return b == MessageBoxButtons.YesNo ? DialogResult.Yes : DialogResult.OK; };
                 bool Libre() => !p.Ocupado && !p.IntroActiva && !p.AvisoAbierto;
-                int t0 = Environment.TickCount, esp = 0;
+                int t0 = App.Ahora, esp = 0;
                 int fase = 0, sub = 0, paso = -1, opac0 = 0, nBot = 0; string skinOrig = null, nArch = null; bool dlgListo = false; int dlgFase = 0; string dlgPlan = null;
                 var plan = new Dictionary<string, string[]>();
                 var reloj = new Timer { Interval = 100 };
@@ -89,15 +89,15 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         foreach (var f in new Form[] { VentanaAjustes.VAj, VentanaAjustes.VAr, VentanaAjustes.VEd, VentanaAjustes.VTut }) if (f != null && !f.IsDisposed && f.Location.X > -4000 && f.Visible && f.Location.X > -100) f.Location = new Point(-5000, 150);
-                        if (Environment.TickCount - t0 > 240000) { L("TIMEOUT fase=" + fase + " sub=" + sub); reloj.Stop(); p.Close(); return; }
+                        if (App.Ahora - t0 > 240000) { L("TIMEOUT fase=" + fase + " sub=" + sub); reloj.Stop(); p.Close(); return; }
                         switch (fase)
                         {
                             case 0: // aviso -> continuar
                                 if (!p.AvisoAbierto) { if (Libre()) { p.MostrarAviso(); } return; }
-                                Hallar<Button>(p, b => b.Text.Contains("CONTINUAR")).PerformClick(); fase = 1; t0 = Environment.TickCount; L("aviso cerrado; esperando la guía (Guia=" + App.Aj.Guia + ")"); return;
+                                Hallar<Button>(p, b => b.Text.Contains("CONTINUAR")).PerformClick(); fase = 1; t0 = App.Ahora; L("aviso cerrado; esperando la guía (Guia=" + App.Aj.Guia + ")"); return;
                             case 1: // la guía sale sola tras ~1.5 s de calma
                                 if (!p.GuiaAbierta) return;
-                                if (paso < 0) { L("la guía se abrió sola tras " + (Environment.TickCount - t0) + " ms"); paso = 0; sub = 0; }
+                                if (paso < 0) { L("la guía se abrió sola tras " + (App.Ahora - t0) + " ms"); paso = 0; sub = 0; }
                                 if (!p.GuiaAbierta) return;
                                 if (sub == 0) { p.GuiaAvanzar(); sub = 1; return; }   // termina de escribir
                                 { var gf = typeof(VentanaPanel).GetField("guia", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(p); var ovc = (Control)gf.GetType().GetField("Ov").GetValue(gf); ovc.Update(); Foto(ovc, "1_guia_paso" + p.GuiaPasoActual); }
@@ -193,7 +193,7 @@ namespace Exe.Pruebas
                                 }
                                 if (sub == 2)
                                 {
-                                    if (p.SkinNombre != nArch) { if (Environment.TickCount - t0 > 200000) { L("no cambió la skin"); } return; }
+                                    if (p.SkinNombre != nArch) { if (App.Ahora - t0 > 200000) { L("no cambió la skin"); } return; }
                                     Ok(Leer("skin.txt").Trim() == nArch, "Ponerme esta skin: skin.txt = " + nArch);
                                     sub = 3; return;
                                 }

@@ -88,13 +88,13 @@ namespace Exe
             if (d.Fase == "espera")
             {
                 d.T--;
-                if (d.T <= 0) { d.Fase = "draw"; d.T = 0; d.Ini = Environment.TickCount; Sonido("grito"); Sacudidor.Sacudir(3); }
+                if (d.T <= 0) { d.Fase = "draw"; d.T = 0; d.Ini = App.Ahora; Sonido("grito"); Sacudidor.Sacudir(3); }
             }
             else if (d.Fase == "draw")
             {
                 d.T++;
                 // Zodiac desenfunda a los 0,9 segundos
-                if (Environment.TickCount - d.Ini > 900) DueloFin("lento");
+                if (App.Ahora - d.Ini > 900) DueloFin("lento");
             }
         }
         void DueloFin(string como)
@@ -104,7 +104,7 @@ namespace Exe
             {
                 case "gana":
                     {
-                        int ms = Environment.TickCount - d.Ini; duelosG++;
+                        int ms = App.Ahora - d.Ini; duelosG++;
                         Sonido("bang"); Sonido("dolor"); Cara("muere", 2600); Sacudidor.Sacudir(6); fogonazo = 4;
                         P.NuevoFlotante($"¡GANASTE!  {(ms / 1000.0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} s", 470, 90, C(255, 214, 90), 30, FuenteE);
                         string l = ms < 300 ? "Eso ha sido... imposible. ¿Eres un fantasma?" : ms < 450 ? "Rápido. Muy rápido. Me caigo con estilo." : "Por los pelos, forastero. Por los pelos.";
@@ -246,7 +246,7 @@ namespace Exe
                     }
             }
             // buitres en círculos y polvo que se lleva el viento
-            double tz = Environment.TickCount / 1000.0;
+            double tz = App.Ahora / 1000.0;
             Buitre(g, 478 + Math.Cos(tz * 0.55) * 46, 84 + Math.Sin(tz * 0.55) * 10, 1.0, tz * 4);
             Buitre(g, 452 + Math.Cos(tz * 0.4 + 2) * 30, 130 + Math.Sin(tz * 0.4 + 2) * 7, 0.7, tz * 4 + 1);
             for (int i = 0; i < 9; i++)
@@ -264,7 +264,7 @@ namespace Exe
                 Rc(g, C(230, 8, 4, 6), 400, 232, W - 400, 26);
                 if (d.Fase == "espera")
                 {
-                    if ((Environment.TickCount / 400.0) % 2 < 1) TextoColor(g, "¿PREPARADO?", FuenteE, 20, 520, 58, C(255, 214, 120), C(60, 20, 10), 4);
+                    if ((App.Ahora / 400.0) % 2 < 1) TextoColor(g, "¿PREPARADO?", FuenteE, 20, 520, 58, C(255, 214, 120), C(60, 20, 10), 4);
                     TextoColor(g, "NO HAGAS CLIC TODAVÍA", FuenteE, 13, 506, 236, C(250, 236, 205), C(0, 0, 0), 3);
                 }
                 else if (d.Fase == "draw")

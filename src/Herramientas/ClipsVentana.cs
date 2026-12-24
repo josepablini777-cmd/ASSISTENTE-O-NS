@@ -19,7 +19,7 @@ namespace Exe
         static string estado = ""; static bool estadoMal; static int estadoHasta; static string confirmar = ""; static int nLista;
         static readonly Color Claro = Color.FromArgb(225, 225, 225), Verde = Color.FromArgb(70, 220, 110), Rojo = Color.FromArgb(255, 120, 110);
         static Color Gris => VentanaHerr.Gris;
-        static void Estado(string t, bool mal, int ms = 9000) { estado = t; estadoMal = mal; estadoHasta = Environment.TickCount + ms; Ventana?.Invalidate(); }
+        static void Estado(string t, bool mal, int ms = 9000) { estado = t; estadoMal = mal; estadoHasta = App.Ahora + ms; Ventana?.Invalidate(); }
 
         public static void Mostrar()
         {
@@ -98,7 +98,7 @@ namespace Exe
                 if (aj.ClipActivo && aj.ClipResumen && Problema == "") { if (aj.ClipSiempre) b += " El resumen solo va con SOLO JUGANDO."; else if (Grabando) b += $" Momentos buenos: {Momentos}."; }
                 if (Montando) { a = "Montando el resumen de tu partida…"; b = "Te aviso cuando esté. Puedes seguir usando el PC."; c = ve; }
                 if (Guardando) { a = "Guardando el clip…"; b = "Un momento."; }
-                else if (estado != "" && Environment.TickCount - estadoHasta < 0) { a = estado; b = ""; c = estadoMal ? ro : ve; }
+                else if (estado != "" && App.Ahora - estadoHasta < 0) { a = estado; b = ""; c = estadoMal ? ro : ve; }
                 g.DrawString(a, b == "" ? fe : ff, c, new RectangleF(16, 106, CW - 32, b == "" ? 38 : 18), sf); g.DrawString(b, fp, gr, new RectangleF(16, 126, CW - 32, 30), sf);
                 int y = YO + 8; foreach (var t in new[] { "CUÁNDO", "LOS ÚLTIMOS", "CALIDAD", "EXTRAS", "RESUMEN", "LA TECLA" }) { g.DrawString(t, fe, ac, 16, y); y += 38; }
                 if (aj.ClipActivo && !cogiendo && !Prueba && !TeclaPuesta) g.DrawString("⚠ Otro programa ya usa esa tecla.", fp, ro, 370, y - 37); else g.DrawString("Púlsalo y pulsa la que quieras.", fp, gr, 370, y - 37);

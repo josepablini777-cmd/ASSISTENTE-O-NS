@@ -127,7 +127,7 @@ namespace Exe
         static void Glitch(int ms = 500)
         {
             if (App.Aj.Epilepsia || tal == null) return;
-            tal.GlitchHasta = Environment.TickCount + ms;
+            tal.GlitchHasta = App.Ahora + ms;
             Reloj().Start();
         }
         // '1:23', '83', '1:02:03', '1:23.5' o '1:23,5' -> segundos (-1 si está vacío, -2 si no se entiende)
@@ -480,7 +480,7 @@ namespace Exe
             if (App.Aj.TalModo == "fondo" && !IaLista("fondo")) { InstalarIa("fondo"); return; }
             t.PaseLog = ""; t.Errores = new List<string>(); t.Error = "";
             if (!Preparar()) { Glitch(300); return; }
-            t.Trabajo = siete ? "7zip" : "ffmpeg"; t.Fase = ""; t.Pct = 0; t.Inicio = Environment.TickCount;
+            t.Trabajo = siete ? "7zip" : "ffmpeg"; t.Fase = ""; t.Pct = 0; t.Inicio = App.Ahora;
             Log($"{t.Que}... → {Path.GetFileName(t.Salida)}");
             try { LanzarPaso(); }
             catch (Exception ex) { Fallo("No se ha podido arrancar: " + ex.Message); return; }
@@ -546,7 +546,7 @@ namespace Exe
                     Fallo("No se ha podido instalar la IA: " + UltimoErrorKit + " Vuelve a pulsar para reintentar."); return;
                 }
                 t.Trabajo = null; t.Detalle = "";
-                Log($"IA instalada en {Math.Round((Environment.TickCount - t.Inicio) / 1000.0)} s. Ya no hará falta más.", "oscuro");
+                Log($"IA instalada en {Math.Round((App.Ahora - t.Inicio) / 1000.0)} s. Ya no hará falta más.", "oscuro");
                 if (iaSolo) { iaSolo = false; PintarEstado(); return; }
                 Go(); return;
             }
@@ -565,7 +565,7 @@ namespace Exe
             t.Trabajo = null; t.Fase = "listo"; t.Pct = 1.0; t.Ultimo = t.Salida;
             LimpiarPase();
             long antes = t.Info.Tam;
-            double seg = (Environment.TickCount - t.Inicio) / 1000.0;
+            double seg = (App.Ahora - t.Inicio) / 1000.0;
             long tam;
             if (Directory.Exists(t.Salida)) tam = TamCarpeta(t.Salida);
             else if (File.Exists(t.Salida)) tam = new FileInfo(t.Salida).Length;
@@ -588,7 +588,7 @@ namespace Exe
         {
             var t = tal; if (t == null) { timer.Stop(); return; }
             if (t.Trabajo != null && t.Proc != null) { if (Leer()) FinPaso(); }
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             bool vivo = vTal != null && !vTal.IsDisposed && vTal.Visible;
             if (vivo)
             {
@@ -701,7 +701,7 @@ namespace Exe
             t.Pasos = new List<string[]> { L("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", IaInstaladorRuta, "-Dir", IaDir, "-Paquetes", k.Paquetes, "-Modelos", mods, "-Marca", kit + ".ok") };
             t.PasoI = 0; t.DurSal = 0; t.Salida = ""; t.PaseLog = ""; t.Errores = new List<string>(); t.Error = ""; t.Detalle = "";
             t.Que = $"INSTALANDO IA ({k.Nombre.ToUpperInvariant()})"; t.Instalando = kit;
-            t.Trabajo = "ia"; t.Fase = ""; t.Pct = 0; t.Inicio = Environment.TickCount;
+            t.Trabajo = "ia"; t.Fase = ""; t.Pct = 0; t.Inicio = App.Ahora;
             Log($"Primera vez: se instala la IA para {k.Nombre} (~{k.Mb} MB, en herramientas\\ia). Solo hace falta una vez.", "oscuro");
             try { LanzarPaso(); }
             catch (Exception ex) { UltimoErrorKit = Red.Explicar(ex); Fallo("No se ha podido arrancar: " + ex.Message); return; }
@@ -948,7 +948,7 @@ namespace Exe
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, W - 12, 46); g.DrawLine(pen, 12, 532, W - 12, 532); }
             var t = tal;
             var nombre = "Taller"; var txt = nombre; int dx = 0;
-            if (t != null && Environment.TickCount < t.GlitchHasta)
+            if (t != null && App.Ahora < t.GlitchHasta)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
                 for (int n = 0; n < ch.Length; n++) if (App.Rnd.Next(4) == 0) ch[n] = raras[App.Rnd.Next(raras.Length)];
@@ -1055,7 +1055,7 @@ namespace Exe
                 if (t.Trabajo != null && t.Detalle != "") der = t.Detalle;
                 else if (t.Trabajo != null && pct > 0.03)
                 {
-                    double pasado = (Environment.TickCount - t.Inicio) / 1000.0;
+                    double pasado = (App.Ahora - t.Inicio) / 1000.0;
                     der = "faltan " + Util.Reloj(Math.Max(0, pasado / pct - pasado));
                 }
                 if (der != null)

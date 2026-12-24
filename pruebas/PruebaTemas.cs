@@ -16,7 +16,7 @@ namespace Exe.Pruebas
         static readonly string Sal = Path.Combine(Path.GetTempPath(), "exe_pruebas", "temas");
         static readonly List<string> log = new List<string>();
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(100); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(100); } return true; }
         static Bitmap Foto(Control f)
         {
             if (f == null || f.IsDisposed || f.Width < 2) return null;

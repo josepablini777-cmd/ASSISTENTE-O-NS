@@ -66,7 +66,7 @@ namespace Exe.Pruebas
                         p.Location = new Point(-5000, 100);
                         foreach (var f in Application.OpenForms.Cast<Form>().ToList()) if (f != p && f.Left > -3000) f.Left = -5000;
                         if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
-                        if (Environment.TickCount - espera < 0 || p.Ocupado || p.IntroActiva) return;
+                        if (App.Ahora - espera < 0 || p.Ocupado || p.IntroActiva) return;
                         switch (paso++)
                         {
                             // ================= NO MOLESTAR =================
@@ -91,7 +91,7 @@ namespace Exe.Pruebas
                                 p.Esconder(); Bandeja.UltimoGlobo = null;
                                 Gratis.Avisar("Descarga terminada: prueba.mp4");
                                 Ok(Bandeja.UltimoGlobo == null, "escondido y en no molestar: no sale globo");
-                                p.Reaparecer(); espera = Environment.TickCount + 1500;
+                                p.Reaparecer(); espera = App.Ahora + 1500;
                                 break;
                             }
                             case 1:
@@ -105,7 +105,7 @@ namespace Exe.Pruebas
                                 NoMolestar.Quitar();
                                 p.Esconder(); Bandeja.UltimoGlobo = null; Gratis.Avisar("Descarga terminada: prueba.mp4");
                                 Ok(Bandeja.UltimoGlobo != null, "sin no molestar vuelven los globos");
-                                p.Reaparecer(); espera = Environment.TickCount + 800;
+                                p.Reaparecer(); espera = App.Ahora + 800;
                                 break;
 
                             // ================= FONDO ANIMADO =================
@@ -120,7 +120,7 @@ namespace Exe.Pruebas
                                 Ok(Fondo.Aviso.Contains("roto"), "un MP4 roto: «" + Fondo.Aviso + "»");
                                 Fondo.Elegir(gif);
                                 Ok(Fondo.RutaPrevia == gif && Fondo.Aviso == "", "un GIF va a la vista previa");
-                                espera = Environment.TickCount + 1200;
+                                espera = App.Ahora + 1200;
                                 break;
                             }
                             case 3:
@@ -144,7 +144,7 @@ namespace Exe.Pruebas
                                 Ok(Boton("QUITAR") != null && App.Aj.FonActivo && App.Aj.FonArchivo == gif, "el botón pasa a QUITAR FONDO y se guarda en ajustes");
                                 Ok(Fondo.Recientes().FirstOrDefault() == gif, "sale en RECIENTES");
                                 cuadroAntes = Escritorio.CuadroActual;
-                                espera = Environment.TickCount + 1500;
+                                espera = App.Ahora + 1500;
                                 break;
                             }
                             case 4:

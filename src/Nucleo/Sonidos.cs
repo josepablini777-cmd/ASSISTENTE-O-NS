@@ -25,7 +25,7 @@ namespace Exe
         public static void Archivo(string rel, bool mezclar = false)
         {
             if (Mudo || string.IsNullOrEmpty(rel)) return;
-            Ultimo = Environment.TickCount;
+            Ultimo = App.Ahora;
             try
             {
                 var ruta = App.Ruta(rel);

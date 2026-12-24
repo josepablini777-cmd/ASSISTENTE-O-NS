@@ -69,7 +69,7 @@ namespace Exe
             VAj = f;
             // lo que se cambie en otro sitio (el icono del reloj, el Browser, la voz...) se ve aquí solo
             ajReloj?.Dispose(); ajReloj = new Timer { Interval = 1000 };
-            ajReloj.Tick += (s, e) => Seguro(() => { foreach (var r in releer) r(); if (ajAviso.Text != "" && unchecked(Environment.TickCount - ajAvisoHasta) > 0) ajAviso.Text = ""; });
+            ajReloj.Tick += (s, e) => Seguro(() => { foreach (var r in releer) r(); if (ajAviso.Text != "" && unchecked(App.Ahora - ajAvisoHasta) > 0) ajAviso.Text = ""; });
             f.FormClosed += (s, e) => { if (VAj == f) { VAj = null; ajReloj?.Stop(); } };
             IrA(cual ?? seccion);
             f.Show(); ajReloj.Start();
@@ -83,13 +83,14 @@ namespace Exe
         }
         public static void CerrarAjustes() { if (VAj != null && !VAj.IsDisposed) VAj.Close(); }
         static void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("ajustes", ex); } }
-        static void AvisoAj(string t) { if (ajAviso == null || ajAviso.IsDisposed) return; ajAviso.Text = t; ajAvisoHasta = Environment.TickCount + 6000; }
+        static void AvisoAj(string t) { if (ajAviso == null || ajAviso.IsDisposed) return; ajAviso.Text = t; ajAvisoHasta = App.Ahora + 6000; }
 
         // ---------- lo que hay en cada sección ----------
         static readonly double[] Tamanos = { 1.0, 1.2, 1.5, 1.8 };
         static void PagPanel()
         {
             Elegir("Tamaño", "Tamano", new[] { "Pequeño", "Normal", "Grande", "Enorme" }, Tamanos.Cast<object>().ToArray(), CambiarTamano);
+            Elegir("Aspecto del panel", "PanelAspecto", new[] { "Nuevo", "OG (el de antes)" }, new object[] { "nuevo", "og" }, CambiarAspecto);
             Barra("Opacidad", "Opacidad", 40, 100, "Menos = más transparente");
             Casilla("Siempre encima de las demás ventanas", "Encima", "El panel no se queda detrás de nada");
             Casilla("Recordar dónde dejé la ventana", "Posicion", "La próxima vez se abre en el mismo sitio");
@@ -262,10 +263,10 @@ namespace Exe
             bool ocupado = false; int hecho = 0;
             releer.Add(async () =>
             {
-                if (seccion != "gasta" || ocupado || hecho != 0 && unchecked(Environment.TickCount - hecho) < 1800) return; ocupado = true;
+                if (seccion != "gasta" || ocupado || hecho != 0 && unchecked(App.Ahora - hecho) < 1800) return; ocupado = true;
                 try
                 {
-                    var l = await Ahorro.Partes(); hecho = Environment.TickCount | 1; if (total.IsDisposed) return; partes = l;
+                    var l = await Ahorro.Partes(); hecho = App.Ahora | 1; if (total.IsDisposed) return; partes = l;
                     for (int i = 0; i < filas.Count && i < l.Count; i++)
                     {
                         var (n, t, b) = filas[i]; var p = l[i]; n.Text = p.Nombre; t.Text = !p.Abierta ? "cerrado" : p.MB > 0 ? $"{p.MB:N0} MB · {p.Cpu:0.0} %" + (p.Estado != "" ? " · " + p.Estado : "") : p.Estado; t.ForeColor = !p.Abierta ? Mando.Gris : p.MB > 400 ? Amarillo : p.Estado == "dormido" || p.Estado == "ahorrando" ? Verde : Color.White;
@@ -286,10 +287,10 @@ namespace Exe
             int hasta = 0; Button b = null;
             b = Botones2(("Volver a como venía", () =>
             {
-                if (hasta == 0 || unchecked(Environment.TickCount - hasta) > 0) { hasta = Environment.TickCount + 4000; b.Text = "Pulsa otra vez"; return; }
+                if (hasta == 0 || unchecked(App.Ahora - hasta) > 0) { hasta = App.Ahora + 4000; b.Text = "Pulsa otra vez"; return; }
                 hasta = 0; b.Text = "Volver a como venía"; foreach (var a in deSerie.ToList()) a(); AvisoAj("Hecho: todo como venía.");
             }))[0];
-            releer.Add(() => { if (hasta != 0 && unchecked(Environment.TickCount - hasta) > 0) { hasta = 0; b.Text = "Volver a como venía"; } });
+            releer.Add(() => { if (hasta != 0 && unchecked(App.Ahora - hasta) > 0) { hasta = 0; b.Text = "Volver a como venía"; } });
         }
         // Tamaño: se rehace todo a la escala nueva (los controles se escalan al crearlos, pero lo dibujado usa App.K al pintar)
         static void CambiarTamano()
@@ -310,6 +311,17 @@ namespace Exe
                 if (!vieja.IsDisposed) { vieja.Close(); vieja.Dispose(); }
                 VAj = null; Mostrar(); if (VAj != null) VAj.Location = pos;
             })));
+        }
+
+        // Nuevo (pestañas y buscador) u OG (páginas con < y >): se monta otra vez el panel, en el mismo sitio
+        static void CambiarAspecto()
+        {
+            var p = App.Panel; if (p.Ocupado || p.IntroActiva)
+            {
+                App.Aj.PanelAspecto = App.Aj.PanelAspecto == "og" ? "nuevo" : "og"; App.Aj.Guardar();
+                AvisoAj("Espera a que el personaje acabe y prueba otra vez."); foreach (var r in releer) r(); return;
+            }
+            p.ModoSkins = false; p.Pagina = 0; p.Construir(); Aplicar(); p.Decir(Disposicion.Og ? "El panel de siempre." : "Panel nuevo puesto.", "abiertos");
         }
 
         // ---------- las piezas de una sección ----------

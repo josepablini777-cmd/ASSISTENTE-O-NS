@@ -67,7 +67,7 @@ namespace Exe
             const string txt = "* The Roaring Knight appeared.";
             P.IntroOverlay(400, (g, W, H, p) =>
             {
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 g.Clear(Color.Black);
                 float desp = (ms / 50) % 32;
                 using (var pg = new Pen(C(52, 18, 82), 1))
@@ -101,8 +101,8 @@ namespace Exe
                 if (ms > KiFin - 500) using (var br = new SolidBrush(Color.FromArgb((int)Math.Min(255, (ms - KiFin + 500) / 2), 0, 0, 0))) g.FillRectangle(br, 0, 0, W, H);
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("encuentro"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("encuentro"); }
+                int ms = App.Ahora - t0;
                 if (ms >= KiRugido && !rugido) { rugido = true; Sonido("rugido"); }
                 if (ms > KiFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
             }, msg);
@@ -248,7 +248,7 @@ namespace Exe
             if (P.Ocupado) return;
             P.Transicion = true;
             int nv = Math.Min(5, App.Aj.KnightVictorias); double fac = 1 - 0.06 * nv;
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             kg = new Combate { T0 = ahora, Ultimo = ahora, X = CX + CW / 2.0, Y = CY + CH / 2.0, HP = HPMax, Nivel = nv + 1, Fac = fac };
             int t = Espadas1; foreach (int s0 in new[] { 1000, 940, 880, 820, 760, 700, 640, 580 }) { int s = (int)(s0 * fac); NuevaEspada(t, s); t += s + 260; }
             t = Espadas2; foreach (int s0 in new[] { 560, 540, 520, 500, 480, 460, 440, 420, 400, 380 }) { int s = (int)(s0 * fac); NuevaEspada(t, s); t += (int)(s * 0.62); }
@@ -268,7 +268,7 @@ namespace Exe
             ov.MouseDown += (s, e) =>
             {
                 if (kg == null) return;
-                if (kg.Fin != null) { if (Environment.TickCount - kg.FinT > 600) KgSalir(true); }
+                if (kg.Fin != null) { if (App.Ahora - kg.FinT > 600) KgSalir(true); }
                 else { kg.Raton = true; kg.RX = e.X / App.K; kg.RY = e.Y / App.K; }
             };
             ov.MouseMove += (s, e) => { if (kg != null && kg.Raton) { kg.RX = e.X / App.K; kg.RY = e.Y / App.K; } };
@@ -297,11 +297,11 @@ namespace Exe
             kgTimer.Start();
         }
         void NuevaEspada(int nace, int sigue) => kg.Espadas.Add(new Espada { Nace = nace, Sigue = sigue, Ang = Rnd.Next(8) * Math.PI / 4 });
-        void NumeroFlot(string txt, Color col) => kg.Nums.Add(new Num { X = kg.X, Y = kg.Y - 10, T0 = Environment.TickCount, Txt = txt, Col = col });
+        void NumeroFlot(string txt, Color col) => kg.Nums.Add(new Num { X = kg.X, Y = kg.Y - 10, T0 = App.Ahora, Txt = txt, Col = col });
 
         void Golpeado()
         {
-            var e = kg; int ahora = Environment.TickCount;
+            var e = kg; int ahora = App.Ahora;
             if (ahora < e.Inv || e.Fin != null) return;
             e.HP = Math.Max(0, e.HP - Dano); e.Inv = ahora + 1000; e.Golpes++;
             NumeroFlot("-" + Dano, C(255, 60, 60));
@@ -310,7 +310,7 @@ namespace Exe
         }
         void Roce()
         {
-            var e = kg; int ahora = Environment.TickCount;
+            var e = kg; int ahora = App.Ahora;
             if (ahora < e.Inv || e.Fin != null) return;
             e.TP = Math.Min(100.0, e.TP + 1.5); e.RoceT = ahora;
             if (ahora - e.UltRoce > 220) { e.UltRoce = ahora; Sonido("roce"); }
@@ -320,7 +320,7 @@ namespace Exe
             var e = kg; if (e == null || e.Fin != null) return;
             if (e.TP < CosteCura || e.HP >= HPMax) return;
             e.TP -= CosteCura; double cura = Math.Min(Cura, HPMax - e.HP); e.HP += cura; e.Curas++;
-            e.CuraFlash = Environment.TickCount;
+            e.CuraFlash = App.Ahora;
             NumeroFlot("+" + (int)cura, C(80, 255, 120)); Sonido("estrella");
             kgOv?.Focus();
         }
@@ -328,7 +328,7 @@ namespace Exe
         void KgTick()
         {
             var e = kg; if (e == null) return;
-            int ahora = Environment.TickCount, t = ahora - e.T0; double dt = Math.Min(60, ahora - e.Ultimo) / 1000.0; e.Ultimo = ahora;
+            int ahora = App.Ahora, t = ahora - e.T0; double dt = Math.Min(60, ahora - e.Ultimo) / 1000.0; e.Ultimo = ahora;
             if (e.Sacude > 0) e.Sacude--;
             for (int i = e.Nums.Count - 1; i >= 0; i--) if (ahora - e.Nums[i].T0 > 800) e.Nums.RemoveAt(i);
             if (kgCurar != null)
@@ -446,7 +446,7 @@ namespace Exe
         void PintarCombate(Graphics g, int W, int H)
         {
             var e = kg; if (e == null) return;
-            int ahora = Environment.TickCount, t = ahora - e.T0;
+            int ahora = App.Ahora, t = ahora - e.T0;
             g.Clear(Color.Black);
             int ox = 0, oy = 0; if (e.Sacude > 0) { ox = Rnd.Next(-3, 4); oy = Rnd.Next(-3, 4); }
             g.TranslateTransform(ox, oy);

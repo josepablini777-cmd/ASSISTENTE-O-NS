@@ -115,7 +115,7 @@ namespace Exe
                     if (!espera.TryGetValue(id, out var t)) return; espera.Remove(id); if (d.ContainsKey("error")) t.TrySetException(new Exception(d["error"] as string)); else t.TrySetResult(((object[])d["textos"]).Select(x => x as string ?? "").ToArray());
                 };
                 c.Navigate(Origen + "motor.html"); if (await Task.WhenAny(listo.Task, Task.Delay(15000)) != listo.Task) throw new TimeoutException("el traductor no arranca"); await listo.Task;
-                reloj = new Timer { Interval = 5000 }; reloj.Tick += (s, e) => { if (espera.Count == 0 && unchecked(Environment.TickCount - usado) > CerrarMs) Cerrar(); }; reloj.Start();
+                reloj = new Timer { Interval = 5000 }; reloj.Tick += (s, e) => { if (espera.Count == 0 && unchecked(App.Ahora - usado) > CerrarMs) Cerrar(); }; reloj.Start();
             }
             catch { if (casa == f) Cerrar(); throw; }
         }
@@ -131,13 +131,13 @@ namespace Exe
         /// al español, en el mismo orden. Se llama siempre desde el hilo de las ventanas
         public static async Task<string[]> Traducir(string de, string[] textos)
         {
-            if (textos.Length == 0) return textos; usado = Environment.TickCount; if (abriendo == null || abriendo.IsFaulted) abriendo = Abrir(); await abriendo;
+            if (textos.Length == 0) return textos; usado = App.Ahora; if (abriendo == null || abriendo.IsFaulted) abriendo = Abrir(); await abriendo;
             // TODO EN MAYÚSCULAS lo traduce fatal: se le da en minúsculas y se le devuelven
             var may = textos.Select(t => t.Any(char.IsLetter) && t.ToUpperInvariant() == t && t.ToLowerInvariant() != t).ToArray();
             int id = ++cuenta; var tc = new TaskCompletionSource<string[]>(TaskCreationOptions.RunContinuationsAsynchronously); espera[id] = tc;
             var ped = json.Serialize(new Dictionary<string, object> { ["id"] = id, ["de"] = de, ["textos"] = textos.Select((t, i) => may[i] ? t.Substring(0, 1) + t.Substring(1).ToLowerInvariant() : t).ToArray() }); Mandar(ped);
             if (await Task.WhenAny(tc.Task, Task.Delay(40000)) != tc.Task) { espera.Remove(id); throw new TimeoutException("el traductor tarda demasiado"); }
-            var r = await tc.Task; usado = Environment.TickCount; return r.Select((t, i) => { var q = Chuleta(de, textos[i]) ?? t; return may[i] ? q.ToUpper() : q; }).ToArray();
+            var r = await tc.Task; usado = App.Ahora; return r.Select((t, i) => { var q = Chuleta(de, textos[i]) ?? t; return may[i] ? q.ToUpper() : q; }).ToArray();
         }
         static void Mandar(string j) => ((WebView2)vista).CoreWebView2.PostWebMessageAsJson(j);
     }

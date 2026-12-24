@@ -152,7 +152,7 @@ namespace Exe
         }
         void TiendaEntrar()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (ahora - ultimaVisita > 90000) visitas = 0;   // el temporizador de 90 s de c00lgui
             ultimaVisita = ahora;
             visitas++; comprasVisita = 0; toques = 0;
@@ -270,7 +270,7 @@ namespace Exe
             DibujarObjeto(g, "botiquin", 704, my - 24, 26);
             DibujarObjeto(g, "splorg", 732, my - 20, 22);
             // cartel: se enciende cuando la tienda está abierta
-            bool on = modoTienda || (Environment.TickCount / 900) % 2 == 0;
+            bool on = modoTienda || (App.Ahora / 900) % 2 == 0;
             Color cl = modoTienda ? C(255, 190, 70) : on ? C(120, 200, 210) : C(60, 90, 96);
             using (var b = new SolidBrush(C(8, 10, 14))) g.FillRectangle(b, 520, my + 10, 160, 22);
             using (var p = new Pen(cl, 1)) g.DrawRectangle(p, 520, my + 10, 160, 22);

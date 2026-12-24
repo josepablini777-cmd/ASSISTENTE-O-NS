@@ -50,7 +50,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Encima = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false; App.Aj.Encima = false;
                 App.Aj.DscCarpeta = Dl; App.Aj.DscModo = "video"; App.Aj.DscCalidad = "max";
                 P("motor: yt=" + Motor.Yt + " ff=" + Motor.Ff + " de=" + Motor.De);
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 900) };
@@ -58,7 +58,7 @@ namespace Exe.Pruebas
                 int t0 = 0; bool fotoBajando = false;
                 var pasos = new List<Func<bool>>
                 {
-                    () => Environment.TickCount - t0 > 1500,
+                    () => App.Ahora - t0 > 1500,
                     () =>
                     {
                         p.Location = new Point(-5000, 900);
@@ -85,35 +85,35 @@ namespace Exe.Pruebas
                         P("enlace malo -> " + (TextoLog.Contains("Pega primero un enlace") ? "OK aviso" : "FALLO"));
                         Descargador.dscUrl.Text = "https://example.com/"; Descargador.Go();
                         P("example.com -> trabajo=" + Descargador.dsc.Trabajo + " botón=" + Descargador.dscBtnGo.Text);
-                        t0 = Environment.TickCount; return true;
+                        t0 = App.Ahora; return true;
                     },
-                    () => Descargador.dsc.Trabajo == null || Environment.TickCount - t0 > 60000,
+                    () => Descargador.dsc.Trabajo == null || App.Ahora - t0 > 60000,
                     () =>
                     {
                         P($"example.com fin: fase={Descargador.dsc.Fase} error='{Descargador.dsc.Error}'");
                         Foto("3_error");
-                        Descargador.dscUrl.Text = video; Descargador.Go(); t0 = Environment.TickCount;
+                        Descargador.dscUrl.Text = video; Descargador.Go(); t0 = App.Ahora;
                         P("vídeo 480p: trabajo=" + Descargador.dsc.Trabajo); return true;
                     },
                     () =>
                     {
                         var d = Descargador.dsc;
                         if (!fotoBajando && d.Trabajo == "bajar" && d.Got > 0) { fotoBajando = true; Foto("4_bajando"); P($"bajando: pct={d.Pct:0.00} got={d.Got} tot={d.Tot} vel={d.Vel} parte={d.Parte} tit='{d.Titulo}'"); }
-                        return d.Trabajo == null || Environment.TickCount - t0 > 180000;
+                        return d.Trabajo == null || App.Ahora - t0 > 180000;
                     },
                     () =>
                     {
                         var d = Descargador.dsc;
                         P($"vídeo fin: fase={d.Fase} archivo='{d.Archivo}' existe={File.Exists(d.Archivo ?? "")} tam={(File.Exists(d.Archivo ?? "") ? new FileInfo(d.Archivo).Length : 0)} ultimo='{d.Ultimo}'");
                         Foto("5_listo");
-                        Pulsar(Descargador.dscBtnAudio); Descargador.Go(); t0 = Environment.TickCount; fotoBajando = false;
+                        Pulsar(Descargador.dscBtnAudio); Descargador.Go(); t0 = App.Ahora; fotoBajando = false;
                         P("audio MP3: trabajo=" + d.Trabajo); return true;
                     },
                     () =>
                     {
                         var d = Descargador.dsc;
                         if (!fotoBajando && d.Trabajo == "bajar" && d.Pct >= 1.0 && string.IsNullOrEmpty(d.Archivo)) { fotoBajando = true; Foto("6_convirtiendo"); }
-                        return d.Trabajo == null || Environment.TickCount - t0 > 180000;
+                        return d.Trabajo == null || App.Ahora - t0 > 180000;
                     },
                     () =>
                     {
@@ -123,12 +123,12 @@ namespace Exe.Pruebas
                         Descargador.dscUrl.Text = "https://open.spotify.com/intl-es/track/4uLU6hMCjMI75M1A2tKUQC?si=x";
                         var sp = Descargador.SpEnlace(Descargador.dscUrl.Text); P("Sp-Enlace: " + sp);
                         P("SpLimpio('a/b:c?. ') = '" + Descargador.SpLimpio("a/b:c?. ") + "'");
-                        Descargador.Go(); t0 = Environment.TickCount; return true;
+                        Descargador.Go(); t0 = App.Ahora; return true;
                     },
                     () =>
                     {
                         var d = Descargador.dsc;
-                        return (d.Trabajo == "spotify" && d.SpPaso == "bajar") || d.Trabajo == null || Environment.TickCount - t0 > 40000;
+                        return (d.Trabajo == "spotify" && d.SpPaso == "bajar") || d.Trabajo == null || App.Ahora - t0 > 40000;
                     },
                     () =>
                     {
@@ -137,9 +137,9 @@ namespace Exe.Pruebas
                         if (d.Canciones != null) foreach (var c in d.Canciones) P($"   {c.N} {c.Artistas} - {c.Titulo} ({c.Dur} s) [{c.Estado}]");
                         Foto("8_spotify");
                         if (d.Trabajo != null) { Descargador.Go(); P("cancelado pulsado"); }
-                        t0 = Environment.TickCount; return true;
+                        t0 = App.Ahora; return true;
                     },
-                    () => Descargador.dsc.Trabajo == null || Environment.TickCount - t0 > 20000,
+                    () => Descargador.dsc.Trabajo == null || App.Ahora - t0 > 20000,
                     () =>
                     {
                         var d = Descargador.dsc;
@@ -181,7 +181,7 @@ namespace Exe.Pruebas
                     }
                     catch (Exception ex) { P("ERROR prueba (paso " + i + "): " + ex); reloj.Stop(); try { Descargador.CerrarTodo(); } catch { } p.Close(); }
                 };
-                p.Shown += (s, e) => { t0 = Environment.TickCount; reloj.Start(); };
+                p.Shown += (s, e) => { t0 = App.Ahora; reloj.Start(); };
                 Application.Run(p);
             }
             catch (Exception ex) { P("ERROR fatal: " + ex); }

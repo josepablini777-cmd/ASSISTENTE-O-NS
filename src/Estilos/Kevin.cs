@@ -139,7 +139,7 @@ namespace Exe
         void Encima(Graphics g)
         {
             Pizza(g, PizzaX, PizzaY, PizzaR, trozos, queso);
-            if (trozos <= 0 && (Environment.TickCount / 400) % 2 == 0)
+            if (trozos <= 0 && (App.Ahora / 400) % 2 == 0)
             {
                 TextoContorno(g, "PIZZA EN", "Comic Sans MS", 11, PizzaX - 30, PizzaY - 18, C(255, 110, 200), 3);
                 TextoContorno(g, "CAMINO...", "Comic Sans MS", 11, PizzaX - 32, PizzaY - 2, C(255, 110, 200), 3);

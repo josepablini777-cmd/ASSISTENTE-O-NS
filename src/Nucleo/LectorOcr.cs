@@ -43,8 +43,8 @@ namespace Exe
             var dw = new Windows.Storage.Streams.DataWriter(); dw.WriteBytes(px); var l = new List<Trozo>();
             using (var sb = Windows.Graphics.Imaging.SoftwareBitmap.CreateCopyFromBuffer(dw.DetachBuffer(), Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8, w, h, Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied))
             {
-                var op = Windows.Media.Ocr.OcrEngine.TryCreateFromLanguage(Cual(i.Ocr)).RecognizeAsync(sb); int t = Environment.TickCount;
-                while (op.Status == Windows.Foundation.AsyncStatus.Started) { if (unchecked(Environment.TickCount - t) > 20000) { op.Cancel(); throw new TimeoutException("el lector de Windows no contesta"); } Thread.Sleep(5); }
+                var op = Windows.Media.Ocr.OcrEngine.TryCreateFromLanguage(Cual(i.Ocr)).RecognizeAsync(sb); int t = App.Ahora;
+                while (op.Status == Windows.Foundation.AsyncStatus.Started) { if (unchecked(App.Ahora - t) > 20000) { op.Cancel(); throw new TimeoutException("el lector de Windows no contesta"); } Thread.Sleep(5); }
                 if (op.Status != Windows.Foundation.AsyncStatus.Completed) throw op.ErrorCode ?? new Exception("el lector de Windows ha fallado");
                 foreach (var li in op.GetResults().Lines)
                 {

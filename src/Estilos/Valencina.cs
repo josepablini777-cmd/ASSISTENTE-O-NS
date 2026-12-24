@@ -23,7 +23,7 @@ namespace Exe
 
         class Estado
         {
-            public int Ojo = OjoMax, Acel, Calor, Golpes, Aturdida, Apps, UltApp = Environment.TickCount, RellenoT, Tajo, Fx, MiradaT = Environment.TickCount;
+            public int Ojo = OjoMax, Acel, Calor, Golpes, Aturdida, Apps, UltApp = App.Ahora, RellenoT, Tajo, Fx, MiradaT = App.Ahora;
             public string Presa = ""; public bool Vaso = true, Mira, EvHay, EvTajo; public int EvT0, EvDir;
             public List<int> Clics = new List<int>(), CopasL = new List<int>();
             public bool DispHay; public int DispT0; public string DispNombre; public string HudClave = "";
@@ -60,14 +60,14 @@ namespace Exe
         }
         void Calor()
         {
-            e.Calor = Environment.TickCount + CalorMs; e.Golpes = 0; e.Acel = 0; e.Fx = 14;
+            e.Calor = App.Ahora + CalorMs; e.Golpes = 0; e.Acel = 0; e.Fx = 14;
             Sonido("calor"); Flot("SOBRECALENTADO", 540, 96, C(255, 80, 60), 18);
             DecirFijo(Azar(K.L("Calor")), "x"); InvalidarEscena();
         }
         public override void ClicActor(string id)
         {
             if (e == null) return;
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (id == "G") { Beber(); return; }
             if (id != "V") return;
             e.MiradaT = ahora;
@@ -109,7 +109,7 @@ namespace Exe
         // el vaso de Old Parr con hielo
         void Beber()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!e.Vaso) { Decir(Azar(K.L("VasoVacio"))); return; }
             e.Vaso = false; e.RellenoT = ahora + Rellenar; ActoresVaso();
             Sonido("hielo");
@@ -124,7 +124,7 @@ namespace Exe
         public override void AlAbrirApp(BotonDef b, string linea)
         {
             if (e == null) return;
-            int ahora = Environment.TickCount; e.UltApp = ahora; e.Apps++;
+            int ahora = App.Ahora; e.UltApp = ahora; e.Apps++;
             string nom = b?.Nombre ?? "";
             if (e.Presa != "" && nom == e.Presa) { Disposal(nom); return; }
             bool dicho = false;
@@ -162,7 +162,7 @@ namespace Exe
         }
         void Disposal(string nom)
         {
-            e.Presa = ""; e.DispHay = true; e.DispT0 = Environment.TickCount; e.DispNombre = nom;
+            e.Presa = ""; e.DispHay = true; e.DispT0 = App.Ahora; e.DispNombre = nom;
             Sonido("disposal");
             Flot("DISPOSAL", 440, 110, C(255, 60, 50), 22);
             DecirFijo(Azar(K.L("Disposal")), "x");
@@ -180,7 +180,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             if (e == null) return;
-            int ahora = Environment.TickCount; float Z = App.K;
+            int ahora = App.Ahora; float Z = App.K;
             // su música: se repite al acabar, sigue el volumen (más baja con el ojo sobrecalentado) y se calla sin sonido
             musica.Factor = e.Calor > 0 ? 0.6 : 1.0; musica.Tick();
             bool escena = false; P.Actores.TryGetValue("V", out var a);
@@ -280,7 +280,7 @@ namespace Exe
             }
             if (e.DispHay && nom == e.DispNombre)
             {
-                double q = (Environment.TickCount - e.DispT0) / 1000.0;
+                double q = (App.Ahora - e.DispT0) / 1000.0;
                 for (int i = 0; i < 3; i++)
                 {
                     double qi = (q - i * 0.16) / 0.22; if (qi <= 0) continue;
@@ -295,7 +295,7 @@ namespace Exe
 
         void Pintar(Graphics g, int W, int H)
         {
-            int ahora = Environment.TickCount; bool seguro = App.Aj.Epilepsia; P.Actores.TryGetValue("V", out var a);
+            int ahora = App.Ahora; bool seguro = App.Aj.Epilepsia; P.Actores.TryGetValue("V", out var a);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float ox = a != null ? a.OX : 0, oy = a != null ? a.OY : 0;
             // estela dorada de la esquiva
@@ -406,8 +406,8 @@ namespace Exe
             musica.Off();   // su tema empieza con la ficha (en PS Vl-Musica-On)
             P.IntroOverlay(400, PintarIntro, (ov, p) =>
             {
-                if (p == 1) viT0 = Environment.TickCount;
-                int ms = Environment.TickCount - viT0;
+                if (p == 1) viT0 = App.Ahora;
+                int ms = App.Ahora - viT0;
                 foreach (var ev in new[] { (0, "pf"), (ViCara, "choque"), (ViFicha, "disparo"), (ViFin - 600, "tajo") })
                     if (ms >= ev.Item1 && viHechos.Add(ev.Item1.ToString())) Sonido(ev.Item2);
                 if (ms >= ViFicha && viHechos.Add("musica")) musica.On();
@@ -420,7 +420,7 @@ namespace Exe
         void PintarIntro(Graphics g, int W, int H, int paso)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-            int ms = viT0 > 0 ? Environment.TickCount - viT0 : 0;
+            int ms = viT0 > 0 ? App.Ahora - viT0 : 0;
             g.Clear(C(6, 2, 3));
             if (ms < ViCara)
             {

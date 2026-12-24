@@ -183,7 +183,7 @@ namespace Exe
             // Pursuer invisible: solo se ven sus ojos verdes
             if (acechando)
             {
-                int al = (int)(40 + Math.Sin(Environment.TickCount / 300.0) * 30);
+                int al = (int)(40 + Math.Sin(App.Ahora / 300.0) * 30);
                 using (var b = new SolidBrush(Color.FromArgb(al, 60, 255, 190))) foreach (int ex in new[] { 590, 618 }) g.FillEllipse(b, ex, 92, 14, 9);
             }
             // aullido: ondas que se expanden

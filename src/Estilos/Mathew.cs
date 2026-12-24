@@ -68,7 +68,7 @@ namespace Exe
             P.IntroOverlay(800, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 double tb = 0;
                 foreach (var b in MwBooms) { int d = ms - b.ms; if (d >= 0 && d < 350 && b.r >= 80) tb = Math.Max(tb, (1 - d / 350.0) * b.r / 10.0); }
                 var gs0 = g.Save();
@@ -185,8 +185,8 @@ namespace Exe
                 g.Restore(gs0);
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("sirena"); Sonido("alarma"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("sirena"); Sonido("alarma"); }
+                int ms = App.Ahora - t0;
                 var evs = new System.Collections.Generic.List<(int, string)> { (1600, "alarma"), (MwUsuario, "golpe"), (MwUsuario + 900, "flecha"), (MwUsuario + 1800, "flecha"), (MwUsuario + 3000, "subida"), (MwVideo, "video"), (MwFinal + 1600, "golpe"), (MwFinal + 2800, "tada") };
                 foreach (var b in MwBooms) evs.Add((b.ms, b.r >= 110 ? "boom" : "explosion"));
                 foreach (var ev in evs) if (ms >= ev.Item1 && hechos.Add(ev.Item1 + ev.Item2)) Sonido(ev.Item2);

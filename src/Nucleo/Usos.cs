@@ -51,7 +51,7 @@ namespace Exe
                 var dias = kv.Value.Where(x => x.Key >= lim).OrderByDescending(x => x.Key).Select(x => $"{x.Key}:{x.Value}").ToList();
                 if (dias.Count > 0) l.Add(kv.Key + "|" + string.Join(";", dias));
             }
-            try { File.WriteAllLines(Archivo, l, new UTF8Encoding(true)); } catch (Exception ex) { App.Log("usos.txt", ex); }
+            try { App.Escribir(Archivo, l, new UTF8Encoding(true)); } catch (Exception ex) { App.Log("usos.txt", ex); }
         }
 
         /// se ha pulsado este botón

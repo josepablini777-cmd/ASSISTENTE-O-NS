@@ -23,7 +23,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos;
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(40); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(40); } return true; }
         static void Foto(Form f, string n) { f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static IEnumerable<Control> Todos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Todos(x)));
         static Button Bot(Form f, string t, int n = 0) => Todos(f).OfType<Button>().Where(b => b.Text.Contains(t)).ElementAt(n);
@@ -66,7 +66,7 @@ namespace Exe.Pruebas
         }
         /// anti-anuncios simulado (no cambia nada): los DNS de IPv6 solo si aquí contestan
         static async Task Dns_() { var o = SinAnuncios.Opciones.First(x => x.V4.Contains("1.1.1.1")); SinAnuncios.Poner(o.V4, o.V6, o.Nombre); Ok(await Esperar(() => !SinAnuncios.Trabajando, 60000) && SinAnuncios.UltimoLog.Contains("OK simulado"), SinAnuncios.UltimoLog + " → " + SinAnuncios.Resultado); bool seis; using (var c = new System.Net.Sockets.TcpClient(System.Net.Sockets.AddressFamily.InterNetworkV6)) try { seis = c.ConnectAsync(IPAddress.Parse("2606:4700:4700::1111"), 53).Wait(4000); } catch { seis = false; } Ok(SinAnuncios.UltimoLog.Contains("2606:") == seis && SinAnuncios.UltimoLog.Contains("1.1.1.1,1.0.0.1"), "IPv6 aquí: " + seis); }
-        static async Task CaiDeVerdad() { int t = Environment.TickCount; Caido.Mostrar(); await Esperar(() => !Caido.Mirando, 70000); L("tarda " + (Environment.TickCount - t) + " ms · " + Caido.Veredicto + " · " + Caido.RedTexto); foreach (var s in Caido.Todos) { L("  " + s.Nombre + ": " + s.Va + " · " + s.Texto); Ok(s.Va != Caido.Va.Mirando && s.Va != Caido.Va.NoSe, "ha contestado " + s.Id); } Foto(Caido.Ventana, "C_verdad"); }
+        static async Task CaiDeVerdad() { int t = App.Ahora; Caido.Mostrar(); await Esperar(() => !Caido.Mirando, 70000); L("tarda " + (App.Ahora - t) + " ms · " + Caido.Veredicto + " · " + Caido.RedTexto); foreach (var s in Caido.Todos) { L("  " + s.Nombre + ": " + s.Va + " · " + s.Texto); Ok(s.Va != Caido.Va.Mirando && s.Va != Caido.Va.NoSe, "ha contestado " + s.Id); } Foto(Caido.Ventana, "C_verdad"); }
 
         // ---------- precios ----------
         static string Pr(int id, int ini, int fin) => $"\"{id}\":{{\"success\":true,\"data\":{(ini < 0 ? "[]" : $"{{\"price_overview\":{{\"currency\":\"EUR\",\"initial\":{ini},\"final\":{fin}}}}}")}}}"; static void Pone(params string[] x) => R("/api/appdetails", "{" + string.Join(",", x) + "}");
@@ -95,9 +95,9 @@ namespace Exe.Pruebas
         // ---------- letra ----------
         const string Lrc = "[ti:x]\\n[00:02.00]Primera línea\\n[00:04.50]La segunda es bastante más larga que las demás para ver si cabe entera en la pantalla sin cortarse por los lados\\n[00:07.00]\\n[00:08.00]<00:08.00>カタカナ <00:08.50>と 漢字\\n[00:10.00][00:14.00]Estribillo ñ á ¡olé!\\n[00:12.00]한국어 가사";
         static Letra.Cancion can; static int t0; static double ini;
-        static void Canta(string ti, string ar, double dura) { ini = 0; t0 = Environment.TickCount; can = new Letra.Cancion { Titulo = ti, Artista = ar, Dura = dura, Suena = true }; }
-        static Letra.Cancion Fuente() { if (can == null) return null; return new Letra.Cancion { Titulo = can.Titulo, Artista = can.Artista, Ruta = can.Ruta, Dura = can.Dura, Suena = can.Suena, Va = can.Suena ? ini + (Environment.TickCount - t0) / 1000.0 : ini }; }
-        static void Va(double s) { ini = s; t0 = Environment.TickCount; }
+        static void Canta(string ti, string ar, double dura) { ini = 0; t0 = App.Ahora; can = new Letra.Cancion { Titulo = ti, Artista = ar, Dura = dura, Suena = true }; }
+        static Letra.Cancion Fuente() { if (can == null) return null; return new Letra.Cancion { Titulo = can.Titulo, Artista = can.Artista, Ruta = can.Ruta, Dura = can.Dura, Suena = can.Suena, Va = can.Suena ? ini + (App.Ahora - t0) / 1000.0 : ini }; }
+        static void Va(double s) { ini = s; t0 = App.Ahora; }
         static void Captura(string n) { var im = Letra.PruebaImagen; if (im == null) { Ok(false, "sin imagen " + n); return; } using (var b = new Bitmap(im.Width, im.Height)) using (var g = Graphics.FromImage(b)) { g.Clear(Color.FromArgb(90, 130, 170)); g.FillRectangle(Brushes.White, 0, 0, im.Width / 3, im.Height); g.FillRectangle(Brushes.Black, im.Width * 2 / 3, 0, im.Width, im.Height); g.DrawImageUnscaled(im, 0, 0); b.Save(Path.Combine(Sal, n + ".png")); } }
         static async Task Let()
         {

@@ -59,7 +59,7 @@ namespace Exe
             P.IntroOverlay(420, (g, W, H, p) =>
             {
                 g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = hwT0 > 0 ? Environment.TickCount - hwT0 : 0;
+                int ms = hwT0 > 0 ? App.Ahora - hwT0 : 0;
                 g.Clear(C(10, 6, 6));
                 int idx = Math.Min(fotos - 1, (int)Math.Floor(ms * fps / 1000.0));
                 if (idx != hwIdx)
@@ -72,8 +72,8 @@ namespace Exe
                 if (resta < 500) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 500.0))), 10, 6, 6))) g.FillRectangle(b, 0, 0, W, H);
             }, (ov, p) =>
             {
-                if (p == 1) { hwT0 = Environment.TickCount; Sonido("intro"); }
-                int ms = Environment.TickCount - hwT0;
+                if (p == 1) { hwT0 = App.Ahora; Sonido("intro"); }
+                int ms = App.Ahora - hwT0;
                 if (ms > TdFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
             }, msg);
             return true;
@@ -81,13 +81,13 @@ namespace Exe
 
         void Bug()
         {
-            bugs++; bugTxt = Azar(Bugs); bugT0 = Environment.TickCount; bugX = 410 + Rnd.Next(0, 16); bugY = 62 + Rnd.Next(0, 14);
+            bugs++; bugTxt = Azar(Bugs); bugT0 = App.Ahora; bugX = 410 + Rnd.Next(0, 16); bugY = 62 + Rnd.Next(0, 14);
         }
-        void Gesto() { gesto = Environment.TickCount; P.InvalidarEscena(); }
+        void Gesto() { gesto = App.Ahora; P.InvalidarEscena(); }
 
         public override void AlAbrirApp(BotonDef b, string linea)
         {
-            int ahora = Environment.TickCount; apps++; gesto = ahora; sello = ahora;
+            int ahora = App.Ahora; apps++; gesto = ahora; sello = ahora;
             Sonido("works");
             if (apps % CadaSkyrim == 0)
             {
@@ -106,7 +106,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (bugTxt != null && ahora - bugT0 > TBug) bugTxt = null;
             if (edTxt != null && ahora - edT0 > TEdicion) edTxt = null;
             P.InvalidarEscena();   // la marioneta se mueve siempre
@@ -150,7 +150,7 @@ namespace Exe
 
         void Marioneta(Graphics g)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.Bilinear;
             bool hablando = P.Escribiendo;
             float cx = 600f; var pz = Piezas(); float Kz = App.K;

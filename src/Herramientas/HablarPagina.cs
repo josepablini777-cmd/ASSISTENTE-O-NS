@@ -33,8 +33,8 @@ namespace Exe
             Disposed += (s, e) => { reloj.Dispose(); foreach (var i in img.Values) i?.Dispose(); };
         }
         // «haz algo guay»: unos segundos de espectáculo en la propia página. Sin destellos: vale con el modo epilepsia
-        readonly Timer reloj; int fiesta; protected const int FiestaMs = 6500; protected bool EnFiesta => fiesta != 0 && fiesta - Environment.TickCount > 0; protected int FiestaT => FiestaMs - (fiesta - Environment.TickCount); protected int semilla;
-        public Obedecer.Hecho Fiesta() { semilla = App.Rnd.Next(1000); fiesta = (Environment.TickCount + FiestaMs) | 1; reloj.Interval = 40; Invalidate(true); return AlFiesta(); }
+        readonly Timer reloj; int fiesta; protected const int FiestaMs = 6500; protected bool EnFiesta => fiesta != 0 && fiesta - App.Ahora > 0; protected int FiestaT => FiestaMs - (fiesta - App.Ahora); protected int semilla;
+        public Obedecer.Hecho Fiesta() { semilla = App.Rnd.Next(1000); fiesta = (App.Ahora + FiestaMs) | 1; reloj.Interval = 40; Invalidate(true); return AlFiesta(); }
         protected virtual Obedecer.Hecho AlFiesta() => null;
         protected void AlTexto() { if (Texto != null) ActiveControl = Texto; }
         protected void Z(float x, float y, float w, float h, string t, string c, Action a, Func<bool> si = null) => zonas.Add(new Zona { R = new RectangleF(x, y, w, h), Txt = t, Clase = c, Hacer = a, Si = si });

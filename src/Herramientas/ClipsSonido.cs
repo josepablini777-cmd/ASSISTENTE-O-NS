@@ -52,7 +52,7 @@ namespace Exe
                 const uint LOOPBACK = 0x00020000, CONVERTIR = 0x80000000, BUENO = 0x08000000;
                 Ok(cli.Initialize(0, CONVERTIR | BUENO | (altavoces ? LOOPBACK : 0), 5000000, 0, ref f, IntPtr.Zero));
                 iid = typeof(IAudioCaptureClient).GUID; Ok(cli.GetService(ref iid, out oCap)); var cap = (IAudioCaptureClient)oCap;
-                Ok(cli.Start()); Abierto = true; int mira = Environment.TickCount; var tmp = new short[Hz];
+                Ok(cli.Start()); Abierto = true; int mira = App.Ahora; var tmp = new short[Hz];
                 while (!fin)
                 {
                     Ok(cap.GetNextPacketSize(out uint n));
@@ -65,9 +65,9 @@ namespace Exe
                         Escribir((marcas & 4) != 0 ? sig : ((long)qpc - q0) * Hz / 10000000, tmp, (int)m);
                         Ok(cap.GetNextPacketSize(out n));
                     }
-                    if (Environment.TickCount - mira > 2000)
+                    if (App.Ahora - mira > 2000)
                     {
-                        mira = Environment.TickCount; Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out var d2));
+                        mira = App.Ahora; Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out var d2));
                         try { Ok(d2.GetId(out var id2)); if (id2 != id) return; } finally { Marshal.ReleaseComObject(d2); }   // otros cascos: se engancha a ellos
                     }
                     Thread.Sleep(15);

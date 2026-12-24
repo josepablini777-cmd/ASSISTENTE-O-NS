@@ -23,7 +23,7 @@ namespace Exe
         Image fondo;
         int acc50, acc4000; float fase;
 
-        void Son(string c) { ultimoSon = Environment.TickCount; Sonido(c); }
+        void Son(string c) { ultimoSon = App.Ahora; Sonido(c); }
         void Cara2(string clave, int ms) { if (P.ActorIds.Count >= 2) P.ActorPose(P.ActorIds[1], clave, ms); }
 
         // ================= intro (Transicion-Culto) =================
@@ -144,7 +144,7 @@ namespace Exe
         // la Cabra habla con sus voces reales; el Cordero bala
         public override void AlDecir(string texto, string cara)
         {
-            if (Environment.TickCount - ultimoSon <= 700 || texto == null) return;
+            if (App.Ahora - ultimoSon <= 700 || texto == null) return;
             if (texto.StartsWith("Cabra:")) { if (Regex.IsMatch(texto, "¡|!")) Sonido("enfado"); else Sonido("voz"); }
             else if (texto.StartsWith("Cordero:") && Rnd.Next(2) == 0) Sonido("balido");
         }

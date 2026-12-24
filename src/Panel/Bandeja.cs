@@ -99,7 +99,7 @@ namespace Exe
             if (!App.Skins.ContainsKey(nombre)) return;
             if (Escondido)
             {
-                try { System.IO.File.WriteAllText(App.Ruta("skin.txt"), nombre, new System.Text.UTF8Encoding(true)); } catch { }
+                try { App.Escribir(App.Ruta("skin.txt"), new[] { nombre }, new System.Text.UTF8Encoding(true)); } catch (Exception ex) { App.Log("skin.txt", ex); }
                 SkinNombre = nombre; ModoSkins = false;
                 Reaparecer(); return;
             }

@@ -18,7 +18,7 @@ namespace Exe
         const int Rebote0 = 6000, AvisoMs = 2600, CargaIni = 430, CargaMin = 170, SustoMs = 1600;
         static Es es;            // sobrevive a los cambios de skin mientras sea la skin activa
         static Image susto;
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
 
         static Es Reset()
         {
@@ -56,7 +56,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = eiT0 > 0 ? Environment.TickCount - eiT0 : 0;
+                int ms = eiT0 > 0 ? App.Ahora - eiT0 : 0;
                 g.Clear(Color.Black);
                 if (ms < EiMensaje)
                 {
@@ -102,8 +102,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) eiT0 = Environment.TickCount;
-                int ms = Environment.TickCount - eiT0;
+                if (p == 1) eiT0 = App.Ahora;
+                int ms = App.Ahora - eiT0;
                 foreach (var ev in new[] { (EiRevela, "violin"), (EiMensaje, "susto"), (EiBote1, "lejos"), (EiBote2, "medio"), (EiBote3, "cerca"), (EiSusto, "grito") })
                     if (ms >= ev.Item1 && eiHechos.Add(ev.Item2)) Sonido(ev.Item2);
                 if (ms > EiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;

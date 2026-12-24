@@ -107,7 +107,7 @@ namespace Exe
         }
         static async Task Empezar()
         {
-            if (Trabajando) return; var c = corta = new CancellationTokenSource(); int desde = Environment.TickCount; string lengua = idioma; bool cancelado = false;
+            if (Trabajando) return; var c = corta = new CancellationTokenSource(); int desde = App.Ahora; string lengua = idioma; bool cancelado = false;
             try
             {
                 while (cola.Count > 0)
@@ -119,7 +119,7 @@ namespace Exe
                 }
             }
             finally { corta = null; c.Dispose(); }
-            int bien = hechos.Count(x => x.Error == null); mal = bien < hechos.Count; dicho = cancelado ? "Cancelado." : hechos.Count == 1 && mal ? hechos[0].Error : mal ? "Hechos " + bien + " de " + hechos.Count + "." : "Hecho en " + Hora((Environment.TickCount - desde) / 1000.0) + ". Repásalo: la IA se equivoca a veces, sobre todo con nombres.";
+            int bien = hechos.Count(x => x.Error == null); mal = bien < hechos.Count; dicho = cancelado ? "Cancelado." : hechos.Count == 1 && mal ? hechos[0].Error : mal ? "Hechos " + bien + " de " + hechos.Count + "." : "Hecho en " + Hora((App.Ahora - desde) / 1000.0) + ". Repásalo: la IA se equivoca a veces, sobre todo con nombres.";
             Refrescar(); if (!cancelado && bien > 0 && (Ventana == null || !Ventana.Visible || Form.ActiveForm != Ventana)) Gratis.Avisar("Ya he pasado el audio a texto.");
         }
         static string Todo(bool conTiempos) => string.Join("\r\n\r\n\r\n", hechos.Select(h => (hechos.Count + cola.Count > 1 ? "=== " + h.Nombre + " ===\r\n\r\n" : "") + (h.Error != null ? (hechos.Count + cola.Count > 1 ? "(" + h.Error + ")" : "") : string.Join("\r\n\r\n", h.P.Select(p => (conTiempos ? "[" + Hora(p.Desde) + "] " : "") + p.Texto)))));

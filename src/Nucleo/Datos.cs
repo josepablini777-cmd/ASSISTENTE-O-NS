@@ -75,7 +75,7 @@ namespace Exe
         public string Estilo => S("Estilo", "");
         public string Titulo => S("Titulo", "");
         public string Sub => S("Sub", "");
-        public int Alto => I("Alto", 312);
+        public int Alto => Disposicion.Og && Tiene("AltoOG") ? I("AltoOG") : I("Alto", 312);
         public int Top => I("Top", 0);
         public Color Fondo => Col("Fondo", Color.Black);
         public Color Borde => Col("Borde", Color.Red);
@@ -97,7 +97,7 @@ namespace Exe
         public int Velocidad => Math.Max(1, I("Velocidad", 1));
         public bool ConActores => Tiene("Actores");
         public bool ConGif => Tiene("Gif") && !ConActores;
-        public int Ancho => Tiene("Ancho") ? I("Ancho") : ConGif ? 616 : 408;
+        public int Ancho => Disposicion.Og && Tiene("AnchoOG") ? I("AnchoOG") : Tiene("Ancho") ? I("Ancho") : ConGif ? 616 : 408;
         public Rectangle Burbuja => R("Burbuja");
         public Color BurTexto => Col("BurTexto", Color.White);
         public string BurFuente => S("BurFuente", Fuente);
@@ -171,7 +171,7 @@ namespace Exe
         {
             var l = new List<string> { "# Vault de skins: las guardadas no salen en el menú Skins ni en las charlas. Se sacan desde Ajustes > Personaje > Vault de skins.", "# Un nombre por línea (el nombre exacto de la skin)." };
             l.AddRange(App.OrdenSkins.Where(App.Archivadas.Contains));
-            try { File.WriteAllLines(App.Ruta("archivadas.txt"), l, new UTF8Encoding(false)); } catch { }
+            try { App.Escribir(App.Ruta("archivadas.txt"), l, new UTF8Encoding(false)); } catch (Exception ex) { App.Log("archivadas.txt", ex); }
         }
     }
 }

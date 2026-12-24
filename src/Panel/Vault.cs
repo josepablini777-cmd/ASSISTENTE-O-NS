@@ -166,8 +166,8 @@ namespace Exe
     public class RuedaVault : PiezaVault
     {
         float ang; int t0; readonly Timer t = new Timer { Interval = 30 };
-        public RuedaVault() { BackColor = Color.Transparent; t.Tick += (s, e) => { float p = Math.Min(1, (Environment.TickCount - t0) / 700f); ang = 180 * (1 - (1 - p) * (1 - p)); if (p >= 1) { ang = 0; t.Stop(); } Invalidate(); }; }
-        public void Girar() { if (App.Aj.Epilepsia) return; t0 = Environment.TickCount; t.Start(); }
+        public RuedaVault() { BackColor = Color.Transparent; t.Tick += (s, e) => { float p = Math.Min(1, (App.Ahora - t0) / 700f); ang = 180 * (1 - (1 - p) * (1 - p)); if (p >= 1) { ang = 0; t.Stop(); } Invalidate(); }; }
+        public void Girar() { if (App.Aj.Epilepsia) return; t0 = App.Ahora; t.Start(); }
         protected override void Pinta(Graphics g, float w, float h)
         {
             float r = Math.Min(w, h) / 2 - 1; g.TranslateTransform(w / 2, h / 2); g.RotateTransform(ang);

@@ -43,18 +43,18 @@ namespace Exe
                 lista = new ListaDisco { Location = new Point(14, YL), Size = new Size(DW - 28, DH - 290) }; lista.Marca += Marcar; f.Controls.Add(lista);
                 bPapelera = HBoton.Nuevo("", 16, DH - 72, 250, 34, Vaciar, 8.5); bBorrar = HBoton.Nuevo("", DW - 366, DH - 72, 350, 34, () => _ = Borrar(), 9); f.Controls.Add(bPapelera); f.Controls.Add(bBorrar);
                 reloj = new Timer { Interval = 300 }; reloj.Tick += (s, e) => Tic(); reloj.Start(); var rel = reloj; f.Disposed += (s, e) => { rel.Dispose(); if (Ventana == f) Ventana = null; };
-                f.VisibleChanged += (s, e) => escondida = f.Visible ? 0 : Environment.TickCount | 1; Ventana = f; VentanaHerr.Colocar(f);
+                f.VisibleChanged += (s, e) => escondida = f.Visible ? 0 : App.Ahora | 1; Ventana = f; VentanaHerr.Colocar(f);
             }
             escondida = 0; if (disco == "") disco = Disco.Discos().FirstOrDefault() ?? @"C:\"; Construir(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); if (Res == null && !Mirando) _ = Mirar();
         }
         public static void CerrarTodo() { corta?.Cancel(); if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
         static bool Viva => Ventana != null && !Ventana.IsDisposed;
-        static void Decir(string t, bool mal = false, int ms = 12000) { msg = t; msgMal = mal; msgHasta = Environment.TickCount + ms; if (Viva) Ventana.Invalidate(); }
-        static bool Pasado(int t) => t == 0 || Environment.TickCount - t > 0;
+        static void Decir(string t, bool mal = false, int ms = 12000) { msg = t; msgMal = mal; msgHasta = App.Ahora + ms; if (Viva) Ventana.Invalidate(); }
+        static bool Pasado(int t) => t == 0 || App.Ahora - t > 0;
         static void Tic()
         {
             if (!Viva) return;
-            if (!Ventana.Visible) { if (Res != null && !borrando && escondida != 0 && Environment.TickCount - escondida > 600000) { Res = null; aqui = null; Elegidos.Clear(); lista.Poner(new List<Fila>()); GC.Collect(); } return; }   // la lista de un disco entero ocupa: a los 10 min se suelta
+            if (!Ventana.Visible) { if (Res != null && !borrando && escondida != 0 && App.Ahora - escondida > 600000) { Res = null; aqui = null; Elegidos.Clear(); lista.Poner(new List<Fila>()); GC.Collect(); } return; }   // la lista de un disco entero ocupa: a los 10 min se suelta
             if (Mirando) Ventana.Invalidate(new Rectangle(0, 0, Ventana.Width, G.Z(YP))); if (Mirando && lista.Filas.Count > 0) { lista.Filas[0].Sub = Progreso(); lista.Invalidate(); }
             if (msg != "" && Pasado(msgHasta)) { msg = ""; Ventana.Invalidate(); }
             if (confirma != 0 && Pasado(confirma)) { confirma = 0; Botones_(); } if (confirmaPap != 0 && Pasado(confirmaPap)) { confirmaPap = 0; Botones_(); } if (confirmaTemp != 0 && Pasado(confirmaTemp)) { confirmaTemp = 0; if (Pestana == "limpiar") Construir(); }
@@ -185,7 +185,7 @@ namespace Exe
         public static async Task Borrar()
         {
             if (borrando || Mirando || Res == null) return; var s = Sueltos(); if (s.Count == 0) { Decir("Marca primero lo que quieras quitar, en ARCHIVOS GRANDES, DESCARGAS o CARPETAS."); return; }
-            if (confirma == 0) { confirma = Environment.TickCount + 6000 | 1; Decir("Se va a la Papelera: " + string.Join(", ", s.OrderByDescending(x => x.Value).Take(3).Select(x => Path.GetFileName(x.Key))) + (s.Count > 3 ? $" y {s.Count - 3} más" : ""), false, 6000); Botones_(); return; }
+            if (confirma == 0) { confirma = App.Ahora + 6000 | 1; Decir("Se va a la Papelera: " + string.Join(", ", s.OrderByDescending(x => x.Value).Take(3).Select(x => Path.GetFileName(x.Key))) + (s.Count > 3 ? $" y {s.Count - 3} más" : ""), false, 6000); Botones_(); return; }
             msg = ""; confirma = 0; borrando = true; Botones_(); int bien = 0; long tam = 0; var mal = new List<string>(); var dueño = Ventana.Handle;
             var fin = new TaskCompletionSource<bool>(); var hechos = new List<KeyValuePair<string, long>>();
             var th = new Thread(() => { foreach (var x in s) { try { if (Disco.APapelera(x.Key, dueño)) hechos.Add(x); else mal.Add(Path.GetFileName(x.Key)); } catch (Exception ex) { App.Log("disco borrar", ex); mal.Add(Path.GetFileName(x.Key)); } } fin.SetResult(true); }) { IsBackground = true }; th.SetApartmentState(ApartmentState.STA); th.Start(); await fin.Task;
@@ -198,13 +198,13 @@ namespace Exe
         static void Libre() { if (Res == null || Disco.Prueba) return; try { Res.Libre = new DriveInfo(disco).TotalFreeSpace; } catch { } }
         static async void Vaciar()
         {
-            if (borrando || pap.n == 0) return; if (confirmaPap == 0) { confirmaPap = Environment.TickCount + 6000 | 1; Botones_(); return; }
+            if (borrando || pap.n == 0) return; if (confirmaPap == 0) { confirmaPap = App.Ahora + 6000 | 1; Botones_(); return; }
             confirmaPap = 0; borrando = true; Botones_(); var d = disco; long t = pap.tam; bool ok = false; try { ok = await Task.Run(() => Disco.VaciarPapelera(d)); pap = await Task.Run(() => Disco.Papelera(d)); } catch (Exception ex) { App.Log("disco papelera", ex); }
             borrando = false; Libre(); Decir(ok ? $"Papelera vacía: {Util.Tam(t)} libres más." : "Windows no ha podido vaciar la Papelera entera.", !ok); Construir();
         }
         static async Task Temporales()
         {
-            if (borrando || temp.tam <= 0) return; if (confirmaTemp == 0) { confirmaTemp = Environment.TickCount + 6000 | 1; Construir(); return; }
+            if (borrando || temp.tam <= 0) return; if (confirmaTemp == 0) { confirmaTemp = App.Ahora + 6000 | 1; Construir(); return; }
             confirmaTemp = 0; borrando = true; Botones_(); var (t, n) = await Task.Run(() => Disco.BorrarTemporales()); temp = await Task.Run(() => Disco.TamTemporales()); borrando = false; Libre();
             Decir($"{Util.Tam(t)} de temporales fuera ({n:N0} archivos)." + (temp.n > 0 ? " Los que se están usando se quedan." : "")); Construir();
         }

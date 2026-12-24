@@ -36,7 +36,7 @@ namespace Exe.Pruebas
         }
         static byte[] Copia(string p) => File.Exists(p) ? File.ReadAllBytes(p) : null;
         static void Devolver(string p, byte[] b) { if (b != null) File.WriteAllBytes(p, b); else if (File.Exists(p)) File.Delete(p); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t0 = Environment.TickCount; while (!c()) { if (Environment.TickCount - t0 > ms) return false; await Task.Delay(250); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t0 = App.Ahora; while (!c()) { if (App.Ahora - t0 > ms) return false; await Task.Delay(250); } return true; }
 
         [STAThread]
         public static void Main()

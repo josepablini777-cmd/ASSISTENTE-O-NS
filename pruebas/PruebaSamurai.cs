@@ -35,12 +35,12 @@ namespace Exe.Pruebas
                 App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false; App.Aj.Guia = true;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 int[] tomas = { 800, 3000, 5000, 7500, 9300, 9900, 10150, 10500, 11300, 12300, 13000 };
-                int run = 0, fase = 0, shot = 0, t0 = 0, tIni = Environment.TickCount; bool visto = false;
+                int run = 0, fase = 0, shot = 0, t0 = 0, tIni = App.Ahora; bool visto = false;
                 var reloj = new Timer { Interval = 50 };
                 reloj.Tick += (s, e) =>
                 {
                     p.Location = new Point(-5000, 100);
-                    int ahora = Environment.TickCount;
+                    int ahora = App.Ahora;
                     if (ahora - tIni > 120000) { L("TIMEOUT run=" + run + " fase=" + fase); reloj.Stop(); p.Close(); return; }
                     if (fase == 0)
                     {

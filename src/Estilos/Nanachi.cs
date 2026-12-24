@@ -40,7 +40,7 @@ namespace Exe
             }
             return c;
         }
-        void CaraN(string n, int ms) { cara = n; caraHasta = Environment.TickCount + ms; }
+        void CaraN(string n, int ms) { cara = n; caraHasta = App.Ahora + ms; }
 
         public override void AlAbrirApp(BotonDef b, string linea)
         {
@@ -155,9 +155,9 @@ namespace Exe
             var st = g.Save(); g.TranslateTransform(dx + dw / 2, dy + dh / 2); g.RotateTransform(-3);
             using (var b = new SolidBrush(C(120, 0, 0, 0))) g.FillRectangle(b, -dw / 2 + 4, -dh / 2 + 4, dw + 8, dh + 22);
             using (var b = new SolidBrush(C(246, 236, 212))) g.FillRectangle(b, -dw / 2 - 4, -dh / 2 - 4, dw + 8, dh + 22);
-            string nom = (cara != null && Environment.TickCount < caraHasta) ? cara : "chulo";
+            string nom = (cara != null && App.Ahora < caraHasta) ? cara : "chulo";
             var c = Gif(nom);
-            if (c != null) { GifFrame(c.Img, c.Info, Environment.TickCount); g.DrawImage(c.Img, -dw / 2, -dh / 2, dw, dh); }
+            if (c != null) { GifFrame(c.Img, c.Info, App.Ahora); g.DrawImage(c.Img, -dw / 2, -dh / 2, dw, dh); }
             using (var f = FntP("Segoe Print", 7.5f, FontStyle.Bold)) using (var b = new SolidBrush(C(120, 80, 60))) g.DrawString("Nanachi ♪", f, b, -dw / 2, dh / 2);
             using (var celo = new SolidBrush(C(150, 255, 240, 170)))
             {
@@ -168,7 +168,7 @@ namespace Exe
             // la olla del estofado, con vapor y burbujas
             if (olla == null) olla = Img(K.S("Estofado"));
             if (olla != null) g.DrawImage(olla, 430, 204, 92, 69);
-            double t = Environment.TickCount / 1000.0; int va = vapor > 0 ? 150 : 70;
+            double t = App.Ahora / 1000.0; int va = vapor > 0 ? 150 : 70;
             for (int i = 0; i < 3; i++)
             {
                 float vx = 458 + i * 16;
@@ -228,7 +228,7 @@ namespace Exe
         // los hilos del campo de fuerza que solo ve Nanachi
         static void Campo(Graphics g, float x0, float y0, float w, float h, int alfa)
         {
-            double t = Environment.TickCount / 1000.0;
+            double t = App.Ahora / 1000.0;
             for (int i = 0; i < 7; i++)
             {
                 double bx = x0 + 20 + i * (w - 40) / 6.0;
@@ -271,7 +271,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 g.Clear(C(8, 14, 10));
                 if (ms < Capa4 && caliz != null)
                 {
@@ -319,8 +319,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) t0 = Environment.TickCount; if (t0 == 0) t0 = 1;
-                int ms = Environment.TickCount - t0;
+                if (p == 1) t0 = App.Ahora; if (t0 == 0) t0 = 1;
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { (0, "viento"), (300, "silbato"), (NanachiMs, "brillo") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item2);
                 if (ms > Fin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;

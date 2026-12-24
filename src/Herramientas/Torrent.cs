@@ -25,11 +25,11 @@ namespace Exe
         static bool saliendo, enganchado; static string mensaje = ""; static bool mensajeMal; static int mensajeHasta;
         static readonly Color Claro = Color.FromArgb(225, 225, 225), Verde = Color.FromArgb(80, 220, 120), Rojo = Color.FromArgb(255, 110, 100), Ambar = Color.FromArgb(255, 200, 90);
 
-        static void Decir(string t, bool mal = false, int ms = 9000) { mensaje = t; mensajeMal = mal; mensajeHasta = Environment.TickCount + ms; Refrescar(); }
+        static void Decir(string t, bool mal = false, int ms = 9000) { mensaje = t; mensajeMal = mal; mensajeHasta = App.Ahora + ms; Refrescar(); }
         /// lo que pone abajo: un aviso reciente o, si no, lo que pasa ahora mismo
         public static string Frase(out Color c)
         {
-            c = Claro; if (mensaje != "" && unchecked(Environment.TickCount - mensajeHasta) < 0) { c = mensajeMal ? Rojo : Claro; return mensaje; }
+            c = Claro; if (mensaje != "" && unchecked(App.Ahora - mensajeHasta) < 0) { c = mensajeMal ? Rojo : Claro; return mensaje; }
             var l = TorrentLista.Fichas; int n = l.Count(f => f.Activo);
             if (!Aria2.Hay) return n > 0 ? "Falta el motor de torrents: pulsa INSTALAR MOTOR y siguen solos." : "La primera vez se baja el motor de torrents (aria2, 2,4 MB). Pega un magnet y dale a AÑADIR.";
             if (TorrentLista.Ocupado) { c = Ambar; return n > 0 ? "Sigue bajando. El disco está ocupado escribiendo y los números tardan en ponerse al día." : "El motor está ocupado con el disco. Un momento."; }
@@ -145,12 +145,12 @@ namespace Exe
         static List<FichaTor> Vistas => TorrentLista.Fichas.Where(f => filtro == 0 || filtro == 2 == f.Acabado).ToList();
         static FichaTor Sel => TorrentLista.Fichas.FirstOrDefault(f => f.Hash == elegido);
         public static void Elegir(string hash) { elegido = hash; Refrescar(); }
-        public static bool Confirmando => confirmar != null && confirmar == elegido && unchecked(Environment.TickCount - confirmarHasta) < 0;
+        public static bool Confirmando => confirmar != null && confirmar == elegido && unchecked(App.Ahora - confirmarHasta) < 0;
         /// sin terminar: CANCELAR (segundo clic para confirmar; borra lo bajado). Terminado: QUITAR DE LA LISTA (los archivos se quedan)
         static void QuitarSel()
         {
             var f = Sel; if (f == null) return; bool borra = !f.Acabado && f.Rutas != null;
-            if (borra && !Confirmando) { confirmar = f.Hash; confirmarHasta = Environment.TickCount + 5000; Decir("¿Cancelar «" + f.Nombre + "»? Se borra lo bajado. Pulsa otra vez para confirmar.", true, 5000); return; }
+            if (borra && !Confirmando) { confirmar = f.Hash; confirmarHasta = App.Ahora + 5000; Decir("¿Cancelar «" + f.Nombre + "»? Se borra lo bajado. Pulsa otra vez para confirmar.", true, 5000); return; }
             confirmar = null; Hacer(async () => { bool b = await TorrentLista.Quitar(f, borra); if (elegido == f.Hash) elegido = null; Decir(borra ? "Cancelado" + (b ? " y borrado lo que había bajado." : ".") : "Quitado de la lista." + (f.Acabado ? " Los archivos siguen en su carpeta." : "")); });
         }
 

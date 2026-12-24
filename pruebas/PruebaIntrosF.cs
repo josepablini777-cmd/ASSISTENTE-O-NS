@@ -1,5 +1,5 @@
 // Prueba de las intros de Roaring Knight, Dybbuk, Ellie, Silix y Shedletsky, FUERA de la pantalla.
-using System;
+using System; using System.Linq;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -28,10 +28,11 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var plan = new List<(string, int, bool)> { ("Roaring Knight", 4700, false), ("Dybbuk", 18100, false), ("Ellie", 9800, false), ("Silix y Pendeja", 18000, false), ("Shedletsky", 11600, false),
                                                             ("Roaring Knight", 0, true), ("Dybbuk", 0, true), ("Ellie", 0, true), ("Silix y Pendeja", 0, true), ("Shedletsky", 0, true) };
+                { var pt = (Environment.GetEnvironmentVariable("EXE_PARTE") ?? "0/1").Split('/'); int pq = int.Parse(pt[0]), pn = int.Parse(pt[1]); plan = plan.Where((_, n) => n % pn == pq).ToList(); }   // EXE_PARTE=0/4: solo ese trozo
                 int i = -1, fase = 0, t0 = 0, shots = 0, cerrado = 0;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
@@ -39,9 +40,9 @@ namespace Exe.Pruebas
                     try
                     {
                         p.Location = new Point(-5000, 100);
-                        if (p.AvisoAbierto) { p.CerrarAviso(); cerrado = Environment.TickCount; return; }
-                        if (Environment.TickCount - cerrado < 1500) return;
-                        int ahora = Environment.TickCount;
+                        if (p.AvisoAbierto) { p.CerrarAviso(); cerrado = App.Ahora; return; }
+                        if (App.Ahora - cerrado < 1500) return;
+                        int ahora = App.Ahora;
                         if (fase == 0)
                         {
                             if (p.Ocupado || p.IntroActiva) return;

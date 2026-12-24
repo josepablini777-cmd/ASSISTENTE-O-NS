@@ -18,7 +18,7 @@ namespace Exe.Pruebas
     {
         static int fallos; static string dir;
         static void Ok(bool ok, string t) { if (!ok) fallos++; File.AppendAllText(Path.Combine(dir, "luces.txt"), (ok ? "OK    " : "FALLO ") + t + "\r\n"); }
-        static async Task<bool> Esperar(Func<bool> f, int ms = 6000) { int t = Environment.TickCount; while (!f()) { if (Environment.TickCount - t > ms) return false; await Task.Delay(50); } return true; }
+        static async Task<bool> Esperar(Func<bool> f, int ms = 6000) { int t = App.Ahora; while (!f()) { if (App.Ahora - t > ms) return false; await Task.Delay(50); } return true; }
         static List<string> Ap() { lock (Luces.Apuntado) return Luces.Apuntado.ToList(); }
         static void Limpiar() { lock (Luces.Apuntado) Luces.Apuntado.Clear(); lock (recibido) recibido.Clear(); }
         static IEnumerable<Control> Todos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Todos(x)));
@@ -66,7 +66,7 @@ namespace Exe.Pruebas
             dir = Path.GetTempPath();
             if (Environment.GetEnvironmentVariable("EXE_LUCES_PARTE") == "r")   // este PC de verdad: solo mira qué hay (LucesActivo = false: no manda nada)
             {
-                Programa.Iniciar(); App.Aj.LucesActivo = false; Luces.DeVerdad = true; int t = Environment.TickCount; var l = Luces.YaBuscado().Result; Ok(Luces.Buscado, "busca en " + (Environment.TickCount - t) + " ms: " + string.Join(", ", l.Select(x => x.Id + " " + x.Nombre + " / " + x.Tipo + " / " + x.Via))); return;
+                Programa.Iniciar(); App.Aj.LucesActivo = false; Luces.DeVerdad = true; int t = App.Ahora; var l = Luces.YaBuscado().Result; Ok(Luces.Buscado, "busca en " + (App.Ahora - t) + " ms: " + string.Join(", ", l.Select(x => x.Id + " " + x.Nombre + " / " + x.Tipo + " / " + x.Via))); return;
             } var srv = new TcpListener(IPAddress.Loopback, 0); bool solo2 = Environment.GetEnvironmentVariable("EXE_LUCES_PARTE") == "b", solo1 = Environment.GetEnvironmentVariable("EXE_LUCES_PARTE") == "a";
             Programa.Iniciar(); var a = App.Aj; a.Sonido = false; a.Posicion = false; a.Intros = false; a.Guia = true; a.Encima = false; a.Charla = "nunca"; a.Invitados = false;
             var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
@@ -81,7 +81,7 @@ namespace Exe.Pruebas
                     a.LucesActivo = true; Luces.Aplicar(); await Esperar(() => Ap().Count >= 2); Ok(string.Join(",", Ap()) == "p1 FF0000,p2 FF0000", "c00lgui: rojo en los dos: " + string.Join(",", Ap()));
                     Limpiar(); Luces.Aplicar(); await Task.Delay(400); Ok(Ap().Count == 0, "el mismo color no se manda otra vez"); await Skin("SeaDrive"); await Esperar(() => Ap().Count >= 2); Ok(Ap().Count == 2 && !Ap()[0].EndsWith("FF0000"), "SeaDrive: cambia: " + string.Join(",", Ap()));
                     if (!solo2) {
-                    var cols = new List<string>(); foreach (var n in App.OrdenSkins.Where(x => !App.Archivadas.Contains(x))) { await Skin(n); var c = Luces.DeSkin(); cols.Add(n + "=" + Luces.Hexa(c)); if (Math.Max(c.R, Math.Max(c.G, c.B)) < 200) Ok(false, n + ": color demasiado oscuro"); } Ok(cols.Count > 30, "colores: " + string.Join(" ", cols));
+                    var cols = new List<string>(); foreach (var n in App.OrdenSkins.Where(x => !App.Archivadas.Contains(x))) { await Skin(n); var c = Luces.DeSkin(); cols.Add(n + "=" + Luces.Hexa(c)); if (Math.Max(c.R, Math.Max(c.G, c.B)) < 200) Ok(false, n + ": color demasiado oscuro"); } Ok(cols.Count == App.OrdenSkins.Count - App.Archivadas.Count, "colores: " + string.Join(" ", cols));
                     await Skin("c00lgui"); await Task.Delay(400); Limpiar(); for (int i = 0; i < 60; i++) { a.LucesModo = "fijo"; a.LucesColor = i % 2 == 0 ? "00FF00" : "0000FF"; Luces.Aplicar(); } await Task.Delay(500); Ok(Ap().Last().EndsWith("0000FF") && Ap().Count < 40, "60 cambios seguidos: gana el último, " + Ap().Count + " envíos");
                     // por aparato, y soltar
                     Limpiar(); var ra = Luces.Lista[0]; Luces.Usar(ra, false); await Esperar(() => Ap().Count >= 1); Ok(string.Join(",", Ap()) == "p1 suelta", "quitar uno: solo ese vuelve a lo suyo"); Limpiar(); Luces.Usar(ra, true); await Esperar(() => Ap().Count >= 1); Ok(string.Join(",", Ap()) == "p1 0000FF", "volver a ponerlo");

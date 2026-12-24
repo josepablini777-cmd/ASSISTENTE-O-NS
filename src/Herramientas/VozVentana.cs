@@ -263,7 +263,7 @@ namespace Exe
             {
                 if (f == null || f.IsDisposed) { reloj.Stop(); return; }
                 if (escuchando && !Voz.Escuchando) escuchando = false;
-                if (!escuchando && Environment.TickCount - hasta > 0) { f.Hide(); reloj.Stop(); return; }
+                if (!escuchando && App.Ahora - hasta > 0) { f.Hide(); reloj.Stop(); return; }
                 f.Invalidate();
             };
         }
@@ -277,11 +277,11 @@ namespace Exe
             f.Invalidate();
             reloj.Start();
         }
-        public static void Escucho() { texto = "Te escucho…"; mal = false; escuchando = true; t0 = Environment.TickCount; hasta = Environment.TickCount + 8000; Enseñar(); }
+        public static void Escucho() { texto = "Te escucho…"; mal = false; escuchando = true; t0 = App.Ahora; hasta = App.Ahora + 8000; Enseñar(); }
         public static void Poner(string t, bool esMal)
         {
             texto = t; mal = esMal; escuchando = false;
-            hasta = Environment.TickCount + (esMal ? 4500 : 2500);
+            hasta = App.Ahora + (esMal ? 4500 : 2500);
             Enseñar();
         }
         public static void CerrarTodo() { try { reloj?.Stop(); f?.Dispose(); } catch { } f = null; }
@@ -295,7 +295,7 @@ namespace Exe
             using (var pen = new Pen(acento, 2)) g.DrawRectangle(pen, 1, 1, AW - 2, AH - 2);
             // el micro: late mientras escucha
             float r = 18;
-            if (escuchando) r += 4 * (float)Math.Abs(Math.Sin((Environment.TickCount - t0) / 180.0));
+            if (escuchando) r += 4 * (float)Math.Abs(Math.Sin((App.Ahora - t0) / 180.0));
             using (var b = new SolidBrush(escuchando ? acento : mal ? Color.FromArgb(120, 40, 40) : Tema.TC(90))) g.FillEllipse(b, 31 - r, 31 - r, r * 2, r * 2);
             using (var fi = G.FntP("Segoe UI Emoji", 12)) using (var bl = new SolidBrush(Color.White))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })

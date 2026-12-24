@@ -28,11 +28,12 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false; App.Aj.Intros = true; App.Aj.Epilepsia = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 // (skin, duración aproximada ms)
                 var plan = new List<(string, int, bool)> { ("Kalo", 11200, false), ("Lei Heng", 13800, false), ("Valencina", 11200, false), ("Malkuth", 9300, false),
                                                             ("Kalo", 0, true), ("Lei Heng", 0, true), ("Valencina", 0, true), ("Malkuth", 0, true), ("Kalo", 0, true), ("Kalo", -1, false) };
+                { var pt = (Environment.GetEnvironmentVariable("EXE_PARTE") ?? "0/1").Split('/'); int pq = int.Parse(pt[0]), pn = int.Parse(pt[1]); plan = plan.Where((_, n) => n % pn == pq).ToList(); }   // EXE_PARTE=0/4: solo ese trozo
                 int i = -1, fase = 0, t0 = 0, shots = 0, cerrado = 0;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
@@ -40,9 +41,9 @@ namespace Exe.Pruebas
                     try
                     {
                         p.Location = new Point(-5000, 100);
-                        if (p.AvisoAbierto) { p.CerrarAviso(); cerrado = Environment.TickCount; return; }
-                        if (Environment.TickCount - cerrado < 1500) return;
-                        int ahora = Environment.TickCount;
+                        if (p.AvisoAbierto) { p.CerrarAviso(); cerrado = App.Ahora; return; }
+                        if (App.Ahora - cerrado < 1500) return;
+                        int ahora = App.Ahora;
                         if (fase == 0)
                         { if (p.Ocupado || p.IntroActiva) return;
                             if (++i >= plan.Count) { reloj.Stop(); p.Close(); return; }

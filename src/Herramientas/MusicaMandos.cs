@@ -13,7 +13,7 @@ namespace Exe
         static bool YtUsable => YtV != null && YtV.Listo;
         // con límite: si la web está cambiando de página puede no contestar nunca
         static async Task<string> YtJs(string s) { try { var ta = YtV.Js(s); if (await Task.WhenAny(ta, Task.Delay(4000)) != ta) return ""; var r = await ta; return r == null ? "" : new JavaScriptSerializer().Deserialize<object>(r) as string ?? ""; } catch (Exception ex) { App.Log("Musica.YtJs", ex); return ""; } }
-        static async Task<bool> Hasta(Func<bool> c, int ms) { int t = Environment.TickCount; while (!c()) { if (unchecked(Environment.TickCount - t) > ms) return false; await Task.Delay(150); } return true; }
+        static async Task<bool> Hasta(Func<bool> c, int ms) { int t = App.Ahora; while (!c()) { if (unchecked(App.Ahora - t) > ms) return false; await Task.Delay(150); } return true; }
 
         public static void Pausa() { if (sonando) PlayPausa(); else if (ytSuena) { PausarYt(); DevolverSkin(); RepintarYt(); } }
         public static async Task<bool> Seguir()
@@ -31,8 +31,8 @@ namespace Exe
             if (!sonando && YtUsable && YtAhora.Id != "")
             {
                 // con la página lenta el botón tarda en salir o la web no contesta: se insiste un rato. "si" = pulsado; "no" = aún no está; "" = sin respuesta (quizá sí lo ha pulsado: antes de repetir se mira si cambia)
-                YtV.Despertar(); var antes = YtAhora.Id; int t = Environment.TickCount;
-                while (YtUsable && unchecked(Environment.TickCount - t) < 15000)
+                YtV.Despertar(); var antes = YtAhora.Id; int t = App.Ahora;
+                while (YtUsable && unchecked(App.Ahora - t) < 15000)
                 {
                     var r = await YtJs(Saltar(d)); if (r == "si") return true;
                     if (r == "" && await Hasta(() => YtAhora.Id != "" && YtAhora.Id != antes, 4000)) return true; await Task.Delay(400);

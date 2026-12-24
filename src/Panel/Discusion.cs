@@ -44,7 +44,7 @@ namespace Exe
     public partial class VentanaPanel
     {
         // ---- estado ($script:dLineas, $script:inv...) ----
-        List<string[]> dLineas, dUltima; int dIdx, dFin = Environment.TickCount - 100000;
+        List<string[]> dLineas, dUltima; int dIdx, dFin = App.Ahora - 100000;
         Image dImg;
         Timer dTimer, invTimer, invShkTimer, invHumoTimer;
         bool dAzar;
@@ -77,7 +77,7 @@ namespace Exe
             if (!App.Aj.Invitados) return;
             if (Discutiendo || Ocupado || WindowState == FormWindowState.Minimized) return;
             // la ventanita de la anterior todavía se está yendo, o acaba de terminar
-            if (Inv != null || Environment.TickCount - dFin < 2500) return;
+            if (Inv != null || App.Ahora - dFin < 2500) return;
             if (TextoBloqueado) return;
             DiscIniciarTimers();
             string yo = SkinNombre;
@@ -130,7 +130,7 @@ namespace Exe
         {
             dTimer?.Stop();
             bool era = Discutiendo;
-            Discutiendo = false; dFin = Environment.TickCount;
+            Discutiendo = false; dFin = App.Ahora;
             if (rapido) { CerrarInvitado(); return; }
             if (Inv != null) { invSale = true; invTimer.Start(); }
             // a veces el anfitrión remata con su opinión del invitado

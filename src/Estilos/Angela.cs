@@ -68,7 +68,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = aiT0 > 0 ? Environment.TickCount - aiT0 : 0;
+                int ms = aiT0 > 0 ? App.Ahora - aiT0 : 0;
                 g.Clear(C(6, 8, 11));
                 if (ms < IDia)
                 {
@@ -117,8 +117,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { aiT0 = Environment.TickCount; MusicaOn(); }
-                int ms = Environment.TickCount - aiT0;
+                if (p == 1) { aiT0 = App.Ahora; MusicaOn(); }
+                int ms = App.Ahora - aiT0;
                 foreach (var ev in new[] { Tuple.Create(300, "trabajo"), Tuple.Create(IDia, "pebox"), Tuple.Create(IAngela, "fin") })
                     if (ms >= ev.Item1 && aiHechos.Add(ev.Item2)) Sonido(ev.Item2);
                 if (ms > IFin && P.IPaso < P.ITotal - 10) P.IPaso = P.ITotal - 10;
@@ -159,7 +159,7 @@ namespace Exe
         // ================= caras =================
         void CaraAg(string c, int ms)
         {
-            CaraAct = c; CaraHasta = ms > 0 ? Environment.TickCount + ms : 0;
+            CaraAct = c; CaraHasta = ms > 0 ? App.Ahora + ms : 0;
             if (P.Actores.TryGetValue("A", out var a) && a.Imgs.ContainsKey(c) && a.Imgs[c] != null)
             {
                 a.Base = c;
@@ -225,7 +225,7 @@ namespace Exe
         {
             var lista = K["Anomalias"] as object[]; if (lista == null || lista.Length == 0) return;
             var an = D.Dic(lista[Rnd.Next(lista.Length)]);
-            Bre = new Brecha { A = an, Vida = D.Int(an.ContainsKey("Vida") ? an["Vida"] : 3, 3), T0 = Environment.TickCount,
+            Bre = new Brecha { A = an, Vida = D.Int(an.ContainsKey("Vida") ? an["Vida"] : 3, 3), T0 = App.Ahora,
                 Nombre = D.Str(an["Nombre"]), Riesgo = D.Str(an["Riesgo"]), Codigo = D.Str(an["Codigo"]), Img = D.Str(an["Img"]) };
             Trompeta = 1; Sonido("alarma"); MusicaOn();
             CaraAg("sorpresa", 2500);
@@ -308,7 +308,7 @@ namespace Exe
         }
         void Paso()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) MusicaOn();
             else musica.Tick();
@@ -426,7 +426,7 @@ namespace Exe
             }
             if (Trompeta >= 3)
             {
-                int pul = App.Aj.Epilepsia ? 45 : 45 + (int)(25 * Math.Sin(Environment.TickCount / 500.0));
+                int pul = App.Aj.Epilepsia ? 45 : 45 + (int)(25 * Math.Sin(App.Ahora / 500.0));
                 Rc(g, C(pul, 200, 0, 0), 404, 56, W - 404, H - 56);
             }
             if (Rojo > 0) Rc(g, C(Math.Min(255, Rojo * 8), 200, 0, 0), 404, 56, W - 404, H - 56);
@@ -454,7 +454,7 @@ namespace Exe
                     using (var b = new SolidBrush(C(12, 14, 18))) g.FillPolygon(b, new[] { new PointF(tx, my + 2), new PointF(tx + 5, my + 12), new PointF(tx - 5, my + 12) });
                 }
                 Tx(g, "¡CLIC PARA REPRIMIR!", 8, FontStyle.Bold, roj, mx + 6, my + mh - 22);
-                float grosor = App.Aj.Epilepsia ? 2 : 2 + (float)Math.Abs(Math.Sin(Environment.TickCount / 300.0)) * 2;
+                float grosor = App.Aj.Epilepsia ? 2 : 2 + (float)Math.Abs(Math.Sin(App.Ahora / 300.0)) * 2;
                 using (var pen = new Pen(roj, grosor)) g.DrawRectangle(pen, mx, my, mw, mh);
             }
             else

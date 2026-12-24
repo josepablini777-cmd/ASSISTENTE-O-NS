@@ -50,7 +50,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Epilepsia = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false; App.Aj.Epilepsia = false;
                 App.Aj.TalModo = "convertir"; App.Aj.TalTam = 10; App.Aj.TalGif = "ligero";
                 P("ffmpeg = " + Motor.Ff); P("ffprobe = " + Motor.Fp);
 
@@ -141,7 +141,7 @@ namespace Exe.Pruebas
                     Foto("9_fondo");
                 }));
 
-                int i = -1, espera = 0, t0 = Environment.TickCount; bool enMarcha = false; int inicio = 0;
+                int i = -1, espera = 0, t0 = App.Ahora; bool enMarcha = false; int inicio = 0;
                 var reloj = new Timer { Interval = 150 };
                 reloj.Tick += (s, e) =>
                 {
@@ -149,7 +149,7 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (Taller.Ventana != null && !Taller.Ventana.IsDisposed && Taller.Ventana.Left > -4000) Taller.Ventana.Location = new Point(-5000, 600);
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
                         if (enMarcha)
                         {

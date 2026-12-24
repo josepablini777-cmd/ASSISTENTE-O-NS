@@ -78,7 +78,7 @@ namespace Exe
             P.IntroOverlay(500, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 g.Clear(C(12, 6, 8));
                 if (ms < AiJuego)
                 {
@@ -158,8 +158,8 @@ namespace Exe
                 }
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("redoble"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("redoble"); }
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { (AiAbre, "magia"), (AiAbre + 50, "humo"), (AiNombre, "aplausos"), (AiCarta, "carta"), (AiPuf, "humo") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item1 + ev.Item2)) Sonido(ev.Item2);
                 if (ms >= AiAbre && hechos.Add("musica")) { aiGuardia = false; MusicaOn(); }
@@ -181,16 +181,16 @@ namespace Exe
             aplauso = Math.Min(100.0, aplauso + n);
             if (aplauso >= 100)
             {
-                aplauso = 100.0; show = Environment.TickCount + TShow;
+                aplauso = 100.0; show = App.Ahora + TShow;
                 Sonido("aplausos"); Base(); MusicaOn();
-                bannerTxt = "SHOWTIME!"; bannerT0 = Environment.TickCount;
+                bannerTxt = "SHOWTIME!"; bannerT0 = App.Ahora;
                 DecirFijo(Azar(K.L("Showtime")), "x");
             }
         }
 
         public override void AlAbrirApp(BotonDef b, string linea)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             var t = Trucos[turno % Trucos.Length]; turno++; trucos++;
             P.ActorPose("A", t.Pose, t.Ms); Sonido(t.Sonido);
             bannerTxt = t.Nombre; bannerT0 = ahora;
@@ -206,7 +206,7 @@ namespace Exe
 
         public override void ClicActor(string id)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (id != "A" || hayCarta) return;
             if (Rnd.Next(100) < 22)
             {
@@ -229,7 +229,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) { if (!aiGuardia) MusicaOn(); }
             else musica.Tick();
@@ -279,7 +279,7 @@ namespace Exe
         // el muro (Implement) y la caja de música (Copywrite) dentro de los botones
         void EfectosBoton(Graphics g, BotonDef bd, int bw, int bh)
         {
-            string nom = bd.Nombre ?? ""; float Z = App.K; int ahora = Environment.TickCount;
+            string nom = bd.Nombre ?? ""; float Z = App.K; int ahora = App.Ahora;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (muros.TryGetValue(nom, out int tm))
             {
@@ -348,7 +348,7 @@ namespace Exe
 
         void Escenario(Graphics g, int W, int H)
         {
-            int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
+            int ahora = App.Ahora; g.SmoothingMode = SmoothingMode.AntiAlias;
             // SHOWTIME: focos que barren y confeti
             if (show > 0)
             {

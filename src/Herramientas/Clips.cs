@@ -48,7 +48,7 @@ namespace Exe
         public static int Pid => video?.Pid ?? 0;
         public static void Activar(bool si)
         {
-            App.Aj.ClipActivo = si; App.Aj.Guardar(); fallos = 0; noAntesDe = Environment.TickCount; Problema = "";
+            App.Aj.ClipActivo = si; App.Aj.Guardar(); fallos = 0; noAntesDe = App.Ahora; Problema = "";
             if (si) Encender(); else { Apagar(); SinJuego(true); reloj?.Stop(); PonerTecla(false); AbrirPendientes(); }
         }
         static void Encender()
@@ -101,14 +101,14 @@ namespace Exe
                 if (video != null && !video.Vivo)
                 {
                     // ffmpeg se ha parado: se vuelve a intentar, cada vez más tarde
-                    var e = video.Error; bool enseguida = Environment.TickCount - video.Empezo < 15000; Apagar();
+                    var e = video.Error; bool enseguida = App.Ahora - video.Empezo < 15000; Apagar();
                     if (e != "") App.Log("clips ffmpeg", new Exception(e));
-                    fallos = enseguida ? fallos + 1 : 1; noAntesDe = Environment.TickCount + Math.Min(60, fallos * 3) * 1000;
+                    fallos = enseguida ? fallos + 1 : 1; noAntesDe = App.Ahora + Math.Min(60, fallos * 3) * 1000;
                     if (fallos >= 3) { GrabaVideo.Olvidar(); Problema = "No consigo grabar " + o.Nombre + ". Prueba con SIEMPRE o con el juego en «ventana sin bordes»."; }
                     return;
                 }
-                if (video != null && o.Es(video.Que)) { if (fallos > 0 && Environment.TickCount - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; Oir(); return; }
-                if (preparando || Guardando || Environment.TickCount - noAntesDe < 0) return;
+                if (video != null && o.Es(video.Que)) { if (fallos > 0 && App.Ahora - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; Oir(); return; }
+                if (preparando || Guardando || App.Ahora - noAntesDe < 0) return;
                 Empezar(o);
             }
             finally { mirando = false; Ventana?.Invalidate(); }
@@ -121,13 +121,13 @@ namespace Exe
                 var ff = Motor.Ff; if (ff == "") { Problema = "Falta el motor de vídeos. Pulsa INSTALAR MOTOR."; return; }
                 if (Problema.StartsWith("Falta")) Problema = "";
                 var f = await Task.Run(() => GrabaVideo.Buscar(ff));
-                if (f == null) { Problema = "Este PC no me deja grabar la pantalla (o el motor de vídeos es viejo: repáralo en Ajustes > Descargas)."; noAntesDe = Environment.TickCount + 60000; return; }
+                if (f == null) { Problema = "Este PC no me deja grabar la pantalla (o el motor de vídeos es viejo: repáralo en Ajustes > Descargas)."; noAntesDe = App.Ahora + 60000; return; }
                 if (!App.Aj.ClipActivo) return;
                 Apagar(); var aj = App.Aj; int alto = aj.ClipCalidad == "720" ? 720 : aj.ClipCalidad == "1080" ? 1080 : 0;
                 video = new GrabaVideo(ff, f, o, alto, aj.ClipFps == 30 ? 30 : 60, aj.ClipSeg);
                 sonido = new GrabaSonido(true, video.Q0, aj.ClipSeg + Margen); if (aj.ClipMicro) micro = new GrabaSonido(false, video.Q0, aj.ClipSeg + Margen);
             }
-            catch (Exception ex) { App.Log("clips empezar", ex); Problema = "No he podido empezar a grabar: " + ex.Message; noAntesDe = Environment.TickCount + 30000; }
+            catch (Exception ex) { App.Log("clips empezar", ex); Problema = "No he podido empezar a grabar: " + ex.Message; noAntesDe = App.Ahora + 30000; }
             finally { preparando = false; }
         }
 
@@ -142,8 +142,8 @@ namespace Exe
         {
             if (Prueba) return null;
             var h = GetForegroundWindow(); if (h == IntPtr.Zero || !IsWindowVisible(h) || IsIconic(h)) return null;
-            if (h == fgAntes && Environment.TickCount - fgCuando < 4000) return fgEra;
-            fgAntes = h; fgCuando = Environment.TickCount; return fgEra = EsJuego(h);
+            if (h == fgAntes && App.Ahora - fgCuando < 4000) return fgEra;
+            fgAntes = h; fgCuando = App.Ahora; return fgEra = EsJuego(h);
         }
         static Objetivo EsJuego(IntPtr h)
         {
@@ -182,8 +182,8 @@ namespace Exe
             string ts = null, wav = null, parte = null;
             try
             {
-                double hasta = v.Ahora; int cuanto = App.Aj.ClipSeg; int tope = Environment.TickCount + 3000;
-                while (v.Ultimo < hasta && v.Vivo && Environment.TickCount - tope < 0) await Task.Delay(30);
+                double hasta = v.Ahora; int cuanto = App.Aj.ClipSeg; int tope = App.Ahora + 3000;
+                while (v.Ultimo < hasta && v.Vivo && App.Ahora - tope < 0) await Task.Delay(30);
                 await Task.Delay(120);   // el sonido llega un poquito después
                 Directory.CreateDirectory(Tmp); Directory.CreateDirectory(Carpeta);
                 long hace = v.Bytes; var disco = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Carpeta)));
@@ -215,7 +215,7 @@ namespace Exe
         }
         static void Decir(string titulo, string texto, string clip, bool mal)
         {
-            UltimoAviso = titulo + " " + texto; estado = titulo + " " + texto; estadoMal = mal; estadoHasta = Environment.TickCount + 9000; Ventana?.Invalidate();
+            UltimoAviso = titulo + " " + texto; estado = titulo + " " + texto; estadoMal = mal; estadoHasta = App.Ahora + 9000; Ventana?.Invalidate();
             Tarjeta.Poner(new Tarjeta.Datos { Titulo = titulo, Texto = texto, Foto = clip == null ? null : MiniDe(clip), Mal = mal, Ms = mal ? 6000 : 4500 });
         }
         static void AbrirPendientes()

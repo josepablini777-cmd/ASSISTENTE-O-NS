@@ -1,5 +1,5 @@
 // Prueba de la disposición del panel (24/12/2026): pestañas, buscador, teclas, rueda, CPU/RAM, intro y glitch de c00lgui, epilepsia y lo que gasta.
-// EXE_PES = a (pestañas, buscador y teclas), b (intro, glitch y epilepsia, con fotos), c (gasto de c00lgui, quieto y SeaDrive). Se usa con pruebas/pestanas.sh
+// EXE_PES = o (aspecto OG), a (pestañas, buscador y teclas), b (intro, glitch y epilepsia, con fotos), c (gasto de c00lgui, quieto y SeaDrive). Se usa con pruebas/pestanas.sh
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.IO; using System.Linq; using System.Reflection; using System.Threading.Tasks; using System.Windows.Forms;
 namespace Exe.Pruebas
 {
@@ -8,7 +8,7 @@ namespace Exe.Pruebas
         static readonly string Sal = Path.Combine(Path.GetTempPath(), "exe_pruebas", "pestanas"); static readonly List<string> log = new List<string>(); static VentanaPanel p;
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool b, string t) => L((b ? "OK    " : "FALLO ") + t);
-        static async Task<bool> Esperar(Func<bool> q, int ms) { int t = Environment.TickCount; while (Environment.TickCount - t < ms) { if (q()) return true; await Task.Delay(40); } return q(); }
+        static async Task<bool> Esperar(Func<bool> q, int ms) { int t = App.Ahora; while (App.Ahora - t < ms) { if (q()) return true; await Task.Delay(40); } return q(); }
         static Bitmap Foto(string n = null) { var b = new Bitmap(p.Width, p.Height); p.DrawToBitmap(b, new Rectangle(0, 0, p.Width, p.Height)); if (n != null) b.Save(Path.Combine(Sal, n + ".png")); return b; }
         static void Letras(string s) { var m = typeof(VentanaPanel).GetMethod("OnKeyPress", BindingFlags.NonPublic | BindingFlags.Instance); foreach (var c in s) if (c == ' ') p.TeclaPanel(Keys.Space); else m.Invoke(p, new object[] { new KeyPressEventArgs(c) }); }
         static List<string> Bot() => p.Grid.Controls.OfType<Button>().Select(b => (b.Tag as BotonDef)?.Nombre ?? b.Text).ToList();
@@ -19,7 +19,7 @@ namespace Exe.Pruebas
             p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
             p.Shown += async (s, e) =>
             {
-                try { await Esperar(() => p.AvisoAbierto, 3000); App.Aj.Intros = false; p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); await (q == "a" ? A() : q == "b" ? B() : C()); L("fin"); }
+                try { await Esperar(() => p.AvisoAbierto, 3000); App.Aj.Intros = false; p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); await (q == "a" ? A() : q == "b" ? B() : q == "o" ? O() : C()); L("fin"); }
                 catch (Exception ex) { L("FALLO excepción: " + ex); }
                 Application.ExitThread();
             };
@@ -44,10 +44,22 @@ namespace Exe.Pruebas
             App.Aj.OrdenBotones = "mano"; p.IrPestana(1); p.IrPestana(0); Ok(p.NombrePestana(0).StartsWith("MIS BOTONES"), "con orden a mano: " + p.NombrePestana(0)); App.Aj.OrdenBotones = "uso";
             foreach (var sk in new[] { "SeaDrive", "Static Miku", "Sebastian Solace", "Roaring Knight", "c00lgui" }) { p.AplicarSkin(sk); await Esperar(() => !p.Ocupado && !p.IntroActiva, 12000); Letras("clip"); Ok(p.SkinNombre == sk && Bot().FirstOrDefault() == "Clips", sk + ": cambia y el buscador va"); Foto("a_b_" + sk).Dispose(); p.TeclaPanel(Keys.Escape); }
         }
+        // el aspecto OG (Ajustes > Panel): páginas con < y >, sin pestañas, buscador ni CPU/RAM, y c00lgui como antes; y volver
+        static async Task O()
+        {
+            Func<string, Button> bt = t => p.Controls.OfType<Button>().FirstOrDefault(b => b.Text == t); Action<string> poner = v => { VentanaAjustes.Mostrar("panel"); var o = Hijos(VentanaAjustes.VAj).OfType<Opciones>().First(x => (string)x.Tag == "PanelAspecto"); VentanaAjustes.VAj.Location = new Point(-5000, 700); o.Elegido = v == "og" ? 1 : 0; };
+            poner("og"); await Task.Delay(900); Ok(App.Aj.PanelAspecto == "og" && p.Tabs == null && p.Barra == null && p.Es is HackerOG && p.Height == (int)Math.Round(312 * App.K), "OG puesto desde Ajustes: " + p.Size); Foto("o_c00lgui").Dispose(); using (var b = new Bitmap(VentanaAjustes.VAj.Width, VentanaAjustes.VAj.Height)) { VentanaAjustes.VAj.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "o_ajustes.png")); }
+            Ok(File.ReadAllText("ajustes.txt").Contains("PanelAspecto = og"), "se guarda"); int n = 1; var v0 = new HashSet<string>(Bot()); while (n < 20 && p.Pagina < p.TotalPaginas - 1) { bt(">").PerformClick(); foreach (var b in Bot()) v0.Add(b); n++; } Ok(v0.Count == App.Botones.Select(b => b.Nombre).Distinct().Count(), n + " páginas con todos los botones"); bt("<").PerformClick(); Ok(p.Pagina == n - 2, "< vuelve atrás"); p.Pagina = 0; p.MostrarPagina();
+            Letras("desc3"); p.TeclaPanel(Keys.Tab); Ok(p.Busca == "" && Bot().Count == 12, "escribir no hace nada, como antes"); p.ModoSkins = true; p.PagSkins = 0; p.MostrarPagina(); bt(">").PerformClick(); Ok(p.PagSkins == 1, "menú Skins con >"); Foto("o_skins").Dispose(); p.ModoSkins = false; p.MostrarPagina();
+            foreach (var sk in App.OrdenSkins.Where(s => !App.Archivadas.Contains(s))) { p.SkinNombre = sk; p.Construir(); await Task.Delay(350); if (p.Tabs != null || p.Height != (int)Math.Round(p.Sk.Alto * App.K)) Ok(false, sk + " " + p.Size); Foto("os_" + sk).Dispose(); }
+            p.SkinNombre = "c00lgui"; p.Construir(); p.AbrirGuia(); await Task.Delay(300); int pasos = p.GuiaPasos; for (int i = 0; i < 40 && p.GuiaAbierta; i++) { if (p.GuiaPasoActual == 2) Foto("o_guia").Dispose(); p.GuiaAvanzar(); } Ok(!p.GuiaAbierta && pasos == 8, "guía de " + pasos + " pasos");
+            await Esperar(() => !p.Ocupado, 3000); poner("nuevo"); await Task.Delay(900); Ok(p.Tabs != null && p.Barra != null && p.Es is Hacker && p.Tabs.Visible, "vuelta al nuevo"); Foto("o_vuelta").Dispose(); VentanaAjustes.VAj?.Close();
+        }
+        static IEnumerable<Control> Hijos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Hijos(x)));
         static async Task B()
         {
-            App.Aj.Intros = true; int t = Environment.TickCount; p.Es.Llegar(null); Ok(p.IntroActiva, "la pantalla de carga sale"); foreach (var (ms, n) in new[] { (450, "b_i1"), (1800, "b_i2"), (3500, "b_i3") }) { await Esperar(() => Environment.TickCount - t >= ms, 9000); using (var b = new Bitmap(p.IOv.Width, p.IOv.Height)) { p.IOv.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
-            Ok(await Esperar(() => !p.IntroActiva && !p.Ocupado, 9000), $"acaba sola a los {(Environment.TickCount - t) / 1000.0:0.0} s"); p.Es.Llegar(null); await Task.Delay(500); p.IClic(); Ok(await Esperar(() => !p.IntroActiva, 2500), "un clic la salta"); await Esperar(() => !p.Ocupado, 5000); App.Aj.Intros = false;
+            App.Aj.Intros = true; int t = App.Ahora; p.Es.Llegar(null); Ok(p.IntroActiva, "la pantalla de carga sale"); foreach (var (ms, n) in new[] { (450, "b_i1"), (1800, "b_i2"), (3500, "b_i3") }) { await Esperar(() => App.Ahora - t >= ms, 9000); using (var b = new Bitmap(p.IOv.Width, p.IOv.Height)) { p.IOv.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
+            Ok(await Esperar(() => !p.IntroActiva && !p.Ocupado, 9000), $"acaba sola a los {(App.Ahora - t) / 1000.0:0.0} s"); p.Es.Llegar(null); await Task.Delay(500); p.IClic(); Ok(await Esperar(() => !p.IntroActiva, 2500), "un clic la salta"); await Esperar(() => !p.Ocupado, 5000); App.Aj.Intros = false;
             Ok(await Esperar(() => Campo("pasosT") > 0, 5000), "glitch del título"); Foto("b_glitch").Dispose(); Ok(await Esperar(() => Campo("pasosB") > 0, 7000), "glitch de un botón"); Foto("b_glitchb").Dispose(); await Task.Delay(9000); Foto("b_codigo").Dispose();
             App.Aj.Epilepsia = true; p.Construir(); await Task.Delay(1500); int alto = (int)(372 * App.K), dif = 0; using (var a = Foto("b_quieto")) { await Task.Delay(5000); using (var b = Foto()) for (int y = 0; y < alto; y += 2) for (int x = 0; x < a.Width; x += 2) if (a.GetPixel(x, y) != b.GetPixel(x, y)) dif++; } Ok(dif == 0, "con epilepsia no se mueve nada (" + dif + ")");
         }

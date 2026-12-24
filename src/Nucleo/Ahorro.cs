@@ -28,7 +28,7 @@ namespace Exe
             new Web { V = () => YouTube.Vista, F = () => YouTube.Ventana, Pestaña = () => true, Libre = () => !YouTube.Ocupada },
         };
         static Timer reloj; static bool mirando, otra;
-        static int Hace(int t) => unchecked(Environment.TickCount - t);
+        static int Hace(int t) => unchecked(App.Ahora - t);
 
         /// se llama al abrir cualquiera de las dos webs
         public static void Empezar() { if (reloj != null) return; reloj = new Timer { Interval = 1000 }; reloj.Tick += (s, e) => Ya(); reloj.Start(); }
@@ -43,15 +43,15 @@ namespace Exe
             var v = w.V(); if (v != w.Era) { w.Era = v; w.PausaDesde = w.TapadaDesde = w.DormidaDesde = 0; } if (v == null || !v.Listo) return;
             var f = w.F(); bool abierta = f != null && !f.IsDisposed && f.Visible && f.WindowState != FormWindowState.Minimized && w.Pestaña();
             if (!App.Aj.AhorroMemoria) { if (v.Nivel != 0) await v.Ahorrar(0, false); return; }
-            bool tapada = abierta && (PruebaTapada ?? Tapada(f)); if (!tapada) w.TapadaDesde = 0; else if (w.TapadaDesde == 0) w.TapadaDesde = Environment.TickCount | 1;
+            bool tapada = abierta && (PruebaTapada ?? Tapada(f)); if (!tapada) w.TapadaDesde = 0; else if (w.TapadaDesde == 0) w.TapadaDesde = App.Ahora | 1;
             bool juego = abierta && (PruebaJuego ?? Clips.Jugando);
             if (abierta && !tapada && !juego) { w.PausaDesde = 0; w.DormidaDesde = 0; await v.Ahorrar(0, false); return; }
             if (!w.Libre()) return;
             if (v.Nivel < 2 && await v.Suena()) { w.PausaDesde = 0; await v.Ahorrar(abierta ? 0 : 1, !abierta); return; }
-            if (w.PausaDesde == 0) w.PausaDesde = Environment.TickCount | 1;
+            if (w.PausaDesde == 0) w.PausaDesde = App.Ahora | 1;
             if (abierta) { if (juego || Hace(w.TapadaDesde) > TapadaMs) await v.Ahorrar(1, false); return; }
             if (Hace(w.PausaDesde) < EsperaMs) return;
-            if (v.Nivel != 2) { w.DormidaDesde = Environment.TickCount | 1; await v.Ahorrar(2, true); }
+            if (v.Nivel != 2) { w.DormidaDesde = App.Ahora | 1; await v.Ahorrar(2, true); }
             else if (w.Soltar != null && w.DormidaDesde != 0 && Hace(w.DormidaDesde) > CerrarMs) w.Soltar();
         }
         // ¿otras ventanas la tapan entera? (9 puntos)
@@ -100,7 +100,7 @@ namespace Exe
                             }
                         }
                         catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception) { }   // se acaba de cerrar
-                cpuAntes.Clear(); foreach (var k in ahora) cpuAntes[k.Key] = k.Value; cpuCuando = Environment.TickCount | 1;
+                cpuAntes.Clear(); foreach (var k in ahora) cpuAntes[k.Key] = k.Value; cpuCuando = App.Ahora | 1;
             });
             ot.Abierta = ot.MB > 0; return l;
         }

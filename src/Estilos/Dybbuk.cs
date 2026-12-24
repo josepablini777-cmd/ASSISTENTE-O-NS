@@ -60,7 +60,7 @@ namespace Exe
             P.IntroOverlay(600, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 g.Clear(Color.Black);
                 if (ms < DyOscuro)
                 {
@@ -153,8 +153,8 @@ namespace Exe
                 }
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("intro"); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("intro"); }
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { (DyAsoma1, "a1", "flip"), (DyAsoma2, "a2", "flip"), (DyAsoma3, "a3", "flip"), (DyJefe, "jefe", "zombie"), (DyLengua, "lengua", "lame") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
                 if (ms > DyFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -179,7 +179,7 @@ namespace Exe
 
             P.PintarActores(g);
 
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             // fuegos fatuos
             if (wispsHasta > ahora)
             {
@@ -304,7 +304,7 @@ namespace Exe
         }
         void Posee()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             estado = "posee"; fin = ahora + AnimPosee; hasta = fin + Posesion;
             P.ActorPose("D", "posee", AnimPosee + 200); Sonido("posee");
             P.NuevoFlotante("¡POSESIÓN!", 470, 150, C(200, 170, 255), 36, FuenteE);
@@ -313,7 +313,7 @@ namespace Exe
         }
         void Muere()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             hp = 0; estado = "muerto"; fin = ahora + AnimMuerte; hasta = fin + Vuelve;
             if (P.Actores.TryGetValue("D", out var a)) a.Base = "main";
             P.ActorPose("D", "muere", AnimMuerte + 300); Sonido("muere");
@@ -324,7 +324,7 @@ namespace Exe
         void HacerWisps()
         {
             P.ActorPose("D", "invoca", 2880); Sonido("wisps");
-            wispsHasta = Environment.TickCount + Wisps;
+            wispsHasta = App.Ahora + Wisps;
             P.NuevoFlotante("¡FUEGOS FATUOS!", 456, 150, C(140, 210, 255), 24, FuenteE);
             Decir(Azar(K.L("Wisps")));
         }
@@ -355,7 +355,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             P.Actores.TryGetValue("D", out var a);
             if (estado != "vivo")
             {

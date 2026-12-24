@@ -27,7 +27,7 @@ namespace Exe
         const int Descanso = 40000, CambioMin = 6000, Fundido = 900;
 
         // el estado sobrevive a los cambios de skin (en c00lgui vivia en $script:ky)
-        static string escena = "tranquilo", antes; static int cambioT, ult = Environment.TickCount, rotas, fx, flash;
+        static string escena = "tranquilo", antes; static int cambioT, ult = App.Ahora, rotas, fx, flash;
         static double energia = 70.0, compania = 60.0, agobio = 0.0, amp = 0.0;
         static readonly Dictionary<string, double> posiciones = new Dictionary<string, double>();
         static MusicaFondo mus, musVieja; static string musNom = ""; static double desde, fade = 1.0; static int desdeT;
@@ -69,7 +69,7 @@ namespace Exe
             double d = desdeMs ?? (posiciones.TryGetValue(nombre, out var pp) ? pp : 0);
             desde = 0;
             var m = new MusicaFondo(@"skins\kennyoung\musica\" + nombre + ".mp3", 0.45) { Factor = 0.0 };
-            if (d > 0) { m.Inicio = TimeSpan.FromMilliseconds(d); desde = d; desdeT = Environment.TickCount; }
+            if (d > 0) { m.Inicio = TimeSpan.FromMilliseconds(d); desde = d; desdeT = App.Ahora; }
             m.On();
             if (m.Activa) { mus = m; fade = 0.0; } else mus = null;
         }
@@ -85,7 +85,7 @@ namespace Exe
         }
         void Cambiar(string esc)
         {
-            antes = escena; escena = esc; cambioT = Environment.TickCount;
+            antes = escena; escena = esc; cambioT = App.Ahora;
             if (!P.Transicion) PonerMusica(Escenas[esc].Musica, null);
             if (!P.Ocupado && !P.Discutiendo) Decir(Azar(K.L("Entra" + Cap(esc))));
             Invalidar();
@@ -94,7 +94,7 @@ namespace Exe
         public override void AlAbrirApp(BotonDef b, string linea)
         {
             energia = Math.Max(0.0, energia - EnergiaApp); compania = Math.Min(100.0, compania + CompaniaApp);
-            agobio = Math.Min(100.0, agobio + AgobioApp); ult = Environment.TickCount;
+            agobio = Math.Min(100.0, agobio + AgobioApp); ult = App.Ahora;
             Sonido("acorde");
             if (escena == "agobiado") { Decir(Azar(K.L("AppAgobiado"))); return; }
             if (escena == "cansado") { Decir(Azar(K.L("AppCansado"))); return; }
@@ -106,7 +106,7 @@ namespace Exe
         public override void ClicActor(string id) => Clic();
         void Clic()
         {
-            ult = Environment.TickCount; compania = Math.Min(100.0, compania + CompaniaClic);
+            ult = App.Ahora; compania = Math.Min(100.0, compania + CompaniaClic);
             switch (escena)
             {
                 case "animado":
@@ -152,7 +152,7 @@ namespace Exe
         }
         void Paso()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (P.Actores.TryGetValue("Y", out var a) && a.Visible) a.Visible = false;   // Kenny ya sale en cada escena
             bool descansa = (ahora - ult) > Descanso;
             if (descansa) { energia = Math.Min(100.0, energia + 0.05); compania = Math.Max(0.0, compania - 0.02); }
@@ -205,7 +205,7 @@ namespace Exe
         void DibujarEscena(Graphics g, string esc, double alfa)
         {
             var img = EscImg(esc); if (img == null) return;
-            double t = Environment.TickCount / 1000.0;
+            double t = App.Ahora / 1000.0;
             double z = 1.03 + 0.025 * Math.Sin(t / 6.0);
             float x0 = 404, y0 = 56, an = 352, al = 222;
             float w2 = (float)(an * z), h2 = (float)(al * z), dx = (an - w2) / 2 + (float)(Math.Sin(t / 9.0) * 3), dy = (al - h2) / 2;
@@ -223,7 +223,7 @@ namespace Exe
         // los detalles que se mueven en cada escena
         static void Ambiente(Graphics g, string esc)
         {
-            double t = Environment.TickCount / 1000.0; var rn = new Random(17);
+            double t = App.Ahora / 1000.0; var rn = new Random(17);
             switch (esc)
             {
                 case "tranquilo":   // motas de polvo flotando en la luz de la ventana
@@ -319,7 +319,7 @@ namespace Exe
 
         void Escenario(Graphics g)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             g.SetClip(new Rectangle(404, 56, 352, 222));
             double q = antes != null ? Math.Min(1.0, (ahora - cambioT) / (double)Fundido) : 1.0;
             if (q < 1.0 && antes != null) { DibujarEscena(g, antes, 1.0); DibujarEscena(g, escena, q); }
@@ -650,7 +650,7 @@ namespace Exe
             Func<double> reloj = () =>
             {
                 if (t0 <= 0) return 0.0;
-                double t = Environment.TickCount - t0;
+                double t = App.Ahora - t0;
                 if (mus != null) { double pos = mus.Posicion.TotalMilliseconds; if (pos > 30) t = pos; else if (t < 1500) t = 0.0; }
                 return t;
             };
@@ -692,7 +692,7 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; if (t0 == 0) t0 = 1; PonerMusica("readytosay", 0); }
+                if (p == 1) { t0 = App.Ahora; if (t0 == 0) t0 = 1; PonerMusica("readytosay", 0); }
                 double ms = reloj();
                 foreach (var e in ev)
                     if (ms >= e.T - 30 && hechos.Add(e.Id)) Sonido(e.Son);

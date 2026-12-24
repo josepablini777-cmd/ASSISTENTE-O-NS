@@ -18,7 +18,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos;
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(50); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(50); } return true; }
         static void Foto(string n) { var f = MiDisco.Ventana; f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static string A(string r, double mb, int dias = 0) { var p = F + "\\" + r; Directory.CreateDirectory(Path.GetDirectoryName(p)); using (var s = File.Create(p)) s.SetLength((long)(mb * 1048576)); var d = DateTime.Now.AddDays(-dias); File.SetCreationTime(p, d); File.SetLastWriteTime(p, d); return p; }
         static MiDisco.ListaDisco Lista => MiDisco.Ventana.Controls.OfType<MiDisco.ListaDisco>().First();

@@ -36,7 +36,7 @@ namespace Exe
         public override void Entrar()
         {
             hp = 100; kos = 0; wos = 0; racha = 0; pollo = 2; slashT = 0; muerto = 0; escudo = 0; blame = 0; logro = 0; tajo = 0; num = 0; ultTick = 0;
-            noob = null; malo = null; kill = ""; curando = false; pwned = null; piezas.Clear(); ult = Environment.TickCount;
+            noob = null; malo = null; kill = ""; curando = false; pwned = null; piezas.Clear(); ult = App.Ahora;
             fondo = Img(K.S("FondoImg"));
             Actores();
         }
@@ -55,7 +55,7 @@ namespace Exe
             P.IntroOverlay(400, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 if (ms < ShMapa)
                 {
                     g.Clear(C(46, 46, 46));
@@ -130,8 +130,8 @@ namespace Exe
                 }
             }, (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; musica.On(); }
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; musica.On(); }
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { (ShMapa, "espada"), (ShClasico, "ko"), (ShBlame, "tajo"), (ShBlame + 600, "boom") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item1)) Sonido(ev.Item2);
                 if (ms > ShFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -232,7 +232,7 @@ namespace Exe
 
         void Pintar(Graphics g)
         {
-            int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
+            int ahora = App.Ahora; g.SmoothingMode = SmoothingMode.AntiAlias;
             if (malo != null)
             {
                 var m = malo; int tiemb = m.Aturdido > 0 && !App.Aj.Epilepsia ? Rnd.Next(-2, 3) : 0;
@@ -326,7 +326,7 @@ namespace Exe
         // ================= lógica =================
         void Romper(double cx, double bas, double alto, Color[] colores)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             double[][] partes = { new[] { 0, -0.89, 0.22, 0.22, 0 }, new[] { 0, -0.56, 0.38, 0.38, 1 }, new[] { -0.28, -0.56, 0.18, 0.38, 0 }, new[] { 0.28, -0.56, 0.18, 0.38, 0 }, new[] { -0.1, -0.19, 0.18, 0.4, 2 }, new[] { 0.1, -0.19, 0.18, 0.4, 2 } };
             foreach (var p in partes)
                 piezas.Add(new Pieza { X = cx + p[0] * alto, Y = bas + p[1] * alto, W = p[2] * alto, H = p[3] * alto, Col = colores[(int)p[4]], VX = (Rnd.NextDouble() - 0.5) * 260, VY = -120 - Rnd.NextDouble() * 200, VA = (Rnd.NextDouble() - 0.5) * 600, T0 = ahora });
@@ -334,10 +334,10 @@ namespace Exe
 
         public override void AlAbrirApp(BotonDef b, string linea)
         {
-            ult = Environment.TickCount;
+            ult = App.Ahora;
             if (muerto > 0 || noob != null) { Decir(linea); return; }
             num++;
-            noob = new Noob { T0 = Environment.TickCount, Gana = Rnd.Next(100) < 85, Nombre = string.Format(Azar(Nombres), Rnd.Next(10, 9999)), Camiseta = Camisetas[Rnd.Next(Camisetas.Length)] };
+            noob = new Noob { T0 = App.Ahora, Gana = Rnd.Next(100) < 85, Nombre = string.Format(Azar(Nombres), Rnd.Next(10, 9999)), Camiseta = Camisetas[Rnd.Next(Camisetas.Length)] };
             Sonido("espada");
             if (Rnd.Next(100) < 45) Decir(linea);
             Inv();
@@ -347,7 +347,7 @@ namespace Exe
         public override void AlRomperse() => Blame();
         void Blame()
         {
-            blame = Environment.TickCount; Sonido("boom");
+            blame = App.Ahora; Sonido("boom");
             Decir(Azar(K.L("Blame"))); Inv();
         }
         void AparecerMalo()
@@ -358,7 +358,7 @@ namespace Exe
         }
         public override void ClicActor(string id)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (muerto > 0) return;
             if (id == "P")
             {
@@ -390,7 +390,7 @@ namespace Exe
         }
         void Muere()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             muerto = ahora + TRespawn; wos++; racha = 0; hp = 0; curando = false; malo = null; noob = null;
             Romper(525, 300, 200, new[] { C(245, 205, 48), C(236, 236, 236), C(40, 110, 200) });
             if (P.Actores.TryGetValue("S", out var a)) a.Visible = false;
@@ -404,7 +404,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             double d = ultTick != 0 ? Math.Min(0.2, (ahora - ultTick) / 1000.0) : 0.05; ultTick = ahora;
             musica.Tick();
             bool anim = false;

@@ -40,7 +40,7 @@ namespace Exe
         internal static string YtProblema = "", YtEstado = "";
         internal static YtCancion YtAhora = new YtCancion();
         // por dónde va la canción (se pregunta cada segundo; entre medias, por reloj): para la letra flotante
-        static double ytVa; static int ytVaT; internal static double YtDura; internal static double YtVaPor => ytVa + (YtAhora.Suena ? Math.Min(2500, Math.Max(0, unchecked(Environment.TickCount - ytVaT))) / 1000.0 : 0);
+        static double ytVa; static int ytVaT; internal static double YtDura; internal static double YtVaPor => ytVa + (YtAhora.Suena ? Math.Min(2500, Math.Max(0, unchecked(App.Ahora - ytVaT))) / 1000.0 : 0);
         internal static readonly List<Bajada> Bajando = new List<Bajada>();
         internal static readonly HashSet<string> YtBajadas = new HashSet<string>();
         internal static bool ModoYt => modoYt;
@@ -256,7 +256,7 @@ namespace Exe
                         var d = D.Dic(js.DeserializeObject(s));
                         c.Id = D.Str(D.Get(d, "id")) ?? ""; c.Titulo = D.Str(D.Get(d, "t")) ?? ""; c.Artista = D.Str(D.Get(d, "a")) ?? "";
                         c.Suena = D.Get(d, "s") is bool b && b; c.Foto = D.Str(D.Get(d, "f")) ?? "";
-                        ytVa = Convert.ToDouble(D.Get(d, "c") ?? 0, System.Globalization.CultureInfo.InvariantCulture); ytVaT = Environment.TickCount; YtDura = Convert.ToDouble(D.Get(d, "l") ?? 0, System.Globalization.CultureInfo.InvariantCulture);
+                        ytVa = Convert.ToDouble(D.Get(d, "c") ?? 0, System.Globalization.CultureInfo.InvariantCulture); ytVaT = App.Ahora; YtDura = Convert.ToDouble(D.Get(d, "l") ?? 0, System.Globalization.CultureInfo.InvariantCulture);
                     }
                 }
                 catch { }
@@ -402,7 +402,7 @@ namespace Exe
                 var inf = Info(Actual);
                 if (inf != null && inf.Ok && inf.Bpm > 0 && inf.Conf >= 2.5) return Math.Max(0, (Posicion - inf.GIni) * inf.Bpm / 60.0);
             }
-            return (Environment.TickCount & int.MaxValue) * 110 / 60000.0;
+            return (App.Ahora & int.MaxValue) * 110 / 60000.0;
         }
 
         // ---------- las barras que se mueven (al ritmo si se sabe el BPM de la canción) ----------
@@ -413,7 +413,7 @@ namespace Exe
             g.ScaleTransform(App.K, App.K);
             float w = vis.ClientSize.Width / App.K, h = vis.ClientSize.Height / App.K;
             int n = visAlto.Length; float bw = w / n;
-            double golpe = 0.35 + 0.25 * Math.Sin(Environment.TickCount / 180.0);
+            double golpe = 0.35 + 0.25 * Math.Sin(App.Ahora / 180.0);
             if (sonando && Actual != null)
             {
                 var inf = Info(Actual);

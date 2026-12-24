@@ -92,7 +92,7 @@ namespace Exe
 
         static bool Prueba => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_SENTADO_PRUEBA"));
         static float Dpi => Math.Max(1f, App.DpiBase);
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
 
         public static bool Visible => Ventana != null && !Ventana.IsDisposed && Ventana.Visible;
         public static string Texto => texto;

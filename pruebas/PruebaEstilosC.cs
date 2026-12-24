@@ -25,7 +25,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 string[] skins = { "Sebastian Solace", "Pursuer", "Kasane Teto", "Token", "Tetra" };
                 var pasos = new List<Action>();
@@ -67,7 +67,7 @@ namespace Exe.Pruebas
                 pasos.Add(() => seguro("cambio", () => { p.AplicarSkin("c00lgui"); p.AplicarSkin("Tetra"); p.AplicarSkin("Kasane Teto"); p.AplicarSkin("Sebastian Solace"); }));
                 pasos.Add(() => { });
 
-                int k = 0, t0 = Environment.TickCount;
+                int k = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 400 };
                 reloj.Tick += (s, e) =>
                 {
@@ -75,7 +75,7 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        if (Environment.TickCount - t0 < 1500 || p.Ocupado) return;
+                        if (App.Ahora - t0 < 1500 || p.Ocupado) return;
                         if (k >= pasos.Count) { reloj.Stop(); L("FIN"); Application.Exit(); return; }
                         pasos[k++]();
                     }

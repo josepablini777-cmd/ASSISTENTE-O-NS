@@ -23,7 +23,7 @@ namespace Exe
         const string Cool = PaginaTerminal.Quien, Sea = "SeaDrive"; const int Alto0 = 92;
         /// con quién se está instalando ("" = todavía hay que elegir)
         public static string Elegido { get; private set; } = ""; public static bool Demo { get; private set; } public static int DemoMs = 45000; static int demoDesde; static bool saliendo, sinMusica;
-        static Extension Ex => Extensiones.De("charla"); static double DemoPct => Math.Min(1, unchecked(Environment.TickCount - demoDesde) / (double)DemoMs);
+        static Extension Ex => Extensiones.De("charla"); static double DemoPct => Math.Min(1, unchecked(App.Ahora - demoDesde) / (double)DemoMs);
         static bool Bajando => Demo ? DemoPct < 1 : Extensiones.EnCurso(Ex) || Extensiones.EnCola(Ex); public static bool Hecho => Demo ? Elegido != "" && DemoPct >= 1 : Cerebro.Lista && !Bajando; static double Pct => Demo ? DemoPct : Hecho ? 1 : Cerebro.Pct;
         static string Detalle => Hecho ? "Instalada. Ya podéis hablar." : Demo ? "Demostración: no se baja nada" : Cerebro.Instalando ? Cerebro.Detalle : Bajando ? "En cola, detrás de otra descarga…" : Ex.Error != "" ? Ex.Error : "Parado.";
         static string Gb => (Cerebro.Mb / 1000.0).ToString("0.0") + " GB";
@@ -32,7 +32,7 @@ namespace Exe
         static void Fin() { Elegido = ""; Demo = saliendo = false; }
         public static void VerDemo() { Fin(); Demo = true; }
 
-        MusicaFondo mus; byte[] niv; string nivDe = ""; float nivel; readonly int nace = Environment.TickCount; Bitmap tejido; int patW, patH;
+        MusicaFondo mus; byte[] niv; string nivDe = ""; float nivel; readonly int nace = App.Ahora; Bitmap tejido; int patW, patH;
         public bool Suena => mus != null && mus.Activa;
         public PaginaElegir(int alto) : base(alto, Color.Black, 55, 60)
         {
@@ -46,7 +46,7 @@ namespace Exe
         void Elegir(string n)
         {
             if (Cerebro.Lista && !Demo) { App.Panel?.SkinDesdeBandeja(n); return; }
-            Elegido = n; saliendo = false; if (Demo) demoDesde = Environment.TickCount; else if (!Bajando) Extensiones.Instalar(Ex); Hablar.Seguro(Musica1);
+            Elegido = n; saliendo = false; if (Demo) demoDesde = App.Ahora; else if (!Bajando) Extensiones.Instalar(Ex); Hablar.Seguro(Musica1);
         }
         void Empezar() { saliendo = true; Callar(); if (App.Panel != null && App.Panel.SkinNombre != Elegido) App.Panel.SkinDesdeBandeja(Elegido); }
 
@@ -61,13 +61,13 @@ namespace Exe
         float Volumen()
         {
             if (nivDe != Elegido) { nivDe = Elegido; try { niv = File.ReadAllBytes(App.Ruta(Carpeta + "instalar.niv")); } catch (IOException) { niv = null; } } if (niv == null || niv.Length == 0) return 0.4f;
-            int ms = mus != null && mus.Activa ? (int)mus.Posicion.TotalMilliseconds : unchecked(Environment.TickCount - nace) & int.MaxValue; return niv[ms / 40 % niv.Length] / 255f;
+            int ms = mus != null && mus.Activa ? (int)mus.Posicion.TotalMilliseconds : unchecked(App.Ahora - nace) & int.MaxValue; return niv[ms / 40 % niv.Length] / 255f;
         }
-        protected override void Anima() { Musica1(); if (Elegido == "") { if (unchecked(Environment.TickCount - nace) / 55 % 3 == 0) Invalidate(new Rectangle(0, G.Z(Alto0), ClientSize.Width, ClientSize.Height - G.Z(Alto0))); return; } nivel = App.Aj.Epilepsia ? 0.25f : Math.Max(Volumen(), nivel * 0.78f); Invalidate(); }
+        protected override void Anima() { Musica1(); if (Elegido == "") { if (unchecked(App.Ahora - nace) / 55 % 3 == 0) Invalidate(new Rectangle(0, G.Z(Alto0), ClientSize.Width, ClientSize.Height - G.Z(Alto0))); return; } nivel = App.Aj.Epilepsia ? 0.25f : Math.Max(Volumen(), nivel * 0.78f); Invalidate(); }
 
         // ---------- dibujo ----------
         static readonly StringFormat Ce = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap }, Izq = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
-        static int T => Environment.TickCount & int.MaxValue;
+        static int T => App.Ahora & int.MaxValue;
         protected override void Pinta(Graphics g, Rectangle clip)
         {
             g.Clear(Color.Black); g.ScaleTransform(K, K); g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -89,7 +89,7 @@ namespace Exe
             { g.DrawString(li ? "¿Con quién quieres hablar?" : "¿Con quién lo quieres instalar?", f1, Brushes.White, 20, 12); g.DrawString(li ? "De momento solo hablan estos dos. Al elegir, se pone su skin." : $"Es una IA que se queda en tu PC: {Gb}, una vez y gratis. Elijas a quien elijas se baja lo mismo, y luego puedes hablar con los dos.", f2, gr, new RectangleF(22, 54, W - 44, 22), Izq); }
             // la mitad de c00lgui
             var es = g.Save(); g.SetClip(new RectangleF(0, y, m, h)); PaginaTerminal.Lineas(g, m, H, y); PaginaTerminal.Titulo(g, Cool, 34, y + 26, 40, enc == Cool && !App.Aj.Epilepsia ? 3 : 0);
-            using (var f = PaginaTerminal.Mono(12)) using (var ro = new SolidBrush(PaginaTerminal.Rojo)) { var t = "> terminal roja. antivirus: llorando.\n> te pongo música y te bajo vídeos. 0 €.\n> la empresa multimillonaria: WAAAAA\n> team c00lkidd join today!"; int n = App.Aj.Epilepsia ? t.Length : Math.Min(t.Length, unchecked(Environment.TickCount - nace) / 28); g.DrawString(t.Substring(0, Math.Max(0, n)) + (T / 400 % 2 == 0 ? "_" : ""), f, ro, new RectangleF(38, y + 118, m - 60, 200)); }
+            using (var f = PaginaTerminal.Mono(12)) using (var ro = new SolidBrush(PaginaTerminal.Rojo)) { var t = "> terminal roja. antivirus: llorando.\n> te pongo música y te bajo vídeos. 0 €.\n> la empresa multimillonaria: WAAAAA\n> team c00lkidd join today!"; int n = App.Aj.Epilepsia ? t.Length : Math.Min(t.Length, unchecked(App.Ahora - nace) / 28); g.DrawString(t.Substring(0, Math.Max(0, n)) + (T / 400 % 2 == 0 ? "_" : ""), f, ro, new RectangleF(38, y + 118, m - 60, 200)); }
             BotonE(g, li ? "HABLAR CON C00LGUI" : "INSTALAR CON C00LGUI", new RectangleF(38, H - 78, m - 76, 46), enc == Cool, Color.Black, PaginaTerminal.Rojo, 0); g.Restore(es);
             // la mitad de SeaDrive
             es = g.Save(); g.SetClip(new RectangleF(m, y, m, h)); Patron(g, m, y, m, h); Tapiz(g, Dibujo(@"seadrive\howto\verde.png"), new RectangleF(m, y, m, 56), 0.5f); var lo = Dibujo(@"seadrive\howto\logo.png"); if (lo != null) g.DrawImage(lo, m + 24, y + 11, 121, 33);

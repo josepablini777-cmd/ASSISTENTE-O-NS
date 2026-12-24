@@ -36,17 +36,17 @@ namespace Exe
             Z(480, 13, 60, 30, "", "lupa", () => { if (Cerebro.Pensando) Cerebro.Callar(); else Hablar.Enviar(); }); Z(548, 13, 44, 30, "", "micro", Hablar.PulsarMicro);
             int cx = 612; foreach (var (t, w, a) in new (string, int, Action)[] { ("NUEVA", 84, Hablar.Nuevo), ("MEME", 80, () => { if (!Cerebro.Pensando) _ = Hablar.Decir("Mándame un meme."); }), ("AYUDA", 84, Hablar.Ayuda), ("CERRAR", 100, () => Hide()) }) { Z(cx, 0, w, Cab, t, "menu", a, null); cx += w; }
             Z(860, Pie + 27, 84, 24, "Apuntarme", "osc", Apuntar); Z(168, Pie + 31, 112, 20, "Guardar charla", "guardar", Hablar.AlternarGuardar); Z(290, Pie + 31, 96, 20, "Abrir carpeta", "pie", Apuntes.Abrir); Z(396, Pie + 31, 106, 20, "Respuesta mala", "mala", Hablar.Mala); for (int i = 0; i < 5; i++) { int n = i; Z(16 + i * 27.3f, Pie + 30, 22, 22, "", "red", () => Hablar.Suelta(Redes[n])); }
-            Z(668, 150, 220, 330, "", "sea", () => { contenta = Environment.TickCount + 1500; Hablar.Suelta(App.Azar(App.Skins["SeaDrive"].Clic)); });
+            Z(668, 150, 220, 330, "", "sea", () => { contenta = App.Ahora + 1500; Hablar.Suelta(App.Azar(App.Skins["SeaDrive"].Clic)); });
             Disposed += (s, e) => { foreach (var b in new[] { cab, pie, tejido }) b?.Dispose(); };
         }
         static readonly string[] Redes = { "Compartir. Claro. Como si alguien fuera a leerlo.", "¿Seguirnos? No te lo recomiendo, no vamos a ninguna parte.", "Esa cámara está apagada. Creo.", "El correo lo leo los martes. Los martes que me da la gana.", "Eso era un botón de vídeo. Era." };
-        void Apuntar() { Nombre.Es = nombre.Text; nombre.Text = Nombre.Es; apuntado = Environment.TickCount + 2500; Hablar.Suelta(Nombre.Es == "" ? "Vale, borrado. Ya no sé cómo te llamas. Qué paz." : $"{Nombre.Es}. Apuntado. Prometo no mandarte correo basura. Mucho."); ActiveControl = Texto; }
+        void Apuntar() { Nombre.Es = nombre.Text; nombre.Text = Nombre.Es; apuntado = App.Ahora + 2500; Hablar.Suelta(Nombre.Es == "" ? "Vale, borrado. Ya no sé cómo te llamas. Qué paz." : $"{Nombre.Es}. Apuntado. Prometo no mandarte correo basura. Mucho."); ActiveControl = Texto; }
         public override void AlFinal() => art.AlFinal(); public override void Medir() => art.Medir(); public override bool EnElFinal => art.EnElFinal; public float Altura => art.Total; public void Ir(float y) => art.Ir(y); protected override void Rueda(float d) => art.Mover(d);
         public override void Refrescar() { if (!nombre.Focused && nombre.Text != Nombre.Es) nombre.Text = Nombre.Es; art.Medir(); Invalidate(); }
-        public override void Alegre(int ms) => contenta = Environment.TickCount + ms;
+        public override void Alegre(int ms) => contenta = App.Ahora + ms;
 
         // «haz algo guay»: suelta un banco de peces por toda la página
-        protected override Obedecer.Hecho AlFiesta() { contenta = Environment.TickCount + FiestaMs; return new Obedecer.Hecho { Texto = "Peces sueltos por la página", Nota = "Lo acabas de hacer de verdad: has soltado un banco de peces que cruza toda tu página HowTo durante unos segundos. Son como los dos peces limpiadores que te acompañan. No has tocado nada más del PC." }; }
+        protected override Obedecer.Hecho AlFiesta() { contenta = App.Ahora + FiestaMs; return new Obedecer.Hecho { Texto = "Peces sueltos por la página", Nota = "Lo acabas de hacer de verdad: has soltado un banco de peces que cruza toda tu página HowTo durante unos segundos. Son como los dos peces limpiadores que te acompañan. No has tocado nada más del PC." }; }
         void Peces(Graphics g, float ox, float oy)
         {
             if (!EnFiesta) return; int t = FiestaT; var st = g.Save(); g.TranslateTransform(-ox, -oy); g.SetClip(new RectangleF(3, Cuerpo, W - 6, Pie - 12 - Cuerpo), CombineMode.Intersect); g.InterpolationMode = InterpolationMode.Bilinear;
@@ -62,13 +62,13 @@ namespace Exe
         // la cara: habla mientras escribe y un rato después (según lo largo que sea); parpadea; se alegra
         Image Sea()
         {
-            int t = Environment.TickCount & int.MaxValue; var l = Cerebro.Charla("SeaDrive").LastOrDefault(x => !x.Tuya); var ya = l?.Texto ?? ""; if (ya != dijo) { if (ya != "" && Visible) hablaHasta = Environment.TickCount + Math.Min(4000, 500 + Math.Max(0, ya.Length - (ya.StartsWith(dijo) ? dijo.Length : 0)) * 45); dijo = ya; }
-            bool habla = Environment.TickCount - hablaHasta < 0 && t / 140 % 2 == 0, feliz = Environment.TickCount - contenta < 0; var cara = feliz ? "feliz" : t % 4300 < 160 ? "cerrados" : "normal"; var n = (t / 260 % 4).ToString("00"); return Im($@"barra\{cara}{(habla ? "-habla" : "")}_{n}.png") ?? Im($@"barra\normal_{n}.png");
+            int t = App.Ahora & int.MaxValue; var l = Cerebro.Charla("SeaDrive").LastOrDefault(x => !x.Tuya); var ya = l?.Texto ?? ""; if (ya != dijo) { if (ya != "" && Visible) hablaHasta = App.Ahora + Math.Min(4000, 500 + Math.Max(0, ya.Length - (ya.StartsWith(dijo) ? dijo.Length : 0)) * 45); dijo = ya; }
+            bool habla = App.Ahora - hablaHasta < 0 && t / 140 % 2 == 0, feliz = App.Ahora - contenta < 0; var cara = feliz ? "feliz" : t % 4300 < 160 ? "cerrados" : "normal"; var n = (t / 260 % 4).ToString("00"); return Im($@"barra\{cara}{(habla ? "-habla" : "")}_{n}.png") ?? Im($@"barra\normal_{n}.png");
         }
         int ultima; protected override void Anima()
         {
             Invalidate(new Rectangle(G.Z(622), G.Z(Cuerpo), ClientSize.Width - G.Z(622), G.Z(Pie - 10 - Cuerpo))); Invalidate(new Rectangle(0, G.Z(Cuerpo), G.Z(58), G.Z(Pie - 10 - Cuerpo))); if (Cerebro.Pensando) art.Invalidate(); if (Hablar.Grabando) Invalidate(new Rectangle(G.Z(546), G.Z(10), G.Z(50), G.Z(36)));
-            if (Environment.TickCount - ultima > 1000) { ultima = Environment.TickCount; Invalidate(new Rectangle(G.Z(160), G.Z(Pie), G.Z(500), G.Z(PieH))); }
+            if (App.Ahora - ultima > 1000) { ultima = App.Ahora; Invalidate(new Rectangle(G.Z(160), G.Z(Pie), G.Z(500), G.Z(PieH))); }
         }
 
         // ---------- dibujo ----------
@@ -85,14 +85,14 @@ namespace Exe
         }
         protected override void Pinta(Graphics g, Rectangle clip)
         {
-            if (cab == null) Preparar(); int t = Environment.TickCount & int.MaxValue; g.Clear(Papel);
+            if (cab == null) Preparar(); int t = App.Ahora & int.MaxValue; g.Clear(Papel);
             if (tejido != null) { int dy = (int)(t / 70 % patH); for (int y = G.Z(Cuerpo) - dy; y < G.Z(Pie); y += patH) for (int x = 0; x < ClientSize.Width; x += patW) if (clip.IntersectsWith(new Rectangle(x, y, patW, patH))) g.DrawImageUnscaled(tejido, x, y); }
             var est = g.Save(); g.ScaleTransform(K, K); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias;
             using (var b = new SolidBrush(Crema)) g.FillRectangle(b, ColX - 1, Cuerpo, ColW + 2, Pie - Cuerpo); g.FillRectangle(Brushes.White, ColX - 14, Cuerpo, 14, Pie - Cuerpo); g.FillRectangle(Brushes.White, ColX + ColW, Cuerpo, 15, Pie - Cuerpo); using (var b = new SolidBrush(Rayita)) { g.FillRectangle(b, ColX - 13, Cuerpo, 5, Pie - Cuerpo); g.FillRectangle(b, ColX + ColW + 8, Cuerpo, 5, Pie - Cuerpo); }
             // ella y sus peces
             float suelo = Pie - 26; var s = Sea(); if (s != null)
             {
-                float q = Math.Max(1, (float)Math.Floor(3.4f * K)) / K, sw = s.Width * q, sh = s.Height * q, sx = 778 - sw / 2, salto = Environment.TickCount - contenta < 0 ? (float)Math.Abs(Math.Sin(t / 130.0)) * 8 : 0; var gs = g.Save(); g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(s, sx, suelo - sh - salto, sw, sh); g.Restore(gs);
+                float q = Math.Max(1, (float)Math.Floor(3.4f * K)) / K, sw = s.Width * q, sh = s.Height * q, sx = 778 - sw / 2, salto = App.Ahora - contenta < 0 ? (float)Math.Abs(Math.Sin(t / 130.0)) * 8 : 0; var gs = g.Save(); g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(s, sx, suelo - sh - salto, sw, sh); g.Restore(gs);
                 zonas.First(z => z.Clase == "sea").R = new RectangleF(sx, suelo - sh, sw, sh); g.InterpolationMode = InterpolationMode.HighQualityBicubic; var p1 = Im(@"howto\pez1.png"); var p2 = Im(@"howto\pez2.png"); float b1 = (float)Math.Sin(t / 700.0) * 5, b2 = (float)Math.Sin(t / 850.0 + 2) * 6;
                 if (p1 != null) g.DrawImage(p1, 846 + (float)Math.Sin(t / 1900.0) * 6, suelo - sh * 0.48f + b1, 78, 38); if (p2 != null) g.DrawImage(p2, 640 + (float)Math.Sin(t / 2300.0) * 7, suelo - sh * 0.25f + b2, 81, 42);
             }
@@ -103,7 +103,7 @@ namespace Exe
                 {
                     bool en = z == encima;
                     if (z.Clase == "menu") { if (en) using (var b = new SolidBrush(Color.FromArgb(60, 255, 255, 255))) g.FillRectangle(b, z.R.X + 3, 0, z.R.Width - 5, Cab); using (var b = new SolidBrush(Color.White)) g.DrawString(z.Txt, fm, b, new RectangleF(z.R.X + 2, 0, z.R.Width, Cab), ce); }
-                    else if (z.Clase == "osc") { bool ya = Environment.TickCount - apuntado < 0; Relleno(g, en ? Color.FromArgb(86, 106, 74) : VerdeOsc, z.R, 4); g.DrawString(ya ? "¡Hecho!" : z.Txt, fp, bl, z.R, ce); }
+                    else if (z.Clase == "osc") { bool ya = App.Ahora - apuntado < 0; Relleno(g, en ? Color.FromArgb(86, 106, 74) : VerdeOsc, z.R, 4); g.DrawString(ya ? "¡Hecho!" : z.Txt, fp, bl, z.R, ce); }
                     else if (z.Clase == "guardar" || z.Clase == "pie" || z.Clase == "mala") { float tx = z.R.X; if (z.Clase == "guardar") { var q = new RectangleF(z.R.X + 1, z.R.Y + 3, 12, 12); Relleno(g, Color.White, q, 2); if (Apuntes.Activo) using (var p = new Pen(VerdeOsc, 2.2f)) g.DrawLines(p, new[] { new PointF(q.X + 2.5f, q.Y + 6), new PointF(q.X + 5, q.Y + 9), new PointF(q.X + 10, q.Y + 3) }); tx += 16; } g.DrawString(z.Txt, en ? fs : fp, os, tx, z.R.Y); }
                     else if (z.Clase == "red" && en) using (var p = new Pen(Color.White, 2)) g.DrawEllipse(p, z.R);
 
@@ -155,7 +155,7 @@ namespace Exe
                         if (x.Tuya) { var c = new RectangleF(Mx - 3, y, 35, 35); Relleno(g, Verde, c, 5); using (var fn = G.FntP("Segoe UI", z.N > 99 ? 10 : 15, FontStyle.Bold)) g.DrawString(z.N.ToString(), fn, Brushes.White, new RectangleF(c.X - 6, c.Y, c.Width + 13, c.Height + 1), ce); g.DrawString(x.Texto, ft, ti, new RectangleF(TX, y + 4, An - TX - 26, z.HT + 10)); continue; }
                         foreach (var h in x.Hechos) if (h.Texto != "") { using (var p = new Pen(h.Bien ? ve.Color : Rojo, 2.4f) { StartCap = LineCap.Round, EndCap = LineCap.Round }) if (h.Bien) g.DrawLines(p, new[] { new PointF(Mx + 4, y + 10), new PointF(Mx + 8, y + 14), new PointF(Mx + 15, y + 5) }); else { g.DrawLine(p, Mx + 5, y + 5, Mx + 14, y + 14); g.DrawLine(p, Mx + 14, y + 5, Mx + 5, y + 14); } g.DrawString(h.Texto, fh, h.Bien ? ve : ro, new RectangleF(Mx + 22, y + 1, Ancho - 24, AltoH(g, h))); y += AltoH(g, h); }
                         // «escribiendo»: la barra verde del vídeo
-                        bool vivo = Cerebro.Pensando && z == l[l.Count - 1]; if (x.Texto == "") { if (vivo) using (var b = new SolidBrush(Verde)) g.FillRectangle(b, Mx + 3, y + 3, 26 + (float)(1 + Math.Sin(Environment.TickCount / 260.0)) * 40, 18); continue; }
+                        bool vivo = Cerebro.Pensando && z == l[l.Count - 1]; if (x.Texto == "") { if (vivo) using (var b = new SolidBrush(Verde)) g.FillRectangle(b, Mx + 3, y + 3, 26 + (float)(1 + Math.Sin(App.Ahora / 260.0)) * 40, 18); continue; }
                         if (x.Mal) using (var p = new Pen(Rojo, 4)) { g.DrawLine(p, Mx + 3, y + 5, Mx + 17, y + 17); g.DrawLine(p, Mx + 17, y + 5, Mx + 3, y + 17); }
                         var r = new RectangleF(Mx + (x.Mal ? 28 : 0), y, Ancho - (x.Mal ? 28 : 0), z.HT + 8); g.DrawString(x.Texto, fx, x.Mal ? ro : t2, r);
                         if (vivo) using (var sf = new StringFormat()) { sf.SetMeasurableCharacterRanges(new[] { new CharacterRange(x.Texto.Length - 1, 1) }); var u = g.MeasureCharacterRanges(x.Texto, fx, r, sf)[0].GetBounds(g); if (u.Width > 0) using (var b = new SolidBrush(Verde)) g.FillRectangle(b, u.Right + 2, u.Y + 1, Math.Min(34, An - u.Right - 24), u.Height - 2); }

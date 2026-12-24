@@ -38,8 +38,8 @@ namespace Exe
 
         // ---------- lo que se pidió hace un momento ----------
         static string pedida = ""; static int cuando; public static string Sono { get; private set; } = "";
-        public static string Pedida => pedida != "" && Environment.TickCount - cuando < 600000 ? pedida : "";
-        public static void Apuntar(string que, string sono) { pedida = que; Sono = sono; cuando = Environment.TickCount; }
+        public static string Pedida => pedida != "" && App.Ahora - cuando < 600000 ? pedida : "";
+        public static void Apuntar(string que, string sono) { pedida = que; Sono = sono; cuando = App.Ahora; }
         public static void Olvidar() { pedida = ""; Sono = ""; }
 
         static readonly Regex NoRe = new Regex(@"\bno (?:es |era |quiero |pongas |me pongas )?(?:el|la|los|las|a)\b (?:tema |cancion |musica |version )?(?:de |del )?(?:la |el |los |las )?(\w+)"), CorrigeRe = new Regex(@"^(?:(?:es[ae]|est[ae]) no |no me gusta )?(?:(?:que |pero )?no )?(?:(?:pon|ponme|quiero|digo|era) )?(?:el|la|los|las) de\b"), OtraRe = new Regex(@"\b(?:es[ae]|est[ae]) no\b|\bno (?:es|era) (?:es[ae]|est[ae])\b|equivoca|no me gusta|\botra version");

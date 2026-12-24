@@ -207,7 +207,7 @@ namespace Exe
         static void Di(string t) { if (estado == t) return; estado = t; Ventana?.Invalidate(); }
         static void Paso()
         {
-            var c = Ahora(); int ya = Environment.TickCount;
+            var c = Ahora(); int ya = App.Ahora;
             if (c == null) { if (clave != "") { clave = ""; Olvidar(); } Di("Ahora no suena nada. Pon algo en Música."); Esconder(); return; }
             if (c.Clave != clave) { clave = c.Clave; Olvidar(); desde = ya; actual = c; Di("Suena: " + Nombre(c)); }
             actual = c;
@@ -255,7 +255,7 @@ namespace Exe
         }
         static bool quieta, jugando; public static LetraEstilo Estilo => estilo ??= LeerEstilo();
         /// por dónde va, sin saltitos: YouTube Music lo dice cada segundo y el reproductor a trozos; el reloj del PC rellena y se va corrigiendo poco a poco
-        static double Reloj(Cancion c) { int ya = Environment.TickCount; double dt = Math.Min(1, unchecked(ya - vaT) / 1000.0); vaT = ya; va += c.Suena ? dt : 0; double d = c.Va - va; va = Math.Abs(d) > 0.4 || !c.Suena ? c.Va : va + d * Math.Min(1, dt * 3); return va; }
+        static double Reloj(Cancion c) { int ya = App.Ahora; double dt = Math.Min(1, unchecked(ya - vaT) / 1000.0); vaT = ya; va += c.Suena ? dt : 0; double d = c.Va - va; va = Math.Abs(d) > 0.4 || !c.Suena ? c.Va : va + d * Math.Min(1, dt * 3); return va; }
         public static double Golpes() => PruebaFuente != null ? va * 2 : Musica.Golpes();
         static string Nombre(Cancion c) { var a = Regex.Replace(c.Artista, @"\s+-\s+Topic$", ""); return Limpio(c.Titulo) + (a != "" ? " — " + a : ""); }
         static void Esconder() { if (Ve(capa2)) capa2.Hide(); if (Ve(capa) && !Moviendo) capa.Hide(); vista = int.MinValue; }
@@ -320,14 +320,14 @@ namespace Exe
                 Lienzo(w, h); using (var g = Graphics.FromImage(bm))
                 {
                     g.Clear(Moviendo ? Color.FromArgb(150, 0, 0, 0) : Color.Transparent); if (Moviendo) using (var pe = new Pen(Tema.TC(255), 2)) g.DrawRectangle(pe, 1, 1, w - 2, h - 2);
-                    pintor.Pintar(g, w, h, em, e, ls, n, seg, (Environment.TickCount & 0xFFFFFFF) / 1000.0, Claro());
+                    pintor.Pintar(g, w, h, em, e, ls, n, seg, (App.Ahora & 0xFFFFFFF) / 1000.0, Claro());
                 }
                 Poner(pt);
             }
             /// una frase suelta, en su ventanita
             public void PintarSola(IList<Linea> ls, Trozo z, double seg, int w, int h, float em, int filas, LetraEstilo e)
             {
-                pintor.Sola = true; pintor.Filas = filas; pintor.Lado = z.Lado; pintor.SinSalida = e.Reparto != "lados"; Lienzo(w, h); using (var g = Graphics.FromImage(bm)) { g.Clear(Color.Transparent); pintor.Pintar(g, w, h, em, e, ls, z.Linea, seg, (Environment.TickCount & 0xFFFFFFF) / 1000.0, Claro(), z.Sale, z.Apaga); }
+                pintor.Sola = true; pintor.Filas = filas; pintor.Lado = z.Lado; pintor.SinSalida = e.Reparto != "lados"; Lienzo(w, h); using (var g = Graphics.FromImage(bm)) { g.Clear(Color.Transparent); pintor.Pintar(g, w, h, em, e, ls, z.Linea, seg, (App.Ahora & 0xFFFFFFF) / 1000.0, Claro(), z.Sale, z.Apaga); }
                 Donde = z.Donde; Poner(PruebaFuera ? new Point(z.Donde.X - 9000, z.Donde.Y) : z.Donde);
             }
             public Point Donde;

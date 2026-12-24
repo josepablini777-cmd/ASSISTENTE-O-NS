@@ -77,7 +77,7 @@ namespace Exe
             sacando = true; string ts = null, wav = null;
             try
             {
-                var sal = Path.Combine(ses, momentos.Count + "_" + Environment.TickCount + ".mp4"); double de = 0, dur = 0;
+                var sal = Path.Combine(ses, momentos.Count + "_" + App.Ahora + ".mp4"); double de = 0, dur = 0;
                 bool bien = await Task.Run(() =>
                 {
                     if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(DirMini))).AvailableFreeSpace < 2L << 30) return false;   // disco casi lleno: no se toca
@@ -97,7 +97,7 @@ namespace Exe
         /// no hay juego delante: si lleva así un rato, se acabó la partida
         static void SinJuego(bool ya = false)
         {
-            if (sesion == null || Montando) return; if (sinJuego == 0) sinJuego = Environment.TickCount | 1; if (!ya && unchecked(Environment.TickCount - sinJuego) < EsperaFin || sacando) return;
+            if (sesion == null || Montando) return; if (sinJuego == 0) sinJuego = App.Ahora | 1; if (!ya && unchecked(App.Ahora - sinJuego) < EsperaFin || sacando) return;
             var l = momentos.Where(x => File.Exists(x.Ruta)).ToList(); var ses = sesion; sesion = null; momentos.Clear(); sinJuego = 0; oidoDe = null;
             if (l.Count < MinTrozos || !App.Aj.ClipResumen) { if (l.Count > 0 && App.Aj.ClipResumen) Estado($"Partida tranquila: {(l.Count == 1 ? "solo un momento bueno" : "solo " + l.Count + " momentos buenos")}. No hago resumen.", false, 20000); BorrarSesion(ses); return; }
             _ = Resumir(l, ses, sesJuego);
@@ -142,7 +142,7 @@ namespace Exe
                 g.Add(string.Concat(Enumerable.Range(0, n).Select(i => $"[v{i}][a{i}]")) + $"concat=n={n}:v=1:a=1[v][j]"); int e = n;
                 if (musica != "no")
                 {
-                    if (musica != "" && File.Exists(musica)) a.AddRange(new[] { "-stream_loop", "-1", "-t", N(t), "-i", musica }); else { var w = T(".wav"); Wav(w, Ritmo(t, golpe, Environment.TickCount)); a.AddRange(new[] { "-i", w }); }
+                    if (musica != "" && File.Exists(musica)) a.AddRange(new[] { "-stream_loop", "-1", "-t", N(t), "-i", musica }); else { var w = T(".wav"); Wav(w, Ritmo(t, golpe, App.Ahora)); a.AddRange(new[] { "-i", w }); }
                     // la música se aparta cuando suena el juego
                     g.Add($"[{e++}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.45,apad,atrim=duration={N(t)}[m0];[j]asplit[j1][j2];[m0][j2]sidechaincompress=threshold=0.06:ratio=5:attack=15:release=300[m1];[j1][m1]amix=inputs=2:normalize=0:duration=first[mz]");
                 }

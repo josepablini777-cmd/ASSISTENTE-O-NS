@@ -23,14 +23,14 @@ namespace Exe
 
         // estado que sobrevive al cambio de skin
         static int popMsgs, popClics; static bool popDND;
-        static int pcIni = Environment.TickCount;
+        static int pcIni = App.Ahora;
 
         readonly Dictionary<string, Image> imgs = new Dictionary<string, Image>();
         Image fondo, foto; bool fotoProbada;
         Noti popNoti; int popFx, popBaila, acc;
         MusicaFondo musica = new MusicaFondo(@"skins\tetra\cancion.mp3", 0.5);
 
-        public override void Entrar() { fondo = Img(K.S("FondoImg")); pcIni = Environment.TickCount; }
+        public override void Entrar() { fondo = Img(K.S("FondoImg")); pcIni = App.Ahora; }
         public override void Salir()
         {
             musica.Off(); popBaila = 0;
@@ -193,7 +193,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                double ms = piT0 > 0 ? Environment.TickCount - piT0 : 0;
+                double ms = piT0 > 0 ? App.Ahora - piT0 : 0;
                 g.Clear(Color.Black);
                 if (ms < PiLogo)
                 {
@@ -312,8 +312,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) piT0 = Environment.TickCount;
-                int ms = Environment.TickCount - piT0;
+                if (p == 1) piT0 = App.Ahora;
+                int ms = App.Ahora - piT0;
                 Action<string, int, string, double> una = (clave, cuando, ruta, vol) => { if (ms >= cuando && piHechos.Add(clave)) InSonar(ruta, vol); };
                 una("bios", 150, @"skins\tetra\bios.wav", 0.6);
                 una("inicio", PiBienvenido, @"skins\tetra\inicio.wav", 0.9);
@@ -326,7 +326,7 @@ namespace Exe
                 if (ms > PiFin && P.IPaso < P.ITotal - 2) P.IPaso = P.ITotal - 2;
             };
             P.IntroOverlay(2000, pintar, alTick, msg);
-            P.IDespues = () => { pcIni = Environment.TickCount; IntroTerminar(); Decir(Azar(K.Hola)); };
+            P.IDespues = () => { pcIni = App.Ahora; IntroTerminar(); Decir(Azar(K.Hola)); };
             return true;
         }
 
@@ -454,7 +454,7 @@ namespace Exe
         void Movil(Graphics g)
         {
             g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             int tx = 414, ty = 104, tw = 218, th = 96;
             var ru = RutaRedonda(tx, ty, tw, th, 8);
             var gs = g.Save(); g.SetClip(ru, CombineMode.Intersect);

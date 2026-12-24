@@ -37,7 +37,7 @@ namespace Exe
         {
             if (smT0 == 0) return 0;
             try { if (smAudio != null && smAudio.Position.TotalMilliseconds > 0) return (int)smAudio.Position.TotalMilliseconds; } catch { }
-            return Environment.TickCount - smT0;
+            return App.Ahora - smT0;
         }
 
         void SmLiberar()
@@ -174,7 +174,7 @@ namespace Exe
             {
                 if (p == 1)
                 {
-                    smT0 = Environment.TickCount;
+                    smT0 = App.Ahora;
                     if (App.Sonido)
                         try
                         {

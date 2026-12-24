@@ -45,7 +45,7 @@ namespace Exe
         {
             var u = Cerebro.Charla(Quien).LastOrDefault(x => !x.Tuya)?.Texto ?? ""; if (!App.Aj.Epilepsia && (pensaba && !Cerebro.Pensando || !Cerebro.Pensando && u != dijo)) glitch = 5; pensaba = Cerebro.Pensando; dijo = u;
             if (glitch > 0) { glitch--; Invalidate(new Rectangle(0, 0, G.Z(330), G.Z(Cab))); } if (Cerebro.Pensando) con.Invalidate(); if (Hablar.Grabando) Invalidate(new Rectangle(G.Z(W - 194), G.Z(Pie), G.Z(70), G.Z(44)));
-            int t = Environment.TickCount / 1000; if (t != seg) { seg = t; Invalidate(new Rectangle(0, G.Z(Pie + 56), ClientSize.Width, G.Z(38))); }
+            int t = App.Ahora / 1000; if (t != seg) { seg = t; Invalidate(new Rectangle(0, G.Z(Pie + 56), ClientSize.Width, G.Z(38))); }
         }
         int seg;
         // se «hackea» a sí mismo: llueve código rojo por la terminal y al panel le da su glitch de siempre
@@ -106,7 +106,7 @@ namespace Exe
                 g.Clear(Color.Black); g.ScaleTransform(K, K); g.TextRenderingHint = TextRenderingHint.AntiAlias; Lineas(g, An, Vh, 2); g.TranslateTransform(0, -y0);
                 using (var f = Mono(11.5f)) using (var ap = new SolidBrush(Apagado)) using (var ro = new SolidBrush(Rojo)) using (var bl = new SolidBrush(Color.White)) using (var cl = new SolidBrush(Claro)) using (var am = new SolidBrush(Ambar))
                 {
-                    if (y0 < 90) g.DrawString(Arranque, f, ap, new RectangleF(Mx, 8, Ancho, 200)); int t = Environment.TickCount & int.MaxValue;
+                    if (y0 < 90) g.DrawString(Arranque, f, ap, new RectangleF(Mx, 8, Ancho, 200)); int t = App.Ahora & int.MaxValue;
                     foreach (var z in l)
                     {
                         if (z.Y + z.H < y0 - 10 || z.Y > y0 + Vh) continue; var x = z.L; float y = z.Y; foreach (var h in x.Hechos) if (h.Texto != "") { float a = Alto(g, f, DeH(h)); g.DrawString(DeH(h), f, h.Bien ? cl : am, new RectangleF(Mx, y, Ancho, a + 4)); y += a + 2; }

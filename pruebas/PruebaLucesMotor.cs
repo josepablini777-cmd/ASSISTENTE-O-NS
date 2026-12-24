@@ -19,7 +19,7 @@ namespace Exe.Pruebas
             var parte = Environment.GetEnvironmentVariable("EXE_LUCES_PARTE"); Programa.Iniciar(); App.Aj.LucesActivo = false; var e = Extensiones.De("luces");
             if (parte == "0")
             {
-                int t0 = Environment.TickCount; Ok(!Extensiones.Lista(e), "al principio no está"); bool r = LucesMotor.Instalar().Result; Ok(r && Extensiones.Lista(e), "instalada en " + (Environment.TickCount - t0) / 1000 + " s " + LucesMotor.UltimoError);
+                int t0 = App.Ahora; Ok(!Extensiones.Lista(e), "al principio no está"); bool r = LucesMotor.Instalar().Result; Ok(r && Extensiones.Lista(e), "instalada en " + (App.Ahora - t0) / 1000 + " s " + LucesMotor.UltimoError);
                 var todos = Directory.GetFiles(LucesMotor.Dir, "*", SearchOption.AllDirectories); Ok(todos.All(x => !x.EndsWith(".bin") && !x.EndsWith(".zip")), "sin módulos .bin ni restos; ocupa " + todos.Sum(x => new FileInfo(x).Length) / 1048576 + " MB");
                 var f = Path.Combine(LucesMotor.Dir, "p.json"); int n = LucesMotor.Cerrojo(f); var js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
                 var d = (Dictionary<string, object>)js.DeserializeObject(File.ReadAllText(Path.Combine(LucesMotor.Dir, "defecto.json"))); var c = (Dictionary<string, object>)((Dictionary<string, object>)((Dictionary<string, object>)js.DeserializeObject(File.ReadAllText(f)))["Detectors"])["detectors"];
@@ -31,7 +31,7 @@ namespace Exe.Pruebas
             }
             else if (parte == "1")
             {
-                Luces.DeVerdad = true; int t = Environment.TickCount; var l = Luces.YaBuscado().Result; Ok(!Luces.Buscando, "busca en " + (Environment.TickCount - t) + " ms: " + string.Join(", ", l.Select(x => x.Id + " / " + x.Tipo + " / " + x.Via)));
+                Luces.DeVerdad = true; int t = App.Ahora; var l = Luces.YaBuscado().Result; Ok(!Luces.Buscando, "busca en " + (App.Ahora - t) + " ms: " + string.Join(", ", l.Select(x => x.Id + " / " + x.Tipo + " / " + x.Via)));
                 Thread.Sleep(1500); Ok(!LucesMotor.Vivo && Process.GetProcessesByName("OpenRGB").Length == 0, "con las luces apagadas, después de mirar se cierra");
                 Ok(LucesMotor.Abrir(), "se abre otra vez"); Thread.Sleep(3000); using (var p = Process.GetProcessById(LucesMotor.Pid)) { p.Refresh(); double c0 = p.TotalProcessorTime.TotalMilliseconds; Thread.Sleep(5000); p.Refresh(); Ok(p.MainWindowHandle == IntPtr.Zero, $"sin ventana; {p.PrivateMemorySize64 / 1048576} MB ({p.WorkingSet64 / 1048576} a la vista), {(p.TotalProcessorTime.TotalMilliseconds - c0) / 50:0.0} % de un núcleo"); }
                 LucesMotor.Parar(); Ok(!LucesMotor.Vivo, "se cierra");

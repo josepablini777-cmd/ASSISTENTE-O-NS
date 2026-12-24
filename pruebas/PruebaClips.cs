@@ -24,7 +24,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos;
         static void L(string t) { log.Add(t); Console.WriteLine(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(50); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(50); } return true; }
         static void Foto(Control f, string n) { using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png"), ImageFormat.Png); } }
         static IEnumerable<Button> Bot(Control c) => c.Controls.OfType<Control>().SelectMany(k => (k is Button b ? new[] { b } : new Button[0]).Concat(Bot(k)));
         static Button B(Control c, string t) => Bot(c).FirstOrDefault(b => b.Text.Contains(t));
@@ -70,14 +70,14 @@ namespace Exe.Pruebas
             var aj = App.Aj; var j = new Juego(); j.Show(); aj.ClipSeg = 15; aj.ClipFps = 60; aj.ClipCalidad = "720"; aj.ClipSiempre = false; aj.ClipAbrir = true; aj.ClipActivo = false; aj.ClipMicro = false;
             Ok(await Clips.Guardar() == null && Clips.UltimoAviso.Contains("apagados"), "apagado: lo dice y no guarda nada"); Tarjeta.Quitar();
             Clips.PruebaJugando = true; Clips.PruebaObjetivo = new Objetivo { Hwnd = j.Handle, Tam = j.ClientSize, Nombre = Clips.Limpio(j.Text) };
-            int t0 = Environment.TickCount; Clips.Activar(true);
-            Ok(await Esperar(() => Clips.Grabando, 20000), $"empieza a grabar la ventana en {(Environment.TickCount - t0) / 1000.0:0.0} s, con {Clips.ConQue}  {Clips.Problema}");
+            int t0 = App.Ahora; Clips.Activar(true);
+            Ok(await Esperar(() => Clips.Grabando, 20000), $"empieza a grabar la ventana en {(App.Ahora - t0) / 1000.0:0.0} s, con {Clips.ConQue}  {Clips.Problema}");
             Ok(await Esperar(() => Clips.Segundos > 18.5, 30000), "recuerda más de 15 s"); await Task.Delay(3500);
             Ok(Clips.Segundos < 19.5, $"pero no más de lo necesario: {Clips.Segundos:0.0} s, {Clips.Memoria >> 20} MB");
             var ffs = Process.GetProcessesByName("ffmpeg").Where(x => { try { return x.StartTime > DateTime.Now.AddMinutes(-2); } catch { return false; } }).ToList();
             var c0 = ffs.Sum(x => x.TotalProcessorTime.TotalMilliseconds); var y0 = Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds; await Task.Delay(4000);
             L($"   gasto: ffmpeg {(ffs.Sum(x => { x.Refresh(); return x.TotalProcessorTime.TotalMilliseconds; }) - c0) / 40:0.0} % de un núcleo, {ffs.Sum(x => x.WorkingSet64) >> 20} MB; c00lgui (con el juego de mentira) {(Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds - y0) / 40:0.0} %");
-            t0 = Environment.TickCount; var c = await Clips.Guardar(); L($"   guardado en {Environment.TickCount - t0} ms: {Clips.UltimoAviso}");
+            t0 = App.Ahora; var c = await Clips.Guardar(); L($"   guardado en {App.Ahora - t0} ms: {Clips.UltimoAviso}");
             Ok(c != null && File.Exists(c), "¡clipéalo! guarda el archivo: " + Path.GetFileName(c)); if (c == null) return;
             Ok(Path.GetFileName(c).StartsWith("Juego de prueba 20"), "con el nombre del juego, sin caracteres raros"); if (Tarjeta.Visible) Foto(Tarjeta.Ventana, "1_tarjeta");
             var i = Medio.Info(c); Ok(i.Dur >= 14.9 && i.Dur < 17 && i.W == 1280 && i.H == 720 && i.ACod == "aac", $"dura {i.Dur:0.00} s, {i.W}x{i.H}, {i.Fps:0.0} fps, {i.VCod}+{i.ACod}, {Util.Tam(i.Tam)}");

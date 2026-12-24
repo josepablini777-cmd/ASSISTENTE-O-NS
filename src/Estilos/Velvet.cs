@@ -56,7 +56,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-                int ms = viT0 > 0 ? Environment.TickCount - viT0 : 0;
+                int ms = viT0 > 0 ? App.Ahora - viT0 : 0;
                 g.Clear(C(12, 5, 10));
                 using (var blanco = new SolidBrush(C(222, 218, 226)))
                 {
@@ -139,8 +139,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { viT0 = Environment.TickCount; MusicaOn(); }
-                int ms = Environment.TickCount - viT0;
+                if (p == 1) { viT0 = App.Ahora; MusicaOn(); }
+                int ms = App.Ahora - viT0;
                 foreach (var ev in new[] { Tuple.Create(VRed, "escupe"), Tuple.Create(VBaja, "siseo"), Tuple.Create(VBaja + 900, "latido") })
                     if (ms >= ev.Item1 && viHechos.Add(ev.Item2)) Sonido(ev.Item2);
                 if (ms > VFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -269,7 +269,7 @@ namespace Exe
         }
         void Paso()
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) MusicaOn();
             else musica.Tick();
@@ -429,7 +429,7 @@ namespace Exe
                 var img = a.Actual; var r = a.Rect;
                 double s = Math.Min((double)r.Width / img.Width, (double)r.Height / img.Height), iw = img.Width * s, ih = img.Height * s;
                 double ix = r.X + (r.Width - iw) / 2 + a.OX, iy = r.Y + r.Height - ih + a.OY;
-                double lat = App.Aj.Epilepsia ? 1.0 : 0.8 + 0.2 * Math.Sin(Environment.TickCount / 260.0);
+                double lat = App.Aj.Epilepsia ? 1.0 : 0.8 + 0.2 * Math.Sin(App.Ahora / 260.0);
                 foreach (var oo in D.Arr(K["Ojos"]))
                 {
                     var o = D.Arr(oo); if (o.Length < 3) continue;

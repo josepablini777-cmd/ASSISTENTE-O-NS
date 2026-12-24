@@ -38,7 +38,7 @@ namespace Exe.Pruebas
                 reloj.Tick += (s, e) =>
                 {
                     p.Location = new Point(-5000, 100);
-                    int ahora = Environment.TickCount;
+                    int ahora = App.Ahora;
                     if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
                     if (p.Ocupado || p.IntroActiva) return;
                     if (si >= skins.Count) { L(File.Exists(errores) ? "ERRORES:\n" + File.ReadAllText(errores) : "0 errores internos"); reloj.Stop(); p.Close(); return; }

@@ -98,7 +98,7 @@ namespace Exe
         public readonly Objetivo Que; public readonly Forma Con;
         Process proc; Thread hilo; volatile bool parado; string error = "";
         double ultimo = -1; long sumaPts, ptsAntes = -1; byte[] pat, pmt;
-        public readonly int Empezo = Environment.TickCount;
+        public readonly int Empezo = App.Ahora;
         public bool Vivo => !parado && hilo.IsAlive;
         public int Pid { get { try { return Vivo && !proc.HasExited ? proc.Id : 0; } catch { return 0; } } }
         public string Error => error;

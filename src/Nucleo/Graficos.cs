@@ -130,12 +130,63 @@ namespace Exe
         // Imagen-Cubrir: la imagen llena el rectángulo recortando lo que sobre (ax, ay = 0..1 de dónde se recorta)
         public static void ImagenCubrir(Graphics g, Image img, float x, float y, float w, float h, float ax = 0.5f, float ay = 0.5f)
         {
-            if (img == null) return;
+            if (img == null || Reducida(g, img, null, x, y, w, h, ax, ay)) return;
             float s = Math.Max(w / img.Width, h / img.Height), sw = w / s, sh = h / s;
             g.DrawImage(img, new RectangleF(x, y, w, h), new RectangleF((img.Width - sw) * ax, (img.Height - sh) * ay, sw, sh), GraphicsUnit.Pixel);
         }
         public static void ImagenCubrir(Graphics g, string rel, float x, float y, float w, float h, float ax = 0.5f, float ay = 0.5f)
-        { using (var img = Img(rel)) ImagenCubrir(g, img, x, y, w, h, ax, ay); }
+        {
+            if (string.IsNullOrEmpty(rel) || Reducida(g, null, rel, x, y, w, h, ax, ay)) return;
+            using (var img = Img(rel)) if (img != null) { float s = Math.Max(w / img.Width, h / img.Height), sw = w / s, sh = h / s; g.DrawImage(img, new RectangleF(x, y, w, h), new RectangleF((img.Width - sw) * ax, (img.Height - sh) * ay, sw, sh), GraphicsUnit.Pixel); }
+        }
+
+        // Las fotos de fondo ya reducidas (24/12/2026). Reducir una foto de 1280x720 cuesta unos 20 ms y se hacía en CADA repintado
+        // (y 7 skins además la leían del disco cada vez). La segunda vez que se pide igual, se guarda reducida; luego cuesta menos de 1 ms.
+        // Solo las 6 últimas; los GIF no, porque cambian de cuadro.
+        class Hecha { public WeakReference De; public string Rel; public float X, Y, W, H, Ax, Ay; public Bitmap B; }
+        [ThreadStatic] static List<Hecha> hechas;
+        static bool Reducida(Graphics g, Image img, string rel, float x, float y, float w, float h, float ax, float ay)
+        {
+            float[] m; using (var t = g.Transform) m = t.Elements;
+            if (m[1] != 0 || m[2] != 0 || m[0] <= 0 || m[3] <= 0) return false;   // girada: a la manera de siempre
+            float X = x * m[0] + m[4], Y = y * m[3] + m[5], W = w * m[0], H = h * m[3];
+            int px = (int)Math.Floor(X + 0.001f), py = (int)Math.Floor(Y + 0.001f); float fx = Math.Max(0, X - px), fy = Math.Max(0, Y - py);
+            if (fx < 0.01f) fx = 0; if (fy < 0.01f) fy = 0;
+            int bw = (int)Math.Ceiling(fx + W - 0.01f), bh = (int)Math.Ceiling(fy + H - 0.01f);
+            if (bw < 1 || bh < 1 || bw > 4000 || bh > 4000) return false;
+            bool Igual(float a, float b) => Math.Abs(a - b) < 0.02f;
+            hechas ??= new List<Hecha>();
+            var e = hechas.Find(q => (rel != null ? q.Rel == rel : q.De != null && ReferenceEquals(q.De.Target, img)) && Igual(q.X, fx) && Igual(q.Y, fy) && Igual(q.W, W) && Igual(q.H, H) && q.Ax == ax && q.Ay == ay);
+            if (e == null)
+            {
+                if (img != null && img.RawFormat.Guid == ImageFormat.Gif.Guid) return false;
+                hechas.Insert(0, new Hecha { De = img == null ? null : new WeakReference(img), Rel = rel, X = fx, Y = fy, W = W, H = H, Ax = ax, Ay = ay });
+                while (hechas.Count > 6) { hechas[6].B?.Dispose(); hechas.RemoveAt(6); }
+                return false;
+            }
+            if (hechas[0] != e) { hechas.Remove(e); hechas.Insert(0, e); }
+            if (e.B == null)
+            {
+                var im = img ?? Img(rel); if (im == null) return true;
+                try
+                {
+                    if (im.RawFormat.Guid == ImageFormat.Gif.Guid) return false;
+                    var b = new Bitmap(bw, bh, PixelFormat.Format32bppPArgb);
+                    float s = Math.Max(W / im.Width, H / im.Height), sw = W / s, sh = H / s, ox = (im.Width - sw) * ax, oy = (im.Height - sh) * ay;
+                    using (var gb = Graphics.FromImage(b)) using (var at = new ImageAttributes())
+                    {
+                        gb.InterpolationMode = InterpolationMode.HighQualityBicubic; gb.PixelOffsetMode = PixelOffsetMode.HighQuality; at.SetWrapMode(WrapMode.TileFlipXY);
+                        gb.DrawImage(im, new[] { new PointF(fx, fy), new PointF(fx + W, fy), new PointF(fx, fy + H) }, new RectangleF(ox, oy, sw, sh), GraphicsUnit.Pixel, at);
+                    }
+                    e.B = b;
+                }
+                finally { if (img == null) im.Dispose(); }
+            }
+            var st = g.Save();
+            try { g.ResetTransform(); g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(e.B, new Rectangle(px, py, bw, bh), 0, 0, bw, bh, GraphicsUnit.Pixel); }
+            finally { g.Restore(st); }
+            return true;
+        }
 
         // Dibujar-Cubriendo: la imagen cubre W×H con zoom z alrededor del punto (fx, fy); devuelve escala y posición
         public static (float S, float X, float Y) DibujarCubriendo(Graphics g, Image img, float W, float H, float z = 1f, float fx = 0.5f, float fy = 0.5f)

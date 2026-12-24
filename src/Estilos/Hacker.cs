@@ -22,7 +22,7 @@ namespace Exe
     {
         static readonly Color Rojo = C(255, 0, 0), Oscuro = C(153, 0, 0), Claro = C(255, 102, 102);
         const int Y0 = 84, Y1 = 372;   // la zona de los botones: aquí van la foto y el código
-        public override Disposicion Disp => new Disposicion { Pestanas = new Rectangle(8, 55, 544, 27), Grid = new Point(10, 92), Boton = new Size(174, 62), PasoX = 183, PasoY = 70, Barra = 58 };
+        protected override Disposicion DispNueva => new Disposicion { Pestanas = new Rectangle(8, 55, 544, 27), Grid = new Point(10, 92), Boton = new Size(174, 62), PasoX = 183, PasoY = 70, Barra = 58 };
         public override string Consola => "root@c00lgui:~#";
         public override bool IntroEntera => true;
         public override float MargenBoton => 10;
@@ -236,9 +236,9 @@ end
         }
         public override bool Intro(string msg)
         {
-            const int PA = 170, TD = 2400, FIN = 900; const float CW = 5.3f, CH = 8.4f, AY = 118; var dib = Dibujo(); int t0 = Environment.TickCount, puestas = 0, skins = App.Skins.Count - App.Archivadas.Count, tools = App.Botones.Count;
+            const int PA = 170, TD = 2400, FIN = 900; const float CW = 5.3f, CH = 8.4f, AY = 118; var dib = Dibujo(); int t0 = App.Ahora, puestas = 0, skins = App.Skins.Count - App.Archivadas.Count, tools = App.Botones.Count;
             var l = new[] { ("c00lgui v" + EstaVersion.Num, ""), ("> cargando skins ............ ", skins.ToString()), ("> cargando herramientas ..... ", tools.ToString()), ("> inyectando panel .......... ", "OK"), ("> dibujando c00lkidd ........ ", "") };
-            var hoja = new Bitmap(P.ClientSize.Width, P.ClientSize.Height, PixelFormat.Format32bppPArgb); P.IRecursos.Add(hoja); int t() => Environment.TickCount - t0 - l.Length * PA;
+            var hoja = new Bitmap(P.ClientSize.Width, P.ClientSize.Height, PixelFormat.Format32bppPArgb); P.IRecursos.Add(hoja); int t() => App.Ahora - t0 - l.Length * PA;
             P.IntroOverlay(600, (g, W, H, paso) =>
             {
                 float x0 = (W - Co * CW) / 2; int hasta = Math.Max(0, Math.Min(Co * Fi, (int)((long)Co * Fi * t() / TD)));
@@ -248,7 +248,7 @@ end
                 var st = g.Save(); g.ResetTransform(); g.DrawImageUnscaled(hoja, 0, 0); g.Restore(st); g.TextRenderingHint = TextRenderingHint.AntiAlias;
                 using (var f = FntP("Consolas", 10)) using (var bl = new SolidBrush(Claro)) using (var bb = new SolidBrush(Color.White)) using (var br = new SolidBrush(Rojo)) using (var p = new Pen(Rojo, 3))
                 {
-                    int n = Math.Min(l.Length, 1 + (Environment.TickCount - t0) / PA); float a = g.MeasureString(new string('x', 50), f, 9999, StringFormat.GenericTypographic).Width / 50;
+                    int n = Math.Min(l.Length, 1 + (App.Ahora - t0) / PA); float a = g.MeasureString(new string('x', 50), f, 9999, StringFormat.GenericTypographic).Width / 50;
                     for (int i = 0; i < n; i++) { g.DrawString(l[i].Item1, f, bl, 20, 14 + i * 19, StringFormat.GenericTypographic); g.DrawString(i < 4 ? l[i].Item2 : hasta >= Co * Fi ? "OK" : hasta * 100 / (Co * Fi) + "%", f, i < 4 || hasta >= Co * Fi ? bb : bl, 20 + l[i].Item1.Length * a, 14 + i * 19, StringFormat.GenericTypographic); }
                     if (hasta > 0 && hasta < Co * Fi) g.FillRectangle(br, x0 + hasta % Co * CW, AY + hasta / Co * CH, CW, CH - 1);
                     g.DrawRectangle(p, 1, 1, W - 3, H - 3);

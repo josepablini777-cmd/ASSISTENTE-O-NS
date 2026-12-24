@@ -57,7 +57,7 @@ namespace Exe.Pruebas
                         p.Location = new Point(-5000, 100);
                         foreach (var f in Application.OpenForms.Cast<Form>().ToList()) if (f != p && f.Left > -3000) f.Left = -5000;
                         if (p.AvisoAbierto) { p.Controls.OfType<System.Windows.Forms.Panel>().SelectMany(x => x.Controls.OfType<Button>()).First(x => x.Text.Contains("CONTINUAR")).PerformClick(); return; }
-                        if (Environment.TickCount - espera < 0 || p.Ocupado || p.IntroActiva) return;
+                        if (App.Ahora - espera < 0 || p.Ocupado || p.IntroActiva) return;
                         if (Taller.Trabajando) { if (++esperas > 240) { Ok(false, "el taller no acaba"); paso = 99; } return; }
                         esperas = 0;
                         switch (paso++)
@@ -95,7 +95,7 @@ namespace Exe.Pruebas
                                     L("orden por uso: " + string.Join(" | ", ahora));
                                     Ok(ahora.Count > 1 && ahora[0] == "Excel" && ahora[1] == "Taller", "por uso: Excel primero, luego Taller");
                                     for (int i = 0; i < 5; i++) Usos.Contar(App.Botones.First(b => b.Nombre == "Word"));
-                                    espera = Environment.TickCount + 1600;
+                                    espera = App.Ahora + 1600;
                                     break;
                                 }
                             case 2:
@@ -110,7 +110,7 @@ namespace Exe.Pruebas
                             // ---- 3. ZIP / 7Z y EXTRAER ----
                             case 3:
                                 Ok(Siete.Exe != "" && Siete.DelSistema, "usa el 7-Zip del PC: " + Siete.Exe);
-                                Taller.Mostrar(carpeta); espera = Environment.TickCount + 1000; break;
+                                Taller.Mostrar(carpeta); espera = App.Ahora + 1000; break;
                             case 4:
                                 Ok(Taller.TipoActual == "carpeta" && App.Aj.TalModo == "zip", "una carpeta → modo ZIP / 7Z");
                                 App.Aj.TalZip = "zip"; App.Aj.TalTrozo = 0; Taller.PonerClave("");
@@ -122,7 +122,7 @@ namespace Exe.Pruebas
                                     var z = Path.Combine(Dat, "Fotos de prueba (c00l).zip");
                                     Ok(Taller.FaseActual == "listo" && File.Exists(z), "ZIP creado: " + Path.GetFileName(z));
                                     Foto(Taller.Ventana, "4_taller_zip_hecho");
-                                    Taller.Mostrar(z); espera = Environment.TickCount + 800; break;
+                                    Taller.Mostrar(z); espera = App.Ahora + 800; break;
                                 }
                             case 6:
                                 Ok(Taller.TipoActual == "comprimido" && App.Aj.TalModo == "extraer", "un .zip → modo EXTRAER");
@@ -134,14 +134,14 @@ namespace Exe.Pruebas
                                     var dentro = Path.Combine(carpetaExtraida, "Fotos de prueba", "nota 3.txt");
                                     Ok(Taller.FaseActual == "listo" && File.Exists(dentro) && File.ReadAllText(dentro) == File.ReadAllText(Path.Combine(carpeta, "nota 3.txt")), "EXTRAER: sale igual que el original (con ñ y tildes)");
                                     // 7Z con contraseña
-                                    Taller.Mostrar(carpeta); espera = Environment.TickCount + 800; break;
+                                    Taller.Mostrar(carpeta); espera = App.Ahora + 800; break;
                                 }
                             case 8:
                                 App.Aj.TalZip = "7z"; Taller.ElegirModo("zip"); Taller.PonerClave("gato123"); Taller.Pulsar(); break;
                             case 9:
                                 zip7 = Path.Combine(Dat, "Fotos de prueba (c00l).7z");
                                 Ok(Taller.FaseActual == "listo" && File.Exists(zip7), "7Z con contraseña creado");
-                                Taller.Mostrar(zip7); espera = Environment.TickCount + 800; break;
+                                Taller.Mostrar(zip7); espera = App.Ahora + 800; break;
                             case 10:
                                 Taller.PonerClave(""); Taller.Pulsar(); break;
                             case 11:
@@ -154,7 +154,7 @@ namespace Exe.Pruebas
                             case 13:
                                 Ok(Taller.FaseActual == "listo" && File.Exists(Path.Combine(Dat, "Fotos de prueba (c00l) (2)", "Fotos de prueba", "nota 0.txt")), "contraseña buena: extrae (en otra carpeta, sin pisar la primera)");
                                 // en trozos de 10 MB
-                                Taller.Mostrar(grande); espera = Environment.TickCount + 2500; break;
+                                Taller.Mostrar(grande); espera = App.Ahora + 2500; break;
                             case 14:
                                 L("grande.bin es: " + Taller.TipoActual);
                                 App.Aj.TalZip = "zip"; App.Aj.TalTrozo = 10; Taller.PonerClave(""); Taller.ElegirModo("zip");
@@ -170,7 +170,7 @@ namespace Exe.Pruebas
                                     Taller.Ventana.Hide();
                                     // ---- 4. Descargas con 7-Zip ----
                                     VentanaAjustes.MostrarDescargas();
-                                    espera = Environment.TickCount + 1500; break;
+                                    espera = App.Ahora + 1500; break;
                                 }
                             case 16:
                                 {
@@ -190,14 +190,14 @@ namespace Exe.Pruebas
                                     var grupos = menu.DropDownItems.OfType<ToolStripMenuItem>().ToList();
                                     var todas = grupos.SelectMany(g => g.DropDownItems.OfType<ToolStripMenuItem>()).Select(x => x.Text).ToList();
                                     L($"menú: {grupos.Count} grupos, {todas.Count} skins");
-                                    Ok(grupos.Count >= 5 && todas.Count >= 30, "el menú tiene los grupos y las skins");
+                                    Ok(grupos.Count >= 5 && todas.Count == App.OrdenSkins.Count(n => !App.Archivadas.Contains(n)), "el menú tiene los grupos y las skins");
                                     Ok(!todas.Contains("Kennyoung"), "las archivadas no salen");
-                                    p.SkinDesdeBandeja("Angela"); espera = Environment.TickCount + 1500; break;
+                                    p.SkinDesdeBandeja("Angela"); espera = App.Ahora + 1500; break;
                                 }
                             case 18:
                                 Ok(p.SkinNombre == "Angela", "a la vista: cambia de skin (" + p.SkinNombre + ")");
                                 p.Esconder();
-                                p.SkinDesdeBandeja("SeaDrive"); espera = Environment.TickCount + 1500; break;
+                                p.SkinDesdeBandeja("SeaDrive"); espera = App.Ahora + 1500; break;
                             case 19:
                                 Ok(p.SkinNombre == "SeaDrive" && !p.Escondido && p.Visible, "escondido: pone la skin y enseña el panel");
                                 Bandeja.UltimoGlobo = null;
@@ -206,7 +206,7 @@ namespace Exe.Pruebas
                                 p.Esconder();
                                 Gratis.Avisar("Descarga terminada: prueba.mp4");
                                 Ok(Bandeja.UltimoGlobo == "Descarga terminada: prueba.mp4", "escondido: sale el globo junto al reloj");
-                                p.Reaparecer(); espera = Environment.TickCount + 800; break;
+                                p.Reaparecer(); espera = App.Ahora + 800; break;
                             default:
                                 L(File.Exists(errores) ? "ERRORES:\n" + File.ReadAllText(errores) : "0 errores internos");
                                 L("FALLOS " + fallos);

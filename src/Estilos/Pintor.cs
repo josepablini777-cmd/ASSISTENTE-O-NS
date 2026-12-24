@@ -23,7 +23,7 @@ namespace Exe
         class Voz { public string A, T; public int Ms; }
         class Pr
         {
-            public double Calor = Inicial; public int Paisaje, Terminados, CaraT, CaraHasta, ElemT, Mina, MinaIni, Enfria, Listo, Ciclo, HumorHasta, Ult = Environment.TickCount, DibProx, Borra;
+            public double Calor = Inicial; public int Paisaje, Terminados, CaraT, CaraHasta, ElemT, Mina, MinaIni, Enfria, Listo, Ciclo, HumorHasta, Ult = App.Ahora, DibProx, Borra;
             public string Cara = "feliz", Humor = "feliz"; public bool MinaDicho, Saludado;
             public List<Dib> Dib = new List<Dib>(); public List<string> Hex = new List<string>();
         }
@@ -60,7 +60,7 @@ namespace Exe
         static readonly MusicaFondo musica = new MusicaFondo(@"skins\painter\cancion.mp3", 0.75);
         static System.Windows.Media.MediaPlayer vozMp;
         static int vozHasta;
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
         static Pr Reset() { if (pr == null) pr = new Pr(); return pr; }
         static bool MinaActiva => pr != null && Ahora < pr.Mina;
         static bool VozSuena => Ahora < vozHasta;
@@ -98,7 +98,7 @@ namespace Exe
             {
                 g.Clear(Color.Black);
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = piT0 > 0 ? Environment.TickCount - piT0 : 0;
+                int ms = piT0 > 0 ? App.Ahora - piT0 : 0;
                 using (var fb = FntP("Consolas", 11, FontStyle.Bold))
                 {
                     int fi = 0;
@@ -162,8 +162,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (piT0 == 0) { piT0 = Environment.TickCount; MusicaOn(); Sonido("arranque"); }
-                int ms = Environment.TickCount - piT0;
+                if (piT0 == 0) { piT0 = App.Ahora; MusicaOn(); Sonido("arranque"); }
+                int ms = App.Ahora - piT0;
                 if (ms >= PiAbre && piBandera.Add("abre")) Sonido("blip");
                 if (ms >= PiCara && piBandera.Add("cara")) Reset().Saludado = Hablar("intro", false);
                 foreach (var d in piDib) if (ms >= d.T0 && piBandera.Add("d" + d.N)) Sonido("garabato");

@@ -16,7 +16,7 @@ namespace Exe
         class Sf { public double Existe = 80, Vis = 80; public int Apps, Manos, Gato, NieblaHasta, NieblaDur = 1, NieblaTope = 150, Prox; public bool Avisado; }
         const int Olvido = 2500, CadaNiebla = 6;
         static Sf sf; // sobrevive mientras la skin esté puesta (como $script:sf)
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
         static Sf Reset() { if (sf == null) sf = new Sf { Prox = Ahora + Olvido }; return sf; }
 
         public override void Entrar() { Reset(); }
@@ -40,7 +40,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.SmoothingMode = SmoothingMode.AntiAlias;
-                int ms = fiT0 > 0 ? Environment.TickCount - fiT0 : 0;
+                int ms = fiT0 > 0 ? App.Ahora - fiT0 : 0;
                 g.Clear(C(82, 31, 135));
                 int idx = Math.Min(fotos - 1, (int)Math.Floor(ms * fps / 1000.0));
                 if (idx != fiIdx)
@@ -63,8 +63,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { fiT0 = Environment.TickCount; Sonido("intro"); }
-                int ms = Environment.TickCount - fiT0;
+                if (p == 1) { fiT0 = App.Ahora; Sonido("intro"); }
+                int ms = App.Ahora - fiT0;
                 if (ms > SfFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
                 if (P.IPaso >= P.ITotal - 1) Niebla_(1800, 255);
             };

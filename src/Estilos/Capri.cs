@@ -17,7 +17,7 @@ namespace Exe
         const int SubeApp = 17, BajaDesde = 20000, Sentarse = 45000, Dormir = 120000, THolo = 2400, TBanner = 1700, TToma = 2700, TMente = 2300;
         const double Baja = 0.05;
 
-        double sync; int tomas, ult = Environment.TickCount, holo, bannerT, toma, clics;
+        double sync; int tomas, ult = App.Ahora, holo, bannerT, toma, clics;
         string banner = "", estado = "despierta", hudClave = "";
         bool hayMente; int menteT0, menteNum, menteImg;
         readonly Dictionary<string, Image[]> tiras = new Dictionary<string, Image[]>();
@@ -53,7 +53,7 @@ namespace Exe
             P.IntroOverlay(2000, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 > 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 > 0 ? App.Ahora - t0 : 0;
                 g.Clear(C(6, 4, 10));
                 using (var pg = new Pen(C(30, 255, 30, 110), 1))
                 {
@@ -125,8 +125,8 @@ namespace Exe
                 if (resta < 400) using (var b = new SolidBrush(C((int)(255 * Math.Max(0.0, Math.Min(1.0, 1 - resta / 400.0))), 6, 4, 10))) g.FillRectangle(b, 0, 0, W, H);
             }, (ov, p) =>
             {
-                if (p == 1) t0 = Environment.TickCount;
-                int ms = Environment.TickCount - t0;
+                if (p == 1) t0 = App.Ahora;
+                int ms = App.Ahora - t0;
                 var evs = new[] { (100, "boot", "boot"), (1300, "pulso1", "pulso"), (CiCarga, "teclas", "teclas"), (CiDespierta, "glitch1", "glitch"), (CiToma, "toma", "toma"), (CiTitulo, "holo", "holo"), (CiTitulo, "pulso2", "pulso") };
                 foreach (var ev in evs) if (ms >= ev.Item1 && hecho.Add(ev.Item2)) Sonido(ev.Item3);
                 if (ms >= CiFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;
@@ -149,7 +149,7 @@ namespace Exe
         // vuelve a estar despierta (si dormía o estaba sentada)
         bool Despertar()
         {
-            P.Actores.TryGetValue("C", out var a); ult = Environment.TickCount;
+            P.Actores.TryGetValue("C", out var a); ult = App.Ahora;
             if (estado == "despierta") return false;
             bool dormia = estado == "dormida"; estado = "despierta";
             if (a != null) { a.Base = "main"; if (dormia) { P.ActorPose("C", "wake", 870); Sonido("glitch"); } else P.ActorPose("C", "main", 0); }
@@ -161,7 +161,7 @@ namespace Exe
         {
             bool desperto = Despertar();
             sync = Math.Min(100.0, sync + SubeApp);
-            banner = (b.Nombre ?? "").ToUpper(); bannerT = Environment.TickCount;
+            banner = (b.Nombre ?? "").ToUpper(); bannerT = App.Ahora;
             Sonido("teclas");
             if (sync >= 100) { Toma(); return; }
             if (!desperto) { P.ActorPose("C", "grin", 1200); Decir(linea); }
@@ -172,7 +172,7 @@ namespace Exe
 
         void Toma()
         {
-            sync = 0; tomas++; toma = Environment.TickCount;
+            sync = 0; tomas++; toma = App.Ahora;
             Sonido("toma"); P.ActorPose("C", "glitch", 1300);
             if (!App.Aj.Epilepsia) Sacudidor.Sacudir(10);
             DecirFijo(Azar(K.L("Toma")), "x", 1500);
@@ -182,7 +182,7 @@ namespace Exe
         void Mente()
         {
             if (estado == "dormida") return;
-            hayMente = true; menteT0 = Environment.TickCount; menteNum = Rnd.Next(2, 64); menteImg = Rnd.Next(5);
+            hayMente = true; menteT0 = App.Ahora; menteNum = Rnd.Next(2, 64); menteImg = Rnd.Next(5);
             P.ActorPose("C", "glitch", 700); Sonido("glitch");
             Decir($"[MENTE #{menteNum:00}] {Azar(K.L("Mentes"))}");
             P.InvalidarEscena();
@@ -192,7 +192,7 @@ namespace Exe
             if (Despertar()) return;
             clics++;
             if (clics % 4 == 0) { Mente(); return; }
-            holo = Environment.TickCount;
+            holo = App.Ahora;
             Sonido("holo"); P.ActorPose("C", "grin", 1800);
             Decir(Azar(K.Clic));
             P.InvalidarEscena();
@@ -201,7 +201,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount; P.Actores.TryGetValue("C", out var a);
+            int ahora = App.Ahora; P.Actores.TryGetValue("C", out var a);
             int quieto = ahora - ult;
             if (quieto > BajaDesde && sync > 0) sync = Math.Max(0.0, sync - Baja);
             if (a != null && !P.Ocupado)
@@ -282,7 +282,7 @@ namespace Exe
 
         void Hud(Graphics g, int W, int H)
         {
-            int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
+            int ahora = App.Ahora; g.SmoothingMode = SmoothingMode.AntiAlias;
             Color mag = C(255, 30, 110), ver = C(40, 240, 140);
             // cartel EJECUTANDO » APP
             int qb = ahora - bannerT;

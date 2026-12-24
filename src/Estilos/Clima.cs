@@ -42,7 +42,7 @@ namespace Exe
         static readonly Dictionary<string, string> Nombres = new Dictionary<string, string> { { "sol", "Despejado" }, { "nubes", "Nublado" }, { "lluvia", "Lluvia" }, { "tormenta", "Tormenta" }, { "nieve", "Nieve" }, { "niebla", "Niebla" }, { "vivos", "Cielos vivos" } };
 
         static Wg wg; // sobrevive a los cambios de skin
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
         MusicaFondo musica = new MusicaFondo(@"skins\weathergirl\cancion.mp3", 0.5);
         Image portada;
 
@@ -82,7 +82,7 @@ namespace Exe
         double WiMs()
         {
             if (wiT0 <= 0) return 0;
-            double ms = Environment.TickCount - wiT0;
+            double ms = App.Ahora - wiT0;
             if (wiAudio != null) { try { double pa = wiAudio.Position.TotalMilliseconds; if (pa > 0) ms = pa; } catch { } }
             return ms;
         }
@@ -126,7 +126,7 @@ namespace Exe
             {
                 if (wiSaltar || WiMs() >= wiMs) { WiTerminar(); if (P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1; }
             };
-            wiT0 = Environment.TickCount;
+            wiT0 = App.Ahora;
             if (App.Sonido)
             {
                 try

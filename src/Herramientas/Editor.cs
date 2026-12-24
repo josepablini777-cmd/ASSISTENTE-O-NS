@@ -370,7 +370,7 @@ namespace Exe
             psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8"; psi.EnvironmentVariables["PYTHONUTF8"] = "1";
             var p = Process.Start(psi);
             E.Proc = p; E.TOut = p.StandardOutput.ReadLineAsync(); E.TErr = p.StandardError.ReadLineAsync();
-            E.Trabajo = que; E.Pct = 0.0; E.Dur = dur; E.Fin = fin; E.Errores = new List<string>(); E.Detalle = ""; E.Inicio = Environment.TickCount;
+            E.Trabajo = que; E.Pct = 0.0; E.Dur = dur; E.Fin = fin; E.Errores = new List<string>(); E.Detalle = ""; E.Inicio = App.Ahora;
             BtnExp.Text = "CANCELAR";
             timer.Start(); RepintarEstado();
         }
@@ -466,7 +466,7 @@ namespace Exe
                 if (File.Exists(E.VozSal[0]) && File.Exists(E.VozSal[1]))
                 {
                     cc.Voz = E.VozSal[0]; cc.Mus = E.VozSal[1];
-                    Msg($"voz y música separadas en {Math.Round((Environment.TickCount - E.Inicio) / 1000.0)} s ({cc.Nombre})."); Ir(E.T, E.Tocando);
+                    Msg($"voz y música separadas en {Math.Round((App.Ahora - E.Inicio) / 1000.0)} s ({cc.Nombre})."); Ir(E.T, E.Tocando);
                     Gratis.Avisar("Voz y música separadas.");
                 }
                 else Msg("La IA no ha dejado los archivos de voz y música.", true);
@@ -570,7 +570,7 @@ namespace Exe
                 if (E.T >= tot) Ir(tot, false);
                 else { Sincronizar(false); SeguirCabezal(); RepintarLinea(); RepintarHora(); }
             }
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             bool vivo = V != null && !V.IsDisposed && V.Visible;
             if (vivo && (ahora < E.GlitchHasta || E.GlitchAntes)) V.Invalidate(new Rectangle(0, 0, V.Width, (int)(46 * K)));
             E.GlitchAntes = ahora < E.GlitchHasta;
@@ -1020,8 +1020,8 @@ namespace Exe
                 if (File.Exists(E.Salida))
                 {
                     E.Ultimo = E.Salida;
-                    Msg(string.Format("hecho en {0:0.0} s: {1}  ({2})", (Environment.TickCount - E.Inicio) / 1000.0, Path.GetFileName(E.Salida), Util.Tam(new FileInfo(E.Salida).Length)));
-                    E.GlitchHasta = Environment.TickCount + 700; timer.Start();
+                    Msg(string.Format("hecho en {0:0.0} s: {1}  ({2})", (App.Ahora - E.Inicio) / 1000.0, Path.GetFileName(E.Salida), Util.Tam(new FileInfo(E.Salida).Length)));
+                    E.GlitchHasta = App.Ahora + 700; timer.Start();
                     Gratis.Avisar($"Vídeo exportado: {Path.GetFileName(E.Salida)}");
                 }
                 else Msg("ffmpeg ha terminado pero no ha dejado el archivo.", true);
@@ -1069,7 +1069,7 @@ namespace Exe
                     g.DrawString(E.Trabajo, fe, rojo, 0, 0);
                     string der = "";
                     if (E.Detalle != "") der = E.Detalle;
-                    else if (E.Pct > 0.03) { double p = (Environment.TickCount - E.Inicio) / 1000.0; der = "faltan " + Util.Reloj(Math.Max(0, p / E.Pct - p)); }
+                    else if (E.Pct > 0.03) { double p = (App.Ahora - E.Inicio) / 1000.0; der = "faltan " + Util.Reloj(Math.Max(0, p / E.Pct - p)); }
                     if (der != "") { float wd = g.MeasureString(der, fp).Width; g.DrawString(der, fp, gris, w - wd, 1); }
                     g.FillRectangle(Brushes.Black, 0, 16, w, 13);
                     double pct = Math.Max(0.0, Math.Min(1.0, E.Pct));
@@ -1097,7 +1097,7 @@ namespace Exe
             using (var pen = new Pen(rojo, 2)) g.DrawRectangle(pen, 1, 1, EdiW - 2, EdiH - 2);
             using (var pen = new Pen(Tema.TC(90), 1)) { g.DrawLine(pen, 12, 46, EdiW - 12, 46); g.DrawLine(pen, 12, 682, EdiW - 12, 682); }
             var nombre = "Editor de vídeo"; var txt = nombre; int dx = 0;
-            if (E != null && Environment.TickCount < E.GlitchHasta)
+            if (E != null && App.Ahora < E.GlitchHasta)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
                 for (int n = 0; n < ch.Length; n++) if (App.Rnd.Next(4) == 0) ch[n] = raras[App.Rnd.Next(raras.Length)];
@@ -1143,7 +1143,7 @@ namespace Exe
             {
                 V.Show(); VentanaHerr.AlaVista(V); V.Activate();
                 if (!string.IsNullOrEmpty(ruta)) Anadir(new[] { ruta });
-                E.GlitchHasta = Environment.TickCount + 400; timer.Start(); return;
+                E.GlitchHasta = App.Ahora + 400; timer.Start(); return;
             }
             saliendo = false;
             var f = new Form
@@ -1310,7 +1310,7 @@ namespace Exe
             f.Show();
             EstadoPanel();
             if (!string.IsNullOrEmpty(ruta)) Anadir(new[] { ruta });
-            E.GlitchHasta = Environment.TickCount + 600; timer.Start();
+            E.GlitchHasta = App.Ahora + 600; timer.Start();
         }
         internal static void Esconder()
         {

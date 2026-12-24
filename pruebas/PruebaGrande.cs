@@ -21,7 +21,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos;
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(50); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(50); } return true; }
         static Bitmap Foto(Control f) { var b = new Bitmap(f.Width, f.Height); f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); return b; }
         static void Foto(Control f, string n) { using (var b = Foto(f)) b.Save(Path.Combine(Sal, n + ".jpg"), ImageFormat.Jpeg); }
         static VentanaGrande V => Grande.Ventana;

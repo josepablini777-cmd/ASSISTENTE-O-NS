@@ -52,7 +52,7 @@ namespace Exe
             using (var f = File.Create(t)) { f.Write(d, 0, d.Length); f.Flush(true); } Insistir(() => { if (File.Exists(Diario)) File.Replace(t, Diario, null); else File.Move(t, Diario); });
         }
         /// el antivirus o algo que tarda en cerrarse tiene el archivo cogido un momento: se insiste
-        static void Insistir(Action a, int ms = 12000) { for (int t = Environment.TickCount; ; Thread.Sleep(200)) try { a(); return; } catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && unchecked(Environment.TickCount - t) < ms) { } }
+        static void Insistir(Action a, int ms = 12000) { for (int t = App.Ahora; ; Thread.Sleep(200)) try { a(); return; } catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && unchecked(App.Ahora - t) < ms) { } }
         static void Copiar(string de, string a) { Directory.CreateDirectory(Path.GetDirectoryName(a)); using (var x = File.OpenRead(de)) using (var y = File.Create(a)) { x.CopyTo(y); y.Flush(true); } }
         /// pone «de» en el sitio de «a» de una vez: nunca queda a medio escribir
         static void Mover(string de, string a)
@@ -149,7 +149,7 @@ namespace Exe
                 m.ReleaseMutex();
             }
             var n = Abrir(escondido); if (!puesta) return;
-            for (int t = Environment.TickCount; unchecked(Environment.TickCount - t) < Espera; Thread.Sleep(250)) { if (Leer()?.Estado == "bien") return; if (n == null || n.HasExited) { Thread.Sleep(300); if (Leer()?.Estado == "bien") return; break; } }
+            for (int t = App.Ahora; unchecked(App.Ahora - t) < Espera; Thread.Sleep(250)) { if (Leer()?.Estado == "bien") return; if (n == null || n.HasExited) { Thread.Sleep(300); if (Leer()?.Estado == "bien") return; break; } }
             using (var m = Candado(out bool libre)) { if (!libre) return; try { if (n != null && !n.HasExited) { n.Kill(); n.WaitForExit(5000); } } catch (Exception ex) when (ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception) { } bool va = Deshacer(b, "mal", "la nueva no llegaba a abrirse"); m.ReleaseMutex(); if (!va) return; }
             Abrir(escondido);
         }

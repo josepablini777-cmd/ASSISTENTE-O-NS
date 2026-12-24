@@ -23,7 +23,7 @@ namespace Exe
             new Chica { Id = "Miku", Escena = "miku", Lista = "BakaMiku", Col = Color.FromArgb(50, 200, 200), Cara = "skins\\triplebaka\\cara_miku.png" },
             new Chica { Id = "Teto", Escena = "teto", Lista = "BakaTeto", Col = Color.FromArgb(230, 70, 110), Cara = "skins\\triplebaka\\cara_teto.png" } };
 
-        string escena = "trio"; int t0 = Environment.TickCount, fin = Environment.TickCount + 16000;
+        string escena = "trio"; int t0 = App.Ahora, fin = App.Ahora + 16000;
         readonly HashSet<string> ronda = new HashSet<string>();
         readonly Dictionary<string, int> bakas = new Dictionary<string, int> { { "Miku", 0 }, { "Teto", 0 }, { "Neru", 0 } };
         int triples, triple, reposo, reaccion, baileEn;
@@ -38,7 +38,7 @@ namespace Exe
             if (desde >= 0 && musica.Activa) { musica.Posicion = TimeSpan.FromMilliseconds(desde); if (musica.Reproductor != null) { try { musica.Reproductor.Play(); } catch { } } }
         }
         void MusicaOff() { musica.Off(); }
-        double Ms() { if (musica.Activa) return musica.Posicion.TotalMilliseconds; return Environment.TickCount; }
+        double Ms() { if (musica.Activa) return musica.Posicion.TotalMilliseconds; return App.Ahora; }
 
         // ---- Transicion-Baka (~14,6 s, con la cancion desde el principio) ----
         const int BiFranjas = 1300, BiFicha = 2000, BiFichaCada = 1500, BiSellos = 7200, BiSelloCada = 650, BiFinal = 10200, BiTitulo = 10700, BiFin = 14600;
@@ -58,7 +58,7 @@ namespace Exe
             P.IntroOverlay(420, (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                double ms = biT0 > 0 ? Environment.TickCount - biT0 : 0;
+                double ms = biT0 > 0 ? App.Ahora - biT0 : 0;
                 if (musica.Activa) { try { double pm = musica.Posicion.TotalMilliseconds; if (pm > 0) ms = pm; } catch { } }
                 g.Clear(C(255, 230, 240));
                 double d = (ms / 40.0) % 64;
@@ -145,8 +145,8 @@ namespace Exe
                 if (ms > BiFin - 400) using (var b = new SolidBrush(Color.FromArgb((int)(255 * Math.Max(0.0, Math.Min(1.0, (ms - BiFin + 400) / 400.0))), 255, 255, 255))) g.FillRectangle(b, 0, 0, W, H);
             }, (ov, p) =>
             {
-                if (p == 1) { biT0 = Environment.TickCount; MusicaOn(0); }
-                int ms = Environment.TickCount - biT0;
+                if (p == 1) { biT0 = App.Ahora; MusicaOn(0); }
+                int ms = App.Ahora - biT0;
                 var evs = new[] { (BiFicha, "f0", "pop"), (BiFicha + BiFichaCada, "f1", "pop"), (BiFicha + 2 * BiFichaCada, "f2", "pop"), (BiSellos, "s0", "pop"), (BiSellos + BiSelloCada, "s1", "pop"), (BiSellos + 2 * BiSelloCada, "s2", "pop"), (BiTitulo, "t", "triple") };
                 foreach (var ev in evs) if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item3);
                 if (ms > BiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -165,7 +165,7 @@ namespace Exe
             caras.Clear();
         }
 
-        void Escena(string nombre, int ms) { escena = nombre; t0 = Environment.TickCount; fin = ms > 0 ? t0 + ms : 0; }
+        void Escena(string nombre, int ms) { escena = nombre; t0 = App.Ahora; fin = ms > 0 ? t0 + ms : 0; }
         Image Foto(string esc, int idx)
         {
             string c = esc + "/" + idx;
@@ -185,10 +185,10 @@ namespace Exe
             ronda.Add(ch.Id); bakas[ch.Id]++;
             int n = Escenas[ch.Escena]; Escena(ch.Escena, Math.Max(3000, n * 100) + (n < 25 ? n * 100 : 0));
             Sonido("pop");
-            popTxt = "BAKA!"; popCol = ch.Col; popT0 = Environment.TickCount; popX = 470 + Rnd.Next(0, 160);
+            popTxt = "BAKA!"; popCol = ch.Col; popT0 = App.Ahora; popX = 470 + Rnd.Next(0, 160);
             if (ronda.Count >= 3)
             {
-                int ahora = Environment.TickCount;
+                int ahora = App.Ahora;
                 ronda.Clear(); triples++; baileEn = ahora + 2800; triple = ahora + 2800 + 16000;
                 Escena("senala", 2800);
                 Sonido("triple");
@@ -210,7 +210,7 @@ namespace Exe
 
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (!App.Sonido) MusicaOff();
             else if (!musica.Activa) { if (biT0 == 0) MusicaOn(); }   // durante la intro no empieza antes de tiempo
             else musica.Tick();
@@ -261,7 +261,7 @@ namespace Exe
 
         void Video(Graphics g)
         {
-            int ahora = Environment.TickCount; g.SmoothingMode = SmoothingMode.AntiAlias;
+            int ahora = App.Ahora; g.SmoothingMode = SmoothingMode.AntiAlias;
             int n = Escenas[escena];
             int idx = escena == "trio" && musica.Activa && triple > 0 ? Math.Max(0, (int)Math.Floor((Ms() - 1000) / 100.0)) : (int)Math.Floor((ahora - t0) / 100.0);
             idx = ((idx % n) + n) % n;

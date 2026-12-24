@@ -66,7 +66,7 @@ namespace Exe
         // lanza una skill: la carta, las monedas y los tajos (contra un botón o, si no hay, contra uno al azar)
         void Usar(string clave, Button boton)
         {
-            var s = Skills[clave]; int ahora = Environment.TickCount;
+            var s = Skills[clave]; int ahora = App.Ahora;
             if (clave == "recarga")
             {
                 e.Skill = new Uso { Clave = clave, T0 = ahora }; e.Recarga = ahora + RecargaMs;
@@ -83,7 +83,7 @@ namespace Exe
         // un tajo con explosión sobre un rectángulo (botón) o por todo el panel
         void Tajo(float[] r, bool todo)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             if (todo || r == null) r = new float[] { 14 + Rnd.Next(0, 300), 64 + Rnd.Next(0, 170), 90, 40 };
             float cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2; double an = (Rnd.NextDouble() - 0.5) * 1.6; int lg = 60 + Rnd.Next(0, 50);
             e.Cortes.Add(new Corte { X1 = (float)(cx - Math.Cos(an) * lg), Y1 = (float)(cy - Math.Sin(an) * lg), X2 = (float)(cx + Math.Cos(an) * lg), Y2 = (float)(cy + Math.Sin(an) * lg), T0 = ahora });
@@ -103,7 +103,7 @@ namespace Exe
         public override void ClicActor(string id)
         {
             if (e == null || id != "L" || e.Caido > 0) return;
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             int dmg = 60 + Rnd.Next(0, 101); if (e.Calor > 0) dmg = (int)(dmg * 1.5);
             e.HP = Math.Max(0, e.HP - dmg);
             P.ActorGolpe("L"); Sonido("golpe");
@@ -143,7 +143,7 @@ namespace Exe
         public override void Tick(int dt)
         {
             if (e == null) return;
-            int ahora = Environment.TickCount; bool escena = false, botones = false;
+            int ahora = App.Ahora; bool escena = false, botones = false;
             P.Actores.TryGetValue("L", out var a);
             if (e.Skill != null)
             {
@@ -218,7 +218,7 @@ namespace Exe
         }
         void Efectos(Graphics g)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             foreach (var c in e.Cortes)
             {
                 double q = (ahora - c.T0) / 500.0; if (q < 0 || q > 1) continue;
@@ -240,7 +240,7 @@ namespace Exe
         }
         void Pintar(Graphics g)
         {
-            int ahora = Environment.TickCount; bool seguro = App.Aj.Epilepsia; P.Actores.TryGetValue("L", out var a);
+            int ahora = App.Ahora; bool seguro = App.Aj.Epilepsia; P.Actores.TryGetValue("L", out var a);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float ox = a != null ? a.OX : 0, oy = a != null ? a.OY : 0, cx = CentroX + ox, cy = CentroY + oy;
             // Estrella Tiantui: chispas doradas que suben
@@ -342,8 +342,8 @@ namespace Exe
             liT0 = 0; liHechos.Clear();
             P.IntroOverlay(460, PintarIntro, (ov, p) =>
             {
-                if (p == 1) liT0 = Environment.TickCount;
-                int ms = Environment.TickCount - liT0;
+                if (p == 1) liT0 = App.Ahora;
+                int ms = App.Ahora - liT0;
                 foreach (var ev in new[] { (LiCerca, "tajo"), (LiVideo, "pf"), (LiFicha, "recarga"), (LiFin - 600, "explosion") })
                     if (ms >= ev.Item1 && liHechos.Add(ev.Item1)) Sonido(ev.Item2);
                 if (ms > LiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -354,7 +354,7 @@ namespace Exe
         void PintarIntro(Graphics g, int W, int H, int paso)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-            int ms = liT0 > 0 ? Environment.TickCount - liT0 : 0;
+            int ms = liT0 > 0 ? App.Ahora - liT0 : 0;
             g.Clear(C(6, 4, 4));
             if (ms < LiCerca)
             {

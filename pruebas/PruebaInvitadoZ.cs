@@ -45,7 +45,7 @@ namespace Exe.Pruebas
                         if (paso == 1)
                         {
                             if (p.Ocupado || p.Discutiendo) return;
-                            typeof(VentanaPanel).GetField("dFin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(p, Environment.TickCount - 100000);
+                            typeof(VentanaPanel).GetField("dFin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(p, App.Ahora - 100000);
                             p.IniciarDiscusion();
                             if (p.Inv == null) { if (++intentos > 10) { Ok(false, "no salió ningún invitado"); paso = 9; } return; }
                             paso++; return;

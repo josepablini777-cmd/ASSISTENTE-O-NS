@@ -127,7 +127,7 @@ namespace Exe
                                     {
                                         var b = new byte[1 << 18]; int n, visto = 0;
                                         while ((n = await s.ReadAsync(b, 0, b.Length, quieto.Token).ConfigureAwait(false)) > 0)
-                                        { f.Write(b, 0, n); hay += n; quieto.CancelAfter(40000); if (unchecked(Environment.TickCount - visto) > 200) { visto = Environment.TickCount; va(hay); } }
+                                        { f.Write(b, 0, n); hay += n; quieto.CancelAfter(40000); if (unchecked(App.Ahora - visto) > 200) { visto = App.Ahora; va(hay); } }
                                     }
                                 }
                             }
@@ -207,7 +207,7 @@ namespace Exe
         static async Task InstalarSubs(string modelo)
         {
             int visto = 0;
-            if (!await Subs.Instalar(modelo, (p, t) => { if (unchecked(Environment.TickCount - visto) < 150) return; visto = Environment.TickCount; Enviar("avance", new Dictionary<string, object> { ["pct"] = p, ["txt"] = t }); }))
+            if (!await Subs.Instalar(modelo, (p, t) => { if (unchecked(App.Ahora - visto) < 150) return; visto = App.Ahora; Enviar("avance", new Dictionary<string, object> { ["pct"] = p, ["txt"] = t }); }))
                 throw new Aviso(Subs.UltimoError == "cancelado" ? "cancelado" : "No se ha podido instalar: " + Subs.UltimoError);
         }
 

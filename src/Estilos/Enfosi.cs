@@ -353,7 +353,7 @@ namespace Exe
                 var oj = EImg("ojo.png");
                 if (oj != null) Alfa(g, oj, new Rectangle((int)(ox - sz / 2), (int)(oy - sz / 2), (int)sz, (int)sz), al);
                 var tt = EImg("enphoso_titulo.png");
-                if (tt != null && (Environment.TickCount / 350) % 2 < 1) g.DrawImage(tt, 560, 92, 150, tt.Height * 150f / tt.Width);
+                if (tt != null && (App.Ahora / 350) % 2 < 1) g.DrawImage(tt, 560, 92, 150, tt.Height * 150f / tt.Width);
             }
             if (rojo > 0) using (var b = new SolidBrush(C(Math.Min(200, rojo * 14), 220, 20, 20))) g.FillRectangle(b, 400, 56, W - 400, 218);
             // cartel de oleada

@@ -21,7 +21,7 @@ namespace Exe.Pruebas
         static readonly List<string> log = new List<string>(); static int fallos;
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c()) { if (Environment.TickCount > t) return false; await Task.Delay(40); } return true; }
+        static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(40); } return true; }
         static void Foto(Form f, string n) { f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static Button Bot(Form f, string t) => f.Controls.OfType<Button>().First(b => b.Text.Contains(t));
         static void Clic(Form f, string t) => typeof(Control).GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Bot(f, t), new object[] { EventArgs.Empty });
@@ -81,8 +81,8 @@ namespace Exe.Pruebas
         }
         static async Task Tra()
         {
-            Ok(TraductorMotor.Lista("en") && TraductorMotor.Lista("ja"), "modelos de prueba: inglés y japonés"); L("lector: latino " + LectorOcr.Hay("latino") + ", japonés " + LectorOcr.Hay("ja")); int t = Environment.TickCount; var r = await TraductorMotor.Traducir("en", new[] { "Take this sword. You will need it.", "NEW GAME", "The save file is corrupted." }); L($"primera vez {unchecked(Environment.TickCount - t)} ms: " + string.Join(" | ", r)); Ok(r.Length == 3 && r[0].ToLower().Contains("espada") && r[1] == r[1].ToUpper(), "inglés");
-            t = Environment.TickCount; r = await TraductorMotor.Traducir("ja", new[] { "この剣を持って行け。北の橋は壊れている。", "セーブデータが壊れています。", "新しいゲームを始める", "体力が足りない！" }); L($"japonés {unchecked(Environment.TickCount - t)} ms: " + string.Join(" | ", r)); Ok(r[0].ToLower().Contains("espada"), "japonés");
+            Ok(TraductorMotor.Lista("en") && TraductorMotor.Lista("ja"), "modelos de prueba: inglés y japonés"); L("lector: latino " + LectorOcr.Hay("latino") + ", japonés " + LectorOcr.Hay("ja")); int t = App.Ahora; var r = await TraductorMotor.Traducir("en", new[] { "Take this sword. You will need it.", "NEW GAME", "The save file is corrupted." }); L($"primera vez {unchecked(App.Ahora - t)} ms: " + string.Join(" | ", r)); Ok(r.Length == 3 && r[0].ToLower().Contains("espada") && r[1] == r[1].ToUpper(), "inglés");
+            t = App.Ahora; r = await TraductorMotor.Traducir("ja", new[] { "この剣を持って行け。北の橋は壊れている。", "セーブデータが壊れています。", "新しいゲームを始める", "体力が足りない！" }); L($"japonés {unchecked(App.Ahora - t)} ms: " + string.Join(" | ", r)); Ok(r[0].ToLower().Contains("espada"), "japonés");
             foreach (var (w, h) in new[] { (1920, 1080), (1280, 720) })
             {
                 Traductor.PruebaFoto = () => Juego(w, h); var ta = Traductor.Ya(); Ok(Traductor.Vista != null, "la vista sale al momento"); await ta; var v = Traductor.Vista; L($"{w}x{h}: " + Traductor.Ultimo); if (v?.Trozos == null) { Ok(false, "sin textos"); continue; }

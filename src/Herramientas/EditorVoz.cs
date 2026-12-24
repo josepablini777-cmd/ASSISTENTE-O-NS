@@ -68,7 +68,7 @@ namespace Exe
                         p.OutputDataReceived += (s, e) =>
                         {
                             var m = Regex.Match(e.Data ?? "", @"^out_time_(?:us|ms)=(\d+)"); if (!m.Success) return;
-                            if (unchecked(Environment.TickCount - visto) < 200) return; visto = Environment.TickCount;
+                            if (unchecked(App.Ahora - visto) < 200) return; visto = App.Ahora;
                             Enviar("procesado", new Dictionary<string, object> { ["clave"] = clave, ["pct"] = Math.Min(0.99, double.Parse(m.Groups[1].Value, Inv) / 1e6 / dur) });
                         };
                         p.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (err) err.Add(e.Data); };

@@ -44,7 +44,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var pasos = new List<(string n, Action a, int ms)>();
                 void S(string n, int ms, Action a) => pasos.Add((n, a, ms));
@@ -123,7 +123,7 @@ namespace Exe.Pruebas
                 S("dune comer", 300, () => { p.Es.ClicActor("main"); p.Es.AlAbrirApp(Boton(), "Abre."); p.Es.Idle(10); });
                 S("dune comer shot", 500, () => Shot("dune_comer"));
 
-                int idx = 0, espera = 0, t0 = Environment.TickCount;
+                int idx = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
@@ -131,13 +131,13 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
                         if (idx >= pasos.Count) { reloj.Stop(); p.Close(); return; }
                         var paso = pasos[idx++];
                         try { paso.a(); } catch (Exception ex) { L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
                         L("paso " + paso.n);
-                        espera = Environment.TickCount + paso.ms;
+                        espera = App.Ahora + paso.ms;
                     }
                     catch (Exception ex) { L("ERROR prueba: " + ex); reloj.Stop(); p.Close(); }
                 };

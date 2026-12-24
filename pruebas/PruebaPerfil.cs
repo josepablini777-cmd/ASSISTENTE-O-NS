@@ -20,7 +20,7 @@ namespace Exe.Pruebas
         static int fallos; static string dir;
         static readonly object candado = new object();
         static void Ok(bool ok, string t) { lock (candado) { if (!ok) fallos++; File.AppendAllText(Path.Combine(dir, "perfil.txt"), (ok ? "OK    " : "FALLO ") + t + "\r\n"); } }
-        static async Task<bool> Esperar(Func<bool> f, int ms = 8000) { int t = Environment.TickCount; while (!f()) { if (Environment.TickCount - t > ms) return false; await Task.Delay(30); } return true; }
+        static async Task<bool> Esperar(Func<bool> f, int ms = 8000) { int t = App.Ahora; while (!f()) { if (App.Ahora - t > ms) return false; await Task.Delay(30); } return true; }
         static IEnumerable<Control> Todos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Todos(x)));
         static void Foto(Form f, string n) { using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, f.Size)); b.Save(Path.Combine(dir, n + ".png")); } }
 
@@ -52,7 +52,7 @@ namespace Exe.Pruebas
                             else if (op == 4) pongs++;
                             else
                             {
-                                var x = D.Dic(new JavaScriptSerializer().DeserializeObject(j)); var ar = D.Dic(D.Get(x, "args")); var p = new Puesto { Ms = Environment.TickCount, A = D.Dic(D.Get(ar, "activity")) }; lock (l) l.Add(p);
+                                var x = D.Dic(new JavaScriptSerializer().DeserializeObject(j)); var ar = D.Dic(D.Get(x, "args")); var p = new Puesto { Ms = App.Ahora, A = D.Dic(D.Get(ar, "activity")) }; lock (l) l.Add(p);
                                 Ok(D.Str(D.Get(x, "cmd")) == "SET_ACTIVITY" && D.Int(D.Get(ar, "pid")) == System.Diagnostics.Process.GetCurrentProcess().Id && !string.IsNullOrEmpty(D.Str(D.Get(x, "nonce"))), "mensaje bien hecho: " + j);
                                 if (viejo && p.A.ContainsKey("status_display_type")) Manda(s, 1, "{\"cmd\":\"SET_ACTIVITY\",\"evt\":\"ERROR\",\"data\":{\"code\":4000,\"message\":\"a proposito\"}}");
                                 else Manda(s, 1, "{\"cmd\":\"SET_ACTIVITY\",\"evt\":null,\"data\":{}}");

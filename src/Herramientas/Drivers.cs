@@ -102,7 +102,7 @@ namespace Exe
             Ventana = f;
             Herramientas.Registrar(f);
             anim = new Timer { Interval = 90 };
-            anim.Tick += (s, e) => { if (bInstalar != null) { bool ver = !mirandoWu && WuListo && Wu.Count > 0; if (bInstalar.Visible != ver) bInstalar.Visible = ver; var t = instalando ? "INSTALANDO…" : Environment.TickCount < confirmar ? "¿SEGURO? OTRO CLIC" : "INSTALAR TODO"; if (bInstalar.Text != t) bInstalar.Text = t; } if (mirandoComp || mirandoWu) { giro++; Ventana?.Invalidate(new Rectangle(0, (int)(46 * App.K), Ventana.Width, (int)(46 * App.K))); lista?.Invalidate(); } };
+            anim.Tick += (s, e) => { if (bInstalar != null) { bool ver = !mirandoWu && WuListo && Wu.Count > 0; if (bInstalar.Visible != ver) bInstalar.Visible = ver; var t = instalando ? "INSTALANDO…" : App.Ahora < confirmar ? "¿SEGURO? OTRO CLIC" : "INSTALAR TODO"; if (bInstalar.Text != t) bInstalar.Text = t; } if (mirandoComp || mirandoWu) { giro++; Ventana?.Invalidate(new Rectangle(0, (int)(46 * App.K), Ventana.Width, (int)(46 * App.K))); lista?.Invalidate(); } };
             anim.Start();
             f.Show();
             if (!CompListo && !WuListo && !mirandoComp && !mirandoWu) Mirar();
@@ -113,7 +113,7 @@ namespace Exe
         {
             try { anim?.Stop(); anim?.Dispose(); } catch (Exception ex) { App.Log("drivers cerrar", ex); }
             anim = null;
-            if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch (Exception ex) { App.Log("drivers cerrar", ex); } }
+            if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; var v = Ventana; try { v.Close(); v.Dispose(); } catch (Exception ex) { App.Log("drivers cerrar", ex); } }
             Ventana = null;
         }
 
@@ -137,7 +137,7 @@ namespace Exe
         static async void Instalar()
         {
             if (instalando) return;
-            if (Environment.TickCount >= confirmar) { confirmar = Environment.TickCount + 4000; estado = "Vas a instalar " + Wu.Count + (Wu.Count == 1 ? " actualización" : " actualizaciones") + ". Pulsa otra vez para confirmar."; Ventana?.Invalidate(); return; }
+            if (App.Ahora >= confirmar) { confirmar = App.Ahora + 4000; estado = "Vas a instalar " + Wu.Count + (Wu.Count == 1 ? " actualización" : " actualizaciones") + ". Pulsa otra vez para confirmar."; Ventana?.Invalidate(); return; }
             confirmar = 0; instalando = true; estado = "Instalando… (Windows te pedirá permiso; puede tardar un buen rato)"; Ventana?.Invalidate();
             try
             {

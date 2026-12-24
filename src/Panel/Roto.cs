@@ -12,8 +12,8 @@ namespace Exe
         /// Como mucho una vez cada 15 s, para que un fallo que se repite en cada tick no llene el bocadillo.
         public void AlgoRoto()
         {
-            if (IsDisposed || IntroActiva || Environment.TickCount - rotoUltimo < 15000) return;
-            rotoUltimo = Environment.TickCount;
+            if (IsDisposed || IntroActiva || App.Ahora - rotoUltimo < 15000) return;
+            rotoUltimo = App.Ahora;
             try { Es?.AlRomperse(); } catch (Exception ex) { App.Log("AlRomperse", ex); }
         }
     }

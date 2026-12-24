@@ -92,7 +92,7 @@ namespace Exe
         public static bool Sonando => sonando || ytSuena;   // ¿está sonando música tuya o YouTube Music? (las skins callan la suya)
         internal static Form Ventana => v;
         internal static Ajustes Aj => App.Aj;
-        static int Ahora => Environment.TickCount;
+        static int Ahora => App.Ahora;
         static void GuardarAj() { try { Aj.Guardar(); } catch { } }
 
         static string CarpetaMusica()

@@ -168,7 +168,7 @@ namespace Exe
         static void Glitch(int ms = 500)
         {
             if (App.Aj.Epilepsia || dsc == null) return;
-            dsc.GlitchHasta = Environment.TickCount + ms;
+            dsc.GlitchHasta = App.Ahora + ms;
             Arrancar(); timer.Start();
         }
         // el personaje del panel comenta la descarga (si no hay una intro o un glitch en marcha)
@@ -201,7 +201,7 @@ namespace Exe
         {
             var req = (HttpWebRequest)WebRequest.Create(url);
             req.UserAgent = "c00lgui-downloader"; req.AllowAutoRedirect = true;
-            http = new Http { T = Task.Run(() => req.GetResponseAsync()), Destino = destino, Ult = Environment.TickCount };
+            http = new Http { T = Task.Run(() => req.GetResponseAsync()), Destino = destino, Ult = App.Ahora };
         }
         static void HttpCerrar()
         {
@@ -219,7 +219,7 @@ namespace Exe
                 {
                     if (!h.T.IsCompleted)
                     {
-                        if (Environment.TickCount - h.Ult > 30000) { h.Error = "GitHub no responde."; return true; }
+                        if (App.Ahora - h.Ult > 30000) { h.Error = "GitHub no responde."; return true; }
                         return false;
                     }
                     if (h.T.IsFaulted) { h.Error = (h.T.Exception.InnerException ?? h.T.Exception).Message; return true; }
@@ -232,7 +232,7 @@ namespace Exe
                         while ((n = s.Read(buf, 0, buf.Length)) > 0) { f.Write(buf, 0, n); Interlocked.Add(ref h.Got, n); }
                         f.Flush();
                     });
-                    h.Ult = Environment.TickCount;
+                    h.Ult = App.Ahora;
                 }
                 if (h.Copia.IsCompleted)
                 {
@@ -242,8 +242,8 @@ namespace Exe
                 }
                 // Ult = la última vez que llegó algo (se guarda junto a lo que se llevaba)
                 long got = Interlocked.Read(ref h.Got);
-                if (got != ultGot) { ultGot = got; h.Ult = Environment.TickCount; }
-                if (Environment.TickCount - h.Ult > 30000) { h.Error = "La descarga se ha quedado parada."; HttpCerrar(); return true; }
+                if (got != ultGot) { ultGot = got; h.Ult = App.Ahora; }
+                if (App.Ahora - h.Ult > 30000) { h.Error = "La descarga se ha quedado parada."; HttpCerrar(); return true; }
             }
             catch (Exception ex) { h.Error = ex.Message; HttpCerrar(); return true; }
             return false;
@@ -289,7 +289,7 @@ namespace Exe
             var d = dsc; Borrar(d.Tmp);
             if (++intento >= 3) return false;
             Log($"[{d.Pz.Nombre}] {porque} Lo intento otra vez...", "gris");
-            esperaHasta = Environment.TickCount + 2000 * intento; d.Paso = "esperar"; return true;
+            esperaHasta = App.Ahora + 2000 * intento; d.Paso = "esperar"; return true;
         }
         static void PedirSumas()
         {
@@ -350,7 +350,7 @@ namespace Exe
             switch (d.Paso)
             {
                 case "esperar":
-                    if (unchecked(Environment.TickCount - esperaHasta) >= 0) PedirSumas();
+                    if (unchecked(App.Ahora - esperaHasta) >= 0) PedirSumas();
                     return;
                 case "sumas":
                 {
@@ -363,7 +363,7 @@ namespace Exe
                     if (!m.Success) { Fallo($"La huella de {pz.Nombre} no tiene el formato esperado."); return; }
                     d.Huella = m.Groups[1].Value.ToLowerInvariant();
                     d.Tmp = Path.Combine(MotorDir, "_" + pz.Nombre + (pz.Zip ? ".zip" : ".exe"));
-                    d.Paso = "bajar"; d.VelT = Environment.TickCount; d.VelB = 0;
+                    d.Paso = "bajar"; d.VelT = App.Ahora; d.VelB = 0;
                     Log($"[{pz.Nombre}] descargando...");
                     ultGot = -1; HttpEmpezar(pz.Url, d.Tmp);
                     break;
@@ -373,7 +373,7 @@ namespace Exe
                     bool fin = HttpTick();
                     var h = http; long got = Interlocked.Read(ref h.Got);
                     d.Got = got; d.Tot = h.Total; if (h.Total > 0) d.Pct = Math.Min(1.0, (double)got / h.Total);
-                    int ahora = Environment.TickCount;
+                    int ahora = App.Ahora;
                     if (ahora - d.VelT >= 1000)
                     {
                         d.Vel = (got - d.VelB) * 1000.0 / (ahora - d.VelT); d.VelT = ahora; d.VelB = got;
@@ -673,7 +673,7 @@ namespace Exe
             if (d.Trabajo == "instalar") TickInstalar();
             else if (d.Trabajo != null && d.Proc != null) { if (Leer()) { if (d.Trabajo == "spotify") SpProcesoFin(); else FinProceso(); } }
             else if (d.Trabajo == "spotify") SpTick();
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             bool vivo = vDsc != null && !vDsc.IsDisposed && vDsc.Visible;
             if (vivo)
             {
@@ -717,7 +717,7 @@ namespace Exe
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var wc = new WebClient { Encoding = Encoding.UTF8 };
             wc.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36");
-            d.SpWc = wc; d.SpT0 = Environment.TickCount;
+            d.SpWc = wc; d.SpT0 = App.Ahora;
             var url = $"https://open.spotify.com/embed/{tipo}/{id}";
             d.SpPedido = Task.Run(() => wc.DownloadStringTaskAsync(url)); // en otro hilo: el DNS y el proxy congelaban la ventana
             var que = tipo == "playlist" ? "la playlist" : tipo == "album" ? "el álbum" : "la canción";
@@ -775,7 +775,7 @@ namespace Exe
                 case "lista":
                     if (!d.SpPedido.IsCompleted)
                     {
-                        if (Environment.TickCount - d.SpT0 > 30000) { try { d.SpWc.CancelAsync(); } catch { } Fallo("Spotify no responde."); }
+                        if (App.Ahora - d.SpT0 > 30000) { try { d.SpWc.CancelAsync(); } catch { } Fallo("Spotify no responde."); }
                         return;
                     }
                     if (d.SpPedido.IsFaulted) { Fallo("No se pudo leer Spotify: " + (d.SpPedido.Exception.InnerException ?? d.SpPedido.Exception).Message); return; }
@@ -784,7 +784,7 @@ namespace Exe
                     try { d.SpWc.Dispose(); } catch { }
                     d.SpI = 0; d.SpPaso = "siguiente"; SpRefrescarLista();
                     break;
-                case "pausa": if (Environment.TickCount - d.SpHasta >= 0) d.SpPaso = "siguiente"; break;
+                case "pausa": if (App.Ahora - d.SpHasta >= 0) d.SpPaso = "siguiente"; break;
                 case "siguiente": SpSiguiente(); break;
             }
         }
@@ -867,7 +867,7 @@ namespace Exe
         static void SpPausa()
         {
             var d = dsc;
-            d.SpI++; d.SpPaso = "pausa"; d.SpHasta = Environment.TickCount + App.Rnd.Next(1500, 3000);
+            d.SpI++; d.SpPaso = "pausa"; d.SpHasta = App.Ahora + App.Rnd.Next(1500, 3000);
             SpRefrescarLista(); InvalidarBarra();
         }
         static void SpTerminar(bool cancelado)
@@ -1191,7 +1191,7 @@ namespace Exe
             // título: el nombre del personaje con glitch (letras que cambian y capas desplazadas)
             var d = dsc;
             var nombre = "Descargar vídeos"; var txt = nombre; int dx = 0;
-            if (d != null && Environment.TickCount - d.GlitchHasta < 0)
+            if (d != null && App.Ahora - d.GlitchHasta < 0)
             {
                 var ch = txt.ToCharArray(); const string raras = "#@$%01!?/\\";
                 for (int i = 0; i < ch.Length; i++) if (App.Rnd.Next(4) == 0) ch[i] = raras[App.Rnd.Next(raras.Length)];
@@ -1280,7 +1280,7 @@ namespace Exe
                 {
                     // sin porcentaje (conectando, uniendo, convirtiendo): rayas que avanzan despacio
                     g.SetClip(new RectangleF(0, y, w, h));
-                    float desp = (float)((Environment.TickCount & int.MaxValue) / 40 % 24);
+                    float desp = (float)((App.Ahora & int.MaxValue) / 40 % 24);
                     using (var raya = new SolidBrush(Tema.TC(120)))
                         for (int x = -24; x < w + 24; x += 24)
                             g.FillPolygon(raya, new[] { new PointF(x + desp, y), new PointF(x + desp + 12, y), new PointF(x + desp + 12 - h, y + h), new PointF(x + desp - h, y + h) });

@@ -58,7 +58,7 @@ namespace Exe
                     var g = ev.Graphics; float W = caja.Width, h = 4 * App.K, Y = caja.Height - h;
                     using (var b = new SolidBrush(Tema.Subir(Tema.F, 60))) g.FillRectangle(b, 0, Y, W, h);
                     // sin saber cuánto falta: un trozo que va y viene
-                    double t = (Environment.TickCount & 0x7fffffff) % 2400 / 1200.0; if (t > 1) t = 2 - t;
+                    double t = (App.Ahora & 0x7fffffff) % 2400 / 1200.0; if (t > 1) t = 2 - t;
                     using (var b = new SolidBrush(Tema.TC(255))) if (k.Pct >= 0) g.FillRectangle(b, 0, Y, (float)(W * k.Pct), h); else g.FillRectangle(b, (float)(W * 0.75 * t), Y, W * 0.25f, h);
                 });
                 lista.Controls.Add(caja); fichas.Add(k); y += FichaH + 6;
@@ -119,7 +119,7 @@ namespace Exe
                 Cambiar(k.Hacer, hacer); k.Hacer.Visible = hacer != "";
                 HBoton.Marcar(k.Hacer, !curso && !cola && !lista);
                 k.Quitar.Visible = propia && !curso && !cola;
-                if (k.ConfirmarHasta != 0 && unchecked(Environment.TickCount - k.ConfirmarHasta) > 0) { k.ConfirmarHasta = 0; }
+                if (k.ConfirmarHasta != 0 && unchecked(App.Ahora - k.ConfirmarHasta) > 0) { k.ConfirmarHasta = 0; }
                 Cambiar(k.Quitar, k.ConfirmarHasta != 0 ? "Pulsa otra vez" : "Borrar");
                 double pct = curso ? Extensiones.Avance(e) : -2;
                 if (pct != k.Pct || curso) { k.Pct = pct; k.Caja.Invalidate(new Rectangle(0, k.Caja.Height - (int)(4 * App.K) - 1, k.Caja.Width, (int)(4 * App.K) + 2)); }
@@ -148,7 +148,7 @@ namespace Exe
             var uso = Extensiones.EnUso(k.E); if (uso != null) { Aviso($"Ahora no se puede borrar: {uso}."); return; }
             if (k.ConfirmarHasta == 0)
             {
-                k.ConfirmarHasta = Environment.TickCount + 4000;
+                k.ConfirmarHasta = App.Ahora + 4000;
                 Aviso(k.E.Clave == "motor" ? "Borra solo lo del panel. Sin motor no se pueden bajar vídeos." : k.E.Clave == "torrent" ? "Se pararán los torrents que estén bajando." : "Lo puedes volver a bajar cuando quieras.");
                 DesRefrescar(); return;
             }

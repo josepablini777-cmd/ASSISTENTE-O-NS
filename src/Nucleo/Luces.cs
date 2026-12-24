@@ -65,9 +65,9 @@ namespace Exe
         /// nada de parpadeos. Si la persona las tiene apagadas (negro), no se encienden
         public static void Reaccion(Color c, int ms = 2500)
         {
-            var a = App.Aj; var s = Suyo; if (!a.LucesActivo || !a.LucesReacciona || a.Epilepsia || s.A != 0 && s.R + s.G + s.B == 0 || toqueEra != 0 && unchecked(Environment.TickCount - toqueEra) < 10000) return;
+            var a = App.Aj; var s = Suyo; if (!a.LucesActivo || !a.LucesReacciona || a.Epilepsia || s.A != 0 && s.R + s.G + s.B == 0 || toqueEra != 0 && unchecked(App.Ahora - toqueEra) < 10000) return;
             if (s.A != 0 && Math.Abs(s.R - c.R) + Math.Abs(s.G - c.G) + Math.Abs(s.B - c.B) < 160) c = s.R + s.G + s.B > 600 ? Color.FromArgb(0, 80, 255) : Color.White;   // se parece al que ya hay: no se notaría
-            toqueEra = Environment.TickCount | 1; toque = c; Aplicar(); toqueFin?.Dispose(); toqueFin = new System.Threading.Timer(_ => { toque = null; try { var p = App.Panel; if (p != null && !p.IsDisposed && p.IsHandleCreated) p.BeginInvoke((Action)(() => Aplicar())); else Aplicar(); } catch (InvalidOperationException) { } }, null, ms, Timeout.Infinite);
+            toqueEra = App.Ahora | 1; toque = c; Aplicar(); toqueFin?.Dispose(); toqueFin = new System.Threading.Timer(_ => { toque = null; try { var p = App.Panel; if (p != null && !p.IsDisposed && p.IsHandleCreated) p.BeginInvoke((Action)(() => Aplicar())); else Aplicar(); } catch (InvalidOperationException) { } }, null, ms, Timeout.Infinite);
         }
         static Color Suyo => App.Aj.LucesModo == "arco" ? ElArco : App.Aj.LucesModo == "fijo" ? DeHexa(App.Aj.LucesColor) : DeSkin();
 

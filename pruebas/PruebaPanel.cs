@@ -31,7 +31,7 @@ namespace Exe.Pruebas
                 var lista = App.OrdenSkins.ToList();
                 // EXE_PANEL_PARTE = 0/5 ... 4/5: solo esas skins (para lanzar varias a la vez, cada una en su carpeta y con su TEMP)
                 if (Environment.GetEnvironmentVariable("EXE_PANEL_PARTE") is string pt && pt.Contains("/")) { var q = pt.Split((char)47); lista = lista.Where((x, j) => j % int.Parse(q[1]) == int.Parse(q[0])).ToList(); }
-                int i = -1, fase = 0, espera = 0, t0 = Environment.TickCount;
+                int i = -1, fase = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 150 };
                 reloj.Tick += (s, e) =>
                 {
@@ -39,7 +39,7 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }   // el aviso de epilepsia sale al abrir: se cierra solo
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera || p.Ocupado) return;
                         if (fase == 0)
                         {

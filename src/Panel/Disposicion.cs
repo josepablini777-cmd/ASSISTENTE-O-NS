@@ -18,13 +18,17 @@ namespace Exe
 {
     public class Disposicion
     {
+        /// Ajustes > Panel > «Aspecto del panel: OG»: como era antes (páginas con < y > debajo de los botones, sin buscador ni CPU/RAM)
+        public static bool Og => App.Aj != null && App.Aj.PanelAspecto == "og";
+        public int Flecha = 60;   // ancho de < y >
         public Rectangle Pestanas; public Point Grid; public Size Boton = new Size(120, 36); public int PasoX = 128, PasoY = 44, Barra = 34;
         public Size TamGrid => new Size(2 * PasoX + Boton.Width, 3 * PasoY + Boton.Height);
     }
     public partial class Estilo
     {
         /// dónde van las pestañas, los botones y la barra de abajo (tamaño base)
-        public virtual Disposicion Disp => new Disposicion { Pestanas = new Rectangle(16, 64 + K.Top, 376, 26), Grid = new Point(16, 98 + K.Top) };
+        public Disposicion Disp => Disposicion.Og ? new Disposicion { Pestanas = new Rectangle(16, 242 + K.Top, 376, 28), Grid = new Point(16, 66 + K.Top), Flecha = 120, Barra = 0 } : DispNueva;
+        protected virtual Disposicion DispNueva => new Disposicion { Pestanas = new Rectangle(16, 64 + K.Top, 376, 26), Grid = new Point(16, 98 + K.Top) };
         /// lo que sale delante de lo que se escribe en el buscador
         public virtual string Consola => ">";
         /// true = la intro ocupa también el sitio de la barra de abajo
@@ -168,7 +172,7 @@ namespace Exe
 
         void MontarDisposicion()
         {
-            var d = Es.Disp; int w = Sk.Ancho, h = Sk.Alto; Busca = ""; teclado = null;
+            var d = Es.Disp; int w = Sk.Ancho, h = Sk.Alto; Busca = ""; teclado = null; Tabs = null; Barra = null; if (Disposicion.Og) { Pestana = 0; return; }
             Tabs = new PestanasPanel { Location = d.Pestanas.Location, Size = d.Pestanas.Size };
             Tabs.Pulsada += i => Seguro(() => IrPestana(i, true));
             Barra = new BarraPanel { Location = new Point(2, h), Size = new Size(w - 4, d.Barra - 2) }; Barra.MouseDown += (s, e) => { ActiveControl = null; Focus(); };
@@ -181,6 +185,7 @@ namespace Exe
         /// los botones de la pestaña puesta (o lo que se está buscando)
         public List<BotonDef> BotonesDeAhora()
         {
+            if (Disposicion.Og) return BotonesEnOrden();
             if (Busca != "") return Temas.Buscar(App.Botones, Busca).Take(PorPagina).ToList();
             var l = BotonesEnOrden(); if (Pestana == 0) return App.Aj.OrdenBotones == "uso" ? l.Take(PorPagina).ToList() : l;
             return App.Botones.Where(b => Temas.Es(b, Temas.Todos[Pestana])).ToList();   // sin orden por uso: así cada cosa está siempre en su sitio
@@ -193,7 +198,7 @@ namespace Exe
         /// otra = se ha pulsado: si ya estaba puesta, pasa a sus siguientes botones
         public void IrPestana(int i, bool otra = false)
         {
-            if (Ocupado || ModoSkins) return; int n = Temas.Todos.Length; i = (i % n + n) % n;
+            if (Disposicion.Og || Ocupado || ModoSkins) return; int n = Temas.Todos.Length; i = (i % n + n) % n;
             if (i == Pestana && Busca == "") { if (otra && TotalPaginas > 1) Pagina = (Pagina + 1) % TotalPaginas; } else { Pestana = i; Pagina = 0; }
             Busca = ""; MostrarPagina();
         }
@@ -210,13 +215,13 @@ namespace Exe
             if (Barra.Pista != t) { Barra.Pista = t; Barra.Invalidate(); }
         }
 
-        bool TeclasLibres => !Ocupado && !IntroActiva && !AvisoAbierto && !GuiaAbierta && Grid != null && !(ActiveControl is TextBoxBase);
+        bool TeclasLibres => !Disposicion.Og && !Ocupado && !IntroActiva && !AvisoAbierto && !GuiaAbierta && Grid != null && !(ActiveControl is TextBoxBase);
         protected override void OnKeyPress(KeyPressEventArgs e)
         {
             base.OnKeyPress(e); if (e.Handled || !TeclasLibres || char.IsControl(e.KeyChar) || e.KeyChar == ' ') return;
             e.Handled = true; Seguro(() =>
             {
-                if (Busca == "" && !ModoSkins && char.IsDigit(e.KeyChar)) { int i = e.KeyChar == '0' ? 9 : e.KeyChar - '1'; var r = Rejilla; if (i < r.Count) r[i].PerformClick(); return; }
+                if (Busca == "" && !ModoSkins && char.IsDigit(e.KeyChar)) { int i = e.KeyChar == '0' ? 9 : e.KeyChar - '1'; var r = Rejilla; if (i < r.Count && r[i].Tag is BotonDef) r[i].PerformClick(); return; }
                 Escribe(Busca + e.KeyChar);
             });
         }
@@ -239,14 +244,14 @@ namespace Exe
         protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); Rueda(PointToClient(Cursor.Position), e.Delta); }
         public void Rueda(Point p, int delta)
         {
-            if (Ocupado || IntroActiva || Grid == null || !Grid.Visible) return;
+            if (Tabs == null || Ocupado || IntroActiva || Grid == null || !Grid.Visible) return;
             if (!Rectangle.Union(Grid.Bounds, Tabs.Bounds).Contains(p)) return; int s = delta > 0 ? -1 : 1;
             Seguro(() => { if (ModoSkins) (s > 0 ? bSig : bAnt).PerformClick(); else IrPestana(Pestana + s); });
         }
         /// el numerito de la tecla que lo abre
         void PintarNumero(Graphics g, Button b)
         {
-            if (Busca != "" || ModoSkins || b.Parent != Grid || !(b.Tag is BotonDef)) return; int i = Grid.Controls.IndexOf(b); if (i > 9 || i < 0) return;
+            if (Disposicion.Og || Busca != "" || ModoSkins || b.Parent != Grid || !(b.Tag is BotonDef)) return; int i = Grid.Controls.IndexOf(b); if (i > 9 || i < 0) return;
             var st = g.Save(); g.ResetTransform(); g.ScaleTransform(App.K, App.K); using (var f = G.FntP("Consolas", 6.5, FontStyle.Bold)) using (var br = new SolidBrush(Color.FromArgb(170, b.ForeColor))) g.DrawString(i == 9 ? "0" : (i + 1).ToString(), f, br, 1.5f, 1); g.Restore(st);
         }
     }

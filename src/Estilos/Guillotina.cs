@@ -82,7 +82,7 @@ namespace Exe
             Action<Graphics, int, int, int> pintar = (g, W, H, p) =>
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                int ms = t0 != 0 ? Environment.TickCount - t0 : 0;
+                int ms = t0 != 0 ? App.Ahora - t0 : 0;
                 g.Clear(Color.Black);
                 // temblor: al cambiar de foto, al aterrizar ella y al caer el cartel
                 int sx = 0, sy = 0;
@@ -143,8 +143,8 @@ namespace Exe
             };
             Action<System.Windows.Forms.Panel, int> alTick = (ov, p) =>
             {
-                if (p == 1) { t0 = Environment.TickCount; Sonido("radio"); }   // la radio
-                int ms = Environment.TickCount - t0;
+                if (p == 1) { t0 = App.Ahora; Sonido("radio"); }   // la radio
+                int ms = App.Ahora - t0;
                 foreach (var ev in new[] { Tuple.Create(TAterriza, "golpe"), Tuple.Create(TCartel, "intro"), Tuple.Create(TMordisco + 220, "mordisco"), Tuple.Create(TMordisco + 560, "mordisco2") })
                     if (ms >= ev.Item1 && hechos.Add(ev.Item2)) Sonido(ev.Item2.TrimEnd('2'));
                 if (ms >= TFin && P.IPaso < P.ITotal - 1) P.IPaso = P.ITotal - 1;

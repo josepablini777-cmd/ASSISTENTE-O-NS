@@ -39,7 +39,7 @@ namespace Exe.Pruebas
                 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_MOTOR")))
                     Environment.SetEnvironmentVariable("EXE_MOTOR", @"C:\Users\josea\repos\ASSISTENTE-O-NS\herramientas");
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 P("ffmpeg: " + Motor.Ff);
                 Generar();
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };

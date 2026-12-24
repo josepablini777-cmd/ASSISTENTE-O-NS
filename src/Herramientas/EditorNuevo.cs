@@ -378,7 +378,7 @@ namespace Exe
                         else if (l.StartsWith("C00LPCT|")) pct = Util.Num(l.Substring(8));
                         else if ((m = Regex.Match(l, @"^C00LIA\|([^|]*)\|(.*)$")).Success) { pct = Util.Num(m.Groups[1].Value); det = m.Groups[2].Value; }
                         else if (l.StartsWith("C00LLOG|")) det = l.Substring(8); else if (l.StartsWith("C00LINFO|")) det = l.Substring(9);
-                        if (unchecked(Environment.TickCount - visto) > 120) { visto = Environment.TickCount; Enviar("avance", new Dictionary<string, object> { ["pct"] = desde + (hasta - desde) * Math.Max(0, Math.Min(1, pct)), ["txt"] = det }); }
+                        if (unchecked(App.Ahora - visto) > 120) { visto = App.Ahora; Enviar("avance", new Dictionary<string, object> { ["pct"] = desde + (hasta - desde) * Math.Max(0, Math.Min(1, pct)), ["txt"] = det }); }
                     };
                     p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) lock (err) err.Add(e.Data.Trim()); };
                     p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();

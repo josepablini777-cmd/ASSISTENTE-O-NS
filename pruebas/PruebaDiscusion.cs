@@ -65,8 +65,8 @@ namespace Exe.Pruebas
         }
 
         static bool Libre(VentanaPanel p) => !p.Ocupado && !p.IntroActiva && !p.AvisoAbierto;
-        static IEnumerable<int> Espera(int ms) { int t0 = Environment.TickCount; while (Environment.TickCount - t0 < ms) yield return 0; }
-        static IEnumerable<int> HastaLibre(VentanaPanel p, int max = 20000) { int t0 = Environment.TickCount; while (!Libre(p) && Environment.TickCount - t0 < max) yield return 0; }
+        static IEnumerable<int> Espera(int ms) { int t0 = App.Ahora; while (App.Ahora - t0 < ms) yield return 0; }
+        static IEnumerable<int> HastaLibre(VentanaPanel p, int max = 20000) { int t0 = App.Ahora; while (!Libre(p) && App.Ahora - t0 < max) yield return 0; }
         static IEnumerable<int> PonerSkin(VentanaPanel p, string sk)
         {
             foreach (var x in HastaLibre(p)) yield return x;
@@ -78,8 +78,8 @@ namespace Exe.Pruebas
         static IEnumerator<int> Guion(VentanaPanel p)
         {
             // aviso de epilepsia
-            int t0 = Environment.TickCount;
-            while (!p.AvisoAbierto && Environment.TickCount - t0 < 3000) yield return 0;
+            int t0 = App.Ahora;
+            while (!p.AvisoAbierto && App.Ahora - t0 < 3000) yield return 0;
             if (p.AvisoAbierto) p.CerrarAviso();
             foreach (var x in Espera(1500)) yield return x;
 
@@ -93,13 +93,13 @@ namespace Exe.Pruebas
                 p.IniciarDiscusion();
                 if (!p.Discutiendo || p.Inv == null) { L($"[{sk}] NO arrancó (¿sin charlas?)"); continue; }
                 string inv = p.InvNombre; var dl = Campo<List<string[]>>(p, "dLineas");
-                int t1 = Environment.TickCount, fotos = 0, ult = -1;
+                int t1 = App.Ahora, fotos = 0, ult = -1;
                 L($"[{sk}] discusión con '{inv}', {dl.Count} líneas");
                 // clic derecho otra vez a mitad: no debe abrir otra
                 bool repetido = false; var invForm = p.Inv;
                 while (p.Discutiendo || p.Inv != null)
                 {
-                    int ms = Environment.TickCount - t1;
+                    int ms = App.Ahora - t1;
                     int idx = Campo<int>(p, "dIdx");
                     if (idx != ult && idx > 0 && p.Inv != null && ms > 1000)
                     {
@@ -110,7 +110,7 @@ namespace Exe.Pruebas
                     if (ms > 120000) { L("  TIMEOUT"); break; }
                     yield return 0;
                 }
-                L($"  terminada a {Environment.TickCount - t1} ms, Inv cerrado={p.Inv == null}, texto='{p.Status?.Text}'");
+                L($"  terminada a {App.Ahora - t1} ms, Inv cerrado={p.Inv == null}, texto='{p.Status?.Text}'");
             }
 
             if (parte == "1" || parte == "2") yield break;
@@ -142,9 +142,9 @@ namespace Exe.Pruebas
             p.IniciarDiscusion();
             if (p.Inv != null)
             {
-                int t2 = Environment.TickCount; L($"[modo seguro] invitado '{p.InvNombre}'");
+                int t2 = App.Ahora; L($"[modo seguro] invitado '{p.InvNombre}'");
                 bool foto = false;
-                while (p.Discutiendo || p.Inv != null) { if (!foto && Environment.TickCount - t2 > 600) { foto = true; Foto(p.Inv, "seguro_inv"); } if (Environment.TickCount - t2 > 120000) break; yield return 0; }
+                while (p.Discutiendo || p.Inv != null) { if (!foto && App.Ahora - t2 > 600) { foto = true; Foto(p.Inv, "seguro_inv"); } if (App.Ahora - t2 > 120000) break; yield return 0; }
                 L($"  terminada, Inv cerrado={p.Inv == null}");
             }
             App.Aj.Epilepsia = false;

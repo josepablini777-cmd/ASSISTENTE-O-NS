@@ -23,7 +23,7 @@ namespace Exe
         // lo que lleva hecho se guarda al cambiar de skin (PS $script:mk)
         class Estado
         {
-            public int Libros, Mesa, Estantes, Nivel, Puntos, Ultima = Environment.TickCount, Fx, EgoT, Respira, RespiraT0;
+            public int Libros, Mesa, Estantes, Nivel, Puntos, Ultima = App.Ahora, Fx, EgoT, Respira, RespiraT0;
             public double Animo = 80.0, Toques; public bool Hundida, RespiraDos; public List<int> Apps = new List<int>();
         }
         static Estado e = new Estado();
@@ -33,7 +33,7 @@ namespace Exe
         {
             fondo = Img(K.S("FondoImg")); emblema = Img(K.S("Emblema"));
             // Malkuth: guarda sus libros, su emoción y su ánimo; al volver se suelta la carta de la Realización
-            e.Respira = 0; e.EgoT = 0; e.Ultima = Environment.TickCount; Base();
+            e.Respira = 0; e.EgoT = 0; e.Ultima = App.Ahora; Base();
             MusicaOn();
         }
         public override void Salir()
@@ -72,7 +72,7 @@ namespace Exe
         // una app abierta = un libro de historia para la planta
         public override void AlAbrirApp(BotonDef b, string linea)
         {
-            int ahora = Environment.TickCount; e.Ultima = ahora;
+            int ahora = App.Ahora; e.Ultima = ahora;
             // ¿demasiado deprisa?
             e.Apps.Add(ahora);
             while (e.Apps.Count > 0 && ahora - e.Apps[0] > PrisaMs) e.Apps.RemoveAt(0);
@@ -131,7 +131,7 @@ namespace Exe
             if (e.Hundida)
             {
                 // el ejercicio de respiración (el que le enseñó Roland)
-                int ahora = Environment.TickCount;
+                int ahora = App.Ahora;
                 e.Respira = ahora + Respira; e.RespiraT0 = ahora; e.RespiraDos = false;
                 P.ActorPose("M", "respira", Respira + 200);
                 Sonido("respira");
@@ -165,7 +165,7 @@ namespace Exe
         }
         public override void Tick(int dt)
         {
-            int ahora = Environment.TickCount;
+            int ahora = App.Ahora;
             // la música: se repite al acabar, sigue el volumen y se calla si quitas el sonido
             if (!App.Sonido) MusicaOff(); else if (musica == null) MusicaOn(); else musica.Tick();
             // si no abres nada en un rato, la emoción baja un nivel (y la música se calma)
@@ -274,7 +274,7 @@ namespace Exe
             using (var p = new Pen(C(110, 76, 40), 1.5f)) g.DrawEllipse(p, vx, vy, 30, 26);
             foreach (var q in new[] { (8, 9), (19, 14), (12, 18) }) E(g, C(140, 100, 56), vx + q.Item1, vy + q.Item2, 3, 2);
             using (var p = new Pen(C(40, 30, 20), 1.5f)) g.DrawLine(p, vx + 15, vy, vx + 15, vy - 5);
-            double tl = Environment.TickCount / 1000.0, os = Math.Sin(tl * 5.3) * 1.5, al = 14 + Math.Sin(tl * 3.1) * 2;
+            double tl = App.Ahora / 1000.0, os = Math.Sin(tl * 5.3) * 1.5, al = 14 + Math.Sin(tl * 3.1) * 2;
             E(g, C(60, 255, 200, 90), vx + 3, vy - 22, 24, 24);
             E(g, C(255, 196, 80), (float)(vx + 11 + os), (float)(vy - 5 - al), 8, (float)al);
             E(g, C(255, 246, 200), (float)(vx + 13 + os), (float)(vy - 1 - al * 0.6), 4, (float)(al * 0.5));
@@ -288,7 +288,7 @@ namespace Exe
             // el ejercicio de respiración: un círculo dorado que crece y se encoge
             if (e.Respira > 0)
             {
-                double q = Math.Min(1.0, (Environment.TickCount - e.RespiraT0) / (double)Respira);
+                double q = Math.Min(1.0, (App.Ahora - e.RespiraT0) / (double)Respira);
                 float rad = (float)(18 + 46 * Math.Sin(q * Math.PI)), cx = 508, cy = 136;
                 E(g, C(50, 255, 220, 140), cx - rad, cy - rad, 2 * rad, 2 * rad);
                 using (var p = new Pen(C(200, 255, 220, 140), 2.5f)) g.DrawEllipse(p, cx - rad, cy - rad, 2 * rad, 2 * rad);
@@ -343,8 +343,8 @@ namespace Exe
             miT0 = 0; miHechos.Clear();
             P.IntroOverlay(400, PintarIntro, (ov, p) =>
             {
-                if (p == 1) { miT0 = Environment.TickCount; MusicaOn(); }
-                int ms = Environment.TickCount - miT0;
+                if (p == 1) { miT0 = App.Ahora; MusicaOn(); }
+                int ms = App.Ahora - miT0;
                 foreach (var ev in new[] { (250, "pagina"), (MiMalkuth, "libro") })
                     if (ms >= ev.Item1 && miHechos.Add(ev.Item2)) Sonido(ev.Item2);
                 if (ms > MiFin && P.IPaso < P.ITotal - 7) P.IPaso = P.ITotal - 7;
@@ -355,7 +355,7 @@ namespace Exe
         void PintarIntro(Graphics g, int W, int H, int paso)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-            int ms = miT0 > 0 ? Environment.TickCount - miT0 : 0;
+            int ms = miT0 > 0 ? App.Ahora - miT0 : 0;
             g.Clear(C(24, 16, 8));
             if (ms < MiAngela && miPlanta != null)
             {

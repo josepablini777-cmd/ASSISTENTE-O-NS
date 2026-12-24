@@ -16,7 +16,7 @@ namespace Exe.Pruebas
     {
         static readonly string Sal = Path.Combine(Path.GetTempPath(), "exe_pruebas", "actualizar"), Err = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); static int fallos;
         static void L(string t) => File.AppendAllText(Path.Combine(Sal, "resultado.txt"), t + "\r\n"); static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
-        static async Task Esperar(Func<bool> c, int ms) { int t = Environment.TickCount + ms; while (!c() && Environment.TickCount < t) await Task.Delay(40); }
+        static async Task Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c() && App.Ahora < t) await Task.Delay(40); }
         static void Foto(Form f, string n) { f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static async Task Pasos(VentanaPanel p)
         {
@@ -35,7 +35,7 @@ namespace Exe.Pruebas
                 var zip = Environment.GetEnvironmentVariable("EXE_ACT_ZIP"); if (File.Exists(zip))
                 {
                     using (var h = SHA256.Create()) using (var f = File.OpenRead(zip)) Ok(string.Concat(h.ComputeHash(f).Select(x => x.ToString("x2"))) == u.Sha, "la huella de GitHub es la del .zip");
-                    int t = Environment.TickCount; int n = await Task.Run(() => Cambiazo.Preparar(zip, u.Num, CancellationToken.None)); Ok(n > 0 && Cambiazo.Preparada == u.Num, $"se descomprime y se mira qué cambia en {(Environment.TickCount - t) / 1000.0:0.0} s: {n} archivos"); L(string.Join(", ", Cambiazo.Leer().Lista.Take(25).Select(x => (x.nuevo ? "+" : "") + x.rel)));
+                    int t = App.Ahora; int n = await Task.Run(() => Cambiazo.Preparar(zip, u.Num, CancellationToken.None)); Ok(n > 0 && Cambiazo.Preparada == u.Num, $"se descomprime y se mira qué cambia en {(App.Ahora - t) / 1000.0:0.0} s: {n} archivos"); L(string.Join(", ", Cambiazo.Leer().Lista.Take(25).Select(x => (x.nuevo ? "+" : "") + x.rel)));
                 }
             }
             catch (Exception ex) { Ok(false, ex.ToString()); }

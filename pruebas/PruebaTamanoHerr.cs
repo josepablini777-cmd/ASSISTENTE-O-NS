@@ -37,7 +37,7 @@ namespace Exe.Pruebas
                 Programa.Iniciar();
                 App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Tamano = 1.2; App.K = (float)(App.DpiBase * 1.2);
                 var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
-                int paso = 0, t0 = Environment.TickCount;
+                int paso = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 700 };
                 reloj.Tick += (s, e) =>
                 {

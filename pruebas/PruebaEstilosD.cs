@@ -44,7 +44,7 @@ namespace Exe.Pruebas
             try
             {
                 Programa.Iniciar();
-                App.Aj.Sonido = false; App.Aj.Posicion = false;
+                App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var pasos = new List<(string n, Action a, int ms)>();
                 void S(string n, int ms, Action a) => pasos.Add((n, a, ms));
@@ -52,7 +52,7 @@ namespace Exe.Pruebas
                 S("base", 300, () => { p.SkinNombre = "c00lgui"; p.Construir(); });
 
                 Apl("Kevin");
-                S("pizza reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("pizza_reposo"); });
+                S("pizza reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("pizza_reposo"); });
                 S("pizza comer", 400, () => { for (int i = 0; i < 3; i++) p.Es.AlAbrirApp(Boton(), "Ñam."); p.Es.ClicActor("V"); });
                 S("pizza comer shot", 500, () => Shot("pizza_comer"));
                 S("pizza tocar1", 300, () => { p.Es.RatonAbajo(new PointF(452, 224), MouseButtons.Left); });
@@ -70,7 +70,7 @@ namespace Exe.Pruebas
                 S("pizza clics", 300, () => { for (int i = 0; i < 12; i++) p.Es.ClicActor("V"); });
 
                 Apl("Gran");
-                S("gran reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("gran_reposo"); });
+                S("gran reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("gran_reposo"); });
                 S("gran apps", 300, () => { for (int i = 0; i < 10; i++) p.Es.AlAbrirApp(Boton(), "Sujeto."); p.Es.ClicActor("G"); });
                 S("gran apps shot", 500, () => Shot("gran_sujetos"));
                 S("gran idle", 300, () => { p.Es.Idle(10); p.Es.NoEncontrada(Boton()); p.Es.AbreWeb(Boton()); });
@@ -78,8 +78,8 @@ namespace Exe.Pruebas
                 S("gran destapada shot", 100, () => Shot("gran_destapada"));
 
                 Apl("Kennyoung");
-                S("punk reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("punk_reposo"); });
-                S("punk animado", 300, () => { Priv(p.Es, "energia", 100.0); Priv(p.Es, "compania", 100.0); Priv(p.Es, "cambioT", 0); Priv(p.Es, "ult", Environment.TickCount); });
+                S("punk reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("punk_reposo"); });
+                S("punk animado", 300, () => { Priv(p.Es, "energia", 100.0); Priv(p.Es, "compania", 100.0); Priv(p.Es, "cambioT", 0); Priv(p.Es, "ult", App.Ahora); });
                 S("punk animado espera", 2500, () => { });
                 S("punk animado shot", 100, () => Shot("punk_animado"));
                 S("punk clics", 300, () => { for (int i = 0; i < 5; i++) p.Es.RatonAbajo(new PointF(500, 150), MouseButtons.Left); });
@@ -92,7 +92,7 @@ namespace Exe.Pruebas
                 S("punk solo espera", 2500, () => { p.Es.ClicActor("main"); Shot("punk_solo"); });
 
                 Apl("Enfosi");
-                S("enfosi reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("enfosi_reposo"); });
+                S("enfosi reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("enfosi_reposo"); });
                 S("enfosi llega", 300, () => { p.Es.AlAbrirApp(Boton(), "Llega."); });
                 S("enfosi llega shot", 1200, () => Shot("enfosi_glaggle"));
                 S("enfosi clic", 300, () => { p.Es.ClicActor("W"); });
@@ -109,7 +109,7 @@ namespace Exe.Pruebas
                 S("enfosi fin", 3500, () => { });
 
                 Apl("Nanachi");
-                S("abismo reposo", 1800, () => { while (p.Ocupado) Application.DoEvents(); Shot("abismo_reposo"); });
+                S("abismo reposo", 1800, () => { while (p.Ocupado && !p.IsDisposed) Application.DoEvents(); Shot("abismo_reposo"); });
                 S("abismo apps", 300, () => { for (int i = 0; i < 5; i++) p.Es.AlAbrirApp(Boton(), "Ingrediente."); });
                 S("abismo estofado shot", 600, () => Shot("abismo_estofado"));
                 S("abismo mimos", 300, () => { for (int i = 0; i < 12; i++) p.Es.ClicActor("N"); });
@@ -119,7 +119,7 @@ namespace Exe.Pruebas
 
                 // un cambio de skin al final para comprobar el Salir()
                 Apl("c00lgui");
-                int idx = 0, espera = 0, t0 = Environment.TickCount;
+                int idx = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
@@ -127,13 +127,13 @@ namespace Exe.Pruebas
                     {
                         p.Location = new Point(-5000, 100);
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
-                        int ahora = Environment.TickCount;
+                        int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
                         if (idx >= pasos.Count) { reloj.Stop(); p.Close(); return; }
                         var paso = pasos[idx++];
                         try { paso.a(); } catch (Exception ex) { L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
                         L("paso " + paso.n);
-                        espera = Environment.TickCount + paso.ms;
+                        espera = App.Ahora + paso.ms;
                     }
                     catch (Exception ex) { L("ERROR prueba: " + ex); reloj.Stop(); p.Close(); }
                 };
