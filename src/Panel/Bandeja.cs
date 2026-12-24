@@ -158,6 +158,7 @@ namespace Exe
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
+            m.Items.Add("Letra flotante", null, (s, e) => Seguro(Letra.Mostrar));
             m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
             m.Items.Add("Editor", null, (s, e) => Seguro(() => EditorNuevo.Mostrar()));
             var clip = new ToolStripMenuItem("Guardar clip", null, (s, e) => Seguro(() => _ = Clips.Guardar())); m.Items.Add(clip);
@@ -165,6 +166,8 @@ namespace Exe
             m.Items.Add("Clips", null, (s, e) => Seguro(Clips.Mostrar));
             m.Items.Add("Juegos gratis", null, (s, e) => Seguro(JuegosGratis.Mostrar));
             m.Items.Add("¿A qué juego?", null, (s, e) => Seguro(Ruleta.Mostrar));
+            m.Items.Add("Avísame si baja (precios de Steam)", null, (s, e) => Seguro(Precios.Mostrar));
+            m.Items.Add("¿Está caído?", null, (s, e) => Seguro(Caido.Mostrar));
             m.Items.Add("Traductor de pantalla", null, (s, e) => Seguro(Traductor.Mostrar));
             m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
             m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));

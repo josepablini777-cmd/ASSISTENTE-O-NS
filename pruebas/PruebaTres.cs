@@ -108,7 +108,7 @@ namespace Exe.Pruebas
                 else
                 {
                     foreach (var a in new[] { "ruleta", "traductor", "limpio" }) Ok(Botones.DeSerie.Count(b => b.Abrir == "c00lgui:" + a) == 1, "botón " + a); foreach (var o in new[] { "a qué juego", "traduce la pantalla", "windows sin anuncios" }) Ok(Voz.Ordenes().Any(x => x.Frases.Contains(o)), "voz: " + o);
-                    File.WriteAllText(App.Ruta("botones.txt"), "Juegos gratis | c00lgui:juegos\r\nAnti | c00lgui:dns\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 8; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Juegos gratis|¿A qué juego?|Traductor|Anti|Windows sin anuncios|Mío", "un botones.txt de antes: los tres nuevos en su sitio, y no vuelve Mi disco si lo quitaste");
+                    File.WriteAllText(App.Ruta("botones.txt"), "Juegos gratis | c00lgui:juegos\r\nAnti | c00lgui:dns\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 8; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Juegos gratis|Avísame si baja|¿A qué juego?|Traductor|¿Está caído?|Anti|Windows sin anuncios|Mío|Letra flotante", "un botones.txt de antes: los tres nuevos en su sitio, y no vuelve Mi disco si lo quitaste");
                     foreach (var (sk, k) in new[] { ("c00lgui", 1.0), ("Static Miku", 1.2), ("SeaDrive", 1.2), ("Mikaela", 1.8), ("Kalo", 0.85) })
                     {
                         if (!App.Skins.ContainsKey(sk)) { Ok(false, "no hay skin " + sk); continue; } Ruleta.CerrarTodo(); WindowsLimpio.CerrarTodo(); Traductor.CerrarTodo(); App.K = (float)k; p.AplicarSkin(sk); await Esperar(() => !p.Ocupado && !p.IntroActiva, 8000);

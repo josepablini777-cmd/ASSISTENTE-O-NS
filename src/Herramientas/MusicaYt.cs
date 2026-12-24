@@ -39,6 +39,8 @@ namespace Exe
         internal static YtVista YtV;
         internal static string YtProblema = "", YtEstado = "";
         internal static YtCancion YtAhora = new YtCancion();
+        // por dónde va la canción (se pregunta cada segundo; entre medias, por reloj): para la letra flotante
+        static double ytVa; static int ytVaT; internal static double YtDura; internal static double YtVaPor => ytVa + (YtAhora.Suena ? Math.Min(2500, Math.Max(0, unchecked(Environment.TickCount - ytVaT))) / 1000.0 : 0);
         internal static readonly List<Bajada> Bajando = new List<Bajada>();
         internal static readonly HashSet<string> YtBajadas = new HashSet<string>();
         internal static bool ModoYt => modoYt;
@@ -68,7 +70,7 @@ namespace Exe
   var v = document.querySelector('video'); var b = document.querySelector('ytmusic-player-bar');
   var t = b && b.querySelector('.title'); var a = b && b.querySelector('.byline');
   return JSON.stringify({ id: (d && d.video_id) || '', t: ((t && t.textContent) || (d && d.title) || '').trim(),
-    a: ((a && a.textContent) || (d && d.author) || '').trim(), s: !!(v && !v.paused && !v.ended) });
+    a: ((a && a.textContent) || (d && d.author) || '').trim(), s: !!(v && !v.paused && !v.ended), c: v ? v.currentTime : 0, l: v && isFinite(v.duration) ? v.duration : 0 });
 } catch (e) { return ''; } })()";
 
         static void EngancharYt()
@@ -253,6 +255,7 @@ namespace Exe
                         var d = D.Dic(js.DeserializeObject(s));
                         c.Id = D.Str(D.Get(d, "id")) ?? ""; c.Titulo = D.Str(D.Get(d, "t")) ?? ""; c.Artista = D.Str(D.Get(d, "a")) ?? "";
                         c.Suena = D.Get(d, "s") is bool b && b;
+                        ytVa = Convert.ToDouble(D.Get(d, "c") ?? 0, System.Globalization.CultureInfo.InvariantCulture); ytVaT = Environment.TickCount; YtDura = Convert.ToDouble(D.Get(d, "l") ?? 0, System.Globalization.CultureInfo.InvariantCulture);
                     }
                 }
                 catch { }

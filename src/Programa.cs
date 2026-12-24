@@ -29,6 +29,8 @@ namespace Exe
             Clips.AlArrancar();        // si los clips están activados, empieza a mirar si juegas
             Traductor.AlArrancar();    // la tecla de traducir la pantalla, si está instalado
             JuegosGratis.AlArrancar(); // mira si regalan juegos (al minuto y cada 6 horas)
+            Precios.AlArrancar();      // si vigila precios de juegos, los mira (al abrir y cada 6 horas)
+            Letra.AlArrancar();        // la letra flotante, si está encendida
             Actualizar.AlArrancar();   // dice que ha abierto bien (si se acaba de actualizar) y mira si hay versión nueva
             Luces.DeVerdad = true; Luces.AlArrancar();   // las luces LED, si están activadas
             var ctx = new ApplicationContext();
