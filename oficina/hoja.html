@@ -1,23 +1,54 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Hojas de cálculo</title><link rel="stylesheet" href="oficina.css"><link rel="stylesheet" href="hoja.css"></head>
 <body>
-<header id="cab"><h1>Hojas de cálculo</h1><span id="skin"></span><span id="nombre"></span><span id="guardado"></span><i class="hueco"></i>
-<button id="bNuevo">NUEVO</button><button id="bAbrir" title="Ctrl+O">ABRIR</button><button id="bGuardar" class="fuerte" title="Ctrl+S">GUARDAR</button><button id="bMas">MÁS ▾</button>
+<header id="cab"><h1>Hojas</h1><button data-o="guardar" data-i="guardar" class="rap" title="Guardar (Ctrl+S)"></button><button data-o="deshacer" data-i="deshacer" class="rap" title="Deshacer (Ctrl+Z)"></button><button data-o="rehacer" data-i="rehacer" class="rap" title="Rehacer (Ctrl+Y)"></button><span id="nombre"></span><span id="guardado"></span><i class="hueco"></i><span id="skin"></span>
+<span class="quita"><input id="que" placeholder="¿Qué quieres hacer?" title="Escribe lo que buscas y sale el botón (Alt+Q)"><span id="queL" hidden></span></span>
 <button id="bMin" class="vent" title="Minimizar">—</button><button id="bMax" class="vent" title="Agrandar">▢</button><button id="bCerrar" class="vent" title="Cerrar">✕</button></header>
-<div class="barra" id="barra">
-<button data-o="deshacer" title="Deshacer (Ctrl+Z)">↶</button><button data-o="rehacer" title="Rehacer (Ctrl+Y)">↷</button><b></b>
-<select id="fuente" title="Letra" style="width:130px"></select><select id="tam" title="Tamaño"></select>
-<button data-o="b" title="Negrita (Ctrl+B)" style="font-weight:bold">N</button><button data-o="i" title="Cursiva (Ctrl+I)" style="font-style:italic">K</button><button data-o="u" title="Subrayado (Ctrl+U)" style="text-decoration:underline">S</button>
-<label class="color" title="Color de la letra"><button tabindex="-1">A</button><input type="color" id="cLetra" value="#c00000"><i></i></label><label class="color" title="Color de la celda"><button tabindex="-1">▮</button><input type="color" id="cFondo" value="#ffff00"><i></i></label><button data-o="bordes" title="Bordes">▦ ▾</button><b></b>
-<button data-o="left" title="A la izquierda">⇤</button><button data-o="center" title="Centrado">↔</button><button data-o="right" title="A la derecha">⇥</button><button data-o="w" title="Que el texto largo baje de línea">↵ Ajustar</button><button data-o="une" title="Juntar celdas">⊞ Juntar</button><b></b>
-<select id="fmt" title="Cómo se ve el número"></select><button data-o="masDec" title="Un decimal más">,0+</button><button data-o="menosDec" title="Un decimal menos">,0−</button><b></b>
-<button data-o="suma" class="fuerte" title="Suma lo de arriba o lo elegido">Σ Sumar</button><button data-o="funciones">ƒ Funciones</button><button data-o="orden">Ordenar ▾</button><button data-o="celdas">Filas y columnas ▾</button><button data-o="buscar" title="Ctrl+F">Buscar</button>
-</div>
+<nav id="pestanas"><button id="pArchivo">ARCHIVO</button></nav>
+<div class="zona"><button id="cIzq" hidden>‹</button><div id="barra">
+<section class="cinta" data-p="INICIO">
+<div class="gr dos"><div class="fi"><select id="fuente" title="Letra" style="width:140px"></select><select id="tam" title="Tamaño de la letra" style="width:58px"></select><button data-o="masLetra" data-i="masLetra" title="Letra más grande"></button><button data-o="menosLetra" data-i="menosLetra" title="Letra más pequeña"></button><button data-o="brocha" data-i="brocha" title="Copiar el formato: púlsalo y luego elige otras celdas"></button></div>
+<div class="fi"><button data-o="b" data-i="negrita" title="Negrita (Ctrl+B)"></button><button data-o="i" data-i="cursiva" title="Cursiva (Ctrl+I)"></button><button data-o="u" data-i="subrayado" title="Subrayado (Ctrl+U)"></button><button data-o="t" data-i="tachado" title="Tachado"></button><button data-o="cLetra" class="color" data-i="colorLetra" title="Color de la letra"></button><button data-o="cFondo" class="color" data-i="relleno" title="Color de la celda" data-b="fondo relleno"></button><button data-o="bordes" data-i="bordes" title="Bordes de las celdas"></button><button data-o="limpia" data-i="limpia" title="Quitar el formato"></button></div></div>
+<div class="gr dos"><div class="fi"><button data-o="arriba" data-i="arriba" title="Arriba de la celda"></button><button data-o="medio" data-i="medio" title="En medio de la celda"></button><button data-o="abajo" data-i="abajo" title="Abajo de la celda"></button><button data-o="w" data-i="ajustar" title="Que el texto largo baje de línea" data-b="ajustar"></button></div>
+<div class="fi"><button data-o="left" data-i="izquierda" title="A la izquierda"></button><button data-o="center" data-i="centro" title="Centrado"></button><button data-o="right" data-i="derecha" title="A la derecha"></button><button data-o="une" data-i="juntar" title="Juntar celdas (o separarlas)" data-b="combinar"></button></div></div>
+<div class="gr dos"><select id="fmt" title="Cómo se ve el número" style="width:150px"></select>
+<div class="fi"><button data-o="euro" data-i="euro" title="En euros"></button><button data-o="por" data-i="por" title="En porcentaje"></button><button data-o="miles" data-i="miles" title="Con el punto de los miles"></button><button data-o="masDec" data-i="masDec" title="Un decimal más"></button><button data-o="menosDec" data-i="menosDec" title="Un decimal menos"></button></div></div>
+<div class="gr"><button data-o="aspecto" data-i="mesa" title="Vestir la tabla: títulos de color y filas a rayas" data-b="diseño estilo tabla bonita">Aspecto</button><button data-o="colorea" data-i="condicion" title="Que la celda cambie de color según lo que ponga" data-b="formato condicional semaforo barras">Colorear</button></div>
+<div class="gr"><button data-o="celdas" data-i="filaMas" title="Meter, quitar y ajustar filas y columnas" data-b="insertar eliminar ancho alto">Filas y col.</button><button data-o="suma" data-i="suma" title="Suma lo de arriba o lo elegido" data-b="sumar total">Sumar</button><button data-o="buscar" data-i="buscar" title="Buscar y cambiar (Ctrl+F)">Buscar</button></div>
+</section>
+<section class="cinta" data-p="INSERTAR">
+<div class="gr"><button data-o="grafico" data-i="grafico" title="Un gráfico de lo que tienes elegido" data-b="barras">Gráfico</button><button data-o="gLineas" data-i="lineas" title="Gráfico de líneas">Líneas</button><button data-o="gTarta" data-i="tarta" title="Gráfico de tarta" data-b="quesito">Tarta</button></div>
+<div class="gr"><button data-o="imagen" data-i="imagen" title="Poner una imagen encima de la hoja" data-b="foto">Imagen</button></div>
+<div class="gr"><button data-o="casilla" data-i="validar" title="Casillas para marcar: haz clic en ella para tacharla" data-b="check tareas">Casilla</button><button data-o="lista" data-i="puntos" title="Que en esas celdas se elija de una lista" data-b="desplegable validacion opciones">Lista</button></div>
+<div class="gr"><button data-o="fecha" data-i="fecha" title="La fecha de hoy (Ctrl+;)">Fecha</button><button data-o="hora" data-i="reloj" title="La hora de ahora">Hora</button><button data-o="simbolo" data-i="simbolo" title="Símbolos y emojis" data-b="emoji">Símbolo</button></div>
+<div class="gr"><button data-o="hojaMas" data-i="nuevo" title="Una hoja más en este libro">Hoja nueva</button></div>
+</section>
+<section class="cinta" data-p="FÓRMULAS">
+<div class="gr"><button data-o="suma" data-i="suma" title="Suma lo de arriba o lo elegido">Sumar</button><button data-o="fPROMEDIO" data-i="cuentas" title="La media de lo de arriba o lo elegido" data-b="promedio">Media</button><button data-o="fCONTAR" data-i="numeros" title="Cuántos números hay">Contar</button><button data-o="fMAX" data-i="masLetra" title="El número más grande" data-b="maximo">El mayor</button><button data-o="fMIN" data-i="menosLetra" title="El número más pequeño" data-b="minimo">El menor</button></div>
+<div class="gr"><button data-o="xSI" data-i="validar" title="Una cosa u otra según se cumpla: =SI(A1&gt;=5;&quot;bien&quot;;&quot;mal&quot;)" data-b="si condicion">Si…</button><button data-o="xBUSCARX" data-i="buscar" title="Busca algo en una lista y trae lo de al lado" data-b="buscarv">Buscar en lista</button><button data-o="xSUMAR.SI" data-i="filtro" title="Suma solo lo que cumpla algo" data-b="sumar si">Sumar si…</button></div>
+<div class="gr"><button data-o="funciones" data-i="funciones" title="Todas las funciones, con un ejemplo de cada una">Funciones</button></div>
+</section>
+<section class="cinta" data-p="DATOS">
+<div class="gr"><button data-o="ordenA" data-i="ordenA" title="Ordenar de menor a mayor (A → Z)">A → Z</button><button data-o="ordenZ" data-i="ordenZ" title="Ordenar de mayor a menor (Z → A)">Z → A</button></div>
+<div class="gr"><button data-o="filtro" data-i="filtro" title="Poner flechitas en los títulos para ver solo lo que quieras" data-b="filtrar">Filtro</button><button data-o="sinFiltro" data-i="limpia" title="Volver a ver todas las filas">Ver todo</button></div>
+<div class="gr"><button data-o="colorea" data-i="condicion" title="Que la celda cambie de color según lo que ponga">Colorear</button><button data-o="lista" data-i="puntos" title="Que en esas celdas se elija de una lista">Lista</button></div>
+<div class="gr"><button data-o="repes" data-i="duplicar" title="Quitar las filas que están repetidas" data-b="duplicados">Quitar repetidos</button><button data-o="separa" data-i="columnas" title="Repartir un texto en varias columnas (por comas, espacios…)" data-b="texto en columnas">Separar</button></div>
+</section>
+<section class="cinta" data-p="VER">
+<div class="gr"><button data-o="fija" data-i="fijar" title="Que la primera fila no se mueva al bajar" data-b="inmovilizar paneles">Fijar títulos</button><button data-o="fijaMas" data-i="columnas" title="Dejar fijo hasta esta celda, o la primera columna">Fijar más</button></div>
+<div class="gr"><button data-o="rejilla" data-i="rayas" title="Quitar o poner las rayas de fondo" data-b="cuadricula lineas">Rayas</button></div>
+<div class="gr"><button data-o="z100" data-i="lupaMas" title="Tamaño normal (Ctrl+0)">100 %</button></div>
+<div class="gr"><button data-o="pdf" data-i="pdf" title="Hacer un PDF">PDF</button><button data-o="imprimir" data-i="imprimir" title="Imprimir (Ctrl+P)">Imprimir</button></div>
+</section>
+<section class="cinta" data-p="GRÁFICO" data-si="grafico"><div class="gr"><button data-o="gTipo" data-i="grafico" title="Cambiar el tipo de gráfico">Tipo</button><button data-o="gDatos" data-i="tabla" title="De qué celdas salen los datos">Celdas</button><button data-o="gTitulo" data-i="texto" title="Ponerle título">Título</button></div><div class="gr"><button data-o="gNumeros" data-i="numeros" title="Enseñar los números encima">Números</button><button data-o="gApila" data-i="agrupar" title="Una al lado de otra o apiladas" data-b="apilar">Apilar</button><button data-o="gLeyenda" data-i="puntos" title="Dónde va la leyenda">Leyenda</button><button data-o="gColor" data-i="diseno" title="Cambiar el color">Colores</button></div><div class="gr"><button data-o="dDoble" data-i="duplicar" title="Otro igual (Ctrl+D)">Duplicar</button><button data-o="dQuita" data-i="papelera" title="Quitar el gráfico (Supr)">Quitar</button></div></section>
+<section class="cinta" data-p="IMAGEN" data-si="imagen"><div class="gr"><button data-o="dMenos" data-i="menosLetra" title="Más pequeña">Menos</button><button data-o="dMas" data-i="masLetra" title="Más grande">Más</button><button data-o="dDelante" data-i="delante" title="Encima de lo demás">Delante</button></div><div class="gr"><button data-o="dDoble" data-i="duplicar" title="Otra igual (Ctrl+D)">Duplicar</button><button data-o="dQuita" data-i="papelera" title="Quitar la imagen (Supr)">Quitar</button></div></section>
+</div><button id="cDer" hidden>›</button></div>
 <div class="barra" id="buscador" hidden><input id="qBusca" placeholder="buscar"><button id="bSig">SIGUIENTE</button><input id="qPon" placeholder="cambiar por"><button id="bCambia">CAMBIAR</button><button id="bTodos">CAMBIAR TODOS</button><span id="nBusca"></span><i class="hueco"></i><button id="bNoBusca">✕</button></div>
 <div id="linea"><input id="donde" title="Escribe una celda (B12) y pulsa Intro para ir"><span id="fx">ƒ</span><input id="formula" spellcheck="false" autocomplete="off"></div>
-<main id="mesa" tabindex="0"><canvas id="lienzo"></canvas><div id="rueda"><div id="largo"></div></div><textarea id="caja_" spellcheck="false" hidden></textarea><div id="ayuda" hidden></div></main>
+<main id="mesa" tabindex="0"><canvas id="lienzo"></canvas><div id="rueda"><div id="largo"></div></div><div id="dibs"><div id="asas" hidden></div></div><textarea id="caja_" spellcheck="false" hidden></textarea><div id="ayuda" hidden></div><div id="globo" hidden></div></main>
 <div id="nota" hidden></div>
 <div id="hojas"><button id="hMas" title="Hoja nueva">+</button><div id="pest"></div></div>
-<footer id="pie"><span id="cuentas"></span><i class="hueco"></i><button id="zMenos">−</button><span id="zoom">100 %</span><button id="zMas">+</button></footer>
-<div id="papel"></div><div id="menu" hidden></div><div id="tapa" hidden></div><div id="aviso"></div>
+<footer id="pie"><span id="filtrado"></span><span id="cuentas"></span><i class="hueco"></i><button id="zMenos" title="Más pequeño">−</button><button id="zoom" title="Tamaño normal">100 %</button><button id="zMas" title="Más grande">+</button></footer>
+<input type="file" id="fImagen" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" hidden>
+<div id="papel"></div><div id="archivo" hidden></div><div id="menu" hidden></div><div id="tapa" hidden></div><div id="aviso"></div>
 <script type="module" src="hoja.js"></script></body></html>
