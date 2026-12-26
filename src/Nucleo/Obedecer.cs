@@ -29,7 +29,7 @@ namespace Exe
         /// hecho = se enseña con ✔ (o ✖) en la charla; nota = lo que se le cuenta a ella
         public class Hecho { public bool Bien = true; public string Texto = "", Nota = ""; }
 
-        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "luces", "algo_guay", "recordar_nombre", "olvidar_nombre", "avisar", "apuntar", "no_puedo" };
+        public static readonly string[] Acciones = new[] { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "luces", "algo_guay", "recordar_nombre", "olvidar_nombre", "avisar", "apuntar", "no_puedo" }.Where(a => Lab.Todo || a != "avisar" && a != "apuntar").ToArray();
         /// los dibujos del videoclip (skins\seadrive\howto). La nota del vídeo NO está a propósito.
         public static readonly (string id, string cuando, string que)[] Dibujos =
         {
@@ -55,9 +55,9 @@ a = lista de acciones, cada una con a (la acción) y q (el dato, o vacío). Haz 
 - abrir_programa (q = nombre del programa o juego, o de cualquier cosa que no esté en la lista de abrir), cambiar_skin (q = el nombre del personaje, nunca otra palabra; coolkid y coolgui son personajes), clip = guardar lo que acaba de pasar jugando
 - luces: cambiar las luces LED del ratón, el teclado o el PC (q = el color; «skin» si las quiere a juego con el personaje; «negro» para apagarlas; «arcoíris» si las quiere de colores o en RGB; «suelta» para que vayan solas)
 - algo_guay: pide que hagas algo guay, chulo o divertido, una sorpresa, un truco, o que hackees algo, sin decir qué
-- recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides
+- recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides" + (!Lab.Todo ? "" : @"
 - avisar: pide que le avises, le recuerdes algo o pongas un temporizador, con una hora o un tiempo (q = lo que ha pedido, con el cuándo y el qué: «en 10 minutos sacar la pizza»). Si habla de precios es abrir precios
-- apuntar: pide que apuntes o anotes algo, sin hora (q = solo lo que hay que apuntar)
+- apuntar: pide que apuntes o anotes algo, sin hora (q = solo lo que hay que apuntar)") + @"
 - no_puedo: pide que borres, compres, instales, apagues el PC, mandes mensajes u otra cosa del PC que no está aquí
 Dos acciones seguidas si pide dos cosas.
 
@@ -71,7 +71,7 @@ Ejemplos:
 ""no pongas música, estoy estudiando"" -> nada. ""odio los anuncios de youtube"" -> nada. ""mi volumen de trabajo ha subido"" -> nada. ""pon una cara graciosa"" -> nada. ""qué música te gusta?"" -> nada. ""quién es Angela?"" -> nada. ""mi amiga se llama Ana"" -> nada. ""mándame un meme"" -> nada, y p true.
 ""cambia a teto anda, que mola más"" -> cambiar_skin (teto). ""pon las luces moradas"" -> luces (morado). ""haz algo chulo"" -> algo_guay. ""qué guay"" -> nada.
 Si hace un momento pidió la música «tema de sans de undertale», ""la de papyrus, no la de sans"" -> musica_poner (tema de papyrus de undertale).
-""avísame en 10 minutos que saque la pizza"" -> avisar (en 10 minutos sacar la pizza). ""apunta que mañana hay que comprar pan"" -> apuntar (mañana hay que comprar pan). ""mañana a las 9 tengo examen"" -> nada.
+" + (!Lab.Todo ? "" : @"""avísame en 10 minutos que saque la pizza"" -> avisar (en 10 minutos sacar la pizza). ""apunta que mañana hay que comprar pan"" -> apuntar (mañana hay que comprar pan). ") + @"""mañana a las 9 tengo examen"" -> nada.
 ""ponme green day y baja el volumen"" -> musica_poner (green day), volumen_bajar.";
 
         static Dictionary<string, object> O(params object[] x) { var d = new Dictionary<string, object>(); for (int i = 0; i < x.Length; i += 2) d[(string)x[i]] = x[i + 1]; return d; }
@@ -129,7 +129,7 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
         /// avisos y notas (26/12/2026): solo si los pide de verdad; y si la IA se deja el cuándo, vale lo que ha dicho la persona
         static void Recados(List<(string accion, string que)> l, string dice)
         {
-            bool niega = Regex.IsMatch(dice, @"\bno (me )?(av|rec|ap|an|hace falta|quiero)", RegexOptions.IgnoreCase); if (!AvisaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "avisar"); if (!ApuntaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "apuntar"); if (niega) return;
+            if (!Lab.Todo) return; bool niega = Regex.IsMatch(dice, @"\bno (me )?(av|rec|ap|an|hace falta|quiero)", RegexOptions.IgnoreCase); if (!AvisaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "avisar"); if (!ApuntaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "apuntar"); if (niega) return;
             for (int i = 0; i < l.Count; i++) if (l[i].accion == "avisar" && Cuando.Entender(l[i].que, DateTime.Now) == null) l[i] = ("avisar", dice);
             var claro = Regex.Match(dice, @"^\W*(?:oye\s+)?(?:\w+,\s*)?((?:av[ií]same|recu[eé]rdame|pon(?:me)?\s+(?:un\s+|una\s+)?(?:temporizador|alarma|aviso|recordatorio))\b.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             if (claro.Success && l.All(x => x.accion == "no_puedo" || x.accion == "abrir") && Cuando.Entender(claro.Groups[1].Value, DateTime.Now) != null) { l.Clear(); l.Add(("avisar", claro.Groups[1].Value)); }

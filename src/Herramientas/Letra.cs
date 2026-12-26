@@ -223,10 +223,11 @@ namespace Exe
         public static string Estado => estado; public static List<Linea> Lineas => lineas; public static double Ajuste => guardada?.Ajuste ?? 0; public static Form Flotante => capa; static bool Ve(Capa c) => c != null && !c.IsDisposed && c.Visible; public static bool SeVe => Ve(capa) || Ve(capa2); public static bool Moviendo => capa != null && capa.Moviendo; public static string EnPantalla { get; private set; } = "";
         static Letra() { reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("letra", ex); reloj.Interval = 2000; } }; }
 
-        public static void AlArrancar() { if (App.Aj.LetActivo) reloj.Start(); }
+        public static void AlArrancar() { if (App.Aj.LetActivo) { Usada(); reloj.Start(); } }
+        static void Usada() { if (App.Aj.LetUsada) return; App.Aj.LetUsada = true; App.Aj.Guardar(); Teclas.Poner(); }
         public static void Poner(bool si)
         {
-            App.Aj.LetActivo = si; App.Aj.Guardar(); clave = ""; estado = ""; reloj.Interval = 60;
+            App.Aj.LetActivo = si; App.Aj.Guardar(); if (si) Usada(); clave = ""; estado = ""; reloj.Interval = 60;
             if (si) reloj.Start(); else { if (!EnKaraoke) { reloj.Stop(); Olvidar(); } Mover(false); capa?.Hide(); capa2?.Hide(); } Refrescar();
         }
         static void Olvidar() { if (guarda != null && guarda.Enabled) GuardarEstilo(); if (deCancion != null) { deCancion = null; quieta = false; if (Ventana != null && Ventana.Visible) Ventana.BeginInvoke((Action)Pestana); } estribillo = new HashSet<int>(); trad = new Dictionary<string, string>(); manoE = 0; lineas = new List<Linea>(); vistas = new List<Linea>(); guardada = null; pedida = false; vista = int.MinValue; actual = null; donde.Clear(); }

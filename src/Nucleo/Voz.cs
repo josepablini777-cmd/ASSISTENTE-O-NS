@@ -459,6 +459,8 @@ namespace Exe
             O("Herramientas", null, s => Herr("clave"), "se ha filtrado mi contraseña", "mira mi contraseña", "contraseña robada");
             O("Herramientas", null, s => Herr("precios"), "avísame si baja", "mira los precios", "precios de juegos", "abre los precios");
             // avisos y notas de palabra (26/12/2026). Los minutos van escritos en la lista: con dictado, Windows se equivoca más
+            if (Lab.Todo)
+            {
             void Avisa(string q) { var a = Avisos.Poner(q); if (a == null) { Avisos.Mostrar(); return; } var c = Avisos.Confirma(a); Di(c); VozAviso.Poner("✔ " + c, false); }
             bool pri = true; foreach (var (di, q) in new[] { ("un minuto", "1 min"), ("dos minutos", "2 min"), ("tres minutos", "3 min"), ("cuatro minutos", "4 min"), ("cinco minutos", "5 min"), ("seis minutos", "6 min"), ("siete minutos", "7 min"), ("ocho minutos", "8 min"), ("nueve minutos", "9 min"), ("diez minutos", "10 min"), ("doce minutos", "12 min"), ("quince minutos", "15 min"), ("veinte minutos", "20 min"), ("veinticinco minutos", "25 min"), ("media hora", "30 min"), ("treinta minutos", "30 min"), ("cuarenta minutos", "40 min"), ("cuarenta y cinco minutos", "45 min"), ("tres cuartos de hora", "45 min"), ("una hora", "60 min"), ("hora y media", "90 min"), ("una hora y media", "90 min"), ("dos horas", "120 min"), ("tres horas", "180 min") })
             { O("Avisos y notas", pri ? "avísame en diez minutos» · «temporizador de media hora" : null, s => Avisa("en " + q), "avísame en " + di, "avísame dentro de " + di, "temporizador de " + di, "pon un temporizador de " + di, "ponme un temporizador de " + di); if (!pri) l.Last().EnLista = false; pri = false; }
@@ -466,6 +468,7 @@ namespace Exe
             l.Add(new Orden { Grupo = "Avisos y notas", Ejemplo = "apunta comprar pan", Dictado = true, Frases = new[] { "apunta", "apúntame", "nota nueva" }.Select(Limpia).ToArray(), Hacer = q => { q = (q ?? "").Trim(); if (q == "") { Notas.Mostrar(); return; } Notas.Nueva(char.ToUpper(q[0]) + q.Substring(1)); VozAviso.Poner("✔ Apuntado", false); } });
             l.Add(new Orden { Grupo = "Avisos y notas", Ejemplo = "recuérdame a las ocho llamar", Dictado = true, Frases = new[] { "recuérdame" }.Select(Limpia).ToArray(), Hacer = q => { q = (q ?? "").Trim(); if (Avisos.Poner(q) is Avisos.Aviso a) { var c = Avisos.Confirma(a); Di(c); VozAviso.Poner("✔ " + c, false); } else { Avisos.Mostrar(); Avisos.Caja.Text = q; } } });
             foreach (var r in Rutinas.Lista) { var rr = r; O("Herramientas", "rutina " + r.Nombre.ToLower(), s => _ = Rutinas.Hacer(rr), "rutina " + r.Nombre.ToLower()); }
+            }
             foreach (var h in Nuevas.Todas) { var hh = h; O("Herramientas", h.Voz[0], s => Herr(hh.Clave), h.Voz); }
             O("Herramientas", "windows sin anuncios", s => Herr("limpio"), "windows sin anuncios", "quita los anuncios de windows", "limpia windows de anuncios");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");

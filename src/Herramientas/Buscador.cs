@@ -60,7 +60,7 @@ namespace Exe
                 using (var b = new SolidBrush(ac)) using (var f = G.FntP("Segoe MDL2 Assets", 15)) g.DrawString("\uE721", f, b, 14, 18);
                 using (var ft = G.FntP("Segoe UI", 11, FontStyle.Bold)) using (var fp = G.FntP("Segoe UI", 8.5)) using (var fi = G.FntP("Segoe MDL2 Assets", 13)) using (var gr = new SolidBrush(VentanaHerr.Gris)) using (var ba = new SolidBrush(ac)) using (var el = new SolidBrush(Tema.TC(60))) using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap }) using (var sn = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 {
-                    if (Caja.Text.Trim() == "") { g.DrawString("Prueba: 20% de 60  ·  10 km en millas  ·  pizza en 12 min  ·  el nombre de un juego o de un archivo", fp, gr, 16, CAB + 6); }
+                    if (Caja.Text.Trim() == "") { g.DrawString("Prueba: 20% de 60  ·  10 km en millas  ·  " + (Lab.Todo ? "pizza en 12 min  ·  " : "yt gatos  ·  ") + "el nombre de un juego o de un archivo", fp, gr, 16, CAB + 6); }
                     else
                     {
                         float y = CAB; for (int i = 0; i < lista.Count; i++)

@@ -59,7 +59,7 @@ namespace Exe
 
         // lo del 26/12/2026 (Nuevas.cs): las teclas, el portapapeles (apagado de serie: es algo privado), cuánto juego, la carpeta de las capturas, la skin al abrir y la letra traducida
         public string TecBuscador = "Ctrl+Alt+Space"; public string TecRecorte = "Ctrl+Alt+S"; public string TecPortapapeles = "Ctrl+Alt+C"; public bool PorActivo = false; public bool PorPegar = true;
-        public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public bool LetEstribillo = false; public string TecLetra = "Ctrl+Alt+L"; public string TecKaraoke = "Ctrl+Alt+K"; public int SilencioNoche = 0;
+        public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public bool LetEstribillo = false; public string TecLetra = "Ctrl+Alt+L"; public string TecKaraoke = "Ctrl+Alt+K"; public int SilencioNoche = 0; public bool LetUsada = false;   // LetUsada: las teclas de la letra no se cogen hasta que la usa alguna vez
 
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
@@ -161,7 +161,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 12)
+            if (App.Aj != null && App.Aj.BotonesV < 13)
             {
                 if (File.Exists(Archivo))
                 {
@@ -212,6 +212,7 @@ namespace Exe
                     var nue = new List<(string n, string a, string tras)>(); if (App.Aj.BotonesV < 9) nue.AddRange(new[] { ("¿A qué juego?", "c00lgui:ruleta", "c00lgui:juegos"), ("Traductor", "c00lgui:traductor", "c00lgui:ruleta"), ("Windows sin anuncios", "c00lgui:limpio", "c00lgui:dns") });
                     if (App.Aj.BotonesV < 10) nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
                     if (App.Aj.BotonesV < 12) nue.AddRange(new[] { ("Audio a texto", "c00lgui:atexto", "c00lgui:taller"), ("Foto sin ubicación", "c00lgui:fotolimpia", "c00lgui:atexto"), ("¿Contraseña robada?", "c00lgui:clave", "c00lgui:escaner"), ("¿Qué arranca?", "c00lgui:arranque", "c00lgui:drivers") });
+                    if (App.Aj.BotonesV < 13) nue.AddRange(Nuevas.Todas.Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));
                     foreach (var (n, a, tras) in nue)
                         if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);

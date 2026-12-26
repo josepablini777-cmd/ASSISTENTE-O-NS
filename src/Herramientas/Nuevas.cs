@@ -14,7 +14,10 @@ namespace Exe
     }
     public static class Nuevas
     {
-        public static readonly HerrNueva[] Todas =
+        /// las que el usuario eligió el 26/12/2026; las demás, solo en la versión de pruebas (Lab.Todo)
+        static readonly string[] elegidas = { "buscador", "volumen", "jugado", "escuchado" };
+        public static HerrNueva[] Todas => todas ??= Hechas.Where(h => Lab.Todo || elegidas.Contains(h.Clave)).ToArray(); static HerrNueva[] todas;
+        static readonly HerrNueva[] Hechas =
         {
             new HerrNueva { Clave = "buscador", Nombre = "Buscador", Tema = "MI PC", Que = "cuentas, archivos, juegos y órdenes", Frase = "Escribe lo que sea: una cuenta, un archivo, un juego o una orden.", Mostrar = Buscador.Mostrar, Ventana = () => Buscador.Ventana, Cerrar = Buscador.CerrarTodo, Voz = new[] { "abre el buscador", "busca en mi pc" } },
             new HerrNueva { Clave = "portapapeles", Nombre = "Portapapeles", Tema = "MI PC", Que = "todo lo último que has copiado", Frase = "Aquí sale lo que vas copiando: un clic y lo tienes otra vez.", Mostrar = Portapapeles.Mostrar, Ventana = () => Portapapeles.Ventana, Cerrar = Portapapeles.CerrarTodo, Voz = new[] { "abre el portapapeles", "qué he copiado" } },
@@ -31,7 +34,7 @@ namespace Exe
         };
         public static HerrNueva De(string clave) => Todas.FirstOrDefault(h => h.Clave == clave);
         /// lo que tiene que estar en marcha desde que se abre c00lgui
-        public static void AlArrancar() { foreach (var a in new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
+        public static void AlArrancar() { foreach (var a in Lab.Todo ? new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Teclas.AlArrancar } : new Action[] { Jugado.AlArrancar, Escuchado.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
         public static void CerrarTodo() { foreach (var h in Todas) try { h.Cerrar(); } catch (Exception ex) { App.Log("nuevas: cerrar " + h.Clave, ex); } try { Teclas.Quitar(); } catch { } }
     }
 }

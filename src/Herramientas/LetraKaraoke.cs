@@ -59,6 +59,10 @@ namespace Exe
             Button p = null; p = HBoton.Nuevo("", 4, 116, 340, 30, () => PonerEstiloPropio(!EstiloPropio), 8.5); p.Text = (EstiloPropio ? "✔ " : "") + "ESTE ESTILO, SOLO PARA ESTA CANCIÓN"; hoja.Controls.Add(p); HBoton.Marcar(p, EstiloPropio, !hay);
             Button c = null; void Mc() { c.Text = (App.Aj.LetEstribillo ? "✔ " : "") + "EL ESTRIBILLO, MÁS GRANDE"; HBoton.Marcar(c, App.Aj.LetEstribillo); } c = HBoton.Nuevo("", 4, 152, 340, 30, () => { App.Aj.LetEstribillo = !App.Aj.LetEstribillo; App.Aj.Guardar(); quieta = false; Mc(); }, 8.5); Mc(); hoja.Controls.Add(c);
             aviso_ = VentanaHerr.Texto(EstiloPropio ? "Lo que cambies ahora en las otras pestañas se queda solo en esta canción." : $"Teclas: {Teclas.Bonita(App.Aj.TecLetra)} esconde y saca la letra, {Teclas.Bonita(App.Aj.TecKaraoke)} abre el karaoke. Se cambian en Ajustes > Teclas.", 4, 190, 340, 50, 9, VentanaHerr.Gris); hoja.Controls.Add(aviso_);
+            if (!Lab.Todo)
+            {
+                Rotulo("¿No sale la letra, o no es la buena?", 364, 28, W - 364); hoja.Controls.Add(VentanaHerr.Texto("Cópiala de donde quieras y pégala aquí. Luego pulsas espacio cuando empieza cada frase, y ya se queda guardada.", 364, 50, W - 364, 40, 9, VentanaHerr.Gris)); hoja.Controls.Add(HBoton.Nuevo("PEGAR LA LETRA", 364, 98, 200, 32, MostrarEntera, 9)); return;
+            }
             Rotulo("¿No es esta letra, o va mal de tiempo?", 364, 28, W - 364); var dice = VentanaHerr.Texto("A veces hay varias de la misma canción.", 364, 48, W - 364, 20, 9, VentanaHerr.Gris); hoja.Controls.Add(dice);
             var lb = new ListBox { Location = new Point(364, 108), Size = new Size(W - 364, 132), BorderStyle = BorderStyle.None, BackColor = Tema.Subir(Tema.F, 10), ForeColor = Color.White, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = G.Z(38), IntegralHeight = false, AccessibleName = "letras" };
             void Llena() { lb.Items.Clear(); if (otras != null && otrasDe == clave) lb.Items.AddRange(otras.Cast<object>().ToArray()); }
@@ -87,7 +91,7 @@ namespace Exe
 
         // ---------- karaoke ----------
         static Karaoke_ kara; public static Form Karaoke => kara; public static bool EnKaraoke => kara != null && !kara.IsDisposed; public static Size PruebaKaraoke;
-        public static void AbrirKaraoke() { if (EnKaraoke) { kara.Close(); return; } kara = new Karaoke_(); reloj.Interval = 60; reloj.Start(); kara.Show(); if (!PruebaFuera) kara.Activate(); }
+        public static void AbrirKaraoke() { if (EnKaraoke) { kara.Close(); return; } Usada(); kara = new Karaoke_(); reloj.Interval = 60; reloj.Start(); kara.Show(); if (!PruebaFuera) kara.Activate(); }
         static void KaraokeCerrado() { kara = null; vista = int.MinValue; if (!App.Aj.LetActivo) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
         /// el segundo de la canción, sin saltitos entre una mirada y otra
         static double Segundo() => va + (actual != null && actual.Suena ? Math.Min(0.5, unchecked(App.Ahora - vaT) / 1000.0) : 0) + Ajuste;

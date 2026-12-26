@@ -11,13 +11,14 @@ namespace Exe
     public static class Teclas
     {
         public class Tecla { public string Clave, Nombre, Campo; public Action Hacer; public Func<bool> Cuando; public Action AlCambiar; public Func<bool> Puesta; }
-        public static readonly Tecla[] Todas =
+        public static Tecla[] Todas => todas ??= Hechas.Where(t => Lab.Todo || t.Clave != "recorte" && t.Clave != "portapapeles").ToArray(); static Tecla[] todas;
+        static readonly Tecla[] Hechas =
         {
             new Tecla { Clave = "buscador", Nombre = "Buscador", Campo = "TecBuscador", Hacer = Buscador.Alternar },
             new Tecla { Clave = "recorte", Nombre = "Recortar la pantalla", Campo = "TecRecorte", Hacer = Recorte.Mostrar },
             new Tecla { Clave = "portapapeles", Nombre = "Portapapeles", Campo = "TecPortapapeles", Hacer = Portapapeles.ConTecla, Cuando = () => App.Aj.PorActivo },
-            new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar },
-            new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke },
+            new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar, Cuando = () => App.Aj.LetUsada },
+            new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };

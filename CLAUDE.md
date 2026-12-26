@@ -287,6 +287,12 @@ Versión de prueba en `Downloads\c00lgui PRUEBAS` para que el usuario elija qué
 - **Editor:** formas con `tapa` pixel/borroso (`pintarTapa` en pintor.js) y `ritmo.js` (golpes de una canción, marcas y cortar la principal al ritmo; C# saca los graves en `HacerGolpes`).
 - **Pruebas:** `bash pruebas/lab.sh <carpeta nueva>` (partes c b p a n v r x l h e) y `PARTES="lab fallos" bash pruebas/editor.sh <carpeta nueva>`. Toda prueba que escriba en el panel y pulse Intro tiene que cambiar `Listo.Abrir`: si no, abre Google en el navegador del usuario.
 
+### Lo que eligió el usuario (26/12/2026)
+- **`Lab.Todo`** (hay `laboratorio.txt`, o `EXE_LAB_TODO=1` en pruebas) = se ve todo. Sin él, la normal: solo Buscador, Volumen por app, ¿Cuánto juego? y Lo que más escuchas (`Nuevas.elegidas`), elegir skin la primera vez, karaoke, letra entera, pegar letra, estilo por canción, estribillo, vídeo con la letra, todo el editor y todos los ajustes. Descartado y escondido en la normal: Enséñalo, recortar, avisos, notas, portapapeles, rutinas, ordenar, apagar, buscar otra letra, traducir la letra y códigos.
+- **Regla del usuario:** nada intrusivo ni que haya que configurar por fuerza; tiene que valer para el usuario casual. Por eso las teclas de la letra solo se cogen cuando ya se ha usado (`LetUsada`).
+- Una cosa nueva que solo deba verse en pruebas: `if (Lab.Todo)`. Prueba de la normal: `PARTES=z bash pruebas/lab.sh <carpeta nueva>`.
+- Puesta en `Downloads\ASSISTENTE-O-NS` el 26/12/2026. `main` aún no la tiene y no se ha subido.
+
 ### Editor, letra, Enséñalo y tráiler (madrugada del 26/12/2026)
 - **`editor\trucos.js` + `Herramientas\EditorTrucos.cs`:** «que siga algo solo» (`seguirEn`, escribe fotogramas clave), «que la cámara siga a alguien» (usa el vídeo entero, no el recorte), movimientos de cámara (`MOVES`), zoom con la música, curvas de velocidad (`CURVAS_VEL`; cada trozo se saca 0,25 s de más y se recorta: con `atempo` a secas el sonido se adelanta), al revés, bajar la música cuando hablan y PONER LA LETRA. Karaoke en los textos: `it.kar`, `it.karColor`, `it.pals` (pintor.js). Prueba: `PARTES="trucosa trucosb trucosc trucosd trucose" SEG=90 bash pruebas/editor.sh <carpeta nueva>`.
 - **`Herramientas\LetraKaraoke.cs`:** pestaña CANCIÓN, karaoke a pantalla completa (Ctrl+Alt+K; Ctrl+Alt+L esconde la letra), elegir otra letra, estilo por canción, estribillo más grande y vídeo con la letra. Prueba: `PARTES=k bash pruebas/lab.sh <carpeta nueva>`.

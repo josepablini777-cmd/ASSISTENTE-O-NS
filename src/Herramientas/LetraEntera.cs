@@ -81,7 +81,7 @@ namespace Exe
                 listaE = VentanaHerr.Zona(12, 94, EW - 24, EH - 94 - 44); listaE.Paint += PintaListaE; listaE.MouseWheel += (s, e) => { manoE = App.Ahora | 1; listaE.Invalidate(); }; listaE.Scroll += (s, e) => { manoE = App.Ahora | 1; listaE.Invalidate(); };
                 listaE.MouseClick += (s, e) => { int y = e.Y - listaE.AutoScrollPosition.Y, i = 0; foreach (var h in altosE) { if (y < h) break; y -= h; i++; } if (!Marcando && i < lineas.Count) IrA(lineas[i].T); };
                 f.KeyPreview = true; f.KeyDown += (s, e) => { if (Marcando && e.KeyCode == Keys.Space) { e.Handled = e.SuppressKeyPress = true; Marcar(); } else if (Marcando && e.KeyCode == Keys.Back) { e.Handled = true; Desmarcar(); } };
-                f.Controls.AddRange(new Control[] { eTrad, eCopiar, ePegar, eMarca, eAtras, listaE }); f.VisibleChanged += (s, e) => { if (!f.Visible) { DejarDeMarcar(); relojE.Stop(); } }; f.Disposed += (s, e) => { if (Entera == f) { Entera = null; listaE = null; relojE.Stop(); } }; Entera = f; VentanaHerr.Colocar(f);
+                if (!Lab.Todo) { eTrad.Visible = false; eCopiar.Left = 14; ePegar.Left = 120; } f.Controls.AddRange(new Control[] { eTrad, eCopiar, ePegar, eMarca, eAtras, listaE }); f.VisibleChanged += (s, e) => { if (!f.Visible) { DejarDeMarcar(); relojE.Stop(); } }; f.Disposed += (s, e) => { if (Entera == f) { Entera = null; listaE = null; relojE.Stop(); } }; Entera = f; VentanaHerr.Colocar(f);
                 if (!relojListo) { relojListo = true; relojE.Tick += (s, e) => { try { PasoE(); } catch (Exception ex) { App.Log("letra entera", ex); } }; }
             }
             RefrescarEntera(); Entera.Show(); VentanaHerr.AlaVista(Entera); Entera.Activate(); relojE.Start();

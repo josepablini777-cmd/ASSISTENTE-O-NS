@@ -16,6 +16,8 @@ namespace Exe
         /// la carpeta «herramientas» prestada, o null
         public static readonly string Herramientas = Leer();
         static string Leer() { if (!Activo) return null; try { var l = File.ReadAllLines(ficha, Encoding.UTF8).Select(x => x.Trim()).FirstOrDefault(x => x != "" && !x.StartsWith("#")); return l != null && Directory.Exists(l) ? l : null; } catch { return null; } }
+        /// lo que el usuario NO eligió para c00lgui (27/12/2026) solo existe en la versión de pruebas: ni botón, ni tecla, ni voz, ni arranca
+        public static readonly bool Todo = Activo || Environment.GetEnvironmentVariable("EXE_LAB_TODO") == "1";
         public static string Nombre => Activo ? "c00lgui PRUEBAS" : "ASSISTENTE-O-NS";
         /// la carpeta de datos dentro de %LOCALAPPDATA%
         public static string Datos => Activo ? "c00lgui-PRUEBAS" : "ASSISTENTE-O-NS";

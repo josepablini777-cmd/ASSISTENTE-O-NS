@@ -79,14 +79,14 @@ namespace Exe
                 pag.Controls.Add(c); x = HBoton.Nuevo("✕", 388, ajY, 34, 30, () => { Teclas.Cambiar(te, ""); leer(); AvisoAj("Sin tecla."); }, 9); pag.Controls.Add(x); leer(); releer.Add(leer); deSerie.Add(() => { Teclas.Cambiar(te, (string)Serie(te.Campo)); leer(); }); Apuntar(te.Nombre + " (tecla)", "tecla atajo", c); ajY += 38;
             }
             pag.Controls.Add(new Label { Text = "Hablarme (órdenes de voz)", Location = new Point(16, ajY + 6), Size = new Size(166, 22), ForeColor = Color.White, Font = G.Fnt("Segoe UI", 9.5) }); pag.Controls.Add(new Label { Text = Teclas.Bonita(Voz.Tecla) + "  (fija)", Location = new Point(188, ajY + 6), Size = new Size(200, 22), ForeColor = Mando.Gris, Font = G.Fnt("Segoe UI", 9.5) }); ajY += 38;
-            Nota("En rojo: esa tecla ya la usa otro programa. La del portapapeles va cuando lo enciendes, y la de clips y la del traductor, cuando los tienes puestos. AltGr cuenta como Ctrl+Alt: evita las que usas para escribir @ # €.", 66);
+            Nota("En rojo: esa tecla ya la usa otro programa. " + (Lab.Todo ? "La del portapapeles va cuando lo enciendes. " : "") + "Las de la letra, los clips y el traductor solo funcionan si los usas. AltGr cuenta como Ctrl+Alt: evita las que usas para escribir @ # €.", 66);
         }
 
         // ---------- copia de lo tuyo ----------
         public static string PruebaZip;
         static void PagCopia()
         {
-            Nota("Tus ajustes, botones, notas, rutinas, avisos, horas de juego y estilos de letra, en un solo archivo. Guárdalo por si cambias de PC o se estropea algo.", 50);
+            Nota("Tus ajustes, botones, horas de juego, canciones más escuchadas y estilos de letra, en un solo archivo. Guárdalo por si cambias de PC o se estropea algo.", 50);
             Botones2(("GUARDAR UNA COPIA", () =>
             {
                 var z = PruebaZip; if (z == null) using (var d = new SaveFileDialog { FileName = Copia.NombreHoy, Filter = "Copia de c00lgui|*.zip", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) }) { if (d.ShowDialog(VAj) != DialogResult.OK) return; z = d.FileName; }
@@ -95,7 +95,7 @@ namespace Exe
             Nota("Al recuperar, c00lgui se cierra y se abre otra vez con todo puesto. Antes guarda cómo lo tenías, por si te arrepientes.", 34);
             var l = Poner(new Label { Size = new Size(PagW - 32, 40), ForeColor = Color.White, UseMnemonic = false }, 46); Action leer = () => { if (seccion != "copia") return; var s = Copia.Solas(); l.Text = "Además hago una sola cada semana" + (s.Count == 0 ? "." : ": la última, el " + s[0].LastWriteTime.ToString("d 'de' MMMM", new System.Globalization.CultureInfo("es-ES")) + "."); }; releer.Add(leer);
             Botones2(("Ver las de cada semana", () => { Directory.CreateDirectory(Copia.Dir); Listo.Abrir("explorer.exe", "\"" + Copia.Dir + "\""); }));
-            Nota("No lleva lo privado: ni lo que hablas con los personajes, ni el portapapeles, ni la clave de VirusTotal.", 34);
+            Nota("No lleva lo privado: ni lo que hablas con los personajes, ni la clave de VirusTotal.", 34);
         }
     }
 }
