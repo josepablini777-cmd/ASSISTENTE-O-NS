@@ -465,7 +465,8 @@ namespace Exe
         // acceso directo en la carpeta Inicio de Windows. EXE_INICIO cambia la carpeta (las pruebas no tocan la real).
         public static string CarpetaInicio => Environment.GetEnvironmentVariable("EXE_INICIO") is string s && s.Length > 0 ? s : Environment.GetFolderPath(Environment.SpecialFolder.Startup);
         /// null = bien; si no, por qué no se ha podido
-        public static string IniciarConWindows(bool si)
+        public static string IniciarConWindows(bool si) => Lab.Activo ? si ? "es la versión de pruebas (pisaría a la normal)" : null : IniciarConWindows_(si);
+        static string IniciarConWindows_(bool si)
         {
             try
             {

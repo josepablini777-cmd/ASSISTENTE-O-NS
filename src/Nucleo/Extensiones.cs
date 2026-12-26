@@ -110,12 +110,15 @@ namespace Exe
             return Descargador.EstaOcupado ? "el Descargador está trabajando" : Musica.Sonando ? "Música está sonando" : null;
         }
 
+        /// versión de pruebas: las herramientas son las de la c00lgui de siempre. Aquí se usan, pero no se cambian
+        const string AvisoPrestadas = "Esta es la versión de pruebas: usa las herramientas de tu c00lgui de siempre. Cámbialo desde la normal.";
+        static bool Prestadas { get { if (Lab.Herramientas == null) return false; Di(AvisoPrestadas); return true; } }
         public static void Instalar(Extension e)
         {
             if (EnCurso(e) || EnCola(e) || Lista(e)) { Cambia(); return; }
             e.Error = ""; cola.Add(e.Clave); Arrancar(); Tick();
         }
-        public static void InstalarTodo() { foreach (var e in Todas) if (e.Clave != "charla" && e.Clave != "luces" && e.Clave != "traducir" && !Lista(e) && !EnCurso(e) && !EnCola(e)) { e.Error = ""; cola.Add(e.Clave); } Arrancar(); Tick(); }
+        public static void InstalarTodo() { if (Prestadas) return; foreach (var e in Todas) if (e.Clave != "charla" && e.Clave != "luces" && e.Clave != "traducir" && !Lista(e) && !EnCurso(e) && !EnCola(e)) { e.Error = ""; cola.Add(e.Clave); } Arrancar(); Tick(); }
         /// el yt-dlp nuevo (YouTube cambia a menudo y el viejo deja de bajar)
         public static void Actualizar(Extension e)
         {
@@ -207,7 +210,7 @@ namespace Exe
         }
         public static string BorrarRestosIa()
         {
-            if (!HayRestosIa) return null;
+            if (!HayRestosIa) return null; if (Prestadas) return AvisoPrestadas;
             PararSondas(); var fallos = new List<string>(); Fuera(IaDir, fallos); Medir(); Cambia();
             return fallos.Count == 0 ? null : "No se ha podido borrar todo: ¿hay algo abierto?";
         }

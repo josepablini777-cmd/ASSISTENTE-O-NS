@@ -457,6 +457,8 @@ namespace Exe
             O("Herramientas", "quita la ubicación» · «se ha filtrado mi contraseña", s => Herr("fotolimpia"), "quita la ubicación", "quita la ubicación de una foto", "foto sin ubicación");
             O("Herramientas", null, s => Herr("clave"), "se ha filtrado mi contraseña", "mira mi contraseña", "contraseña robada");
             O("Herramientas", null, s => Herr("precios"), "avísame si baja", "mira los precios", "precios de juegos", "abre los precios");
+            foreach (var r in Rutinas.Lista) { var rr = r; O("Herramientas", "rutina " + r.Nombre.ToLower(), s => _ = Rutinas.Hacer(rr), "rutina " + r.Nombre.ToLower()); }
+            foreach (var h in Nuevas.Todas) { var hh = h; O("Herramientas", h.Voz[0], s => Herr(hh.Clave), h.Voz); }
             O("Herramientas", "windows sin anuncios", s => Herr("limpio"), "windows sin anuncios", "quita los anuncios de windows", "limpia windows de anuncios");
             O("Herramientas", "abre el descargador", s => Herr("descargador"), "abre el descargador", "descargar vídeos", "abre descargar vídeos");
             O("Herramientas", "abre la música", s => Herr("musica"), "abre la música", "abre el reproductor");

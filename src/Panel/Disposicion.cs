@@ -55,13 +55,13 @@ namespace Exe
         static string Clave(BotonDef b) => b.Abrir.StartsWith("c00lgui:") ? b.Abrir.Substring(8) : null;
         public static bool Es(BotonDef b, string tema)
         {
-            var c = Clave(b); if (c != null) return (de.TryGetValue(c, out var t) ? t : "MI PC").Contains(tema);
+            var c = Clave(b); if (c != null) return (Nuevas.De(c)?.Tema is string tn ? tn.Contains(tema) : (de.TryGetValue(c, out var t) ? t : "MI PC").Contains(tema));
             var a = b.Abrir.ToLowerInvariant();
             if (a.StartsWith("steam:") || a.Contains("epicgames") || a.StartsWith("roblox") || a.Contains(@"\steamapps\")) return tema == "JUEGOS";
             // las páginas y las apps de Office (que tienen su versión web) van con WEB; los demás programas, archivos y carpetas, con MI PC
             bool web = a.StartsWith("http") || !string.IsNullOrEmpty(b.Web) || a == "msaccess.exe" || a == "mspub.exe"; return tema == (web ? "WEB" : "MI PC");
         }
-        public static string Que(BotonDef b) { var c = Clave(b); return c != null && que.TryGetValue(c, out var t) ? t : "abre " + b.Nombre; }
+        public static string Que(BotonDef b) { if (b.Que != null) return b.Que; var c = Clave(b); if (Nuevas.De(c) is HerrNueva h) return h.Que; return c != null && que.TryGetValue(c, out var t) ? t : "abre " + b.Nombre; }
         /// sin tildes, sin mayúsculas y sin ¿?
         public static string Llano(string s) => new string(s.ToLowerInvariant().Normalize(NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && c != '¿' && c != '?').ToArray());
         /// lo que encaja con lo escrito: primero los que empiezan así, luego los que lo llevan en el nombre y luego en la explicación
@@ -178,7 +178,7 @@ namespace Exe
             Barra = new BarraPanel { Location = new Point(2, h), Size = new Size(w - 4, d.Barra - 2) }; Barra.MouseDown += (s, e) => { ActiveControl = null; Focus(); };
             Controls.Add(Tabs); Controls.Add(Barra);
             if (barraTimer != null) return;
-            KeyPreview = true; GastoPc.Medir(); barraTimer = new Timer { Interval = 550 };
+            KeyPreview = true; Action otra = () => Seguro(() => { if (Busca != "" && !Escondido && !Ocupado) MostrarPagina(); }); Indice.Listo += otra; Cuentas.LlegaCambio += otra; GastoPc.Medir(); barraTimer = new Timer { Interval = 550 };
             barraTimer.Tick += (s, e) => Seguro(() => { if (Escondido || !Visible || WindowState == FormWindowState.Minimized || Barra == null || IntroActiva) return; if (barraTick++ % 3 == 0) GastoPc.Medir(); Barra.Latir(); }); barraTimer.Start();
         }
 
@@ -186,7 +186,10 @@ namespace Exe
         public List<BotonDef> BotonesDeAhora()
         {
             if (Disposicion.Og) return BotonesEnOrden();
-            if (Busca != "") return Temas.Buscar(App.Botones, Busca).Take(PorPagina).ToList();
+            if (Busca != "")
+            {   // lo claro (cuentas, avisos, órdenes), los botones, y si queda sitio skins, juegos, programas y archivos
+                Indice.Mirar(); var a = Listo.ParaPanel(Busca, 0); var bs = Temas.Buscar(App.Botones, Busca); a.AddRange(bs.Take(PorPagina - a.Count)); if (Busca.Length > 1) a.AddRange(Listo.ParaPanelDetras(Busca, Math.Min(6, PorPagina - a.Count))); return a;
+            }
             var l = BotonesEnOrden(); if (Pestana == 0) return App.Aj.OrdenBotones == "uso" ? l.Take(PorPagina).ToList() : l;
             return App.Botones.Where(b => Temas.Es(b, Temas.Todos[Pestana])).ToList();   // sin orden por uso: así cada cosa está siempre en su sitio
         }
@@ -210,8 +213,8 @@ namespace Exe
         void PonerPista(Button b)
         {
             if (Barra == null) return; var d = b?.Tag as BotonDef; string t;
-            if (Busca != "") { d = d ?? Rejilla.Select(x => x.Tag as BotonDef).FirstOrDefault(x => x != null); t = d == null ? "no hay nada con eso" : "Intro abre " + d.Nombre + ": " + Temas.Que(d); }
-            else t = d != null ? Temas.Que(d) : ModoSkins ? "elige una skin" : "escribe lo que buscas";
+            if (Busca != "") { d = d ?? Rejilla.Select(x => x.Tag as BotonDef).FirstOrDefault(x => x != null); t = d == null ? "no hay nada con eso" : d.Hacer != null ? "Intro: " + Temas.Que(d) : "Intro abre " + d.Nombre + ": " + Temas.Que(d); }
+            else t = d != null ? Temas.Que(d) : ModoSkins ? "elige una skin" : "escribe: botón, juego, =cuenta";
             if (Barra.Pista != t) { Barra.Pista = t; Barra.Invalidate(); }
         }
 

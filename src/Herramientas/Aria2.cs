@@ -29,7 +29,7 @@ namespace Exe
         public static bool Hay => File.Exists(Exe) && !Motor.Roto(Exe);
         /// sesión, DHT...: fuera de la carpeta del programa (en pruebas, EXE_TOR_DATOS)
         public static string Datos => Environment.GetEnvironmentVariable("EXE_TOR_DATOS") is string d && d.Length > 0 ? d
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "torrent");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "torrent");
 
 
         // trackers públicos que se añaden a cada torrent: más gente con la que conectar = baja más rápido

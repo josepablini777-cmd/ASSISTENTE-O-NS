@@ -19,7 +19,7 @@ namespace Exe
     {
         class Vez { public DateTime Hora; public string Skin, Dice; public bool Voz, Corte; public int Ms; public Cerebro.Linea R; }
         static readonly List<Vez> sesion = new List<Vez>(); static readonly DateTime empezo = DateTime.Now; static string escrito;
-        public static string Dir => Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? Path.Combine(d, "charlas") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "charla", "charlas");
+        public static string Dir => Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? Path.Combine(d, "charlas") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "charla", "charlas");
         public static string Archivo => Path.Combine(Dir, "Charla " + empezo.ToString("yyyy-MM-dd HH.mm.ss") + ".txt");
         public static bool Activo => App.Aj.CharlaGuardar;
 

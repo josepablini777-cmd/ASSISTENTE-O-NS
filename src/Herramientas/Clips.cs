@@ -138,6 +138,8 @@ namespace Exe
         static readonly Regex CarpetaJuegos = new Regex(@"\\(steamapps\\common|XboxGames|Riot Games|Epic Games(?!\\Launcher)|GOG Games|GOG Galaxy\\Games|Ubisoft Game Launcher\\games|EA Games|Battle\.net\\Games)\\", RegexOptions.IgnoreCase);
         static IntPtr fgAntes; static Objetivo fgEra; static int fgCuando;
         public static bool Jugando => Prueba ? PruebaJugando : !App.Aj.ClipSiempre && video?.Que.Hwnd is IntPtr h && h != IntPtr.Zero && IsWindow(h) || JuegoDelante() != null;
+        /// el juego que tienes delante (para ¿Cuánto juego? y Volumen por app). null si no hay
+        public static string NombreJuego => JuegoDelante()?.Nombre; public static int PidJuego => JuegoDelante()?.Pid ?? (video?.Que?.Pid ?? 0); public static string RutaJuego { get { var o = JuegoDelante(); return o == null ? "" : RutaDe(o.Pid); } }
         static Objetivo JuegoDelante()
         {
             if (Prueba) return null;
@@ -247,7 +249,7 @@ namespace Exe
         }
 
         // ---------- la lista: miniatura y duración ----------
-        static string DirMini => Prueba ? Path.Combine(DirPrueba, "mini") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "clips");
+        static string DirMini => Prueba ? Path.Combine(DirPrueba, "mini") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "clips");
         public static string MiniDe(string clip) => Path.Combine(DirMini, Path.GetFileNameWithoutExtension(clip) + ".jpg");
         static void Mini(string clip)
         {

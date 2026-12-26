@@ -34,6 +34,7 @@ namespace Exe
         }
         static string AbrirYa(string que, string ruta)
         {
+            if (Nuevas.De(que) is HerrNueva nu) { nu.Mostrar(); return nu.Frase; }
             switch (que)
             {
                 case "descargador": Descargador.Mostrar(); return "Descargador de vídeos abierto. Pega un enlace y dale a DESCARGAR.";
@@ -98,7 +99,7 @@ namespace Exe
                 (() => Traductor.Ventana, Traductor.Mostrar),
                 (() => Hablar.Ventana, Hablar.Mostrar),
                 (() => Actualizar.Ventana, Actualizar.Mostrar),
-            };
+            }.Concat(Nuevas.Todas.Select(h => (h.Ventana, h.Mostrar))).ToArray();
             foreach (var (ventana, mostrar) in lista)
             {
                 try
@@ -121,7 +122,7 @@ namespace Exe
         // al cerrar el panel: Windows no cierra solas las ventanas hijas (en c00lgui se quedaban colgadas)
         public static void CerrarTodo()
         {
-            foreach (var a in new Action[] { Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Ruleta.CerrarTodo, Letra.CerrarTodo, Precios.CerrarTodo, Caido.CerrarTodo, Arranques.CerrarTodo, ATexto.CerrarTodo, FotoLimpia.CerrarTodo, Filtrada.CerrarTodo, WindowsLimpio.CerrarTodo, Traductor.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
+            foreach (var a in new Action[] { Nuevas.CerrarTodo, Actualizar.CerrarTodo, Hablar.CerrarTodo, MiDisco.CerrarTodo, Ruleta.CerrarTodo, Letra.CerrarTodo, Precios.CerrarTodo, Caido.CerrarTodo, Arranques.CerrarTodo, ATexto.CerrarTodo, FotoLimpia.CerrarTodo, Filtrada.CerrarTodo, WindowsLimpio.CerrarTodo, Traductor.CerrarTodo, Extensiones.CerrarTodo, LucesMotor.Parar, Descargador.CerrarTodo, Musica.CerrarTodo, Taller.CerrarTodo, Editor.CerrarTodo, EditorNuevo.CerrarTodo, Fondo.CerrarTodo, Escaner.CerrarTodo, SinAnuncios.CerrarTodo, YouTube.CerrarTodo, VozVentana.CerrarTodo, VozAviso.CerrarTodo, Torrent.CerrarTodo, Drivers.CerrarTodo, Navegadores.CerrarTodo, Clips.CerrarTodo, JuegosGratis.CerrarTodo })
                 try { a(); } catch (Exception ex) { App.Log("CerrarTodo", ex); }
         }
     }
@@ -471,7 +472,7 @@ namespace Exe
     public static class Motor
     {
         // herramientas\ del programa (no se sube a GitHub). Para pruebas, la variable de entorno EXE_MOTOR apunta a otra carpeta.
-        public static string Dir => Environment.GetEnvironmentVariable("EXE_MOTOR") is string m && m.Length > 0 ? m : App.Ruta("herramientas");
+        public static string Dir => Environment.GetEnvironmentVariable("EXE_MOTOR") is string m && m.Length > 0 ? m : Lab.Herramientas ?? App.Ruta("herramientas");
         /// pruebas: como si el PC no tuviera nada instalado
         static bool SoloPropio => Environment.GetEnvironmentVariable("EXE_MOTOR_SOLO") == "1";
         /// programas que están pero no arrancan (los apunta Extensiones al probarlos): se saltan, como si no estuvieran

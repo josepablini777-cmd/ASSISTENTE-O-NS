@@ -206,7 +206,7 @@ try {
         public static string ArchivoSolos => !string.IsNullOrEmpty(ResFalso) ? ResFalso
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "ASSISTENTE-O-NS", "drivers", "resultado.txt");
         static string ArchivoVisto => !string.IsNullOrEmpty(ResFalso) ? ResFalso + ".visto"
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "drivers_visto.txt");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "drivers_visto.txt");
 
         public class ResSolos { public DateTime Cuando; public string Que = "", Msg = ""; public int Bien, Total; public bool Reinicio; public List<string> Nombres = new List<string>(); }
         /// lo que hizo la tarea la última vez (null = todavía nada). Primera línea: "fecha|OK|bien|total|reinicio=si/no", "fecha|NADA" o "fecha|ERROR|mensaje"; luego los nombres

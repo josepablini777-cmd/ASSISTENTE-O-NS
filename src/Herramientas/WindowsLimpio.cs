@@ -38,7 +38,7 @@ namespace Exe
         // ---------- el registro ----------
         static readonly string RegPrueba = Environment.GetEnvironmentVariable("EXE_WIN_REG") ?? "", DirPrueba = Environment.GetEnvironmentVariable("EXE_WIN_DIR") ?? "";
         static string Raiz => RegPrueba != "" ? RegPrueba : @"Software\Microsoft\Windows\CurrentVersion";
-        static string Copia => Path.Combine(DirPrueba != "" ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "windows"), "antes.json");
+        static string Copia => Path.Combine(DirPrueba != "" ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "windows"), "antes.json");
         static (string clave, string nombre) Partir(string v) { int i = v.LastIndexOf('\\'); return (Raiz + "\\" + v.Substring(0, i), v.Substring(i + 1)); }
         /// el número que hay (null = no existe). raro = existe pero no es un número: no se toca
         static int? Leer(string v, out bool raro)

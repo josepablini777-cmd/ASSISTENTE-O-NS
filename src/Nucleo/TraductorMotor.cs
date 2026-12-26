@@ -103,7 +103,7 @@ namespace Exe
             try
             {
                 var wv = new WebView2 { Size = new Size(10, 10) }; vista = wv; f.Controls.Add(wv);
-                var datos = Path.Combine(Path.GetTempPath(), "c00lgui_traductor"); if (Environment.GetEnvironmentVariable("EXE_TRA_DIR") is null or "") datos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "traductor");
+                var datos = Path.Combine(Path.GetTempPath(), "c00lgui_traductor"); if (Environment.GetEnvironmentVariable("EXE_TRA_DIR") is null or "") datos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "traductor");
                 var env = await CoreWebView2Environment.CreateAsync(null, datos, new CoreWebView2EnvironmentOptions("--disable-gpu --disable-background-networking --disable-sync --disable-default-apps --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-features=msSmartScreenProtection")); entorno = env;
                 await wv.EnsureCoreWebView2Async(env); var c = wv.CoreWebView2; c.Settings.AreDevToolsEnabled = false; c.IsMuted = true;
                 c.SetVirtualHostNameToFolderMapping("traductor.c00l", App.Ruta("traductor"), CoreWebView2HostResourceAccessKind.Deny); c.SetVirtualHostNameToFolderMapping("modelos.c00l", Dir, CoreWebView2HostResourceAccessKind.Allow);

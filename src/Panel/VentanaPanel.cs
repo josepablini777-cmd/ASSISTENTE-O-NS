@@ -365,7 +365,7 @@ namespace Exe
             foreach (var item in BotonesDeAhora().Skip(Pagina * PorPagina).Take(PorPagina))
             {
                 var b = NuevoBoton(item.Nombre, (j % 3) * dis.PasoX, (j / 3) * dis.PasoY, dis.Boton.Width, dis.Boton.Height); b.MouseEnter += (s, e) => PonerPista(b); b.MouseLeave += (s, e) => PonerPista(teclado);
-                var it = item; b.Tag = it; b.Click += (s, e) => Seguro(() => { Usos.Contar(it); Lanzar(it); });
+                var it = item; b.Tag = it; b.Click += (s, e) => Seguro(() => { if (it.Hacer != null) { it.Hacer(); return; } Usos.Contar(it); Lanzar(it); });
                 if (Es.TextoHover) HoverColor(b);
                 Escalar(b); Grid.Controls.Add(b); Encajar(b); j++;
             }

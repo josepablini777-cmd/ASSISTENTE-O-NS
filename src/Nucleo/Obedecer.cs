@@ -217,7 +217,7 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
     /// cómo se llama la persona. Lo único que se recuerda de una vez para otra; se queda en este PC (en pruebas, EXE_HAB_DIR)
     public static class Nombre
     {
-        static string Ruta => Path.Combine(Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? d : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "charla"), "nombre.txt");
+        static string Ruta => Path.Combine(Environment.GetEnvironmentVariable("EXE_HAB_DIR") is string d && d != "" ? d : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "charla"), "nombre.txt");
         static string es;
         public static string Es
         {

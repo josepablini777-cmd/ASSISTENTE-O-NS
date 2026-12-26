@@ -43,7 +43,7 @@ namespace Exe
 
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_LET_DIR") ?? "", Web = Environment.GetEnvironmentVariable("EXE_LET_URL") ?? "https://lrclib.net";
         public static string Carpeta => Dir;
-        static string Dir => DirPrueba != "" ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "letras");
+        static string Dir => DirPrueba != "" ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "letras");
         public static Func<Cancion> PruebaFuente; public static bool PruebaFuera;
         static readonly HttpClient http = Cliente();
         static HttpClient Cliente() { System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 8000000 }; h.DefaultRequestHeaders.UserAgent.ParseAdd("letras-escritorio/1.0"); return h; }

@@ -26,7 +26,7 @@ namespace Exe
         /// precios en céntimos; -1 = sin precio (gratis o sin salir a la venta). Cuando = descuento mínimo para avisar (0 = cualquier bajada)
         public class Juego { public int Id; public string Nombre = "", Foto = "", Moneda = "EUR", Dia = ""; public int Normal = -1, Ahora = -1, Minimo = -1, Antes = -1, Cuando; public bool Pendiente, Fuera; public int Rebaja => Normal > 0 && Ahora >= 0 && Ahora < Normal ? (int)Math.Round(100.0 * (Normal - Ahora) / Normal) : 0; }
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_PRE_DIR") ?? "", Tienda = Environment.GetEnvironmentVariable("EXE_PRE_URL") ?? "https://store.steampowered.com"; static bool Prueba => DirPrueba != "";
-        static string Dir => Prueba ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "precios"); static string Archivo => Path.Combine(Dir, "lista.json");
+        static string Dir => Prueba ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "precios"); static string Archivo => Path.Combine(Dir, "lista.json");
         static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 4000000 };
         static JavaScriptSerializer Js => new JavaScriptSerializer { MaxJsonLength = 4000000 };
 

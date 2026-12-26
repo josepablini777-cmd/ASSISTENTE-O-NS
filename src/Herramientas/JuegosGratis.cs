@@ -25,7 +25,7 @@ namespace Exe
         public class Juego { public int Id; public string Nombre = "", Tienda = "", Precio = "", Url = "", Foto = "", De = ""; public DateTime? Fin; public bool Clave; }
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_JUE_DIR") ?? "", UrlPrueba = Environment.GetEnvironmentVariable("EXE_JUE_URL") ?? "";
         static bool Prueba => DirPrueba != "";
-        static string Dir => Prueba ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "juegos");
+        static string Dir => Prueba ? DirPrueba : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "juegos");
         static string Archivo => Path.Combine(Dir, "lista.json"); static string Vistos => Path.Combine(Dir, "vistos.txt");
         const string Web = "https://www.gamerpower.com/";
         static readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(25), MaxResponseContentBufferSize = 8000000 };

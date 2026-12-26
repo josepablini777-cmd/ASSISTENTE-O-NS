@@ -53,7 +53,7 @@ namespace Exe
             get
             {
                 var d = Environment.GetEnvironmentVariable("EXE_YT_DIR");
-                if (string.IsNullOrEmpty(d)) d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "youtube");
+                if (string.IsNullOrEmpty(d)) d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "youtube");
                 return d;
             }
         }

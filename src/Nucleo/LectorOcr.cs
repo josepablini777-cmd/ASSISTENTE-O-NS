@@ -57,6 +57,12 @@ namespace Exe
             }
             return l;
         }
+        /// tal como está en la foto, línea a línea (para copiar el texto)
+        public static Task<List<string>> LeerLineas(Bitmap b) => Task.Run(() =>
+        {
+            var filas = new List<List<Trozo>>(); Trozo a = null; foreach (var x in Lineas(b, new IdiomaT { Id = "es", Ocr = "latino" }).OrderBy(x => x.Caja.Y + x.Caja.Height / 2)) { if (a != null && Math.Abs(x.Caja.Y + x.Caja.Height / 2 - a.Caja.Y - a.Caja.Height / 2) < Math.Min(a.Alto, x.Alto) * 0.6f) { filas[filas.Count - 1].Add(x); } else filas.Add(new List<Trozo> { x }); a = x; }
+            return filas.Select(f => string.Join("  ", f.OrderBy(x => x.Caja.X).Select(x => x.Texto))).ToList();
+        });
         /// las líneas que son la misma frase, juntas (se traduce mejor). Las de un menú, no: cada opción va por su lado
         public static List<Trozo> Juntar(List<Trozo> l, bool pegado)
         {

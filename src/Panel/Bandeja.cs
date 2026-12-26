@@ -121,7 +121,7 @@ namespace Exe
         public static void Crear(bool visible = true)   // visible = false: las pruebas (sin icono ni globos en la pantalla del usuario)
         {
             if (ni != null) return;
-            ni = new NotifyIcon { Icon = App.Panel?.Icon ?? SystemIcons.Application, Text = "ASSISTENTE-O-NS", Visible = visible };
+            ni = new NotifyIcon { Icon = App.Panel?.Icon ?? SystemIcons.Application, Text = Lab.Nombre, Visible = visible };
             var m = new ContextMenuStrip();
             m.Items.Add("Abrir el panel", null, (s, e) => App.Panel?.Reaparecer()).Font = new Font(m.Font, FontStyle.Bold);
             m.Items.Add("Pantalla completa (para el móvil)", null, (s, e) => Seguro(Grande.Abrir));
@@ -154,7 +154,7 @@ namespace Exe
             pj.DropDownOpening += (s, e) => { pjJuegos.Checked = App.Aj.SentadoJuegos; foreach (var it in pj.DropDownItems.OfType<ToolStripMenuItem>()) if (it.Tag is string t) it.Checked = App.Aj.Sentado == t; };
             m.Items.Add(pj);
             PersonajeMenu = pj;
-            NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? "ASSISTENTE-O-NS · no molestar" : "ASSISTENTE-O-NS"; };
+            NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? Lab.Nombre + " · no molestar" : Lab.Nombre; };
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
             m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
@@ -182,6 +182,7 @@ namespace Exe
             m.Items.Add("Drivers y actualizaciones", null, (s, e) => Seguro(Drivers.Mostrar));
             m.Items.Add("Hablar con el personaje", null, (s, e) => Seguro(Hablar.Mostrar));
             m.Items.Add("Mi disco (qué lo llena)", null, (s, e) => Seguro(MiDisco.Mostrar));
+            var masH = new ToolStripMenuItem("Cosas del PC"); foreach (var h in Nuevas.Todas) { var hh = h; masH.DropDownItems.Add(h.Nombre, null, (s, e) => Seguro(hh.Mostrar)); } m.Items.Add(masH);
             m.Items.Add("Mis navegadores (abrir con mi cuenta)", null, (s, e) => Seguro(Navegadores.Mostrar));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Escuchar una orden de voz (" + Voz.Tecla + ")", null, (s, e) => Seguro(Voz.Escuchar));
@@ -221,7 +222,7 @@ namespace Exe
             UltimoGlobo = texto;
             if (Sentado.Avisar(texto)) return;   // el personaje de la barra lo dice en su bocadillo (y lo celebra)
             if (ni == null || !ni.Visible) return;
-            try { ni.ShowBalloonTip(5000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
+            try { ni.ShowBalloonTip(5000, Lab.Nombre, texto, ToolTipIcon.Info); } catch { }
         }
         public static string UltimoGlobo;   // para las pruebas (el icono está invisible y no sale ningún globo)
 
@@ -229,7 +230,7 @@ namespace Exe
         {
             if (ni == null || avisado || !ni.Visible || NoMolestar.Activo) return;
             avisado = true;
-            try { ni.ShowBalloonTip(4000, "ASSISTENTE-O-NS", texto, ToolTipIcon.Info); } catch { }
+            try { ni.ShowBalloonTip(4000, Lab.Nombre, texto, ToolTipIcon.Info); } catch { }
         }
 
         public static void Quitar()
@@ -244,7 +245,7 @@ namespace Exe
 
         // ---- solo uno abierto ----
         // en las pruebas, EXE_UNICO da otro nombre: así nunca chocan con el programa que el usuario tenga abierto
-        static string Base => Environment.GetEnvironmentVariable("EXE_UNICO") is string u && u.Length > 0 ? u : "ASSISTENTE-O-NS";
+        static string Base => Environment.GetEnvironmentVariable("EXE_UNICO") is string u && u.Length > 0 ? u : Lab.Datos;
         static string NombreUnico => Base + ".uno";
         static string NombreAbrir => Base + ".abrir";
         static Mutex unico; static EventWaitHandle abrir;

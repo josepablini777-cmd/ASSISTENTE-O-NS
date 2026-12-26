@@ -39,7 +39,7 @@ namespace Exe
             get
             {
                 var d = Environment.GetEnvironmentVariable("EXE_EDI_DIR");
-                if (string.IsNullOrEmpty(d)) d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ASSISTENTE-O-NS", "editor");
+                if (string.IsNullOrEmpty(d)) d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab.Datos, "editor");
                 Directory.CreateDirectory(d); return d;
             }
         }

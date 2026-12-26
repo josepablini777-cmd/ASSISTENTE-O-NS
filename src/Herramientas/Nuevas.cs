@@ -1,0 +1,35 @@
+// LISTA DE HERRAMIENTAS NUEVAS (26/12/2026). Antes, un botón nuevo se apuntaba en 8 sitios; estas se apuntan aquí en una línea y todos lo leen:
+//   botones de serie (Botones), abrir (Herramientas.Abrir), tema y explicación (Temas), menú del icono, voz, cambio de tamaño y cierre.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace Exe
+{
+    public class HerrNueva
+    {
+        public string Clave, Nombre, Tema, Que, Frase; public Action Mostrar, Cerrar; public Func<Form> Ventana; public string[] Voz;
+        public string Abrir => "c00lgui:" + Clave;
+    }
+    public static class Nuevas
+    {
+        public static readonly HerrNueva[] Todas =
+        {
+            new HerrNueva { Clave = "buscador", Nombre = "Buscador", Tema = "MI PC", Que = "cuentas, archivos, juegos y órdenes", Frase = "Escribe lo que sea: una cuenta, un archivo, un juego o una orden.", Mostrar = Buscador.Mostrar, Ventana = () => Buscador.Ventana, Cerrar = Buscador.CerrarTodo, Voz = new[] { "abre el buscador", "busca en mi pc" } },
+            new HerrNueva { Clave = "portapapeles", Nombre = "Portapapeles", Tema = "MI PC", Que = "todo lo último que has copiado", Frase = "Aquí sale lo que vas copiando: un clic y lo tienes otra vez.", Mostrar = Portapapeles.Mostrar, Ventana = () => Portapapeles.Ventana, Cerrar = Portapapeles.CerrarTodo, Voz = new[] { "abre el portapapeles", "qué he copiado" } },
+            new HerrNueva { Clave = "recorte", Nombre = "Recortar pantalla", Tema = "MI PC", Que = "copia un trozo, su texto o su color", Frase = "Marca con el ratón el trozo de pantalla que quieras. Esc para salir.", Mostrar = Recorte.Mostrar, Ventana = () => null, Cerrar = Recorte.CerrarTodo, Voz = new[] { "recorta la pantalla", "haz una captura", "copia el texto de la pantalla" } },
+            new HerrNueva { Clave = "avisos", Nombre = "Avísame luego", Tema = "MI PC", Que = "temporizadores y recordatorios", Frase = "Dime cuándo y qué: «pizza en 12 min» o «a las 18:30 llamar».", Mostrar = Avisos.Mostrar, Ventana = () => Avisos.Ventana, Cerrar = Avisos.CerrarTodo, Voz = new[] { "pon un temporizador", "abre los avisos", "recuérdame algo" } },
+            new HerrNueva { Clave = "notas", Nombre = "Notas", Tema = "MI PC", Que = "papelitos en la pantalla", Frase = "Tus papelitos. Se guardan solos mientras escribes.", Mostrar = Notas.Mostrar, Ventana = () => Notas.Ventana, Cerrar = Notas.CerrarTodo, Voz = new[] { "abre las notas", "mis notas" } },
+            new HerrNueva { Clave = "rutinas", Nombre = "Rutinas", Tema = "MI PC", Que = "un botón que hace varias cosas", Frase = "Una rutina abre varias cosas de una vez. Prueba «A jugar».", Mostrar = Rutinas.Mostrar, Ventana = () => Rutinas.Ventana, Cerrar = Rutinas.CerrarTodo, Voz = new[] { "abre las rutinas", "mis rutinas" } },
+            new HerrNueva { Clave = "volumen", Nombre = "Volumen por app", Tema = "MI PC", Que = "baja Discord sin bajar el juego", Frase = "Cada programa con su volumen.", Mostrar = Mezclador.Mostrar, Ventana = () => Mezclador.Ventana, Cerrar = Mezclador.CerrarTodo, Voz = new[] { "volumen de cada app", "abre el mezclador" } },
+            new HerrNueva { Clave = "jugado", Nombre = "¿Cuánto juego?", Tema = "JUEGOS", Que = "tus horas de cada juego", Frase = "Lo que has jugado esta semana. Solo lo ves tú.", Mostrar = Jugado.Mostrar, Ventana = () => Jugado.Ventana, Cerrar = Jugado.CerrarTodo, Voz = new[] { "cuánto juego", "cuánto he jugado" } },
+            new HerrNueva { Clave = "ordenar", Nombre = "Ordenar Descargas", Tema = "MI PC", Que = "cada archivo a su carpeta, y se deshace", Frase = "Te enseño qué movería. No toco nada hasta que digas que sí.", Mostrar = Ordenar.Mostrar, Ventana = () => Ordenar.Ventana, Cerrar = Ordenar.CerrarTodo, Voz = new[] { "ordena mis descargas", "ordenar descargas" } },
+            new HerrNueva { Clave = "apagar", Nombre = "Apagar solo", Tema = "MI PC", Que = "apaga el PC a una hora o al acabar", Frase = "Apago el PC cuando me digas, o cuando acaben las descargas.", Mostrar = Apagar.Mostrar, Ventana = () => Apagar.Ventana, Cerrar = Apagar.CerrarTodo, Voz = new[] { "apaga el pc luego", "apagar solo" } },
+        };
+        public static HerrNueva De(string clave) => Todas.FirstOrDefault(h => h.Clave == clave);
+        /// lo que tiene que estar en marcha desde que se abre c00lgui
+        public static void AlArrancar() { foreach (var a in new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Rutinas.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
+        public static void CerrarTodo() { foreach (var h in Todas) try { h.Cerrar(); } catch (Exception ex) { App.Log("nuevas: cerrar " + h.Clave, ex); } try { Teclas.Quitar(); } catch { } }
+    }
+}

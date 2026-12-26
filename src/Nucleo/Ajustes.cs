@@ -57,6 +57,10 @@ namespace Exe
         public bool CharlaGuardar = false; // guardar en un documento lo hablado con SeaDrive y c00lgui (Nucleo\Apuntes.cs)
         public bool YtUblock = true; public bool YtH264 = false; public bool YtPausar = false; public bool YtPanel = false; public string YtVentana = ""; public string YtMirado = ""; public int YtQuitados = 0;
 
+        // lo del 26/12/2026 (Nuevas.cs): las teclas, el portapapeles (apagado de serie: es algo privado), cuánto juego, la carpeta de las capturas, la skin al abrir y la letra traducida
+        public string TecBuscador = "Ctrl+Alt+Space"; public string TecRecorte = "Ctrl+Alt+S"; public string TecPortapapeles = "Ctrl+Alt+C"; public bool PorActivo = false; public bool PorPegar = true;
+        public bool JugContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public int TarjetaTam = 100;
+
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
         static IEnumerable<System.Reflection.FieldInfo> Campos => typeof(Ajustes).GetFields().Where(f => !f.IsStatic);
@@ -97,14 +101,15 @@ namespace Exe
     // un botón del panel: Nombre | qué abre | web si el programa no está
     public class BotonDef
     {
-        public string Nombre, Abrir, Web;
+        public string Nombre, Abrir, Web; public string Que; public Action Hacer;   // Que y Hacer: solo lo que sale al buscar (una cuenta, una skin…), que no es un botón de verdad
         public BotonDef(string n, string a, string w = "") { Nombre = n; Abrir = a; Web = w ?? ""; }
         public BotonDef Copia() => new BotonDef(Nombre, Abrir, Web);
     }
 
     public static class Botones
     {
-        public static readonly BotonDef[] DeSerie =
+        public static BotonDef[] DeSerie => Serie().ToArray();
+        static readonly BotonDef[] Base =
         {
             new BotonDef("YouTube", "https://www.youtube.com"),
             new BotonDef("Browser integrado", "c00lgui:youtube"),
@@ -212,13 +217,14 @@ namespace Exe
                     Guardar(l0);
                 }
                 else if (App.Aj.BotonesV < 11) App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
-                App.Aj.BotonesV = 12; App.Aj.Guardar();
+                App.Aj.BotonesV = 13; App.Aj.Guardar();
             }
             return l0;
         }
+        static List<BotonDef> Serie() { var l = Base.Select(b => b.Copia()).ToList(); l.InsertRange(l.FindIndex(b => b.Abrir == "c00lgui:voz") + 1, Nuevas.Todas.Select(h => new BotonDef(h.Nombre, h.Abrir))); return l; }
         static List<BotonDef> CargarArchivo()
         {
-            if (!File.Exists(Archivo)) return DeSerie.Select(b => b.Copia()).ToList();
+            if (!File.Exists(Archivo)) return Serie();
             var l = new List<BotonDef>();
             foreach (var t in File.ReadAllLines(Archivo, Encoding.UTF8))
             {
@@ -227,7 +233,7 @@ namespace Exe
                 if (p.Length < 2 || p[0] == "" || p[1] == "") continue;
                 l.Add(new BotonDef(p[0].StartsWith("\\#") ? p[0].Substring(1) : p[0], p[1], p.Length >= 3 ? p[2] : ""));
             }
-            return l.Count == 0 ? DeSerie.Select(b => b.Copia()).ToList() : l;
+            return l.Count == 0 ? Serie() : l;
         }
         public static bool Guardar(List<BotonDef> lista)
         {
