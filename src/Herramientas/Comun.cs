@@ -89,6 +89,7 @@ namespace Exe
                 (() => MiDisco.Ventana, MiDisco.Mostrar),
                 (() => Ruleta.Ventana, Ruleta.Mostrar),
                 (() => Letra.Ventana, Letra.Mostrar),
+                (() => Letra.Entera, Letra.MostrarEntera),
                 (() => Precios.Ventana, Precios.Mostrar),
                 (() => Caido.Ventana, Caido.Mostrar),
                 (() => Arranques.Ventana, Arranques.Mostrar),

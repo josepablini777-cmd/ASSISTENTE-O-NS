@@ -37,7 +37,7 @@ namespace Exe
             if (l.Count == 0) Pon(new Label { Text = "No hay ningún ajuste con eso.", Location = new Point(16, 16), Size = new Size(PagW - 32, 24), ForeColor = Mando.Gris });
             foreach (var (x, _) in l)
             {
-                var e = x; Pon(HBoton.Nuevo(Corto(e.Texto, 46), 16, yy, PagW - 150, 30, () => Ensenar(e), 9)); Pon(new Label { Text = Secciones.First(s => s.clave == e.Seccion).nombre, Location = new Point(PagW - 126, yy + 6), Size = new Size(110, 20), ForeColor = Mando.Gris, UseMnemonic = false }); yy += 38;
+                var e = x; Pon(HBoton.Nuevo(Corto(e.Texto, 38), 16, yy, PagW - 150, 30, () => Ensenar(e), 9)); Pon(new Label { Text = Secciones.First(s => s.clave == e.Seccion).nombre, Location = new Point(PagW - 126, yy + 6), Size = new Size(110, 20), ForeColor = Mando.Gris, UseMnemonic = false }); yy += 38;
             }
         }
         static string Corto(string s, int n) => s.Length <= n ? s : s.Substring(0, n - 1).TrimEnd() + "…";

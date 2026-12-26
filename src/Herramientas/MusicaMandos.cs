@@ -25,6 +25,8 @@ namespace Exe
         }
         // YouTube Music tiene dos diseños y los reparte al azar (dic. 2026): en el nuevo (ytmusic-wiz-player-controls) no existe el botón de siempre; la cola de al lado es igual en los dos
         static string Saltar(int d) => "(function(d){var b=document.querySelector('ytmusic-player-bar .'+(d>0?'next':'previous')+'-button');if(b){(b.querySelector('button')||b).click();return 'si'}var l=[].slice.call(document.querySelectorAll('ytmusic-player-queue-item')).filter(function(x){return !x.closest('#counterpart-renderer')}),i=l.findIndex(function(x){return x.hasAttribute('selected')}),o=i<0?null:l[i+d];if(i==0&&d<0){var v=document.querySelector('video');if(v){v.currentTime=0;return 'si'}}var p=o&&o.querySelector('ytmusic-play-button-renderer');if(!p)return 'no';p.click();return 'si'})(" + d + ")";
+        /// salta a ese segundo de lo que suene, sea tuyo o de YouTube Music (un clic en LETRA ENTERA)
+        public static void SaltarA(double seg) { if (!sonando && YtUsable && YtAhora.Id != "") _ = YtJs("(function(){var p=document.getElementById('movie_player');if(p&&p.seekTo)p.seekTo(" + Math.Max(0, seg).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ",true);return ''})()"); else Saltar(seg); }
         public static async Task<bool> Otra(int d)
         {
             if (!sonando && YtUsable && YtAhora.Id == "" && Cola == null) await Hasta(() => !YtUsable || YtAhora.Id != "", 5000);   // la web aún no ha dicho qué suena
