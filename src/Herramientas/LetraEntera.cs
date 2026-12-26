@@ -57,10 +57,10 @@ namespace Exe
             catch (Exception ex) { App.Log("letra traducir", ex); DiTrad("No he podido traducirla."); } finally { traduciendo = false; if (guardada != g && lineas.Count > 0) _ = TraducirTodo(); }
         }
         /// la tira de la traducción, debajo de la letra
-        static int AltoTrad(float em) => App.Aj.LetTraducir && trad.Count > 0 ? (int)(em * 1.7f) : 0;
+        static int AltoTrad(float em) => App.Aj.LetTraducir && trad.Count > 0 ? (int)(em * 1.25f) : 0;
         static void PintarTrad(Graphics g, string frase, int w, int y, int alto, float em, LetraEstilo e, int lado)
         {
-            var t = Traducida(frase); if (t == null) return; g.ResetTransform(); g.SmoothingMode = SmoothingMode.AntiAlias; float tam = em * 0.62f;
+            var t = Traducida(frase); if (t == null) return; g.ResetTransform(); g.SmoothingMode = SmoothingMode.AntiAlias; float tam = em * 0.62f; y -= (int)(em * 0.4f);
             using (var p = new GraphicsPath()) using (var f = new FontFamily("Segoe UI")) using (var sf = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
             {
                 p.AddString(t, f, (int)(FontStyle.Italic | FontStyle.Bold), tam, new PointF(0, 0), sf); var b = p.GetBounds(); if (b.Width <= 0) return; float k = Math.Min(1, (w - tam) / b.Width); int al = lado != 0 ? lado : e.Alinear == 0 ? -1 : e.Alinear == 2 ? 1 : 0; float x = al < 0 ? tam / 2 - b.Left * k : al > 0 ? w - tam / 2 - b.Right * k : w / 2f - (b.Left + b.Right) / 2 * k;
@@ -86,7 +86,7 @@ namespace Exe
             }
             RefrescarEntera(); Entera.Show(); VentanaHerr.AlaVista(Entera); Entera.Activate(); relojE.Start();
         }
-        static bool relojListo; static void Dice_(string t) { diceE = t; Entera?.Invalidate(); }
+        static bool relojListo; static int diceT; static void Dice_(string t) { diceE = t; diceT = App.Ahora; Entera?.Invalidate(); }
         static string TextoEntero() { var sb = new StringBuilder(); if (actual != null) sb.AppendLine(Nombre(actual)).AppendLine(); foreach (var l in lineas) { sb.AppendLine(l.Texto); var t = App.Aj.LetTraducir ? Traducida(l.Texto) : null; if (t != null) sb.AppendLine("   (" + t + ")"); } return sb.ToString().TrimEnd(); }
         static void RefrescarEntera()
         {
@@ -101,7 +101,7 @@ namespace Exe
         }
         static void PasoE()
         {
-            if (Entera == null || !Entera.Visible || listaE == null) return; MedirE(); int n = Marcando ? marcas.Count : lineas.Count == 0 || actual == null ? -1 : Toca(lineas, va + Ajuste + 0.05); if (n == tocaE) return; tocaE = n;
+            if (Entera == null || !Entera.Visible || listaE == null) return; if (diceE != "" && unchecked(App.Ahora - diceT) > 7000) { diceE = ""; Entera.Invalidate(); } MedirE(); int n = Marcando ? marcas.Count : lineas.Count == 0 || actual == null ? -1 : Toca(lineas, va + Ajuste + 0.05); if (n == tocaE) return; tocaE = n;
             if (n >= 0 && n < altosE.Count && (manoE == 0 || unchecked(App.Ahora - manoE) > 5000)) { int y = altosE.Take(n).Sum() + altosE[n] / 2 - listaE.ClientSize.Height / 2; listaE.AutoScrollPosition = new Point(0, Math.Max(0, y)); } listaE.Invalidate(); Entera.Invalidate();
         }
         static void PintaE(Graphics g)

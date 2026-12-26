@@ -191,6 +191,7 @@ namespace Exe
                 case "motor": await InstalarMotor(); return null;
                 case "pendientes": { var p = pendientes; pendientes = new string[0]; return await Registrar(p); }
                 case "niveles": await HacerNiveles(R()); return true;
+                case "golpes": await HacerGolpes(R()); return true;
                 case "subsHay": await Task.Run((Action)Subs.Mirar); return new Dictionary<string, object> { ["listo"] = Subs.HayModelo(Subs.De(S("modelo"))) && !Subs.FaltaFf, ["mb"] = Subs.Mb(Subs.De(S("modelo"))) };
                 case "subsInstalar": await InstalarSubs(S("modelo")); return true;
                 case "transcribir": return await Transcribir(R(), S("voz"), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")), S("idioma"), S("modelo"));
@@ -623,6 +624,7 @@ namespace Exe
                 case "v": case "s": { var m = RutaDe(resto); f = m == null ? null : Base(m) + (p[2] == "v" ? "_voz.wav" : "_musica.wav"); break; }
                 case "pr": { var x = resto.Split('~'); var m = x.Length == 2 && Regex.IsMatch(x[1], "^[0-9a-z]{8,40}$") ? RutaDe(x[0]) : null; f = m == null ? null : Procesado(m, x[1]); break; }
                 case "niv": { var m = RutaDe(resto); f = m == null ? null : RutaNiveles(m); break; }
+                case "gol": { var m = RutaDe(resto); f = m == null ? null : RutaGolpes(m); break; }
                 case "voz" when q.HttpMethod == "POST":   // lo que se graba con el micro: un WAV que hace la página. Es del usuario: no se borra solo
                     {
                         object j;

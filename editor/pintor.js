@@ -215,6 +215,18 @@ function pintarTexto(c, it, p, m) {
   if (it.bordeAncho > 0) { c.save(); sombra(); c.strokeStyle = it.bordeColor; c.lineWidth = it.bordeAncho * 2; linea((s, x, y) => c.strokeText(s, x, y)); c.restore(); }
   c.save(); if (!(it.bordeAncho > 0)) sombra(); c.fillStyle = it.color; linea((s, x, y) => c.fillText(s, x, y)); c.restore();
 }
+// una forma que tapa: pixela o deja borroso lo que ya hay pintado debajo. El tamaño de los cuadros va en píxeles del proyecto: la vista previa y lo exportado salen iguales
+function pintarTapa(c, it, k) {
+  const W = c.canvas.width, H = c.canvas.height, m = c.getTransform(), e = Math.hypot(m.a, m.b) / k, f = (it.tapaF ?? 50) / 100, lado = Math.max(8, Math.min(it.fw, it.fh) * e), bo = it.tapa === 'borroso';
+  c.save(); trazo(c, it.forma, it.fw, it.fh, it.radio); c.clip(); c.setTransform(1, 0, 0, 1, 0, 0);
+  if (bo) { const a = capa('tapaA', W, H), b = capa('tapaB', W, H); a.ctx.drawImage(c.canvas, 0, 0); b.ctx.drawImage(a, 0, 0); b.ctx.filter = `blur(${(Math.max(4, lado * (0.02 + f * 0.13)) * k).toFixed(1)}px)`; b.ctx.globalCompositeOperation = 'copy'; b.ctx.drawImage(a, 0, 0); b.ctx.filter = 'none'; b.ctx.globalCompositeOperation = 'destination-over'; b.ctx.drawImage(b, 0, 0); b.ctx.drawImage(b, 0, 0); c.drawImage(b, 0, 0); }
+  else {
+    const n = Math.max(4, lado * (0.03 + f * 0.17)) * k, a = capa('tapaA', W / n, H / n); let x = c.canvas, w = W, h = H;
+    for (let i = 0; w > (W / n) * 2.2; i++) { const q = capa('tapaP' + i, w / 2, h / 2); q.ctx.drawImage(x, 0, 0, w, h, 0, 0, w / 2, h / 2); x = q; w /= 2; h /= 2; }   // a mitades: así cada cuadro es la media de verdad de lo que tapa
+    a.ctx.drawImage(x, 0, 0, w, h, 0, 0, W / n, H / n); c.imageSmoothingEnabled = false; c.drawImage(a, 0, 0, a.width * n, a.height * n);
+  }
+  c.restore();
+}
 function pintarForma(c, it) {
   trazo(c, it.forma, it.fw, it.fh, it.radio);
   if (it.relleno) { c.fillStyle = it.color; c.fill(); }
@@ -312,7 +324,7 @@ function elemento(c, p, { it, tr }, t, fuente, k) {
       c.globalAlpha = op; c.globalCompositeOperation = it.mezcla || 'source-over';
       c.translate(p.w / 2 + valor(it, 'x', tl) + dx, p.h / 2 + valor(it, 'y', tl) + dy); if (r) c.rotate(r * Math.PI / 180);
       const e = Math.max(0.001, valor(it, 'esc', tl) * m.e * an.e); m.des += an.des; c.scale(e * an.ex * (it.voltH ? -1 : 1), e * (it.voltV ? -1 : 1));
-      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an) : pintarForma(c, it); }
+      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an) : it.tapa && it.tapa !== 'no' ? pintarTapa(c, it, k) : pintarForma(c, it); }
       else { const f = fuente(it, t); if (f) pintarMedio(c, it, p, f, m.des, m.rgb, t); }
       c.restore();
     }

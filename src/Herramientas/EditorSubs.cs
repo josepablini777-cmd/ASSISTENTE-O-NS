@@ -204,6 +204,15 @@ namespace Exe
             try { var n = await Task.Run(() => Subs.Niveles(raw, 8000)); File.WriteAllBytes(sal, n); } finally { File.Delete(raw); }
         }
 
+        // los graves y todo el sonido, cada 20 ms, uno detrás de otro (para AL RITMO: editor\ritmo.js)
+        static string RutaGolpes(string r) => Base(r) + "_gol.bin";
+        static async Task HacerGolpes(string r)
+        {
+            var sal = RutaGolpes(r); if (File.Exists(sal)) return; var l = new List<byte[]>();
+            foreach (var fi in new[] { "lowpass=f=150,lowpass=f=150", "highpass=f=40" }) { var raw = await Ff(sal + "." + Guid.NewGuid().ToString("N").Substring(0, 6) + ".raw", "-i", r, "-map", "0:a:0", "-af", fi, "-ac", "1", "-ar", "8000", "-f", "s16le"); try { l.Add(await Task.Run(() => Subs.Niveles(raw, 8000))); } finally { File.Delete(raw); } }
+            int n = Math.Min(l[0].Length, l[1].Length); File.WriteAllBytes(sal, l[0].Take(n).Concat(l[1].Take(n)).ToArray());
+        }
+
         static async Task InstalarSubs(string modelo)
         {
             int visto = 0;

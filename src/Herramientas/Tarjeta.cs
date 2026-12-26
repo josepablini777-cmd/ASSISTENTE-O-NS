@@ -132,7 +132,8 @@ namespace Exe
                 try { p.BeginInvoke((Action)(() => p.Seguro(TraerTodas))); } catch (Exception ex) { App.Log("VigilarPantalla", ex); }
             });
         }
-        public static System.Windows.Forms.Panel Zona(int x, int y, int w, int h) { var c = new System.Windows.Forms.Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = Tema.F, AutoScroll = true }; G.DobleBuffer(c); return c; }
+        public static System.Windows.Forms.Panel Zona(int x, int y, int w, int h) { var c = new System.Windows.Forms.Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = Tema.F, AutoScroll = true }; G.DobleBuffer(c); c.HandleCreated += (s, e) => { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } }; return c; }
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int SetWindowTheme(IntPtr h, string a, string b);   // barra de bajar oscura
         public static void Vaciar(System.Windows.Forms.Panel c) { c.AutoScrollPosition = Point.Empty; foreach (Control k in c.Controls.Cast<Control>().ToArray()) { c.Controls.Remove(k); (k as PictureBox)?.Image?.Dispose(); k.Dispose(); } }
         public static Label Texto(string t, int x, int y, int w, int h, double tam, Color c, FontStyle e = FontStyle.Regular) =>
             new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false, Text = t, Location = new Point(x, y), Size = new Size(w, h), BackColor = Tema.F, ForeColor = c, Font = G.Fnt("Arial", tam, e) };

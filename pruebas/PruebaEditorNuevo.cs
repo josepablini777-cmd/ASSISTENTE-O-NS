@@ -511,6 +511,44 @@ namespace Exe.Pruebas
                 Ok(await Js("ED.planCabe(ED.S.p,36000,10).nota") == "no", "10 horas en 10 MB: dice que no");
             }
         }
+        // tapar una zona y al ritmo (26/12/2026)
+        static double Ruido(string foto, Rectangle r, string otra) { using (var a = new Bitmap(foto)) using (var b = new Bitmap(otra)) { double s = 0; int n = 0; for (int y = r.Top; y < r.Bottom; y += 3) for (int x = r.Left; x < r.Right; x += 3) { var c = a.GetPixel(x, y); var d = b.GetPixel(x, y); s += Math.Abs(c.R - d.R) + Math.Abs(c.G - d.G) + Math.Abs(c.B - d.B); n += 3; } return s / n; } }
+        static async Task Lab()
+        {
+            var hacer = "(await ED.hacer({formato:'mp4',w:1920,h:1080,fps:30,calidad:'alta',carpeta:" + CarpetaJs + "}))?.ruta";
+            var limpio = await Js(hacer); Ff("-ss", "2", "-i", limpio, "-frames:v", "1", C("t_limpio.png"));
+            await J("ED.VZ&&0;ED.S.t=0;ED.anadirEnCabezal(ED.crear('forma',{tapa:'pixel',forma:'rect',fw:500,fh:400,x:480,y:270,dur:6}))");
+            await J("const i=ED.S.p.items.find(x=>x.tipo==='forma');i.pos=0;i.dur=6"); await J("document.querySelector('#tapa').hidden=true;ED.S.t=2;await new Promise(r=>setTimeout(r,400));ED.verPest&&0"); await Foto("lab_1_pixel");
+            foreach (var m in new[] { "pixel", "borroso" })
+            {
+                await J($"const {{S,N}}=ED;N.cambiar(()=>{{S.p.items.find(x=>x.tipo==='forma').tapa='{m}'}})"); if (m == "borroso") await J("document.querySelector('#tapa').hidden=true"); if (m == "borroso") await Foto("lab_2_borroso");
+                var r = await Js(hacer); var f = C("t_" + m + ".png"); Ff("-ss", "2", "-i", r, "-frames:v", "1", f);
+                double den = Ruido(f, new Rectangle(1220, 680, 440, 250), C("t_limpio.png")), fue = Ruido(f, new Rectangle(100, 100, 1000, 800), C("t_limpio.png"));
+                Ok(den > 4 && fue < 2, $"{m}: cambia dentro ({den:0.0}) y no fuera ({fue:0.0})");
+            }
+            // moverla con fotogramas clave
+            await J("const {S,N}=ED;const i=S.p.items.find(x=>x.tipo==='forma');N.cambiar(()=>{i.tapa='pixel';i.claves={x:[{t:0,v:-600},{t:4,v:480}]}})");
+            { var r = await Js(hacer); var f = C("t_mueve.png"); Ff("-ss", "4.5", "-i", r, "-frames:v", "1", f); Ff("-ss", "4.5", "-i", limpio, "-frames:v", "1", C("t_limpio2.png")); double den = Ruido(f, new Rectangle(1220, 680, 440, 250), C("t_limpio2.png")), fue = Ruido(f, new Rectangle(110, 640, 500, 300), C("t_limpio2.png")); Ok(den > 4 && fue < 2, $"con fotogramas clave sigue lo que tapa (llega {den:0.0}, sale {fue:0.0})"); }
+
+            // canciones hechas aquí, con su tempo sabido: bombo en cada golpe (más fuerte el 1), caja y un acorde
+            foreach (var (bpm, ini) in new[] { (128.0, 0.0), (97.0, 0.31), (150.0, 0.2), (84.0, 0.5) })
+            {
+                double g = 60 / bpm; var t0 = $"(t-{N(ini)})"; var w = C($"ritmo{bpm}.wav");
+                Ff("-f", "lavfi", "-i", $"aevalsrc=exprs='if(gte(t,{N(ini)}),0.5*(1+0.7*lt(mod({t0},{N(4 * g)}),{N(g)}))*exp(-18*mod({t0},{N(g)}))*sin(2*PI*55*t)+0.08*(random(0)-0.5)*exp(-30*mod({t0}+{N(g)},{N(2 * g)})),0)+0.06*sin(2*PI*330*t)+0.05*sin(2*PI*440*t)':s=44100:d=40", "-ac", "2", w);
+                int n = (int)await Jn("ED.S.p.medios.length"); EditorNuevo.Mostrar(w); for (int i = 0; i < 80 && await Jn("ED.S.p.medios.length") == n; i++) await Task.Delay(100);
+                var d = await Js($"JSON.stringify(await (async()=>{{const r=ED.R.golpes(await ED.R.gravesDe(ED.S.p.medios.at(-1)));let mx=0,s=0;for(const t of r.t){{const x=(t-{N(ini)})/{N(g)},e=(x-Math.round(x))*{N(g)};if(x>0.5){{mx=Math.max(mx,Math.abs(e));s+=e}}}}return {{bpm:r.bpm,claro:r.claro,n:r.t.length,mx,media:s/r.t.length,uno:(Math.round((r.t[r.uno]-{N(ini)})/{N(g)})%4+4)%4}}}})())");
+                var q = D.Dic(new JavaScriptSerializer().DeserializeObject(d)); Ok(D.Num(q["mx"], 9) < 0.045 && Math.Abs(D.Num(q["bpm"], 0) - bpm) < 0.6 && q["claro"] is true && D.Num(q["uno"], 9) == 0, $"canción a {bpm}: {d}");
+            }
+            Ff("-f", "lavfi", "-i", "anoisesrc=d=20:a=0.1:c=pink", C("viento.wav")); { int n = (int)await Jn("ED.S.p.medios.length"); EditorNuevo.Mostrar(C("viento.wav")); for (int i = 0; i < 80 && await Jn("ED.S.p.medios.length") == n; i++) await Task.Delay(100); Ok(!await Jb("ED.R.golpes(await ED.R.gravesDe(ED.S.p.medios.at(-1))).claro"), "un ruido sin ritmo: dice que no hay"); }
+
+            // cortar los clips de verdad, con los botones
+            await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=[]});const v=S.p.medios.find(m=>m.nombre==='uno.mp4');for(let i=0;i<3;i++){S.t=N.total();ED.anadirMedio(v)}S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='ritmo128.wav'))");
+            await J("const {S}=ED;const a=S.p.items.find(i=>i.tipo==='audio');a.pos=0;ED.RI.ver(a)"); for (int i = 0; i < 50 && !await Jb("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('CORTAR LOS CLIPS'))"); i++) await Task.Delay(100); await Foto("lab_3_ritmo");
+            await J("[...document.querySelectorAll('button')].find(b=>b.textContent==='PONER MARCAS').click()"); var gol = 60 / 128.0 * 4; Ok(await Jb($"ED.S.p.marcas.length>=20&&ED.S.p.marcas.every(m=>Math.abs(m.t/{N(gol)}-Math.round(m.t/{N(gol)}))*{N(gol)}<0.05)"), "PONER MARCAS: una por compás, en su sitio (" + await Js("ED.S.p.marcas.slice(0,4).map(m=>m.t.toFixed(2)).join(' ')") + ")"); await Foto("lab_4_marcas");
+            await J("ED.RI.ver(ED.S.p.items.find(i=>i.tipo==='audio'))"); await Task.Delay(700); await J("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('CORTAR LOS CLIPS')).click()");
+            var cl = await Js($"JSON.stringify(ED.S.p.items.filter(i=>i.tipo==='video').sort((a,b)=>a.pos-b.pos).map(i=>[i.pos,i.dur]))"); Ok(await Jb($"(()=>{{const l=ED.S.p.items.filter(i=>i.tipo==='video').sort((a,b)=>a.pos-b.pos);return l.length===3&&l.every((i,n)=>i.dur>1&&i.dur<=6.01&&(!n||Math.abs(l[n-1].pos+l[n-1].dur-i.pos)<0.001)&&Math.abs((i.pos+i.dur)/{N(gol)}-Math.round((i.pos+i.dur)/{N(gol)}))*{N(gol)}<0.06)}})()"), "CORTAR: los cambios caen en el golpe y sin huecos " + cl); await Foto("lab_5_cortado");
+            await J("ED.ORDENES.deshacer()"); Ok(await Jb("ED.S.p.items.filter(i=>i.tipo==='video').every(i=>Math.abs(i.dur-6)<0.1)"), "Ctrl+Z lo deja como estaba");
+        }
         static async Task Pasos(VentanaPanel p)
         {
             try
@@ -526,6 +564,7 @@ namespace Exe.Pruebas
                 Ok(await Jn("ED.S.p.w") == 1920 && Math.Abs(await Jn("ED.S.p.items[0].dur") - 6) < 0.1, "el proyecto toma la forma del vídeo (16:9, 6 s)");
                 await Task.Delay(1500); await Foto("1_abierto");
 
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "lab") { await Lab(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "fallos") { await Fallos(); return; }
