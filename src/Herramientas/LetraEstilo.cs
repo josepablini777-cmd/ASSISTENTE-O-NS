@@ -28,15 +28,17 @@ namespace Exe
         public int Borde = 50, Sombra = 30, Brillo = 0, Opaco = 100, Opaco2 = 70, FondoOpaco = 60; public string Fondo = "nada";
         public string Entrada = "aparecer", Karaoke = "nada", Mueve = "nada", Particulas = "nada"; public int Fuerza = 100;
         // Reparto = dónde sale (ver Repartos); Salida = cómo se va la frase cantada; AltoLado = a qué altura en los modos de los lados (%); Tonos = los de la portada para el arcoíris (no se guarda)
-        public string Reparto = "uno", Salida = "nada"; public int AltoLado = 45; internal Color[] Tonos;
+        public string Reparto = "uno", Salida = "nada"; public string Corte = "cartel", Fuente2 = "", Fuente3 = "", ColTinta = "2B2A33";   // solo en MONTAJE (LetraMontaje.cs): cuál, la fuente de las palabras pequeñas, la manuscrita y la tinta sobre papel claro
+        public int AltoLado = 45; internal Color[] Tonos;
         /// cada frase en su ventanita, sin las de antes y después
         public bool Suelta => Reparto == "lados" || Reparto == "turnos" || Reparto == "sitios";
-        public static readonly (string id, string t)[] Repartos = { ("uno", "EN SU SITIO"), ("hondo", "PROFUNDIDAD"), ("lados", "LOS DOS LADOS"), ("turnos", "UN LADO Y OTRO"), ("sitios", "EN VARIOS SITIOS") };
+        public static readonly (string id, string t)[] Repartos = { ("uno", "EN SU SITIO"), ("hondo", "PROFUNDIDAD"), ("lados", "LOS DOS LADOS"), ("turnos", "UN LADO Y OTRO"), ("sitios", "EN VARIOS SITIOS"), ("montaje", "MONTAJE") };
+        public static readonly (string id, string t)[] Cortes = { ("cartel", "CARTEL"), ("postal", "POSTAL"), ("recortes", "RECORTES"), ("memoria", "MEMORIA"), ("pixel", "PÍXELES"), ("cubo", "CUBO"), ("dialogo", "DIÁLOGO"), ("chat", "CHAT"), ("galaxia", "GALAXIA"), ("vhs", "VHS") };
         public static readonly (string id, string t)[] Salidas = { ("nada", "SIN MÁS"), ("apagar", "SE APAGA"), ("cerca", "VIENE HACIA TI"), ("lejos", "SE ALEJA"), ("caer", "SE CAE"), ("romper", "SE DESHACE"), ("abrir", "SE ABRE") };
         public LetraEstilo Copia() => (LetraEstilo)MemberwiseClone();
 
         public static readonly (string id, string t)[] Modos = { ("skin", "EL DE LA SKIN"), ("fijo", "UN COLOR"), ("abajo", "DEGRADADO ↓"), ("lado", "DEGRADADO →"), ("arco", "ARCOÍRIS") };
-        public static readonly (string id, string t)[] Fondos = { ("nada", "NINGUNO"), ("pastilla", "PASTILLA"), ("caja", "CAJA"), ("franja", "FRANJA") };
+        public static readonly (string id, string t)[] Fondos = { ("nada", "NINGUNO"), ("pastilla", "PASTILLA"), ("caja", "CAJA"), ("franja", "FRANJA"), ("terminal", "TERMINAL") };
         public static readonly (string id, string t)[] Entradas = { ("nada", "DE GOLPE"), ("aparecer", "APARECER"), ("subir", "SUBIR"), ("rodar", "RODAR"), ("zoom", "ZOOM"), ("maquina", "MÁQUINA"), ("caer", "CAER"), ("voltear", "VOLTERETA"), ("juntar", "JUNTARSE"), ("estirar", "ESTIRAR"), ("lejos", "DESDE LEJOS"), ("cerca", "DESDE CERCA"), ("lados", "DE LOS LADOS"), ("centro", "DESDE EL CENTRO"), ("azar", "CADA VEZ UNA") };
         public static readonly (string id, string t)[] Karaokes = { ("nada", "NO"), ("relleno", "SE RELLENA"), ("palabra", "SALTA LA PALABRA"), ("saltito", "SALTAN LAS LETRAS") };
         public static readonly (string id, string t)[] Movimientos = { ("nada", "QUIETA"), ("onda", "ONDA"), ("latido", "LATIDO"), ("flotar", "FLOTAR"), ("temblor", "TEMBLOR"), ("glitch", "GLITCH"), ("columpio", "COLUMPIO"), ("fondo", "VA Y VIENE") };
@@ -66,6 +68,22 @@ namespace Exe
             E("FANTASMA", "Segoe UI", e => { e.Negrita = false; e.Reparto = "sitios"; e.Modo = "fijo"; e.Color1 = "FFFFFF"; e.ColBorde = "0A1432"; e.Borde = 45; e.Brillo = 40; e.ColBrillo = "5A8CFF"; e.Entrada = "lejos"; e.Salida = "cerca"; e.Mueve = "flotar"; e.Tam = 110; }),
             E("SAKURA", "Segoe Print|Ink Free|Segoe UI", e => { e.Reparto = "turnos"; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "FFAAD2"; e.ColBorde = "78284B"; e.Borde = 50; e.Entrada = "centro"; e.Salida = "romper"; e.Particulas = "petalos"; e.Karaoke = "relleno"; e.Sin = "C896AF"; }),
             E("TRÁILER", "Impact|Arial Black", e => { e.Negrita = false; e.Mayus = true; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "A0AABE"; e.Lineas = 1; e.Entrada = "lados"; e.Salida = "abrir"; e.Borde = 45; e.Sombra = 70; e.Tam = 140; }),
+            // la terminal de c00lgui, como los rótulos del tráiler: ventanita que se adapta a la frase, se escribe sola y se pone roja al cantarla
+            E("C00LGUI", "Consolas", e => { e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FF2D2D"; e.Sin = "FFFFFF"; e.Otras = "C83C3C"; e.Karaoke = "relleno"; e.Entrada = "maquina"; e.Fondo = "terminal"; e.ColFondo = "080000"; e.FondoOpaco = 88; e.ColBorde = "780000"; e.Borde = 12; e.Sombra = 0; e.Lineas = 1; }),
+            // los de MONTAJE: la frase compuesta como en un videoclip con letra
+            E("CARTEL", "Haettenschweiler|Impact", e => { e.Reparto = "montaje"; e.Corte = "cartel"; e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFE11E"; e.Color2 = "FFE11E"; e.Borde = 14; e.ColBorde = "14100A"; e.Sombra = 55; e.Tam = 130; }),
+            E("POSTAL", "Bodoni MT|Constantia|Georgia", e => { e.Reparto = "montaje"; e.Corte = "postal"; e.Fuente2 = "Berlin Sans FB|Segoe UI Semibold"; e.Fuente3 = "Brush Script MT|Segoe Script"; e.Negrita = false; e.Cursiva = true; e.Modo = "fijo"; e.Color1 = "FFF0DC"; e.Color2 = "FFB432"; e.ColBorde = "28235A"; e.Borde = 30; e.Sombra = 25; e.Tam = 130; }),
+            E("RECORTES", "Gill Sans Ultra Bold|Arial Black", e => { e.Reparto = "montaje"; e.Corte = "recortes"; e.Negrita = false; e.Modo = "fijo"; e.Color1 = "EB145A"; e.Color2 = "F59632"; e.Otras = "FFC8D2"; e.Sin = "2D827D"; e.ColBorde = "FFF0DC"; e.Borde = 60; e.Sombra = 90; e.Tam = 125; }),
+            E("MEMORY MERGE", "Berlin Sans FB Demi|Trebuchet MS", e => { e.Reparto = "montaje"; e.Corte = "memoria"; e.Negrita = false; e.Modo = "fijo"; e.Color1 = "FF1E55"; e.Color2 = "28E6B4"; e.Otras = "F0EBFF"; e.ColBorde = "1E143C"; e.Borde = 45; e.Sombra = 25; e.Tam = 130; }),
+            E("TOP 10", "Tahoma|Verdana", e => { e.Reparto = "montaje"; e.Corte = "pixel"; e.Modo = "fijo"; e.Color1 = "78DC32"; e.Color2 = "FFBE1E"; e.Otras = "FFB414"; e.Sin = "6EAA3C"; e.ColBorde = "FFFFFF"; e.ColFondo = "143C82"; e.Borde = 95; e.Sombra = 100; e.Tam = 130; }),
+            // escenas (LetraEscenas.cs)
+            E("GEOMETRY DASH", "Franklin Gothic Heavy|Arial Black|Segoe UI Black", e => { e.Reparto = "montaje"; e.Corte = "cubo"; e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "3CF03C"; e.Color2 = "28DCFF"; e.Sin = "9BB9FF"; e.ColFondo = "0F1E78"; e.ColBorde = "FFFFFF"; e.Borde = 50; e.Tam = 120; }),
+            E("DIÁLOGO", "Consolas", e => { e.Reparto = "montaje"; e.Corte = "dialogo"; e.Modo = "skin"; e.Color1 = "FFE650"; e.Otras = "FFFFFF"; e.ColBorde = "FFFFFF"; e.ColFondo = "000000"; e.FondoOpaco = 90; e.Tam = 125; }),
+            E("CHAT", "Segoe UI Semibold|Segoe UI", e => { e.Reparto = "montaje"; e.Corte = "chat"; e.Negrita = false; e.Modo = "fijo"; e.Color1 = "2882FF"; e.ColFondo = "EBEBF0"; e.Sombra = 60; e.Tam = 125; }),
+            E("GALAXIA", "Franklin Gothic Heavy|Arial Black", e => { e.Reparto = "montaje"; e.Corte = "galaxia"; e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFDC28"; e.Sin = "8C7828"; e.ColBorde = "000000"; e.Borde = 60; e.Tam = 130; }),
+            E("VHS", "Arial Black|Segoe UI Black", e => { e.Reparto = "montaje"; e.Corte = "vhs"; e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFFFFF"; e.Color2 = "FF2850"; e.ColBrillo = "28F0FF"; e.Otras = "FFFFFF"; e.Sombra = 60; e.Tam = 125; }),
+            // la letra de los títulos de Rabbit and Steel es Ferrum, de Sora Sagano (dotcolon.net, CC0): va en skins\fuentes, con tildes puestas (herramientas_port\ferrum_a_ttf.ps1)
+            E("RABBIT AND STEEL", "Ferrum c00l|Candara", e => { e.Negrita = false; e.Modo = "fijo"; e.Color1 = "FFF7B2"; e.Sin = "FFFFFF"; e.Otras = "8CFFD2"; e.ColBorde = "000000"; e.Borde = 95; e.Sombra = 45; e.Karaoke = "palabra"; e.Entrada = "subir"; e.Particulas = "estrellas"; e.Lineas = 2; e.Tam = 145; }),
         };
         static string Al(params string[] l) => l[App.Rnd.Next(l.Length)];
         /// al azar, pero que se pueda leer: letra clara con borde oscuro
@@ -88,7 +106,7 @@ namespace Exe
         [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern int AddFontResourceEx(string f, uint fl, IntPtr r);
         static void Leer()
         {
-            if (leidas) return; leidas = true; try { if (Directory.Exists(Dir)) foreach (var f in Directory.GetFiles(Dir)) Meter(f); } catch (Exception ex) { App.Log("letra fuentes", ex); }
+            if (leidas) return; leidas = true; try { var n = App.Ruta(@"skins\fuentes"); if (Directory.Exists(n)) foreach (var f in Directory.GetFiles(n, "*.ttf")) Meter(f); if (Directory.Exists(Dir)) foreach (var f in Directory.GetFiles(Dir)) Meter(f); } catch (Exception ex) { App.Log("letra fuentes", ex); }
         }
         static string Meter(string f)
         {
@@ -122,7 +140,7 @@ namespace Exe
         public static FontFamily Para(FontFamily f, string s) { if (Tiene(f, s)) return f; foreach (var r in Repuesto) if (Pc.Contains(r) && Tiene(G.Familia(r), s)) return G.Familia(r); return f; }
     }
 
-    public class LetraPintor : IDisposable
+    public partial class LetraPintor : IDisposable
     {
         class Pieza : IDisposable { public GraphicsPath P; public Bitmap Bajo; public float Bx, By, X0, X1, Dc; public double T0, T1; public int Pal; public bool Izq; public void Dispose() { P.Dispose(); Bajo?.Dispose(); } }
         class Fila_ : IDisposable { public List<Pieza> L = new List<Pieza>(); public float X0, X1, Em; public void Dispose() { foreach (var p in L) p.Dispose(); } }
@@ -138,14 +156,14 @@ namespace Exe
         static double Azar(int n) { unchecked { uint x = (uint)n * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; return (x & 0xFFFFFF) / (double)0x1000000; } }   // siempre el mismo para el mismo número
         static double Lim(double x) => x < 0 ? 0 : x > 1 ? 1 : x; static double Suave(double x) { x = Lim(x); return 1 - Math.Pow(1 - x, 3); } static double Rebote(double x) { x = Lim(x); double c = 1.9; return 1 + (c + 1) * Math.Pow(x - 1, 3) + c * Math.Pow(x - 1, 2); }
 
-        public void Vaciar() { foreach (var b in hechos.Values) b.Dispose(); hechos.Clear(); }
-        public void Dispose() { Vaciar(); capa?.Dispose(); capa = null; }
+        public void Vaciar() { foreach (var b in hechos.Values) b.Dispose(); hechos.Clear(); VaciarMontados(); }
+        public void Dispose() { Vaciar(); capa?.Dispose(); capa = null; lienzo?.Dispose(); lienzo = null; }
         /// em = alto de la letra que toca, en píxeles. Alto que hace falta para que quepa todo (dos renglones si la frase es larga)
         public static int AltoSola(float em, int filas) => (int)(em * (1.2 * filas + 1.6));
-        public static int Alto(LetraEstilo e, float em) => (int)(em * (e.Reparto == "hondo" ? 6.4 : e.Lineas == 1 ? 3.6 : e.Lineas == 2 ? 4.7 : 5.6));
+        public static int Alto(LetraEstilo e, float em) => (int)(em * (e.Reparto == "hondo" ? 6.4 : e.Reparto == "montaje" ? 5.4 : e.Lineas == 1 ? 3.6 : e.Lineas == 2 ? 4.7 : 5.6) + (e.Fondo == "terminal" ? em * 1.2f : 0));
         public static bool Quieto => App.Aj != null && App.Aj.Epilepsia;
         /// ¿hay que seguir dibujando aunque no cambie la línea?
-        public static bool Anima(LetraEstilo e, double lleva, bool conLetra) => e.Entrada != "nada" && lleva < (e.Entrada == "azar" || e.Entrada == "maquina" || e.Entrada == "caer" || e.Entrada == "voltear" || e.Entrada == "juntar" ? 2.2 : 0.7) || (e.Salida != "nada" || e.Suelta || e.Reparto == "hondo") && lleva < 0.8 || e.Karaoke != "nada" && conLetra || !Quieto && (e.Mueve != "nada" || e.Modo == "arco" || e.Particulas != "nada");
+        public static bool Anima(LetraEstilo e, double lleva, bool conLetra) => e.Reparto == "montaje" || e.Entrada != "nada" && lleva < (e.Entrada == "azar" || e.Entrada == "maquina" || e.Entrada == "caer" || e.Entrada == "voltear" || e.Entrada == "juntar" ? 2.2 : 0.7) || (e.Salida != "nada" || e.Suelta || e.Reparto == "hondo") && lleva < 0.8 || e.Karaoke != "nada" && conLetra || !Quieto && (e.Mueve != "nada" || e.Modo == "arco" || e.Particulas != "nada" || e.Fondo == "terminal");
 
         // ---------- preparar una línea ----------
         static bool Junta(string t) => Regex.IsMatch(t, @"[\u0590-\u08FF\u0900-\u0DFF]");   // árabe, hebreo, hindi…: las letras se unen o van al revés; la frase va entera
@@ -163,10 +181,10 @@ namespace Exe
             // muy larga: en dos renglones, partida por el espacio más cercano a la mitad; y si aún no cabe, más pequeña
             if (actual && total * tam > sitio) { float va = 0, mejor = float.MaxValue; for (int i = 0; i < el.Count; i++) { va += el[i].w; if (el[i].s == " " && Math.Abs(va - total / 2) < mejor) { mejor = Math.Abs(va - total / 2); corte = i; } } }
             var filas = corte < 0 ? new List<List<(string s, int i, float w, FontFamily f)>> { el } : new List<List<(string s, int i, float w, FontFamily f)>> { el.Take(corte).ToList(), el.Skip(corte + 1).ToList() }; float mayor = filas.Max(f => f.Sum(x => x.w)) * tam; if (mayor > sitio) tam *= sitio / mayor; b.Em = tam;
-            if (actual && Sola && total * el.Count > 0) (filas, b.Em) = Renglones(el, em, sitio); if (Sola && actual) tam = b.Em;
+            if (actual && Sola && total * el.Count > 0) (filas, b.Em) = Renglones(el, em, sitio); if (Sola && actual) tam = b.Em; float ancha = filas.Count == 0 ? 0 : filas.Max(f => f.Sum(x => x.w)) * tam;   // en la terminal los renglones empiezan todos a la izquierda
             foreach (var fi in filas)
             {
-                float an = fi.Sum(x => x.w) * tam, x0 = Al == 0 ? -sitio / 2 : Al == 2 ? sitio / 2 - an : -an / 2, x = x0; var r = new Fila_ { X0 = x0, X1 = x0 + an, Em = tam }; b.F.Add(r);
+                float an = fi.Sum(x => x.w) * tam, x0 = Al == 0 ? -sitio / 2 : Al == 2 ? sitio / 2 - an : actual && e.Fondo == "terminal" ? -ancha / 2 : -an / 2, x = x0; var r = new Fila_ { X0 = x0, X1 = x0 + an, Em = tam }; b.F.Add(r);
                 foreach (var (s, i, w, f) in fi)
                 {
                     float w2 = w * tam; if (!string.IsNullOrWhiteSpace(s))
@@ -271,7 +289,7 @@ namespace Exe
                 float hueco = (gr.Max(x => x.z.X1) - gr.Min(x => x.z.X0)) * (s - 1) / 2; for (int i = 0; i < cs.Length; i++) if (f.L[i].Pal != gr.Key) cs[i].Item1 += f.L[i].X0 < cx ? -hueco : hueco;   // las de al lado le hacen sitio
             }
             for (int i = 0; i < cs.Length; i++) { var z = f.L[i]; if (z.Bajo == null || cs[i].Item4 <= 0) continue; Pon(g, m, z, cs[i], ex[i]); g.DrawImage(z.Bajo, z.Bx, z.By, z.Bajo.Width, z.Bajo.Height); }
-            bool gl = actual && !Quieto && e.Mueve == "glitch"; int tic = (int)(t * 9); float roto = gl && Azar(tic) < 0.45 ? (float)((0.04 + 0.1 * Azar(tic + 99)) * em * e.Fuerza / 100) : gl ? em * 0.025f : 0;
+            bool gl = actual && !Quieto && e.Mueve == "glitch"; int tic = (int)(t * 9); float roto = actual && fu > 0.02 ? (float)(em * 0.09 * fu) : gl && Azar(tic) < 0.45 ? (float)((0.04 + 0.1 * Azar(tic + 99)) * em * e.Fuerza / 100) : gl ? em * 0.025f : 0;
             using (var pi = actual ? Pincel(f, t) : new SolidBrush(Hex(e.Otras))) using (var sin = new SolidBrush(Hex(e.Sin))) using (var ro = new SolidBrush(Color.FromArgb(190, 255, 30, 60))) using (var ci = new SolidBrush(Color.FromArgb(190, 30, 240, 255)))
                 for (int i = 0; i < cs.Length; i++)
                 {
@@ -300,16 +318,54 @@ namespace Exe
         }
         static void Redonda(GraphicsPath p, RectangleF r, float q) { q = Math.Min(q, Math.Min(r.Width, r.Height)); p.AddArc(r.X, r.Y, q, q, 180, 90); p.AddArc(r.Right - q, r.Y, q, q, 270, 90); p.AddArc(r.Right - q, r.Bottom - q, q, q, 0, 90); p.AddArc(r.X, r.Bottom - q, q, q, 90, 90); p.CloseFigure(); }
 
+        // ---------- fondo TERMINAL: la ventanita de c00lgui ----------
+        Bitmap lienzo; double fu; bool dentro;   // fu = cuánto glitch hay ahora mismo
+        Color Acento => e.Modo == "skin" ? skin : Hex(e.Color1); static Color Oscuro(Color c, double k, int a) => Color.FromArgb(a, (int)(c.R * k), (int)(c.G * k), (int)(c.B * k));
+        /// ráfagas cortas: al entrar la frase y de vez en cuando. Nunca con epilepsia
+        double Rafaga(double lleva, double t) { if (Quieto) return 0; int k = (int)Math.Floor(t * 5); double a = lleva < 0.28 ? 1 - lleva / 0.28 : 0, b = Azar(k * 7 + 3) < 0.07 ? 0.6 : 0; return Math.Max(a, b) * Math.Min(1.5, e.Fuerza / 100.0); }
+        void Ventanita(Graphics g, RectangleF r, float hd, double opaco)
+        {
+            if (r.Width < 4 || r.Height < 4) return; var st = g.Save(); g.SetClip(r, CombineMode.Intersect); g.TextRenderingHint = TextRenderingHint.AntiAlias; float ba = hd * 0.42f, gr = Math.Max(1, em * 0.05f), m = em * 0.4f; int al = (int)(255 * opaco);
+            using (var b = new SolidBrush(Hex(e.ColFondo, (int)(e.FondoOpaco * 2.55 * opaco)))) g.FillRectangle(b, r); using (var b = new SolidBrush(Oscuro(Acento, 0.8, al))) g.FillRectangle(b, r.X, r.Y, r.Width, ba);
+            using (var fo = new Font("Consolas", Math.Max(5, ba * 0.76f), FontStyle.Bold, GraphicsUnit.Pixel)) using (var fp = new Font("Consolas", Math.Max(5, hd * 0.36f), FontStyle.Bold, GraphicsUnit.Pixel)) using (var sf = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces }) using (var ne = new SolidBrush(Color.FromArgb(al, 0, 0, 0))) using (var ac = new SolidBrush(Color.FromArgb(al, Acento))) using (var bl = new SolidBrush(Color.FromArgb(al, 255, 255, 255)))
+            {
+                g.DrawString("c00lgui", fo, ne, r.X + m * 0.6f, r.Y + ba * 0.1f, sf); const string bo = "_ □ X"; g.DrawString(bo, fo, ne, r.Right - m * 0.6f - g.MeasureString(bo, fo, 9999, sf).Width, r.Y + ba * 0.1f, sf);
+                string pr = "root@c00lgui:~# "; const string or = "./letra"; float a = g.MeasureString("x", fp, 9999, sf).Width; if (a * (pr.Length + or.Length) > r.Width - m * 2) pr = "~# "; float y = r.Y + ba + hd * 0.12f; g.DrawString(pr, fp, ac, r.X + m, y, sf); g.DrawString(or, fp, bl, r.X + m + a * pr.Length, y, sf);
+            }
+            using (var p = new Pen(Oscuro(Acento, 0.86, al), gr)) g.DrawRectangle(p, r.X + gr / 2, r.Y + gr / 2, r.Width - gr, r.Height - gr); g.Restore(st);
+        }
+        /// el cursor detrás de la última letra escrita y las rayas de pantalla vieja
+        void CursorYRayas(Graphics g, Bloque b, RectangleF r, float medio, double lleva, double dura, double t, double opaco)
+        {
+            bool esc = entra == "maquina" && !Quieto; int ven = b.Letras; if (esc) { double c = Math.Min(0.055, Math.Max(0.3, dura * 0.6) / Math.Max(1, b.Letras)); ven = Math.Min(ven, (int)(lleva / c) + 1); } bool escribe = ven < b.Letras; int va = 0; float paso = b.Em * 1.2f, alto = (b.F.Count - 1) * paso;
+            if (escribe || Quieto || (int)(t * 2.2) % 2 == 0) for (int i = 0; i < b.F.Count; i++) { var f = b.F[i]; if (f.L.Count == 0) continue; if (ven > va + f.L.Count && i < b.F.Count - 1) { va += f.L.Count; continue; } float x = W / 2 + f.L[Math.Max(0, Math.Min(f.L.Count, ven - va) - 1)].X1 + b.Em * 0.06f, y = medio - alto / 2 + i * paso + b.Em * 0.35f, an = Math.Min(b.Em * 0.34f, r.Right - em * 0.1f - x); if (an > 1) using (var br = new SolidBrush(Color.FromArgb((int)(255 * opaco), Acento))) g.FillRectangle(br, x, y - b.Em * 0.7f, an, b.Em * 0.82f); break; }
+            float d = Math.Max(3, (float)Math.Round(em * 0.08f)); using (var br = new SolidBrush(Color.FromArgb((int)(48 * opaco), 0, 0, 0))) for (float y = (float)Math.Ceiling(r.Y); y < r.Bottom; y += d) g.FillRectangle(br, r.X, y, r.Width, Math.Max(1, d / 3));
+        }
+        /// se pinta aparte y se pone a tiras, unas corridas a un lado y otras a otro
+        void ATiras(Graphics g, double t)
+        {
+            int k = (int)(t * 20), w = (int)W, h = (int)H; g.CompositingMode = CompositingMode.SourceOver; for (int y = 0, i = 0; y < h; i++) { int al = Math.Max(2, (int)(em * (0.12 + 0.6 * Azar(k * 131 + i * 17)))); al = Math.Min(al, h - y); int dd = Azar(k * 37 + i * 53) < 0.55 ? (int)((Azar(k * 71 + i * 29) - 0.5) * em * 2.2 * fu) : 0; g.DrawImage(lienzo, new Rectangle(dd, y, w, al), 0, y, w, al, GraphicsUnit.Pixel); y += al; }
+        }
+
         /// ls y n = la letra y la línea que toca (-1 = el título); seg = segundo de la canción; t = reloj para lo que se mueve siempre
         public void Pintar(Graphics g, float w, float h, float em_, LetraEstilo es, IList<Letra.Linea> ls, int n, double seg, double t, Color skin_, double yendose = -1, double apaga = 1)
         {
             if (es != e || w != W || h != H || em_ != em || skin_ != skin || hecho != Lado * 100 + Filas + (Sola ? 1000 : 0) || hechos.Count > 14) { Vaciar(); e = es; W = w; H = h; em = em_; skin = skin_; hecho = Lado * 100 + Filas + (Sola ? 1000 : 0); }
             g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.InterpolationMode = InterpolationMode.Bilinear; g.CompositingQuality = CompositingQuality.HighSpeed;
-            if (n < 0 || n >= ls.Count) return; var l = ls[n]; double lleva = Math.Max(0, seg - l.T), dura = n + 1 < ls.Count ? ls[n + 1].T - l.T : 5; var b = Hacer(l, true); bool q = Quieto; sale = -1;
+            if (n < 0 || n >= ls.Count) return; var l = ls[n]; double lleva = Math.Max(0, seg - l.T); if (e.Reparto == "montaje" && Escena(e.Corte) && ls.All(z => !Junta(z.Texto))) { Escena_(g, ls, n, n + 1 < ls.Count ? ls[n + 1].T - l.T : 5, seg, t, n + 1 < ls.Count); return; } if (e.Reparto == "montaje" && !Escena(e.Corte) && SePuede(l.Texto)) { Montaje_(g, l, n, n + 1 < ls.Count ? ls[n + 1].T - l.T : 5, seg, t, n + 1 < ls.Count); return; }
+            bool ter = e.Fondo == "terminal" && e.Reparto != "hondo"; fu = ter ? Rafaga(yendose >= 0 ? 9 : lleva, t) : 0;
+            if (fu > 0.02 && !dentro) { if (lienzo == null || lienzo.Width != (int)w || lienzo.Height != (int)h) { lienzo?.Dispose(); lienzo = new Bitmap(Math.Max(1, (int)w), Math.Max(1, (int)h), PixelFormat.Format32bppPArgb); } dentro = true; try { using (var gl = Graphics.FromImage(lienzo)) { gl.Clear(Color.Transparent); Pintar(gl, w, h, em_, es, ls, n, seg, t, skin_, yendose, apaga); } } finally { dentro = false; } ATiras(g, t); return; }
+            double dura = n + 1 < ls.Count ? ls[n + 1].T - l.T : 5; var b = Hacer(l, true); bool q = Quieto; sale = -1;
             entra = e.Entrada != "azar" ? e.Entrada : Al_[(int)(Azar((int)(l.T * 100)) * Al_.Length)]; if (yendose >= 0) { sale = q ? -1 : Lim(yendose); apaga *= 1 - Lim(yendose); lleva = 9; entra = "nada"; if (apaga <= 0) return; }
             if (e.Reparto == "hondo") { Hondo(g, ls, n, seg, t, lleva, dura); return; }
-            Bloque a = !Sola && e.Lineas >= 3 && n > 0 ? Hacer(ls[n - 1], false) : null, s = !Sola && e.Lineas >= 2 && n + 1 < ls.Count ? Hacer(ls[n + 1], false) : null; float medio = e.Lineas == 2 && !Sola ? h / 2 - em * 0.55f : h / 2, mitad = Math.Max(1, b.F.Count) * b.Em * 0.6f, otra = mitad + em * 0.62f; double op = e.Opaco / 100.0 * apaga, op2 = e.Opaco2 / 100.0;
-            if (e.Fondo != "nada")
+            Bloque a = !Sola && e.Lineas >= 3 && n > 0 ? Hacer(ls[n - 1], false) : null, s = !Sola && e.Lineas >= 2 && n + 1 < ls.Count ? Hacer(ls[n + 1], false) : null; float medio = e.Lineas == 2 && !Sola ? h / 2 - em * 0.55f : h / 2, mitad = Math.Max(1, b.F.Count) * b.Em * 0.6f, otra = mitad + em * 0.62f, hd = ter ? em * 0.95f : 0; medio += hd / 2; var caja = RectangleF.Empty; double op = e.Opaco / 100.0 * apaga, op2 = e.Opaco2 / 100.0;
+            if (ter)
+            {
+                RectangleF Hueco(Bloque x) { var fi = x.F.Concat(a?.F ?? new List<Fila_>()).Concat(s?.F ?? new List<Fila_>()).ToList(); if (fi.Count == 0) return RectangleF.Empty; float mi = Math.Max(1, x.F.Count) * x.Em * 0.6f, x0 = w / 2 + fi.Min(z => z.X0) - em * 0.4f, x1 = w / 2 + fi.Max(z => z.X1) + em * 0.4f, falta = em * 6 - (x1 - x0); if (falta > 0) { if (Al != 0) x0 -= Al == 1 ? falta / 2 : falta; if (Al != 2) x1 += Al == 1 ? falta / 2 : falta; } else x1 += em * 0.3f; x0 = Math.Max(1, x0); x1 = Math.Min(w - 1, x1); float y0 = Math.Max(1, medio - hd - (a != null ? otra + em * 0.45f : mi + em * 0.1f)), y1 = Math.Min(h - 1, medio + (s != null ? otra + em * 0.45f : mi + em * 0.2f)); return new RectangleF(x0, y0, x1 - x0, y1 - y0); }
+                caja = Hueco(b); double k = q || yendose >= 0 ? 1 : Suave(lleva / 0.2); if (k < 1 && caja.Width > 0) { var an = !Sola && n > 0 ? Hueco(Hacer(ls[n - 1], true)) : RectangleF.Empty; if (an.Width <= 0) an = new RectangleF(caja.X, caja.Y + caja.Height / 2, caja.Width, 1); float K = (float)k; float M(float p, float r) => p + (r - p) * K; caja = RectangleF.FromLTRB(M(an.Left, caja.Left), M(an.Top, caja.Top), M(an.Right, caja.Right), M(an.Bottom, caja.Bottom)); }
+                Ventanita(g, caja, hd, apaga);
+            }
+            else if (e.Fondo != "nada")
             {
                 var fi = b.F.Concat(a?.F ?? new List<Fila_>()).Concat(s?.F ?? new List<Fila_>()).ToList(); if (fi.Count > 0) using (var br = new SolidBrush(Hex(e.ColFondo, (int)(e.FondoOpaco * 2.55 * apaga)))) using (var p = new GraphicsPath())
                 {
@@ -327,6 +383,7 @@ namespace Exe
                 if (s != null) Bloque_(g, s, (float)(medio + otra + em * (1 - k)), 1, op2 * k, 9, 9, seg, t, false); Bloque_(g, b, (float)(medio + otra * (1 - k)), (float)(0.56 + 0.44 * k), op * (0.6 + 0.4 * k), 9, dura, seg, t, true); return;
             }
             double ap = entra == "nada" || entra == "maquina" && !q ? 1 : Lim(lleva / 0.22); if (a != null) Bloque_(g, a, medio - otra, 1, op2 * 0.8, 9, 9, seg, t, false); if (s != null) Bloque_(g, s, medio + otra, 1, op2 * (entra == "nada" ? 1 : 0.3 + 0.7 * ap), 9, 9, seg, t, false); Bloque_(g, b, medio, 1, op * ap, lleva, dura, seg, t, true);
+            if (ter && caja.Width > 0) CursorYRayas(g, b, caja, medio, lleva, dura, t, apaga);
         }
 
         static readonly string[] Al_ = { "subir", "zoom", "caer", "voltear", "juntar", "estirar", "lejos", "cerca", "lados", "centro" };

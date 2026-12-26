@@ -1,0 +1,4 @@
+Ferrum c00l (ferrum-c00l.ttf)
+Es Ferrum, de Sora Sagano (Dot Colon): https://dotcolon.net/fonts/ferrum/
+Licencia: CC0 1.0 (dominio publico): https://creativecommons.org/publicdomain/zero/1.0/
+Pasada a .ttf y con tildes y otros signos anadidos para c00lgui.

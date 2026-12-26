@@ -2367,6 +2367,42 @@
       "Alto": 320,
       "BtnHover": "#FF000080",
       "Burbuja": [424, 250, 322, 64]
+    },
+    "Asha": {
+      "Actores": [{
+          "Gif": "skins\\asha\\asha.png",
+          "Rect": [538, 56, 170, 206],
+          "Id": "A"
+        }],
+      "Titulo": "ASHA",
+      "Sub": "la tienda de asha  ·  rabbit and steel, de mino_dev",
+      "Estilo": "tendera",
+      "Ancho": 760,
+      "Alto": 320,
+      "Fuente": "Georgia",
+      "FuenteTitulo": "Georgia",
+      "BurFuente": "Georgia",
+      "Fondo": "#FF15181A",
+      "Borde": "#FFF4EFB4",
+      "Acento": "#FFF4EFB4",
+      "TituloColor": "#FFFFFFFF",
+      "SubColor": "#FFF4EFB4",
+      "StatusColor": "#FFF4F2E6",
+      "BtnFondo": "#FF24282A",
+      "BtnTexto": "#FFF7F5EA",
+      "BtnTextoHover": "#FF15181A",
+      "BtnBorde": "#FFF4EFB4",
+      "BtnBordeAncho": 1,
+      "BtnHover": "#FFF4EFB4",
+      "BtnPress": "#FFFFFFFF",
+      "BarraBtnTexto": "#FFF7F5EA",
+      "BurTexto": "#FFF7F5EA",
+      "BurFondo": null,
+      "InvFondo": "#FF15181A",
+      "Burbuja": [424, 278, 322, 34],
+      "Mezclar": true,
+      "Opacidad": 1,
+      "Velocidad": 1
     }
   },
   "Grupos": {
@@ -2403,7 +2439,8 @@
       "Velvet": "Gunsaw",
       "Dune": "Gunsaw",
       "Cordero y Cabra": "Cult of the Lamb",
-      "Roaring Knight": "Deltarune"
+      "Roaring Knight": "Deltarune",
+      "Asha": "Rabbit and Steel"
     },
     "Project Moon": {
       "Angela": "Lobotomy Corp.",

@@ -1,0 +1,64 @@
+{
+  "Hola": [
+    "Ah, eres tú. Pasa, pasa. Y límpiate los pies.",
+    "Está abierto. Mirar es gratis. Tocar, depende.",
+    "Has tardado. No es que estuviera esperando.",
+    "Bienvenido a la tienda. Hoy todo está a cero monedas. No te acostumbres."
+  ],
+  "Yo": [
+    "Esa soy yo. El dibujo es de mino_dev. A mí me saca favorecida.",
+    "¿La gata del mostrador? Sí. Muy profesional, dicen."
+  ],
+  "Frases": [
+    "Aquí lo tienes. No se admiten devoluciones.",
+    "Buena elección. Se lo digo a todos, pero hoy va en serio.",
+    "Hecho. ¿Te lo envuelvo?",
+    "Marchando. Trátalo con cuidado.",
+    "Servido. Lo apunto en tu cuenta. Que ya va larga."
+  ],
+  "Idle": [
+    "*Ordena los frascos.* Este no sé ni qué lleva dentro.",
+    "¿Has bebido agua hoy? Lo digo por el negocio. Los clientes secos no compran.",
+    "*Bosteza.* Las tardes sin clientes son las mejores.",
+    "*Cuenta monedas.* Me sale una de más. No voy a preguntar.",
+    "Si llevas mucho rato sentado, estírate. Yo lo hago fatal de bien.",
+    "*Mueve la cola.* No, no estoy contenta. Es el viento.",
+    "Ese saco pesa más cada día. Y no he metido nada."
+  ],
+  "Clic": [
+    "...Vale. Un poco más a la izquierda.",
+    "*Ronronea.* Eso no lo has oído.",
+    "Las caricias no dan descuento. Pero sigue.",
+    "Mmm. Se te da bien. Sospechosamente bien.",
+    "Estoy trabajando, ¿eh? ...Bueno, un segundo."
+  ],
+  "Enfado": [
+    "¡Vale ya! Que me despeinas. Estoy en horario de tienda.",
+    "Suficiente. Una más y te cobro la mano."
+  ],
+  "SigueEnfadada": [
+    "No.",
+    "Las manos, donde yo las vea.",
+    "Se me pasa enseguida. Si no tocas."
+  ],
+  "PorApp": {
+    "Steam": "Steam. La competencia. Ellos hacen rebajas; yo tengo encanto.",
+    "Discord": "Discord. Saluda a tus amigos. Y diles que aquí hay tienda.",
+    "YouTube": "YouTube. Un vídeo y a dormir. Ya, claro.",
+    "Calculadora": "La calculadora. No la uses para revisar mis cuentas.",
+    "Música": "Algo de música para la tienda. Nada muy alto, que se caen los frascos.",
+    "Clips": "¿Vas a grabarte? Pues que no salga yo despeinada.",
+    "Torrents": "Mercancía que viene a trozos. No pregunto de dónde."
+  },
+  "AlVenirDe": {
+    "c00lgui": "¿Se ha ido el rojo? Bien. Me ponía los precios en ceros y unos.",
+    "SeaDrive": "SeaDrive ha dejado el suelo mojado. Cuidado, no resbales."
+  },
+  "Opina": {
+    "c00lgui": ["El rojo ese dice que ha hackeado mi caja. Es una caja de madera."],
+    "SeaDrive": ["SeaDrive es maja. Siempre saluda. Siempre deja charco."],
+    "Static Miku": ["Le vendí una antena a Miku. Ahora la tienda sale por la tele a las tres de la mañana."],
+    "Artful": ["El mago quería pagarme con una moneda sacada de mi propia oreja."],
+    "Shedletsky": ["Shedletsky me pide pollo frito. Le he dicho tres veces que esto no es ese tipo de tienda."]
+  }
+}
