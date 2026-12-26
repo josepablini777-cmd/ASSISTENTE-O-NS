@@ -1,6 +1,6 @@
 // =====================================================================
-//  DOCUMENTOS Y HOJAS DE CÁLCULO (26/12/2026; botones c00lgui:documentos y c00lgui:hojas). Lo pidió el usuario: nuestro propio Word y Excel.
-//  La pantalla es una página web (carpeta oficina\) en WebView2; aquí solo se abren y guardan archivos. Un .docx o .xlsx es un .zip con XML dentro (Paquete).
+//  DOCUMENTOS, HOJAS DE CÁLCULO Y PRESENTACIONES (26/12/2026; botones c00lgui:documentos, hojas y presentaciones). Lo pidió el usuario: nuestro propio Word, Excel y PowerPoint.
+//  La pantalla es una página web (carpeta oficina\) en WebView2; aquí solo se abren y guardan archivos. Un .docx, .xlsx o .pptx es un .zip con XML dentro (Paquete).
 //  REGLA: lo que no entendemos NO se pierde. La página solo cambia las piezas que ha tocado el usuario; las demás se copian tal cual (gráficos, macros, encabezados...).
 //  Guardar: se escribe aparte y se cambia al final; antes de pisar un archivo por primera vez se guarda una copia (oficina\copias, las 20 últimas).
 //  Si se va la luz: borradores en oficina\borradores, y la próxima vez se ofrecen. Varias ventanas a la vez; al cerrar una se suelta su memoria.
@@ -30,7 +30,7 @@ namespace Exe
             var p = new Paquete(); using (var f = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 var c = new byte[8]; int n = f.Read(c, 0, 8); f.Position = 0;
-                if (n >= 4 && c[0] == 0xD0 && c[1] == 0xCF) throw new Oficina.Aviso("Este archivo es del formato viejo (.doc o .xls) o tiene contraseña. Ábrelo con Office y guárdalo como .docx o .xlsx sin contraseña.");
+                if (n >= 4 && c[0] == 0xD0 && c[1] == 0xCF) throw new Oficina.Aviso("Este archivo es del formato viejo (.doc, .xls o .ppt) o tiene contraseña. Ábrelo con Office y guárdalo como .docx, .xlsx o .pptx sin contraseña.");
                 if (n < 4 || c[0] != 'P' || c[1] != 'K') throw new Oficina.Aviso("Este archivo está dañado o no es de Office.");
                 long total = 0; try
                 {
@@ -63,31 +63,43 @@ namespace Exe
         public static string Texto(byte[] b) { using (var r = new StreamReader(new MemoryStream(b), new UTF8Encoding(false), true)) return r.ReadToEnd(); }
     }
 
+    /// un programa de la oficina: todo lo que cambia de uno a otro
+    public class OfiTipo
+    {
+        public string Clave, Titulo, Pagina, Nombre, Que, Ext, ExtMacros; public string[] Exts;
+        public string Filtro => Titulo + "|" + string.Join(";", Exts.Select(x => "*" + x)) + "|Todos|*.*";
+        public static readonly OfiTipo[] Todos = {
+            new OfiTipo { Clave = "doc", Titulo = "Documentos", Pagina = "documento.html", Nombre = "Documento", Que = "Documento", Ext = ".docx", ExtMacros = ".docm", Exts = new[] { ".docx", ".docm", ".txt" } },
+            new OfiTipo { Clave = "hoja", Titulo = "Hojas de cálculo", Pagina = "hoja.html", Nombre = "Libro", Que = "Hoja de cálculo", Ext = ".xlsx", ExtMacros = ".xlsm", Exts = new[] { ".xlsx", ".xlsm", ".csv" } },
+            new OfiTipo { Clave = "pres", Titulo = "Presentaciones", Pagina = "presentacion.html", Nombre = "Presentación", Que = "Presentación", Ext = ".pptx", ExtMacros = ".pptm", Exts = new[] { ".pptx", ".pptm", ".ppsx" } } };
+        public static OfiTipo De(string clave) => Todos.First(x => x.Clave == clave);
+        public static OfiTipo DeRuta(string ruta) => Todos.FirstOrDefault(x => x.Exts.Contains(Oficina.Ext(ruta)));
+    }
+
     public static class Oficina
     {
         public class Aviso : Exception { public Aviso(string m) : base(m) { } }   // fallo normal: se enseña, no se apunta
         public static readonly List<VentanaOficina> Ventanas = new List<VentanaOficina>();
         /// pruebas: la ruta que se «elige» en vez de abrir la ventana de Windows
         public static Func<bool, string> PruebaRuta;
-        public static readonly string[] ExtDoc = { ".docx", ".docm", ".txt" }, ExtHoja = { ".xlsx", ".xlsm", ".csv" };
-        public static bool Es(string r) => ExtDoc.Contains(Ext(r)) || ExtHoja.Contains(Ext(r)); internal static string Ext(string r) => (Path.GetExtension(r) ?? "").ToLowerInvariant();
+        public static bool Es(string r) => OfiTipo.DeRuta(r) != null; internal static string Ext(string r) => (Path.GetExtension(r) ?? "").ToLowerInvariant();
         internal static readonly JavaScriptSerializer Js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 200 };
         internal static string Dir(string s) { var d = Lab.Ruta("oficina", s); Directory.CreateDirectory(d); return d; }
 
-        public static void Documentos() => Enseñar("doc"); public static void Hojas() => Enseñar("hoja");
+        public static void Documentos() => Enseñar("doc"); public static void Hojas() => Enseñar("hoja"); public static void Presentaciones() => Enseñar("pres");
         static void Enseñar(string tipo) { var v = Ventanas.LastOrDefault(x => x.Tipo == tipo && !x.IsDisposed); if (v == null) { Nueva(tipo, null); return; } if (v.WindowState == FormWindowState.Minimized) v.WindowState = FormWindowState.Normal; v.Show(); VentanaHerr.AlaVista(v); v.Activate(); }
         public static void Abrir(string ruta)
         {
             var ya = Ventanas.FirstOrDefault(x => !x.IsDisposed && string.Equals(x.Ruta, ruta, StringComparison.OrdinalIgnoreCase)); if (ya != null) { if (ya.WindowState == FormWindowState.Minimized) ya.WindowState = FormWindowState.Normal; ya.Activate(); return; }
-            Nueva(ExtHoja.Contains(Ext(ruta)) ? "hoja" : "doc", ruta);
+            Nueva(OfiTipo.DeRuta(ruta)?.Clave ?? "doc", ruta);
         }
-        public static async void Nueva(string tipo, string ruta)
+        public static async void Nueva(string tipo, string ruta, string plantilla = null)
         {
             VentanaOficina f = null;
             try
             {
                 if (!File.Exists(App.Ruta(@"oficina\comun.js"))) { App.Panel?.Decir("Falta la carpeta «oficina» junto a c00lgui. Vuelve a bajarlo entero."); return; }
-                f = new VentanaOficina(tipo, ruta); Ventanas.Add(f); f.FormClosed += (s, e) => Ventanas.Remove(f); f.Show(); await f.Empezar();
+                f = new VentanaOficina(tipo, ruta) { Plantilla = plantilla }; Ventanas.Add(f); f.FormClosed += (s, e) => Ventanas.Remove(f); f.Show(); await f.Empezar();
             }
             catch (Exception ex) { App.Log("oficina", ex); f?.CerrarYa(); App.Panel?.Decir("No he podido abrirlo: a Windows le falta WebView2 (viene con Edge)."); }
         }
@@ -95,6 +107,14 @@ namespace Exe
         internal static object TemaJs() { string H(Color c) => $"#{c.R:x2}{c.G:x2}{c.B:x2}"; return new Dictionary<string, object> { ["acento"] = H(Tema.TC(255)), ["fondo"] = H(Tema.F), ["txt"] = H(Tema.Txt), ["nombre"] = Tema.Nombre() }; }
         public static void CerrarTodo() { foreach (var v in Ventanas.ToArray()) v.CerrarYa(); }   // lo no guardado queda en borradores
         public static int[] Procesos() { var v = Ventanas.FirstOrDefault(x => x.V != null); return v == null ? new int[0] : v.V.Procesos(); }
+
+        // ---------- los últimos abiertos (oficina\recientes.txt: cuándo|ruta) ----------
+        static string Rec => Path.Combine(Dir(""), "recientes.txt");
+        static List<string[]> LeerRecientes() { try { return File.Exists(Rec) ? File.ReadAllLines(Rec).Select(x => x.Split(new[] { '|' }, 2)).Where(x => x.Length == 2 && long.TryParse(x[0], out _)).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
+        internal static void Apuntar(string ruta) { try { var l = LeerRecientes().Where(x => !string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase)).ToList(); l.Insert(0, new[] { DateTime.Now.Ticks.ToString(), ruta }); App.Escribir(Rec, l.Take(60).Select(x => x[0] + "|" + x[1]).ToArray(), new UTF8Encoding(false)); } catch (Exception ex) { App.Log("oficina recientes", ex); } }
+        internal static void Olvidar(string ruta) { try { App.Escribir(Rec, LeerRecientes().Where(x => !string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase)).Select(x => x[0] + "|" + x[1]).ToArray(), new UTF8Encoding(false)); } catch (Exception ex) { App.Log("oficina recientes", ex); } }
+        internal static bool EsReciente(string ruta) => LeerRecientes().Any(x => string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase));
+        internal static object Recientes(string tipo) => LeerRecientes().Where(x => OfiTipo.DeRuta(x[1])?.Clave == tipo && File.Exists(x[1])).Take(12).Select(x => { var f = new DateTime(long.Parse(x[0])); return (object)new Dictionary<string, object> { ["ruta"] = x[1], ["nombre"] = Path.GetFileName(x[1]), ["carpeta"] = Path.GetFileName(Path.GetDirectoryName(x[1])), ["cuando"] = f.Date == DateTime.Today ? "hoy, " + f.ToString("H:mm") : f.Date == DateTime.Today.AddDays(-1) ? "ayer" : f.ToString("d/M/yyyy") }; }).ToArray();
 
         // ---------- borradores: lo que no se llegó a guardar ----------
         internal static List<Dictionary<string, object>> Borradores(string tipo)
@@ -123,11 +143,11 @@ namespace Exe
 
     public class VentanaOficina : Form
     {
-        public readonly string Tipo, Id = Guid.NewGuid().ToString("N"); public string Ruta; public OficinaVista V; public bool Sucio; public Paquete P = new Paquete();
+        public readonly OfiTipo T; public string Plantilla; Rectangle antesPantalla; bool pantalla, eraMax; public readonly string Tipo, Id = Guid.NewGuid().ToString("N"); public string Ruta; public OficinaVista V; public bool Sucio; public Paquete P = new Paquete();
         bool seguro, copiado; DateTime fecha; string recupera; const int Borde = 5;
         public VentanaOficina(string tipo, string ruta)
         {
-            Tipo = tipo; Ruta = ruta; Text = tipo == "doc" ? "Documentos" : "Hojas de cálculo"; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; BackColor = Tema.F; MinimumSize = new Size(760, 480); Padding = new Padding(Borde); ShowInTaskbar = true;
+            Tipo = tipo; T = OfiTipo.De(tipo); Ruta = ruta; Text = T.Titulo; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; BackColor = Tema.F; MinimumSize = new Size(820, 520); Padding = new Padding(Borde); ShowInTaskbar = true;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             var p = App.Panel; var wa = (p != null && !p.IsDisposed && p.Visible ? Screen.FromControl(p) : Screen.PrimaryScreen).WorkingArea; float k = DeviceDpi / 96f; int n = Oficina.Ventanas.Count * 26;
             Size = new Size((int)Math.Min(wa.Width * .9, 1240 * k), (int)Math.Min(wa.Height * .9, 860 * k)); Location = Lab.Prueba ? new Point(-5000, 100) : new Point(wa.X + (wa.Width - Width) / 2 + n, wa.Y + (wa.Height - Height) / 2 + n);
@@ -154,6 +174,7 @@ namespace Exe
             foreach (var k in D.Dic(D.Get(d, "partes")) ?? new Dictionary<string, object>()) p.Poner(k.Key, new UTF8Encoding(false).GetBytes(D.Str(k.Value)));
             foreach (var k in D.Dic(D.Get(d, "bin")) ?? new Dictionary<string, object>()) p.Poner(k.Key, Convert.FromBase64String(D.Str(k.Value)));
             foreach (var q in D.Arr(D.Get(d, "quitar"))) p.Quitar(D.Str(q));
+            if (d.ContainsKey("solo")) { var solo = new HashSet<string>(D.Arr(D.Get(d, "solo")).Select(D.Str), StringComparer.OrdinalIgnoreCase); foreach (var k in p.P.Keys.Where(x => !solo.Contains(x)).ToList()) p.Quitar(k); }   // lo deshecho no se queda dentro: PowerPoint da por roto un archivo con piezas sin apuntar
         }
         string Elegir(bool guardar, string nombre, string filtro)
         {
@@ -178,11 +199,19 @@ namespace Exe
                             catch (Exception ex) { error = ex is Oficina.Aviso ? ex.Message : ex is FileNotFoundException || ex is DirectoryNotFoundException ? "Ya no encuentro ese archivo." : "No puedo abrirlo: " + ex.Message; Ruta = null; P = new Paquete(); }
                         if (recupera != null) { if (error == null) { mapa["recuperado"] = true; Sucio = true; } Oficina.QuitarBorrador(recupera); recupera = null; }
                         mapa["error"] = error; mapa["texto"] = texto; mapa["ruta"] = Ruta; mapa["nombre"] = Ruta == null ? "" : Path.GetFileName(Ruta); mapa["partes"] = P.P.Where(x => Paquete.EsTexto(x.Key)).ToDictionary(x => x.Key, x => (object)Paquete.Texto(x.Value)); mapa["lista"] = P.P.Keys.ToArray();
-                        mapa["borradores"] = Oficina.Borradores(Tipo); mapa["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }); Titulo(); return mapa;
+                        if (Ruta != null) Oficina.Apuntar(Ruta); mapa["plantilla"] = Plantilla; Plantilla = null; mapa["recientes"] = Oficina.Recientes(Tipo); mapa["borradores"] = Oficina.Borradores(Tipo); mapa["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }); Titulo(); return mapa;
                     }
-                case "nuevo": Oficina.Nueva(Tipo, null); return null;
+                case "nuevo": Oficina.Nueva(Tipo, null, S("plantilla") == "" ? null : S("plantilla")); return null;
+                case "recientes": return Oficina.Recientes(Tipo);
+                case "reciente": if (B("quitar")) { Oficina.Olvidar(S("ruta")); return null; } if (Oficina.EsReciente(S("ruta"))) { if (File.Exists(S("ruta"))) Traer(S("ruta"), B("vacia")); else throw new Oficina.Aviso("Ya no encuentro ese archivo."); } return null;
+                case "pantalla": Pantalla(B("si")); return null;
+                case "imagenes":
+                    {
+                        var r = Elegir(true, (Ruta == null ? T.Nombre : Path.GetFileNameWithoutExtension(Ruta)) + ".png", "Imagen PNG|*.png"); if (r == null) return null; var l = D.Arr(D.Get(d, "lista")).Select(x => Convert.FromBase64String(D.Str(x))).ToArray(); var b = Path.Combine(Path.GetDirectoryName(r), Path.GetFileNameWithoutExtension(r));
+                        await Task.Run(() => { for (int i = 0; i < l.Length; i++) { var x = l.Length == 1 ? b + ".png" : b + " " + (i + 1).ToString("00") + ".png"; var y = l[i]; Oficina.Escribir(x, s => s.Write(y, 0, y.Length)); } }); return l.Length;
+                    }
                 case "abrir":
-                    { var r = Elegir(false, "", Tipo == "doc" ? "Documentos|*.docx;*.docm;*.txt|Todos|*.*" : "Hojas de cálculo|*.xlsx;*.xlsm;*.csv|Todos|*.*"); if (r != null) Traer(r, B("vacia")); return null; }
+                    { var r = Elegir(false, "", T.Filtro); if (r != null) Traer(r, B("vacia")); return null; }
                 case "soltados": foreach (var r in archivos ?? new List<string>()) if (Oficina.Es(r)) Oficina.Abrir(r); return null;
                 case "recuperar": { var b = Oficina.Borradores(Tipo).FirstOrDefault(x => D.Str(x["id"]) == S("borrador")); if (b == null) return null; recupera = S("borrador"); var r = D.Str(D.Get(b, "ruta")); Ruta = string.IsNullOrEmpty(r) ? null : r; V.Recargar(); return null; }
                 case "olvidar": Oficina.QuitarBorrador(S("borrador")); return null;
@@ -194,18 +223,18 @@ namespace Exe
                     }
                 case "guardar":
                     {
-                        bool texto = d.ContainsKey("texto"); var r = Ruta; bool macros = P.P.Keys.Any(x => x.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase)); string ext = texto ? S("ext") : Tipo == "doc" ? macros ? ".docm" : ".docx" : macros ? ".xlsm" : ".xlsx";
+                        bool texto = d.ContainsKey("texto"); var r = Ruta; bool macros = P.P.Keys.Any(x => x.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase)); string ext = texto ? S("ext") : macros ? T.ExtMacros : Ruta != null && Oficina.Ext(Ruta) == ".ppsx" ? ".ppsx" : T.Ext;
                         if (r == null || B("como") || Oficina.Ext(r) != ext)
                         {
-                            r = Elegir(true, (Ruta == null ? S("nombre") == "" ? Tipo == "doc" ? "Documento" : "Libro" : S("nombre") : Path.GetFileNameWithoutExtension(Ruta)) + ext, $"{(Tipo == "doc" ? "Documento" : "Hoja de cálculo")} ({ext})|*{ext}"); if (r == null) return null;
+                            r = Elegir(true, (Ruta == null ? S("nombre") == "" ? T.Nombre : S("nombre") : Path.GetFileNameWithoutExtension(Ruta)) + ext, $"{T.Que} ({ext})|*{ext}"); if (r == null) return null;
                             if (Oficina.Ext(r) != ext) r += ext; copiado = false; if (Oficina.Ventanas.Any(v => v != this && string.Equals(v.Ruta, r, StringComparison.OrdinalIgnoreCase))) throw new Oficina.Aviso("Ese archivo está abierto en otra ventana.");
                         }
                         else if (File.Exists(r) && File.GetLastWriteTimeUtc(r) != fecha && !B("forzar")) return new Dictionary<string, object> { ["cambiado"] = true };
                         var c = P.Copia(); if (!texto) Cambiar(c, d); var tx = S("texto"); bool copia = !copiado && File.Exists(r);
                         await Task.Run(() => { if (copia) try { Oficina.CopiaAntes(r); } catch (IOException ex) { App.Log("oficina copia", ex); } Oficina.Escribir(r, texto ? (Action<Stream>)(s => { var b = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(tx)).ToArray(); s.Write(b, 0, b.Length); }) : c.Escribir); });
-                        copiado = true; P = c; Ruta = r; fecha = File.GetLastWriteTimeUtc(r); Titulo(); return new Dictionary<string, object> { ["ruta"] = r, ["nombre"] = Path.GetFileName(r) };
+                        copiado = true; P = c; Ruta = r; Oficina.Apuntar(r); fecha = File.GetLastWriteTimeUtc(r); Titulo(); return new Dictionary<string, object> { ["ruta"] = r, ["nombre"] = Path.GetFileName(r) };
                     }
-                case "pdf": { var r = Elegir(true, (Ruta == null ? S("nombre") == "" ? "Documento" : S("nombre") : Path.GetFileNameWithoutExtension(Ruta)) + ".pdf", "PDF|*.pdf"); if (r == null) return null; if (Oficina.Ext(r) != ".pdf") r += ".pdf"; if (!await V.Pdf(r, D.Arr(D.Get(d, "hoja")).Select(x => D.Num(x)).ToArray())) throw new Oficina.Aviso("No he podido hacer el PDF. ¿Está abierto en otro programa?"); return Path.GetFileName(r); }
+                case "pdf": { var r = Elegir(true, (Ruta == null ? S("nombre") == "" ? T.Nombre : S("nombre") : Path.GetFileNameWithoutExtension(Ruta)) + ".pdf", "PDF|*.pdf"); if (r == null) return null; if (Oficina.Ext(r) != ".pdf") r += ".pdf"; if (!await V.Pdf(r, D.Arr(D.Get(d, "hoja")).Select(x => D.Num(x)).ToArray())) throw new Oficina.Aviso("No he podido hacer el PDF. ¿Está abierto en otro programa?"); return Path.GetFileName(r); }
                 case "imprimir": V.Imprimir(); return null; case "impreso": V.Fondo(false); return null;
                 case "enlace": { if (Uri.TryCreate(S("url"), UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https" || u.Scheme == "mailto") && !Lab.Prueba) Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); return null; }
                 case "ventana": if (S("v") == "min") WindowState = FormWindowState.Minimized; else if (S("v") == "max") WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; else Close(); return null;
@@ -214,12 +243,19 @@ namespace Exe
             }
             return null;
         }
-        void Traer(string r, bool vacia) { if (vacia && !Sucio && (Oficina.ExtHoja.Contains(Oficina.Ext(r)) ? "hoja" : "doc") == Tipo && !Oficina.Ventanas.Any(v => string.Equals(v.Ruta, r, StringComparison.OrdinalIgnoreCase))) { Ruta = r; V.Recargar(); } else Oficina.Abrir(r); }
-        void Titulo() => Text = (Sucio ? "● " : "") + (Ruta == null ? "sin nombre" : Path.GetFileName(Ruta)) + " · " + (Tipo == "doc" ? "Documentos" : "Hojas de cálculo");
+        void Traer(string r, bool vacia) { if (vacia && !Sucio && (OfiTipo.DeRuta(r)?.Clave ?? "doc") == Tipo && !Oficina.Ventanas.Any(v => string.Equals(v.Ruta, r, StringComparison.OrdinalIgnoreCase))) { Ruta = r; V.Recargar(); } else Oficina.Abrir(r); }
+        void Titulo() => Text = (Sucio ? "● " : "") + (Ruta == null ? "sin nombre" : Path.GetFileName(Ruta)) + " · " + T.Titulo;
         static string LeerTexto(string r) { var b = File.ReadAllBytes(r); if (b.Length > 1 && (b[0] == 0xFF && b[1] == 0xFE || b[0] == 0xFE && b[1] == 0xFF)) return Paquete.Texto(b); try { return new UTF8Encoding(false, true).GetString(b).TrimStart('\uFEFF'); } catch (DecoderFallbackException) { return Encoding.GetEncoding(1252).GetString(b); } }
 
         // ---------- la ventana ----------
-        protected override void OnResize(EventArgs e) { Padding = new Padding(WindowState == FormWindowState.Maximized ? 0 : Borde); base.OnResize(e); }
+        /// pantalla completa para presentar: ocupa todo el monitor, también la barra de tareas
+        void Pantalla(bool si)
+        {
+            if (si == pantalla) return; pantalla = si; if (si) { eraMax = WindowState == FormWindowState.Maximized; antesPantalla = eraMax ? RestoreBounds : Bounds; var s = Screen.FromControl(this).Bounds; WindowState = FormWindowState.Normal; Bounds = Lab.Prueba ? new Rectangle(-5000, 100, 1920, 1080) : s; if (!Lab.Prueba) TopMost = true; }
+            else { TopMost = false; Bounds = antesPantalla; if (eraMax) WindowState = FormWindowState.Maximized; }
+            Padding = new Padding(pantalla || WindowState == FormWindowState.Maximized ? 0 : Borde);
+        }
+        protected override void OnResize(EventArgs e) { Padding = new Padding(pantalla || WindowState == FormWindowState.Maximized ? 0 : Borde); base.OnResize(e); }
         public void CerrarYa() { seguro = true; try { V?.Cerrar(); V = null; Close(); Dispose(); } catch (Exception ex) { App.Log("oficina cerrar", ex); } }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -231,7 +267,7 @@ namespace Exe
         {
             base.WndProc(ref m);
             if (m.Msg == 0x24) { var s = Screen.FromHandle(Handle); var i = (MINMAX)Marshal.PtrToStructure(m.LParam, typeof(MINMAX)); i.pos = new Point(s.WorkingArea.X - s.Bounds.X, s.WorkingArea.Y - s.Bounds.Y); i.tam = new Point(s.WorkingArea.Width, s.WorkingArea.Height); i.max = new Point(Math.Max(i.max.X, i.tam.X), Math.Max(i.max.Y, i.tam.Y)); Marshal.StructureToPtr(i, m.LParam, false); }
-            if (m.Msg == 0x84 && (int)m.Result == 1 && WindowState == FormWindowState.Normal)
+            if (m.Msg == 0x84 && (int)m.Result == 1 && WindowState == FormWindowState.Normal && !pantalla)
             {
                 long l = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(l & 0xFFFF), (short)((l >> 16) & 0xFFFF))); int e = Borde * 2; bool iz = p.X < e, de = p.X >= Width - e, ar = p.Y < e, ab = p.Y >= Height - e;
                 m.Result = (IntPtr)(ar && iz ? 13 : ar && de ? 14 : ab && iz ? 16 : ab && de ? 17 : iz ? 10 : de ? 11 : ar ? 12 : ab ? 15 : 1);

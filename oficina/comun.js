@@ -5,7 +5,7 @@ export const pide = (que, d = {}) => new Promise((si, no) => { const id = ++cuen
 export const al = (ev, f) => { oyentes[ev] = f; };
 wv.addEventListener('message', e => { const m = e.data; if (m.ev) { oyentes[m.ev]?.(m.d); return; } const w = espera.get(m.id); if (!w) return; espera.delete(m.id); m.error ? w.no(new Error(m.error)) : w.si(m.r); });
 const falla = t => wv.postMessage({ que: 'error', texto: String(t).slice(0, 2000) });
-addEventListener('error', e => falla(e.message + ' ' + e.filename + ':' + e.lineno + ' ' + (e.error?.stack || ''))); addEventListener('unhandledrejection', e => { falla(e.reason?.stack || e.reason); });
+addEventListener('error', e => /ResizeObserver/.test(e.message) || falla(e.message + ' ' + e.filename + ':' + e.lineno + ' ' + (e.error?.stack || ''))); addEventListener('unhandledrejection', e => { falla(e.reason?.stack || e.reason); });
 export const $ = s => document.querySelector(s);
 export function el(t, at = {}, ...h) { const n = document.createElement(t); for (const k in at) { if (k.startsWith('on')) n.addEventListener(k.slice(2), at[k]); else if (k === 'cls') n.className = at[k]; else if (at[k] != null && at[k] !== false) n.setAttribute(k, at[k] === true ? '' : at[k]); } n.append(...h.filter(x => x != null)); return n; }
 export function tema(t) { const s = document.documentElement.style; s.setProperty('--a', t.acento); s.setProperty('--f', t.fondo); s.setProperty('--t', t.txt); const n = $('#skin'); if (n) n.textContent = '· ' + t.nombre; }

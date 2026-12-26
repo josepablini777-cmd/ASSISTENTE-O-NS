@@ -16,13 +16,13 @@ namespace Exe
     {
         const string Origen = "https://oficina.c00l/"; Control wvc; VentanaOficina f; CoreWebView2Environment env; public bool Listo { get; private set; } public string Menu;
         CoreWebView2 C => ((WebView2)wvc)?.CoreWebView2;
-        const string Csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'";
+        const string Csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; base-uri 'none'; form-action 'none'";
         public async Task Iniciar(VentanaOficina padre)
         {
             f = padre; var wv = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = padre.BackColor }; wvc = wv; padre.Controls.Add(wv);
             env = await CoreWebView2Environment.CreateAsync(null, Oficina.Dir("edge"), new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-sync --disable-default-apps --disable-features=msSmartScreenProtection,msEdgeShoppingAssistant"));
             await wv.EnsureCoreWebView2Async(env); var c = wv.CoreWebView2; var s = c.Settings;
-            s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.AreDefaultContextMenusEnabled = f.Tipo == "doc"; s.AreBrowserAcceleratorKeysEnabled = false; s.IsZoomControlEnabled = false; s.IsPinchZoomEnabled = false; s.IsSwipeNavigationEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsPasswordAutosaveEnabled = false; s.IsNonClientRegionSupportEnabled = true;
+            s.AreDevToolsEnabled = false; s.IsStatusBarEnabled = false; s.AreDefaultContextMenusEnabled = f.Tipo != "hoja"; s.AreBrowserAcceleratorKeysEnabled = false; s.IsZoomControlEnabled = false; s.IsPinchZoomEnabled = false; s.IsSwipeNavigationEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsPasswordAutosaveEnabled = false; s.IsNonClientRegionSupportEnabled = true;
             c.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All); c.WebResourceRequested += (o, e) => { if (e.Request.Uri.StartsWith(Origen)) Dar(e); else if (!e.Request.Uri.StartsWith("blob:") && !e.Request.Uri.StartsWith("data:")) e.Response = env.CreateWebResourceResponse(null, 403, "No", ""); };   // nada de internet
             c.NavigationStarting += (o, e) => { if (!e.Uri.StartsWith(Origen)) e.Cancel = true; }; c.NewWindowRequested += (o, e) => e.Handled = true; c.PermissionRequested += (o, e) => { e.State = e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead && e.Uri.StartsWith(Origen) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; e.SavesInProfile = false; };
             c.WebMessageReceived += (o, e) => { if (!(e.Source ?? "").StartsWith(Origen)) return; var j = e.WebMessageAsJson; var l = e.AdditionalObjects?.OfType<CoreWebView2File>().Select(x => x.Path).ToList(); if (padre.IsHandleCreated) padre.BeginInvoke((Action)(() => padre.Mensaje(j, l))); };
@@ -39,11 +39,11 @@ namespace Exe
                 else if (n.Length > 0 && n.All(x => char.IsLetterOrDigit(x) || x == '.' || x == '-') && File.Exists(App.Ruta(@"oficina\" + n))) b = File.ReadAllBytes(App.Ruta(@"oficina\" + n));
             }
             catch (Exception ex) { App.Log("oficina dar", ex); }
-            var t = Path.GetExtension(n).ToLowerInvariant() switch { ".html" => "text/html; charset=utf-8", ".js" => "text/javascript; charset=utf-8", ".css" => "text/css; charset=utf-8", ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".bmp" => "image/bmp", ".webp" => "image/webp", ".svg" => "image/svg+xml", _ => "application/octet-stream" };
-            if (n.StartsWith("parte/") && !t.StartsWith("image/")) b = null;   // del archivo solo salen imágenes: nunca una página
+            var t = Path.GetExtension(n).ToLowerInvariant() switch { ".html" => "text/html; charset=utf-8", ".js" => "text/javascript; charset=utf-8", ".css" => "text/css; charset=utf-8", ".png" => "image/png", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".gif" => "image/gif", ".bmp" => "image/bmp", ".webp" => "image/webp", ".svg" => "image/svg+xml", ".mp4" => "video/mp4", ".m4v" => "video/mp4", ".webm" => "video/webm", ".mp3" => "audio/mpeg", ".wav" => "audio/wav", ".m4a" => "audio/mp4", _ => "application/octet-stream" };
+            if (n.StartsWith("parte/") && !(t.StartsWith("image/") || t.StartsWith("video/") || t.StartsWith("audio/"))) b = null;   // del archivo solo salen imágenes, vídeos y sonidos: nunca una página
             e.Response = b == null ? env.CreateWebResourceResponse(null, 404, "No", "") : env.CreateWebResourceResponse(new MemoryStream(b), 200, "OK", $"Content-Type: {t}\r\nContent-Security-Policy: {Csp}\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-store");
         }
-        public void Recargar() => C.Navigate(Origen + (f.Tipo == "doc" ? "documento.html" : "hoja.html"));
+        public void Recargar() => C.Navigate(Origen + f.T.Pagina);
         public void Enviar(string j) => C?.PostWebMessageAsJson(j);
         public Task<string> Js(string c) => C.ExecuteScriptAsync(c);
         public Task<string> Cdp(string m, string j) => C.CallDevToolsProtocolMethodAsync(m, j);
