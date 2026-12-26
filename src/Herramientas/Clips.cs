@@ -228,7 +228,7 @@ namespace Exe
         public static int PorAbrir => porAbrir.Count;
         public static void Editar(string r) { UltimoAbierto = r; if (Prueba && !EditorNuevo.EnPrueba) return; EditorNuevo.Mostrar(r); }
 
-        static void Wav(string ruta, int[] a)
+        internal static void Wav(string ruta, int[] a)
         {
             using (var f = new BinaryWriter(File.Create(ruta)))
             {

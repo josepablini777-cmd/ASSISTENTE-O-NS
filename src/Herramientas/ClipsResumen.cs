@@ -180,7 +180,7 @@ namespace Exe
             }
         }
         /// una base a 140 golpes por minuto hecha con matemáticas. golpe = en qué pulsos cae un subidón (ahí se calla medio compás antes y entra con un platillo)
-        static int[] Ritmo(double dur, List<int> golpe, int semilla)
+        internal static int[] Ritmo(double dur, List<int> golpe, int semilla)
         {
             const int Hz = GrabaSonido.Hz; int n = (int)(dur * Hz); var s = new double[n]; var az = new Random(semilla); double Nota(int k) => 55 * Math.Pow(2, k / 12.0); int[] acordes = { 0, 0, -4, -2 }, escala = { 0, 3, 5, 7, 10, 12, 15 }; var frase = Enumerable.Range(0, 16).Select(i => i % 4 == 0 || az.Next(100) < 45 ? escala[az.Next(escala.Length)] : -1).ToArray();
             void Pon(double t, double d, Func<double, double> f) { int a = (int)(t * Hz), b = Math.Min(n, a + (int)(d * Hz)); for (int i = Math.Max(0, a); i < b; i++) s[i] += f((i - a) / (double)Hz); }

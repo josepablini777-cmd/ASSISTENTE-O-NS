@@ -140,13 +140,23 @@ namespace Exe.Pruebas
             var l = Mezclador.Leer(); Dato("programas con sonido: " + l.Count); Ok(l.All(a => a.Vol >= 0 && a.Vol <= 100 && a.Nombre != ""), "los lee bien"); Cuentas.Dinero("20 dolares en euros"); await Esperar(() => Cuentas.Dinero("20 dolares en euros") != "", 15000); Ok(Cuentas.Dinero("20 dolares en euros")?.EndsWith("€") == true, "cambio de verdad: 20 $ = " + Cuentas.Dinero("20 dolares en euros") + " (" + Cuentas.FechaCambio + ")"); Dato("juego delante ahora: " + (Clips.NombreJuego == null ? "ninguno" : "sí"));
         }
 
+        // ---------- enséñalo ----------
+        static async Task S()
+        {
+            Environment.SetEnvironmentVariable("EXE_USUARIO", "NOMBRESECRETO"); Ensenalo.Mostrar(); await Task.Delay(700); Ok(Estilo.PcUsuario == "jugador", "no dice el nombre"); Foto(Ensenalo.Ventana, "s_movil"); Clic(Ensenalo.Ventana, "FOTO"); Ok(File.Exists(Ensenalo.Ultimo), "foto guardada"); File.Copy(Ensenalo.Ultimo, Path.Combine(Tmp, "s_f_movil.png"));
+            Ensenalo.Segundos = 4; var t = Ensenalo.Grabar(); Ok(Ensenalo.Trabajando, "grabando"); await Task.Delay(1500); Foto(Ensenalo.Ventana, "s_grabando"); await t; Ok(Ensenalo.Ultimo.EndsWith(".mp4") && new FileInfo(Ensenalo.Ultimo).Length > 100000, "vídeo hecho: " + Path.GetFileName(Ensenalo.Ultimo)); if (File.Exists(Ensenalo.Ultimo)) File.Copy(Ensenalo.Ultimo, Path.Combine(Tmp, "s_movil.mp4")); await Task.Delay(300); Foto(Ensenalo.Ventana, "s_hecho");
+            var va = Directory.GetFiles(Ensenalo.Carpeta).Length; Ensenalo.Segundos = 15; t = Ensenalo.Grabar(); await Task.Delay(600); Clic(Ensenalo.Ventana, "CANCELAR"); await t; Ok(Directory.GetFiles(Ensenalo.Carpeta).Length == va && !Ensenalo.Trabajando, "cancelar no deja nada"); t = Ensenalo.Grabar(); await Task.Delay(500); p.AplicarSkin("SeaDrive"); await t; Ok(Directory.GetFiles(Ensenalo.Carpeta).Length == va, "cambiar de skin a medias: lo dice y no deja nada"); await Esperar(() => !p.Ocupado && !p.IntroActiva, 20000);
+            foreach (var (sk, fo, fr) in new[] { ("SeaDrive", "cuadrado", "una frase bastante más larga para ver si cabe bien"), ("Asha", "tumbado", ""), ("Static Miku", "tumbado", "dime cuál te pones tú"), ("Kasane Teto", "movil", "mi asistente es Teto y no me arrepiento") }) { if (p.SkinNombre != sk) p.AplicarSkin(sk); await Esperar(() => p.SkinNombre == sk && !p.Ocupado && !p.IntroActiva, 20000); Ensenalo.Forma = fo; Ensenalo.Frase = fr; await Task.Delay(700); Ensenalo.Mostrar(); await Task.Delay(300); Foto(Ensenalo.Ventana, "s_v_" + sk); Clic(Ensenalo.Ventana, "FOTO"); File.Copy(Ensenalo.Ultimo, Path.Combine(Tmp, "s_f_" + sk + ".png"), true); await Task.Delay(1050); }
+            Ensenalo.Ventana.Hide(); Ok(Estilo.PcUsuario == "NOMBRESECRETO", "al cerrar vuelve a la normalidad");
+        }
+
         [STAThread]
         static void Main()
         {
             File.WriteAllText("skin.txt", "c00lgui"); Listo.Abrir = (q, a) => abierto.Add((q + " " + a).Trim()); VentanaPanel.Arrancar = pi => abierto.Add(pi.FileName); Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Sentado = "nunca"; p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false);
             p.Shown += async (s, e) =>
             {
-                try { if (!Lab.Prueba) throw new Exception("falta EXE_LAB_DIR"); await Esperar(() => p.AvisoAbierto, 3000); p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); switch (Parte) { case "c": C(); break; case "b": await B(); break; case "p": await P(); break; case "a": await A(); break; case "h": await H(); break; case "e": await E(); break; case "n": await N(); break; case "v": await V(); break; case "r": await R(); break; case "x": await X(); break; case "l": await L(); break; case "k": await K(); break; } }
+                try { if (!Lab.Prueba) throw new Exception("falta EXE_LAB_DIR"); await Esperar(() => p.AvisoAbierto, 3000); p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); switch (Parte) { case "c": C(); break; case "b": await B(); break; case "p": await P(); break; case "a": await A(); break; case "h": await H(); break; case "e": await E(); break; case "n": await N(); break; case "v": await V(); break; case "r": await R(); break; case "x": await X(); break; case "l": await L(); break; case "k": await K(); break; case "s": await S(); break; } }
                 catch (Exception ex) { Ok(false, "excepción: " + ex); }
                 var er = Path.Combine(Tmp, "exe_errores.txt"); Ok(!File.Exists(er), "0 errores internos"); if (File.Exists(er)) Dato(File.ReadAllText(er)); Dato(fallos + " fallos"); try { Herramientas.CerrarTodo(); } catch { } Application.ExitThread();
             };
