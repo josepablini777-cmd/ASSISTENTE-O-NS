@@ -48,10 +48,12 @@ namespace Exe
         static readonly System.Diagnostics.Stopwatch relojMs = System.Diagnostics.Stopwatch.StartNew();
 
         /// guarda un archivo del usuario de una vez: primero en otro y luego se cambia. Si se va la luz a medias, queda el de antes entero
+        public static object LlaveEscribir => llaveEscribir; public static bool SinEscribir;   // al recuperar una copia: ya no se guarda nada hasta abrir otra vez
         public static void Escribir(string ruta, IEnumerable<string> lineas, System.Text.Encoding enc)
         {
             lock (llaveEscribir)
             {
+                if (SinEscribir) return;
                 var l = lineas.ToList(); var tmp = ruta + ".tmp";
                 try
                 {

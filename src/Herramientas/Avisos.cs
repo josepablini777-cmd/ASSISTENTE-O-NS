@@ -85,8 +85,8 @@ namespace Exe
         static void Refrescar() { if (Ventana == null || Ventana.IsDisposed || hoja == null) return; hoja.AutoScrollMinSize = new Size(0, (int)(Lista.Count * FILA * App.K)); hoja.Invalidate(); }
         static void Pinta(Graphics g)
         {
-            using (var fp = G.FntP("Arial", 9)) using (var fb = G.FntP("Arial", 9, FontStyle.Bold)) using (var gr = new SolidBrush(VentanaHerr.Gris)) using (var bl = new SolidBrush(mal ? Color.FromArgb(255, 150, 130) : Color.FromArgb(130, 230, 150))) using (var ac = new SolidBrush(Tema.TC(255)))
-            { g.DrawString("Cuándo y qué, como lo dirías: «pizza en 12 min», «a las 18:30 llamar», «cada día a las 17 las diarias»", fp, gr, 14, 58); g.DrawString(dicho, fb, bl, 14, 117); g.DrawString(Lista.Count == 0 ? "No tienes nada apuntado." : "Apuntado:", fb, ac, 14, 180); }
+            using (var fp = G.FntP("Arial", 9)) using (var fp0 = G.FntP("Arial", 8)) using (var fb = G.FntP("Arial", 9, FontStyle.Bold)) using (var gr = new SolidBrush(VentanaHerr.Gris)) using (var bl = new SolidBrush(mal ? Color.FromArgb(255, 150, 130) : Color.FromArgb(130, 230, 150))) using (var ac = new SolidBrush(Tema.TC(255)))
+            { g.DrawString("Cuándo y qué, como lo dirías: «pizza en 12 min», «a las 18:30 llamar», «cada día a las 17 diarias»", fp0, gr, 14, 58); g.DrawString(dicho, fb, bl, 14, 117); g.DrawString(Lista.Count == 0 ? "No tienes nada apuntado." : "Apuntado:", fb, ac, 14, 180); }
         }
         static void PintaLista(object s, PaintEventArgs e)
         {

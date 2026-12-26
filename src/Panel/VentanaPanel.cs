@@ -110,8 +110,15 @@ namespace Exe
         // cualquier error de un timer o un clic se apunta y el panel sigue (en c00lgui: el glitch de "error interceptado")
         public void Seguro(Action a) { try { a(); } catch (Exception ex) { App.Log("panel", ex); AlgoRoto(); } }
 
+        /// ajuste «Al abrir, ponerse»: una al azar o una distinta cada día (sin las del vault). null = la última
+        public static string SkinDeHoy(DateTime hoy)
+        {
+            var modo = App.Aj.SkinAlAbrir; if (modo != "azar" && modo != "dia") return null; var ya = App.Aj.SkinDia.Split('|'); var d = hoy.ToString("yyyy-MM-dd"); if (modo == "dia" && ya[0] == d) return null;
+            var l = App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && (ya.Length < 2 || n != ya[1])).ToList(); if (l.Count == 0) return null; var s = App.Azar(l); App.Aj.SkinDia = d + "|" + s; App.Aj.Guardar(); App.Escribir(App.Ruta("skin.txt"), new[] { s }, new System.Text.UTF8Encoding(true)); return s;
+        }
         static string LeerSkin()
         {
+            try { var otra = SkinDeHoy(DateTime.Today); if (otra != null) return otra; } catch (Exception ex) { App.Log("skin al abrir", ex); }
             // la primera vez (sin skin.txt) sale SeaDrive: la skin más tranquila
             try { var s = System.IO.File.ReadAllText(App.Ruta("skin.txt")).Trim(); if (App.Skins.ContainsKey(s)) return s; } catch { }
             return App.Skins.ContainsKey("SeaDrive") ? "SeaDrive" : App.OrdenSkins[0];

@@ -21,11 +21,11 @@ namespace Exe
         static readonly Color Amarillo = G.C(255, 200, 90), Verde = G.C(120, 220, 130), Rojo = G.C(255, 120, 110);
 
         // ---------- secciones ----------
-        const int AjW = 620, NavW = 142, PagX = 166, PagW = 440, PagH = 388;
+        const int AjW = 620, NavW = 142, PagX = 166, PagW = 440, PagH = 402, NavP = 31;
         static readonly (string clave, string nombre, Action hacer)[] Secciones =
         {
             ("panel", "Panel", PagPanel), ("personaje", "Personaje", PagPersonaje), ("sonido", "Sonido", PagSonido), ("barra", "Barra de tareas", PagBarra),
-            ("voz", "Voz y YouTube", PagVoz), ("luces", "Luces", PagLuces), ("discord", "Discord", PagDiscord), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("ayuda", "Ayuda", PagAyuda),
+            ("voz", "Voz y YouTube", PagVoz), ("luces", "Luces", PagLuces), ("discord", "Discord", PagDiscord), ("teclas", "Teclas", PagTeclas), ("inicio", "Abrir y cerrar", PagInicio), ("descargas", "Descargas", PagDescargas), ("gasta", "Qué gasta", PagGasta), ("copia", "Copia de lo tuyo", PagCopia), ("ayuda", "Ayuda", PagAyuda),
         };
         static readonly Dictionary<string, System.Windows.Forms.Panel> paginas = new Dictionary<string, System.Windows.Forms.Panel>();
         static readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
@@ -45,16 +45,16 @@ namespace Exe
             f.BackColor = Tema.Subir(Tema.F, 26); f.ForeColor = G.C(236, 236, 242); f.Font = G.Fnt("Segoe UI", 9);
             f.Owner = p; f.TopMost = App.Aj.Encima;
             f.ClientSize = new Size(AjW, PagH + 62);
-            paginas.Clear(); nav.Clear(); releer.Clear(); deSerie.Clear();
-            int ny = 12;
+            paginas.Clear(); nav.Clear(); releer.Clear(); deSerie.Clear(); indice.Clear(); PonerBuscador(f);
+            int ny = 48;
             foreach (var (clave, nombre, hacer) in Secciones)
             {
-                var cl = clave;
-                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 34, () => IrA(cl), 9.5); b.TabStop = true; ny += 39;
+                var cl = clave; haciendo = clave;
+                var b = HBoton.Nuevo(nombre, 12, ny, NavW, 27, () => { CajaBusca.Text = ""; IrA(cl); }, 9); b.TabStop = true; ny += NavP;
                 nav[clave] = b; f.Controls.Add(b);
                 pag = new System.Windows.Forms.Panel { Location = new Point(PagX, 12), Size = new Size(PagW, PagH), BackColor = Tema.ConMarco ? Tema.F : Tema.Subir(Tema.F, 10), Visible = false };
                 paginas[clave] = pag; f.Controls.Add(pag); ajY = 12;
-                Titulo(nombre); hacer();
+                Titulo(nombre); Apuntar(nombre, "", null); hacer();
             }
             ajAviso = new Label { Location = new Point(PagX, PagH + 22), Size = new Size(PagW - 110, 30), ForeColor = Amarillo, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
             var cerrar = HBoton.Nuevo("Cerrar", AjW - 14 - 100, PagH + 20, 100, 32, () => VAj.Close()); cerrar.TabStop = true;
@@ -82,7 +82,7 @@ namespace Exe
         public static void IrA(string cual)
         {
             if (!paginas.ContainsKey(cual)) cual = "panel";
-            seccion = cual; foreach (var r in releer) r();
+            seccion = cual; foreach (var r in releer) r(); if (pagBusca != null) pagBusca.Visible = false;
             foreach (var kv in paginas) kv.Value.Visible = kv.Key == cual;
             foreach (var kv in nav) HBoton.Marcar(kv.Value, kv.Key == cual);
         }
@@ -121,7 +121,7 @@ namespace Exe
             Barra("Volumen", "Volumen", 0, 100, "Solo de los personajes");
             Casilla("Sonidos que salen solos", "SonidosAzar", "Sin esto, solo suena lo que haces tú");
             // no es un ajuste guardado: dura un rato (lo mismo que en el icono del reloj)
-            var o = Poner(new Opciones("No molestar: ni habla solo ni hace ruido", new[] { "Apagado", "1 hora", "2 horas", "Sin límite" }, PagW - 32), 58);
+            var o = Poner(new Opciones("No molestar: ni habla solo ni hace ruido", new[] { "Apagado", "1 hora", "2 horas", "Sin límite" }, PagW - 32), 58); Apuntar("No molestar", "silencio callar", o);
             Action leer = () => o.Poner(!NoMolestar.Activo ? 0 : NoMolestar.SinFin ? 3 : o.Elegido == 2 ? 2 : 1);
             o.Cambia += (s, e) => Seguro(() =>
             {
@@ -129,6 +129,7 @@ namespace Exe
                 AvisoAj(NoMolestar.Activo ? "No molestar " + NoMolestar.Hasta + "." : "Ya puede hablar.");
             });
             leer(); releer.Add(leer); deSerie.Add(() => o.Elegido = 0);
+            Elegir("Silencio por la noche (hasta las 8)", "SilencioNoche", new[] { "No", "Desde las 22", "Desde las 23", "Desde las 24" }, new object[] { 0, 22, 23, 24 }, () => NoMolestar.Revisar());
         }
         static void PagBarra()
         {
@@ -231,6 +232,7 @@ namespace Exe
         }
         static void PagInicio()
         {
+            Elegir("Al abrir, ponerse esta skin", "SkinAlAbrir", new[] { "La última", "Una al azar", "Una distinta cada día" }, new object[] { "ultima", "azar", "dia" });
             Interruptor ini = null;
             ini = Casilla("Abrir al encender el PC", "Inicio", "Empieza escondido junto al reloj", () =>
             {
@@ -348,19 +350,19 @@ namespace Exe
         static void Nota(string t, int alto) => Poner(new Label { Text = t, Size = new Size(PagW - 32, alto), ForeColor = Mando.Gris, UseMnemonic = false }, alto + 8);
         static Interruptor Casilla(string texto, string clave, string explica, Action alCambiar = null)
         {
-            var c = Poner(new Interruptor { Text = texto, Explica = explica, Checked = (bool)Leer(clave), Tag = clave, Size = new Size(PagW - 32, 38) }, 44);
+            var c = Poner(new Interruptor { Text = texto, Explica = explica, Checked = (bool)Leer(clave), Tag = clave, Size = new Size(PagW - 32, 38) }, 44); Apuntar(texto, explica, c);
             c.CheckedChanged += (s, e) => Seguro(() => { if (c.Checked != (bool)Leer(clave)) Guardar(clave, c.Checked, alCambiar); });
             releer.Add(() => c.Checked = (bool)Leer(clave)); deSerie.Add(() => c.Checked = (bool)Serie(clave)); return c;
         }
         static Deslizador Barra(string texto, string clave, int min, int max, string explica)
         {
-            var d = Poner(new Deslizador { Text = texto, Explica = explica, Minimo = min, Maximo = max, Tag = clave, Size = new Size(PagW - 32, 38) }, 46);
+            var d = Poner(new Deslizador { Text = texto, Explica = explica, Minimo = min, Maximo = max, Tag = clave, Size = new Size(PagW - 32, 38) }, 46); Apuntar(texto, explica, d);
             d.Poner((int)Leer(clave)); d.Cambia += (s, e) => Seguro(() => Guardar(clave, d.Valor, null));
             releer.Add(() => { if (d.Valor != (int)Leer(clave)) d.Poner((int)Leer(clave)); }); deSerie.Add(() => d.Valor = (int)Serie(clave)); return d;
         }
         static Opciones Elegir(string texto, string clave, string[] opciones, object[] valores, Action alCambiar = null)
         {
-            var o = Poner(new Opciones(texto, opciones, PagW - 32) { Tag = clave }, 58);
+            var o = Poner(new Opciones(texto, opciones, PagW - 32) { Tag = clave }, 58); Apuntar(texto, string.Join(" ", opciones), o);
             Func<object, int> cual = v => { int i = Array.FindIndex(valores, x => Equals(x, v)); return i < 0 ? Array.FindIndex(valores, x => Equals(x, Serie(clave))) : i; };
             o.Poner(cual(Leer(clave))); o.Cambia += (s, e) => Seguro(() => Guardar(clave, valores[o.Elegido], alCambiar));
             releer.Add(() => o.Poner(cual(Leer(clave))));
@@ -371,7 +373,7 @@ namespace Exe
         static Button[] Botones2(params (string texto, Action accion)[] l)
         {
             int w = (PagW - 32 - 8) / 2;
-            var r = l.Select((x, i) => { var b = HBoton.Nuevo(x.texto, 16 + i * (w + 8), ajY, w, 32, x.accion); b.TabStop = true; pag.Controls.Add(b); return b; }).ToArray();
+            var r = l.Select((x, i) => { var b = HBoton.Nuevo(x.texto, 16 + i * (w + 8), ajY, w, 32, x.accion); b.TabStop = true; pag.Controls.Add(b); Apuntar(x.texto.TrimEnd('.'), "", b); return b; }).ToArray();
             ajY += 42; return r;
         }
 

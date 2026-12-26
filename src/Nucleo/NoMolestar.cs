@@ -28,6 +28,15 @@ namespace Exe
             Avisar();
         }
 
+        // silencio de noche (ajuste SilencioNoche: 0 = no; 22, 23 o 24 = desde esa hora hasta las 8). Se pone una vez cada noche: si lo quitas, esa noche ya no vuelve
+        public static Func<DateTime> PruebaAhora; static DateTime nochePuesta; static Timer noche;
+        public static void AlArrancar() { if (noche == null) { noche = new Timer { Interval = 30000 }; noche.Tick += (s, e) => { try { Revisar(); } catch (Exception ex) { App.Log("silencio de noche", ex); } }; } noche.Start(); Revisar(); }
+        public static void Revisar()
+        {
+            int h = App.Aj.SilencioNoche; if (h == 0) { nochePuesta = DateTime.MinValue; return; } var ya = PruebaAhora?.Invoke() ?? DateTime.Now; var acaba = ya.Hour < 8 ? ya.Date.AddHours(8) : ya.Date.AddDays(1).AddHours(8);
+            if (!(ya.Hour < 8 || h < 24 && ya.Hour >= h) || nochePuesta == acaba) return; nochePuesta = acaba; if (Activo) return; Poner((int)Math.Ceiling((acaba - ya).TotalMinutes));
+        }
+
         public static void Quitar()
         {
             if (hasta == null) return;

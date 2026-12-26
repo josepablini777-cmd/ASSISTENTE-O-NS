@@ -95,7 +95,7 @@ namespace Exe
         {
             t = (t ?? "").Trim(); if (t == "") return new List<Cosa>(); var l = Pensar(t); bool claro = l.Count > 0;
             l.AddRange(Temas.Buscar(App.Botones, t).Take(claro ? 2 : 3).Select(b => new Cosa { Tipo = "boton", Nombre = b.Nombre, Que = Temas.Que(b), Hacer = () => { Usos.Contar(b); if (b.Abrir.StartsWith("c00lgui:")) Herramientas.Abrir(b.Abrir.Substring(8), null); else App.Panel?.Lanzar(b); } }));
-            l.AddRange(Skins(t)); l.AddRange(DelPc(t, 4, max)); var vistos = new HashSet<string>(); l = l.Where(c => vistos.Add(c.Tipo + "|" + c.Nombre + "|" + c.Ruta)).Take(max - 1).ToList(); if (!l.Any(c => c.Tipo == "web")) l.Add(Web(t)); return l;
+            l.AddRange(Skins(t)); l.AddRange(DelPc(t, 4, max)); var vistos = new HashSet<string>(); l = l.Where(c => vistos.Add((c.Tipo == "programa" || c.Tipo == "boton" || c.Tipo == "juego" ? "app" : c.Tipo) + "|" + Temas.Llano(c.Nombre) + "|" + c.Ruta)).Take(max - 1).ToList(); if (!l.Any(c => c.Tipo == "web")) l.Add(Web(t)); return l;
         }
         /// para el buscador del panel: lo que se añade a los botones que ya salen (caben 12)
         public static List<BotonDef> ParaPanel(string t, int hay)

@@ -213,7 +213,7 @@ namespace Exe
         void PonerPista(Button b)
         {
             if (Barra == null) return; var d = b?.Tag as BotonDef; string t;
-            if (Busca != "") { d = d ?? Rejilla.Select(x => x.Tag as BotonDef).FirstOrDefault(x => x != null); t = d == null ? "no hay nada con eso" : d.Hacer != null ? "Intro: " + Temas.Que(d) : "Intro abre " + d.Nombre + ": " + Temas.Que(d); }
+            if (Busca != "") { d = d ?? Rejilla.Select(x => x.Tag as BotonDef).FirstOrDefault(x => x != null); t = d == null ? "no hay nada con eso" : d.Hacer != null ? (Temas.Que(d).Contains("Intro") ? "" : "Intro: ") + Temas.Que(d) : "Intro abre " + d.Nombre + ": " + Temas.Que(d); }
             else t = d != null ? Temas.Que(d) : ModoSkins ? "elige una skin" : "escribe: botón, juego, =cuenta";
             if (Barra.Pista != t) { Barra.Pista = t; Barra.Invalidate(); }
         }

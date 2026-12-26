@@ -118,7 +118,7 @@ namespace Exe
         }
         static void Pinta(Graphics g)
         {
-            using (var fp = G.FntP("Arial", 8.5)) using (var gr = new SolidBrush(VentanaHerr.Gris)) g.DrawString(dicho != "" ? dicho : !App.Aj.PorActivo ? "Apagado: no miro nada de lo que copias." : Pausa ? "En pausa: lo que copies ahora no se apunta." : "Un clic lo copia. Al cerrar c00lgui se olvida todo menos lo fijado (📌). Las contraseñas de tu gestor no salen.", fp, gr, new RectangleF(14, PH - 36, PW - 28, 30));
+            using (var fp = G.FntP("Arial", 8.5)) using (var gr = new SolidBrush(VentanaHerr.Gris)) g.DrawString(dicho != "" ? dicho : !App.Aj.PorActivo ? "Apagado: no miro nada de lo que copias." : Pausa ? "En pausa: lo que copies ahora no se apunta." : "Un clic lo copia. Al cerrar c00lgui se olvida todo menos lo que fijes con la chincheta. Las contraseñas de tu gestor no salen.", fp, gr, new RectangleF(14, PH - 36, PW - 28, 30));
         }
         static void PintaLista(object o, PaintEventArgs e)
         {
@@ -132,7 +132,7 @@ namespace Exe
                     {
                         int h = Alto(f); if (i == sobre) g.FillRectangle(ba, 0, y, w, h - 1); g.DrawLine(pe, 0, y + h - 1, w, y + h - 1); var hh = new DateTime(f.Hora); var min = (ya - hh).TotalMinutes; string hace = min < 1 ? "ahora" : min < 60 ? "hace " + (int)min + " min" : hh.Date == ya.Date ? hh.ToString("HH:mm") : hh.ToString("d MMM");
                         if (f.Mini != null) { g.DrawImage(f.Mini, 6, y + 6, f.Mini.Width, f.Mini.Height); g.DrawString(f.Texto, ft, Brushes.White, new RectangleF(168, y + 8, w - 240, 34), sf); }
-                        else { var t = f.Texto.Length > 300 ? f.Texto.Substring(0, 300) : f.Texto; t = System.Text.RegularExpressions.Regex.Replace(t, @"\s+", " ").Trim(); g.DrawString((f.Tipo == "archivos" ? "📁 " : "") + t, ft, Brushes.White, new RectangleF(6, y + 5, w - 76, 31), sf); }
+                        else { var t = f.Texto.Length > 300 ? f.Texto.Substring(0, 300) : f.Texto; t = System.Text.RegularExpressions.Regex.Replace(t, @"\s+", " ").Trim(); g.DrawString((f.Tipo == "archivos" ? "Archivos: " : "") + t, ft, Brushes.White, new RectangleF(6, y + 5, w - 76, 31), sf); }
                         g.DrawString(hace + (f.Tipo == "texto" && f.Texto.Length > 90 ? " · " + f.Texto.Length + " letras" : ""), fp, gr, f.Mini != null ? 168 : 6, y + h - 16); g.DrawString(f.Fijo ? "\uE841" : "\uE718", fi, f.Fijo ? ac : gr, w - 60, y + 8); g.DrawString("\uE711", fi, gr, w - 28, y + 8); y += h; i++;
                     }
                 }

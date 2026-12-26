@@ -20,7 +20,7 @@ namespace Exe
         static double Num(string s) => palabras.TryGetValue(s.ToLowerInvariant(), out var n) ? n : double.Parse(s.Replace(',', '.'), Inv);
         static double Seg(string u) { u = u.ToLowerInvariant(); return u[0] == 's' ? 1 : u[0] == 'm' ? 60 : u[0] == 'h' ? 3600 : 86400; }
         /// quita las tildes sin cambiar la longitud (así los sitios valen para el texto de verdad)
-        static string Llano(string s) => new string(s.Select(c => { var d = c.ToString().Normalize(System.Text.NormalizationForm.FormD)[0]; return c == 'ñ' || c == 'Ñ' ? c : char.ToLowerInvariant(d); }).ToArray());
+        static string Llano(string s) => new string(s.Select(c => { if (char.IsSurrogate(c)) return c; var d = c.ToString().Normalize(System.Text.NormalizationForm.FormD)[0]; return char.ToLowerInvariant(d); }).ToArray());
 
         /// una duración suelta: «10 min», «1 h y media», «1h 30m». null si no lo es
         public static TimeSpan? Duracion(string t) { var m = dura.Match(Llano(t)); return m.Success ? De(m) : (TimeSpan?)null; }

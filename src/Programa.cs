@@ -16,7 +16,7 @@ namespace Exe
         {
             if (Cambiazo.AlEmpezar(args)) return;   // es el ayudante de una actualización, o hay que arreglar una que se cortó
             // solo uno abierto: si ya está (por ejemplo escondido junto al reloj), se enseña ese y este se cierra
-            if (!Bandeja.SoyElPrimero()) return;
+            Copia.Esperar(args); if (!Bandeja.SoyElPrimero()) return;
             Iniciar();
             var p = App.Panel = new VentanaPanel();
             Bandeja.Crear(!Cambiazo.Prueba);
@@ -32,7 +32,7 @@ namespace Exe
             Precios.AlArrancar();      // si vigila precios de juegos, los mira (al abrir y cada 6 horas)
             Letra.AlArrancar();        // la letra flotante, si está encendida
             Actualizar.AlArrancar();   // dice que ha abierto bien (si se acaba de actualizar) y mira si hay versión nueva
-            Apagar.DeVerdad = true; Teclas.DeVerdad = true; Nuevas.AlArrancar();   // lo nuevo del 26/12/2026: avisos, notas, portapapeles, teclas…
+            Apagar.DeVerdad = true; Teclas.DeVerdad = true; Nuevas.AlArrancar(); Copia.AlArrancar(); NoMolestar.AlArrancar();   // lo nuevo del 26/12/2026: avisos, notas, portapapeles, teclas…
             Arranques.DeVerdad = true;   // «Qué arranca con Windows» puede cambiar el de verdad
             Luces.DeVerdad = true; Luces.AlArrancar();   // las luces LED, si están activadas
             PerfilDiscord.DeVerdad = true; PerfilDiscord.AlArrancar();   // lo que sale en su perfil de Discord, si lo ha activado
