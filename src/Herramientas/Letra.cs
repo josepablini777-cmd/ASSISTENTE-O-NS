@@ -191,6 +191,32 @@ namespace Exe
             return new Guardada { Estado = instrumental ? "Esta canción no tiene letra: es instrumental." : otra ? "Hay letra, pero de otra versión que dura distinto: iría a destiempo." : "No he encontrado la letra de esta canción." };
         }
 
+        // ---------- elegir otra letra ----------
+        public class Opcion { public string Titulo = "", Artista = "", Disco = "", Lrc = "", Muestra = ""; public double Dura; public bool Palabras; }
+        /// todas las letras con tiempos que hay para esa canción, la que mejor cuadra la primera (8 como mucho, sin repetidas)
+        public static async Task<List<Opcion>> Opciones(string titulo, string artista, double dura)
+        {
+            string ti = Limpio(titulo), ar = ArtistaLimpio(artista); var r = new List<Opcion>(); var ya = new HashSet<string>();
+            async Task Mete(string q)
+            {
+                foreach (var o in await Pedir("/api/search?" + q) as object[] ?? new object[0])
+                {
+                    var d = D.Dic(o); var s = D.Str(D.Get(d, "syncedLyrics")) ?? ""; if (d == null || s == "") continue; var pa = DePalabras(D.Str(D.Get(d, "lyricsfile"))); var l = Leer(s).Where(x => x.Texto != "").ToList(); if (l.Count == 0) continue;
+                    var op = new Opcion { Titulo = D.Str(D.Get(d, "trackName")) ?? "", Artista = D.Str(D.Get(d, "artistName")) ?? "", Disco = D.Str(D.Get(d, "albumName")) ?? "", Dura = Num(D.Get(d, "duration")), Lrc = pa ?? s, Palabras = pa != null, Muestra = l[0].Texto.Length > 44 ? l[0].Texto.Substring(0, 43).TrimEnd() + "…" : l[0].Texto };
+                    if (ya.Add(Pedido.Plano(op.Titulo) + "|" + Pedido.Plano(op.Artista) + "|" + Math.Round(op.Dura) + "|" + Math.Round(l[0].T, 1))) r.Add(op);
+                }
+            }
+            await Mete("track_name=" + Uri.EscapeDataString(ti) + (ar != "" ? "&artist_name=" + Uri.EscapeDataString(ar) : "")); if (r.Count == 0) await Mete("q=" + Uri.EscapeDataString((ti + " " + ar).Trim()));
+            return r.OrderBy(o => (Parecido(Limpio(o.Titulo), ti) ? 0 : 60) + (ar != "" && !Parecido(o.Artista, ar) ? 40 : 0) + (dura > 0 ? Math.Min(30, Math.Abs(o.Dura - dura)) : 0) - (o.Palabras ? 0.6 : 0)).Take(8).ToList();
+        }
+        /// cuándo empieza cada palabra (separadas por espacios)
+        public static double[] PorPalabras(Linea x)
+        {
+            var w = Regex.Matches(x.Texto, @"\S+"); var r = new double[w.Count]; double ant = x.T;
+            for (int k = 0; k < w.Count; k++) { double t = ant; for (int j = 0; j < x.Pals.Count; j++) if (x.Pals[j].i <= w[k].Index + w[k].Length - 1) t = x.Pals[j].t; else break; if (x.Pals.Count > 0) for (int j = 0; j < x.Pals.Count; j++) if (x.Pals[j].i >= w[k].Index && x.Pals[j].i < w[k].Index + w[k].Length) { t = x.Pals[j].t; break; } r[k] = ant = Math.Max(ant, t); }
+            return r;
+        }
+
         // ---------- lo que se ve ----------
         static readonly Timer reloj = new Timer { Interval = 60 }; static List<Linea> vistas = new List<Linea>(); static LetraEstilo estilo; static double va; static int vaT; static Capa capa, capa2;   // capa2 = la otra ventanita, en los modos de los lados y de varios sitios
         static string clave = "", estado = ""; static int desde, vista = int.MinValue, parada, mirado; static bool pedida, tapada; static Cancion actual; static Guardada guardada; static List<Linea> lineas = new List<Linea>();

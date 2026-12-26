@@ -22,7 +22,7 @@ let corta = false;
 export const cancelar = () => { corta = true; pide('expCancelar').catch(() => { }); };
 
 // los fotogramas de un elemento, en orden: se le dicen de antemano todos los instantes que va a hacer falta
-class Lector {
+export class Lector {
   constructor(it, tiempos, w) { Object.assign(this, { it, tiempos, w }); }
   async abrir() {
     const m = medio(this.it.medio);

@@ -186,7 +186,24 @@ function lienzoGrano() {
 }
 
 const SEG = new Intl.Segmenter('es', { granularity: 'grapheme' });
-function pintarTexto(c, it, p, m) {
+// KARAOKE (26/12/2026): la palabra que toca se pinta aparte. it.pals = cuándo empieza cada palabra (s desde el principio del texto);
+// it.kar = color (se va llenando) / palabra (crece) / caja (una caja detrás) / aparece (van saliendo). Si el texto se cambia y no cuadran, se reparten a ojo
+export function palsDe(it, n) { const p = it.pals || []; if (p.length === n) return p; const a = p[0] ?? 0, b = Math.max(a + .1, p.length > 1 ? p.at(-1) : it.dur * .85); return Array.from({ length: n }, (_, i) => a + (b - a) * i / Math.max(1, n - 1)); }
+function pintarKaraoke(c, it, q, tl, sombra) {
+  const w = q.lineas.map(l => [...l.matchAll(/\S+/g)]), ps = palsDe(it, w.reduce((s, x) => s + x.length, 0)), col = it.karColor || '#ffd21e'; let n = 0; c.textAlign = 'left';
+  const letras = (s, x, y, relleno) => { if (it.bordeAncho > 0) { c.save(); sombra(); c.strokeStyle = it.bordeColor; c.lineWidth = it.bordeAncho * 2; c.strokeText(s, x, y); c.restore(); } c.save(); if (!(it.bordeAncho > 0)) sombra(); c.fillStyle = relleno; c.fillText(s, x, y); c.restore(); };
+  q.lineas.forEach((l, j) => {
+    const x0 = it.alinear === 'left' ? -q.w / 2 : it.alinear === 'right' ? q.w / 2 - q.anchos[j] : -q.anchos[j] / 2, y = -q.h / 2 + q.alto * (j + .5);
+    for (const m of w[j]) {
+      const i = n++, s = m[0], x = x0 + c.measureText(l.slice(0, m.index)).width, an = c.measureText(s).width, a = ps[i], b = Math.min(ps[i + 1] ?? it.dur, a + 2.5), u = (tl - a) / Math.max(.05, b - a), ya = tl >= a, es = ya && tl < (ps[i + 1] ?? 1e9);
+      if (it.kar === 'aparece') { if (!ya) continue; const z = lim((tl - a) / .16, 0, 1), e = 1 + (1 - CURVAS.sale(z)) * .5; c.save(); c.globalAlpha *= z; c.translate(x + an / 2, y); c.scale(e, e); letras(s, -an / 2, 0, es ? col : it.color); c.restore(); continue; }
+      if (it.kar === 'palabra') { const z = es ? lim((tl - a) / .1, 0, 1) : ya ? 1 - lim((tl - (ps[i + 1] ?? 1e9)) / .15, 0, 1) : 0, e = 1 + .13 * z; c.save(); c.translate(x + an / 2, y); c.scale(e, e); letras(s, -an / 2, 0, es ? col : it.color); c.restore(); continue; }
+      if (it.kar === 'caja') { if (es) { const z = CURVAS.sale(lim((tl - a) / .12, 0, 1)), g = it.tam * .16, e = .8 + .2 * z; c.save(); c.globalAlpha *= z; c.translate(x + an / 2, y); c.scale(e, e); c.fillStyle = col; c.beginPath(); c.roundRect(-an / 2 - g, -it.tam * .62, an + g * 2, it.tam * 1.18, it.tam * .2); c.fill(); c.restore(); } letras(s, x, y, it.color); continue; }
+      letras(s, x, y, it.color); if (u > 0) { c.save(); c.beginPath(); c.rect(x - 4, y - it.tam, u >= 1 ? an + 8 : 4 + an * u, it.tam * 2); c.clip(); c.fillStyle = col; c.fillText(s, x, y); c.restore(); }
+    }
+  });
+}
+function pintarTexto(c, it, p, m, tl = 0) {
   const q = maquetar(it, p), quedan = m.letras < 1 ? Math.ceil(q.lineas.join('').length * m.letras) : Infinity;
   if (it.caja) { const g = it.cajaMargen; c.save(); c.globalAlpha *= it.cajaOpac; c.fillStyle = it.cajaColor; c.beginPath(); c.roundRect(-q.w / 2 - g, -q.h / 2 - g, q.w + g * 2, q.h + g * 2, it.cajaRadio); c.fill(); c.restore(); }
   c.font = letra(it); c.letterSpacing = (it.espaciado || 0) + 'px'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
@@ -212,6 +229,7 @@ function pintarTexto(c, it, p, m) {
     });
   };
   const sombra = () => { if (it.sombra > 0) { const tr = c.getTransform(), e = Math.hypot(tr.a, tr.b); c.shadowColor = it.sombraColor; c.shadowBlur = it.sombra * e; c.shadowOffsetX = c.shadowOffsetY = it.sombra * 0.25 * e; } };
+  if (it.kar && it.kar !== 'no') return pintarKaraoke(c, it, q, tl, sombra);
   if (it.bordeAncho > 0) { c.save(); sombra(); c.strokeStyle = it.bordeColor; c.lineWidth = it.bordeAncho * 2; linea((s, x, y) => c.strokeText(s, x, y)); c.restore(); }
   c.save(); if (!(it.bordeAncho > 0)) sombra(); c.fillStyle = it.color; linea((s, x, y) => c.fillText(s, x, y)); c.restore();
 }
@@ -324,7 +342,7 @@ function elemento(c, p, { it, tr }, t, fuente, k) {
       c.globalAlpha = op; c.globalCompositeOperation = it.mezcla || 'source-over';
       c.translate(p.w / 2 + valor(it, 'x', tl) + dx, p.h / 2 + valor(it, 'y', tl) + dy); if (r) c.rotate(r * Math.PI / 180);
       const e = Math.max(0.001, valor(it, 'esc', tl) * m.e * an.e); m.des += an.des; c.scale(e * an.ex * (it.voltH ? -1 : 1), e * (it.voltV ? -1 : 1));
-      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an) : it.tapa && it.tapa !== 'no' ? pintarTapa(c, it, k) : pintarForma(c, it); }
+      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an, tl) : it.tapa && it.tapa !== 'no' ? pintarTapa(c, it, k) : pintarForma(c, it); }
       else { const f = fuente(it, t); if (f) pintarMedio(c, it, p, f, m.des, m.rgb, t); }
       c.restore();
     }

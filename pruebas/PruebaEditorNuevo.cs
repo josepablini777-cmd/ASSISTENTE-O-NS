@@ -549,6 +549,78 @@ namespace Exe.Pruebas
             var cl = await Js($"JSON.stringify(ED.S.p.items.filter(i=>i.tipo==='video').sort((a,b)=>a.pos-b.pos).map(i=>[i.pos,i.dur]))"); Ok(await Jb($"(()=>{{const l=ED.S.p.items.filter(i=>i.tipo==='video').sort((a,b)=>a.pos-b.pos);return l.length===3&&l.every((i,n)=>i.dur>1&&i.dur<=6.01&&(!n||Math.abs(l[n-1].pos+l[n-1].dur-i.pos)<0.001)&&Math.abs((i.pos+i.dur)/{N(gol)}-Math.round((i.pos+i.dur)/{N(gol)}))*{N(gol)}<0.06)}})()"), "CORTAR: los cambios caen en el golpe y sin huecos " + cl); await Foto("lab_5_cortado");
             await J("ED.ORDENES.deshacer()"); Ok(await Jb("ED.S.p.items.filter(i=>i.tipo==='video').every(i=>Math.abs(i.dur-6)<0.1)"), "Ctrl+Z lo deja como estaba");
         }
+        /// SEGUIR, cámara, velocidad, al revés, bajar la música y la letra (26/12/2026)
+        static async Task Trucos(string parte)
+        {
+            string er = ""; string hacer(string x = "") => "(await ED.hacer({formato:'mp4',w:1920,h:1080,fps:30,calidad:'alta',carpeta:" + CarpetaJs + x + "}))?.ruta";
+            async Task Mete(string f) { int n = (int)await Jn("ED.S.p.medios.length"); EditorNuevo.Mostrar(C(f)); for (int i = 0; i < 150 && await Jn("ED.S.p.medios.length") == n; i++) await Task.Delay(100); await Task.Delay(300); }
+            async Task Limpia() => await J("document.querySelector('#tapa').hidden=true;const {S,N}=ED;N.cambiar(()=>{S.p.items=[]});ED.M.ir(0,false)");
+            Ff("-f", "lavfi", "-i", "aevalsrc=exprs='0.5*(1+0.7*lt(mod(t,2),0.5))*exp(-18*mod(t,0.5))*sin(2*PI*55*t)+0.04*sin(2*PI*440*t)':s=44100:d=20", "-ac", "2", C("bombo.wav"));
+            if (parte == "trucosa") {
+            // un cuadro con dibujo que da vueltas sobre un fondo con dibujo: se sabe dónde está en cada momento
+            Ff("-f", "lavfi", "-i", "mandelbrot=s=1280x720:r=30:start_scale=3:end_scale=2.9,eq=saturation=0.5:brightness=-0.1", "-f", "lavfi", "-i", "testsrc=s=150x150:r=30", "-filter_complex", "[0][1]overlay=x='565+400*sin(1.3*t)':y='285+190*sin(2.1*t)'", "-t", "8", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", C("gira.mp4"));
+            await Limpia(); await Mete("gira.mp4"); await J("ED.N.cambiar(()=>{ED.S.p.items=[]});ED.S.t=0;ED.anadirMedio(ED.S.p.medios.find(m=>m.nombre==='gira.mp4'));ED.S.p.w=1920;ED.S.p.h=1080;ED.M.ir(2,false)"); await Task.Delay(700);
+            string sx = "(960+600*Math.sin(1.3*t))", sy = "(540+285*Math.sin(2.1*t))";
+            await J($"const t=2,i=ED.crear('forma',{{tapa:'pixel',forma:'rect',fw:240,fh:240,dur:8}});ED.anadirEnCabezal(i);i.pos=0;i.x={sx}-960;i.y={sy}-540;window.Z=i.id;ED.N.elegir(i.id);ED.propiedades()"); await Foto("t1_props");
+            await J("ED.TR.verSeguir(ED.N.item(Z))"); for (int i = 0; i < 60 && !await Jb("!!document.querySelector('canvas.sigue')"); i++) await Task.Delay(100); await Foto("t2_seguir");
+            int q0 = App.Ahora; await J("[...document.querySelectorAll('#caja button')].find(b=>b.textContent.includes('SEGUIR')&&!b.textContent.includes('DEJE')).click()"); for (int i = 0; i < 400 && !await Jb("document.querySelector('#tapa').hidden"); i++) await Task.Delay(100);
+            er = await Js($"JSON.stringify((()=>{{const i=ED.N.item(Z);let mx=0,s=0,n=0;for(let t=0.05;t<7.9;t+=.05){{const d=Math.hypot(960+ED.N.valor(i,'x',t)-{sx},540+ED.N.valor(i,'y',t)-{sy});mx=Math.max(mx,d);s+=d;n++}}return {{mx:+mx.toFixed(1),media:+(s/n).toFixed(1),claves:i.claves.x?.length}}}})())");
+            var qe = D.Dic(new JavaScriptSerializer().DeserializeObject(er)); Ok(D.Num(qe["mx"], 999) < 45 && D.Num(qe["media"], 99) < 14, $"SEGUIR: 8 s en {(App.Ahora - q0) / 1000.0:0.0} s, se separa {er} (el cuadro mide 225)"); await J("ED.M.ir(5,false)"); await Foto("t3_sigue");
+            await Js("(ED.T.seguirEn([new Uint8Array(40000).fill(90),new Uint8Array(40000).fill(90)],200,200,0,100,100,30).liso)"); Ok(await Jb("ED.T.seguirEn([new Uint8Array(40000).fill(90),new Uint8Array(40000).fill(90)],200,200,0,100,100,30).liso===true"), "una zona lisa: lo dice, no se inventa nada");
+            // la cámara sigue al cuadro en vertical
+            await J($"const {{S,N}}=ED;N.cambiar(()=>{{S.p.items=S.p.items.filter(i=>i.tipo==='video');S.p.w=1080;S.p.h=1920;S.p.items[0].ajuste='llenar'}});ED.M.ir(2,false);const t=2;await ED.T.seguir(S.p.items[0],{{x:{sx},y:{sy},lado:215}},2,{{camara:true}})");
+            er = await Js("JSON.stringify((()=>{const i=ED.S.p.items[0];let mx=0;for(let t=.5;t<7.5;t+=.05){const x=540+600*Math.sin(1.3*t)*1080/1080*(1920/1080)+ED.N.valor(i,'x',t);mx=Math.max(mx,Math.abs(x-540))}return {mx:+mx.toFixed(0)}})())"); Ok(D.Num(D.Dic(new JavaScriptSerializer().DeserializeObject(er))["mx"], 9999) < 330, "LA CÁMARA SIGUE en vertical: lo que sigue no sale de la pantalla " + er); await J("ED.ajustarVista();ED.M.ir(3.5,false)"); await Foto("t4_camara");
+            await J("ED.S.p.w=1920;ED.S.p.h=1080;ED.ajustarVista()"); await Limpia();
+
+            }
+            if (parte == "trucosb") {
+            // movimientos de cámara y zoom con la música
+            await Mete("bombo.wav");
+            await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=[]});S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='uno.mp4'));const v=S.p.items[0];window.V=v.id;for(const m of ['acercar','alejar','der','izq','sube','baja','golpe']){N.cambiar(()=>ED.T.mover(v,m,2))}N.cambiar(()=>ED.T.mover(v,'der',2))");
+            Ok(await Jb("(()=>{const v=ED.N.item(V);return ED.N.valor(v,'x',0)>0&&ED.N.valor(v,'x',v.dur)<0&&Math.abs(ED.N.valor(v,'esc',1)-1.2)<.01})()"), "PASEO: se mueve de lado a lado, con zoom para no enseñar los bordes"); await J("ED.N.cambiar(()=>ED.T.mover(ED.N.item(V),'no'))"); Ok(await Jb("(()=>{const v=ED.N.item(V);return !v.claves.x&&!v.claves.esc&&v.esc===1&&v.x===0})()"), "QUITAR lo deja como estaba después de probar los siete");
+            await J("const {S,N}=ED;S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='bombo.wav'));const a=S.p.items.find(i=>i.tipo==='audio');a.pos=0;window.MU=a.id;ED.N.elegir(V);ED.TR.verZoom([N.item(V)])"); for (int i = 0; i < 60 && !await Jb("[...document.querySelectorAll('#caja button')].some(b=>b.textContent==='PONER')"); i++) await Task.Delay(100); await Foto("t5_zoom"); await J("[...document.querySelectorAll('#caja button')].find(b=>b.textContent==='PONER').click()");
+            Ok(await Jb("(()=>{const v=ED.N.item(V);let b=0;for(let t=.5;t<5.6;t+=.5){const h=Math.max(...[-.05,0,.03,.05].map(d=>ED.N.valor(v,'esc',t+d)));if(h>1.07&&ED.N.valor(v,'esc',t+.4)<1.03)b++}return b>=10})()"), "ZOOM CON LA MÚSICA: un empujón en cada golpe y vuelve"); await J("ED.N.elegir(V);ED.verProp?.('pos');ED.propiedades()"); await Foto("t6_camara");
+
+            // que baje la música cuando hablan: voz de mentira de 2 a 4 y de 6 a 7
+            Ff("-f", "lavfi", "-i", "aevalsrc=exprs='(between(t,2,4)+between(t,6,7))*0.3*sin(2*PI*200*t)*(0.6+0.4*sin(2*PI*4*t))+0.0005*(random(0)-0.5)':s=44100:d=10", C("habla.wav")); await Mete("habla.wav");
+            await J("const {S,N}=ED;const h=N.crear('audio',{medio:S.p.medios.find(m=>m.nombre==='habla.wav').id,dur:10,pos:0});N.cambiar(()=>{S.p.items=S.p.items.filter(i=>i.id===MU||i.id===V);N.item(V).vol=0;h.pista=N.buscarPista(h,0);S.p.items.push(h)});ED.TR.verBajar(N.item(MU))"); for (int i = 0; i < 60 && !await Jb("[...document.querySelectorAll('#caja button')].some(b=>b.textContent==='BAJARLA')"); i++) await Task.Delay(100); await Foto("t7_bajar"); await J("[...document.querySelectorAll('#caja button')].find(b=>b.textContent==='BAJARLA').click()");
+            er = await Js("JSON.stringify([1,3,5,6.5,8.5].map(t=>+ED.N.valor(ED.N.item(MU),'vol',t).toFixed(2)))"); Ok(er == "[1,0.28,1,0.28,1]", "BAJAR LA MÚSICA: normal, bajita, normal, bajita, normal " + er);
+
+            }
+            if (parte == "trucosc") {
+            // velocidad y al revés, con un vídeo que lleva la cuenta en la imagen (cuanto más tarde, más claro) y un pitido al final
+            Ff("-f", "lavfi", "-i", "color=c=black:s=640x360:r=30,geq=lum='40+40*T':cb=128:cr=128", "-f", "lavfi", "-i", "aevalsrc=exprs='between(t,3.2,3.8)*0.5*sin(2*PI*600*t)':s=44100", "-t", "4", "-c:v", "libx264", "-crf", "12", "-c:a", "aac", C("luz.mp4")); await Limpia(); await Mete("luz.mp4");
+            await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=[]});S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='luz.mp4'));window.V=S.p.items[0].id;await ED.TR.alReves(N.item(V))"); string med = "ED.S.p.medios.find(m=>m.id===ED.N.item(V).medio)"; L("   al revés: " + await Js($"{med}.nombre+' '+{med}.dur"));
+            Ok(await Jb($"{med}.nombre.includes('al revés')&&Math.abs({med}.dur-4)<.07"), "AL REVÉS: dura lo mismo"); var rv = Directory.GetFiles(Path.Combine(Environment.GetEnvironmentVariable("EXE_EDI_DIR"), "trucos"), "*al revés*.mp4")[0];
+            var lu = new[] { 0.3, 1.4, 1.6, 2.9, 3.1, 3.8 }.Select(t => Luz(rv, t)).ToArray(); Ok(Enumerable.Range(1, 5).All(i => lu[i] < lu[i - 1] - 3), "la imagen va hacia atrás, también en las juntas: " + string.Join(" ", lu.Select(x => x.ToString("0")))); Ok(Vol(rv, 0.3, 0.4) > -20 && Vol(rv, 2, 1.5) < -50, $"el sonido también ({Vol(rv, 0.3, 0.4):0} / {Vol(rv, 2, 1.5):0} dB)");
+            await J("ED.ORDENES.deshacer()"); Ok(await Jb($"{med}.nombre==='luz.mp4'"), "Ctrl+Z vuelve al de antes");
+            await J("await ED.TR.curva(ED.N.item(V),'arranca')"); var ve = Directory.GetFiles(Path.Combine(Environment.GetEnvironmentVariable("EXE_EDI_DIR"), "trucos"), "*velocidad*.mp4")[0]; double esp = await Jn("ED.T.tramos({ini:0,dur:4,vel:1},'arranca').reduce((s,[a,b,v])=>s+(b-a)/v,0)"), dur = Dura(ve); var l2 = new[] { 0.1, dur * 0.5, dur - 0.1 }.Select(t => Luz(ve, t)).ToArray();
+            Ok(Math.Abs(dur - esp) < 0.1 && l2[1] - l2[0] < (l2[2] - l2[1]) * 0.6, $"ARRANCA: empieza lento y acaba rápido (dura {dur:0.00}, tocaba {esp:0.00}; luz {string.Join(" ", l2.Select(x => x.ToString("0")))})"); double pi = Enumerable.Range(0, 40).Select(k => k * dur / 40).FirstOrDefault(t => Vol(ve, t, dur / 40) > -25), tp = await Jn("(()=>{let s=0;for(const [a,b,v] of ED.T.tramos({ini:0,dur:4,vel:1},'arranca')){if(b>3.2)return s+(3.2-a)/v;s+=(b-a)/v}})()"); Ok(Math.Abs(pi - tp) < 0.2, $"el sonido va con la imagen (el pitido en {pi:0.0}, tocaba {tp:0.0})");
+            await J("ED.N.elegir(V);ED.verProp?.('vel');ED.propiedades()"); await Foto("t8_velocidad");
+
+            }
+            if (parte == "trucosd") {
+            // la letra: con un lrclib de mentira
+            await Mete("bombo.wav"); await Limpia(); await J("const {S,N}=ED;S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='uno.mp4'));const a=N.crear('audio',{medio:S.p.medios.find(m=>m.nombre==='bombo.wav').id,dur:20,pos:0});N.cambiar(()=>{a.pista=N.buscarPista(a,0);S.p.items.push(a)});window.MU=a.id;ED.TR.verLetra(a)"); for (int i = 0; i < 80 && !await Jb("[...document.querySelectorAll('#caja button')].some(b=>b.textContent==='PONER LA LETRA')"); i++) await Task.Delay(100); await Foto("t9_letra");
+            Ok(await Jn("document.querySelectorAll('.letra').length") == 2, "la letra: salen las dos que hay para elegir"); await J("[...document.querySelectorAll('#caja button')].find(b=>b.textContent==='PONER LA LETRA').click()");
+            Ok(await Jb("(()=>{const l=ED.S.p.items.filter(i=>i.auto==='letra').sort((a,b)=>a.pos-b.pos);return l.length===3&&Math.abs(l[0].pos-1)<.01&&l[0].texto==='uno dos tres cuatro'&&l[0].pals.length===4&&Math.abs(l[0].pals[2]-1)<.02})()"), "PONER LA LETRA: cada frase y cada palabra en su segundo " + await Js("JSON.stringify(ED.S.p.items.filter(i=>i.auto==='letra').map(i=>[i.pos,i.dur,i.texto,i.pals]))"));
+            foreach (var k in new[] { "color", "palabra", "caja", "aparece" }) { await J($"const {{S,N}}=ED;N.cambiar(()=>{{for(const i of S.p.items)if(i.auto==='letra'){{i.kar='{k}';i.karColor='{(k == "caja" ? "#e5203a" : "#ffd21e")}'}}}});ED.M.ir(2.25,false)"); await Task.Delay(250); await Foto("t10_" + k); }
+            await J("const {S,N}=ED;const i=S.p.items.find(i=>i.auto==='letra');S.t=i.pos+1.2;N.elegir(i.id);N.cambiar(()=>{N.cortarEn(i,i.pos+1.2)})"); Ok(await Jb("(()=>{const l=ED.S.p.items.filter(i=>i.auto==='letra'&&i.texto.startsWith('uno')).sort((a,b)=>a.pos-b.pos);return l.length===2&&Math.abs(l[1].pals[2]+.2)<.02})()"), "al cortar una frase, las palabras siguen en su sitio");
+            var fin = await Js(hacer()); Ok(File.Exists(fin) && Dura(fin) > 5, "y se exporta"); Ff("-ss", "2.25", "-i", fin, "-frames:v", "1", C("t_letra.png"));
+            }
+        }
+        static double Luz(string f, double t) { var p = C("luz_.png"); Ff("-ss", N(t), "-i", f, "-frames:v", "1", "-vf", "scale=8:8", p); using (var b = new Bitmap(p)) { double s = 0; for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) s += b.GetPixel(x, y).G; return s / 64; } }
+        /// volumen máximo de un rato, en dB
+        static double Vol(string f, double a, double d)
+        {
+            using (var p = Process.Start(new ProcessStartInfo(Motor.Ff, $"-nostdin -hide_banner -ss {N(a)} -t {N(d)} -i \"{f}\" -vn -af volumedetect -f null -") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true })) { var t = p.StandardError.ReadToEnd(); p.WaitForExit(); var m = System.Text.RegularExpressions.Regex.Match(t, @"max_volume: (-?[\d.]+)"); return m.Success ? double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : -99; }
+        }
+        static void LrclibDeMentira()
+        {
+            var h = new System.Net.HttpListener(); int pu = 0; for (int i = 0; i < 20; i++) { pu = 42100 + new Random().Next(2000); h.Prefixes.Clear(); h.Prefixes.Add($"http://127.0.0.1:{pu}/"); try { h.Start(); break; } catch { h = new System.Net.HttpListener(); } }
+            Environment.SetEnvironmentVariable("EXE_LET_URL", $"http://127.0.0.1:{pu}"); Environment.SetEnvironmentVariable("EXE_LET_DIR", Path.Combine(Sal, "letras"));
+            Task.Run(async () => { while (true) { var c = await h.GetContextAsync(); var j = "[{\"trackName\":\"bombo\",\"artistName\":\"Nadie\",\"duration\":20,\"syncedLyrics\":\"[00:01.00]uno dos tres cuatro\\n[00:03.00]cinco seis siete\\n[00:05.00]\\n[00:09.00]ocho nueve diez\",\"lyricsfile\":\"lines:\\n- text: uno dos tres cuatro\\n  start_ms: 1000\\n  end_ms: 3000\\n  words:\\n  - text: 'uno '\\n    start_ms: 1000\\n    end_ms: 1500\\n  - text: 'dos '\\n    start_ms: 1500\\n    end_ms: 2000\\n  - text: 'tres '\\n    start_ms: 2000\\n    end_ms: 2500\\n  - text: cuatro\\n    start_ms: 2500\\n    end_ms: 3000\\n- text: cinco seis siete\\n  start_ms: 3000\\n  end_ms: 5000\\n  words:\\n  - text: 'cinco '\\n    start_ms: 3000\\n    end_ms: 3500\\n  - text: 'seis '\\n    start_ms: 3500\\n    end_ms: 4000\\n  - text: siete\\n    start_ms: 4000\\n    end_ms: 5000\\n- text: ocho nueve diez\\n  start_ms: 9000\\n  end_ms: 11000\\n  words:\\n  - text: 'ocho '\\n    start_ms: 9000\\n    end_ms: 9500\\n  - text: 'nueve '\\n    start_ms: 9500\\n    end_ms: 10000\\n  - text: diez\\n    start_ms: 10000\\n    end_ms: 11000\\n\"},{\"trackName\":\"bombo (en directo)\",\"artistName\":\"Nadie\",\"duration\":31,\"syncedLyrics\":\"[00:02.00]uno dos\\n[00:04.00]tres\"}]"; var b = System.Text.Encoding.UTF8.GetBytes(j); c.Response.ContentLength64 = b.Length; c.Response.OutputStream.Write(b, 0, b.Length); c.Response.Close(); } });
+        }
         static async Task Pasos(VentanaPanel p)
         {
             try
@@ -564,6 +636,7 @@ namespace Exe.Pruebas
                 Ok(await Jn("ED.S.p.w") == 1920 && Math.Abs(await Jn("ED.S.p.items[0].dur") - 6) < 0.1, "el proyecto toma la forma del vídeo (16:9, 6 s)");
                 await Task.Delay(1500); await Foto("1_abierto");
 
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") is string tru && tru.StartsWith("trucos")) { await Trucos(tru); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "lab") { await Lab(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
@@ -690,6 +763,7 @@ namespace Exe.Pruebas
             if (Directory.Exists(Sal)) { try { Directory.Delete(Sal, true); } catch { } }
             Directory.CreateDirectory(Sal);
             Environment.SetEnvironmentVariable("EXE_UNICO", "EXE-prueba-editor2"); Environment.SetEnvironmentVariable("EXE_VOZ_PRUEBA", "1"); Environment.SetEnvironmentVariable("EXE_EDI_PRUEBA", "1");
+            LrclibDeMentira();
             Environment.SetEnvironmentVariable("EXE_EDI_DIR", Path.Combine(Sal, "datos")); Environment.SetEnvironmentVariable("EXE_TOR_DATOS", Path.Combine(Sal, "tor"));
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_MOTOR"))) Environment.SetEnvironmentVariable("EXE_MOTOR", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"repos\ASSISTENTE-O-NS\herramientas"));
             var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);

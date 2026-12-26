@@ -197,7 +197,7 @@ export function cortarEn(it, t) {
   const dt = t - it.pos; if (dt < 0.03 || it.dur - dt < 0.03) return null;
   const b = structuredClone(it); b.id = uid(); delete b.entra;
   const [ka, kb] = partirClaves(it, dt);
-  b.pos = t; b.dur = it.dur - dt; b.ini = it.ini + (esMedio(it) ? dt * it.vel : 0); b.claves = kb; b.fEntra = 0;
+  b.pos = t; b.dur = it.dur - dt; b.ini = it.ini + (esMedio(it) ? dt * it.vel : 0); b.claves = kb; b.fEntra = 0; if (it.pals) b.pals = it.pals.map(x => x - dt);
   it.dur = dt; it.claves = ka; it.fSale = 0;
   if (it.aSale) { it.aSale = 'no'; b.aEntra = 'no'; }
   S.p.items.push(b); return b;
@@ -393,7 +393,7 @@ export function hacerSrt(p = S.p) {
 export function ponerSubtitulos(l, estilo = {}, clave = '') {
   return cambiar(() => {
     let pi = S.p.pistas.find(x => x.nombre === 'SUBTÍTULOS' && !x.bloqueada && l.every(s => libre(x.id, s.a, s.b))); if (!pi) { pi = nuevaPista('visual', 0); pi.nombre = 'SUBTÍTULOS'; }
-    for (const s of l) S.p.items.push(crear('texto', { texto: s.t, pos: s.a, dur: s.b - s.a, pista: pi.id, subtitulo: true, tam: Math.round(Math.min(S.p.w, S.p.h) * 0.055), y: Math.round(S.p.h * 0.36), ...estilo }));
+    for (const s of l) S.p.items.push(crear('texto', { texto: s.t, pos: s.a, dur: s.b - s.a, pista: pi.id, subtitulo: true, ...(s.p ? { pals: s.p.map(x => x - s.a) } : {}), tam: Math.round(Math.min(S.p.w, S.p.h) * 0.055), y: Math.round(S.p.h * 0.36), ...estilo }));
     return pi;
   }, clave);
 }

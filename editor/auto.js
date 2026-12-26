@@ -25,7 +25,7 @@ export function agrupar(palabras, max = 42, pocas = 0) {
     }
   }
   // cada uno se queda un poco más para que dé tiempo a leerlo, sin pisar al siguiente
-  return r.map((l, i) => { const a = l[0][0], sig = r[i + 1]?.[0][0] ?? 1e9, b = Math.min(sig, Math.max(l.at(-1)[1] + (pocas ? 0.12 : 0.35), a + (pocas ? 0.25 : 0.9))); return { a, b: Math.max(b, a + 0.05), t: l.map(p => p[2]).join(' ') }; });
+  return r.map((l, i) => { const a = l[0][0], sig = r[i + 1]?.[0][0] ?? 1e9, b = Math.min(sig, Math.max(l.at(-1)[1] + (pocas ? 0.12 : 0.35), a + (pocas ? 0.25 : 0.9))); return { a, b: Math.max(b, a + 0.05), t: l.map(p => p[2]).join(' '), p: l.map(p => p[0]) }; });
 }
 
 // ---------- silencios ----------
@@ -63,13 +63,13 @@ export function montarAuto({ h, boton, aviso, cajon, cerrarCajon, trabajo, repin
     return [h('h2', {}, '✨ Subtítulos automáticos'),
       h('p.nota', {}, sel ? `Escucha ${sel === 1 ? 'el clip elegido' : `los ${sel} clips elegidos`} y escribe lo que se dice.` : 'Escucha todo el vídeo y escribe lo que se dice. Si eliges un clip, solo ese.'),
       h('div.fila', {}, h('label', {}, 'Idioma'), h('select', { onchange: e => ponPref('idioma', e.target.value) }, ...IDIOMAS.map(([v, t]) => h('option', { value: v, selected: v === pref('idioma', 'es') }, t)))),
-      grupo([['frases', 'FRASES', 'Una frase cada vez, como en el cine'], ['cortos', 'CORTOS (TIKTOK)', 'Dos o tres palabras grandes cada vez']], 'forma', 'frases', re),
+      grupo([['frases', 'FRASES', 'Una frase cada vez, como en el cine'], ['cortos', 'CORTOS (TIKTOK)', 'Dos o tres palabras grandes cada vez'], ['karaoke', 'KARAOKE', 'Tres o cuatro palabras, y la que se dice se pinta de color']], 'forma', 'frases', re),
       grupo([['buena', 'CALIDAD BUENA', 'Se equivoca menos (baja 547 MB la primera vez)'], ['rapida', 'RÁPIDA', 'Para PC sin tarjeta gráfica buena (baja 181 MB la primera vez)']], 'modelo', 'buena', re),
       h('button.ancho.fuerte', { onclick: () => crearSubs() }, 'CREAR SUBTÍTULOS')];
   }
   const confirmar = (titulo, texto, si) => new Promise(r => cajon(titulo, [h('p', {}, texto)], [boton('CANCELAR', () => { cerrarCajon(); r(false); }), boton(si, () => { cerrarCajon(); r(true); }, 'fuerte')]));
   async function crearSubs(sinPreguntar = false) {
-    const l = queOir(), modelo = pref('modelo', 'buena'), idioma = pref('idioma', 'es'), cortos = pref('forma', 'frases') === 'cortos'; if (!l.length) { aviso('No hay ningún clip con sonido en la línea.', true); return 0; }
+    const l = queOir(), modelo = pref('modelo', 'buena'), idioma = pref('idioma', 'es'), kara = pref('forma', 'frases') === 'karaoke', cortos = kara || pref('forma', 'frases') === 'cortos', tipoS = kara ? 'karaoke' : cortos ? 'cortos' : 'frases'; if (!l.length) { aviso('No hay ningún clip con sonido en la línea.', true); return 0; }
     try {
       const q = await pide('subsHay', { modelo });
       if (!q.listo) { if (!sinPreguntar && !await confirmar('Subtítulos automáticos', `La primera vez hay que bajar la IA que escucha (${q.mb} MB). Se queda en tu PC: después funciona sin internet y nada de lo que grabas sale de aquí.`, 'BAJAR')) return 0; await trabajo('BAJANDO LA IA DE SUBTÍTULOS', pide('subsInstalar', { modelo })); }
@@ -82,10 +82,10 @@ export function montarAuto({ h, boton, aviso, cajon, cerrarCajon, trabajo, repin
         const z = it.ini + it.dur * it.vel, pal = usos.get(it.medio + '|' + it.voz).pal.filter(([a, b]) => (a + b) / 2 >= it.ini && (a + b) / 2 < z).map(([a, b, t]) => [it.pos + Math.max(0, a - it.ini) / it.vel, Math.min(fin(it), it.pos + (b - it.ini) / it.vel), t]);
         subs.push(...pal);
       }
-      subs = agrupar(subs, max, cortos ? 3 : 0); if (!subs.length) { aviso('No he oído a nadie hablar ahí.', true); return 0; }
-      const m = Math.min(S.p.w, S.p.h), viejo = S.p.items.find(x => x.auto && x.auto === (cortos ? 'cortos' : 'frases')), estilo = viejo ? estiloDe(viejo) : cortos ? { fuente: 'Arial Black', negrita: false, tam: Math.round(m * .095), bordeAncho: Math.round(m * .012), y: Math.round(S.p.h * (alto ? .18 : .3)), aEntra: 'pop', aDur: .12 } : {};
-      const dentro = x => l.some(it => x.pos + x.dur / 2 >= it.pos && x.pos + x.dur / 2 < fin(it)), antes = S.p.items.filter(x => x.auto && dentro(x)).length;
-      cambiar(() => { S.p.items = S.p.items.filter(x => !(x.auto && dentro(x))); }, 'subsauto'); ponerSubtitulos(subs, { ...estilo, auto: cortos ? 'cortos' : 'frases' }, 'subsauto');
+      subs = agrupar(subs, max, kara ? 4 : cortos ? 3 : 0); if (!subs.length) { aviso('No he oído a nadie hablar ahí.', true); return 0; }
+      const m = Math.min(S.p.w, S.p.h), viejo = S.p.items.find(x => x.auto && x.auto === tipoS), estilo = viejo ? estiloDe(viejo) : cortos ? { fuente: 'Arial Black', negrita: false, tam: Math.round(m * .095), bordeAncho: Math.round(m * .012), y: Math.round(S.p.h * (alto ? .18 : .3)), aEntra: kara ? 'no' : 'pop', aDur: .12, ...(kara ? { kar: 'caja', karColor: '#e5203a', bordeAncho: 0, sombra: 20 } : {}) } : {};
+      const dentro = x => l.some(it => x.pos + x.dur / 2 >= it.pos && x.pos + x.dur / 2 < fin(it)), antes = S.p.items.filter(x => x.auto && x.auto !== 'letra' && dentro(x)).length;
+      cambiar(() => { S.p.items = S.p.items.filter(x => !(x.auto && x.auto !== 'letra' && dentro(x))); }, 'subsauto'); ponerSubtitulos(subs, { ...estilo, auto: tipoS }, 'subsauto');
       repinta('subtitulos'); aviso(`${subs.length} subtítulos puestos${antes ? ' (en lugar de los automáticos de antes)' : ''}. Repásalos a la izquierda: a veces se equivoca en alguna palabra.`); return subs.length;
     } catch (e) { cerrarCajon(); aviso(e.message === 'cancelado' ? 'Cancelado.' : e.message, e.message !== 'cancelado'); return 0; }
   }

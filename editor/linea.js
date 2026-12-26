@@ -184,10 +184,10 @@ function mueve(e) {
   }
 }
 function estirar(a, mx) {
-  const { it, lado, o } = a; let t = T(mx); const im = iman([t], new Set([it.id])); a.iman = im ? im.en : null; if (im) t = im.en; const min = 2 / S.p.fps, D = durMedio(it), pr = pista(it.pista).principal && S.p.seguido; Object.assign(it, { pos: o.pos, dur: o.dur, ini: o.ini, claves: structuredClone(o.claves) });
+  const { it, lado, o } = a; let t = T(mx); const im = iman([t], new Set([it.id])); a.iman = im ? im.en : null; if (im) t = im.en; const min = 2 / S.p.fps, D = durMedio(it), pr = pista(it.pista).principal && S.p.seguido; Object.assign(it, { pos: o.pos, dur: o.dur, ini: o.ini, claves: structuredClone(o.claves) }); if (o.pals) it.pals = [...o.pals];
   const vec = dePista(it.pista).filter(x => x !== it);
   if (lado === 'fin') { let f = Math.max(o.pos + min, t); if (D < Infinity) f = Math.min(f, o.pos + (D - o.ini) / o.vel); if (!pr) for (const v of vec) if (v.pos >= o.pos + o.dur - 1e-3) f = Math.min(f, v.pos); it.dur = f - o.pos; }
-  else { let p = Math.min(fin(o) - min, Math.max(0, t)); if (D < Infinity) p = Math.max(p, o.pos - o.ini / o.vel); if (!pr) for (const v of vec) if (fin(v) <= o.pos + 1e-3) p = Math.max(p, fin(v)); const d = p - o.pos; it.pos = p; it.dur = o.dur - d; if (D < Infinity) it.ini = Math.max(0, o.ini + d * o.vel); for (const l of Object.values(it.claves)) for (const k of l) k.t -= d; }
+  else { let p = Math.min(fin(o) - min, Math.max(0, t)); if (D < Infinity) p = Math.max(p, o.pos - o.ini / o.vel); if (!pr) for (const v of vec) if (fin(v) <= o.pos + 1e-3) p = Math.max(p, fin(v)); const d = p - o.pos; it.pos = p; it.dur = o.dur - d; if (D < Infinity) it.ini = Math.max(0, o.ini + d * o.vel); for (const l of Object.values(it.claves)) for (const k of l) k.t -= d; if (it.pals) it.pals = it.pals.map(x => x - d); }
   for (const [k, l] of Object.entries(it.claves)) { it.claves[k] = l.filter(q => q.t >= -0.01 && q.t <= it.dur + 0.01); if (!it.claves[k].length) it.claves[k] = [{ ...l[lado === 'ini' ? l.length - 1 : 0], t: 0 }]; }
   it.fEntra = Math.min(o.fEntra, it.dur / 2); it.fSale = Math.min(o.fSale, it.dur / 2); if (pr) empaquetar(); emite('cambio'); emite('estado', `dura ${reloj(it.dur, 2)}`);
 }
