@@ -16,6 +16,8 @@ namespace Exe
             new Tecla { Clave = "buscador", Nombre = "Buscador", Campo = "TecBuscador", Hacer = Buscador.Alternar },
             new Tecla { Clave = "recorte", Nombre = "Recortar la pantalla", Campo = "TecRecorte", Hacer = Recorte.Mostrar },
             new Tecla { Clave = "portapapeles", Nombre = "Portapapeles", Campo = "TecPortapapeles", Hacer = Portapapeles.ConTecla, Cuando = () => App.Aj.PorActivo },
+            new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar },
+            new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };

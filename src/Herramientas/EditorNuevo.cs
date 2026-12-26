@@ -196,6 +196,7 @@ namespace Exe
                 case "alreves": return await AlReves(R(), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")));
                 case "cancionDe": { var r = R(); return await Task.Run(() => CancionDe(r)); }
                 case "letras": return await LetrasDe(S("titulo"), S("artista"), D.Num(D.Get(d, "dura")));
+                case "letraPend": { var l = letraPend; letraPend = null; return l; }
                 case "subsHay": await Task.Run((Action)Subs.Mirar); return new Dictionary<string, object> { ["listo"] = Subs.HayModelo(Subs.De(S("modelo"))) && !Subs.FaltaFf, ["mb"] = Subs.Mb(Subs.De(S("modelo"))) };
                 case "subsInstalar": await InstalarSubs(S("modelo")); return true;
                 case "transcribir": return await Transcribir(R(), S("voz"), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")), S("idioma"), S("modelo"));

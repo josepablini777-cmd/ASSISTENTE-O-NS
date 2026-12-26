@@ -39,7 +39,7 @@ namespace Exe
             }
         }
         public class Cancion { public string Foto = "", Titulo = "", Artista = "", Ruta = ""; public double Dura, Va; public bool Suena; public string Clave => Titulo + "|" + Artista + "|" + Ruta; }
-        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; }
+        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida; }
 
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_LET_DIR") ?? "", Web = Environment.GetEnvironmentVariable("EXE_LET_URL") ?? "https://lrclib.net";
         public static string Carpeta => Dir;
@@ -227,9 +227,9 @@ namespace Exe
         public static void Poner(bool si)
         {
             App.Aj.LetActivo = si; App.Aj.Guardar(); clave = ""; estado = ""; reloj.Interval = 60;
-            if (si) reloj.Start(); else { reloj.Stop(); Mover(false); Olvidar(); capa?.Hide(); capa2?.Hide(); } Refrescar();
+            if (si) reloj.Start(); else { if (!EnKaraoke) { reloj.Stop(); Olvidar(); } Mover(false); capa?.Hide(); capa2?.Hide(); } Refrescar();
         }
-        static void Olvidar() { trad = new Dictionary<string, string>(); manoE = 0; lineas = new List<Linea>(); vistas = new List<Linea>(); guardada = null; pedida = false; vista = int.MinValue; actual = null; donde.Clear(); }
+        static void Olvidar() { if (guarda != null && guarda.Enabled) GuardarEstilo(); if (deCancion != null) { deCancion = null; quieta = false; if (Ventana != null && Ventana.Visible) Ventana.BeginInvoke((Action)Pestana); } estribillo = new HashSet<int>(); trad = new Dictionary<string, string>(); manoE = 0; lineas = new List<Linea>(); vistas = new List<Linea>(); guardada = null; pedida = false; vista = int.MinValue; actual = null; donde.Clear(); }
         static void Di(string t) { if (estado == t) return; estado = t; Ventana?.Invalidate(); Entera?.Invalidate(); }
         static void Paso()
         {
@@ -242,6 +242,7 @@ namespace Exe
             if (c.Suena) parada = ya;
             if (unchecked(ya - mirado) > 1000) { mirado = ya; var p = Sentado.Completa(); jugando = p != "" || Clips.Jugando; tapada = p == "video" || !App.Aj.LetJuegos && jugando; if (Ve(capa)) capa.Encima(); if (Ve(capa2)) capa2.Encima(); MirarPortada(c); }
             double por = Reloj(c);   // aunque no haya letra: LETRA ENTERA lo necesita para marcar a mano
+            if (EnKaraoke) { Esconder(); reloj.Interval = 60; return; }
             if (Moviendo) return;
             if (lineas.Count == 0 || tapada || unchecked(ya - parada) > 2500) { Esconder(); return; }
             double seg = por + Ajuste + 0.05; int n = Toca(vistas, seg); bool an = n >= 0 && LetraPintor.Anima(Vivo, seg - vistas[n].T, vistas[n].Pals.Count > 0 && seg < vistas[n].Fin + 0.5); reloj.Interval = an ? jugando ? 45 : 25 : 60;   // con un juego, menos cuadros: que no le quite nada
@@ -280,7 +281,7 @@ namespace Exe
             }
             return donde[i] = mejor < 0 ? (antes + 1) % 8 : mejor;
         }
-        static bool quieta, jugando; public static LetraEstilo Estilo => estilo ??= LeerEstilo();
+        static bool quieta, jugando; public static LetraEstilo Estilo => deCancion ?? (estilo ??= LeerEstilo());
         /// por dónde va, sin saltitos: YouTube Music lo dice cada segundo y el reproductor a trozos; el reloj del PC rellena y se va corrigiendo poco a poco
         static double Reloj(Cancion c) { int ya = App.Ahora; double dt = Math.Min(1, unchecked(ya - vaT) / 1000.0); vaT = ya; va += c.Suena ? dt : 0; double d = c.Va - va; va = Math.Abs(d) > 0.4 || !c.Suena ? c.Va : va + d * Math.Min(1, dt * 3); return va; }
         public static double Golpes() => PruebaFuente != null ? va * 2 : Musica.Golpes();
@@ -294,12 +295,12 @@ namespace Exe
             try
             {
                 var lrc = c.Ruta != "" ? Path.ChangeExtension(c.Ruta, ".lrc") : ""; g = Abrir(c);
-                if (lrc != "" && File.Exists(lrc)) { var t = File.ReadAllText(lrc); if (Leer(t).Count > 0) g = new Guardada { Lrc = t, Ajuste = g?.Ajuste ?? 0 }; }
+                if (lrc != "" && File.Exists(lrc) && !(g != null && g.Elegida)) { var t = File.ReadAllText(lrc); if (Leer(t).Count > 0) g = new Guardada { Lrc = t, Ajuste = g?.Ajuste ?? 0, Estilo = g?.Estilo }; }
                 if (g == null) { double aj = vieja; g = await Buscar(c); g.Ajuste = aj; Guardar(c, g); }
             }
             catch (Exception ex) { if (k == clave) { Di("No he podido buscar la letra: " + (ex is HttpRequestException && Regex.IsMatch(ex.Message, @"\b(4|5)\d\d\b") ? "la web de letras no contesta bien ahora." : Red.Explicar(ex))); await Task.Delay(60000); if (k == clave) pedida = false; } return; }
             if (k != clave) return;   // ya suena otra
-            guardada = g; lineas = Leer(g.Lrc); vistas = Rellenar(lineas, Nombre(c)); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción."); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
+            guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción."); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
         }
         /// la letra va tarde (+) o se adelanta (-): se recuerda para esa canción
         public static void Ajustar(double seg) { if (guardada == null || lineas.Count == 0 || actual == null) return; guardada.Ajuste = Math.Round(Math.Max(-10, Math.Min(10, guardada.Ajuste + seg)), 2); Guardar(actual, guardada); vista = int.MinValue; Refrescar(); }
@@ -340,7 +341,7 @@ namespace Exe
             }
             public void Pintar(IList<Linea> ls, int n, double seg)
             {
-                pintor.Sola = false; var e = Vivo; if (coge != null) return; var sc = Screen.PrimaryScreen; float em = (float)(34 * App.K * e.Tam / 100.0); int w = Math.Max(200, sc.Bounds.Width * Math.Max(20, Math.Min(100, e.Ancho)) / 100), h = Math.Min(sc.Bounds.Height, LetraPintor.Alto(e, em)), mas = Moviendo ? 0 : Math.Min(AltoTrad(em), sc.Bounds.Height - h);
+                pintor.Sola = false; var e = Moviendo ? Vivo : DeFrase(n); if (coge != null) return; var sc = Screen.PrimaryScreen; float em = (float)(34 * App.K * e.Tam / 100.0); int w = Math.Max(200, sc.Bounds.Width * Math.Max(20, Math.Min(100, e.Ancho)) / 100), h = Math.Min(sc.Bounds.Height, LetraPintor.Alto(e, em)), mas = Moviendo ? 0 : Math.Min(AltoTrad(em), sc.Bounds.Height - h);
                 double x = App.Aj.LetX, y = App.Aj.LetY; var pt = x < 0 && y < 0 ? new Point(sc.WorkingArea.Left + (sc.WorkingArea.Width - w) / 2, sc.WorkingArea.Bottom - h - G.Z(4)) : new Point(sc.Bounds.Left + (int)(x * sc.Bounds.Width) - w / 2, sc.Bounds.Top + (int)(y * sc.Bounds.Height) - h / 2);
                 // en la pantalla donde la dejó, y siempre dentro
                 var wa = Screen.FromPoint(new Point(pt.X + w / 2, pt.Y + h / 2)).Bounds; pt = new Point(Math.Max(wa.Left, Math.Min(pt.X, wa.Right - w)), Math.Max(wa.Top, Math.Min(pt.Y - (x < 0 && y < 0 ? mas : 0), wa.Bottom - h - mas))); Donde = pt; if (PruebaFuera) pt = new Point(-5000, 300);

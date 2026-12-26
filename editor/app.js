@@ -347,6 +347,20 @@ export function tema(t) {
 on('cs:tema', tema); on('cs:medios', l => { const n = entranMedios(l); for (const m of n) anadirMedio(m); }); on('cs:cerrar', async () => { if (exportando) return aviso('Se está trabajando: espera a que acabe o dale a CANCELAR.', true); try { await guardar(); } catch { } pide('cerrado'); });
 on('cs:lista', d => { if (d.clase === 'mini') repinta('medios'); else { L.olvidar(d.medio); L.repintar(); } });
 
+// un vídeo con la letra de una canción (lo pide la Letra flotante): la portada borrosa de fondo, la portada en pequeño y la letra cantándose
+async function letraVideo(d) {
+  await proyectoNuevo(); const l = entranMedios(d.medios), au = l.find(m => m.tipo === 'audio' || m.tipo === 'video'), fo = l.find(m => m.tipo === 'imagen'); if (!au) return; S.p.nombre = d.titulo + ' (letra)'; $('#nombre').value = S.p.nombre; const D = Math.max(1, au.dur), a = crear('audio', { medio: au.id, dur: D });
+  cambiar(() => {
+    a.pista = N.buscarPista(a, 0); S.p.items.push(a); if (fo) {
+      const f = crear('imagen', { medio: fo.id, dur: D, pista: N.principal().id, ajuste: 'llenar', filtros: { desenfoque: 70, brillo: 50 } }); S.p.items.push(f); T.mover(f, 'acercar', 0);
+      const c = crear('imagen', { medio: fo.id, dur: D, esc: .44, y: Math.round(-S.p.h * .19), aBucle: 'flotar', mascara: { tipo: 'redondo', tam: 1, borde: 0, inv: false } }); c.pista = N.buscarPista(c, 0); S.p.items.push(c);
+    } else S.p.fondo = { ...S.p.fondo, tipo: 'color', color: mezclaC(getComputedStyle(document.documentElement).getPropertyValue('--acento').trim(), '#000000', .8) };
+    const t = crear('texto', { texto: d.titulo + (d.artista ? '\n' + d.artista : ''), dur: D, tam: 34, y: Math.round(S.p.h * .43), bordeAncho: 0, sombra: 20, color: '#e8e8e8' }); t.pista = N.buscarPista(t, 0); S.p.items.push(t);
+  });
+  const n = TR.ponerLetra(a, d.lineas, 'karaoke'); elegir([]); ir(Math.max(0, d.lineas[0]?.[0] ?? 0) + .3, false); L.verTodo(); propiedades(); aviso(`Vídeo montado con ${n} frases. Cambia lo que quieras y dale a EXPORTAR. Para TikTok: FORMATO > 9:16.`);
+}
+on('cs:letravideo', d => letraVideo(d).catch(e => aviso(e.message, true)));
+
 // ---------- arranque ----------
 L.montarLinea($('#linea'), menu); M.montar($('#vista'));
 const inicio = await pide('hola'); S.info = inicio; S.prefs = { fav: [] }; try { Object.assign(S.prefs, JSON.parse(inicio.prefs)); } catch { } tema(inicio.tema); if (inicio.ultimo) { try { await abrirProyecto(inicio.ultimo); } catch (e) { console.error(e); await proyectoNuevo(); aviso('El último proyecto no se ha podido abrir. Míralo en PROYECTOS.', true); } } else await proyectoNuevo();
@@ -359,5 +373,6 @@ async function faltaMotor() {
 }
 if (inicio.motor === false) faltaMotor();
 if (inicio.medios?.length) { if (S.p.items.length) await proyectoNuevo(); for (const m of entranMedios(inicio.medios)) anadirMedio(m); }
-window.ED = { A, AU, R, RI, T, TR, planCabe, S, N, M, L, VZ, BJ, verProp, ponerVozMod, ORDENES, anadirMedio, entranMedios, hacer, exportar, mezcla, ventanaExportar, propiedades, verPest, ponerTrans, ponerProyecto, abrirProyecto, proyectoNuevo, guardar, ponerVoz, ajustarVista, tema, caja, pintar, ESTILOS, crear, anadirEnCabezal, aLocal, kv: () => kv, congelar, X, extras, EFECTOS, GLT };
+{ const d = await pide('letraPend'); if (d) await letraVideo(d); }
+window.ED = { letraVideo, A, AU, R, RI, T, TR, planCabe, S, N, M, L, VZ, BJ, verProp, ponerVozMod, ORDENES, anadirMedio, entranMedios, hacer, exportar, mezcla, ventanaExportar, propiedades, verPest, ponerTrans, ponerProyecto, abrirProyecto, proyectoNuevo, guardar, ponerVoz, ajustarVista, tema, caja, pintar, ESTILOS, crear, anadirEnCabezal, aLocal, kv: () => kv, congelar, X, extras, EFECTOS, GLT };
 document.body.dataset.listo = '1'; pide('listo');

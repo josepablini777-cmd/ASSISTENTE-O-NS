@@ -143,7 +143,7 @@ namespace Exe
         }
         public static void Desmarcar() { if (marcas.Count > 0) { marcas.RemoveAt(marcas.Count - 1); PasoE(); } }
         static void DejarDeMarcar() { if (!Marcando) return; porMarcar = null; marcas.Clear(); RefrescarEntera(); }
-        static void PonerLetra(string lrc) { guardada = new Guardada { Lrc = lrc }; Guardar(actual, guardada); pedida = true; trad = new Dictionary<string, string>(); lineas = Leer(lrc); vistas = Rellenar(lineas, Nombre(actual)); vista = int.MinValue; Di("Letra puesta: " + Nombre(actual)); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo(); }
+        static void PonerLetra(string lrc) { guardada = new Guardada { Lrc = lrc, Elegida = true, Estilo = guardada?.Estilo }; Guardar(actual, guardada); pedida = true; trad = new Dictionary<string, string>(); lineas = Leer(lrc); PonerVistas(); vista = int.MinValue; Di("Letra puesta: " + Nombre(actual)); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo(); }
 
         // ---------- pasar un estilo a un amigo ----------
         const string MARCA = "c00l1:";

@@ -78,6 +78,20 @@ namespace Exe
             return await Task.Run(() => Uno(sal));
         }
 
+        // ---------- un vídeo con la letra (lo pide la Letra flotante) ----------
+        static object letraPend; public static string CarpetaTrucos => Sub("trucos");
+        static object[] Js_(List<Letra.Linea> l, double ajuste) => l.Where(x => x.Texto != "" && !x.Texto.StartsWith("♪") && !x.Texto.StartsWith("●")).Select(x => (object)new object[] { x.T - ajuste, (x.Fin > x.T ? x.Fin : x.T + 3) - ajuste, x.Texto, Letra.PorPalabras(x).Select(t => t - ajuste).ToArray() }).ToArray();
+        public static object[] LineasJs(List<Letra.Linea> l, double ajuste) => Js_(Letra.Rellenar(l, ""), ajuste);
+        public static async void ConLetra(string cancion, string foto, string titulo, string artista, object[] lineas)
+        {
+            try
+            {
+                var m = await Registrar(foto != null ? new[] { cancion, foto } : new[] { cancion }); var d = new Dictionary<string, object> { ["medios"] = m, ["titulo"] = titulo, ["artista"] = artista, ["lineas"] = lineas };
+                if (listo && Ventana != null && !Ventana.IsDisposed) { Mostrar(); Enviar("letravideo", d); } else { letraPend = d; Mostrar(); }
+            }
+            catch (Exception ex) { App.Log("editor letra", ex); }
+        }
+
         /// título y artista de un archivo: lo que lleva escrito dentro o, si no, su nombre («Artista - Canción»)
         static Dictionary<string, object> CancionDe(string r)
         {
@@ -105,7 +119,7 @@ namespace Exe
             return l.Select(o => (object)new Dictionary<string, object>
             {
                 ["titulo"] = o.Titulo, ["artista"] = o.Artista, ["dura"] = o.Dura, ["palabras"] = o.Palabras, ["muestra"] = o.Muestra,
-                ["lineas"] = Letra.Rellenar(Letra.Leer(o.Lrc), "").Where(x => x.Texto != "" && !x.Texto.StartsWith("♪") && !x.Texto.StartsWith("●")).Select(x => (object)new object[] { x.T, x.Fin > x.T ? x.Fin : x.T + 3, x.Texto, Letra.PorPalabras(x) }).ToArray()
+                ["lineas"] = Js_(Letra.Rellenar(Letra.Leer(o.Lrc), ""), 0)
             }).ToArray();
         }
     }

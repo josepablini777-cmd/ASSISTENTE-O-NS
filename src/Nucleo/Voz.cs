@@ -449,8 +449,9 @@ namespace Exe
             O("Herramientas", "a qué juego» · «traduce la pantalla", s => Herr("ruleta"), "a qué juego", "elige un juego", "elígeme un juego", "la ruleta de juegos", "abre la ruleta");
             O("Herramientas", null, s => _ = Traductor.Ya(), "traduce la pantalla", "traduce esto", "tradúceme esto", "qué pone aquí");
             O("Herramientas", null, s => Herr("traductor"), "abre el traductor");
-            O("Herramientas", "pon la letra» · «quita la letra", s => Letra.Poner(true), "pon la letra", "enciende la letra", "letra flotante", "quiero cantar", "pon el karaoke");
-            O("Herramientas", null, s => Letra.Poner(false), "quita la letra", "apaga la letra", "quita el karaoke");
+            O("Herramientas", "pon la letra» · «quita la letra", s => Letra.Poner(true), "pon la letra", "enciende la letra", "letra flotante");
+            O("Herramientas", "abre el karaoke", s => { if (!Letra.EnKaraoke) Letra.AbrirKaraoke(); }, "abre el karaoke", "pon el karaoke", "quiero cantar", "karaoke");
+            O("Herramientas", null, s => { if (Letra.EnKaraoke) Letra.AbrirKaraoke(); else Letra.Poner(false); }, "quita la letra", "apaga la letra", "quita el karaoke");
             O("Herramientas", "está caído» · «avísame si baja", s => Herr("caido"), "está caído", "mira si está caído", "se ha caído", "mira los servidores");
             O("Herramientas", "qué arranca con windows» · «pasa un audio a texto", s => Herr("arranque"), "qué arranca con windows", "qué se abre al encender", "programas de inicio");
             O("Herramientas", null, s => Herr("atexto"), "pasa un audio a texto", "audio a texto", "escribe este audio");

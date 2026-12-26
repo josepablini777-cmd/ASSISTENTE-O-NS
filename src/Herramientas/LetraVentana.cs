@@ -1,4 +1,4 @@
-// La ventana de la letra flotante: arriba una vista previa en vivo (la canción que suena, o una de muestra) y debajo cinco pestañas.
+// La ventana de la letra flotante: arriba una vista previa en vivo (la canción que suena, o una de muestra) y debajo siete pestañas.
 // Todo se aplica al momento. Un estilo es un LetraEstilo; cada cambio hace una copia nueva (el pintor nota que es otro y rehace las letras).
 using System;
 using System.Collections.Generic;
@@ -23,18 +23,19 @@ namespace Exe
             suyo ??= new Archivo_(); if (suyo.Mios == null || suyo.Mios.Length != 3) suyo.Mios = new LetraEstilo[3]; if (suyo.Ahora == null) { suyo.Ahora = LetraEstilo.Hechos[0].Copia(); suyo.Ahora.Tam = (int)(App.Aj.LetTam * 100); }   // el tamaño que tenía antes
             return suyo.Ahora;
         }
-        static void GuardarEstilo() { guarda?.Stop(); try { Directory.CreateDirectory(Dir); App.Escribir(RutaEstilo, new[] { new JavaScriptSerializer().Serialize(suyo) }, Encoding.UTF8); } catch (Exception ex) { App.Log("letra estilo", ex); } }
+        static void GuardarEstilo() { guarda?.Stop(); if (deCancion != null && guardada != null && actual != null) { guardada.Estilo = deCancion; Guardar(actual, guardada); return; } GuardarSuyo(); }
+        static void GuardarSuyo() { try { Directory.CreateDirectory(Dir); App.Escribir(RutaEstilo, new[] { new JavaScriptSerializer().Serialize(suyo) }, Encoding.UTF8); } catch (Exception ex) { App.Log("letra estilo", ex); } }
         /// pone un aspecto entero. Se guarda al medio segundo (al arrastrar una barra cambia muchas veces)
         public static void PonerEstilo(LetraEstilo e)
         {
-            _ = Estilo; if (e.Reparto != suyo.Ahora.Reparto) donde.Clear(); estilo = suyo.Ahora = e; quieta = false; if (Moviendo) { if (e.Suelta) Mover(false); else capa.Repintar(); }
+            if (e.Reparto != Estilo.Reparto) donde.Clear(); if (deCancion != null) deCancion = e; else { if (suyo == null) LeerEstilo(); estilo = suyo.Ahora = e; } quieta = false; if (Moviendo) { if (e.Suelta) Mover(false); else capa.Repintar(); }
             if (guarda == null) { guarda = new Timer { Interval = 500 }; guarda.Tick += (s, x) => GuardarEstilo(); } guarda.Stop(); guarda.Start(); vistaPrevia?.Invalidate();
         }
         public static void Cambia(Action<LetraEstilo> que) { var e = Estilo.Copia(); que(e); PonerEstilo(e); }
         /// un estilo hecho cambia el aspecto, no el tamaño del sitio (ancho)
         public static void PonerHecho(LetraEstilo h) { var e = h.Copia(); e.Ancho = Estilo.Ancho; PonerEstilo(e); Pestana(); }
-        public static LetraEstilo Mio(int i) { _ = Estilo; return suyo.Mios[i]; }
-        public static void GuardarMio(int i) { _ = Estilo; var e = Estilo.Copia(); e.Nombre = "MÍO " + (i + 1); suyo.Mios[i] = e; GuardarEstilo(); Pestana(); }
+        public static LetraEstilo Mio(int i) { if (suyo == null) LeerEstilo(); return suyo.Mios[i]; }
+        public static void GuardarMio(int i) { if (suyo == null) LeerEstilo(); var e = Estilo.Copia(); e.Nombre = "MÍO " + (i + 1); suyo.Mios[i] = e; GuardarSuyo(); Pestana(); }
 
         // ---------- la vista previa ----------
         static readonly List<Linea> demo = Rellenar(Leer("[00:00.40]<00:00.40>Hoy <00:00.80>la <00:01.05>música <00:01.75>no <00:02.10>para <00:02.90>\n[00:03.40]<00:03.40>canta <00:03.95>conmigo <00:04.75>esta <00:05.20>canción <00:06.10>\n[00:06.60]<00:06.60>¡que <00:06.90>se <00:07.15>entere <00:07.80>todo <00:08.25>el <00:08.50>barrio! <00:09.60>"), "");
@@ -73,13 +74,13 @@ namespace Exe
                 saliendo = false; pests.Clear(); var f = VentanaHerr.Nueva("Letra flotante", LW, LH, Pinta, () => saliendo);
                 bOn = HBoton.Nuevo("", 16, 58, 174, 32, () => Poner(!App.Aj.LetActivo), 9.5); f.Controls.Add(bOn); f.Controls.Add(HBoton.Nuevo("ABRIR LA MÚSICA", 196, 58, 134, 32, Musica.Mostrar, 8.5)); f.Controls.Add(HBoton.Nuevo("LETRA ENTERA", 336, 58, 118, 32, MostrarEntera, 8.5)); bPortada = HBoton.Nuevo("COLORES: PORTADA", 460, 58, 162, 32, () => { PonerPortada(!ConPortada); Refrescar(); if (pestana == "colores") Pestana(); }, 8.5); f.Controls.Add(bPortada); f.Controls.Add(HBoton.Nuevo("SORPRÉNDEME", 628, 58, 116, 32, () => { PonerEstilo(LetraEstilo.Sorpresa()); Pestana(); }, 8.5));
                 vistaPrevia = new Vista { Location = new Point(16, 100), Size = new Size(LW - 32, 146) }; f.Controls.Add(vistaPrevia); int x = 16;
-                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "FUENTE"), ("colores", "COLORES"), ("aparecer", "APARECER"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 118, 28, () => { pestana = i; Pestana(); }, 8.5); pests.Add((b, id)); f.Controls.Add(b); x += 122; }
+                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "FUENTE"), ("colores", "COLORES"), ("aparecer", "APARECER"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO"), ("cancion", "CANCIÓN") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 100, 28, () => { pestana = i; Pestana(); }, 8); pests.Add((b, id)); f.Controls.Add(b); x += 104; }
                 hoja = new System.Windows.Forms.Panel { Location = new Point(12, PY), Size = new Size(LW - 24, PH), BackColor = Tema.F }; G.DobleBuffer(hoja); f.Controls.Add(hoja);
                 f.Disposed += (s, e) => { if (Ventana == f) { Ventana = null; vistaPrevia = null; hoja = null; } }; f.VisibleChanged += (s, e) => { if (!f.Visible) Mover(false); }; Ventana = f; VentanaHerr.Colocar(f); Pestana();
             }
             Refrescar(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate();
         }
-        public static void CerrarTodo() { reloj.Stop(); if (Entera != null && !Entera.IsDisposed) { saliendoE = true; try { Entera.Close(); Entera.Dispose(); } catch { } } Entera = null; if (guarda != null && guarda.Enabled) GuardarEstilo(); if (capa != null) { capa.Dispose(); capa = null; } if (capa2 != null) { capa2.Dispose(); capa2 = null; } if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
+        public static void CerrarTodo() { if (EnKaraoke) kara.Close(); reloj.Stop(); if (Entera != null && !Entera.IsDisposed) { saliendoE = true; try { Entera.Close(); Entera.Dispose(); } catch { } } Entera = null; if (guarda != null && guarda.Enabled) GuardarEstilo(); if (capa != null) { capa.Dispose(); capa = null; } if (capa2 != null) { capa2.Dispose(); capa2 = null; } if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
         static void Refrescar()
         {
             if (Ventana == null || Ventana.IsDisposed || bOn == null) return; bool on = App.Aj.LetActivo, hay = lineas.Count > 0; bOn.Text = on ? "APAGAR LA LETRA" : "ENCENDER LA LETRA"; HBoton.Marcar(bOn, !on); HBoton.Marcar(bPortada, ConPortada);
@@ -123,6 +124,7 @@ namespace Exe
                     }
                     seguro = -1; aviso_ = VentanaHerr.Texto("Guarda aquí tu combinación para no perderla al probar otras.", 4, 252, 470, 30, 9, VentanaHerr.Gris); hoja.Controls.Add(aviso_);
                     hoja.Controls.Add(HBoton.Nuevo("COPIAR CÓDIGO", 490, 250, 114, 28, () => { Listo.Copiar("Mi estilo de letra de c00lgui (cópialo entero y dale a PEGAR CÓDIGO): " + Codigo(Estilo)); Aviso_("Copiado. Mándaselo a un amigo: él le da a PEGAR CÓDIGO."); }, 8)); hoja.Controls.Add(HBoton.Nuevo("PEGAR CÓDIGO", 610, 250, 114, 28, () => { var n = DeCodigo(Clipboard.ContainsText() ? Clipboard.GetText() : ""); if (n == null) { Aviso_("Lo que tienes copiado no es un código de estilo."); return; } PonerEstilo(n); Pestana(); Aviso_("Puesto. Si te gusta, GUARDAR AQUÍ."); }, 8)); break;
+                case "cancion": PestanaCancion(); break;
                 case "letra": Fuentes_(false); break;
                 case "colores":
                     Rotulo("Cómo se pinta la letra", 4, 2); Botones_(LetraEstilo.Modos, () => Estilo.Modo, v => Cambia(x => x.Modo = v), 4, 24, W - 4, 5, 8.5);

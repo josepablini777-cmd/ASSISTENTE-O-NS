@@ -50,10 +50,10 @@ namespace Exe
     {
         public static LetraPaleta Paleta { get; private set; } public static Bitmap PruebaPortada; static object fotoDe; static LetraEstilo vestido, vestidoDe; static LetraPaleta vestidoCon;
         static readonly HttpClient httpFoto = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 8000000 };
-        public static bool ConPortada { get { _ = Estilo; return suyo.Portada; } }
-        public static void PonerPortada(bool si) { _ = Estilo; suyo.Portada = si; GuardarEstilo(); mirado = 0; quieta = false; if (si) MirarPortada(Ahora()); if (Moviendo) capa.Repintar(); vistaPrevia?.Invalidate(); }
+        public static bool ConPortada { get { if (suyo == null) LeerEstilo(); return suyo.Portada; } }
+        public static void PonerPortada(bool si) { if (suyo == null) LeerEstilo(); suyo.Portada = si; GuardarSuyo(); mirado = 0; quieta = false; if (si) MirarPortada(Ahora()); if (Moviendo) capa.Repintar(); vistaPrevia?.Invalidate(); }
         /// el estilo tal como se pinta ahora: el suyo, o con los colores de la portada. El mismo objeto mientras no cambie nada (el pintor se fija en eso)
-        public static LetraEstilo Vivo { get { var e = Estilo; if (!suyo.Portada || Paleta == null) return e; if (vestido == null || vestidoDe != e || vestidoCon != Paleta) { vestidoDe = e; vestidoCon = Paleta; vestido = Paleta.Vestir(e); } return vestido; } }
+        public static LetraEstilo Vivo { get { var e = Estilo; if (!ConPortada || Paleta == null) return e; if (vestido == null || vestidoDe != e || vestidoCon != Paleta) { vestidoDe = e; vestidoCon = Paleta; vestido = Paleta.Vestir(e); } return vestido; } }
         /// cada segundo: ¿ha cambiado la portada?
         static void MirarPortada(Cancion c)
         {

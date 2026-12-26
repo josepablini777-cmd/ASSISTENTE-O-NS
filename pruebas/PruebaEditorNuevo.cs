@@ -599,6 +599,12 @@ namespace Exe.Pruebas
             await J("ED.N.elegir(V);ED.verProp?.('vel');ED.propiedades()"); await Foto("t8_velocidad");
 
             }
+            if (parte == "trucose") {
+            // desde la letra flotante: HACER UN VÍDEO CON LA LETRA
+            Letra.PruebaFuera = true; Letra.PruebaFuente = () => new Letra.Cancion { Titulo = "bombo", Artista = "Nadie", Dura = 20, Va = 2.2, Suena = true, Ruta = C("bombo.wav") }; var po = new Bitmap(300, 300); using (var g = Graphics.FromImage(po)) { g.Clear(Color.FromArgb(30, 20, 90)); g.FillEllipse(Brushes.OrangeRed, 60, 50, 180, 180); g.FillRectangle(Brushes.Gold, 0, 220, 300, 80); } Letra.PruebaPortada = po;
+            Letra.Poner(true); for (int i = 0; i < 80 && Letra.Lineas.Count < 3; i++) await Task.Delay(100); Letra.HacerVideo(); for (int i = 0; i < 100 && !await Jb("ED.S.p.items.some(i=>i.auto==='letra')"); i++) await Task.Delay(100); await Task.Delay(900); await Foto("t11_video");
+            Ok(await Jb("ED.S.p.items.filter(i=>i.auto==='letra').length===3&&ED.S.p.items.filter(i=>i.tipo==='imagen').length===2&&ED.S.p.items.some(i=>i.tipo==='audio')"), "VÍDEO CON LA LETRA: canción, portada de fondo, portada y tres frases"); await J("ED.S.p.w=1080;ED.S.p.h=1920;ED.ajustarVista();ED.M.ir(2.3,false)"); await Foto("t12_vertical"); Letra.Poner(false);
+            }
             if (parte == "trucosd") {
             // la letra: con un lrclib de mentira
             await Mete("bombo.wav"); await Limpia(); await J("const {S,N}=ED;S.t=0;ED.anadirMedio(S.p.medios.find(m=>m.nombre==='uno.mp4'));const a=N.crear('audio',{medio:S.p.medios.find(m=>m.nombre==='bombo.wav').id,dur:20,pos:0});N.cambiar(()=>{a.pista=N.buscarPista(a,0);S.p.items.push(a)});window.MU=a.id;ED.TR.verLetra(a)"); for (int i = 0; i < 80 && !await Jb("[...document.querySelectorAll('#caja button')].some(b=>b.textContent==='PONER LA LETRA')"); i++) await Task.Delay(100); await Foto("t9_letra");

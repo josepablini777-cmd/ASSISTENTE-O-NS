@@ -59,7 +59,7 @@ namespace Exe
 
         // lo del 26/12/2026 (Nuevas.cs): las teclas, el portapapeles (apagado de serie: es algo privado), cuánto juego, la carpeta de las capturas, la skin al abrir y la letra traducida
         public string TecBuscador = "Ctrl+Alt+Space"; public string TecRecorte = "Ctrl+Alt+S"; public string TecPortapapeles = "Ctrl+Alt+C"; public bool PorActivo = false; public bool PorPegar = true;
-        public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public int SilencioNoche = 0;
+        public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public bool LetEstribillo = false; public string TecLetra = "Ctrl+Alt+L"; public string TecKaraoke = "Ctrl+Alt+K"; public int SilencioNoche = 0;
 
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
