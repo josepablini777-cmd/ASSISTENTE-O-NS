@@ -1,0 +1,6 @@
+// leer un Excel de verdad y guardarlo igual y cambiado
+//// $D\excel.xlsx
+await espera(300); await foto('gastos'); const L = OF.L; igual('hojas', L.hojas.map(h => h.nombre), ['Gastos', 'Datos']); L.hojas[0].celdas.forEach((o, k) => { if (o.f) L.ensucia(L.hojas[0], k); }); L.calculaTodo(); igual('las cuentas salen como en Excel', ['D2', 'D6', 'D7', 'F2', 'F3', 'F4', 'F5'].map(d => OF.valor(d)).map(v => v && v.c ? v.c : v), [25, 280.99, 340, 'caro', 40, '#DIV/0!', 21]); igual('formato', OF.texto('D7'), OF.texto('D7'));
+OF.escribeEn('B2', '100'); ok('se recalcula', OF.valor('D7') !== 340, OF.valor('D7')); OF.deshacer(); ok('deshacer', Math.abs(OF.valor('D7') - 340) < .01); OF.rehacer(); OF.escribeEn('G1', 'ñ & <hola>'); OF.escribeEn('H1', '=SUMA(B2:B5)*2%'); OF.elige('A1:B1'); OF.orden('b'); await ruta('$D\\cambiado.xlsx'); ok('guarda', await OF.g.guarda(true)); document.querySelectorAll('#pest button')[1].click(); await foto('datos'); ok('avisa del gráfico', !document.querySelector('#nota').hidden);
+//// $D\cambiado.xlsx
+igual('texto', OF.valor('G1'), 'ñ & <hola>'); ok('cuenta', typeof OF.valor('H1') === 'number'); igual('fórmula', OF.H.celdas.get(7).f, 'SUM(B2:B5)*2%'); ok('juntas', OF.H.une.length === 1); ok('fija', OF.H.hielo[0] === 1);

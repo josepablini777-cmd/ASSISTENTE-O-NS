@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Hojas de cálculo</title><link rel="stylesheet" href="oficina.css"><link rel="stylesheet" href="hoja.css"></head>
+<body>
+<header id="cab"><h1>Hojas de cálculo</h1><span id="skin"></span><span id="nombre"></span><span id="guardado"></span><i class="hueco"></i>
+<button id="bNuevo">NUEVO</button><button id="bAbrir" title="Ctrl+O">ABRIR</button><button id="bGuardar" class="fuerte" title="Ctrl+S">GUARDAR</button><button id="bMas">MÁS ▾</button>
+<button id="bMin" class="vent" title="Minimizar">—</button><button id="bMax" class="vent" title="Agrandar">▢</button><button id="bCerrar" class="vent" title="Cerrar">✕</button></header>
+<div class="barra" id="barra">
+<button data-o="deshacer" title="Deshacer (Ctrl+Z)">↶</button><button data-o="rehacer" title="Rehacer (Ctrl+Y)">↷</button><b></b>
+<select id="fuente" title="Letra" style="width:130px"></select><select id="tam" title="Tamaño"></select>
+<button data-o="b" title="Negrita (Ctrl+B)" style="font-weight:bold">N</button><button data-o="i" title="Cursiva (Ctrl+I)" style="font-style:italic">K</button><button data-o="u" title="Subrayado (Ctrl+U)" style="text-decoration:underline">S</button>
+<label class="color" title="Color de la letra"><button tabindex="-1">A</button><input type="color" id="cLetra" value="#c00000"><i></i></label><label class="color" title="Color de la celda"><button tabindex="-1">▮</button><input type="color" id="cFondo" value="#ffff00"><i></i></label><button data-o="bordes" title="Bordes">▦ ▾</button><b></b>
+<button data-o="left" title="A la izquierda">⇤</button><button data-o="center" title="Centrado">↔</button><button data-o="right" title="A la derecha">⇥</button><button data-o="w" title="Que el texto largo baje de línea">↵ Ajustar</button><button data-o="une" title="Juntar celdas">⊞ Juntar</button><b></b>
+<select id="fmt" title="Cómo se ve el número"></select><button data-o="masDec" title="Un decimal más">,0+</button><button data-o="menosDec" title="Un decimal menos">,0−</button><b></b>
+<button data-o="suma" class="fuerte" title="Suma lo de arriba o lo elegido">Σ Sumar</button><button data-o="funciones">ƒ Funciones</button><button data-o="orden">Ordenar ▾</button><button data-o="celdas">Filas y columnas ▾</button><button data-o="buscar" title="Ctrl+F">Buscar</button>
+</div>
+<div class="barra" id="buscador" hidden><input id="qBusca" placeholder="buscar"><button id="bSig">SIGUIENTE</button><input id="qPon" placeholder="cambiar por"><button id="bCambia">CAMBIAR</button><button id="bTodos">CAMBIAR TODOS</button><span id="nBusca"></span><i class="hueco"></i><button id="bNoBusca">✕</button></div>
+<div id="linea"><input id="donde" title="Escribe una celda (B12) y pulsa Intro para ir"><span id="fx">ƒ</span><input id="formula" spellcheck="false" autocomplete="off"></div>
+<main id="mesa" tabindex="0"><canvas id="lienzo"></canvas><div id="rueda"><div id="largo"></div></div><textarea id="caja_" spellcheck="false" hidden></textarea><div id="ayuda" hidden></div></main>
+<div id="nota" hidden></div>
+<div id="hojas"><button id="hMas" title="Hoja nueva">+</button><div id="pest"></div></div>
+<footer id="pie"><span id="cuentas"></span><i class="hueco"></i><button id="zMenos">−</button><span id="zoom">100 %</span><button id="zMas">+</button></footer>
+<div id="papel"></div><div id="menu" hidden></div><div id="tapa" hidden></div><div id="aviso"></div>
+<script type="module" src="hoja.js"></script></body></html>

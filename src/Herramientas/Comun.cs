@@ -393,7 +393,7 @@ namespace Exe
         public static void Recolorear()
         {
             var viejo = a; var txtV = Txt; var fondoV = fondo; var decoV = deco;
-            Calcular(); EditorNuevo.Recolorear();
+            Calcular(); EditorNuevo.Recolorear(); Oficina.Recolorear();
             var vent = Herramientas.Ventanas.Where(w => !w.IsDisposed).ToList();
             if (vent.Count == 0) return;
             bool mismoFondo = fondoV == null || fondoV.Value.ToArgb() == fondo.Value.ToArgb();

@@ -15,10 +15,13 @@ namespace Exe
     public static class Nuevas
     {
         /// las que el usuario eligió el 26/12/2026; las demás, solo en la versión de pruebas (Lab.Todo)
-        static readonly string[] elegidas = { "buscador", "volumen", "jugado", "escuchado" };
+        static readonly string[] elegidas = { "documentos", "hojas", "calculadora", "buscador", "volumen", "jugado", "escuchado" };
         public static HerrNueva[] Todas => todas ??= Hechas.Where(h => Lab.Todo || elegidas.Contains(h.Clave)).ToArray(); static HerrNueva[] todas;
         static readonly HerrNueva[] Hechas =
         {
+            new HerrNueva { Clave = "documentos", Nombre = "Documentos", Tema = "MI PC", Que = "lee y escribe archivos de Word", Frase = "Para escribir. Abre los de Word y los guarda igual.", Mostrar = Oficina.Documentos, Ventana = () => null, Cerrar = Oficina.CerrarTodo, Voz = new[] { "abre los documentos", "nuevo documento" } },
+            new HerrNueva { Clave = "hojas", Nombre = "Hojas de cálculo", Tema = "MI PC", Que = "lee y hace archivos de Excel, con fórmulas", Frase = "Tablas con fórmulas. Abre los de Excel y los guarda igual.", Mostrar = Oficina.Hojas, Ventana = () => null, Cerrar = Oficina.CerrarTodo, Voz = new[] { "abre las hojas de cálculo", "nueva hoja de cálculo" } },
+            new HerrNueva { Clave = "calculadora", Nombre = "Calculadora", Tema = "MI PC", Que = "científica y con gráficas", Frase = "Escribe la cuenta. Si lleva una x, te dibujo la gráfica.", Mostrar = Calculadora.Mostrar, Ventana = () => Calculadora.Ventana, Cerrar = Calculadora.CerrarTodo, Voz = new[] { "abre la calculadora", "calculadora" } },
             new HerrNueva { Clave = "buscador", Nombre = "Buscador", Tema = "MI PC", Que = "cuentas, archivos, juegos y órdenes", Frase = "Escribe lo que sea: una cuenta, un archivo, un juego o una orden.", Mostrar = Buscador.Mostrar, Ventana = () => Buscador.Ventana, Cerrar = Buscador.CerrarTodo, Voz = new[] { "abre el buscador", "busca en mi pc" } },
             new HerrNueva { Clave = "portapapeles", Nombre = "Portapapeles", Tema = "MI PC", Que = "todo lo último que has copiado", Frase = "Aquí sale lo que vas copiando: un clic y lo tienes otra vez.", Mostrar = Portapapeles.Mostrar, Ventana = () => Portapapeles.Ventana, Cerrar = Portapapeles.CerrarTodo, Voz = new[] { "abre el portapapeles", "qué he copiado" } },
             new HerrNueva { Clave = "recorte", Nombre = "Recortar pantalla", Tema = "MI PC", Que = "copia un trozo, su texto o su color", Frase = "Marca con el ratón el trozo de pantalla que quieras. Esc para salir.", Mostrar = Recorte.Mostrar, Ventana = () => null, Cerrar = Recorte.CerrarTodo, Voz = new[] { "recorta la pantalla", "haz una captura", "copia el texto de la pantalla" } },

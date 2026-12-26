@@ -48,6 +48,8 @@ namespace Exe
             m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
             if (!carpeta && Medio.DelEditor.Contains(ext))
                 m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { EditorNuevo.Mostrar(r); Decir("Al Editor: " + nombre); }));
+            var papeles = rutas.Where(x => Oficina.Es(x) && File.Exists(x)).ToArray();
+            if (papeles.Length > 0) m.Items.Add(papeles.Length > 1 ? "Abrirlos para leer y escribir" : Oficina.ExtHoja.Contains(ext) ? "Abrir en Hojas de cálculo" : "Abrir en Documentos", null, (s, e) => Seguro(() => { foreach (var x in papeles.Take(6)) Oficina.Abrir(x); }));
             var sonido = rutas.Where(x => ExtVideo.Concat(ExtAudio).Concat(Medio.MasAudio).Contains(Path.GetExtension(x).ToLowerInvariant()) && File.Exists(x)).ToArray();
             if (sonido.Length > 0) m.Items.Add("Pasar a texto lo que se dice", null, (s, e) => Seguro(() => ATexto.Mostrar(sonido)));
             var fotos = rutas.Where(x => FotoLimpia.Ext.Contains(Path.GetExtension(x).ToLowerInvariant()) && File.Exists(x)).ToArray();

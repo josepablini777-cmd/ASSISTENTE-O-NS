@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Documentos</title><link rel="stylesheet" href="oficina.css"><link rel="stylesheet" href="documento.css"></head>
+<body>
+<header id="cab"><h1>Documentos</h1><span id="skin"></span><span id="nombre"></span><span id="guardado"></span><i class="hueco"></i>
+<button id="bNuevo">NUEVO</button><button id="bAbrir" title="Ctrl+O">ABRIR</button><button id="bGuardar" class="fuerte" title="Ctrl+S">GUARDAR</button><button id="bMas">MÁS ▾</button>
+<button id="bMin" class="vent" title="Minimizar">—</button><button id="bMax" class="vent" title="Agrandar">▢</button><button id="bCerrar" class="vent" title="Cerrar">✕</button></header>
+<div class="barra" id="barra">
+<button data-o="deshacer" title="Deshacer (Ctrl+Z)">↶</button><button data-o="rehacer" title="Rehacer (Ctrl+Y)">↷</button><b></b>
+<select id="estilo" title="Tipo de párrafo"></select><select id="fuente" title="Letra" style="width:150px"></select><select id="tam" title="Tamaño"></select><b></b>
+<button data-o="bold" title="Negrita (Ctrl+B)" style="font-weight:bold">N</button><button data-o="italic" title="Cursiva (Ctrl+I)" style="font-style:italic">K</button><button data-o="underline" title="Subrayado (Ctrl+U)" style="text-decoration:underline">S</button><button data-o="strikeThrough" title="Tachado" style="text-decoration:line-through">ab</button>
+<label class="color" title="Color de la letra"><button tabindex="-1">A</button><input type="color" id="cLetra" value="#c00000"><i></i></label><label class="color" title="Marcador"><button tabindex="-1">▮</button><input type="color" id="cFondo" value="#ffff00"><i></i></label><button data-o="limpia" title="Quitar el formato">⌫A</button><b></b>
+<button data-o="left" title="A la izquierda">⇤</button><button data-o="center" title="Centrado">↔</button><button data-o="right" title="A la derecha">⇥</button><button data-o="justify" title="Justificado">☰</button><b></b>
+<button data-o="puntos" title="Lista con puntos">• Lista</button><button data-o="numeros" title="Lista con números">1. Lista</button><button data-o="menos" title="Menos sangría">⇠</button><button data-o="mas" title="Más sangría">⇢</button><select id="linea" title="Espacio entre líneas"><option value="">Líneas</option><option>1</option><option>1.15</option><option>1.5</option><option>2</option></select><b></b>
+<button data-o="tabla">Tabla</button><button data-o="imagen">Imagen</button><button data-o="enlace" title="Ctrl+K">Enlace</button><button data-o="buscar" title="Ctrl+F">Buscar</button>
+</div>
+<div class="barra" id="buscador" hidden><input id="qBusca" placeholder="buscar"><button id="bSig">SIGUIENTE</button><input id="qPon" placeholder="cambiar por"><button id="bCambia">CAMBIAR</button><button id="bTodos">CAMBIAR TODOS</button><span id="nBusca"></span><i class="hueco"></i><button id="bNoBusca">✕</button></div>
+<main id="mesa"><div id="cabHoja" class="deHoja"></div><div id="hoja" contenteditable="true" spellcheck="true" lang="es"></div><div id="pieHoja" class="deHoja"></div><div id="asa" hidden title="Arrastra para cambiar el tamaño"></div></main>
+<footer id="pie"><span id="cuentas"></span><i class="hueco"></i><button id="zMenos">−</button><span id="zoom">100 %</span><button id="zMas">+</button></footer>
+<input type="file" id="fImagen" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" hidden>
+<div id="menu" hidden></div><div id="tapa" hidden></div><div id="aviso"></div>
+<script type="module" src="documento.js"></script></body></html>
