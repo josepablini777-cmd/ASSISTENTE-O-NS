@@ -29,7 +29,7 @@ namespace Exe
         /// hecho = se enseña con ✔ (o ✖) en la charla; nota = lo que se le cuenta a ella
         public class Hecho { public bool Bien = true; public string Texto = "", Nota = ""; }
 
-        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "luces", "algo_guay", "recordar_nombre", "olvidar_nombre", "no_puedo" };
+        public static readonly string[] Acciones = { "nada", "musica_poner", "musica_pausa", "musica_seguir", "musica_siguiente", "musica_anterior", "volumen_subir", "volumen_bajar", "volumen_poner", "descargar_musica", "descargar_video", "descargar_la_que_suena", "youtube_buscar", "abrir", "abrir_programa", "cambiar_skin", "clip", "luces", "algo_guay", "recordar_nombre", "olvidar_nombre", "avisar", "apuntar", "no_puedo" };
         /// los dibujos del videoclip (skins\seadrive\howto). La nota del vídeo NO está a propósito.
         public static readonly (string id, string cuando, string que)[] Dibujos =
         {
@@ -56,6 +56,8 @@ a = lista de acciones, cada una con a (la acción) y q (el dato, o vacío). Haz 
 - luces: cambiar las luces LED del ratón, el teclado o el PC (q = el color; «skin» si las quiere a juego con el personaje; «negro» para apagarlas; «arcoíris» si las quiere de colores o en RGB; «suelta» para que vayan solas)
 - algo_guay: pide que hagas algo guay, chulo o divertido, una sorpresa, un truco, o que hackees algo, sin decir qué
 - recordar_nombre (q = solo el nombre): dice cómo se llama la propia persona o cómo quiere que le llames. olvidar_nombre: pide que lo olvides
+- avisar: pide que le avises, le recuerdes algo o pongas un temporizador, con una hora o un tiempo (q = lo que ha pedido, con el cuándo y el qué: «en 10 minutos sacar la pizza»). Si habla de precios es abrir precios
+- apuntar: pide que apuntes o anotes algo, sin hora (q = solo lo que hay que apuntar)
 - no_puedo: pide que borres, compres, instales, apagues el PC, mandes mensajes u otra cosa del PC que no está aquí
 Dos acciones seguidas si pide dos cosas.
 
@@ -69,6 +71,7 @@ Ejemplos:
 ""no pongas música, estoy estudiando"" -> nada. ""odio los anuncios de youtube"" -> nada. ""mi volumen de trabajo ha subido"" -> nada. ""pon una cara graciosa"" -> nada. ""qué música te gusta?"" -> nada. ""quién es Angela?"" -> nada. ""mi amiga se llama Ana"" -> nada. ""mándame un meme"" -> nada, y p true.
 ""cambia a teto anda, que mola más"" -> cambiar_skin (teto). ""pon las luces moradas"" -> luces (morado). ""haz algo chulo"" -> algo_guay. ""qué guay"" -> nada.
 Si hace un momento pidió la música «tema de sans de undertale», ""la de papyrus, no la de sans"" -> musica_poner (tema de papyrus de undertale).
+""avísame en 10 minutos que saque la pizza"" -> avisar (en 10 minutos sacar la pizza). ""apunta que mañana hay que comprar pan"" -> apuntar (mañana hay que comprar pan). ""mañana a las 9 tengo examen"" -> nada.
 ""ponme green day y baja el volumen"" -> musica_poner (green day), volumen_bajar.";
 
         static Dictionary<string, object> O(params object[] x) { var d = new Dictionary<string, object>(); for (int i = 0; i < x.Length; i += 2) d[(string)x[i]] = x[i + 1]; return d; }
@@ -114,12 +117,22 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
                 var (a, q) = l[i]; if (a == "cambiar_skin" && Voz.SkinDe(q) == null && Pedido.SkinEn(dice) is string s) l[i] = (a, s); else if (a == "abrir_programa" && Voz.SkinExacta(q) is string s2 && !(App.Botones ?? new List<BotonDef>()).Any(b => Voz.Limpia(b.Nombre) == Voz.Limpia(q))) l[i] = ("cambiar_skin", s2);
                 else if (a == "musica_poner" && q != "") l[i] = (a, Pedido.Corregir(q, dice));
             }
+            Recados(l, dice);
             if (!CambiaRe.IsMatch(dice) && Pedido.SkinSuelta(dice, antes) == null) l.RemoveAll(x => x.accion == "cambiar_skin");   // «coolkid mola más que tú» es una opinión
             // claras y que a veces se le escapan (23/12/2026, al añadir las luces)
             if (l.Count == 0 && Regex.IsMatch(dice, @"^\W*(oye )?(qu[ií]ta(me)?|bloquea(me)?) (los|estos|esos|todos los) anuncios", RegexOptions.IgnoreCase)) l.Add(("abrir", "anuncios"));
             if (l.Count == 0 && Regex.IsMatch(dice, @"^\W*(oye )?(que (venga|salga|vuelva)|cambia a|trae a|llama a)\b", RegexOptions.IgnoreCase) && Pedido.SkinEn(dice) is string s4) l.Add(("cambiar_skin", s4));
             if (l.All(x => x.accion == "no_puedo" || x.accion == "youtube_buscar") && Pedido.SkinSuelta(dice, antes) is string s3) { l.Clear(); l.Add(("cambiar_skin", s3)); }
             if (l.Count == 0 && Pedido.Pedida != "" && Pedido.Corrige(dice) && Pedido.NoQuiere(dice).Length > 0) l.Add(("musica_poner", Pedido.Corregir("", dice))); evita = Pedido.Evitar(dice); noQuiere = Pedido.NoQuiere(dice);
+        }
+        static readonly Regex AvisaRe = new Regex(@"\bav[ií]s|\brecu[eé]rd|\brecordatorio|\btemporizador|\balarma|\bcuenta atr|\bdespi[eé]rta", RegexOptions.IgnoreCase), ApuntaRe = new Regex(@"\b(ap[uú]nta|an[oó]ta|ap[uú]ntame|an[oó]tame|apuntes|anotes|toma nota)", RegexOptions.IgnoreCase);
+        /// avisos y notas (26/12/2026): solo si los pide de verdad; y si la IA se deja el cuándo, vale lo que ha dicho la persona
+        static void Recados(List<(string accion, string que)> l, string dice)
+        {
+            bool niega = Regex.IsMatch(dice, @"\bno (me )?(av|rec|ap|an|hace falta|quiero)", RegexOptions.IgnoreCase); if (!AvisaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "avisar"); if (!ApuntaRe.IsMatch(dice) || niega) l.RemoveAll(x => x.accion == "apuntar"); if (niega) return;
+            for (int i = 0; i < l.Count; i++) if (l[i].accion == "avisar" && Cuando.Entender(l[i].que, DateTime.Now) == null) l[i] = ("avisar", dice);
+            var claro = Regex.Match(dice, @"^\W*(?:oye\s+)?(?:\w+,\s*)?((?:av[ií]same|recu[eé]rdame|pon(?:me)?\s+(?:un\s+|una\s+)?(?:temporizador|alarma|aviso|recordatorio))\b.*)$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (claro.Success && l.All(x => x.accion == "no_puedo" || x.accion == "abrir") && Cuando.Entender(claro.Groups[1].Value, DateTime.Now) != null) { l.Clear(); l.Add(("avisar", claro.Groups[1].Value)); }
         }
         static string evita = ""; static string[] noQuiere = new string[0];
 
@@ -182,6 +195,8 @@ Si hace un momento pidió la música «tema de sans de undertale», ""la de papy
                             var n = Voz.SkinDe(que); if (n == null) return No("No conozco la skin «" + que + "»"); if (n == App.Panel.SkinNombre) return Si("Ya está puesta " + n, "Te pide que te pongas tú, y ya estás.");
                             Luego(6000, () => App.Panel?.SkinDesdeBandeja(n)); return Si("Ahora viene " + n, "En unos segundos te vas y viene " + n + ". Despídete.");
                         }
+                    case "avisar": { var a = Avisos.Poner(que); if (a == null) { Avisos.Mostrar(); return No("No he pillado cuándo", "No has entendido cuándo tienes que avisar: has abierto «Avísame luego» para que lo escriba, o que te lo repita con la hora o los minutos."); } var cf = Avisos.Confirma(a).TrimEnd('.'); return Si(cf, "Has puesto un aviso. " + cf + "."); }
+                    case "apuntar": { if (que == "") return No("Falta decir qué apunto"); Notas.Nueva(char.ToUpper(que[0]) + que.Substring(1)); return Si("Apuntado en una nota", "Has apuntado en un papelito en su pantalla: «" + que + "»."); }
                     case "luces": { var (bien, t) = await Luces.Pedir(que); return bien ? Si(t, "Has cambiado las luces LED de su PC. " + t + ".") : No(t); }
                     case "algo_guay": return Hablar.Ventana?.Fiesta() ?? No("Ahora mismo no se me ocurre nada");
                     case "clip": if (!App.Aj.ClipActivo) return No("Los clips están apagados", "No has podido: los clips están apagados. Se encienden en el botón «Clips»."); return await Clips.Guardar() != null ? Si("Clip guardado") : No("No había nada que guardar");

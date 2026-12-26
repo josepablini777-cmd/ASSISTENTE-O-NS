@@ -17,7 +17,7 @@ namespace Exe
         static readonly (string dentro, Func<string> donde)[] Lista =
         {
             ("panel/ajustes.txt", () => App.Ruta("ajustes.txt")), ("panel/botones.txt", () => App.Ruta("botones.txt")), ("panel/skin.txt", () => App.Ruta("skin.txt")), ("panel/archivadas.txt", () => App.Ruta("archivadas.txt")), ("panel/usos.txt", () => App.Ruta("usos.txt")),
-            ("datos/notas.json", () => Lab.Ruta("notas.json")), ("datos/rutinas.json", () => Lab.Ruta("rutinas.json")), ("datos/avisos.json", () => Lab.Ruta("avisos.json")), ("datos/jugado.json", () => Lab.Ruta("jugado.json")),
+            ("datos/notas.json", () => Lab.Ruta("notas.json")), ("datos/rutinas.json", () => Lab.Ruta("rutinas.json")), ("datos/avisos.json", () => Lab.Ruta("avisos.json")), ("datos/jugado.json", () => Lab.Ruta("jugado.json")), ("datos/escuchado.json", () => Lab.Ruta("escuchado.json")),
             ("datos/letras/estilo.json", () => Lab.Ruta("letras", "estilo.json")), ("datos/precios/lista.json", () => Lab.Ruta("precios", "lista.json")),
         };
         const long MAX = 20 << 20; public static string Dir => Lab.Ruta("copias");

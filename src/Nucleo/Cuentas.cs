@@ -102,7 +102,7 @@ namespace Exe
             {
                 if (cambio == null && File.Exists(Copia)) { LeerCambio(File.ReadAllText(Copia)); if ((DateTime.Now - File.GetLastWriteTime(Copia)).TotalHours < 12) return; }
                 if (Lab.Prueba && Environment.GetEnvironmentVariable("EXE_LAB_NET") != "1") return; System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
-                using (var h = new HttpClient { Timeout = TimeSpan.FromSeconds(12) }) { var x = await h.GetStringAsync("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"); LeerCambio(x); Directory.CreateDirectory(Path.GetDirectoryName(Copia)); File.WriteAllText(Copia, x); }
+                using (var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) }) { var x = await h.GetStringAsync("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"); LeerCambio(x); Directory.CreateDirectory(Path.GetDirectoryName(Copia)); File.WriteAllText(Copia, x); }
             }
             catch (Exception ex) { App.Log("cambio de moneda", ex); }
             finally { bajando = null; }

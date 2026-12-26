@@ -276,3 +276,13 @@ El plan entero está en **`FUTURO.md`** (para Claude) y en `C:\Users\josea\Downl
 - **Ideas pequeñas sin decidir** (al final de `FUTURO.md`): skin al azar, tecla rápida, arrastrar archivos al panel, copia de seguridad. Hechas: "no molestar", README.
 - **Hechos de la fase 2:** #7 escáner de virus (sin: subir archivos a VirusTotal, vigilar Descargas, clic derecho del Explorador) y #8 DNS (método A; sin DNS cifrado ni el filtro propio del método C).
 - **Limpieza:** los `catch {}` vacíos (errores que se callan).
+
+## Laboratorio (rama `laboratorio`, noche del 26/12/2026)
+Versión de prueba en `Downloads\c00lgui PRUEBAS` para que el usuario elija qué pasa a la normal (`main` no lo tiene). Todo lo de aquí está solo en esta rama.
+- **`Nucleo\Laboratorio.cs`:** con un `laboratorio.txt` junto a EXE.exe, usa sus propios datos (`%LOCALAPPDATA%\c00lgui-PRUEBAS`), coge prestada la carpeta `herramientas` que diga el archivo (nunca instala ni borra ahí) y no se actualiza ni arranca con Windows. `EXE_LAB_DIR` en pruebas.
+- **`Herramientas\Nuevas.cs`:** la lista única de herramientas nuevas (botón, tema, voz, menú, cierre): una nueva = una línea. Buscador, Portapapeles (apagado de serie), Recorte, Avisos, Notas, Rutinas, Mezclador, Jugado, Escuchado, Ordenar, Apagar.
+- **`Nucleo\`:** `Cuando` (entiende «en 12 min», «a las ocho»), `Cuentas` (sumas, unidades, monedas del BCE), `Listo` + `Indice` (lo que encuentra el buscador), `Teclas` (Ajustes > Teclas), `Copia` (copia de lo suyo; un archivo nuevo del usuario = añadirlo ahí). `Panel\AjustesNuevo.cs` = buscador de ajustes.
+- **Voz y charla:** «avísame en diez minutos» (lista cerrada), «recuérdame…» y «apunta…» (dictado); en `Obedecer`, `avisar` y `apuntar`, con `Recados` de repaso sin IA. **Sin probar con la IA de verdad.**
+- **Letra:** `LetraEntera.cs` (letra entera, traducir, pegarla y marcarla a mano), códigos `c00l1:` de estilos.
+- **Editor:** formas con `tapa` pixel/borroso (`pintarTapa` en pintor.js) y `ritmo.js` (golpes de una canción, marcas y cortar la principal al ritmo; C# saca los graves en `HacerGolpes`).
+- **Pruebas:** `bash pruebas/lab.sh <carpeta nueva>` (partes c b p a n v r x l h e) y `PARTES="lab fallos" bash pruebas/editor.sh <carpeta nueva>`. Toda prueba que escriba en el panel y pulse Intro tiene que cambiar `Listo.Abrir`: si no, abre Google en el navegador del usuario.

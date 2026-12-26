@@ -13,9 +13,9 @@ namespace Exe
     public static class Cuando
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-        static readonly Dictionary<string, double> palabras = new Dictionary<string, double> { ["un"] = 1, ["una"] = 1, ["dos"] = 2, ["tres"] = 3, ["cuatro"] = 4, ["cinco"] = 5, ["seis"] = 6, ["siete"] = 7, ["ocho"] = 8, ["nueve"] = 9, ["diez"] = 10, ["doce"] = 12, ["quince"] = 15, ["veinte"] = 20, ["treinta"] = 30, ["cuarenta"] = 40, ["cincuenta"] = 50, ["media"] = 0.5 };
+        static readonly Dictionary<string, double> palabras = new Dictionary<string, double> { ["un"] = 1, ["una"] = 1, ["dos"] = 2, ["tres"] = 3, ["cuatro"] = 4, ["cinco"] = 5, ["seis"] = 6, ["siete"] = 7, ["ocho"] = 8, ["nueve"] = 9, ["diez"] = 10, ["once"] = 11, ["doce"] = 12, ["quince"] = 15, ["veinte"] = 20, ["treinta"] = 30, ["cuarenta"] = 40, ["cincuenta"] = 50, ["media"] = 0.5 };
         static readonly string[] dias = { "domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado" };
-        const string NUM = @"(\d+(?:[.,]\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|cuarenta|cincuenta|media)", UNI = @"(segundos?|segs?|s|minutos?|mins?|m|horas?|hrs?|h|dias?)";
+        const string NUM = @"(\d+(?:[.,]\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|media)", UNI = @"(segundos?|segs?|s|minutos?|mins?|m|horas?|hrs?|h|dias?)";
         static readonly Regex dura = new Regex(@"(?<![\w:.,])" + NUM + @"\s*" + UNI + @"\b(?:\s+(?:y\s+)?(media|cuarto)\b)?(?:\s*(?:y\s+|,\s*)?" + NUM + @"\s*" + UNI + @"\b)?", RegexOptions.IgnoreCase);
         static double Num(string s) => palabras.TryGetValue(s.ToLowerInvariant(), out var n) ? n : double.Parse(s.Replace(',', '.'), Inv);
         static double Seg(string u) { u = u.ToLowerInvariant(); return u[0] == 's' ? 1 : u[0] == 'm' ? 60 : u[0] == 'h' ? 3600 : 86400; }
@@ -33,7 +33,7 @@ namespace Exe
         /// lo entiende entero, o null
         public static Momento Entender(string texto, DateTime ahora)
         {
-            var t = (texto ?? "").Trim(); if (t == "") return null; string q = Llano(t);
+            var t = (texto ?? "").Trim(); if (t == "") return null; t = Regex.Replace(t, @"\b(a las? )(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b", m => m.Groups[1].Value + (m.Groups[2].Value.ToLowerInvariant() == "once" ? 11 : (int)palabras[m.Groups[2].Value.ToLowerInvariant()]), RegexOptions.IgnoreCase); string q = Llano(t);
             // lo que se dice delante
             var ini = Regex.Match(q, @"^(?:(?:oye|por favor|porfa)\s+)?(?:avisame|recuerdame|recordar|recordatorio|temporizador|cuenta atras|alarma|pon(?:me)?\s+(?:un\s+)?(?:temporizador|aviso|alarma|recordatorio)|timer)\b\s*(?:de\s+|para\s+|que\s+)?"); int corta = ini.Length;
             t = t.Substring(corta); q = q.Substring(corta); var r = new Momento(); var fuera = new List<(int, int)>();
