@@ -97,10 +97,10 @@ namespace Exe
 
         // ---------- las pestañas ----------
         static void Rotulo(string t, int x, int y, int w = 300) => hoja.Controls.Add(VentanaHerr.Texto(t, x, y, w, 18, 9.5, Tema.TC(255), FontStyle.Bold));
-        static void Botones_((string id, string t)[] l, Func<string> cual, Action<string> pon, int x, int y, int w, int col, double tam = 8.5)
+        static void Botones_((string id, string t)[] l, Func<string> cual, Action<string> pon, int x, int y, int w, int col, double tam = 8.5, int paso = 32)
         {
             var bs = new List<(Button b, string id)>(); void Marca() { foreach (var (b, id) in bs) HBoton.Marcar(b, id == cual()); } int an = (w - (col - 1) * 6) / col;
-            for (int i = 0; i < l.Length; i++) { var (id, t) = l[i]; var b = HBoton.Nuevo(t, x + i % col * (an + 6), y + i / col * 32, an, 27, () => { pon(id); Marca(); }, tam > 8.5 && t.Length > 11 ? col > 6 ? 6.8 : 7.6 : tam); bs.Add((b, id)); hoja.Controls.Add(b); } Marca();
+            for (int i = 0; i < l.Length; i++) { var (id, t) = l[i]; var b = HBoton.Nuevo(t, x + i % col * (an + 6), y + i / col * paso, an, paso - 5, () => { pon(id); Marca(); }, tam > 8.5 && t.Length > 11 ? col > 6 ? t.Length > 15 ? 6.2 : 6.8 : 7.6 : tam); bs.Add((b, id)); hoja.Controls.Add(b); } Marca();
         }
         static void Barra(string t, int min, int max, Func<int> lee, Action<int> pon, int x, int y, int w, int desde = 210) { var d = new Deslizador { Text = t, Bx = desde, Minimo = min, Maximo = max, Location = new Point(x, y), Size = new Size(w, 36), BackColor = Tema.F, AccessibleName = t }; d.Poner(lee()); d.Cambia += (s, e) => pon(d.Valor); hoja.Controls.Add(d); }
         static string cual = "1";   // qué color se está cambiando
@@ -117,7 +117,7 @@ namespace Exe
             switch (pestana)
             {
                 case "estilos":
-                    Rotulo("Elige uno y retócalo en las otras pestañas", 4, 4, 500); var hs = LetraEstilo.Hechos; Botones_(hs.Select(h => (h.Nombre, h.Nombre)).ToArray(), () => Estilo.Nombre, n => PonerHecho(hs.First(h => h.Nombre == n)), 4, 28, W - 4, 7, 9);
+                    Rotulo("Elige uno y retócalo en las otras pestañas", 4, 4, 500); var hs = LetraEstilo.Hechos; Botones_(hs.Select(h => (h.Nombre, h.Nombre)).ToArray(), () => Estilo.Nombre, n => PonerHecho(hs.First(h => h.Nombre == n)), 4, 26, W - 4, 7, 9, 27);
                     Rotulo("Los tuyos", 4, 192); for (int i = 0; i < 3; i++)
                     {
                         int k = i, x = 4 + i * 243; var m = Mio(i); var u = HBoton.Nuevo("MÍO " + (i + 1) + (m == null ? " (vacío)" : ""), x, 214, 116, 30, () => { if (Mio(k) != null) PonerEstilo(Mio(k).Copia()); Pestana(); }, 8.5); hoja.Controls.Add(u); HBoton.Marcar(u, e.Nombre == "MÍO " + (i + 1), m == null); hoja.Controls.Add(HBoton.Nuevo("GUARDAR AQUÍ", x + 122, 214, 114, 30, () => { if (Mio(k) != null && seguro != k) { seguro = k; Aviso_("El MÍO " + (k + 1) + " ya tiene un estilo. Pulsa GUARDAR AQUÍ otra vez para cambiarlo por este."); return; } seguro = -1; GuardarMio(k); var g = Mio(k).Copia(); PonerEstilo(g); Pestana(); Aviso_("Guardado en MÍO " + (k + 1) + "."); }, 8));

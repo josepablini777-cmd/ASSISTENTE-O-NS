@@ -2,3 +2,8 @@ Ferrum c00l (ferrum-c00l.ttf)
 Es Ferrum, de Sora Sagano (Dot Colon): https://dotcolon.net/fonts/ferrum/
 Licencia: CC0 1.0 (dominio publico): https://creativecommons.org/publicdomain/zero/1.0/
 Pasada a .ttf y con tildes y otros signos anadidos para c00lgui.
+
+Las de los estilos inspirados en los videoclips de kennyoung (no son las mismas que usa: son fuentes libres que se parecen).
+Sin cambiar nada, de https://github.com/google/fonts ; sus licencias enteras, en la carpeta licencias.
+SIL Open Font License 1.1: Road Rage, Protest Revolution, VT323, Boogaloo, Caveat Brush
+Apache License 2.0: Just Another Hand, Special Elite
