@@ -168,6 +168,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Guardar:** los archivos del usuario, siempre con `App.Escribir` (escribe aparte y cambia al final: un corte de luz no los deja a medias).
 - **Abrir programas desde el panel:** pasa por `VentanaPanel.Arrancar` (en pruebas se cambia: no abre nada de verdad).
 - **`G.ImagenCubrir` guarda el fondo ya reducido.** Pintar la foto grande en cada cuadro costaba 4 veces más. `PruebaRapidez`: menos de 25 ms por cuadro.
+- **Token (26/12/2026, el usuario: «va muy lag»):** dibujaba miles de puntos en cada cuadro. Lo quieto se guarda ya hecho (`PintarQuieto`), y hay que tirarlo en `Entrar`: el panel se pinta una vez antes de tener las fotos. Con volumen 0 no se abren reproductores (`Sonidos.Archivo`). Prueba: `PruebaTokenAguante` (`EXE_TK` = r m s d). Fuera de la pantalla Windows no llama a `OnPaint`: para medir el dibujo, `d`.
 - **Al cambiar de skin con Ajustes o Descargas abiertos**, se rehacen en su sitio (`Rehacer`). Prueba: `PruebaRecolor`.
 - **Torrents en pruebas:** cada carpeta nueva con un aria2c.exe saca el aviso del cortafuegos de Windows en la pantalla (despertó al usuario). Usa SIEMPRE la misma carpeta ya permitida, y nada de lanzar pruebas que pidan permisos sin avisar.
 - **Defender:** el código 2 de `MpCmdRun` es «hay amenaza» y también «no he podido mirar»: decide `Escaner.Peligro(codigo, salida)`. No poder mirar nunca se dice como «limpio» ni como «peligroso».

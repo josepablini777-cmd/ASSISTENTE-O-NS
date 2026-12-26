@@ -26,6 +26,7 @@ namespace Exe
         {
             if (Mudo || string.IsNullOrEmpty(rel)) return;
             Ultimo = App.Ahora;
+            if (App.Aj.Volumen <= 0) return;   // no se va a oír: abrir un reproductor por sonido cuesta y era parte del lag
             try
             {
                 var ruta = App.Ruta(rel);

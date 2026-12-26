@@ -28,11 +28,13 @@ namespace Exe
         public override void Entrar()
         {
             fondo = Img(K.S("FondoImg")); logo = Img(K.S("Logo"));
+            foreach (var q in quietas) q.Dispose(); quietas.Clear();   // se pudo dibujar antes de tener las fotos: hay que repetirlo
         }
         public override void Salir()
         {
             if (fondo != null) { fondo.Dispose(); fondo = null; }
             if (logo != null) { logo.Dispose(); logo = null; }
+            foreach (var q in quietas) q.Dispose(); quietas.Clear();
             Sacudidor.Parar();
             tkCd = 1;
         }
@@ -206,7 +208,29 @@ namespace Exe
         }
 
         // ================= escena =================
-        public override void PintarEscena(Graphics g, int W, int H)
+        // Lo que no se mueve (ciudad, miles de puntos, panel, vinilo, barra) se dibuja una vez y se guarda ya hecho (26/12/2026: era lo que daba lag).
+        // Dos huecos: el panel y la pantalla completa se pintan a la vez a distinto tamaño.
+        readonly List<Bitmap> quietas = new List<Bitmap>();
+        void PintarQuieto(Graphics g, int W, int H)
+        {
+            float[] m; using (var t = g.Transform) m = t.Elements;
+            int bw = (int)Math.Ceiling(W * m[0]) + 1, bh = (int)Math.Ceiling(H * m[3]) + 1;
+            if (m[1] != 0 || m[2] != 0 || m[0] <= 0 || m[3] <= 0 || bw > 5000 || bh > 5000) { Quieto(g, W, H); return; }
+            string clave = W + "|" + H + "|" + m[0] + "|" + m[3];
+            var q = quietas.Find(x => (string)x.Tag == clave);
+            if (q == null)
+            {
+                q = new Bitmap(bw, bh, System.Drawing.Imaging.PixelFormat.Format32bppPArgb) { Tag = clave };
+                using (var gq = Graphics.FromImage(q)) { gq.ScaleTransform(m[0], m[3]); Quieto(gq, W, H); }
+                quietas.Insert(0, q);
+                while (quietas.Count > 2) { quietas[2].Dispose(); quietas.RemoveAt(2); }
+            }
+            var st = g.Save();
+            g.ResetTransform(); g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(q, new Rectangle((int)Math.Round(m[4]), (int)Math.Round(m[5]), bw, bh), 0, 0, bw, bh, GraphicsUnit.Pixel);
+            g.Restore(st);
+        }
+        void Quieto(Graphics g, int W, int H)
         {
             // la ciudad roja de la portada de "ALL THE TIME" (femtanyl), con puntos de imprenta
             g.Clear(C(12, 6, 8));
@@ -231,6 +255,11 @@ namespace Exe
             g.FillRectangle(Brushes.Black, 0, 0, W, 52);
             using (var b = new SolidBrush(C(230, 20, 40))) g.FillRectangle(b, 0, 49, W, 3);
             if (logo != null) g.DrawImage(logo, 300, 2, 78, 46);
+        }
+
+        public override void PintarEscena(Graphics g, int W, int H)
+        {
+            PintarQuieto(g, W, H);
 
             P.PintarActores(g);
             g.SmoothingMode = SmoothingMode.AntiAlias;
