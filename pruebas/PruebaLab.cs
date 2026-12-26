@@ -140,6 +140,15 @@ namespace Exe.Pruebas
             var l = Mezclador.Leer(); Dato("programas con sonido: " + l.Count); Ok(l.All(a => a.Vol >= 0 && a.Vol <= 100 && a.Nombre != ""), "los lee bien"); Cuentas.Dinero("20 dolares en euros"); await Esperar(() => Cuentas.Dinero("20 dolares en euros") != "", 15000); Ok(Cuentas.Dinero("20 dolares en euros")?.EndsWith("€") == true, "cambio de verdad: 20 $ = " + Cuentas.Dinero("20 dolares en euros") + " (" + Cuentas.FechaCambio + ")"); Dato("juego delante ahora: " + (Clips.NombreJuego == null ? "ninguno" : "sí"));
         }
 
+        // ---------- la primera vez: elegir skin y luego la guía ----------
+        static async Task W()
+        {
+            void Empezar() { PrimeraSkin.Vista = false; App.Aj.Guia = false; typeof(VentanaPanel).GetMethod("IniciarGuiaPrimeraVez", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(p, null); }
+            Empezar(); Ok(await Esperar(() => PrimeraSkin.Ventana != null, 8000) && !p.GuiaAbierta, "sale antes que la guía"); await Task.Delay(300); Foto(PrimeraSkin.Ventana, "w_elegir"); var fi = Todos(PrimeraSkin.Ventana).OfType<FichaVault>().ToList(); Ok(fi.Count == App.OrdenSkins.Count(n => !App.Archivadas.Contains(n)) && fi.All(x => x.TieneFoto), "todas con foto: " + fi.Count);
+            typeof(FichaVault).GetMethod("OnMouseDown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(fi.First(x => x.Skin == "SeaDrive"), new object[] { new MouseEventArgs(MouseButtons.Left, 1, 5, 5, 0) }); Ok(await Esperar(() => p.SkinNombre == "SeaDrive" && p.GuiaAbierta, 15000) && PrimeraSkin.Ventana == null, "se la pone y luego la guía"); var cg = typeof(VentanaPanel).GetMethod("CerrarGuia", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance); cg.Invoke(p, new object[cg.GetParameters().Length]); await Task.Delay(300);
+            Empezar(); await Esperar(() => PrimeraSkin.Ventana != null, 8000); await Task.Delay(200); Foto(PrimeraSkin.Ventana, "w_sea"); PrimeraSkin.Ventana.Hide(); Ok(await Esperar(() => p.GuiaAbierta, 8000) && p.SkinNombre == "SeaDrive", "cerrar la ventana: se queda la que hay y sale la guía"); cg.Invoke(p, new object[cg.GetParameters().Length]); await Task.Delay(300);
+            Empezar(); await Esperar(() => PrimeraSkin.Ventana != null, 8000); Clic(PrimeraSkin.Ventana, "SORPRÉNDEME"); Ok(await Esperar(() => p.SkinNombre != "SeaDrive" && p.GuiaAbierta, 20000), "sorpréndeme: " + p.SkinNombre); cg.Invoke(p, new object[cg.GetParameters().Length]);
+        }
         // ---------- enséñalo ----------
         static async Task S()
         {
@@ -156,7 +165,7 @@ namespace Exe.Pruebas
             File.WriteAllText("skin.txt", "c00lgui"); Listo.Abrir = (q, a) => abierto.Add((q + " " + a).Trim()); VentanaPanel.Arrancar = pi => abierto.Add(pi.FileName); Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Sentado = "nunca"; p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false);
             p.Shown += async (s, e) =>
             {
-                try { if (!Lab.Prueba) throw new Exception("falta EXE_LAB_DIR"); await Esperar(() => p.AvisoAbierto, 3000); p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); switch (Parte) { case "c": C(); break; case "b": await B(); break; case "p": await P(); break; case "a": await A(); break; case "h": await H(); break; case "e": await E(); break; case "n": await N(); break; case "v": await V(); break; case "r": await R(); break; case "x": await X(); break; case "l": await L(); break; case "k": await K(); break; case "s": await S(); break; } }
+                try { if (!Lab.Prueba) throw new Exception("falta EXE_LAB_DIR"); await Esperar(() => p.AvisoAbierto, 3000); p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); switch (Parte) { case "c": C(); break; case "b": await B(); break; case "p": await P(); break; case "a": await A(); break; case "h": await H(); break; case "e": await E(); break; case "n": await N(); break; case "v": await V(); break; case "r": await R(); break; case "x": await X(); break; case "l": await L(); break; case "k": await K(); break; case "s": await S(); break; case "w": await W(); break; } }
                 catch (Exception ex) { Ok(false, "excepción: " + ex); }
                 var er = Path.Combine(Tmp, "exe_errores.txt"); Ok(!File.Exists(er), "0 errores internos"); if (File.Exists(er)) Dato(File.ReadAllText(er)); Dato(fallos + " fallos"); try { Herramientas.CerrarTodo(); } catch { } Application.ExitThread();
             };

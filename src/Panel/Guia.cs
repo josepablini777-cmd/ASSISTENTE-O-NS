@@ -55,7 +55,7 @@ namespace Exe
             if (App.Aj.Guia) { guiaInicio.Stop(); return; }
             if (Ocupado || IntroActiva || Discutiendo || WindowState == FormWindowState.Minimized) { guiaCalma = 0; return; }
             guiaCalma++;
-            if (guiaCalma >= 6) { guiaInicio.Stop(); AbrirGuia(); }
+            if (guiaCalma >= 6) { guiaInicio.Stop(); if (PrimeraSkin.Vista) AbrirGuia(); else PrimeraSkin.Mostrar(() => { guiaCalma = 0; guiaInicio.Start(); }); }
         }
         void GuiaTick()
         {
