@@ -114,7 +114,7 @@ namespace Exe
         }
         static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
 
-        [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Formato { public ushort Tag, Canales; public uint Hz, BytesSeg; public ushort Bloque, Bits, Extra; }
+        [StructLayout(LayoutKind.Sequential, Pack = 2)] internal struct Formato { public ushort Tag, Canales; public uint Hz, BytesSeg; public ushort Bloque, Bits, Extra; }
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] internal class MMDeviceEnumerator { }
         [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         internal interface IMMDeviceEnumerator
@@ -130,7 +130,7 @@ namespace Exe
             [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
         }
         [ComImport, Guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IAudioClient
+        internal interface IAudioClient
         {
             [PreserveSig] int Initialize(int modo, uint marcas, long dur, long periodo, ref Formato f, IntPtr sesion);
             [PreserveSig] int GetBufferSize(out uint n);
@@ -146,7 +146,7 @@ namespace Exe
             [PreserveSig] int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object o);
         }
         [ComImport, Guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IAudioCaptureClient
+        internal interface IAudioCaptureClient
         {
             [PreserveSig] int GetBuffer(out IntPtr d, out uint n, out uint marcas, out ulong pos, out ulong qpc);
             [PreserveSig] int ReleaseBuffer(uint n);

@@ -15,7 +15,7 @@ namespace Exe
         static async Task<string> YtJs(string s) { try { var ta = YtV.Js(s); if (await Task.WhenAny(ta, Task.Delay(4000)) != ta) return ""; var r = await ta; return r == null ? "" : new JavaScriptSerializer().Deserialize<object>(r) as string ?? ""; } catch (Exception ex) { App.Log("Musica.YtJs", ex); return ""; } }
         static async Task<bool> Hasta(Func<bool> c, int ms) { int t = App.Ahora; while (!c()) { if (unchecked(App.Ahora - t) > ms) return false; await Task.Delay(150); } return true; }
 
-        public static void Pausa() { if (sonando) PlayPausa(); else if (ytSuena) { PausarYt(); DevolverSkin(); RepintarYt(); } }
+        public static void Pausa() { if (Radio.Suena) Radio.Parar(); if (sonando) PlayPausa(); else if (ytSuena) { PausarYt(); DevolverSkin(); RepintarYt(); } }
         public static async Task<bool> Seguir()
         {
             if (Sonando) return true;

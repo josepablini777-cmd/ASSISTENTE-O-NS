@@ -62,7 +62,7 @@ namespace Exe
         public bool CalGrados = true; public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public bool LetEstribillo = false; public string TecLetra = "Ctrl+Alt+L"; public string TecKaraoke = "Ctrl+Alt+K"; public int SilencioNoche = 0; public bool LetUsada = false;   // LetUsada: las teclas de la letra no se cogen hasta que la usa alguna vez
 
         // lo del 27/12/2026 (Vista.cs y sus herramientas). FpsActivo, apagado de serie; FpsSitio = ai / ad / bi / bd; FpsQue = solo / mas / todo
-        public bool FpsActivo = false; public bool FpsPedido = false; public string FpsSitio = "ai"; public string FpsQue = "mas"; public string FpsTam = "2"; public string TecFps = "";
+        public bool FpsActivo = false; public bool FpsPedido = false; public string FpsSitio = "ai"; public string FpsQue = "mas"; public string FpsTam = "2"; public string TecFps = ""; public int RadVol = 60;
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
         static IEnumerable<System.Reflection.FieldInfo> Campos => typeof(Ajustes).GetFields().Where(f => !f.IsStatic);

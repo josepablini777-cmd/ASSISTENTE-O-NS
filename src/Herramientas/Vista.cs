@@ -43,7 +43,7 @@ namespace Exe
         public void Cerrar() { if (F != null && !F.IsDisposed) { saliendo = true; try { F.Close(); F.Dispose(); } catch { } } F = null; Z = null; }
         public void Di(string t, bool malo = false) { aviso = t; mal = malo; quita = App.Ahora + 12000; F?.Invalidate(); }
         /// lo de los botones que tarda: si falla, se dice abajo
-        public async void Hacer(Func<Task> a) { try { await a(); } catch (OperationCanceledException) { Di("Cancelado."); } catch (Exception ex) { Di("No he podido: " + Web.Explicar(ex), true); App.Log(Titulo, ex); } }
+        public async void Hacer(Func<Task> a) { try { await a(); } catch (OperationCanceledException) { Di("Cancelado."); } catch (Exception ex) { Di("No he podido: " + Web.Explicar(ex), true); if (!(ex is Web.Error)) App.Log(Titulo, ex); } }
         public static void Abrir(string u) { UltimoAbierto = u; if (Lab.Prueba) return; if (!u.StartsWith("https://") && !Directory.Exists(u) && !File.Exists(u) && !u.StartsWith("steam://")) return; try { Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch (Exception ex) { App.Log("abrir", ex); } }
         public void Copiar(string t, string dicho = "Copiado.") { if (Lab.Prueba) { UltimoAbierto = "copiado:" + t; Di(dicho); return; } try { Clipboard.SetText(t); Di(dicho); } catch (Exception ex) { App.Log("portapapeles", ex); Di("Windows no me deja copiar ahora. Prueba otra vez.", true); } }
         /// el primer clic pregunta y el segundo lo hace. El botón mira Pregunta(que) para poner «¿SEGURO?»
@@ -69,6 +69,8 @@ namespace Exe
         // ---------- piezas (a tamaño base) ----------
         public T Mete<T>(T c) where T : Control { Z.Controls.Add(c); return c; }
         public Label T(string t, int x, int y, int w, int h, double tam, Color c, bool negrita = false) => Mete(VentanaHerr.Texto(t, x, y, w, h, tam, c, negrita ? FontStyle.Bold : FontStyle.Regular));
+        /// un párrafo del alto que haga falta. Devuelve la y de lo siguiente
+        public int Parrafo(string t, int x, int y, int w, double tam, Color c, bool negrita = false, int hueco = 6) { int h; using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b)) { var f = G.Fnt("Arial", tam, negrita ? FontStyle.Bold : FontStyle.Regular); h = (int)Math.Ceiling(g.MeasureString(t, f, (int)((w - 8) * App.K)).Height / App.K) + 3; } T(t, x, y, w, h, tam, c, negrita); return y + h + hueco; }
         public Button B(string t, int x, int y, int w, int h, Action a, double tam = 9, bool si = false, bool gris = false) { var b = HBoton.Nuevo(t, x, y, w, h, a, tam); if (si || gris) HBoton.Marcar(b, si, gris); return Mete(b); }
         public TextBox Caja(string nombre, string texto, string pista, int x, int y, int w, int max, Action<string> cambia, Action<string> intro = null)
         {
@@ -103,7 +105,7 @@ namespace Exe
     public static class Web
     {
         public class Error : Exception { public int Codigo; public Error(int c, string t) : base(t) { Codigo = c; } }
-        static readonly HttpClient http = Nuevo(); static HttpClient Nuevo() { System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var h = new HttpClient(new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate }) { Timeout = TimeSpan.FromSeconds(100) }; h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "c00lgui/" + EstaVersion.Num); return h; }
+        static readonly HttpClient http = Nuevo(); static HttpClient Nuevo() { System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12; var h = new HttpClient(new HttpClientHandler { MaxConnectionsPerServer = 8, AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate }) { Timeout = TimeSpan.FromSeconds(100) }; h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "c00lgui/" + EstaVersion.Num); return h; }
         /// en pruebas: contesta en lugar de internet (null = que pregunte de verdad). Si lanza, es como si fallara la red
         public static Func<string, string, string> Falso;
         public static JavaScriptSerializer Js => new JavaScriptSerializer { MaxJsonLength = 60000000, RecursionLimit = 200 };
@@ -138,7 +140,7 @@ namespace Exe
         }
         static async Task<Image> Traer(string url)
         {
-            Image r = null; try { var b = await Bytes(url, null, 6 << 20, 20).ConfigureAwait(false); r = await Task.Run(() => Leer(b)).ConfigureAwait(false); } catch { }
+            Image r = null; try { var b = url.StartsWith("https:") ? await Bytes(url, null, 6 << 20, 20).ConfigureAwait(false) : File.ReadAllBytes(url); r = await Task.Run(() => Leer(b)).ConfigureAwait(false); } catch { }
             lock (fotos) { llegando.Remove(url); if (r == null) malas.Add(url); else { if (fotos.Count >= 200) fotos.Clear(); fotos[url] = r; } } return r;   // las de antes las suelta el recolector: puede haber un Lienzo pintándolas
         }
         /// JPG, PNG, WebP…: las lee Windows. Se achican a 480 de ancho como mucho

@@ -89,7 +89,7 @@ namespace Exe
         }
 
         // ---------- API pública ----------
-        public static bool Sonando => sonando || ytSuena;   // ¿está sonando música tuya o YouTube Music? (las skins callan la suya)
+        public static bool Sonando => sonando || ytSuena || Radio.Suena; public static bool SonandoLoTuyo => sonando || ytSuena;   // ¿está sonando música tuya o YouTube Music? (las skins callan la suya)
         internal static Form Ventana => v;
         internal static Ajustes Aj => App.Aj;
         static int Ahora => App.Ahora;
