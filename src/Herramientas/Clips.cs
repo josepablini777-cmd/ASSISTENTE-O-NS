@@ -159,7 +159,13 @@ namespace Exe
             GetWindowText(h, sb, 260); var titulo = sb.ToString().Trim(); var t = Cliente(h);
             bool conocido = CarpetaJuegos.IsMatch(ruta) || nom.StartsWith("RobloxPlayer", StringComparison.OrdinalIgnoreCase) || (nom.StartsWith("java", StringComparison.OrdinalIgnoreCase) || nom.StartsWith("Minecraft", StringComparison.OrdinalIgnoreCase)) && titulo.StartsWith("Minecraft") && !titulo.Contains("Launcher");
             if (t.Width < 640 || t.Height < 400 || !completa && !conocido) return null;
-            return new Objetivo { Hwnd = h, Tam = t, Pid = pid, Nombre = Limpio(titulo.Length > 1 ? titulo : nom) };
+            return new Objetivo { Hwnd = h, Tam = t, Pid = pid, Nombre = Limpio(SinMarcador(titulo) is var tl && tl.Length > 1 ? tl : nom) };
+        }
+        /// hay juegos y emuladores que ponen los FPS en el título de la ventana («Juego | 48 fps 20.8 ms/frame»): cambia sin parar y cada cambio parecía otro juego
+        public static string SinMarcador(string t)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(t ?? "", @"(\bfps\s*[:=]\s*\d|\d+([.,]\d+)?\s*(fps|ms)\b)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return m.Success ? t.Substring(0, m.Index).TrimEnd(' ', '|', '-', '–', '—', ':', '(', '[', '@', '·', ',', '/') : (t ?? "");
         }
         public static string Limpio(string s)
         {
