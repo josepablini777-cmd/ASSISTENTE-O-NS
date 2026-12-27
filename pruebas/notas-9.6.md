@@ -25,7 +25,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_jugadores_seadrive.jpg" width="406" alt="los jugadores conectados"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_tab_seadrive.jpg" width="406" alt="la lista del tabulador"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_terminal_seadrive.jpg" width="406" alt="la terminal del servidor"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_terminal_seadrive.jpg" width="406" alt="la terminal del servidor"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_diversion_seadrive.jpg" width="406" alt="la página de diversión"></p>
 
 - Eliges la versión, le pones nombre y lo enciendes. Está en tu PC: sin colas y sin esperas.
 - **Mods, plugins y packs** con un clic, desde Modrinth.
@@ -33,6 +33,9 @@
 - **Jugadores**: quién está dentro, su cara, su vida y dónde anda. Puedes darle cosas, curarle, hacerle admin o echarle.
 - **Terminal** en colores: escribe «dia» y te sugiere la orden.
 - **El cartel del tabulador**, a tu gusto: 6 diseños, colores y degradados, y lo ves mientras lo cambias. También el icono, el mensaje de la lista y la bienvenida.
+- **Diversión**: regalo sorpresa, cuenta atrás en grande, marcador de muertes, límite del mundo, kit para los nuevos y botones con tus propias órdenes.
+- **Récords**: quién ha jugado más, muerto más o picado más diamantes.
+- **Lo más útil, con un clic**: /home y /tpa, picar la veta entera, que entren con otra versión…
 - **Reglas del juego** con interruptores, y puede apagarse solo si no queda nadie.
 - Copias del mundo, para volver atrás si algo sale mal.
 
@@ -58,6 +61,13 @@
 - **¿Cuándo sale?** Sigue tus animes y te avisa cuando sale el capítulo.
 - **¿De qué anime es?** Suelta una captura y te dice el anime, el capítulo y el minuto.
 - **Test de velocidad**: cuánto va tu internet y para qué te da.
+
+### 🎤 Letra flotante
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_letra_estilos_seadrive.jpg" width="406" alt="los estilos de letra por categorías"></p>
+
+- Los estilos, **por categorías**: YonKaGor, kennyoung, juegos, bonitas, de noche… y ves cómo es cada uno antes de ponerlo.
+- **5 nuevos**: Minecraft, Arcade, Lo-fi, Nieve y Fuego.
 
 ### 🎬 El editor
 

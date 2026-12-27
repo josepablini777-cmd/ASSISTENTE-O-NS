@@ -96,7 +96,7 @@ namespace Exe
         public void Preguntar(string n) { if (Estado != "encendido" || !SabeDatos || !NombreBien(n) || !Dentro.Contains(n)) return; sondeado = n; sondeo = unchecked(App.Ahora + 3000) | 1; toca = 0; foreach (var k in new[] { "Health", "foodLevel", "XpLevel", "playerGameType", "Pos", "Dimension" }) Manda("data get entity " + n + " " + k); }
         void HaEntrado(string n)
         {
-            var u = Jugador(n).Uuid; Fichas[n] = new McJugador { Nombre = n, Uuid = u, Desde = App.Ahora }; vacio = 0; Apunta("entra", n + " ha entrado"); if (F.Bienvenida.Trim() == "" || McWeb.Comparar(F.Mc, "1.7.2") < 0) return;
+            var u = Jugador(n).Uuid; Fichas[n] = new McJugador { Nombre = n, Uuid = u, Desde = App.Ahora }; vacio = 0; Apunta("entra", n + " ha entrado"); if (u != "" && (!F.Nombres.TryGetValue(u, out var ya) || ya != n)) { F.Nombres[u] = n; Guardar(); } KitNuevo(n); if (F.AvisaEntra) Minecraft.HaEntradoAlguien(this, n); if (F.Bienvenida.Trim() == "" || McWeb.Comparar(F.Mc, "1.7.2") < 0) return;
             var t = "tellraw " + n + " " + Js.Serialize(new Dictionary<string, object> { ["text"] = McTexto.Parrafos(F.Bienvenida.Replace("{nombre}", n)) }); Task.Delay(Prueba ? 100 : 1500).ContinueWith(_ => Ui(() => { if (Dentro.Contains(n)) Manda(t); }));
         }
         void HaSalido(string n) { Apunta("sale", n + " se ha ido"); if (Dentro.Count == 0) vacio = App.Ahora | 1; }

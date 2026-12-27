@@ -74,7 +74,7 @@ namespace Exe
                 saliendo = false; pests.Clear(); var f = VentanaHerr.Nueva("Letra flotante", LW, LH, Pinta, () => saliendo);
                 bOn = HBoton.Nuevo("", 16, 58, 174, 32, () => Poner(!App.Aj.LetActivo), 9.5); f.Controls.Add(bOn); f.Controls.Add(HBoton.Nuevo("ABRIR LA MÚSICA", 196, 58, 134, 32, Musica.Mostrar, 8.5)); f.Controls.Add(HBoton.Nuevo("LETRA ENTERA", 336, 58, 118, 32, MostrarEntera, 8.5)); bPortada = HBoton.Nuevo("COLORES: PORTADA", 460, 58, 162, 32, () => { PonerPortada(!ConPortada); Refrescar(); if (pestana == "colores") Pestana(); }, 8.5); f.Controls.Add(bPortada); f.Controls.Add(HBoton.Nuevo("SORPRÉNDEME", 628, 58, 116, 32, () => { PonerEstilo(LetraEstilo.Sorpresa()); Pestana(); }, 8.5));
                 vistaPrevia = new Vista { Location = new Point(16, 100), Size = new Size(LW - 32, 146) }; f.Controls.Add(vistaPrevia); int x = 16;
-                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "FUENTE"), ("colores", "COLORES"), ("aparecer", "APARECER"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO"), ("cancion", "CANCIÓN") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 100, 28, () => { pestana = i; Pestana(); }, 8); pests.Add((b, id)); f.Controls.Add(b); x += 104; }
+                foreach (var (id, t) in new[] { ("estilos", "ESTILOS"), ("letra", "FUENTE"), ("colores", "COLORES"), ("aparecer", "APARECER"), ("efectos", "EFECTOS"), ("sitio", "TAMAÑO"), ("cancion", "CANCIÓN") }) { var i = id; var b = HBoton.Nuevo(t, x, 256, 100, 28, () => { familia = ""; pestana = i; Pestana(); }, 8); pests.Add((b, id)); f.Controls.Add(b); x += 104; }
                 hoja = new System.Windows.Forms.Panel { Location = new Point(12, PY), Size = new Size(LW - 24, PH), BackColor = Tema.F }; G.DobleBuffer(hoja); f.Controls.Add(hoja);
                 f.Disposed += (s, e) => { if (Ventana == f) { Ventana = null; vistaPrevia = null; hoja = null; } }; f.VisibleChanged += (s, e) => { if (!f.Visible) Mover(false); }; Ventana = f; VentanaHerr.Colocar(f); Pestana();
             }
@@ -110,15 +110,15 @@ namespace Exe
             ("b", "BORDE", e => e.ColBorde, (e, c) => { e.ColBorde = c; if (e.Borde == 0) e.Borde = 40; }), ("r", "BRILLO", e => e.ColBrillo == "" ? e.Color1 : e.ColBrillo, (e, c) => { e.ColBrillo = c; if (e.Brillo == 0) e.Brillo = 50; }), ("f", "FONDO", e => e.ColFondo, (e, c) => { e.ColFondo = c; if (e.Fondo == "nada") e.Fondo = "pastilla"; }),
         };
         static readonly string[] Muestras = { "FFFFFF", "C8C8D2", "787882", "000000", "FF3C3C", "FF7828", "FFB41E", "FFF03C", "B4FF3C", "3CDC50", "28DCB4", "78FFFF", "28B4FF", "3C64FF", "8C50FF", "C83CFF", "FF28C8", "FF8CC8", "8C1E1E", "8C5A28", "D2AA46", "1E6432", "14508C", "28145A" };
-        public static void IrA(string p) { pestana = p; Pestana(); }
+        public static void IrA(string p) { familia = ""; pestana = p; Pestana(); }
         static void Pestana()
         {
             if (hoja == null || hoja.IsDisposed) return; var e = Estilo; hoja.SuspendLayout(); foreach (Control c in hoja.Controls.Cast<Control>().ToArray()) { hoja.Controls.Remove(c); c.Dispose(); } if (fuentesLista != null) { foreach (var x in fuentesLista) x?.Dispose(); fuentesLista = null; } bMover = null; foreach (var (b, id) in pests) HBoton.Marcar(b, id == pestana); const int W = LW - 32;
             switch (pestana)
             {
                 case "estilos":
-                    Rotulo("Elige uno y retócalo en las otras pestañas", 4, 4, 500); var hs = LetraEstilo.Hechos; Botones_(hs.Select(h => (h.Nombre, h.Nombre)).ToArray(), () => Estilo.Nombre, n => PonerHecho(hs.First(h => h.Nombre == n)), 4, 26, W - 4, 7, 9, 27);
-                    Rotulo("Los tuyos", 4, 192); for (int i = 0; i < 3; i++)
+                    PestanaEstilos(W);
+                    Rotulo("Los tuyos", 4, 194); for (int i = 0; i < 3; i++)
                     {
                         int k = i, x = 4 + i * 243; var m = Mio(i); var u = HBoton.Nuevo("MÍO " + (i + 1) + (m == null ? " (vacío)" : ""), x, 214, 116, 30, () => { if (Mio(k) != null) PonerEstilo(Mio(k).Copia()); Pestana(); }, 8.5); hoja.Controls.Add(u); HBoton.Marcar(u, e.Nombre == "MÍO " + (i + 1), m == null); hoja.Controls.Add(HBoton.Nuevo("GUARDAR AQUÍ", x + 122, 214, 114, 30, () => { if (Mio(k) != null && seguro != k) { seguro = k; Aviso_("El MÍO " + (k + 1) + " ya tiene un estilo. Pulsa GUARDAR AQUÍ otra vez para cambiarlo por este."); return; } seguro = -1; GuardarMio(k); var g = Mio(k).Copia(); PonerEstilo(g); Pestana(); Aviso_("Guardado en MÍO " + (k + 1) + "."); }, 8));
                     }

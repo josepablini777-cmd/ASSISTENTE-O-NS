@@ -120,7 +120,7 @@ namespace Exe.Pruebas
             t.Tick += async (o, e) =>
             {
                 if (ya) return; var c = Todos(p).OfType<Button>().FirstOrDefault(b => b.Text.StartsWith("CONTINUAR") && b.Visible); if (c != null) { typeof(Control).GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); return; } if (p.Ocupado || p.IntroActiva) return; ya = true; t.Stop();
-                try { await (Parte == "a" ? A() : Parte == "s" ? S() : Parte == "i" ? I() : Parte == "g" ? G_() : Parte == "j" ? J() : Parte == "m" ? M() : Parte == "k" ? K() : Parte == "t" ? T_() : Parte == "u" ? U() : Parte == "w" ? W() : V()); } catch (Exception ex) { Ok(false, "se ha roto: " + ex); }
+                try { await (Parte == "a" ? A() : Parte == "s" ? S() : Parte == "i" ? I() : Parte == "g" ? G_() : Parte == "j" ? J() : Parte == "m" ? M() : Parte == "k" ? K() : Parte == "t" ? T_() : Parte == "u" ? U() : Parte == "w" ? W() : Parte == "x" ? X() : Parte == "y" ? Y() : Parte == "z" ? Z_() : V()); } catch (Exception ex) { Ok(false, "se ha roto: " + ex); }
                 Ok(!File.Exists(err), "sin errores internos" + (File.Exists(err) ? "\n" + File.ReadAllText(err) : "")); L("FALLOS: " + fallos); try { Minecraft.CerrarTodo(); McServidor.CerrarTodo(); } catch { } p.Hide(); Application.ExitThread();
             };
             t.Start(); Application.Run(p); Environment.Exit(fallos);

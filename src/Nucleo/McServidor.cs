@@ -33,7 +33,7 @@ namespace Exe
     public class McFicha
     {
         public string Id = "", Nombre = "", Tipo = "vanilla", Mc = "", Cargador = "", Creado = "", Modo = "survival", Dificultad = "normal", Semilla = "", Mensaje = "", Comparte = "yo", Playit = "", Pack = "", PackEnlace = "", PackVersion = "", Usado = "";
-        public string Bienvenida = "", TabArriba = "", TabAbajo = ""; public bool TabPing, TabAdmins = true; public Dictionary<string, bool> Reglas = new Dictionary<string, bool>();   // TAB = lo que se ve al pulsar el tabulador
+        public string Bienvenida = "", TabArriba = "", TabAbajo = ""; public bool TabPing, TabAdmins = true; public Dictionary<string, bool> Reglas = new Dictionary<string, bool>(); public string Kit = "", Marcador = "", Anuncios = ""; public int CadaAnuncio, CopiaCada, Borde; public bool VidasTab, AvisaEntra; public List<McBoton> Botones = new List<McBoton>(); public List<string> KitDados = new List<string>(); public Dictionary<string, string> Nombres = new Dictionary<string, string>();   // TAB = lo que se ve al pulsar el tabulador
         public int Ram = 4096, Java = 21, Gente = 10, Ver = 10, ApagaSolo; public bool Pvp = true, SoloInvitados, Eula, CopiaSola = true, Volar, Hardcore, Comandos;
         public List<string> Arranca = new List<string>(), Extra = new List<string>(), Invitados = new List<string>(), Admins = new List<string>(), Echar = new List<string>(), Quitar = new List<string>(); public List<McMod> Mods = new List<McMod>();
         [ScriptIgnore] public bool Paper => Tipo == "paper"; [ScriptIgnore] public bool ConMods => Tipo == "fabric" || Tipo == "forge" || Tipo == "neoforge";
@@ -236,7 +236,7 @@ namespace Exe
             catch (Exception ex) { Haciendo = ""; Estado = "apagado"; proc = null; if (!(ex is OperationCanceledException)) { Error = "No he podido encenderlo: " + Red.Explicar(ex); App.Log("minecraft encender", ex); } Avisa(this); }
         }
         static System.Windows.Forms.Timer despierto;
-        static void Vigila() { if (despierto != null) return; despierto = new System.Windows.Forms.Timer { Interval = 45000 }; despierto.Tick += (s, e) => { if (Todos.Any(x => x.Vivo)) { SetThreadExecutionState(1); foreach (var x in Todos.ToList()) x.MiraVacio(App.Ahora); } else { despierto.Dispose(); despierto = null; } }; despierto.Start(); }   // con el servidor en marcha, el PC no se duerme
+        static void Vigila() { if (despierto != null) return; despierto = new System.Windows.Forms.Timer { Interval = 45000 }; despierto.Tick += (s, e) => { if (Todos.Any(x => x.Vivo)) { SetThreadExecutionState(1); foreach (var x in Todos.ToList()) { if (!x.MiraVacio(App.Ahora)) x.MiraRato(App.Ahora); } } else { despierto.Dispose(); despierto = null; } }; despierto.Start(); }   // con el servidor en marcha, el PC no se duerme
 
         // ---------- lo que dice la consola ----------
         static readonly Regex Hecho = new Regex(@"\]: Done \([\d.,]+ ?s\)!"), Entra = new Regex(@"\]: (\w{1,16})(?: \(formerly known as \w+\))? joined the game$"), Sale = new Regex(@"\]: (\w{1,16}) left the game$"), Guarda = new Regex(@"\]: (?:Saved the game|Saved the world|\[?.*Saved the game\]?)$");
@@ -253,7 +253,7 @@ namespace Exe
         {
             foreach (var n in F.Quitar) Manda("whitelist remove " + n); foreach (var n in F.Echar) Manda("deop " + n); foreach (var n in F.Invitados) Manda("whitelist add " + n); foreach (var n in F.Admins) Manda("op " + n); if (F.Quitar.Count + F.Echar.Count > 0) { F.Quitar.Clear(); F.Echar.Clear(); Guardar(); }
             if (McWeb.Comparar(F.Mc, "1.21.9") >= 0) Manda("gamerule pvp " + Si(F.Pvp));   // desde aquí ya no se elige en server.properties
-            foreach (var r in F.Reglas.Keys.Where(k => Reglas.Any(q => q.id == k && McWeb.Comparar(F.Mc, q.desde) >= 0)).ToList()) Manda(OrdenRegla(r)); vacio = App.Ahora | 1; Apunta("aviso", "Servidor encendido"); Minecraft.YaEsta(this);
+            foreach (var r in F.Reglas.Keys.Where(k => Reglas.Any(q => q.id == k && McWeb.Comparar(F.Mc, q.desde) >= 0)).ToList()) Manda(OrdenRegla(r)); vacio = App.Ahora | 1; Apunta("aviso", "Servidor encendido"); AlEncenderExtras(); Minecraft.YaEsta(this);
         }
         /// una orden a la consola del servidor
         public bool Manda(string orden)
@@ -300,9 +300,9 @@ namespace Exe
         // ================= copias del mundo =================
         string[] Mundos() => new[] { "world", "world_nether", "world_the_end" }.Where(n => Directory.Exists(Path.Combine(Juego, n))).ToArray();
         public List<string> LasCopias() => Directory.Exists(Copias) ? Directory.GetFiles(Copias, "*.zip").OrderByDescending(File.GetLastWriteTime).ToList() : new List<string>();
-        public async Task<string> Copiar(bool sola)
+        public async Task<string> Copiar(bool sola, string marca = "sola ")
         {
-            if (Haciendo != "") throw new Exception("espera a que acabe lo de antes."); var ms = Mundos(); if (ms.Length == 0) throw new Exception("todavía no hay mundo: enciéndelo una vez."); Dice("Guardando una copia del mundo…"); bool quieto = false; var nom = (sola ? "sola " : "") + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss"); var r = Path.Combine(Copias, nom + ".zip"); for (int k = 2; File.Exists(r); k++) r = Path.Combine(Copias, nom + " (" + k + ").zip");
+            if (Haciendo != "") throw new Exception("espera a que acabe lo de antes."); var ms = Mundos(); if (ms.Length == 0) throw new Exception("todavía no hay mundo: enciéndelo una vez."); Dice("Guardando una copia del mundo…"); bool quieto = false; var nom = (sola ? marca : "") + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss"); var r = Path.Combine(Copias, nom + ".zip"); for (int k = 2; File.Exists(r); k++) r = Path.Combine(Copias, nom + " (" + k + ").zip");
             try
             {
                 if (Estado == "encendido") { quieto = true; Manda("save-off"); guardado = new TaskCompletionSource<bool>(); Manda(McWeb.Comparar(F.Mc, "1.13") >= 0 ? "save-all flush" : "save-all"); await Task.WhenAny(guardado.Task, Task.Delay(30000)); guardado = null; }
@@ -310,7 +310,7 @@ namespace Exe
                 {
                     var fs = ms.SelectMany(n => Directory.GetFiles(Path.Combine(Juego, n), "*", SearchOption.AllDirectories)).Where(f => Path.GetFileName(f) != "session.lock").ToList(); long tam = fs.Sum(f => new FileInfo(f).Length); McWeb.Cabe(Copias, sola ? tam + (4L << 30) : tam); Directory.CreateDirectory(Copias);
                     using (var o = new FileStream(r + ".part", FileMode.Create)) using (var z = new ZipArchive(o, ZipArchiveMode.Create)) foreach (var f in fs) { var e = z.CreateEntry(f.Substring(Juego.Length + 1).Replace('\\', '/'), CompressionLevel.Fastest); try { e.LastWriteTime = File.GetLastWriteTime(f); } catch { } using (var i = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var s = e.Open()) i.CopyTo(s); }
-                    File.Move(r + ".part", r); foreach (var v in LasCopias().Where(x => Path.GetFileName(x).StartsWith("sola ")).Skip(5)) try { File.Delete(v); } catch { }   // de las que hace solo, las 5 últimas; las tuyas no se borran nunca
+                    File.Move(r + ".part", r); foreach (var v in LasCopias().Where(x => Path.GetFileName(x).StartsWith(marca)).Skip(sola ? 5 : int.MaxValue)) try { File.Delete(v); } catch { }   // de las que hace solo, las 5 últimas; las tuyas no se borran nunca
                 });
                 return r;
             }

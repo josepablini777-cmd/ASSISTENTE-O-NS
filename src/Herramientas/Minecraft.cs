@@ -64,7 +64,7 @@ namespace Exe
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null;
         }
         static bool SeVe => Ventana != null && !Ventana.IsDisposed && Ventana.Visible;
-        public static void Ir(string v, McServidor s = null, string p = "inicio") { YaGuarda(); vista = v; Este = v == "servidor" ? s ?? Este : null; pest = p; aviso = ""; mal = false; hallados = null; buscado = ""; seguro = ""; Construir(); if (v == "servidor" && p == "mods" || v == "packs") _ = Buscar(""); if (v == "nuevo" && versiones == null) _ = Versiones(); }
+        public static void Ir(string v, McServidor s = null, string p = "inicio") { YaGuarda(); vista = v; Este = v == "servidor" ? s ?? Este : null; pest = p; aviso = ""; mal = false; hallados = null; buscado = ""; seguro = ""; buscando = v == "servidor" && p == "mods" || v == "packs"; Construir(); if (v == "servidor" && p == "mods" || v == "packs") _ = Buscar(""); if (v == "nuevo" && versiones == null) _ = Versiones(); }
         static void Di(string t, bool malo = false) { aviso = t; mal = malo; Ventana?.Invalidate(); }
         /// lo de los botones que tarda: si falla, se dice abajo
         static async void Hacer(Func<Task> a) { try { await a(); } catch (OperationCanceledException) { Di("Cancelado."); } catch (Exception ex) { Di("No he podido: " + Red.Explicar(ex), true); if (!(ex is McWeb.SinSitio)) App.Log("minecraft", ex); } }
@@ -86,7 +86,7 @@ namespace Exe
                 using (var b = new SolidBrush(h != "" ? Ambar : aviso != "" && mal ? Rojo : aviso != "" ? Verde : Gris)) g.DrawString(t, fp, b, new RectangleF(16, PH - 26, PW - 32, 18), sf);
             }
         }
-        static string Clave() => vista != "servidor" || Este == null ? vista + string.Join(",", McServidor.Todos.Select(s => s.F.Id + s.Estado + s.Dentro.Count)) : pest == "inicio" ? Este.Estado + Este.Error + Este.Puerto + (Este.Haciendo != "") : pest == "gente" ? Este.Estado + string.Join(",", Este.Dentro) + "|" + string.Join(",", Este.F.Invitados) + "|" + string.Join(",", Este.F.Admins) + Este.F.SoloInvitados : pest + Este.Estado + (Este.Haciendo != "");
+        static string Clave() => vista != "servidor" || Este == null ? vista + string.Join(",", McServidor.Todos.Select(s => s.F.Id + s.Estado + s.Dentro.Count)) : pest == "inicio" ? Este.Estado + Este.Error + Este.Puerto + (Este.Haciendo != "") : pest == "diver" ? Este.Estado + string.Join(",", Este.Dentro) : pest == "gente" ? Este.Estado + string.Join(",", Este.Dentro) + "|" + string.Join(",", Este.F.Invitados) + "|" + string.Join(",", Este.F.Admins) + Este.F.SoloInvitados : pest + Este.Estado + (Este.Haciendo != "");
         static void Al_(McServidor s) { if (Ventana == null || Ventana.IsDisposed) return; if (vista == "nuevo" || vista == "packs") return; if (Clave() != clave) Construir(); else Ventana.Invalidate(new Rectangle(0, G.Z(PH - 32), Ventana.Width, G.Z(32))); if (vista == "servidor" && s == Este) { if (pest == "consola") Consola_(); else if (pest == "inicio") Repinta(); } }
 
         static void Mete(Control c) => ((Control)carta ?? zona).Controls.Add(c);

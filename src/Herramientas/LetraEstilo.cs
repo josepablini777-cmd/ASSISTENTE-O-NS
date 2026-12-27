@@ -92,8 +92,15 @@ namespace Exe
             E("SEE YOU!", "Boogaloo|Comic Sans MS", e => { e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFF58C"; e.Sin = "FFFFFF"; e.Otras = "FFFFFF"; e.ColBorde = "3C5AE6"; e.Borde = 60; e.Sombra = 50; e.Karaoke = "saltito"; e.Entrada = "zoom"; e.Mueve = "flotar"; e.Lineas = 2; e.Tam = 135; }),
             E("I USED TO", "Caveat Brush|Segoe Print", e => { e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFD264"; e.Otras = "FFF0D2"; e.ColBorde = "281414"; e.Borde = 75; e.Sombra = 20; e.Entrada = "aparecer"; e.Lineas = 2; e.Tam = 130; }),
             E("BULLET", "Special Elite|Rockwell", e => { e.Negrita = false; e.Mayus = true; e.Modo = "fijo"; e.Color1 = "FFFFFF"; e.Sin = "FFFFFF"; e.Otras = "28F0A0"; e.ColBorde = "FF1450"; e.Borde = 30; e.Sombra = 70; e.Mueve = "glitch"; e.Fuerza = 60; e.Entrada = "nada"; e.Lineas = 2; e.Tam = 115; }),
+            // 27/12/2026: para llenar las categorías (LetraFamilias.cs)
+            E("MINECRAFT", "VT323|Consolas", e => { e.Negrita = false; e.Modo = "fijo"; e.Color1 = "FFFF3C"; e.Sin = "FFFFFF"; e.Otras = "BEBEBE"; e.ColBorde = "3C3C00"; e.Borde = 35; e.Sombra = 100; e.Mueve = "latido"; e.Fuerza = 60; e.Karaoke = "relleno"; e.Entrada = "nada"; e.Lineas = 2; e.Tam = 155; }),
+            E("ARCADE", "VT323|Consolas", e => { e.Negrita = false; e.Mayus = true; e.Modo = "abajo"; e.Color1 = "FFF05A"; e.Color2 = "FF3C78"; e.Sin = "50DCFF"; e.Otras = "50DCFF"; e.ColBorde = "14143C"; e.Borde = 60; e.Brillo = 35; e.ColBrillo = "FF3C78"; e.Karaoke = "saltito"; e.Entrada = "maquina"; e.Particulas = "estrellas"; e.Lineas = 2; e.Tam = 155; }),
+            E("LO-FI", "Special Elite|Segoe Print", e => { e.Negrita = false; e.Modo = "fijo"; e.Color1 = "FFE1BE"; e.Sin = "BE9696"; e.Otras = "C8AAB4"; e.ColBorde = "3C2332"; e.Borde = 40; e.Sombra = 20; e.Brillo = 20; e.ColBrillo = "FFAA78"; e.Karaoke = "relleno"; e.Entrada = "aparecer"; e.Salida = "apagar"; e.Mueve = "flotar"; e.Fuerza = 50; e.Particulas = "notas"; e.Lineas = 2; e.Tam = 105; }),
+            E("NIEVE", "Segoe UI Semibold|Segoe UI", e => { e.Negrita = false; e.Modo = "abajo"; e.Color1 = "FFFFFF"; e.Color2 = "AADCFF"; e.Sin = "8CAFD2"; e.Otras = "D2EBFF"; e.ColBorde = "1E3C6E"; e.Borde = 50; e.Brillo = 45; e.ColBrillo = "78BEFF"; e.Karaoke = "relleno"; e.Entrada = "caer"; e.Salida = "romper"; e.Particulas = "nieve"; e.Tam = 110; }),
+            E("FUEGO", "Haettenschweiler|Impact", e => { e.Negrita = false; e.Mayus = true; e.Modo = "abajo"; e.Color1 = "FFF078"; e.Color2 = "FF3C00"; e.Sin = "FFE6C8"; e.Otras = "FFAA64"; e.ColBorde = "3C0000"; e.Borde = 55; e.Brillo = 80; e.ColBrillo = "FF5000"; e.Karaoke = "relleno"; e.Entrada = "subir"; e.Salida = "apagar"; e.Mueve = "onda"; e.Fuerza = 40; e.Particulas = "chispas"; e.Lineas = 2; e.Tam = 145; }),
         };
-        static string Al(params string[] l) => l[App.Rnd.Next(l.Length)];
+        static string Al(
+params string[] l) => l[App.Rnd.Next(l.Length)];
         /// al azar, pero que se pueda leer: letra clara con borde oscuro
         public static LetraEstilo Sorpresa()
         {
