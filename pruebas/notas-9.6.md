@@ -15,7 +15,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/jugando_9_6.jpg" width="820" alt="los FPS, la canción que suena y el cronómetro encima de un juego (imagen del tráiler, con un juego inventado)"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_fps_c00lgui.jpg" width="406" alt="FPS en pantalla"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_crono_static_miku.jpg" width="406" alt="el cronómetro de speedrun"></p>
 
-- **FPS en pantalla**: los FPS y los tirones en una esquina. Al cerrar el juego te dice cómo ha ido. No se mete dentro del juego. La primera vez pide un permiso de Windows y hay que reiniciar el PC.
+- **FPS en pantalla**: los FPS y los tirones en una esquina. Al cerrar el juego te dice cómo ha ido. No se mete dentro del juego. Si Windows no le deja contar, te pide un permiso una sola vez y hay que reiniciar el PC.
 - **Ahora está sonando**: cambias de canción y sale arriba su portada con un disco girando. Unos segundos y se va. Si no lo quieres, se quita en Música, botón AHORA SUENA.
 - **Cronómetro de speedrun**: con trozos, tus mejores tiempos y el récord del mundo. Abre y guarda archivos de LiveSplit.
 
