@@ -18,7 +18,7 @@ namespace Exe
         const int TTanque = 7600, Transforma = 900, Disparo = 640, Vuelo = 200, TFuria = 6000, Marca = 9000;
         const double CanonX = 0.002, CanonY = 0.598, CaraX = 0.527, CaraY = 0.222, CaraAlto = 0.42;
 
-        class Bala { public double X0, Y0, X1, Y1; public int T0; public double PX = double.NaN, PY; }
+        class Bala { public double X0, Y0, X1, Y1; public int T0; }
         class Explo { public double X, Y, R; public int T0; }
         class Marc { public double X, Y, R; public int T0, Paso = -1; }
         class Humo { public double X, Y, VX, VY, R; public int T0, Vida; }

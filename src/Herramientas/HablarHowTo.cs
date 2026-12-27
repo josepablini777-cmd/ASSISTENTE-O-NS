@@ -22,7 +22,7 @@ namespace Exe
     {
         const int Cab = 56, Cuerpo = 68, ColX = 72, ColW = 535, PieH = 58; int Pie => H - PieH;
         internal static readonly Color Verde = Color.FromArgb(141, 181, 97), VerdeOsc = Color.FromArgb(63, 79, 53), VerdeRaya = Color.FromArgb(120, 163, 80), VerdeCla = Color.FromArgb(205, 232, 160), Crema = Color.FromArgb(207, 221, 180), Papel = Color.FromArgb(252, 254, 247), Rayita = Color.FromArgb(203, 222, 178), Tinta = Color.FromArgb(38, 48, 38), Tinta2 = Color.FromArgb(68, 84, 62), Rojo = Color.FromArgb(226, 52, 66);
-        Bitmap cab, pie, tejido; int patW, patH; readonly TextBox nombre; readonly Articulo art; int apuntado, contenta, parpadeo = 3000, hablaHasta; string dijo = "";
+        Bitmap cab, pie, tejido; int patW, patH; readonly TextBox nombre; readonly Articulo art; int apuntado, contenta, hablaHasta; string dijo = "";
 
         static readonly string[] Pistas = { "tener estabilidad mental…", "pagar el alquiler…", "dejar los juegos gacha…", "ser feliz…", "saltar al siguiente vídeo…", "cerrar 47 pestañas…", "dormir ocho horas…", "beber agua de vez en cuando…" };
 

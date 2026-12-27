@@ -55,7 +55,7 @@ namespace Exe
 
         // ================= en marcha =================
         public class Partida { public string Juego = "", Dia = ""; public int Seg, Media, Peor, Tirones; } public class Datos { public List<Partida> L = new List<Partida>(); } static Datos datos; public static Datos D_ => datos ??= Almacen.Leer<Datos>("fps/partidas.json");
-        public static Medidor M; static Process proc; static int pid, desde, reintento; static string juego = "", error = ""; static Timer reloj; static Cartel cartel; public static int PruebaPid; public static string Error => error; static bool probar;
+        public static Medidor M; static Process proc; static int pid, desde, reintento; static string juego = "", error = ""; static Timer reloj; static Cartel cartel; public static int PruebaPid; public static string Error => error;
         public static void AlArrancar() { if (App.Aj.FpsActivo && !Lab.Prueba) Poner(); }
         public static void Poner() { if (reloj != null) return; reloj = new Timer { Interval = 500 }; reloj.Tick += (s, e) => { try { Mirar(); } catch (Exception ex) { App.Log("fps", ex); } }; reloj.Start(); }
         public static void Quitar() { reloj?.Dispose(); reloj = null; Acabar(); cartel?.Dispose(); cartel = null; }

@@ -18,7 +18,7 @@ namespace Exe
         public class Datos { public string Cual = "seadrive", Callado = "", Hablando = "", Sitio = "bd", Tam = "2", Fondo = "rosa"; public int Sens = 2; public bool Salta = true; public double X = -1, Y = -1; }
         static Datos d; public static Datos D_ => d ??= Almacen.Leer<Datos>("personaje.json"); static void Guarda() => Almacen.Guardar("personaje.json", D_); public static readonly Vista V = new Vista("Tu personaje habla", 620, 650, Construir) { AlEsconder = () => Mirar() };
         static readonly (string id, string n)[] Quien = { ("seadrive", "SEADRIVE"), ("staticmiku", "STATIC MIKU"), ("mio", "EL MÍO") };
-        static readonly Dictionary<string, Bitmap[]> dibujos = new Dictionary<string, Bitmap[]>(); static string cargado = ""; static Oreja oreja; static double nivel, alto, salto, cae; static int abre, parpadeo, mira, hastaMira, feliz, golpe, tCuadro, encima; static string lado = ""; static bool boca; static Timer reloj; static Capa capa; static Form ven; static Lienzo previa;
+        static readonly Dictionary<string, Bitmap[]> dibujos = new Dictionary<string, Bitmap[]>(); static string cargado = ""; static Oreja oreja; static double nivel, alto, salto; static int abre, parpadeo, hastaMira, feliz, golpe, encima; static string lado = ""; static bool boca; static Timer reloj; static Capa capa; static Form ven; static Lienzo previa;
         public static bool EnJuego => capa != null; public static bool EnVentana => ven != null; public static Func<double> PruebaNivel; public static bool Habla => boca; public static Bitmap Prueba => capa?.Ultima; public static string Cara { get; private set; } = "normal";
 
         static void Cargar()

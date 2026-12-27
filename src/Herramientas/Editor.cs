@@ -115,8 +115,8 @@ namespace Exe
         internal static WC.Grid Grid; internal static Panel Marco; internal static WC.TextBlock SoloAudio;
         internal static Dictionary<string, WC.TextBlock> Textos;
         internal static readonly Stopwatch Reloj = new Stopwatch();
-        internal static bool Mudo;                   // pruebas: vista previa sin sonido
-        internal static Point? SitioVentana;          // pruebas: dónde abrir la ventana
+        internal static bool Mudo = false;                   // pruebas: vista previa sin sonido
+        internal static Point? SitioVentana = null;          // pruebas: dónde abrir la ventana
         static Timer timer;
         static bool saliendo, cargando, txtApuntado;
         static Point? arrastreVentana;

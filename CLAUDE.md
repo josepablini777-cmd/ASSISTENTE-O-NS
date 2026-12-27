@@ -184,6 +184,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
   - `PruebaIntrosA`…`H`: intros por grupos.
   - `PruebaSamurai`: el arranque.
   - `PruebaDiscusion`, `PruebaAjustes`, `PruebaRoto`.
+  - `bash pruebas/estilos.sh <carpeta nueva>` (skins de D, E y F, una por carpeta; `PARTES="F:Silix"`): mira `FALLOS EN PASOS`, no solo el FIN.
   - `PruebaDescargador`, `PruebaMusica`, `PruebaTaller`, `PruebaEditor`.
   - `PruebaExtensiones` (Ajustes y Descargas) y `PruebaDescargas` (sonidos que salen solos, archivadas).
   - `PruebaNovedades` (kbps del MP3, botones por uso, ZIP / 7Z y EXTRAER con el 7-Zip del PC, 7-Zip en Descargas, menú de skins y globo del icono).

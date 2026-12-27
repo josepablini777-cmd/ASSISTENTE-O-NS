@@ -44,8 +44,8 @@ namespace Exe.Pruebas
                 App.Aj.Sonido = false; App.Aj.Guia = true; VentanaPanel.Arrancar = pi => { }; App.Aj.Posicion = false;
                 p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
                 var pasos = new List<(string n, Action a, int ms)>();
-                void S(string n, int ms, Action a) => pasos.Add((n, a, ms));
-                void Apl(string skin) { S("aplicar " + skin, 700, () => p.AplicarSkin(skin)); }
+                string solo = Environment.GetEnvironmentVariable("EXE_EST") ?? "", grupo = ""; void S(string n, int ms, Action a) { if (solo == "" || grupo == "" || grupo == "c00lgui" || grupo.StartsWith(solo)) pasos.Add((n, a, ms)); }   // EXE_EST = solo esa skin
+                void Apl(string skin) { grupo = skin; S("aplicar " + skin, 700, () => p.AplicarSkin(skin)); }
                 S("base", 300, () => { p.SkinNombre = "c00lgui"; p.Construir(); });
 
                 Apl("Roaring Knight");
@@ -99,7 +99,7 @@ namespace Exe.Pruebas
                 S("shed malo shot", 800, () => Shot("shed_malo"));
 
                 Apl("c00lgui");
-                int idx = 0, espera = 0, t0 = App.Ahora;
+                bool dentro = false; int malos = 0, idx = 0, espera = 0, t0 = App.Ahora;
                 var reloj = new Timer { Interval = 100 };
                 reloj.Tick += (s, e) =>
                 {
@@ -109,10 +109,10 @@ namespace Exe.Pruebas
                         if (p.AvisoAbierto) { p.CerrarAviso(); return; }
                         int ahora = App.Ahora;
                         if (ahora - t0 < 1500 || ahora < espera) return;
-                        if (idx >= pasos.Count) { reloj.Stop(); p.Close(); return; }
-                        var paso = pasos[idx++];
-                        try { paso.a(); } catch (Exception ex) { L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
-                        L("paso " + paso.n);
+                        if (idx >= pasos.Count) { if (dentro) return; L("FALLOS EN PASOS: " + malos); reloj.Stop(); p.Close(); return; }
+                        if (dentro) return;                        var paso = pasos[idx++]; dentro = true;   // un paso que espera con DoEvents no deja entrar al siguiente
+                        try { paso.a(); } catch (Exception ex) { malos++; L("ERROR en paso '" + paso.n + "': " + (ex.InnerException ?? ex)); }
+                        L("paso " + paso.n); dentro = false;
                         espera = App.Ahora + paso.ms;
                     }
                     catch (Exception ex) { L("ERROR prueba: " + ex); reloj.Stop(); p.Close(); }

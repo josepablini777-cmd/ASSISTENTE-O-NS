@@ -174,7 +174,7 @@ namespace Exe
         static void Calcular()
         {
             a = Acento(); var x = a.Value;
-            deco = ElegirDeco(); decoListo = true;
+            deco = ElegirDeco();
             if (deco != null) { a = deco.Acento; x = deco.Acento; }
             Txt = 0.299 * x.R + 0.587 * x.G + 0.114 * x.B > 60 ? Color.Black : Color.White;
             fondo = deco != null ? deco.Campo : FondoDeSkin();

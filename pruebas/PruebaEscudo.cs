@@ -121,7 +121,7 @@ namespace Exe.Pruebas
                                 var t = Textos(m);
                                 Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Abrir en el Editor", "Pasar a texto lo que se dice", "Poner de fondo", "Buscar virus" }), "un vídeo: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { limpio }));
-                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Buscar virus" }), "un .txt: " + string.Join(" / ", t));
+                                Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Abrir en Documentos", "Buscar virus" }), "un .txt: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { carpeta }));
                                 Ok(t.SequenceEqual(new[] { "Abrir en el Taller", "Buscar virus (todo)" }), "una carpeta: " + string.Join(" / ", t));
                                 t = Textos(p.SoltarArchivos(new[] { Path.Combine(App.Raiz, @"skins\cordero\cordero_baile.gif") }));

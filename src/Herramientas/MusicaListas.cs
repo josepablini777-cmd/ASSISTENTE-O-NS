@@ -62,10 +62,10 @@ namespace Exe
         public static string Bonito(string t) { var r = Regex.Replace(t ?? "", @"\s*[\(\[]\s*(official|video|lyrics?|audio|letra|visuali[sz]er|hd|hq|4k|mv|m/v)[^\)\]]*[\)\]]|\s+#[^\s#]+", "", RegexOptions.IgnoreCase); r = Regex.Replace(r, @"[\s\-–|]+$", "").Trim(); return r.Length < 2 ? t : r; }
 
         // ---- apagarse sola ----
-        static Timer dormir; static int duermeEn; static double volAntes; internal static string Duerme = "";
-        internal static void Dormir(int min) { dormir?.Dispose(); dormir = null; Duerme = ""; if (min <= 0) { MostrarAviso("La música ya no se apaga sola."); return; } duermeEn = App.Ahora + min * 60000; Duerme = "hasta las " + DateTime.Now.AddMinutes(min).ToString("HH:mm"); MostrarAviso("La música se apaga sola a las " + DateTime.Now.AddMinutes(min).ToString("HH:mm") + "."); dormir = new Timer { Interval = 500 }; dormir.Tick += (s, e) => { try { PasoDormir(); } catch (Exception ex) { App.Log("musica dormir", ex); } }; dormir.Start(); }
+        static Timer dormir; static int duermeEn; internal static string Duerme = "";
+        internal static void Dormir(int min) { if (dormir != null && mp != null) mp.Volume = Vol(Actual); dormir?.Dispose(); dormir = null; Duerme = ""; if (min <= 0) { MostrarAviso("La música ya no se apaga sola."); return; } duermeEn = App.Ahora + min * 60000; Duerme = "hasta las " + DateTime.Now.AddMinutes(min).ToString("HH:mm"); MostrarAviso("La música se apaga sola a las " + DateTime.Now.AddMinutes(min).ToString("HH:mm") + "."); dormir = new Timer { Interval = 500 }; dormir.Tick += (s, e) => { try { PasoDormir(); } catch (Exception ex) { App.Log("musica dormir", ex); } }; dormir.Start(); }
         /// los últimos 8 segundos va bajando (la tuya); luego se para y el volumen queda como estaba
-        static void PasoDormir() { int q = unchecked(duermeEn - App.Ahora); if (q > 8000) { volAntes = -1; return; } if (q > 0) { if (sonando && mp != null) mp.Volume = Vol(Actual) * q / 8000.0; return; } dormir.Dispose(); dormir = null; Duerme = ""; if (Sonando) Pausa(); if (mp != null) mp.Volume = Vol(Actual); }
+        static void PasoDormir() { int q = unchecked(duermeEn - App.Ahora); if (q > 8000) return; if (q > 0) { if (sonando && mp != null) mp.Volume = Vol(Actual) * q / 8000.0; return; } dormir.Dispose(); dormir = null; Duerme = ""; if (Sonando) Pausa(); if (mp != null) mp.Volume = Vol(Actual); }
 
         // ---- teclas de música del teclado (⏯ ⏭ ⏮) para lo tuyo. YouTube Music ya las tiene. Se cogen solo mientras suena o recién pausada: así no se las quita a Spotify ----
         static readonly List<Teclas.Global> medios = new List<Teclas.Global>(); static int sonoHace;

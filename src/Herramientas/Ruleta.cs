@@ -24,7 +24,7 @@ namespace Exe
     public static class Ruleta
     {
         const int RW = 640, RH = 520, CW = 132, CH = 198, HUECO = 14;   // carátulas de Steam: 2 de ancho por 3 de alto
-        public static Form Ventana; static bool saliendo, olvidados; static Carrete carrete; static Button bGirar, bJugar, bNo, bTodos, bOlv, bVolver; static LinkLabel lQuitados;
+        public static Form Ventana; static bool saliendo, olvidados; static Carrete carrete; static Button bGirar, bJugar, bNo, bTodos, bOlv, bVolver;
         public static List<Disco.Juego> Juegos; public static Disco.Juego Elegido; public static bool Mirando; public static string UltimoAbierto = ""; static string aviso = "";
         static readonly Dictionary<Disco.Juego, Image> fotos = new Dictionary<Disco.Juego, Image>();
         // cosas que las tiendas guardan como si fueran juegos

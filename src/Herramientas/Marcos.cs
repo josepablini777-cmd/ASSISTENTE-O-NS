@@ -27,7 +27,7 @@ namespace Exe
 
     public static partial class Tema
     {
-        static Deco deco; static bool decoListo;
+        static Deco deco;
         /// la skin tiene marco propio (Aero, Miku, tiempo, MVP): botones de gel, etiquetas transparentes, tonos desde el campo
         public static bool ConMarco { get { if (a == null) Calcular(); return deco != null; } }
         /// solo el Frutiger Aero (el editor nuevo tiene su propio aspecto Aero)

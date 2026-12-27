@@ -181,7 +181,7 @@ namespace Exe
         int versionVista;
         public int CuadrosLeidos;        // para las pruebas
 
-        public static VideoFondo Abrir(string ruta, int maxW, int maxH)
+        public static new VideoFondo Abrir(string ruta, int maxW, int maxH)
         {
             if (Motor.Ff == "" || Motor.Fp == "") throw new FaltaMotor();
             var info = Medio.Info(ruta);
