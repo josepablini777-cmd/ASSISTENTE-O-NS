@@ -107,10 +107,20 @@ export function maquetar(it, p) {
   const anchos = lineas.map(x => medidor.measureText(x).width), alto = it.tam * (it.interlinea || 1.15);
   return { lineas, anchos, alto, w: Math.max(20, ...anchos), h: alto * lineas.length };
 }
+// lo que pone un texto ahora mismo: el suyo, o su número si es una cuenta atrás, un cronómetro o un contador
+const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export function textoDe(it, tl) {
+  const n = it.num; if (!n) return it.texto; const t = lim(tl, 0, it.dur); let s;
+  if (n.modo === 'atras') { const q = Math.max(0, Math.ceil(it.dur - t - 1e-6)); s = q >= 60 ? `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : '' + q; }
+  else if (n.modo === 'crono') { const q = Math.floor(t * 10 + 1e-6); s = `${Math.floor(q / 600)}:${String(Math.floor(q / 10) % 60).padStart(2, '0')}.${q % 10}`; }
+  else { const a = +n.de || 0, b = +n.a || 0, v = a + (b - a) * CURVAS.sale(lim(t / (it.dur * .8), 0, 1)), dec = Number.isInteger(a) && Number.isInteger(b) ? 0 : 1, [e, d] = Math.abs(v).toFixed(dec).split('.'); s = (v < 0 && +v.toFixed(dec) ? '-' : '') + miles(e) + (d ? ',' + d : ''); }
+  return (n.pre || '') + s + (n.suf || '');
+}
+const conNumero = (it, tl) => it.num ? { ...it, texto: textoDe(it, tl) } : it;
 // el rectángulo que ocupa en el proyecto (para elegirlo y moverlo con el ratón)
 export function caja(it, p, t, dim) {
   const tl = t - it.pos, e = valor(it, 'esc', tl); let w, h;
-  if (it.tipo === 'texto') { const m = maquetar(it, p), g = it.caja ? it.cajaMargen * 2 : 10; w = m.w + g; h = m.h + g; }
+  if (it.tipo === 'texto') { const m = maquetar(conNumero(it, tl), p), g = it.caja ? it.cajaMargen * 2 : 10; w = m.w + g; h = m.h + g; }
   else if (it.tipo === 'forma') { w = it.fw; h = it.fh; }
   else { if (!dim?.w) return null; ({ w, h } = tamMedio(it, p, dim.w, dim.h)); }
   return { x: p.w / 2 + valor(it, 'x', tl), y: p.h / 2 + valor(it, 'y', tl), w: w * e, h: h * e, rot: valor(it, 'rot', tl) };
@@ -204,6 +214,7 @@ function pintarKaraoke(c, it, q, tl, sombra) {
   });
 }
 function pintarTexto(c, it, p, m, tl = 0) {
+  it = conNumero(it, tl);
   const q = maquetar(it, p), quedan = m.letras < 1 ? Math.ceil(q.lineas.join('').length * m.letras) : Infinity;
   if (it.caja) { const g = it.cajaMargen; c.save(); c.globalAlpha *= it.cajaOpac; c.fillStyle = it.cajaColor; c.beginPath(); c.roundRect(-q.w / 2 - g, -q.h / 2 - g, q.w + g * 2, q.h + g * 2, it.cajaRadio); c.fill(); c.restore(); }
   c.font = letra(it); c.letterSpacing = (it.espaciado || 0) + 'px'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
@@ -245,7 +256,8 @@ function pintarTapa(c, it, k) {
   }
   c.restore();
 }
-function pintarForma(c, it) {
+function pintarForma(c, it, tl = 0) {
+  if (it.prog) { const x = it.fw * lim(tl / it.dur, 0, 1), g = it.bordeAncho; c.beginPath(); c.rect(-it.fw / 2 - g, -it.fh / 2 - g, x + (x >= it.fw - .01 ? g * 2 : g), it.fh + g * 2); c.clip(); }
   trazo(c, it.forma, it.fw, it.fh, it.radio);
   if (it.relleno) { c.fillStyle = it.color; c.fill(); }
   const b = it.relleno ? it.bordeAncho : Math.max(4, it.bordeAncho);
@@ -342,7 +354,7 @@ function elemento(c, p, { it, tr }, t, fuente, k) {
       c.globalAlpha = op; c.globalCompositeOperation = it.mezcla || 'source-over';
       c.translate(p.w / 2 + valor(it, 'x', tl) + dx, p.h / 2 + valor(it, 'y', tl) + dy); if (r) c.rotate(r * Math.PI / 180);
       const e = Math.max(0.001, valor(it, 'esc', tl) * m.e * an.e); m.des += an.des; c.scale(e * an.ex * (it.voltH ? -1 : 1), e * (it.voltV ? -1 : 1));
-      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an, tl) : it.tapa && it.tapa !== 'no' ? pintarTapa(c, it, k) : pintarForma(c, it); }
+      if (it.tipo === 'texto' || it.tipo === 'forma') { if (m.des) c.filter = `blur(${(m.des * k).toFixed(1)}px)`; it.tipo === 'texto' ? pintarTexto(c, it, p, an, tl) : it.tapa && it.tapa !== 'no' ? pintarTapa(c, it, k) : pintarForma(c, it, tl); }
       else { const f = fuente(it, t); if (f) pintarMedio(c, it, p, f, m.des, m.rgb, t); }
       c.restore();
     }

@@ -18,7 +18,7 @@ namespace Exe
         {
             ("panel/ajustes.txt", () => App.Ruta("ajustes.txt")), ("panel/botones.txt", () => App.Ruta("botones.txt")), ("panel/skin.txt", () => App.Ruta("skin.txt")), ("panel/archivadas.txt", () => App.Ruta("archivadas.txt")), ("panel/usos.txt", () => App.Ruta("usos.txt")),
             ("datos/notas.json", () => Lab.Ruta("notas.json")), ("datos/rutinas.json", () => Lab.Ruta("rutinas.json")), ("datos/avisos.json", () => Lab.Ruta("avisos.json")), ("datos/jugado.json", () => Lab.Ruta("jugado.json")), ("datos/escuchado.json", () => Lab.Ruta("escuchado.json")),
-            ("datos/letras/estilo.json", () => Lab.Ruta("letras", "estilo.json")), ("datos/precios/lista.json", () => Lab.Ruta("precios", "lista.json")),
+            ("datos/letras/estilo.json", () => Lab.Ruta("letras", "estilo.json")), ("datos/precios/lista.json", () => Lab.Ruta("precios", "lista.json")), ("datos/crono.json", () => Lab.Ruta("crono.json")), ("datos/anime.json", () => Lab.Ruta("anime.json")), ("datos/musica_listas.json", () => Lab.Ruta("musica_listas.json")), ("datos/canciones.json", () => Lab.Ruta("canciones.json")), ("datos/radio.json", () => Lab.Ruta("radio.json")), ("datos/vozviva.json", () => Lab.Ruta("vozviva.json")), ("datos/personaje.json", () => Lab.Ruta("personaje.json")),
         };
         const long MAX = 20 << 20; public static string Dir => Lab.Ruta("copias");
         /// las pruebas ponen aquí uno que solo apunta: no se abre otro c00lgui

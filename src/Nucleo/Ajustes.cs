@@ -163,7 +163,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 16)
+            if (App.Aj != null && App.Aj.BotonesV < 17)
             {
                 if (File.Exists(Archivo))
                 {
@@ -215,13 +215,13 @@ namespace Exe
                     if (App.Aj.BotonesV < 10) nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
                     if (App.Aj.BotonesV < 12) nue.AddRange(new[] { ("Audio a texto", "c00lgui:atexto", "c00lgui:taller"), ("Foto sin ubicación", "c00lgui:fotolimpia", "c00lgui:atexto"), ("¿Contraseña robada?", "c00lgui:clave", "c00lgui:escaner"), ("¿Qué arranca?", "c00lgui:arranque", "c00lgui:drivers") });
                     if (App.Aj.BotonesV < 13) nue.AddRange(Nuevas.Todas.Where(h => !h.SinBoton).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));
-                    else nue.AddRange((App.Aj.BotonesV < 14 ? new[] { "documentos", "hojas", "presentaciones", "calculadora", "minecraft" } : App.Aj.BotonesV < 15 ? new[] { "presentaciones", "minecraft" } : new[] { "minecraft" }).Select(Nuevas.De).Where(h => h != null).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));   // 14 = Documentos, Hojas de cálculo y Calculadora; 15 = Presentaciones; 16 = Servidor de Minecraft
+                    else nue.AddRange((App.Aj.BotonesV < 14 ? new[] { "documentos", "hojas", "presentaciones", "calculadora", "minecraft" } : App.Aj.BotonesV < 15 ? new[] { "presentaciones", "minecraft" } : App.Aj.BotonesV < 16 ? new[] { "minecraft" } : new string[0]).Concat(new[] { "fps", "novedades", "gente", "radio", "cancion", "velocidad", "capitulos", "deanime", "crono", "vozviva", "personaje" }).Select(Nuevas.De).Where(h => h != null).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));   // 14 = Documentos, Hojas de cálculo y Calculadora; 15 = Presentaciones; 16 = Servidor de Minecraft; 17 = las de la 9.6
                     foreach (var (n, a, tras) in nue)
                         if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);
                 }
                 else if (App.Aj.BotonesV < 11) App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
-                App.Aj.BotonesV = 16; App.Aj.Guardar();
+                App.Aj.BotonesV = 17; App.Aj.Guardar();
             }
             return l0;
         }

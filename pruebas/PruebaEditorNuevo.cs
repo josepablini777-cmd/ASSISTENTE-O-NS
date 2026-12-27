@@ -513,6 +513,20 @@ namespace Exe.Pruebas
         }
         // tapar una zona y al ritmo (26/12/2026)
         static double Ruido(string foto, Rectangle r, string otra) { using (var a = new Bitmap(foto)) using (var b = new Bitmap(otra)) { double s = 0; int n = 0; for (int y = r.Top; y < r.Bottom; y += 3) for (int x = r.Left; x < r.Right; x += 3) { var c = a.GetPixel(x, y); var d = b.GetPixel(x, y); s += Math.Abs(c.R - d.R) + Math.Abs(c.G - d.G) + Math.Abs(c.B - d.B); n += 3; } return s / n; } }
+        /// EXE_EDI_SOLO=piezas: plantillas, números, barra de progreso, varias pantallas y capítulos
+        static async Task Piezas()
+        {
+            await J("const {S,N,PZ}=ED;ED.verPest('plantillas');ED.M.ir(1,false)"); await Task.Delay(900); await Foto("pz_1_panel"); await J("document.querySelector('#panel').scrollTop=9999"); await Foto("pz_2_panel");
+            int n = (int)await Jn("ED.PZ.TITULOS.length"); for (int i = 0; i < n; i++) { await J("const {S,N,PZ}=ED;if(window.PZl)N.cambiar(()=>{S.p.items=S.p.items.filter(x=>!window.PZl.includes(x.id))});N.S.t=1;window.PZl=PZ.ponerJuntas(PZ.titulo(" + i + ")).map(x=>x.id);const its=window.PZl.map(q=>N.item(q));window.PZo=its.every((x,k)=>!k||S.p.pistas.findIndex(p=>p.id===x.pista)<S.p.pistas.findIndex(p=>p.id===its[k-1].pista));ED.M.ir(1+Math.min(its[0].dur,N.total()-1)*.45,false)"); bool ok = await Jb("window.PZo"); if (!ok) Ok(false, "capas en orden: " + i); if (i % 2 == 0 || i == 9) { await Task.Delay(250); await Foto("pz_t" + i); } }
+            Ok(true, n + " títulos puestos, cada cosa encima de la anterior"); await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=S.p.items.filter(x=>!window.PZl.includes(x.id))})");
+            Ok(await Jb("(()=>{const {PZ,crear}=ED,f=ED.textoDe,u=1,a=PZ.NUMEROS[0][2](1),c=PZ.NUMEROS[1][2](1),k=PZ.NUMEROS[2][2](1);return f(a,0)==='10'&&f(a,.5)==='10'&&f(a,9.5)==='1'&&f(a,10)==='0'&&f({...a,dur:75},0)==='1:15'&&f(c,7.35)==='0:07.3'&&f(c,0)==='0:00.0'&&f(k,0)==='0'&&f(k,4)==='10.000'&&f({...k,num:{modo:'sube',de:0,a:2.5,suf:' M'}},4)==='2,5 M'})()"), "números: cuenta atrás, cronómetro y contador");
+            await J("const {S,N,PZ}=ED;N.S.t=1;window.PZl=PZ.ponerJuntas([PZ.NUMEROS[0][2](PZ.u_())]).map(x=>x.id);ED.verProp('texto');ED.M.ir(4,false)"); await Foto("pz_3_numero"); await J("const {S,N,PZ}=ED;N.cambiar(()=>{S.p.items=S.p.items.filter(x=>!window.PZl.includes(x.id))});PZ.ponerJuntas([PZ.barra()]);");
+            Ok(await Jb("(()=>{const {S,N}=ED,b=S.p.items.find(x=>x.prog),m=Math.max(...S.p.items.filter(x=>!x.todo).map(N.fin));return b.pos===0&&Math.abs(b.dur-m)<.001})()"), "la barra dura lo que el vídeo"); await J("const {S,N}=ED;window.PZd=S.p.items.find(x=>x.prog).dur;N.cambiar(()=>{const l=N.dePista(N.principal().id);const c=structuredClone(l[0]);c.id='zz1';c.pos=999;S.p.items.push(c)})"); Ok(await Jb("ED.S.p.items.find(x=>x.prog).dur>window.PZd+1"), "y se alarga sola al alargar el vídeo");
+            await J("const {S,N,PZ}=ED;const l=N.dePista(N.principal().id).slice(0,2);PZ.repartir(l,PZ.REPARTOS[0][2]);ED.M.ir(2,false)"); await Task.Delay(1200); await Foto("pz_4_dos"); Ok(await Jb("(()=>{const {S,N,caja}=ED,l=N.elegidos(),q=l.map(i=>{const m=N.medio(i.medio);return caja(i,S.p,2,{w:m.w,h:m.h})});return l.length===2&&l[0].pos===l[1].pos&&q.every(b=>Math.abs(b.w-S.p.w/2)<12&&Math.abs(b.h-S.p.h)<12)&&Math.abs(q[0].x-q[1].x)>S.p.w*.45})()"), "dos pantallas: cada una llena su mitad");
+            await J("const {PZ,N}=ED;PZ.repartir(N.elegidos(),PZ.REPARTOS[2][2]);ED.M.ir(2,false)"); await Task.Delay(600); await Foto("pz_5_esquina"); Ok(await Jb("ED.N.elegidos().length===2"), "y en la esquina");
+            Ok(await Jb("(()=>{const {PZ}=ED,p={items:[{pos:0,dur:100}],marcas:[{t:12.6,nota:'Jefe'},{t:75,nota:''},{t:5,nota:'x',ritmo:true}]};const r=PZ.capitulos(p);return r.txt==='0:00 Inicio\\n0:12 Jefe\\n1:15 Parte 3'&&!r.mal&&!!PZ.capitulos({items:[{pos:0,dur:9}],marcas:[]}).mal})()"), "capítulos de YouTube"); await J("ED.PI.verCapitulos()"); await Foto("pz_6_capitulos"); await J("document.querySelector('#tapa').hidden=true");
+            var r = await Js("(await ED.hacer({formato:'mp4',w:1280,h:720,fps:30,calidad:'alta',carpeta:" + CarpetaJs + "}))?.ruta"); Ff("-ss", "2", "-i", r, "-frames:v", "1", Path.Combine(Sal, "pz_7_exportado.png")); double dur = await Jn("ED.N.total()"); using (var b = new Bitmap(Path.Combine(Sal, "pz_7_exportado.png"))) { int x = 0; while (x < b.Width && b.GetPixel(x, b.Height - 3).R > 180 && b.GetPixel(x, b.Height - 3).G < 90) x++; Ok(Math.Abs(x / (double)b.Width - 2 / dur) < 0.02, "exportado: barra al " + (100.0 * x / b.Width).ToString("0.0") + " % (toca " + (200 / dur).ToString("0.0") + ")"); }
+        }
         static async Task Lab()
         {
             var hacer = "(await ED.hacer({formato:'mp4',w:1920,h:1080,fps:30,calidad:'alta',carpeta:" + CarpetaJs + "}))?.ruta";
@@ -643,6 +657,7 @@ namespace Exe.Pruebas
                 await Task.Delay(1500); await Foto("1_abierto");
 
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") is string tru && tru.StartsWith("trucos")) { await Trucos(tru); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "piezas") { await Piezas(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "lab") { await Lab(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }

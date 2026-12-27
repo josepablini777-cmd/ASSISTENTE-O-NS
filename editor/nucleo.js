@@ -83,9 +83,12 @@ export function elegir(ids, sumar = false) {
 export function empaquetar() {
   // las capas que se crearon solas se van al quedarse vacías (las añadidas a mano, no)
   const con = new Set(S.p.items.map(i => i.pista)); S.p.pistas = S.p.pistas.filter(pi => { if (con.has(pi.id)) { if (pi.sola) pi.usada = true; return true; } return !pi.usada; });
-  if (!S.p.seguido) return;
-  const pr = principal(); if (!pr) return;
+  // «todo»: dura lo que el vídeo entero (barra de progreso, barras de cine)
+  const D = () => { let m = 0; for (const x of S.p.items) if (!x.todo) m = Math.max(m, x.pos + x.dur); if (m > .1) for (const x of S.p.items) if (x.todo) { x.pos = 0; x.dur = m; } };
+  if (!S.p.seguido) return D();
+  const pr = principal(); if (!pr) return D();
   let t = 0; for (const it of dePista(pr.id)) { it.pos = t; t += it.dur; }
+  D();
 }
 export function libre(pid, a, b, salvo = new Set()) {
   return !S.p.items.some(x => x.pista === pid && !salvo.has(x.id) && a < fin(x) - 1e-3 && b > x.pos + 1e-3);
