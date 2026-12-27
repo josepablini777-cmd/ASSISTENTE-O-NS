@@ -81,6 +81,7 @@ namespace Exe
             if (LucesMotor.Hay) { var lu = new Parte { Nombre = "Luces LED", Abierta = LucesMotor.Vivo, Boton = "APAGAR", Hacer = () => { App.Aj.LucesActivo = false; App.Aj.Guardar(); Luces.Aplicar(); } }; if (LucesMotor.Vivo) lu.P.Add(LucesMotor.Pid); l.Add(lu); }
             if (TraductorMotor.Vivo) { var tr = new Parte { Nombre = "Traductor", Abierta = true, Boton = "CERRAR", Hacer = TraductorMotor.Cerrar }; tr.P.UnionWith(TraductorMotor.Procesos()); l.Add(tr); }
             if (Oficina.Ventanas.Count > 0) { var of = new Parte { Nombre = "Documentos, hojas y presentaciones", Abierta = true, Boton = "CERRAR", Hacer = Oficina.CerrarTodo }; of.P.UnionWith(Oficina.Procesos()); l.Add(of); }
+            foreach (var ms in McServidor.Todos.Where(x => x.Pid != 0)) { var m = new Parte { Nombre = "Minecraft: " + ms.F.Nombre, Abierta = true, Boton = "APAGAR", Hacer = ms.Apagar }; m.P.Add(ms.Pid); l.Add(m); }
             var ot = new Parte { Nombre = "Otros trabajos", Estado = "descargas, conversiones…" }; l.Add(ot);
             await Task.Run(() =>
             {

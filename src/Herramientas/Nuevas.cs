@@ -15,7 +15,7 @@ namespace Exe
     public static class Nuevas
     {
         /// las que el usuario eligió el 26/12/2026; las demás, solo en la versión de pruebas (Lab.Todo)
-        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado" };
+        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado", "minecraft" };
         public static HerrNueva[] Todas => todas ??= Hechas.Where(h => Lab.Todo || elegidas.Contains(h.Clave)).ToArray(); static HerrNueva[] todas;
         static readonly HerrNueva[] Hechas =
         {
@@ -31,6 +31,7 @@ namespace Exe
             new HerrNueva { Clave = "rutinas", Nombre = "Rutinas", Tema = "MI PC", Que = "un botón que hace varias cosas", Frase = "Una rutina abre varias cosas de una vez. Prueba «A jugar».", Mostrar = Rutinas.Mostrar, Ventana = () => Rutinas.Ventana, Cerrar = Rutinas.CerrarTodo, Voz = new[] { "abre las rutinas", "mis rutinas" } },
             new HerrNueva { Clave = "volumen", Nombre = "Volumen por app", Tema = "MI PC", Que = "baja Discord sin bajar el juego", Frase = "Cada programa con su volumen.", Mostrar = Mezclador.Mostrar, Ventana = () => Mezclador.Ventana, Cerrar = Mezclador.CerrarTodo, Voz = new[] { "volumen de cada app", "abre el mezclador" } },
             new HerrNueva { Clave = "jugado", Nombre = "¿Cuánto juego?", Tema = "JUEGOS", Que = "tus horas de cada juego", Frase = "Lo que has jugado esta semana. Solo lo ves tú.", Mostrar = Jugado.Mostrar, Ventana = () => Jugado.Ventana, Cerrar = Jugado.CerrarTodo, Voz = new[] { "cuánto juego", "cuánto he jugado" } },
+            new HerrNueva { Clave = "minecraft", Nombre = "Servidor de Minecraft", Tema = "JUEGOS", Que = "crea uno en tu PC, con mods y para tus amigos", Frase = "Elige versión y mods, y yo lo monto. Tus amigos entran con una dirección.", Mostrar = Minecraft.Mostrar, Ventana = () => Minecraft.Ventana, Cerrar = Minecraft.CerrarTodo, Voz = new[] { "abre el servidor de minecraft", "mi servidor de minecraft", "servidor de minecraft" } },
             new HerrNueva { Clave = "escuchado", Nombre = "Lo que más escuchas", Tema = "VÍDEO", Que = "tus canciones y artistas, como un resumen", Frase = "Esto es lo que más pones. Un clic en una canción y suena.", Mostrar = Escuchado.Mostrar, Ventana = () => Escuchado.Ventana, Cerrar = Escuchado.CerrarTodo, Voz = new[] { "lo que más escucho", "mis canciones más escuchadas" } },
             new HerrNueva { Clave = "ensenalo", Nombre = "Enséñalo", Tema = "VÍDEO", Que = "foto o vídeo de tu panel para TikTok", Frase = "Una foto o un vídeo de mí, listo para enseñar.", Mostrar = Ensenalo.Mostrar, Ventana = () => Ensenalo.Ventana, Cerrar = Ensenalo.CerrarTodo, Voz = new[] { "enseña el panel", "graba el panel" } },
             new HerrNueva { Clave = "ordenar", Nombre = "Ordenar Descargas", Tema = "MI PC", Que = "cada archivo a su carpeta, y se deshace", Frase = "Te enseño qué movería. No toco nada hasta que digas que sí.", Mostrar = Ordenar.Mostrar, Ventana = () => Ordenar.Ventana, Cerrar = Ordenar.CerrarTodo, Voz = new[] { "ordena mis descargas", "ordenar descargas" } },
