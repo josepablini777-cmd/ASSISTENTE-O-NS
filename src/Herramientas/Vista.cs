@@ -26,7 +26,7 @@ namespace Exe
         public static string UltimoAbierto = "";
         public readonly string Titulo; public readonly int W, H; readonly Action hacer; public Form F; public System.Windows.Forms.Panel Z; bool saliendo; string aviso = "", seguro = "", donde = ""; bool mal; int quita;
         /// lo que se ve abajo cuando no hay ningún aviso · en qué apartado está (al cambiar de apartado se vuelve arriba del todo)
-        public Func<string> Pie = () => ""; public string Sitio = ""; public Action<string[]> Soltar; public Action AlEsconder; public string Aviso => aviso; public bool Mal => mal;
+        public Func<string> Pie = () => ""; public string Sitio = ""; public Action<string[]> Soltar; public Action AlEsconder; public Action<KeyEventArgs> Tecla; public string Aviso => aviso; public bool Mal => mal;
         public int Ancho => W - 24;
         public Vista(string titulo, int w, int h, Action construir) { Titulo = titulo; W = w; H = h; hacer = construir; }
         public bool SeVe => F != null && !F.IsDisposed && F.Visible;
@@ -36,7 +36,7 @@ namespace Exe
             if (F == null || F.IsDisposed)
             {
                 saliendo = false; var f = VentanaHerr.Nueva(Titulo, W, H, Pintar, () => saliendo); Z = VentanaHerr.Zona(12, 54, Ancho, H - 54 - 38); f.Controls.Add(Z); f.Disposed += (s, e) => { if (F == f) { F = null; Z = null; } }; f.VisibleChanged += (s, e) => { if (!f.Visible) try { AlEsconder?.Invoke(); } catch (Exception ex) { App.Log(Titulo, ex); } };
-                if (Soltar != null) VentanaHerr.Soltable(f, a => Soltar(a)); F = f; VentanaHerr.Colocar(f);
+                if (Tecla != null) { f.KeyPreview = true; f.KeyDown += (s, e) => { try { Tecla(e); } catch (Exception ex) { App.Log(Titulo, ex); } }; } if (Soltar != null) VentanaHerr.Soltable(f, a => Soltar(a)); F = f; VentanaHerr.Colocar(f);
             }
             Construir(); F.Show(); VentanaHerr.AlaVista(F); F.Activate();
         }
