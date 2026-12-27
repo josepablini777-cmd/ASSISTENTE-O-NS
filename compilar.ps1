@@ -23,7 +23,7 @@ $ref = Get-ChildItem "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Fr
     Where-Object { $_.Name -match '^v4\.(7|8)' } | Sort-Object Name -Descending | Select-Object -First 1
 $refDir = $(if ($ref) { $ref.FullName } else { "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319" })
 $wpf = $(if ($ref) { $refDir } else { "$refDir\WPF" })
-$dlls = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms', 'System.Web.Extensions', 'System.Xml', 'System.Net.Http', 'Microsoft.CSharp') | ForEach-Object { "$refDir\$_.dll" }
+$dlls = @('mscorlib', 'System', 'System.Core', 'System.Drawing', 'System.Windows.Forms', 'System.Web.Extensions', 'System.Xml', 'System.Xml.Linq', 'System.Net.Http', 'Microsoft.CSharp') | ForEach-Object { "$refDir\$_.dll" }
 $dlls += @('PresentationCore', 'PresentationFramework', 'WindowsBase', 'WindowsFormsIntegration', 'System.Xaml') | ForEach-Object { "$wpf\$_.dll" }
 $dlls += @('System.IO.Compression', 'System.IO.Compression.FileSystem', 'System.Speech') | ForEach-Object { "$refDir\$_.dll" }
 # el navegador mini de YouTube (WebView2 de Microsoft): sus DLL van junto a EXE.exe y solo se cargan al abrirlo

@@ -60,7 +60,7 @@ namespace Exe
             public void Pulsada(Keys k)
             {
                 var c = k & Keys.KeyCode; if (c == Keys.ControlKey || c == Keys.Menu || c == Keys.ShiftKey || c == Keys.LWin || c == Keys.RWin) return; if (c == Keys.Escape) { Elegida(null); return; }
-                bool f = c >= Keys.F1 && c <= Keys.F24, ctrl = (k & Keys.Control) != 0, alt = (k & Keys.Alt) != 0; if (!f && !ctrl && !alt) { Elegida("!Tiene que llevar Ctrl o Alt (o ser una F)."); return; } if (f && c == Keys.F12 && !ctrl && !alt) { Elegida("!F12 se la guarda Windows."); return; }
+                bool f = c >= Keys.F1 && c <= Keys.F24, ctrl = (k & Keys.Control) != 0, alt = (k & Keys.Alt) != 0; if (!f && !ctrl && !alt && !(T.Clave.StartsWith("cro") && c >= Keys.NumPad0 && c <= Keys.Divide)) { Elegida("!Tiene que llevar Ctrl o Alt (o ser una F)."); return; } if (f && c == Keys.F12 && !ctrl && !alt) { Elegida("!F12 se la guarda Windows."); return; }
                 Elegida((ctrl ? "Ctrl+" : "") + (alt ? "Alt+" : "") + ((k & Keys.Shift) != 0 ? "Mayús+" : "") + (c >= Keys.D0 && c <= Keys.D9 ? c.ToString().Substring(1) : c.ToString()));
             }
             protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); if (Espera) Elegida(null); }

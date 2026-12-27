@@ -10,7 +10,7 @@ namespace Exe
 {
     public static class Teclas
     {
-        public class Tecla { public string Clave, Nombre, Campo; public Action Hacer; public Func<bool> Cuando; public Action AlCambiar; public Func<bool> Puesta; }
+        public class Tecla { public string Corto; public string Clave, Nombre, Campo; public Action Hacer; public Func<bool> Cuando; public Action AlCambiar; public Func<bool> Puesta; }
         public static Tecla[] Todas => todas ??= Hechas.Where(t => Lab.Todo || t.Clave != "recorte" && t.Clave != "portapapeles").ToArray(); static Tecla[] todas;
         static readonly Tecla[] Hechas =
         {
@@ -20,12 +20,17 @@ namespace Exe
             new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "fps", Nombre = "FPS en pantalla sí o no", Campo = "TecFps", Hacer = Fps.Alternar },
+            new Tecla { Clave = "croPulsa", Corto = "Empezar y pasar de trozo", Nombre = "Cronómetro: empezar", Campo = "TecCroPulsa", Hacer = Crono.Pulsa, Cuando = () => Crono.Viendo },
+            new Tecla { Clave = "croDeshaz", Corto = "Deshacer el último trozo", Nombre = "Cronómetro: deshacer", Campo = "TecCroDeshaz", Hacer = Crono.Deshaz, Cuando = () => Crono.Viendo },
+            new Tecla { Clave = "croSalta", Corto = "Saltarse un trozo (si se te ha olvidado)", Nombre = "Cronómetro: saltar trozo", Campo = "TecCroSalta", Hacer = Crono.Salta, Cuando = () => Crono.Viendo },
+            new Tecla { Clave = "croPausa", Corto = "Pausa", Nombre = "Cronómetro: pausa", Campo = "TecCroPausa", Hacer = Crono.Pausa, Cuando = () => Crono.Viendo },
+            new Tecla { Clave = "croReinicia", Corto = "Reiniciar", Nombre = "Cronómetro: reiniciar", Campo = "TecCroReinicia", Hacer = Crono.Reiniciar, Cuando = () => Crono.Viendo },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };
         public static bool DeVerdad; static readonly Dictionary<string, Global> puestas = new Dictionary<string, Global>();
         public static string Leer(Tecla t) => (string)typeof(Ajustes).GetField(t.Campo).GetValue(App.Aj) ?? "";
-        public static string Bonita(string t) => (t ?? "") == "" ? "ninguna" : t.Replace("Space", "Espacio").Replace("Oemcomma", ",").Replace("OemPeriod", ".").Replace("OemMinus", "-").Replace("Oemplus", "+").Replace("Prior", "RePág").Replace("Next", "AvPág");
+        public static string Bonita(string t) => (t ?? "") == "" ? "ninguna" : t.Replace("Space", "Espacio").Replace("NumPad", "Núm ").Replace("Oemcomma", ",").Replace("OemPeriod", ".").Replace("OemMinus", "-").Replace("Oemplus", "+").Replace("Prior", "RePág").Replace("Next", "AvPág");
         public static void AlArrancar() => Poner();
         public static void Poner()
         {
