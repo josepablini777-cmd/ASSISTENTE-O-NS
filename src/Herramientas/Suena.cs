@@ -59,7 +59,7 @@ namespace Exe
         static void Cuadro()
         {
             double t = unchecked(App.Ahora - sale) / 1000.0, total = Math.Max(3, App.Aj.SueSeg); bool fin = t >= total; if (fin || actual == null) { sale = 0; capa?.Hide(); reloj.Interval = 500; return; }
-            var p = Capa.PantallaDelante(); float k = Escala * App.K; int w = (int)(W * k), h = (int)(H * k), m = (int)(16 * k); var s = App.Aj.SueSitio; bool der = s.EndsWith("d"); float v = App.Aj.Epilepsia ? 1 : Suave(t / 0.55) * Suave((total - t) / 0.45); int y = s.StartsWith("b") ? p.Bottom - h - m : p.Top + m; if (App.Aj.FpsActivo && App.Aj.FpsSitio == s) y += s.StartsWith("b") ? -(int)(130 * k) : (int)(130 * k);   // no se pone encima de los FPS
+            var p = Pantallas.DelJuego(); float k = Escala * App.K; int w = (int)(W * k), h = (int)(H * k), m = (int)(16 * k); var s = App.Aj.SueSitio; bool der = s.EndsWith("d"); float v = App.Aj.Epilepsia ? 1 : Suave(t / 0.55) * Suave((total - t) / 0.45); int y = s.StartsWith("b") ? p.Bottom - h - m : p.Top + m; if (App.Aj.FpsActivo && App.Aj.FpsSitio == s) y += s.StartsWith("b") ? -(int)(130 * k) : (int)(130 * k);   // no se pone encima de los FPS
             int corre = (int)((1 - v) * 60 * k), x = der ? p.Right - w - m + corre : p.Left + m - corre; capa.Opaca = (byte)(255 * v); capa.Pinta(x, y, w, h, g => { g.ScaleTransform(k, k); Dibujar(g, t, actual); });
         }
         static void Dibujar(Graphics g, double t, Que q)

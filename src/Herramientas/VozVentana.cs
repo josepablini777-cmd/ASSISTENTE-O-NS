@@ -270,7 +270,7 @@ namespace Exe
         static void Enseñar()
         {
             Crear();
-            var wa = Screen.PrimaryScreen.WorkingArea;
+            var wa = Pantallas.Avisos().WorkingArea;
             f.Location = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("EXE_VOZ_PRUEBA"))
                 ? new Point(wa.Right - f.Width - G.Z(16), wa.Bottom - f.Height - G.Z(16)) : new Point(-5000, 300);
             if (!f.Visible) f.Show();

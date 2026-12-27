@@ -145,7 +145,7 @@ namespace Exe
             if (Prueba) return null;
             var h = GetForegroundWindow(); if (h == IntPtr.Zero || !IsWindowVisible(h) || IsIconic(h)) return null;
             if (h == fgAntes && App.Ahora - fgCuando < 4000) return fgEra;
-            fgAntes = h; fgCuando = App.Ahora; return fgEra = EsJuego(h);
+            fgAntes = h; fgCuando = App.Ahora; fgEra = EsJuego(h); if (fgEra != null) Pantallas.Vista(h); return fgEra;
         }
         static Objetivo EsJuego(IntPtr h)
         {

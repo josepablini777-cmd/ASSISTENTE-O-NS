@@ -49,7 +49,7 @@ namespace Exe
                 if (bot) { int bx = W - 12; foreach (var (t, h) in d.Botones.Reverse()) { var hh = h; int w = Math.Max(90, t.Length * 9 + 24); bx -= w; v.Controls.Add(HBoton.Nuevo(t, bx, 88, w, 30, () => { Quitar(); hh?.Invoke(); }, 8.5)); bx -= 8; } }
                 v.Click += (s, e) => { if (!bot) Quitar(); };
                 G.Escalar(v);
-                var wa = Screen.PrimaryScreen.WorkingArea; int m = G.Z(14), px = wa.Right - v.Width - m;
+                var wa = Pantallas.Avisos().WorkingArea; int m = G.Z(14), px = wa.Right - v.Width - m;
                 if (Sentado.SeVe) { var s = Sentado.Ventana.Bounds; if (s.Right > px && s.Left < px + v.Width) px = s.Left - v.Width - 6 >= wa.Left ? s.Left - v.Width - 6 : s.Right + 6; }
                 v.Location = Fuera ? new Point(-5000, 900) : new Point(px, wa.Bottom - v.Height - m);
                 hasta = App.Ahora + d.Ms;

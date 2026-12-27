@@ -333,6 +333,10 @@ Versión de prueba en `Downloads\c00lgui PRUEBAS` para que el usuario elija qué
 - Guía del panda de 5 pasos (antes 9). Menú del reloj por temas, sacado solo de la lista de botones. Un botón nuevo NO va a `basicos` salvo que el usuario lo pida.
 - El usuario decidió no meter más funciones en la 9.6. Prueba: `PARTES=n bash pruebas/pestanas.sh <carpeta nueva>`.
 
+### Varias pantallas (27/12/2026, el usuario tiene dos)
+- `Nucleo\Pantallas.cs`: recuerda dónde está el juego aunque se haga clic en la otra pantalla. **Algo que salga encima del juego usa `Pantallas.DelJuego()`; un aviso, `Pantallas.Avisos()`** (ajuste `PantallaAvisos`, Ajustes > Barra de tareas, solo se ve con más de una). Nunca `Screen.PrimaryScreen` a secas. La letra flotante y Clips en SIEMPRE siguen en la principal.
+- Prueba: `PARTES=pantallas bash pruebas/noche.sh <carpeta nueva>`. **Sin probar:** con un juego de verdad y las cartelas a la vista.
+
 ### La 9.6 (noche del 27/12/2026, sin publicar)
 Lista en `Nuevas.cs` (`elegidas`; `SinBoton` = sin botón en el panel); `BotonesV` 17. **Lo común:** `Vista.cs` (`Vista` = ventana que se rehace entera con `Construir`; `Web` = pedir cosas, `Web.Falso` en pruebas; `Almacen` = guardar en .json), `Nucleo\Capa.cs` (ventanita con transparencia de verdad encima del juego, sin foco), `Nucleo\Altavoz.cs` (`Altavoz` suena, `Oreja` oye, eligiendo aparato; `Tubo` entre hilos), `Nucleo\MediosWin.cs` (qué suena en Windows, Spotify), `Avisito` (en `Anime.cs`). **Una herramienta nueva: usa `Vista`.**
 - `Fps.cs` (PresentMon, reiniciar una vez para el permiso), `Steam*.cs` (`novedades` y `gente`), `Radio.cs`, `Cancion.cs` (Shazam no oficial: puede dejar de ir), `Velocidad.cs`, `Anime.cs` (`capitulos` con AniList, `deanime` con trace.moe).

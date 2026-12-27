@@ -55,7 +55,7 @@ namespace Exe
 
         // ================= en marcha =================
         public class Partida { public string Juego = "", Dia = ""; public int Seg, Media, Peor, Tirones; } public class Datos { public List<Partida> L = new List<Partida>(); } static Datos datos; public static Datos D_ => datos ??= Almacen.Leer<Datos>("fps/partidas.json");
-        public static Medidor M; static Process proc; static int pid, desde, reintento; static string juego = "", error = ""; static Timer reloj; static Cartel cartel; public static int PruebaPid; public static string Error => error;
+        public static Medidor M; static Process proc; static int pid, desde, reintento; static string juego = "", error = ""; static Timer reloj; static Cartel cartel; static IntPtr ventana; public static int PruebaPid; public static string Error => error;
         public static void AlArrancar() { if (App.Aj.FpsActivo && !Lab.Prueba) Poner(); }
         public static void Poner() { if (reloj != null) return; reloj = new Timer { Interval = 500 }; reloj.Tick += (s, e) => { try { Mirar(); } catch (Exception ex) { App.Log("fps", ex); } }; reloj.Start(); }
         public static void Quitar() { reloj?.Dispose(); reloj = null; Acabar(); cartel?.Dispose(); cartel = null; }
@@ -65,10 +65,10 @@ namespace Exe
 
         static void Mirar()
         {
-            bool delante = Clips.NombreJuego != null; int p = delante ? Clips.PidJuego : 0;
+            bool delante = Clips.NombreJuego != null; int p = delante ? Clips.PidJuego : 0; if (delante) ventana = GetForegroundWindow();
             if (delante && p != pid && p > 0) { Acabar(); pid = p; juego = Clips.NombreJuego; desde = App.Ahora; Empezar(); }
             if (pid != 0 && !Vive(pid)) { Acabar(); return; } if (pid != 0 && proc == null && Permiso && App.Ahora - reintento > 0) Empezar();   // se había cerrado: otra vez, como mucho cada 10 s
-            Ver(pid != 0 && p == pid && M != null);
+            Ver(pid != 0 && M != null && (p == pid || !delante && Pantallas.SeSigueViendo(ventana)));   // clic en la otra pantalla: el juego se sigue viendo, y los FPS también
         }
         static bool Vive(int p) { try { using (var x = Process.GetProcessById(p)) return !x.HasExited; } catch (ArgumentException) { return false; } catch { return true; } }
         static void Empezar()
@@ -128,7 +128,7 @@ namespace Exe
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr tras, int x, int y, int w, int alto, uint f); [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out Rectangle r); [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref Point p);
         static void Ver(bool si)
         {
-            if (!si) { if (cartel != null && cartel.Visible) cartel.Hide(); return; } cartel ??= new Cartel(); var h = GetForegroundWindow(); if (!GetClientRect(h, out var r)) return; var o = Point.Empty; ClientToScreen(h, ref o); r = new Rectangle(o, new Size(r.Width, r.Height)); float k = Escala * cartel.DeviceDpi / 96f; var t = Medida; int w = (int)(t.Width * k), a = (int)(t.Height * k), m = 8; var s = App.Aj.FpsSitio;
+            if (!si) { if (cartel != null && cartel.Visible) cartel.Hide(); return; } cartel ??= new Cartel(); var h = ventana; if (!GetClientRect(h, out var r)) return; var o = Point.Empty; ClientToScreen(h, ref o); r = new Rectangle(o, new Size(r.Width, r.Height)); float k = Escala * cartel.DeviceDpi / 96f; var t = Medida; int w = (int)(t.Width * k), a = (int)(t.Height * k), m = 8; var s = App.Aj.FpsSitio;
             int x = s.EndsWith("d") ? r.Right - w - m : r.Left + m, y = s.StartsWith("b") ? r.Bottom - a - m : r.Top + m; if (!cartel.Visible) cartel.Show(); SetWindowPos(cartel.Handle, (IntPtr)(-1), x, y, w, a, 0x10); cartel.Invalidate();
         }
 

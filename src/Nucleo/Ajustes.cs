@@ -38,6 +38,7 @@ namespace Exe
         public string VozMicro = "";       // comandos de voz: el micro elegido ("" = el de Windows por defecto)
         public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
         public string Sentado = "escondido"; // personaje en la barra de tareas: "escondido" (con el panel escondido), "siempre" o "nunca"
+        public string PantallaAvisos = "auto"; // con varias pantallas, dónde van los avisos y el personaje de la barra: "auto" (donde no se juega), "principal" u "otra" (Pantallas.cs)
         public bool SentadoJuegos = true;  // también encima de juegos a pantalla completa (en vídeos nunca)
         public double SentadoX = -1;       // dónde está a lo largo de la barra (0..1 del ancho; -1 = la esquina de la derecha)
         public double SentadoTam = 1;      // tamaño del personaje de la barra (0.7 / 1 / 1.4)

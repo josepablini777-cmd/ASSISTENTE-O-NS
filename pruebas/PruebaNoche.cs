@@ -23,6 +23,28 @@ namespace Exe.Pruebas
         static void Foto(Vista v, string n) { try { v.F.Update(); using (var b = new Bitmap(v.F.Width, v.F.Height)) { v.F.DrawToBitmap(b, new Rectangle(Point.Empty, v.F.Size)); b.Save(Path.Combine(Sal, n + ".png")); } } catch (Exception ex) { Ok(false, "foto " + n + ": " + ex.Message); } }
         static void Cortados(Vista v) { foreach (var l in Todos(v.F).OfType<Label>().Where(x => x.Visible && x.AutoEllipsis)) { var s = TextRenderer.MeasureText(l.Text, l.Font, new Size(l.Width, 9999), TextFormatFlags.WordBreak); if (l.Text != "" && s.Height > l.Height + l.Font.Height * 0.7) L("      cortado: " + l.Text); } }
 
+        // varias pantallas: las cuentas, y con las de este PC una ventanita invisible hace de juego en cada una
+        class Falsa : Form { protected override bool ShowWithoutActivation => true; protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x08000000 | 0x80 | 0x20; return c; } } }
+        static async Task pantallas()
+        {
+            foreach (var (n, pr, ju, mo, q) in new[] { (1, 0, 0, "otra", 0), (1, 0, -1, "auto", 0), (2, 0, -1, "auto", 0), (2, 0, 0, "auto", 1), (2, 0, 1, "auto", 0), (2, 1, 1, "auto", 0), (2, 0, 0, "principal", 0), (2, 0, -1, "otra", 1), (3, 1, 1, "auto", 0) }) Ok(Pantallas.Elige(n, pr, ju, mo) == q, $"{n} pantallas, principal {pr}, juego {ju}, {mo}: sale en {q}");
+            var l = Screen.AllScreens; L("      este PC: " + l.Length + " pantallas"); if (l.Length < 2) return; App.Aj.PantallaAvisos = "auto"; Ok(Pantallas.Avisos().Primary, "sin juego, avisos en la principal");
+           
+            foreach (var s in l)
+            {
+                using (var f = new Falsa { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, Opacity = 0, StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(s.Bounds.X + 300, s.Bounds.Y + 300, 40, 40) })
+                {
+                    f.Show(); Pantallas.Vista(f.Handle); await Task.Delay(100); Ok(Pantallas.DelJuego() == s.Bounds, "juego en " + s.Bounds.X + ": sus cosas, allí"); Ok(Pantallas.Avisos().DeviceName != s.DeviceName || !s.Primary, "los avisos no caen encima: " + Pantallas.Avisos().Bounds.X);
+                    var otra = l.First(x => x.DeviceName != s.DeviceName); Ok(Pantallas.DelJuego(otra.DeviceName) == otra.Bounds, "arrastrado a la otra, se queda en la otra"); Ok(Pantallas.DelJuego("no existe") == s.Bounds, "si esa pantalla ya no está, vuelve con el juego"); Ok(Pantallas.Dejada(new Point(otra.Bounds.X + 50, 50)) == otra.DeviceName && Pantallas.Dejada(new Point(s.Bounds.X + 50, 50)) == "", "lo que se guarda al soltarlo");
+                    bool lejos = Screen.FromHandle(Delante()).DeviceName != s.DeviceName; Ok(Pantallas.SeSigueViendo(f.Handle) == lejos, "clic en otra pantalla: " + (lejos ? "se sigue viendo" : "tapado"));
+                }
+                Ok(Pantallas.Juego == IntPtr.Zero && Pantallas.Avisos().Primary, "cerrado el juego, vuelve a la principal");
+            }
+            VentanaAjustes.Mostrar("barra"); VentanaAjustes.VAj.Location = new Point(-5000, 700); await Task.Delay(400); using (var b = new Bitmap(VentanaAjustes.VAj.Width, VentanaAjustes.VAj.Height)) { VentanaAjustes.VAj.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "pan_ajustes.png")); }
+            VentanaAjustes.VAj.Close();
+        }
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetForegroundWindow")] static extern IntPtr Delante();
+
         static async Task fps()
         {
             var m = new Fps.Medidor(); m.Linea("\uFEFFApplication,ProcessID,SwapChainAddress,PresentRuntime,SyncInterval,PresentFlags,AllowsTearing,PresentMode,TimeInMs,MsBetweenSimulationStart,MsBetweenPresents,MsBetweenDisplayChange"); string F(string cad, double ms) => "juego.exe,1," + cad + ",DXGI,0,0,0,Composed: Flip,1,NA," + ms.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",9";

@@ -84,7 +84,7 @@ namespace Exe
         static int proxFrase, proxRaro, proxParpadeo, finParpadeo, finFeliz, finRaro, inicioRaro, inicioGiro = -1, huyeHasta, enteroHasta, proxMirar, proxNota, proxMundo, saltitos, dirSalto = 1;
         static string mira = "normal"; static double hundidoMeta;
         static readonly List<Flota> flotan = new List<Flota>();
-        static bool dichoHola, enJuego; static string ultimaClave = "";
+        static bool dichoHola, enJuego; static Screen pantalla; static string ultimaClave = "";
         static int frotarX, frotarDir, frotarAcum, frotarN, frotarIni;
         static List<Vent> ventanas = new List<Vent>();
         static readonly Random azar = new Random();
@@ -111,7 +111,8 @@ namespace Exe
             try
             {
                 var p = App.Panel;
-                string modo = App.Aj?.Sentado ?? "escondido", completa = PantallaCompleta();
+                string modo = App.Aj?.Sentado ?? "escondido", completa = PantallaCompleta(); var pa = Pantallas.Avisos(); bool cambia = pantalla != null && pa.DeviceName != pantalla.DeviceName; pantalla = pa;
+                if (completa != "" && !Prueba && Screen.FromHandle(GetForegroundWindow()).DeviceName != pa.DeviceName) completa = "";   // lo de pantalla completa está en la otra: aquí no molesta
                 enJuego = completa == "juego" && App.Aj.SentadoJuegos;
                 bool quiere = p != null && !p.IsDisposed && modo != "nunca" && TieneSkin(p.SkinNombre)
                               && (modo == "siempre" || p.Escondido) && (completa == "" || enJuego);
@@ -119,6 +120,7 @@ namespace Exe
                 if (skinCargada != p.SkinNombre || tamCargado != Tam) Cargar(p.SkinNombre);
                 if (!caras.ContainsKey("normal")) { if (Visible) Ventana.Hide(); return; }
                 if (Ventana == null || Ventana.IsDisposed) Crear();
+                if (cambia && Ventana.Visible && !Cogido) { ALaEsquina(); Mundo(true); }   // se muda a la otra pantalla
                 if (!Ventana.Visible)
                 {
                     ALaEsquina(); Hundido = 1; enteroHasta = Ahora; Dormido = false; flotan.Clear(); texto = "";
@@ -359,8 +361,8 @@ namespace Exe
             vigia.Start();
         }
 
-        static Rectangle Zona() => Screen.PrimaryScreen.WorkingArea;
-        static int Suelo => enJuego ? Screen.PrimaryScreen.Bounds.Bottom : Zona().Bottom;
+        static Rectangle Zona() => (pantalla ?? Screen.PrimaryScreen).WorkingArea;
+        static int Suelo => enJuego ? (pantalla ?? Screen.PrimaryScreen).Bounds.Bottom : Zona().Bottom;
         static void ALaEsquina()
         {
             var z = Zona();
@@ -463,7 +465,7 @@ namespace Exe
             return Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
         }
 
-        // "" = no hay nada a pantalla completa en la pantalla principal; "video" o "juego"
+        // "" = no hay nada a pantalla completa en ninguna pantalla; "video" o "juego"
         internal static readonly HashSet<string> DeVideo = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "msedgewebview2", "vlc", "mpv", "mpc-hc", "mpc-hc64", "mpc-be64", "PotPlayerMini64", "Microsoft.Media.Player", "Video.UI", "wmplayer", "Netflix", "ApplicationFrameHost", "POWERPNT", "PhotosApp", "Photos" };
         static IntPtr ultimaFg; static string ultimaClase = "";
@@ -480,7 +482,7 @@ namespace Exe
                 var sb = new System.Text.StringBuilder(80); GetClassName(fg, sb, 80); var c = sb.ToString();
                 if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Windows.UI.Core.CoreWindow" || c == "XamlExplorerHostIslandWindow") return "";
                 if (!GetWindowRect(fg, out RECT r)) return "";
-                var sc = Screen.PrimaryScreen.Bounds;
+                var sc = Screen.FromHandle(fg).Bounds;
                 if (r.Left > sc.Left || r.Top > sc.Top || r.Right < sc.Right || r.Bottom < sc.Bottom) { ultimaFg = IntPtr.Zero; return ""; }
                 if (fg != ultimaFg)
                 {

@@ -15,7 +15,7 @@ namespace Exe
 {
     public static class Personaje
     {
-        public class Datos { public string Cual = "seadrive", Callado = "", Hablando = "", Sitio = "bd", Tam = "2", Fondo = "rosa"; public int Sens = 2; public bool Salta = true; public double X = -1, Y = -1; }
+        public class Datos { public string Cual = "seadrive", Callado = "", Hablando = "", Sitio = "bd", Tam = "2", Fondo = "rosa"; public int Sens = 2; public bool Salta = true; public double X = -1, Y = -1; public string Pantalla = ""; }
         static Datos d; public static Datos D_ => d ??= Almacen.Leer<Datos>("personaje.json"); static void Guarda() => Almacen.Guardar("personaje.json", D_); public static readonly Vista V = new Vista("Tu personaje habla", 620, 650, Construir) { AlEsconder = () => Mirar() };
         static readonly (string id, string n)[] Quien = { ("seadrive", "SEADRIVE"), ("staticmiku", "STATIC MIKU"), ("mio", "EL MÍO") };
         static readonly Dictionary<string, Bitmap[]> dibujos = new Dictionary<string, Bitmap[]>(); static string cargado = ""; static Oreja oreja; static double nivel, alto, salto; static int abre, parpadeo, hastaMira, feliz, golpe, encima; static string lado = ""; static bool boca; static Timer reloj; static Capa capa; static Form ven; static Lienzo previa;
@@ -54,12 +54,12 @@ namespace Exe
         static Point? coge; static Point inicio, sitio; public static bool Moviendo { get; private set; } static int Alto_ => (D_.Tam == "1" ? 150 : D_.Tam == "3" ? 360 : D_.Tam == "4" ? 520 : 240);
         static void EnElJuego()
         {
-            int h = Alto_, w = h; if (dibujos.TryGetValue("normal", out var l)) w = (int)Math.Min(h * 1.8, Math.Max(h * 0.5, (double)h * l[0].Width / l[0].Height + 8)); if (coge == null) { var a = Capa.PantallaDelante(); if (D_.X >= 0) sitio = new Point(a.X + (int)(D_.X * a.Width), a.Y + (int)(D_.Y * a.Height)); else sitio = new Point(D_.Sitio.EndsWith("i") ? a.X + 12 : a.Right - w - 12, D_.Sitio.StartsWith("a") ? a.Y + 12 : a.Bottom - h); sitio.X = Math.Max(a.X - w / 3, Math.Min(sitio.X, a.Right - w * 2 / 3)); sitio.Y = Math.Max(a.Y, Math.Min(sitio.Y, a.Bottom - h / 2)); }
+            int h = Alto_, w = h; if (dibujos.TryGetValue("normal", out var l)) w = (int)Math.Min(h * 1.8, Math.Max(h * 0.5, (double)h * l[0].Width / l[0].Height + 8)); if (coge == null) { var a = Pantallas.DelJuego(D_.X < 0 ? "" : D_.Pantalla); if (D_.X >= 0) sitio = new Point(a.X + (int)(D_.X * a.Width), a.Y + (int)(D_.Y * a.Height)); else sitio = new Point(D_.Sitio.EndsWith("i") ? a.X + 12 : a.Right - w - 12, D_.Sitio.StartsWith("a") ? a.Y + 12 : a.Bottom - h); sitio.X = Math.Max(a.X - w / 3, Math.Min(sitio.X, a.Right - w * 2 / 3)); sitio.Y = Math.Max(a.Y, Math.Min(sitio.Y, a.Bottom - h / 2)); }
             capa.Pinta(sitio.X, sitio.Y, w, h, g => { if (Moviendo) using (var p = new Pen(Color.White, 2) { DashStyle = DashStyle.Dash }) using (var b = new SolidBrush(Color.FromArgb(60, 0, 0, 0))) { g.FillRectangle(b, 1, 1, w - 2, h - 2); g.DrawRectangle(p, 1, 1, w - 3, h - 3); } Dibuja(g, w, h); });
         }
         public static void PonJuego(bool si)
         {
-            if (si == EnJuego) return; Cargar(); if (si) { capa = new Capa("Tu personaje"); capa.MouseDown += (s, e) => { coge = Cursor.Position; inicio = capa.Donde; }; capa.MouseMove += (s, e) => { if (coge is Point p) { sitio = new Point(inicio.X + Cursor.Position.X - p.X, inicio.Y + Cursor.Position.Y - p.Y); EnElJuego(); } }; capa.MouseUp += (s, e) => { if (coge == null) return; coge = null; var a = Screen.FromPoint(new Point(sitio.X + capa.Width / 2, sitio.Y + capa.Height / 2)).Bounds; D_.X = Math.Max(0, (sitio.X - a.X) / (double)a.Width); D_.Y = Math.Max(0, (sitio.Y - a.Y) / (double)a.Height); Guarda(); }; EnElJuego(); }
+            if (si == EnJuego) return; Cargar(); if (si) { capa = new Capa("Tu personaje"); capa.MouseDown += (s, e) => { coge = Cursor.Position; inicio = capa.Donde; }; capa.MouseMove += (s, e) => { if (coge is Point p) { sitio = new Point(inicio.X + Cursor.Position.X - p.X, inicio.Y + Cursor.Position.Y - p.Y); EnElJuego(); } }; capa.MouseUp += (s, e) => { if (coge == null) return; coge = null; D_.Pantalla = Pantallas.Dejada(new Point(sitio.X + capa.Width / 2, sitio.Y + capa.Height / 2)); var a = Screen.FromPoint(new Point(sitio.X + capa.Width / 2, sitio.Y + capa.Height / 2)).Bounds; D_.X = Math.Max(0, (sitio.X - a.X) / (double)a.Width); D_.Y = Math.Max(0, (sitio.Y - a.Y) / (double)a.Height); Guarda(); }; EnElJuego(); }
             else { Moviendo = false; coge = null; capa.Close(); capa.Dispose(); capa = null; } Mirar();
         }
         static void Mover(bool si) { Moviendo = si && EnJuego; if (capa != null) capa.Clics = Moviendo; }

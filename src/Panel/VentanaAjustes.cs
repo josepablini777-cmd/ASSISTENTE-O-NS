@@ -142,6 +142,7 @@ namespace Exe
                 : $"{sk} todavía no tiene personaje para la barra. De momento: {string.Join(" y ", quien)}.", 34);
             Elegir("¿Cuándo sale?", "Sentado", new[] { "Al esconder el panel", "Siempre", "Nunca" }, new object[] { "escondido", "siempre", "nunca" }, Sentado.Actualizar);
             Elegir("Su tamaño", "SentadoTam", new[] { "Pequeño", "Normal", "Grande" }, new object[] { 0.7, 1.0, 1.4 }, () => Sentado.PonerTam(App.Aj.SentadoTam));
+            if (Screen.AllScreens.Length > 1) Elegir("Con varias pantallas, avisos y personaje", "PantallaAvisos", new[] { "Donde no juego", "La principal", "La otra" }, new object[] { "auto", "principal", "otra" }, Sentado.Actualizar);
             Casilla("Asomar la cabeza si una ventana ocupa su sitio", "SentadoAsoma", "Sin esto, se esconde del todo", () => Sentado.PonerAsoma(App.Aj.SentadoAsoma));
             Casilla("Esconderse si acerco el ratón", "SentadoHuye", "Solo cuando está asomado. Así cuesta más cogerlo");
             Casilla("Salir también encima de los juegos", "SentadoJuegos", "En los vídeos a pantalla completa no sale nunca", Sentado.Actualizar);
