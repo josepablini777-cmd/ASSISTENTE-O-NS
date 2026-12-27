@@ -139,8 +139,9 @@ namespace Exe
             // carpetas en forma de árbol (cada una con cuántas canciones tiene, contando las de dentro)
             var cs = new List<Carpeta> { new Carpeta { Ruta = raiz, Nombre = "TODA LA MÚSICA", Nivel = 0, N = todas.Count } };
             Rama(raiz, 1, cs);
+            cs.InsertRange(1, LasListas());
             Carpetas = cs;
-            if (string.IsNullOrEmpty(Sel) || !Directory.Exists(Sel) || !Sel.StartsWith(raiz, StringComparison.OrdinalIgnoreCase))
+            if (!DeMentira(Sel) && (string.IsNullOrEmpty(Sel) || !Directory.Exists(Sel) || !Sel.StartsWith(raiz, StringComparison.OrdinalIgnoreCase)))
             {
                 var ult = Aj.MusUltCarpeta ?? "";
                 Sel = ult != "" && Directory.Exists(Path.Combine(raiz, ult)) ? Path.Combine(raiz, ult) : raiz;
@@ -165,9 +166,9 @@ namespace Exe
             if (Todas == null) return;
             var pre = Sel.TrimEnd('\\') + "\\"; var q = buscar != null && !buscar.IsDisposed ? buscar.Text.Trim() : "";
             var vv = new List<Cancion>();
-            foreach (var c in Todas)
+            foreach (var c in Ordenadas(DeMentira(Sel) ? DeLista(Sel) : Todas))
             {
-                if (!c.Ruta.StartsWith(pre, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!DeMentira(Sel) && !c.Ruta.StartsWith(pre, StringComparison.OrdinalIgnoreCase)) continue;
                 if (q != "" && !Contiene(c.Titulo, q) && !Contiene(c.Artista, q) && !Contiene(c.Rel, q)) continue;
                 vv.Add(c);
             }
@@ -308,7 +309,7 @@ namespace Exe
         internal static void TocarLista(List<Cancion> l, int empezar)
         {
             if (l == null || l.Count == 0) { MostrarAviso("No hay canciones en esta carpeta."); return; }
-            Cola = new List<Cancion>(l); Fallos = 0;
+            Cola = new List<Cancion>(l); puestas.Clear(); Fallos = 0;
             HacerOrden(empezar);
             TocarPos();
         }
@@ -764,12 +765,12 @@ namespace Exe
         // el descargador guarda directamente en la carpeta elegida, en MP3
         static void BajarAqui()
         {
-            Aj.DscCarpeta = Sel; Aj.DscModo = "audio"; GuardarAj();
+            Aj.DscCarpeta = DirSel; Aj.DscModo = "audio"; GuardarAj();
             Descargador.Mostrar();
             try
             {
                 Descargador.Refrescar();
-                Descargador.Log($"las descargas irán a tu música: {Sel} (en MP3). Las de Spotify, en una subcarpeta con el nombre de la lista.");
+                Descargador.Log($"las descargas irán a tu música: {DirSel} (en MP3). Las de Spotify, en una subcarpeta con el nombre de la lista.");
             }
             catch (Exception ex) { App.Log("Musica.BajarAqui", ex); }
         }
@@ -812,7 +813,7 @@ namespace Exe
             var bCam = HBoton.Nuevo("CAMBIAR", 478, 56, 86, 28, CambiarCarpeta);
             var bAbr = HBoton.Nuevo("ABRIR", 570, 56, 76, 28, () =>
             {
-                var c = !string.IsNullOrEmpty(Sel) ? Sel : CarpetaMusica();
+                var c = !string.IsNullOrEmpty(Sel) && !DeMentira(Sel) ? Sel : CarpetaMusica();
                 Process.Start(new ProcessStartInfo("explorer.exe", Util.Arg(c)) { UseShellExecute = true });
             });
             var bAct = HBoton.Nuevo("ACTUALIZAR", 652, 56, 100, 28, Escanear, 8);
@@ -830,7 +831,7 @@ namespace Exe
                 int i = carps.SelectedIndex; if (i < 0) return;
                 var c = Carpetas[(int)carps.Items[i]];
                 Sel = c.Ruta;
-                Aj.MusUltCarpeta = c.Ruta.Length >= Raiz.Length ? c.Ruta.Substring(Raiz.Length).TrimStart('\\') : ""; GuardarAj();
+                if (!DeMentira(Sel)) Aj.MusUltCarpeta = c.Ruta.Length >= Raiz.Length ? c.Ruta.Substring(Raiz.Length).TrimStart('\\') : ""; GuardarAj();
                 carps.Invalidate(); Filtrar();
             };
             mc.Controls.Add(carps);
@@ -874,6 +875,7 @@ namespace Exe
             volBox.MouseUp += (s, e) => GuardarAj();
 
             soloMi = new List<Control> { rutaLbl, bCam, bAbr, bAct, mc, bBaj, mb, ml, vis, barra, btnAle, bAnt, btnPlay, bSig, btnRep, btnFun, btnIgu, volBox };
+            var ex = Extras(); soloMi.AddRange(ex);
             f.Controls.AddRange(new Control[] { cerrar, bMi, bYt, bSue });
             f.Controls.AddRange(soloMi.ToArray());
             f.Controls.AddRange(CrearYt());
@@ -969,7 +971,7 @@ namespace Exe
                     g.DrawString(Aviso, fA, br, new RectangleF(tx, 484, tw, 18), fmt);
                 else if (Actual != null)
                 {
-                    g.DrawString(Actual.Titulo, fT, Brushes.White, new RectangleF(tx, 476, tw, 26), fmt);
+                    g.DrawString(Bonito(Actual.Titulo), fT, Brushes.White, new RectangleF(tx, 476, tw, 26), fmt);
                     var sub = new List<string>();
                     if (Actual.Artista != "") sub.Add(Actual.Artista);
                     if (Actual.Rel != "") sub.Add("carpeta: " + Actual.Rel);
@@ -982,7 +984,7 @@ namespace Exe
                         sub.Add(tb);
                     }
                     var pos = Cola != null ? $"  ·  {Pos + 1}/{Orden.Count}" : "";
-                    g.DrawString(string.Join("   ·   ", sub) + pos, fA, gris, new RectangleF(tx, 504, tw, 16), fmt);
+                    g.DrawString(string.Join("   ·   ", sub) + pos, fA, gris, new RectangleF(tx, 504, tw - 36, 16), fmt);
                 }
                 else
                 {
@@ -1062,9 +1064,9 @@ namespace Exe
             TextRenderer.DrawText(g, suena ? " ▶" : string.Format("{0,3}", i + 1), fnt, rN, suena ? Tema.TCL(40) : G.C(120, 120, 120), FL);
             int wC = (int)(130 * K);
             var rC = new Rectangle(r.Right - wC - (int)(4 * K), r.Y, wC, r.Height);
-            if (c.Rel != "" && Sel == Raiz) TextRenderer.DrawText(g, c.Rel, fnt, rC, G.C(110, 110, 110), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            if (c.Rel != "" && (Sel == Raiz || DeMentira(Sel))) TextRenderer.DrawText(g, c.Rel, fnt, rC, G.C(110, 110, 110), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             int x0 = r.X + (int)(38 * K);
-            var txt = c.Artista != "" ? $"{c.Titulo}  —  {c.Artista}" : c.Titulo;
+            var txt = (EsFav(c) && Sel != FAV ? "♥ " : "") + Bonito(c.Titulo) + (c.Artista != "" ? "  —  " + c.Artista : "");
             TextRenderer.DrawText(g, txt, fnt, new Rectangle(x0, r.Y, rC.X - x0 - (int)(6 * K), r.Height), suena ? Color.White : G.C(225, 225, 225), FL);
         }
 

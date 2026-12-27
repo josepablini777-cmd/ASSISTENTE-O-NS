@@ -41,7 +41,7 @@ namespace Exe
             if (nueva != "") { var otra = Todas.FirstOrDefault(x => x != t && Leer(x) == nueva); if (otra != null) return "Esa ya es la de «" + otra.Nombre + "»."; if (nueva == "Ctrl+Alt+V") return "Esa es la de hablarme."; }
             typeof(Ajustes).GetField(t.Campo).SetValue(App.Aj, nueva); App.Aj.Guardar(); if (t.AlCambiar != null) t.AlCambiar(); else Poner(); return Va(t) ? null : "Otro programa ya usa esa tecla. Elige otra.";
         }
-        class Global : NativeWindow
+        internal class Global : NativeWindow
         {
             readonly int id; readonly Action hacer; public bool Puesta;
             public Global(int id, uint mod, Keys k, Action hacer) { this.id = id; this.hacer = hacer; CreateHandle(new CreateParams()); Puesta = RegisterHotKey(Handle, id, mod | 0x4000, (uint)k); }

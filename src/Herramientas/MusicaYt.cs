@@ -302,7 +302,7 @@ namespace Exe
             }
             else if (YtAhora.Id != "" && YtAhora.Titulo != "") { izq = (YtAhora.Suena ? "♪ Suena: " : "❚❚ En pausa: ") + YtAhora.Titulo + (YtAhora.Artista != "" ? " — " + YtAhora.Artista : ""); bi = Brushes.White; }
             else izq = "Busca una canción y dale al ▶. Con ⬇ DESCARGAR se guarda en MP3 en tu música.";
-            var carpeta = Sel != "" ? Sel : CarpetaMusica();
+            var carpeta = DirSel;
             var der = "→ " + Path.GetFileName(carpeta.TrimEnd('\\')) + "   ✔ sin anuncios";
             float wd = g.MeasureString(der, fA).Width;
             g.DrawString(izq, fA, bi, new RectangleF(16, 89, MusW - 32 - wd - 12, 16), fmt);

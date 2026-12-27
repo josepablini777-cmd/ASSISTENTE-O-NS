@@ -21,7 +21,7 @@ namespace Exe
         static Que Ahora()
         {
             if (Radio.Suena) { var t = Radio.Titulo; if (t == "") return null; int i = t.IndexOf(" - "); return new Que { Titulo = i > 0 ? t.Substring(i + 3) : t, Artista = i > 0 ? t.Substring(0, i) : Radio.Puesta.Nombre, Foto = Radio.Puesta.Foto }; }
-            var c = Letra.Ahora(); return c == null || !c.Suena || c.Titulo == "" ? DeFuera() : new Que { Titulo = c.Titulo, Artista = c.Artista, Ya = c.Ruta != "" ? Musica.Portada : null, Foto = Letra.DeGoogle(c.Foto) ? c.Foto : "", Dura = c.Dura, Va = c.Va };
+            var c = Letra.Ahora(); return c == null || !c.Suena || c.Titulo == "" ? DeFuera() : new Que { Titulo = Musica.Bonito(c.Titulo), Artista = c.Artista, Ya = c.Ruta != "" ? Musica.Portada : null, Foto = Letra.DeGoogle(c.Foto) ? c.Foto : "", Dura = c.Dura, Va = c.Va };
         }
         static MediosWin.Cosa fuera; static int fueraVez; static bool fueraMira; public static MediosWin.Cosa PruebaOtro;
         /// Spotify y los demás: se pregunta cada 2 segundos y en otro hilo
