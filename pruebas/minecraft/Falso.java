@@ -15,7 +15,12 @@ public class Falso {
       try (FileWriter w = new FileWriter("ordenes.txt", true)) { w.write(l + "\n"); }
       if (l.equals("stop")) { d("Stopping the server"); Thread.sleep(modo.equals("lento") ? 2500 : 200); Files.write(Paths.get("world/level.dat"), "guardado".getBytes()); System.exit(0); }
       else if (l.startsWith("save-all")) { Thread.sleep(200); d("Saved the game"); }
-      else if (l.startsWith("entra ")) d(l.substring(6) + " joined the game"); else if (l.startsWith("sale ")) d(l.substring(5) + " left the game"); else if (l.startsWith("chat ")) d("<Pepe> Malo joined the game");
+      else if (l.startsWith("entra ")) { d("UUID of player " + l.substring(6) + " is 069a79f4-44e9-4726-a5be-fca90e38aaf5"); d(l.substring(6) + " joined the game"); }
+      else if (l.startsWith("sale ")) d(l.substring(5) + " left the game"); else if (l.startsWith("chat ")) d("<Pepe> Malo joined the game");
+      else if (l.startsWith("data get entity ")) { String[] q = l.split(" "); String v = q[4].equals("Health") ? "14.0f" : q[4].equals("foodLevel") ? "17" : q[4].equals("XpLevel") ? "12" : q[4].equals("playerGameType") ? "0" : q[4].equals("Pos") ? "[-120.53d, 64.0d, 1.0E-4d]" : "\"minecraft:the_nether\""; d(q[3] + " has the following entity data: " + v); }
+      else if (l.startsWith("ban ")) { Files.write(Paths.get("banned-players.json"), ("[{\"uuid\":\"x\",\"name\":\"" + l.split(" ")[1] + "\",\"reason\":\"r\"}]").getBytes()); d(l.split(" ")[1] + " left the game"); }
+      else if (l.startsWith("pardon ")) Files.write(Paths.get("banned-players.json"), "[]".getBytes());
+      else if (l.startsWith("raw ")) System.out.println("[12:00:00] " + l.substring(4));
       else if (l.equals("cae")) { System.err.println("java.lang.OutOfMemoryError: Java heap space"); System.exit(3); }
     }
   }

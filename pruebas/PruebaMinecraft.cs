@@ -16,14 +16,16 @@ using System.Windows.Forms;
 
 namespace Exe.Pruebas
 {
-    public static class PruebaMinecraft
+    public static partial class PruebaMinecraft
     {
         static readonly string Tmp = Path.GetTempPath(), Sal = Path.Combine(Tmp, "exe_pruebas", "minecraft"), Parte = Environment.GetEnvironmentVariable("EXE_MCP") ?? "a"; static readonly bool Normas = Environment.GetEnvironmentVariable("EXE_MC_EULA") == "1";
         static readonly List<string> log = new List<string>(); static int fallos; static readonly string Dir = Environment.GetEnvironmentVariable("EXE_MC_DIR");
         static void L(string t) { log.Add(t); File.WriteAllLines(Path.Combine(Sal, "resultado.txt"), log); }
         static void Ok(bool c, string t) { if (!c) fallos++; L((c ? "OK    " : "FALLO ") + t); }
         static async Task<bool> Esperar(Func<bool> c, int ms) { int t = App.Ahora + ms; while (!c()) { if (App.Ahora > t) return false; await Task.Delay(40); } return true; }
-        static void Foto(Form f, string n) { f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PrintWindow(System.IntPtr h, System.IntPtr dc, int f);
+        /// la terminal (RichTextBox) sale negra con DrawToBitmap
+        static void Foto(Form f, string n) { f.Refresh(); using (var b = new Bitmap(f.Width, f.Height)) { if (n.StartsWith("p3") || n.StartsWith("p7")) using (var g = Graphics.FromImage(b)) { var dc = g.GetHdc(); PrintWindow(f.Handle, dc, 2); g.ReleaseHdc(dc); } else f.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, n + ".png")); } }
         static IEnumerable<Control> Todos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Todos(x)));
         static void Clic(string t, int n = 0) { var b = Todos(Minecraft.Ventana).OfType<Button>().Where(x => x.Text.Contains(t)).ElementAtOrDefault(n); if (b == null) { Ok(false, "no está el botón " + t); return; } typeof(Control).GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(b, new object[] { EventArgs.Empty }); }
         static bool Hay(string t) => Todos(Minecraft.Ventana).Any(c => c.Text.Contains(t));
@@ -32,6 +34,7 @@ namespace Exe.Pruebas
 
         static async Task A()
         {
+            Colores();
             Ok(McWeb.Comparar("1.9", "1.10") < 0 && McWeb.Comparar("1.21.11", "26.1") < 0 && McWeb.Comparar("1.20", "1.20.0") == 0, "orden de versiones");
             foreach (var (v, m) in new[] { ("20.2.93", "1.20.2"), ("21.0.167", "1.21"), ("21.1.200", "1.21.1"), ("21.11.3-beta", "1.21.11"), ("26.1.0.5-beta", "26.1"), ("26.1.2.7", "26.1.2") }) Ok(McWeb.NeoMc(v) == m, "NeoForge " + v + " = " + McWeb.NeoMc(v));
             var d = Path.Combine(Dir, "x"); foreach (var n in new[] { "../fuera.exe", "..\\fuera.exe", "C:\\fuera.exe", "/../../a", "a/../../b", "c:a", "" }) Ok(McWeb.Dentro(d, n) == null || McWeb.Dentro(d, n).StartsWith(Path.GetFullPath(d) + "\\"), "no se sale: " + n); Ok(McWeb.Dentro(d, "mods/a.jar") == Path.GetFullPath(d) + "\\mods\\a.jar", "dentro sí");
@@ -70,7 +73,7 @@ namespace Exe.Pruebas
             File.WriteAllText(Path.Combine(s.Mundo, "nuevo.txt"), "x"); await s.Volver(c); Ok(File.ReadAllText(Path.Combine(s.Mundo, "level.dat")) == "nivel" && !File.Exists(Path.Combine(s.Mundo, "nuevo.txt")) && s.LasCopias().Count == 3, "vuelve a la copia, y guarda la de ahora"); File.WriteAllText(Path.Combine(s.Copias, "mala.zip"), "no"); Ok(await Falla(() => s.Volver(Path.Combine(s.Copias, "mala.zip"))) != "" && File.Exists(Path.Combine(s.Mundo, "level.dat")), "una copia estropeada no se lleva el mundo");
             s2.Manda("cae"); Ok(await Esperar(() => s2.Estado == "apagado", 8000) && s2.Error.Contains("memoria"), "si se cae, dice por qué: " + s2.Error); File.WriteAllText(Path.Combine(s2.Juego, "modo.txt"), "puerto"); await s2.Encender(); Ok(await Esperar(() => s2.Estado == "apagado", 15000) && s2.Error.Contains("otro servidor"), s2.Error);
             File.WriteAllText(Path.Combine(s2.Juego, "modo.txt"), "lento"); await s2.Encender(); await Esperar(() => s2.Estado == "encendido", 20000); int pid = s2.Pid, t = App.Ahora; McServidor.CerrarTodo(); bool vivo; try { using (var p = System.Diagnostics.Process.GetProcessById(pid)) vivo = !p.HasExited; } catch { vivo = false; } Ok(!vivo && App.Ahora - t > 2000 && File.ReadAllText(Path.Combine(s2.Mundo, "level.dat")) == "guardado", "al salir de c00lgui espera a que guarde (" + (App.Ahora - t) + " ms)");
-            await Task.Delay(500); var n = McServidor.Todos.Count; await s2.Eliminar(); Ok(McServidor.Todos.Count == n - 1 && !Directory.Exists(s2.Dir), "borrar"); var f = File.ReadAllText(Path.Combine(s.Dir, "ficha.json")); Ok(f.Contains("Jefa_1") && !f.Contains("ConMods"), "la ficha se guarda");
+            await Mas(); await Task.Delay(500); var n = McServidor.Todos.Count; await s2.Eliminar(); Ok(McServidor.Todos.Count == n - 1 && !Directory.Exists(s2.Dir), "borrar"); var f = File.ReadAllText(Path.Combine(s.Dir, "ficha.json")); Ok(f.Contains("Jefa_1") && !f.Contains("ConMods"), "la ficha se guarda");
         }
 
         static async Task<McServidor> Pon(string tipo, string mc, string pack = "", bool arranca = true)
@@ -104,7 +107,7 @@ namespace Exe.Pruebas
         {
             var skins = (Environment.GetEnvironmentVariable("EXE_MC_SKINS") ?? "c00lgui,SeaDrive,Static Miku").Split(','); Minecraft.Mostrar(); var f = Minecraft.Ventana; Foto(f, "v0_vacia"); Clic("NUEVO SERVIDOR"); Ok(await Esperar(() => Hay("MÁS…"), 20000), "salen las versiones"); Foto(f, "v1_nuevo"); Clic("MODS · FABRIC"); Ok(await Esperar(() => Hay("1.20.1") && Hay("MÁS…"), 20000), "versiones de Fabric"); Clic("MÁS…"); Foto(f, "v2_fabric"); Clic("CREAR"); Ok(McServidor.Todos.Count == 0, "sin aceptar las normas no hace nada");
             var s = Falso("uno"); s.F.ToString(); var m = Falso("Mundo de Create", "fabric"); Directory.CreateDirectory(m.CarpetaMods); foreach (var n in new[] { "create-fabric-0.5.1", "fabric-api-0.92", "lithium-0.11", "un mod con un nombre larguísimo que no cabe en su sitio-1.0.0" }) File.WriteAllText(Path.Combine(m.CarpetaMods, n + ".jar"), "x"); m.F.Comparte = "radmin"; s.F.Comparte = "playit"; s.F.Playit = "guay-perro.joinmc.link"; s.Invitar("Pepe", true); s.Admin("Jefa_1", true);
-            Minecraft.Ir("lista"); Foto(f, "v3_lista"); Minecraft.Ir("servidor", s); Foto(f, "v4_apagado"); await s.Encender(); Ok(await Esperar(() => s.Estado == "encendido", 90000), "encendido"); s.Manda("entra Pepe"); await Esperar(() => s.Dentro.Count == 1, 4000); await Task.Delay(300); Foto(f, "v5_encendido"); Ok(Hay("1 dentro") && Hay("DE DÍA"), "la ventana se entera sola"); foreach (var (p, n) in new[] { ("opciones", "v6"), ("gente", "v7"), ("copias", "v8"), ("consola", "v9") }) { if (p == "copias") await s.Copiar(false); Minecraft.Ir("servidor", s, p); await Task.Delay(200); Foto(f, n + "_" + p); }
+            Minecraft.Ir("lista"); Foto(f, "v3_lista"); Minecraft.Ir("servidor", s); Foto(f, "v4_apagado"); await s.Encender(); Ok(await Esperar(() => s.Estado == "encendido", 90000), "encendido"); s.Manda("entra Pepe"); await Esperar(() => s.Dentro.Count == 1, 4000); await Task.Delay(300); Foto(f, "v5_encendido"); Ok(Hay("REINICIAR") && Hay("DE DÍA"), "la ventana se entera sola"); await Pantallas(f, s);
             Minecraft.Ir("servidor", m); Foto(f, "va_radmin"); L("      " + Minecraft.Mensaje(m).Replace("\n", " / ").Replace(m.DeAmigos == "" ? "~" : m.DeAmigos, "(dirección)")); Minecraft.Ir("servidor", m, "mods"); Ok(await Esperar(() => Hay("PONER") && Hay("descargas"), 20000), "mods más bajados"); await Task.Delay(3000); Foto(f, "vb_mods"); Minecraft.Ir("packs"); Ok(await Esperar(() => Hay("USAR"), 20000), "packs"); await Task.Delay(3000); Foto(f, "vc_packs");
             s.Manda("cae"); await Esperar(() => s.Estado == "apagado", 8000); int i = 0; foreach (var k in skins.Skip(1)) { App.Archivadas.Remove(k); App.Panel.AplicarSkin(k); await Task.Delay(1500); Minecraft.Mostrar(); f = Minecraft.Ventana; Minecraft.Ir("servidor", s); await Task.Delay(200); Foto(f, "vs" + ++i + "_" + k.Replace(" ", "")); Minecraft.Ir("nuevo"); await Task.Delay(1500); Foto(f, "vs" + i + "n_" + k.Replace(" ", "")); }
         }
@@ -117,7 +120,7 @@ namespace Exe.Pruebas
             t.Tick += async (o, e) =>
             {
                 if (ya) return; var c = Todos(p).OfType<Button>().FirstOrDefault(b => b.Text.StartsWith("CONTINUAR") && b.Visible); if (c != null) { typeof(Control).GetMethod("OnClick", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, new object[] { EventArgs.Empty }); return; } if (p.Ocupado || p.IntroActiva) return; ya = true; t.Stop();
-                try { await (Parte == "a" ? A() : Parte == "s" ? S() : Parte == "i" ? I() : Parte == "g" ? G_() : Parte == "j" ? J() : Parte == "m" ? M() : Parte == "k" ? K() : V()); } catch (Exception ex) { Ok(false, "se ha roto: " + ex); }
+                try { await (Parte == "a" ? A() : Parte == "s" ? S() : Parte == "i" ? I() : Parte == "g" ? G_() : Parte == "j" ? J() : Parte == "m" ? M() : Parte == "k" ? K() : Parte == "t" ? T_() : Parte == "u" ? U() : Parte == "w" ? W() : V()); } catch (Exception ex) { Ok(false, "se ha roto: " + ex); }
                 Ok(!File.Exists(err), "sin errores internos" + (File.Exists(err) ? "\n" + File.ReadAllText(err) : "")); L("FALLOS: " + fallos); try { Minecraft.CerrarTodo(); McServidor.CerrarTodo(); } catch { } p.Hide(); Application.ExitThread();
             };
             t.Start(); Application.Run(p); Environment.Exit(fallos);

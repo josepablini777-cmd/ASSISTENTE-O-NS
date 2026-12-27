@@ -235,6 +235,8 @@ namespace Exe
             var q = new List<string>(); if (tipo != "") q.Add("loaders=" + Uri.EscapeDataString(L(Cargadores(tipo).Split(',')))); if (mc != "") q.Add("game_versions=" + Uri.EscapeDataString(L(new[] { mc })));
             var l = D.Arr(await Json(MR + "project/" + Uri.EscapeDataString(proyecto) + "/version?" + string.Join("&", q), ct)).Select(D.Dic).Where(x => x != null).ToList(); return De(l.FirstOrDefault(x => D.Str(D.Get(x, "version_type")) == "release") ?? l.FirstOrDefault());
         }
+        /// todas las versiones que dicen valer para ese servidor, de la más nueva a la más vieja
+        public static async Task<List<Fich>> Todas(string proyecto, string tipo, string mc, CancellationToken ct = default) => D.Arr(await Json(MR + "project/" + Uri.EscapeDataString(proyecto) + "/version?loaders=" + Uri.EscapeDataString(L(Cargadores(tipo).Split(','))) + "&game_versions=" + Uri.EscapeDataString(L(new[] { mc })), ct)).Select(D.Dic).Where(x => x != null && D.Str(D.Get(x, "version_type")) == "release").Select(De).Where(x => x != null && x.Url != "").ToList();
         public static async Task<Fich> Version(string id, CancellationToken ct = default) => De(await Dic(MR + "version/" + Uri.EscapeDataString(id), ct));
         static Fich De(Dictionary<string, object> v)
         {

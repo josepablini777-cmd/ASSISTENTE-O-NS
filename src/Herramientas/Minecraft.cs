@@ -19,9 +19,9 @@ using System.Windows.Forms;
 
 namespace Exe
 {
-    public static class Minecraft
+    public static partial class Minecraft
     {
-        const int PW = 880, PH = 640, ZW = PW - 24; public static Form Ventana; static bool saliendo; static System.Windows.Forms.Panel zona;
+        const int PW = 1000, PH = 680, ZW = PW - 24; public static Form Ventana; static bool saliendo; static System.Windows.Forms.Panel zona;
         static string vista = "lista", pest = "inicio", clave = "", aviso = "", pie = ""; static bool mal; public static McServidor Este; static CancellationTokenSource corta; static bool creando;
         // lo del servidor nuevo
         static McFicha nuevo = new McFicha(); static string mundo = "", packRuta = ""; static McWeb.Hallado pack; static List<string> versiones; static bool todas, aMano;
@@ -42,14 +42,16 @@ namespace Exe
         {
             McServidor.Cargar(); if (Ventana == null || Ventana.IsDisposed)
             {
-                saliendo = false; var f = VentanaHerr.Nueva("Servidor de Minecraft", PW, PH, Pintar, () => saliendo); zona = VentanaHerr.Zona(12, 54, ZW, PH - 54 - 38); f.Controls.Add(zona);
-                f.Disposed += (s, e) => { if (Ventana == f) { Ventana = null; zona = null; consola = null; } }; VentanaHerr.Soltable(f, Soltado); Ventana = f; VentanaHerr.Colocar(f); McServidor.Cambia -= Al_; McServidor.Cambia += Al_;
+                saliendo = false; var f = VentanaHerr.Nueva("Servidor de Minecraft", PW, PH, Pintar, () => saliendo); zona = VentanaHerr.Zona(12, 54, ZW, PH - 54 - 38); f.Controls.Add(zona); lado = new System.Windows.Forms.Panel { Location = new Point(12, 54), Size = new Size(LW, PH - 92), BackColor = Tema.F, Visible = false }; G.DobleBuffer(lado); f.Controls.Add(lado); McCaras.Llega -= Repinta; McCaras.Llega += Repinta;
+                f.Disposed += (s, e) => { if (Ventana == f) { Ventana = null; zona = null; lado = null; consola = null; } }; VentanaHerr.Soltable(f, Soltado); Ventana = f; VentanaHerr.Colocar(f); McServidor.Cambia -= Al_; McServidor.Cambia += Al_;
             }
             if (Este != null && !McServidor.Todos.Contains(Este)) Ir("lista"); else Construir();
-            Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate();
+            Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); Pulso();
         }
+        static void Repinta() { foreach (var c in vivos.ToArray()) if (!c.IsDisposed) c.Invalidate(); if (mTab != null && !mTab.IsDisposed) mTab.Invalidate(); }
         public static void CerrarTodo()
         {
+            YaGuarda(); pulso?.Dispose(); pulso = null;
             corta?.Cancel(); McServidor.Cambia -= Al_;
             if (McServidor.Todos.Any(s => s.Vivo))
             {   // que se vea por qué tarda en cerrarse
@@ -62,7 +64,7 @@ namespace Exe
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null;
         }
         static bool SeVe => Ventana != null && !Ventana.IsDisposed && Ventana.Visible;
-        public static void Ir(string v, McServidor s = null, string p = "inicio") { vista = v; Este = v == "servidor" ? s ?? Este : null; pest = p; aviso = ""; mal = false; hallados = null; buscado = ""; seguro = ""; Construir(); if (v == "servidor" && p == "mods" || v == "packs") _ = Buscar(""); if (v == "nuevo" && versiones == null) _ = Versiones(); }
+        public static void Ir(string v, McServidor s = null, string p = "inicio") { YaGuarda(); vista = v; Este = v == "servidor" ? s ?? Este : null; pest = p; aviso = ""; mal = false; hallados = null; buscado = ""; seguro = ""; Construir(); if (v == "servidor" && p == "mods" || v == "packs") _ = Buscar(""); if (v == "nuevo" && versiones == null) _ = Versiones(); }
         static void Di(string t, bool malo = false) { aviso = t; mal = malo; Ventana?.Invalidate(); }
         /// lo de los botones que tarda: si falla, se dice abajo
         static async void Hacer(Func<Task> a) { try { await a(); } catch (OperationCanceledException) { Di("Cancelado."); } catch (Exception ex) { Di("No he podido: " + Red.Explicar(ex), true); if (!(ex is McWeb.SinSitio)) App.Log("minecraft", ex); } }
@@ -84,11 +86,11 @@ namespace Exe
                 using (var b = new SolidBrush(h != "" ? Ambar : aviso != "" && mal ? Rojo : aviso != "" ? Verde : Gris)) g.DrawString(t, fp, b, new RectangleF(16, PH - 26, PW - 32, 18), sf);
             }
         }
-        static string Clave() => vista != "servidor" || Este == null ? vista + string.Join(",", McServidor.Todos.Select(s => s.F.Id + s.Estado + s.Dentro.Count)) : pest == "consola" ? "consola" + Este.Estado : pest == "inicio" ? Este.Estado + Este.Error + string.Join(",", Este.Dentro) + Este.Puerto + (Este.Haciendo != "") : pest == "gente" ? Este.Estado + string.Join(",", Este.Dentro) + "|" + string.Join(",", Este.F.Invitados) + "|" + string.Join(",", Este.F.Admins) + Este.F.SoloInvitados : pest + Este.Estado;
-        static void Al_(McServidor s) { if (Ventana == null || Ventana.IsDisposed) return; if (vista == "nuevo" || vista == "packs") return; if (Clave() != clave) Construir(); else Ventana.Invalidate(new Rectangle(0, G.Z(PH - 32), Ventana.Width, G.Z(32))); if (vista == "servidor" && s == Este && pest == "consola") Consola_(); }
+        static string Clave() => vista != "servidor" || Este == null ? vista + string.Join(",", McServidor.Todos.Select(s => s.F.Id + s.Estado + s.Dentro.Count)) : pest == "inicio" ? Este.Estado + Este.Error + Este.Puerto + (Este.Haciendo != "") : pest == "gente" ? Este.Estado + string.Join(",", Este.Dentro) + "|" + string.Join(",", Este.F.Invitados) + "|" + string.Join(",", Este.F.Admins) + Este.F.SoloInvitados : pest + Este.Estado + (Este.Haciendo != "");
+        static void Al_(McServidor s) { if (Ventana == null || Ventana.IsDisposed) return; if (vista == "nuevo" || vista == "packs") return; if (Clave() != clave) Construir(); else Ventana.Invalidate(new Rectangle(0, G.Z(PH - 32), Ventana.Width, G.Z(32))); if (vista == "servidor" && s == Este) { if (pest == "consola") Consola_(); else if (pest == "inicio") Repinta(); } }
 
-        static void Mete(Control c) => zona.Controls.Add(c);
-        static Label T(string t, int x, int y, int w, int h, double tam, Color c, bool negrita = false) { var l = VentanaHerr.Texto(t, x, y, w, h, tam, c, negrita ? FontStyle.Bold : FontStyle.Regular); Mete(l); return l; }
+        static void Mete(Control c) => ((Control)carta ?? zona).Controls.Add(c);
+        static Label T(string t, int x, int y, int w, int h, double tam, Color c, bool negrita = false) { var l = VentanaHerr.Texto(t, x, y, w, h, tam, c, negrita ? FontStyle.Bold : FontStyle.Regular); if (carta != null) l.BackColor = carta.BackColor; Mete(l); return l; }
         static Button B(string t, int x, int y, int w, int h, Action a, double tam = 9, bool si = false, bool gris = false) { var b = HBoton.Nuevo(t, x, y, w, h, a, tam); if (si || gris) HBoton.Marcar(b, si, gris); Mete(b); return b; }
         static TextBox Caja(string texto, string pista, int x, int y, int w, int max, Action<string> cambia, Action intro = null)
         {
@@ -101,12 +103,17 @@ namespace Exe
 
         static void Construir()
         {
-            if (Ventana == null || zona == null || zona.IsDisposed) return; clave = Clave(); int baja = -zona.AutoScrollPosition.Y; zona.SuspendLayout(); VentanaHerr.Vaciar(zona); consola = null;
+            if (Ventana == null || zona == null || zona.IsDisposed) return; clave = Clave(); int baja = -zona.AutoScrollPosition.Y; bool panel = vista == "servidor" && Este != null; carta = null;
+            // lo que se estaba escribiendo (cajas con nombre «~…») se queda si se rehace la misma página
+            var escrito = vista + pest == donde ? Cajas(zona).Where(t => t.Name.StartsWith("~")).Select(t => (t.Name, t.Text, t.Focused, t.SelectionStart)).ToList() : new List<(string, string, bool, int)>();
+            zona.SuspendLayout(); VentanaHerr.Vaciar(zona); vivos.Clear(); consola = null; orden = null; pistas = mTab = mLista = null; int zx = panel ? 12 + LW + 12 : 12; zona.Bounds = new Rectangle(G.Z(zx), G.Z(54), G.Z(PW - 12 - zx), G.Z(PH - 92)); Lado();
             try { if (vista == "nuevo") VNuevo(); else if (vista == "packs") VPacks(); else if (vista == "servidor" && Este != null) VServidor(); else VLista(); }
             catch (Exception ex) { App.Log("minecraft construir", ex); }
-            VentanaHerr.EscalarNuevos(zona); zona.ResumeLayout(); if (baja > 0 && vista + pest == donde) zona.AutoScrollPosition = new Point(0, baja); donde = vista + pest; try { Tema.Transparentar(); } catch { } if (pest == "consola" && vista == "servidor") Consola_(true); Ventana.Invalidate();
+            carta = null; VentanaHerr.EscalarNuevos(zona); zona.ResumeLayout(); foreach (var (n, t, fo, se) in escrito) { var c = Cajas(zona).FirstOrDefault(q => q.Name == n); if (c == null) continue; if (t != "") c.Text = t; if (fo) { c.Focus(); c.SelectionStart = Math.Min(se, c.TextLength); } } if (baja > 0 && vista + pest == donde) zona.AutoScrollPosition = new Point(0, baja); donde = vista + pest; try { Tema.Transparentar(); } catch { } if (pest == "consola" && vista == "servidor") Consola_(true); Ventana.Invalidate();
         }
-        static string donde = "";
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
+        static int AN => vista == "servidor" ? CW : ZW - 24;   // el ancho que hay para poner cosas
+        static string donde = ""; static IEnumerable<TextBox> Cajas(Control c) => c.Controls.Cast<Control>().SelectMany(x => x is TextBox t ? new[] { t } : Cajas(x));
 
         // ================= mis servidores =================
         static void VLista()
@@ -115,9 +122,8 @@ namespace Exe
             if (McServidor.Todos.Count == 0) { T("Monta un servidor en tu propio PC, sin colas ni anuncios.", 6, y + 6, 800, 24, 12, Color.White, true); T("1.  Pulsa NUEVO SERVIDOR y elige la versión y si quieres mods.\n2.  Yo bajo todo lo que hace falta, Java incluido.\n3.  Pulsa ENCENDER, copia la dirección y pásasela a tus amigos.\n\nHace falta Minecraft Java, el de PC. Con el de móvil o consola no se puede entrar.", 6, y + 42, 800, 130, 10.5, Blanco); return; }
             foreach (var s in McServidor.Todos)
             {
-                var q = s; T("●", 4, y + 8, 26, 28, 16, s.Estado == "encendido" ? Verde : s.Vivo ? Ambar : s.Error != "" ? Rojo : Color.FromArgb(110, 110, 110)); T(s.F.Nombre, 34, y, 470, 24, 12.5, Color.White, true);
-                T(Resumen(s) + "  ·  " + (s.Estado == "encendido" ? "encendido, " + Gente(s) : s.Estado == "apagado" ? s.Error != "" ? "se paró solo" : "apagado" : s.Estado + "…"), 34, y + 26, 470, 20, 9.5, Gris);
-                B(s.Vivo ? "APAGAR" : "ENCENDER", 520, y + 6, 130, 34, () => { if (q.Vivo) q.Apagar(); else { Ir("servidor", q); Enciende(); } }, 9, !s.Vivo, s.Estado == "parando"); B("ABRIR", 658, y + 6, 120, 34, () => Ir("servidor", q)); y += 62;
+                var q = s; Carta(4, y, PW - 60, 78); Pinta(2, 2, 560, 74, g => { var (c, t) = Luz(q); PintaIcono(g, q, 10, 9, 56); Escribe(g, q.F.Nombre, 13, Color.White, 80, 9, 470, FontStyle.Bold); Escribe(g, Resumen(q), 9.5, Gris, 80, 32, 470); using (var b = new SolidBrush(c)) g.FillEllipse(b, 81, 55, 8, 8); Escribe(g, t + (q.Estado == "encendido" ? " · " + Gente(q) + " · " + q.Lleva : ""), 9, c, 95, 51, 450, FontStyle.Bold); }, () => Ir("servidor", q), true);
+                B(s.Vivo ? "APAGAR" : "ENCENDER", PW - 60 - 268, 20, 128, 38, () => { if (q.Vivo) q.Apagar(); else { Ir("servidor", q); Enciende(); } }, 9.5, !s.Vivo, s.Estado == "parando"); B("ABRIR", PW - 60 - 134, 20, 120, 38, () => Ir("servidor", q), 9.5); Fuera_(); y += 86;
             }
         }
         static string Gente(McServidor s) => s.Dentro.Count == 0 ? "no hay nadie" : s.Dentro.Count == 1 ? "1 dentro" : s.Dentro.Count + " dentro";
@@ -174,7 +180,8 @@ namespace Exe
             var p = a.FirstOrDefault(x => x.EndsWith(".mrpack", StringComparison.OrdinalIgnoreCase)); if (creando) return;
             if (p != null) { ElegirPack(p); return; }
             if (vista == "servidor" && Este != null && a.Any(x => x.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))) { if (!Este.F.Paper && !Este.F.ConMods) { Di("Este servidor es el normal: no admite mods. Crea uno de Fabric, Forge o NeoForge.", true); return; } int n = Este.PonerArchivos(a); pest = "mods"; Construir(); Di(n + (n == 1 ? " puesto." : " puestos.") + (Este.Vivo ? " Apaga y enciende el servidor para que entre." : "") + " Pon solo archivos de sitios de fiar."); return; }
-            if (vista == "nuevo" && McServidor.EsMundo(a[0])) { PonMundo(a[0]); return; } Di("Aquí puedes soltar mods (.jar), packs (.mrpack) o un mundo.", true);
+            if (vista == "servidor" && Este != null && Regex.IsMatch(a[0], @"\.(png|jpe?g|bmp|gif)$", RegexOptions.IgnoreCase)) { Este.PonerIcono(a[0]); if (pest != "aspecto") Ir("servidor", Este, "aspecto"); Puesto(Este); return; }
+            if (vista == "nuevo" && McServidor.EsMundo(a[0])) { PonMundo(a[0]); return; } Di("Aquí puedes soltar mods (.jar), packs (.mrpack) o un mundo, y en tu servidor, una foto para el icono.", true);
         }
 
         // ================= packs =================
@@ -213,118 +220,11 @@ namespace Exe
             if (hallados == null) { T(buscando ? "Buscando…" : "No he podido buscar. Pulsa BUSCAR para probar otra vez.", 6, y + 6, 700, 22, 10, Gris); return y + 30; } if (hallados.Count == 0) { T("No hay nada con «" + buscado + "» para esta versión.", 6, y + 6, 700, 22, 10, Blanco); return y + 30; }
             foreach (var h in hallados)
             {
-                Mete(new Cuadro(h) { Location = new Point(4, y), Size = new Size(48, 48) }); T(h.Nombre, 62, y, 420, 20, 10.5, Color.White, true); T((h.Bajadas >= 1000000 ? (h.Bajadas / 1e6).ToString("0.#") + " M" : h.Bajadas >= 1000 ? h.Bajadas / 1000 + " mil" : h.Bajadas.ToString()) + " descargas", 490, y + 2, 150, 18, 8.5, Gris); T(h.Que, 62, y + 21, 580, 30, 8.5, Blanco);
-                var (t, a, ya) = bot(h); B(t, 652, y + 8, 110, 32, ya ? null : a, 8.5, !ya, ya); var slug = h.Slug; B("?", 770, y + 8, 34, 32, () => Abrir("https://modrinth.com/project/" + slug), 9); y += 60;
+                Mete(new Cuadro(h) { Location = new Point(4, y), Size = new Size(48, 48) }); T(h.Nombre, 62, y, AN - 340, 20, 10.5, Color.White, true); T((h.Bajadas >= 1000000 ? (h.Bajadas / 1e6).ToString("0.#") + " M" : h.Bajadas >= 1000 ? h.Bajadas / 1000 + " mil" : h.Bajadas.ToString()) + " descargas", AN - 270, y + 2, 110, 18, 8.5, Gris); T(h.Que, 62, y + 21, AN - 230, 30, 8.5, Blanco);
+                var (t, a, ya) = bot(h); B(t, AN - 150, y + 8, 108, 32, ya ? null : a, 8.5, !ya, ya); var slug = h.Slug; B("?", AN - 36, y + 8, 34, 32, () => Abrir("https://modrinth.com/project/" + slug), 9); y += 60;
             }
             T("Los datos salen de Modrinth.", 6, y, 500, 20, 8.5, Gris); return y + 24;
         }
-
-        // ================= el servidor =================
-        static void Enciende() { var s = Este; if (s.F.Comparte == "playit" && Playit.Hay) Playit.Abrir(true); if (s.F.Ram > McServidor.RamLibre + 500) Di("Ojo: el PC tiene poca memoria libre ahora. Si va mal, cierra otros programas."); else Di(""); Hacer(s.Encender); }
-        static void VServidor()
-        {
-            var s = Este; var f = s.F; B("◀", 4, 2, 40, 30, () => Ir("lista"), 10); int x = 52; foreach (var (id, n) in new[] { ("inicio", "INICIO"), ("mods", f.Paper ? "PLUGINS" : "MODS"), ("opciones", "OPCIONES"), ("gente", "GENTE"), ("copias", "COPIAS"), ("consola", "CONSOLA") }) { if (id == "mods" && !f.Paper && !f.ConMods) continue; var i = id; B(n, x, 2, 116, 30, () => Ir("servidor", s, i), 8.5, pest == id); x += 122; }
-            if (pest == "mods") VMods(s, 44); else if (pest == "opciones") VOpciones(s, 44); else if (pest == "gente") VGente(s, 44); else if (pest == "copias") VCopias(s, 44); else if (pest == "consola") VConsola(s, 40); else VInicio(s, 46);
-        }
-        static void VInicio(McServidor s, int y)
-        {
-            var f = s.F; T(f.Nombre, 6, y, 560, 28, 15, Color.White, true); T(Resumen(s) + (f.Pack != "" ? "  ·  pack " + f.Pack + " " + f.PackVersion : ""), 6, y + 30, 560, 20, 9.5, Gris);
-            var (te, ce) = s.Estado == "encendido" ? ("● ENCENDIDO · " + Gente(s), Verde) : s.Estado == "encendiendo" ? ("● ENCENDIENDO… (la primera vez tarda más: hace el mundo)", Ambar) : s.Estado == "parando" ? ("● GUARDANDO Y APAGANDO…", Ambar) : ("● APAGADO", Gris); T(te, 6, y + 54, 560, 22, 10.5, ce, true);
-            if (s.Estado == "apagado") B("ENCENDER", 590, y + 6, 210, 56, Enciende, 14, true, s.Haciendo != ""); else if (s.Estado == "parando") B("APAGAR YA", 590, y + 6, 210, 56, () => { if (Seguro("forzar")) s.Forzar(); }, seguro == "forzar" ? 9 : 12).Text = seguro == "forzar" ? "¿SEGURO? OTRA VEZ" : "APAGAR YA"; else B("APAGAR", 590, y + 6, 210, 56, s.Apagar, 14); y += 84;
-            if (s.Error != "") { T(s.Error, 6, y, 660, 36, 10, Rojo); B("CONSOLA", 690, y, 110, 28, () => Ir("servidor", s, "consola"), 8.5); y += 42; }
-            T("¿CÓMO ENTRAN TUS AMIGOS?", 6, y, 400, 20, 10, Color.White, true); y += 24; Fila(new[] { ("yo", "SOLO YO"), ("casa", "EN MI CASA"), ("radmin", "RADMIN VPN"), ("playit", "POR INTERNET") }, f.Comparte, 6, y, 150, v => { if (f.Comparte == v) return; bool antes = s.Fuera; f.Comparte = v; s.Guardar(); Di(s.Vivo && antes != s.Fuera ? "Apágalo y enciéndelo para que valga el cambio." : ""); }); y += 38; var d = s.DeAmigos;
-            if (f.Comparte == "yo") { T("De momento solo puedes entrar tú. Elige arriba cómo quieres que entren los demás.", 6, y, 790, 20, 9.5, Blanco); y += 28; }
-            else if (f.Comparte == "casa") { T("Para los que están en tu misma casa, con el mismo wifi. Si Windows pregunta al encender, pulsa PERMITIR.", 6, y, 790, 20, 9.5, Blanco); y += 28; }
-            else if (f.Comparte == "radmin") { T(d == "" ? "No veo Radmin VPN encendido en este PC. Ábrelo (o bájalo de su web, es gratis) y vuelve aquí." : "Todos necesitáis Radmin VPN (gratis) y estar en la misma red. Si Windows pregunta al encender, pulsa PERMITIR.", 6, y, 650, d == "" ? 20 : 38, 9.5, d == "" ? Ambar : Blanco); if (d == "") B("SU WEB", 690, y - 4, 110, 28, () => Abrir("https://www.radmin-vpn.com/es/"), 8.5); y += d == "" ? 28 : 44; }
-            else
-            {
-                T("Tus amigos no instalan nada. Se prepara una vez:\n1) Abre playit y sigue su enlace para crear la cuenta gratis.\n2) En su web, crea un túnel de «Minecraft Java».\n3) Pega aquí la dirección que te da.", 6, y, 640, 72, 9.5, Blanco); B(Playit.Hay ? "ABRIR PLAYIT" : "BAJAR PLAYIT (" + Playit.Mb + " MB)", 652, y, 170, 32, () => Hacer(async () => { if (!Playit.Hay) { Di("Bajando playit…"); await Playit.Bajar(); } Playit.Abrir(false); Di("playit está abierto en su propia ventana. No la cierres mientras jueguen."); Construir(); }), 8.5); y += 78;
-                var c = Caja(f.Playit, "La dirección de playit (algo.joinmc.link)", 6, y, 400, 120, t => { t = Regex.Replace(t.Trim(), "^[a-z]+://", ""); if (t == "" || Regex.IsMatch(t, @"^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:\d{1,5})?$")) { f.Playit = t; s.Guardar(); } }); y += 38;
-                if (!f.SoloInvitados) { T("Consejo: quien tenga la dirección puede entrar. En GENTE puedes dejar pasar solo a tus invitados.", 6, y, 640, 20, 9, Ambar); B("GENTE", 652, y - 4, 110, 26, () => Ir("servidor", s, "gente"), 8.5); y += 28; }
-            }
-            T("TÚ ENTRAS CON", 6, y + 7, 130, 18, 9, Gris, true); T(s.Tuya, 140, y + 3, 270, 24, 12.5, Verde, true); B("COPIAR", 420, y, 100, 30, () => Copiar(s.Tuya), 8.5); y += 36;
-            if (f.Comparte != "yo") { T("TUS AMIGOS CON", 6, y + 7, 130, 18, 9, Gris, true); T(d == "" ? "—" : d, 140, y + 3, 270, 24, 12.5, d == "" ? Gris : Verde, true); if (d != "") { B("COPIAR", 420, y, 100, 30, () => Copiar(s.DeAmigos), 8.5); B("COPIAR MENSAJE PARA ELLOS", 528, y, 230, 30, () => Copiar(Mensaje(s)), 8.5); } y += 36; }
-            if (f.ConMods) { y += 4; T(f.PackEnlace != "" ? "Tus amigos necesitan el mismo pack:" : "Tus amigos necesitan los mismos mods:", 6, y + 7, 270, 20, 9.5, Blanco); int bx = 280; if (f.PackEnlace != "") { B("COPIAR ENLACE DEL PACK", bx, y, 210, 30, () => Copiar(f.PackEnlace), 8.5); bx += 218; } B("HACER ARCHIVO PARA AMIGOS", bx, y, 240, 30, () => Hacer(async () => { Di("Haciendo el archivo…"); var r = await Task.Run(() => s.PackAmigos(McServidor.Prueba ? s.Dir : Util.Carpeta())); Di("Hecho: " + Path.GetFileName(r) + ". Se abre con la app de Modrinth o con Prism Launcher."); if (!McServidor.Prueba) Process.Start("explorer.exe", "/select," + Util.Arg(r)); }), 8.5); y += 38; }
-            if (s.Estado == "encendido")
-            {
-                y += 6; T("AHORA MISMO", 6, y, 300, 20, 10, Color.White, true); y += 24; x_ = 6; foreach (var (n, o) in new[] { ("DE DÍA", "time set day"), ("DE NOCHE", "time set night"), ("BUEN TIEMPO", "weather clear"), ("LLUVIA", "weather rain"), ("NO PERDER COSAS AL MORIR", McWeb.Comparar(f.Mc, "1.21.11") >= 0 ? "gamerule keep_inventory true" : "gamerule keepInventory true") }) { var ord = o; int w = n.Length > 14 ? 220 : 124; B(n, x_, y, w, 28, () => { s.Manda(ord); Di("Hecho."); }, 8); x_ += w + 6; }
-            }
-        }
-        static int x_;
-        public static string Mensaje(McServidor s)
-        {
-            var f = s.F; var t = $"¡Entra en mi servidor de Minecraft!\n· Minecraft Java {f.Mc}" + (f.Tipo == "vanilla" || f.Paper ? "" : " con " + NombreTipo(f.Tipo)) + "\n"; if (f.PackEnlace != "") t += "· Instala este pack" + (f.PackVersion != "" ? " (versión " + f.PackVersion + ")" : "") + ": " + f.PackEnlace + "\n"; else if (f.ConMods) t += "· Necesitas los mismos mods: te paso un archivo para la app de Modrinth o Prism Launcher\n";
-            if (f.Comparte == "radmin") t += "· Abre Radmin VPN y entra en mi red\n"; return t + "· Multijugador > Añadir servidor > " + s.DeAmigos;
-        }
-
-        // ---------- mods ----------
-        static void VMods(McServidor s, int y)
-        {
-            var que = s.F.Paper ? "plugin" : "mod"; var c = Caja(buscado, "Busca un " + que + " (o mira los más bajados)", 6, y, 380, 80, null); c.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) _ = Buscar(c.Text); }; B("BUSCAR", 394, y, 90, 30, () => _ = Buscar(c.Text), 8.5); B("ABRIR CARPETA", 492, y, 130, 30, () => { Directory.CreateDirectory(s.CarpetaMods); Abrir(s.CarpetaMods); }, 8.5);
-            var l = s.Puestos(); B("ACTUALIZAR TODOS", 630, y, 170, 30, () => Hacer(async () => { if (Parado(s)) { int n = await s.PonerAlDia(); s.Haciendo = ""; Di(n == 0 ? "Ya estaban al día." : n + " actualizados."); Construir(); } }), 8.5, false, !l.Any(m => m.Proyecto != "" && !m.DePack)); y += 40;
-            T(l.Count == 0 ? "Aún no hay ninguno. Dale a PONER, o arrastra aquí tus archivos .jar." : "PUESTOS (" + l.Count + ")", 6, y, 700, 20, 10, l.Count == 0 ? Blanco : Color.White, l.Count > 0); y += 26;
-            foreach (var m in verTodos || l.Count <= 8 ? l : l.Take(8).ToList())
-            {
-                var q = m; T(m.Nombre, 10, y + 4, 420, 20, 10, m.Apagado ? Color.FromArgb(120, 120, 120) : Color.White); T((m.VersionNombre != "" ? m.VersionNombre + " · " : "") + Util.Tam(m.Tam), 436, y + 5, 180, 18, 8.5, Gris); B(m.Apagado ? "ENCENDER" : "APAGAR", 622, y, 88, 26, () => { if (Parado(s)) { s.ApagarMod(q); Construir(); } }, 8);
-                B(seguro == "mod" + m.Archivo ? "¿SEGURO?" : "QUITAR", 716, y, 88, 26, () => { if (Parado(s) && Seguro("mod" + q.Archivo)) { s.QuitarMod(q); Construir(); } }, 8); y += 30;
-            }
-            if (l.Count > 8) { B(verTodos ? "VER MENOS" : "VER LOS " + l.Count, 10, y, 140, 26, () => { verTodos = !verTodos; Construir(); }, 8.5); y += 32; }
-            y += 8; T(buscado == "" ? "LOS MÁS BAJADOS PARA " + NombreTipo(s.F.Tipo).ToUpper() + " " + s.F.Mc : "RESULTADOS DE «" + buscado + "»", 6, y, 760, 20, 10, Color.White, true); y += 28;
-            Lista_(y, h => s.Tiene(h.Id) ? ("✔ PUESTO", null, true) : ("PONER", () => Hacer(async () => { if (s.Haciendo != "") { Di("Espera a que acabe el de antes.", true); return; } try { var p = await s.Poner(h); s.Haciendo = ""; Di("Puesto: " + string.Join(", ", p) + (s.Vivo ? ". Apaga y enciende el servidor para que entre." : ".")); } finally { s.Haciendo = ""; Construir(); } }), false));
-        }
-        static bool verTodos;
-        static bool Parado(McServidor s) { if (s.Haciendo != "") { Di("Espera a que acabe lo de antes.", true); return false; } if (!s.Vivo) return true; Di("Apaga antes el servidor.", true); return false; }
-
-        // ---------- opciones ----------
-        static void VOpciones(McServidor s, int y)
-        {
-            var f = s.F; void G_() { s.Guardar(); if (s.Vivo) Di("Guardado. Vale la próxima vez que lo enciendas."); } void N(string t, int yy) => T(t, 6, yy + 6, 150, 18, 9, Gris, true);
-            void SiNo(string t, bool v, Action<bool> pon) { N(t, y); Fila(new[] { ("s", "SÍ"), ("n", "NO") }, v ? "s" : "n", 170, y, 70, x => { pon(x == "s"); G_(); }); y += 34; }
-            N("NOMBRE", y); Caja(f.Nombre, "Nombre", 170, y, 330, 40, t => { if (t.Trim() != "") { f.Nombre = t.Trim(); s.Guardar(); } }); y += 36; N("MENSAJE EN LA LISTA", y); Caja(f.Mensaje, "Lo que ven al buscar el servidor", 170, y, 500, 59, t => { f.Mensaje = t; s.Guardar(); }); y += 40;
-            N("MEMORIA", y); double pc = McServidor.RamPc / 1024; int xx = Fila(new[] { 2, 3, 4, 5, 6, 8, 10, 12, 16 }.Where(g => g <= Math.Max(2, pc * 0.6)).Select(g => ((g * 1024).ToString(), g + " GB")), f.Ram.ToString(), 170, y, 56, v => { f.Ram = int.Parse(v); G_(); }); y += 34;
-            N("CUÁNTOS CABEN", y); Fila(new[] { 2, 5, 10, 20, 50 }.Select(g => (g.ToString(), g.ToString())), f.Gente.ToString(), 170, y, 56, v => { f.Gente = int.Parse(v); G_(); }); y += 34; N("HASTA DÓNDE SE VE", y); Fila(new[] { ("6", "POCO"), ("10", "NORMAL"), ("16", "LEJOS") }, f.Ver.ToString(), 170, y, 90, v => { f.Ver = int.Parse(v); G_(); }); y += 34;
-            N("MODO", y); Fila(Modos, f.Modo, 170, y, 134, v => { f.Modo = v; G_(); if (s.Estado == "encendido") s.Manda("defaultgamemode " + v); }); y += 34; N("DIFICULTAD", y); Fila(Difs, f.Dificultad, 170, y, 100, v => { f.Dificultad = v; s.Guardar(); if (s.Estado == "encendido") { s.Manda("difficulty " + v); Di("Cambiado."); } }); y += 34;
-            SiNo("SE PUEDEN PEGAR", f.Pvp, v => f.Pvp = v); SiNo("BLOQUES COMANDO", f.Comandos, v => f.Comandos = v); SiNo("COPIA AL APAGAR", f.CopiaSola, v => f.CopiaSola = v); y += 6;
-            B("ABRIR SU CARPETA", 6, y, 170, 30, () => Abrir(s.Juego), 8.5); B(seguro == "borrar" ? "¿SEGURO? BORRA TAMBIÉN EL MUNDO Y SUS COPIAS" : "BORRAR ESTE SERVIDOR", 184, y, seguro == "borrar" ? 390 : 200, 30, () => { if (!Parado(s) || !Seguro("borrar")) return; Hacer(async () => { await s.Eliminar(); Ir("lista"); Di("Borrado."); }); }, 8.5);
-        }
-
-        // ---------- gente ----------
-        static void VGente(McServidor s, int y)
-        {
-            var f = s.F; T("¿QUIÉN PUEDE ENTRAR?", 6, y + 5, 190, 20, 10, Color.White, true); Fila(new[] { ("n", "CUALQUIERA"), ("s", "SOLO INVITADOS") }, f.SoloInvitados ? "s" : "n", 200, y, 150, v => s.SoloInvitados(v == "s")); y += 40;
-            TextBox c = null; Action mete = () => { var n = c.Text.Trim(); if (!McServidor.NombreBien(n)) { Di("Ese nombre no vale: es el de Minecraft, sin espacios.", true); return; } Di(""); s.Invitar(n, true); }; c = Caja("", "Nombre en Minecraft de tu amigo", 6, y, 300, 16, null, mete); B("INVITAR", 314, y, 100, 30, mete); y += 44;
-            var todos = s.Dentro.Concat(f.Admins).Concat(f.Invitados).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); if (todos.Count == 0) { T("Aquí sale quien esté dentro, tus invitados y los admins.\nUn admin puede usar comandos (volar, dar cosas, echar a gente). Hazte admin a ti mismo invitándote.", 6, y, 780, 44, 10, Blanco); return; }
-            foreach (var n in todos)
-            {
-                var q = n; bool den = s.Dentro.Contains(n, StringComparer.OrdinalIgnoreCase), inv = f.Invitados.Contains(n, StringComparer.OrdinalIgnoreCase), ad = s.EsAdmin(n); T(n, 10, y + 4, 200, 22, 11, Color.White, true); T((den ? "dentro ahora" : "fuera") + (inv ? " · en tu lista de invitados" : "") + (ad ? " · admin" : ""), 216, y + 6, 270, 18, 9, den ? Verde : Gris);
-                B(ad ? "QUITAR ADMIN" : "HACER ADMIN", 492, y, 126, 28, () => s.Admin(q, !ad), 8); B(inv ? "NO INVITAR" : "INVITAR", 624, y, 104, 28, () => s.Invitar(q, !inv), 8); if (den) B("ECHAR", 734, y, 74, 28, () => s.Manda("kick " + q), 8); y += 34;
-            }
-        }
-
-        // ---------- copias ----------
-        static void VCopias(McServidor s, int y)
-        {
-            B("HACER UNA COPIA AHORA", 6, y, 220, 34, () => Hacer(async () => { await s.Copiar(false); Di("Copia hecha."); Construir(); }), 9, true); B("ABRIR CARPETA", 234, y, 140, 34, () => { Directory.CreateDirectory(s.Copias); Abrir(s.Copias); }, 8.5); y += 44;
-            T("Hago una yo solo cada vez que apagas el servidor después de jugar, y guardo las 5 últimas. Las que haces tú no se borran.", 6, y, 800, 20, 9.5, Gris); y += 30; var l = s.LasCopias(); if (l.Count == 0) { T("Todavía no hay ninguna.", 6, y, 400, 22, 10.5, Blanco); return; }
-            foreach (var r in l)
-            {
-                var q = r; var i = new FileInfo(r); T(i.LastWriteTime.ToString("d 'de' MMMM, HH:mm", new System.Globalization.CultureInfo("es-ES")), 10, y + 4, 240, 22, 10.5, Color.White, true); T((i.Name.StartsWith("sola ") ? "automática" : "hecha por ti") + " · " + Util.Tam(i.Length), 260, y + 6, 240, 18, 9, Gris);
-                B(seguro == "vol" + r ? "¿SEGURO? OTRA VEZ" : "VOLVER A ESTA", 510, y, 170, 28, () => { if (Parado(s) && Seguro("vol" + q)) Hacer(async () => { await s.Volver(q); Di("Hecho. El mundo que tenías está guardado como otra copia."); Construir(); }); }, 8.5); B(seguro == "bor" + r ? "¿SEGURO?" : "BORRAR", 688, y, 110, 28, () => { if (Seguro("bor" + q)) { File.Delete(q); Construir(); } }, 8.5); y += 34;
-            }
-        }
-
-        // ---------- consola ----------
-        static TextBox consola; static int puestas;
-        static void VConsola(McServidor s, int y)
-        {
-            consola = new TextBox { Multiline = true, ReadOnly = true, BorderStyle = BorderStyle.None, ScrollBars = ScrollBars.Vertical, BackColor = Color.Black, ForeColor = Color.FromArgb(210, 210, 210), Font = G.Fnt("Consolas", 8.5), Location = new Point(6, y), Size = new Size(ZW - 20, 450), WordWrap = true }; Mete(consola); puestas = 0; y += 458;
-            TextBox c = null; Action va = () => { if (c.Text.Trim() == "") return; if (!s.Manda(c.Text)) Di("El servidor está apagado.", true); c.Text = ""; }; c = Caja("", "Una orden para el servidor (por ejemplo: time set day)", 6, y, 560, 250, null, va); B("ENVIAR", 574, y, 100, 30, va); B("COPIAR TODO", 682, y, 130, 30, () => { string t; lock (s.Lineas) t = string.Join("\r\n", s.Lineas); if (t != "") Copiar(t); }, 8.5);
-        }
-        static void Consola_(bool entera = false)
-        {
-            if (consola == null || consola.IsDisposed || Este == null) return; lock (Este.Lineas) { if (entera || puestas > Este.Lineas.Count) { consola.Text = string.Join("\r\n", Este.Lineas) + (Este.Lineas.Count > 0 ? "\r\n" : "Aquí sale todo lo que dice el servidor cuando está encendido."); consola.SelectionStart = consola.TextLength; consola.ScrollToCaret(); } else if (puestas < Este.Lineas.Count) consola.AppendText(string.Join("\r\n", Este.Lineas.Skip(puestas)) + "\r\n"); puestas = Este.Lineas.Count; }
-        }
-        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
 
         // ================= playit.gg =================
         public static class Playit

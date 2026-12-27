@@ -23,11 +23,17 @@
 
 ### ⛏️ Tu servidor de Minecraft
 
-<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_seadrive.jpg" width="406" alt="un servidor encendido"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_mods_seadrive.jpg" width="406" alt="los mods del servidor"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_jugadores_seadrive.jpg" width="406" alt="los jugadores conectados"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_tab_seadrive.jpg" width="406" alt="la lista del tabulador"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_minecraft_terminal_seadrive.jpg" width="406" alt="la terminal del servidor"></p>
 
 - Eliges la versión, le pones nombre y lo enciendes. Está en tu PC: sin colas y sin esperas.
 - **Mods, plugins y packs** con un clic, desde Modrinth.
 - **Para tus amigos**: en casa, por Radmin VPN o por internet.
+- **Jugadores**: quién está dentro, su cara, su vida y dónde anda. Puedes darle cosas, curarle, hacerle admin o echarle.
+- **Terminal** en colores: escribe «dia» y te sugiere la orden.
+- **El cartel del tabulador**, a tu gusto: 6 diseños, colores y degradados, y lo ves mientras lo cambias. También el icono, el mensaje de la lista y la bienvenida.
+- **Reglas del juego** con interruptores, y puede apagarse solo si no queda nadie.
 - Copias del mundo, para volver atrás si algo sale mal.
 
 ### 🕹️ Tus juegos
@@ -72,7 +78,8 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - La voz en directo necesita un micrófono virtual. Si no tienes ninguno, c00lgui te dice cómo ponerlo. Llega con un poquito de retraso.
 - «¿Qué canción es?» usa un camino que no es oficial. Un día puede dejar de ir.
 - El servidor de Minecraft funciona mientras tu PC esté encendido y c00lgui abierto. Antes de empezar tienes que aceptar las normas de Minecraft.
+- El cartel del tabulador no va en el servidor «normal», porque Minecraft no deja. c00lgui lo pasa a Paper con un clic, con el mismo mundo.
 
-**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [LRCLIB](https://lrclib.net) por las letras y [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, y Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
+**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras y [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, y Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
 
 *La skin Asha está inspirada en [Rabbit and Steel](https://store.steampowered.com/app/2132850/Rabbit__Steel/), de mino_dev (música y sonido: steelplus). Proyecto de fan, no oficial. Si te gusta, ¡juega al original!*

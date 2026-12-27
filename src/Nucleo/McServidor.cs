@@ -33,12 +33,13 @@ namespace Exe
     public class McFicha
     {
         public string Id = "", Nombre = "", Tipo = "vanilla", Mc = "", Cargador = "", Creado = "", Modo = "survival", Dificultad = "normal", Semilla = "", Mensaje = "", Comparte = "yo", Playit = "", Pack = "", PackEnlace = "", PackVersion = "", Usado = "";
-        public int Ram = 4096, Java = 21, Gente = 10, Ver = 10; public bool Pvp = true, SoloInvitados, Eula, CopiaSola = true, Volar, Hardcore, Comandos;
+        public string Bienvenida = "", TabArriba = "", TabAbajo = ""; public bool TabPing, TabAdmins = true; public Dictionary<string, bool> Reglas = new Dictionary<string, bool>();   // TAB = lo que se ve al pulsar el tabulador
+        public int Ram = 4096, Java = 21, Gente = 10, Ver = 10, ApagaSolo; public bool Pvp = true, SoloInvitados, Eula, CopiaSola = true, Volar, Hardcore, Comandos;
         public List<string> Arranca = new List<string>(), Extra = new List<string>(), Invitados = new List<string>(), Admins = new List<string>(), Echar = new List<string>(), Quitar = new List<string>(); public List<McMod> Mods = new List<McMod>();
         [ScriptIgnore] public bool Paper => Tipo == "paper"; [ScriptIgnore] public bool ConMods => Tipo == "fabric" || Tipo == "forge" || Tipo == "neoforge";
     }
 
-    public class McServidor
+    public partial class McServidor
     {
         public readonly McFicha F; public readonly string Dir; public string Juego => Path.Combine(Dir, "juego"); public string Mundo => Path.Combine(Juego, "world"); public string Copias => Path.Combine(Dir, "copias"); public string CarpetaMods => Path.Combine(Juego, F.Paper ? "plugins" : "mods");
         public string Estado = "apagado";   // apagado | encendiendo | encendido | parando
@@ -204,7 +205,7 @@ namespace Exe
             var r = Path.Combine(Juego, "server.properties"); var l = File.Exists(r) ? File.ReadAllLines(r, Encoding.UTF8).ToList() : new List<string>(); bool vieja = McWeb.Comparar(F.Mc, "1.14") < 0;
             void P(string k, string v) { int i = l.FindIndex(x => x.StartsWith(k + "=")); if (i >= 0) l[i] = k + "=" + v; else l.Add(k + "=" + v); }
             P("gamemode", vieja ? Math.Max(0, Array.IndexOf(new[] { "survival", "creative", "adventure" }, F.Modo)).ToString() : F.Modo); P("difficulty", vieja ? Math.Max(0, Array.IndexOf(new[] { "peaceful", "easy", "normal", "hard" }, F.Dificultad)).ToString() : F.Dificultad);
-            P("level-name", "world"); P("level-seed", Escapa(F.Semilla)); P("motd", Escapa(F.Mensaje == "" ? F.Nombre : F.Mensaje)); P("max-players", F.Gente.ToString()); P("pvp", Si(F.Pvp)); P("white-list", Si(F.SoloInvitados)); P("enforce-whitelist", Si(F.SoloInvitados)); P("allow-flight", Si(F.Volar || F.ConMods)); P("hardcore", Si(F.Hardcore)); P("enable-command-block", Si(F.Comandos)); P("view-distance", F.Ver.ToString());
+            P("level-name", "world"); P("level-seed", Escapa(F.Semilla)); P("motd", Escapa(McTexto.Parrafos(F.Mensaje == "" ? F.Nombre : F.Mensaje).Replace("\r", "").Replace("\n", "\u0001")).Replace("\\u0001", "\\n")); P("max-players", F.Gente.ToString()); P("pvp", Si(F.Pvp)); P("white-list", Si(F.SoloInvitados)); P("enforce-whitelist", Si(F.SoloInvitados)); P("allow-flight", Si(F.Volar || F.ConMods)); P("hardcore", Si(F.Hardcore)); P("enable-command-block", Si(F.Comandos)); P("view-distance", F.Ver.ToString());
             P("online-mode", "true"); P("server-port", (Puerto == 0 ? 25565 : Puerto).ToString()); P("server-ip", Fuera ? "" : "127.0.0.1"); File.WriteAllLines(r, l, new UTF8Encoding(false));
         }
         static string Si(bool b) => b ? "true" : "false";
@@ -219,7 +220,7 @@ namespace Exe
         [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEM m); [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
         public async Task Encender()
         {
-            if (Vivo || Haciendo != "") return; Estado = "encendiendo"; Error = ""; pedido = false; huboGente = false; Dentro.Clear(); lock (Lineas) Lineas.Clear(); Avisa(this);
+            if (Vivo || Haciendo != "") return; Estado = "encendiendo"; Error = ""; pedido = false; huboGente = false; otraVez = false; vacio = 0; Dentro.Clear(); Fichas.Clear(); tabDentro = TieneTab; lock (Lineas) Lineas.Clear(); Avisa(this);
             try
             {
                 Corta = new CancellationTokenSource(); var java = await McWeb.Java(F.Java, DirJava, Dice, Corta.Token); Haciendo = "";
@@ -235,16 +236,16 @@ namespace Exe
             catch (Exception ex) { Haciendo = ""; Estado = "apagado"; proc = null; if (!(ex is OperationCanceledException)) { Error = "No he podido encenderlo: " + Red.Explicar(ex); App.Log("minecraft encender", ex); } Avisa(this); }
         }
         static System.Windows.Forms.Timer despierto;
-        static void Vigila() { if (despierto != null) return; despierto = new System.Windows.Forms.Timer { Interval = 45000 }; despierto.Tick += (s, e) => { if (Todos.Any(x => x.Vivo)) SetThreadExecutionState(1); else { despierto.Dispose(); despierto = null; } }; despierto.Start(); }   // con el servidor en marcha, el PC no se duerme
+        static void Vigila() { if (despierto != null) return; despierto = new System.Windows.Forms.Timer { Interval = 45000 }; despierto.Tick += (s, e) => { if (Todos.Any(x => x.Vivo)) { SetThreadExecutionState(1); foreach (var x in Todos.ToList()) x.MiraVacio(App.Ahora); } else { despierto.Dispose(); despierto = null; } }; despierto.Start(); }   // con el servidor en marcha, el PC no se duerme
 
         // ---------- lo que dice la consola ----------
         static readonly Regex Hecho = new Regex(@"\]: Done \([\d.,]+ ?s\)!"), Entra = new Regex(@"\]: (\w{1,16})(?: \(formerly known as \w+\))? joined the game$"), Sale = new Regex(@"\]: (\w{1,16}) left the game$"), Guarda = new Regex(@"\]: (?:Saved the game|Saved the world|\[?.*Saved the game\]?)$");
         void Linea(string t)
         {
-            t = Regex.Replace(t, "\x1b\\[[0-9;?]*[A-Za-z]|§.", "").TrimEnd(); if (t == "") return; lock (Lineas) { Lineas.Add(t); if (Lineas.Count > 1500) Lineas.RemoveRange(0, 300); }
+            t = Regex.Replace(t, "\x1b\\[[0-9;?]*[A-Za-z]|§.", "").TrimEnd(); if (t == "" || Mira(t)) return; lock (Lineas) { Lineas.Add(t); if (Lineas.Count > 1500) Lineas.RemoveRange(0, 300); }
             Match m; if (Estado == "encendiendo" && Hecho.IsMatch(t)) { Estado = "encendido"; AlEncender(); }
-            else if ((m = Entra.Match(t)).Success) { huboGente = true; if (!Dentro.Contains(m.Groups[1].Value)) Dentro.Add(m.Groups[1].Value); }
-            else if ((m = Sale.Match(t)).Success) Dentro.Remove(m.Groups[1].Value);
+            else if ((m = Entra.Match(t)).Success) { huboGente = true; if (!Dentro.Contains(m.Groups[1].Value)) { Dentro.Add(m.Groups[1].Value); HaEntrado(m.Groups[1].Value); } }
+            else if ((m = Sale.Match(t)).Success) { if (Dentro.Remove(m.Groups[1].Value)) HaSalido(m.Groups[1].Value); }
             else if (guardado != null && Guarda.IsMatch(t)) guardado.TrySetResult(true);
             Avisa(this);
         }
@@ -252,7 +253,7 @@ namespace Exe
         {
             foreach (var n in F.Quitar) Manda("whitelist remove " + n); foreach (var n in F.Echar) Manda("deop " + n); foreach (var n in F.Invitados) Manda("whitelist add " + n); foreach (var n in F.Admins) Manda("op " + n); if (F.Quitar.Count + F.Echar.Count > 0) { F.Quitar.Clear(); F.Echar.Clear(); Guardar(); }
             if (McWeb.Comparar(F.Mc, "1.21.9") >= 0) Manda("gamerule pvp " + Si(F.Pvp));   // desde aquí ya no se elige en server.properties
-            Minecraft.YaEsta(this);
+            foreach (var r in F.Reglas.Keys.Where(k => Reglas.Any(q => q.id == k && McWeb.Comparar(F.Mc, q.desde) >= 0)).ToList()) Manda(OrdenRegla(r)); vacio = App.Ahora | 1; Apunta("aviso", "Servidor encendido"); Minecraft.YaEsta(this);
         }
         /// una orden a la consola del servidor
         public bool Manda(string orden)
@@ -269,6 +270,7 @@ namespace Exe
             if (p != proc) return; proc = null; bool bien = pedido || codigo == 0 && Estado == "encendido", antes = Estado == "encendiendo"; Estado = "apagado"; Dentro.Clear(); guardado?.TrySetResult(false); p.Dispose();
             if (!bien) { string todo; lock (Lineas) todo = string.Join("\n", Lineas); Error = Porque(todo, antes, codigo); Minecraft.SeHaParado(this); }
             Avisa(this); if (bien && huboGente && F.CopiaSola && !saliendo) try { await Copiar(true); } catch (Exception ex) { App.Log("minecraft copia", ex); }
+            if (bien && otraVez && !saliendo) { otraVez = false; await Encender(); }
         }
         /// por qué no arranca, en cristiano
         public static string Porque(string t, bool alEncender, int codigo)
@@ -292,7 +294,7 @@ namespace Exe
         static void Fuera_(List<string> l, string n) => l.RemoveAll(x => x.Equals(n, StringComparison.OrdinalIgnoreCase)); static bool Esta(List<string> l, string n) => l.Any(x => x.Equals(n, StringComparison.OrdinalIgnoreCase));
         public bool EsAdmin(string n) => Esta(F.Admins, n);
         public void Invitar(string n, bool si) { if (!NombreBien(n)) return; if (si) { if (!Esta(F.Invitados, n)) F.Invitados.Add(n); Fuera_(F.Quitar, n); } else { Fuera_(F.Invitados, n); if (Estado != "encendido") F.Quitar.Add(n); } if (Estado == "encendido") Manda("whitelist " + (si ? "add " : "remove ") + n); Guardar(); Avisa(this); }
-        public void Admin(string n, bool si) { if (!NombreBien(n)) return; if (si) { if (!Esta(F.Admins, n)) F.Admins.Add(n); Fuera_(F.Echar, n); } else { Fuera_(F.Admins, n); if (Estado != "encendido") F.Echar.Add(n); } if (Estado == "encendido") Manda((si ? "op " : "deop ") + n); Guardar(); Avisa(this); }
+        public void Admin(string n, bool si) { if (!NombreBien(n)) return; if (si) { if (!Esta(F.Admins, n)) F.Admins.Add(n); Fuera_(F.Echar, n); } else { Fuera_(F.Admins, n); if (Estado != "encendido") F.Echar.Add(n); } if (Estado == "encendido") Manda((si ? "op " : "deop ") + n); Guardar(); if (TieneTab) try { EscribirTab(); } catch (Exception ex) { App.Log("minecraft tab", ex); } Avisa(this); }
         public void SoloInvitados(bool si) { F.SoloInvitados = si; if (Estado == "encendido") Manda("whitelist " + (si ? "on" : "off")); Guardar(); Avisa(this); }
 
         // ================= copias del mundo =================
