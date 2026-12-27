@@ -156,34 +156,16 @@ namespace Exe
             PersonajeMenu = pj;
             NoMolestar.Cambio += () => { if (ni != null) ni.Text = NoMolestar.Activo ? Lab.Nombre + " · no molestar" : Lab.Nombre; };
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add("Descargar vídeos", null, (s, e) => Seguro(Descargador.Mostrar));
-            m.Items.Add("Música", null, (s, e) => Seguro(Musica.Mostrar));
-            m.Items.Add("Letra flotante", null, (s, e) => Seguro(Letra.Mostrar));
-            m.Items.Add("Taller", null, (s, e) => Seguro(() => Taller.Mostrar()));
-            m.Items.Add("Editor", null, (s, e) => Seguro(() => EditorNuevo.Mostrar()));
             var clip = new ToolStripMenuItem("Guardar clip", null, (s, e) => Seguro(() => _ = Clips.Guardar())); m.Items.Add(clip);
             m.Opening += (s, e) => { clip.Visible = App.Aj.ClipActivo; clip.Text = "Guardar clip (los últimos " + App.Aj.ClipSeg + " s)"; };
-            m.Items.Add("Clips", null, (s, e) => Seguro(Clips.Mostrar));
-            m.Items.Add("Juegos gratis", null, (s, e) => Seguro(JuegosGratis.Mostrar));
-            m.Items.Add("¿A qué juego?", null, (s, e) => Seguro(Ruleta.Mostrar));
-            m.Items.Add("Avísame si baja (precios de Steam)", null, (s, e) => Seguro(Precios.Mostrar));
-            m.Items.Add("¿Está caído?", null, (s, e) => Seguro(Caido.Mostrar));
-            m.Items.Add("Traductor de pantalla", null, (s, e) => Seguro(Traductor.Mostrar));
-            m.Items.Add("Audio a texto", null, (s, e) => Seguro(ATexto.Mostrar));
-            m.Items.Add("Foto sin ubicación", null, (s, e) => Seguro(FotoLimpia.Mostrar));
-            m.Items.Add("¿Se ha filtrado mi contraseña?", null, (s, e) => Seguro(Filtrada.Mostrar));
-            m.Items.Add("Qué arranca con Windows", null, (s, e) => Seguro(Arranques.Mostrar));
-            m.Items.Add("Fondo animado", null, (s, e) => Seguro(Fondo.Mostrar));
-            m.Items.Add("Escáner de virus", null, (s, e) => Seguro(Escaner.Mostrar));
-            m.Items.Add("Browser integrado (YouTube sin anuncios)", null, (s, e) => Seguro(YouTube.Mostrar));
-            m.Items.Add("Anti-anuncios PC (DNS)", null, (s, e) => Seguro(SinAnuncios.Mostrar));
-            m.Items.Add("Windows sin anuncios", null, (s, e) => Seguro(WindowsLimpio.Mostrar));
-            m.Items.Add("Torrents", null, (s, e) => Seguro(Torrent.Mostrar));
-            m.Items.Add("Drivers y actualizaciones", null, (s, e) => Seguro(Drivers.Mostrar));
-            m.Items.Add("Hablar con el personaje", null, (s, e) => Seguro(Hablar.Mostrar));
-            m.Items.Add("Mi disco (qué lo llena)", null, (s, e) => Seguro(MiDisco.Mostrar));
-            var masH = new ToolStripMenuItem("Cosas del PC"); foreach (var h in Nuevas.Todas) { var hh = h; masH.DropDownItems.Add(h.Nombre, null, (s, e) => Seguro(hh.Mostrar)); } m.Items.Add(masH);
-            m.Items.Add("Mis navegadores (abrir con mi cuenta)", null, (s, e) => Seguro(Navegadores.Mostrar));
+            // las herramientas, por temas como las pestañas del panel (antes, más de 30 seguidas). Salen solas de la lista de botones
+            var herr = Botones.DeSerie.Where(b => b.Abrir.StartsWith("c00lgui:")).Concat(Nuevas.Todas.Where(h => h.SinBoton).Select(h => new BotonDef(h.Nombre, h.Abrir))).ToList();
+            foreach (var tema in Temas.Todos.Skip(1))
+            {
+                var sub = new ToolStripMenuItem(tema == "MI PC" ? "Mi PC" : tema == "WEB" ? "Web" : tema.Substring(0, 1) + tema.Substring(1).ToLower());
+                foreach (var b in herr.Where(b => Temas.Es(b, tema))) { var c = b.Abrir.Substring(8); sub.DropDownItems.Add(b.Nombre, null, (s, e) => Seguro(() => Herramientas.Abrir(c, null))).ToolTipText = Temas.Que(b); }
+                m.Items.Add(sub);
+            }
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add("Escuchar una orden de voz (" + Voz.Tecla + ")", null, (s, e) => Seguro(Voz.Escuchar));
             m.Items.Add("Comandos de voz…", null, (s, e) => Seguro(VozVentana.Mostrar));

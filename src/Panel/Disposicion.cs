@@ -62,6 +62,18 @@ namespace Exe
             bool web = a.StartsWith("http") || !string.IsNullOrEmpty(b.Web) || a == "msaccess.exe" || a == "mspub.exe"; return tema == (web ? "WEB" : "MI PC");
         }
         public static string Que(BotonDef b) { if (b.Que != null) return b.Que; var c = Clave(b); if (Nuevas.De(c) is HerrNueva h) return h.Que; return c != null && que.TryGetValue(c, out var t) ? t : "abre " + b.Nombre; }
+        // LO BÁSICO (27/12/2026, para que al principio se vea poco): lo que enseña cada pestaña a quien acaba de llegar. Lo demás, con VER MÁS, buscando, o solo en cuanto se usa una vez.
+        static readonly string[] basicos = { "youtube", "musica", "descargador", "editor", "clips", "juegos", "documentos", "letra", "fondos", "taller", "fps", "minecraft", "vozviva", "hojas", "presentaciones", "calculadora", "disco", "escaner", "navegadores", "velocidad" };
+        static HashSet<string> serie;
+        public static bool Basico(BotonDef b) => Clave(b) is string c && basicos.Contains(c);
+        /// de serie, sin usar en 30 días y no es de lo básico. Los que pone la persona se ven siempre
+        public static bool Guardado(BotonDef b) => !Basico(b) && (serie ??= new HashSet<string>(Botones.DeSerie.Select(x => x.Nombre + "|" + x.Abrir))).Contains(b.Nombre + "|" + b.Abrir) && Usos.Puntos(b.Nombre) == 0;
+        /// MÁS USADOS de quien empieza: lo que ya ha usado y, hasta 9, lo básico
+        public static List<BotonDef> Primeros(List<BotonDef> porUso, int max)
+        {
+            var l = porUso.Where(b => Usos.Puntos(b.Nombre) > 0).Take(max).ToList();
+            l.AddRange(porUso.Where(b => Basico(b) && !l.Contains(b)).OrderBy(b => Array.IndexOf(basicos, Clave(b))).Take(Math.Max(0, 9 - l.Count))); return l;
+        }
         /// sin tildes, sin mayúsculas y sin ¿?
         public static string Llano(string s) => new string(s.ToLowerInvariant().Normalize(NormalizationForm.FormD).Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && c != '¿' && c != '?').ToArray());
         /// lo que encaja con lo escrito: primero los que empiezan así, luego los que lo llevan en el nombre y luego en la explicación
@@ -165,6 +177,7 @@ namespace Exe
     public partial class VentanaPanel
     {
         public PestanasPanel Tabs; public BarraPanel Barra; public int Pestana; public string Busca = "";
+        bool verMas; public static bool SoloBasico => App.Aj.PanelBotones == "basico" && !Disposicion.Og;
         Button bAnt, bSig, teclado; Timer barraTimer; int barraTick;
         /// el alto de la escena de la skin: el panel sin la barra de abajo (tamaño base)
         public int AltoEscena => (int)(ClientSize.Height / App.K) - Es.Disp.Barra;
@@ -190,8 +203,11 @@ namespace Exe
             {   // lo claro (cuentas, avisos, órdenes), los botones, y si queda sitio skins, juegos, programas y archivos
                 Indice.Mirar(); var a = Listo.ParaPanel(Busca, 0); var bs = Temas.Buscar(App.Botones, Busca); a.AddRange(bs.Take(PorPagina - a.Count)); if (Busca.Length > 1) a.AddRange(Listo.ParaPanelDetras(Busca, Math.Min(6, PorPagina - a.Count))); return a;
             }
-            var l = BotonesEnOrden(); if (Pestana == 0) return App.Aj.OrdenBotones == "uso" ? l.Take(PorPagina).ToList() : l;
-            return App.Botones.Where(b => Temas.Es(b, Temas.Todos[Pestana])).ToList();   // sin orden por uso: así cada cosa está siempre en su sitio
+            var l = BotonesEnOrden(); if (Pestana == 0) return App.Aj.OrdenBotones != "uso" ? l : SoloBasico ? Temas.Primeros(l, PorPagina) : l.Take(PorPagina).ToList();
+            l = App.Botones.Where(b => Temas.Es(b, Temas.Todos[Pestana])).ToList();   // sin orden por uso: así cada cosa está siempre en su sitio
+            if (!SoloBasico || verMas) return l;
+            var ve = l.Where(b => !Temas.Guardado(b)).ToList(); int faltan = l.Count - ve.Count; if (faltan < 2) return l;
+            ve.Add(new BotonDef("VER " + faltan + " MÁS", "") { Que = "enseña todo lo de esta pestaña", Hacer = () => BeginInvoke((Action)(() => Seguro(() => { verMas = true; Pagina = 0; MostrarPagina(); }))) }); return ve;
         }
         public string NombrePestana(int i)
         {
@@ -202,7 +218,7 @@ namespace Exe
         public void IrPestana(int i, bool otra = false)
         {
             if (Disposicion.Og || Ocupado || ModoSkins) return; int n = Temas.Todos.Length; i = (i % n + n) % n;
-            if (i == Pestana && Busca == "") { if (otra && TotalPaginas > 1) Pagina = (Pagina + 1) % TotalPaginas; } else { Pestana = i; Pagina = 0; }
+            if (i == Pestana && Busca == "") { if (otra && TotalPaginas > 1) Pagina = (Pagina + 1) % TotalPaginas; } else { Pestana = i; Pagina = 0; verMas = false; }
             Busca = ""; MostrarPagina();
         }
         void Escribe(string t) { if (ModoSkins) ModoSkins = false; Busca = t.Length > 30 ? t.Substring(0, 30) : t; Pagina = 0; MostrarPagina(); }

@@ -103,6 +103,10 @@ namespace Exe
             {
                 if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
             });
+            Elegir("Botones que se ven", "PanelBotones", new[] { "Lo básico y lo que uso", "Todos" }, new object[] { "basico", "todos" }, () =>
+            {
+                if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
+            });
             Botones2(("Editar botones...", () => MostrarEditorBotones()));
         }
         static void PagPersonaje()

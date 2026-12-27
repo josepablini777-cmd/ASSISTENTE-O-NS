@@ -14,18 +14,15 @@ namespace Exe
     {
         static readonly Color GuiaNaranja = G.C(232, 110, 40);
         // cada paso: qué se ilumina (nada, botones, paginas, skins, personaje, ajustes, barra) y el texto
-        static string[][] PasosGuia => !Disposicion.Og ? pasosGuia : pasosGuia.Where(p => p[0] != "buscar").Select(p => p[0] == "paginas" ? new[] { "paginas", "Con < y > cambias de página. En las siguientes están los enlaces, las herramientas y algunas cosas más." } : p).ToArray();
+        // corta a propósito (27/12/2026): lo justo para empezar; lo demás se descubre solo
+        static string[][] PasosGuia => !Disposicion.Og ? pasosGuia : pasosGuia.Select(p => p[0] == "buscar" ? new[] { "paginas", "Con < y > cambias de página. En las siguientes están los enlaces, las herramientas y algunas cosas más." } : p).ToArray();
         static readonly string[][] pasosGuia =
         {
-            new[] { "nada", "¡Hola! Bienvenido a c00lgui. Soy el panda rojo de JOSEPABLINI CORPORATION y te voy a enseñar lo básico del panel. Es muy rápido, ¡prometido!" },
-            new[] { "botones", "Estos botones abren tus cosas con un clic: YouTube, Word, Excel, el Bloc de notas... Si no tienes una app de Office instalada, te abro su versión web." },
-            new[] { "paginas", "Estas pestañas ordenan los botones por temas. En MÁS USADOS salen los que más abres. También puedes cambiar de pestaña con la rueda del ratón." },
-            new[] { "buscar", "¿No encuentras algo? Escribe su nombre, sin pulsar nada antes, y dale a Intro. A la derecha ves cuánto trabajan el procesador y la memoria del PC." },
-            new[] { "skins", "En Skins cambias de personaje. Cada uno tiene su estilo, sus frases, su intro y su minijuego. Van por grupos (YouTube, Roblox...) y el panel recuerda el último que elegiste." },
-            new[] { "personaje", "Este es tu asistente. Hazle clic y te contesta (o pasa algo, según la skin). Con clic derecho llama a otro personaje y se ponen a discutir." },
-            new[] { "ajustes", "En Ajustes quitas el sonido o las intros, cambias el tamaño y la opacidad... y con \"Editar botones\" pones tus propios botones en el orden que quieras." },
-            new[] { "barra", "Para mover el panel, arrástralo desde el título de arriba. Con _ lo minimizas y con X lo cierras." },
-            new[] { "nada", "Las intros tienen un botón SALTAR abajo a la derecha. Si quieres volver a verme, estoy en Ajustes → Guía del panda. ¡Eso es todo! Fear the Spaggety Code, Build the Larp." },
+            new[] { "nada", "¡Hola! Bienvenido a c00lgui. Soy el panda rojo de JOSEPABLINI CORPORATION. Te enseño cuatro cosas y te dejo tranquilo, ¡prometido!" },
+            new[] { "botones", "Cada botón abre algo con un clic: música, vídeos, juegos... Pasa el ratón por encima y abajo te dice para qué sirve." },
+            new[] { "buscar", "Hay muchas más cosas de las que ves. Escribe lo que necesitas (\"anuncios\", \"torrent\"...) y dale a Intro. Lo que uses se queda a la vista." },
+            new[] { "skins", "En Skins cambias de personaje: cada uno tiene su estilo, sus frases y su música. Si le haces clic, te contesta." },
+            new[] { "ajustes", "En Ajustes cambias el tamaño, el sonido y las intros, y ahí puedes volver a verme. ¡Eso es todo! Fear the Spaggety Code, Build the Larp." },
         };
 
         class EstadoGuia

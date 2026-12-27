@@ -15,11 +15,11 @@ namespace Exe.Pruebas
         static int Campo(string n) => (int)typeof(Hacker).GetField(n, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(p.Es);
         [STAThread] static void Main()
         {
-            Directory.CreateDirectory(Sal); var q = Environment.GetEnvironmentVariable("EXE_PES") ?? "a"; File.WriteAllText("skin.txt", "c00lgui"); Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Posicion = false; App.Aj.Intros = q == "b";
+            Directory.CreateDirectory(Sal); var q = Environment.GetEnvironmentVariable("EXE_PES") ?? "a"; File.WriteAllText("skin.txt", "c00lgui"); Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Guia = true; App.Aj.Posicion = false; App.Aj.Intros = q == "b"; if (q != "n") App.Aj.PanelBotones = "todos";
             p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) };
             p.Shown += async (s, e) =>
             {
-                try { await Esperar(() => p.AvisoAbierto, 3000); App.Aj.Intros = false; p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); await (q == "a" ? A() : q == "b" ? B() : q == "o" ? O() : C()); L("fin"); }
+                try { await Esperar(() => p.AvisoAbierto, 3000); App.Aj.Intros = false; p.CerrarAviso(); await Esperar(() => !p.Ocupado && !p.IntroActiva, 15000); p.Location = new Point(-5000, 100); await (q == "a" ? A() : q == "b" ? B() : q == "o" ? O() : q == "n" ? N() : C()); L("fin"); }
                 catch (Exception ex) { L("FALLO excepción: " + ex); }
                 Application.ExitThread();
             };
@@ -52,8 +52,28 @@ namespace Exe.Pruebas
             Ok(File.ReadAllText("ajustes.txt").Contains("PanelAspecto = og"), "se guarda"); int n = 1; var v0 = new HashSet<string>(Bot()); while (n < 20 && p.Pagina < p.TotalPaginas - 1) { bt(">").PerformClick(); foreach (var b in Bot()) v0.Add(b); n++; } Ok(v0.Count == App.Botones.Select(b => b.Nombre).Distinct().Count(), n + " páginas con todos los botones"); bt("<").PerformClick(); Ok(p.Pagina == n - 2, "< vuelve atrás"); p.Pagina = 0; p.MostrarPagina();
             Letras("desc3"); p.TeclaPanel(Keys.Tab); Ok(p.Busca == "" && Bot().Count == 12, "escribir no hace nada, como antes"); p.ModoSkins = true; p.PagSkins = 0; p.MostrarPagina(); bt(">").PerformClick(); Ok(p.PagSkins == 1, "menú Skins con >"); Foto("o_skins").Dispose(); p.ModoSkins = false; p.MostrarPagina();
             foreach (var sk in App.OrdenSkins.Where(s => !App.Archivadas.Contains(s))) { p.SkinNombre = sk; p.Construir(); await Task.Delay(350); if (p.Tabs != null || p.Height != (int)Math.Round(p.Sk.Alto * App.K)) Ok(false, sk + " " + p.Size); Foto("os_" + sk).Dispose(); }
-            p.SkinNombre = "c00lgui"; p.Construir(); p.AbrirGuia(); await Task.Delay(300); int pasos = p.GuiaPasos; for (int i = 0; i < 40 && p.GuiaAbierta; i++) { if (p.GuiaPasoActual == 2) Foto("o_guia").Dispose(); p.GuiaAvanzar(); } Ok(!p.GuiaAbierta && pasos == 8, "guía de " + pasos + " pasos");
+            p.SkinNombre = "c00lgui"; p.Construir(); p.AbrirGuia(); await Task.Delay(300); int pasos = p.GuiaPasos; for (int i = 0; i < 40 && p.GuiaAbierta; i++) { if (p.GuiaPasoActual == 2) Foto("o_guia").Dispose(); p.GuiaAvanzar(); } Ok(!p.GuiaAbierta && pasos == 5, "guía de " + pasos + " pasos");
             await Esperar(() => !p.Ocupado, 3000); poner("nuevo"); await Task.Delay(900); Ok(p.Tabs != null && p.Barra != null && p.Es is Hacker && p.Tabs.Visible, "vuelta al nuevo"); Foto("o_vuelta").Dispose(); VentanaAjustes.VAj?.Close();
+        }
+        // quien lo abre por primera vez: lo básico, VER MÁS, lo usado se queda, la guía corta y el menú del reloj; y a quien ya lo tenía no se le quita nada
+        static async Task N()
+        {
+            Ok(App.Aj.PanelBotones == "basico" && Bot().Count == 9, "nuevo: MÁS USADOS con " + string.Join(", ", Bot())); Foto("n_usados").Dispose(); int suma = 0;
+            for (int i = 1; i < Temas.Todos.Length; i++)
+            {
+                p.IrPestana(i); var b = Bot(); var todos = App.Botones.Where(x => Temas.Es(x, Temas.Todos[i])).Select(x => x.Nombre).ToList(); suma += b.Count; Ok(b.Count <= 9 && b.Last().StartsWith("VER "), Temas.Todos[i] + ": " + string.Join(", ", b)); Foto("n_tema" + i).Dispose();
+                p.Grid.Controls.OfType<Button>().Last().PerformClick(); await Task.Delay(150); Ok(p.BotonesDeAhora().Select(x => x.Nombre).SequenceEqual(todos), "VER MÁS los enseña todos: " + todos.Count); p.IrPestana(0); p.IrPestana(i); Ok(Bot().SequenceEqual(b), "al volver, lo básico");
+            }
+            L("      a la vista " + suma + " de " + App.Botones.Count); p.IrPestana(4); int antes = Bot().Count; Ok(!Bot().Contains("Torrents"), "Torrents guardado"); Letras("torr"); Ok(Bot().FirstOrDefault() == "Torrents", "pero se encuentra escribiendo"); p.TeclaPanel(Keys.Escape);
+            Usos.Contar(App.Botones.First(x => x.Nombre == "Torrents")); p.IrPestana(0); Ok(Bot().FirstOrDefault() == "Torrents" && Bot().Count == 9, "usado: el primero de MÁS USADOS"); p.IrPestana(4); Ok(Bot().Contains("Torrents"), "y se queda en su pestaña");
+            App.Botones.Add(new BotonDef("Mío", "https://ejemplo.com")); p.MostrarPagina(); Ok(Bot().Contains("Mío"), "un botón de la persona se ve siempre"); App.Botones.RemoveAt(App.Botones.Count - 1);
+            foreach (var sk in App.OrdenSkins.Where(s => !App.Archivadas.Contains(s))) { p.SkinNombre = sk; p.Construir(); p.IrPestana(3); await Task.Delay(120); Foto("ns_" + sk).Dispose(); }
+            p.SkinNombre = "c00lgui"; p.Construir(); p.IrPestana(0); p.AbrirGuia(); await Task.Delay(300); Ok(p.GuiaPasos == 5, "guía de " + p.GuiaPasos + " pasos"); int g = 0; while (p.GuiaAbierta && g < 20) { int k = p.GuiaPasoActual; p.GuiaAvanzar(); if (p.GuiaAbierta && p.GuiaPasoActual == k) { await Task.Delay(120); using (var b = new Bitmap(p.Controls[0].Width, p.Controls[0].Height)) { p.Controls[0].DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "n_guia" + k + ".png")); } } g++; } await Esperar(() => !p.Ocupado, 3000);
+            VentanaAjustes.Mostrar("panel"); VentanaAjustes.VAj.Location = new Point(-5000, 700); await Task.Delay(400); using (var b = new Bitmap(VentanaAjustes.VAj.Width, VentanaAjustes.VAj.Height)) { VentanaAjustes.VAj.DrawToBitmap(b, new Rectangle(Point.Empty, b.Size)); b.Save(Path.Combine(Sal, "n_ajustes.png")); }
+            var o = Hijos(VentanaAjustes.VAj).OfType<Opciones>().First(x => (string)x.Tag == "PanelBotones"); o.Elegido = 1; p.IrPestana(3); Ok(App.Aj.PanelBotones == "todos" && !Bot().Any(x => x.StartsWith("VER ")), "Todos, desde Ajustes"); VentanaAjustes.VAj.Close();
+            Bandeja.Crear(false); var m = ((NotifyIcon)typeof(Bandeja).GetField("ni", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null)).ContextMenuStrip; var it = m.Items.OfType<ToolStripMenuItem>().ToList(); L("      menú: " + string.Join(" | ", it.Select(x => x.Text + (x.DropDownItems.Count > 0 ? " ▸" + x.DropDownItems.Count : ""))));
+            var den = it.SelectMany(x => x.DropDownItems.OfType<ToolStripMenuItem>()).Select(x => x.Text).ToList(); Ok(Botones.DeSerie.Where(x => x.Abrir.StartsWith("c00lgui:")).All(x => den.Contains(x.Nombre)) && den.Contains("Ahora está sonando"), "en el menú están todas las herramientas");
+            File.WriteAllText("ajustes.txt", "Guia = si\r\nTamano = 1.2\r\n"); Ok(Ajustes.Cargar().PanelBotones == "todos", "un ajustes.txt de antes: se le quedan todos"); File.WriteAllText("ajustes.txt", "PanelBotones = basico\r\n"); Ok(Ajustes.Cargar().PanelBotones == "basico", "y lo elegido se recuerda");
         }
         static IEnumerable<Control> Hijos(Control c) => c.Controls.Cast<Control>().SelectMany(x => new[] { x }.Concat(Hijos(x)));
         static async Task B()

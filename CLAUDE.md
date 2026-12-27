@@ -328,6 +328,11 @@ Versión de prueba en `Downloads\c00lgui PRUEBAS` para que el usuario elija qué
 - `Porque` = por qué se ha cerrado, en cristiano: un error nuevo = una línea.
 - **Pruebas:** `bash pruebas/minecraft.sh <carpeta nueva>` (a s v t x z, 1 min; con el PC ocupado, de dos en dos, con un servidor de mentira) y con internet `SEG=170 PARTES="i m g j k u w y"` (instalan de verdad; se paran al pedir las normas). `EXE_MC_LOCAL=1` = solo este PC, sin aviso del cortafuegos. `EXE_MC_EULA=1` solo si el usuario ha dado permiso. **Sin probar:** generar un mundo de verdad (hace falta aceptar las normas), cómo se ve el cartel del TAB dentro del juego, amigos entrando, playit con una cuenta y el aviso del cortafuegos.
 
+### Lo básico (27/12/2026, «que al principio se vea poco y lo demás aparezca cuando lo busques»)
+- `PanelBotones` = basico / todos (Ajustes > Panel). **Quien ya tenía `ajustes.txt` se queda con «todos»** (`Ajustes.Cargar`): no quitar botones a nadie. Con basico, cada pestaña enseña `Temas.basicos`, lo usado en 30 días, lo que ha puesto la persona y «VER n MÁS»; el buscador siempre lo encuentra todo. Con el aspecto OG no se aplica.
+- Guía del panda de 5 pasos (antes 9). Menú del reloj por temas, sacado solo de la lista de botones. Un botón nuevo NO va a `basicos` salvo que el usuario lo pida.
+- El usuario decidió no meter más funciones en la 9.6. Prueba: `PARTES=n bash pruebas/pestanas.sh <carpeta nueva>`.
+
 ### La 9.6 (noche del 27/12/2026, sin publicar)
 Lista en `Nuevas.cs` (`elegidas`; `SinBoton` = sin botón en el panel); `BotonesV` 17. **Lo común:** `Vista.cs` (`Vista` = ventana que se rehace entera con `Construir`; `Web` = pedir cosas, `Web.Falso` en pruebas; `Almacen` = guardar en .json), `Nucleo\Capa.cs` (ventanita con transparencia de verdad encima del juego, sin foco), `Nucleo\Altavoz.cs` (`Altavoz` suena, `Oreja` oye, eligiendo aparato; `Tubo` entre hilos), `Nucleo\MediosWin.cs` (qué suena en Windows, Spotify), `Avisito` (en `Anime.cs`). **Una herramienta nueva: usa `Vista`.**
 - `Fps.cs` (PresentMon, reiniciar una vez para el permiso), `Steam*.cs` (`novedades` y `gente`), `Radio.cs`, `Cancion.cs` (Shazam no oficial: puede dejar de ir), `Velocidad.cs`, `Anime.cs` (`capitulos` con AniList, `deanime` con trace.moe).

@@ -4,6 +4,12 @@
 
 > **Para jugar y para hablar con tu gente.** Los FPS en una esquina, un cronómetro de speedrun, 65 voces para Discord, un personaje que habla contigo y tu propio servidor de Minecraft. Úsalo si te apetece: no hay nada que configurar por obligación.
 
+### 👋 Más fácil para empezar
+
+- Si lo abres por primera vez, ves **solo lo principal**. Lo demás sale con VER MÁS o escribiendo lo que buscas, y lo que uses se queda a la vista.
+- Si ya tenías c00lgui, **no te cambia ningún botón**. Puedes elegirlo en Ajustes > Panel > Botones que se ven.
+- La guía del panda es más corta, y el menú del icono junto al reloj va por temas.
+
 ### 🎮 Mientras juegas
 
 <p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/jugando_9_6.jpg" width="820" alt="los FPS, la canción que suena y el cronómetro encima de un juego (imagen del tráiler, con un juego inventado)"></p>

@@ -17,6 +17,7 @@ namespace Exe
         public string AlCerrar = "esconder"; // la X del panel: "esconder" (junto al reloj) o "salir"
         public string OrdenBotones = "uso"; // botones del panel: "mano" (el orden de Editar botones) o "uso" (los más usados primero)
         public string PanelAspecto = "nuevo"; // "nuevo" (pestañas, buscador, CPU y RAM) u "og" (páginas con < y >, y c00lgui como era antes)
+        public string PanelBotones = "basico"; // "basico" (lo principal, lo que ya has usado y VER MÁS) o "todos". Quien ya tenía c00lgui se queda con todos (Cargar)
         public bool Epilepsia = false;     // modo seguro: sin destellos, parpadeos, temblores ni intros
         public bool SonidosAzar = true;    // los sonidos que salen solos (frases sueltas, glitch, charlas que empiezan solas)
         public int KnightVictorias = 0;    // victorias en el minijuego del Roaring Knight
@@ -71,6 +72,7 @@ namespace Exe
         {
             var a = new Ajustes();
             if (!File.Exists(Archivo)) return a;
+            a.PanelBotones = "todos";   // un ajustes.txt de antes no trae esta línea: que no le desaparezcan botones a nadie
             string[] todo; try { todo = File.ReadAllLines(Archivo, Encoding.UTF8); } catch (Exception ex) { App.Log("ajustes.txt", ex); return a; }
             foreach (var l in todo)
             {
