@@ -174,6 +174,10 @@ namespace Exe.Pruebas
                 var s = sk.ToLowerInvariant().Replace(' ', '_');
                 await Toma("editor_" + s, "ED.verPest('medios');ED.N.elegir(FA);ED.verProp('pos');" + Ver, 2500);
                 if (sk != "c00lgui") continue;
+                await Toma("editor_plantillas", "const {S,N,PZ}=ED;ED.verPest('plantillas');N.S.t=2;PZ.ponerJuntas(PZ.titulo(0));ED.M.ir(4.2,false)");
+                await Toma("editor_suscribete", "const {S,N,PZ}=ED;ED.ORDENES.deshacer();N.S.t=6.6;PZ.ponerJuntas(PZ.titulo(3));PZ.ponerJuntas([PZ.barra()]);ED.M.ir(8.4,false)");
+                await Toma("editor_cuenta", "const {S,N,PZ}=ED;ED.ORDENES.deshacer();ED.ORDENES.deshacer();N.S.t=1;PZ.ponerJuntas([Object.assign(PZ.NUMEROS[0][2](1),{y:-320})]);ED.verProp('texto');ED.M.ir(4.2,false)");
+                await Toma("editor_pantallas", "const {S,N,PZ}=ED;ED.ORDENES.deshacer();window.FC=JSON.stringify(S.p);PZ.repartir(N.dePista(N.principal().id).slice(0,3),PZ.REPARTOS[4][2]);ED.M.ir(3,false)", 2200); await J("ED.ponerProyecto(JSON.parse(window.FC))");
                 await Toma("editor_transiciones", "ED.verPest('transiciones');ED.N.elegir(ED.S.p.items.find(i=>i.entra).id);ED.verProp('anim');ED.M.ir(6.3,false)");
                 await Toma("editor_efectos", "ED.verPest('efectos');ED.N.elegir(ED.S.p.items.find(i=>i.efectos?.purpurina).id);ED.verProp('ajustes');ED.M.ir(14,false)");
                 await Toma("editor_voces", "ED.verPest('voces');ED.N.elegir(FV);ED.verProp('audio');ED.M.ir(3,false)");
