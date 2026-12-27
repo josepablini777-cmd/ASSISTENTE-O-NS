@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.4</h1>
+<h1 align="center">c00lgui v9.5</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -6,36 +6,36 @@
 </p>
 
 <p align="center">
-Panel para Windows que abre YouTube, las apps de Office y otros programas con un clic.<br>
+Panel para Windows que abre YouTube, tus juegos y otros programas con un clic.<br>
 Cada skin es un personaje con su escena, su música, su intro y sus manías.<br>
-Trae un editor de vídeo de verdad, un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus, comandos de voz y <b>dos personajes con IA que hablan contigo</b>.
+Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de vídeos y de torrents, un reproductor de música, un taller de archivos, fondos animados,<br>un navegador para YouTube sin anuncios, un escáner de virus, comandos de voz y <b>dos personajes con IA que hablan contigo</b>.
 </p>
 
 <p align="center">
-  <img src="capturas/todas_las_skins.jpg" width="900" alt="las 29 skins del menú de c00lgui">
+  <img src="capturas/todas_las_skins.jpg" width="900" alt="las 30 skins del menú de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.4 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.5 ✦</h3>
 
 <p align="center">
-<i>Panel nuevo.</i><br>
-<b>Pestañas, buscador y todo a mano, en todas las skins</b> (y si te gustaba el de antes, está la versión OG).<br>Además: <b>letra flotante</b> para tu música, un <b>traductor</b> para los juegos, <b>luces LED</b>,<br>avisos de rebajas, una ruleta para elegir juego y muchos fallos arreglados.
+<i>Tu propio Office.</i><br>
+<b>Documentos, hojas de cálculo y presentaciones</b>, gratis, y abren tus archivos de Word, Excel y PowerPoint.<br>Además: una <b>calculadora</b> científica, la skin de <b>Asha</b> (Rabbit and Steel), <b>karaoke</b>, 19 estilos de letra,<br>un <b>buscador</b> para todo, volumen por app y un editor que hace más cosas solo.
 </p>
 
-<p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.4/trailer-letra-flotante.mp4"><img src="capturas/trailer_letra.jpg" width="720" alt="ver el tráiler de la letra flotante"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.4/trailer-letra-flotante.mp4">▶ Tráiler de la letra flotante</a></b> (1:25, con sonido; 280 MB, se descarga)</p>
+<p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.5/trailer-c00lgui.mp4"><img src="capturas/trailer_c00lgui.jpg" width="720" alt="ver el tráiler de c00lgui"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.5/trailer-c00lgui.mp4">▶ Tráiler de c00lgui</a></b> (1:16, con sonido; se descarga)</p>
 
 <p align="center">
-  <img src="capturas/skins/panel_c00lgui.jpg" width="440" alt="el panel nuevo con c00lgui">
-  <img src="capturas/skins/panel_static_miku.jpg" width="440" alt="el panel nuevo con Static Miku">
+  <img src="capturas/oficina/documentos_c00lgui.jpg" width="440" alt="Documentos">
+  <img src="capturas/oficina/hojas_c00lgui.jpg" width="440" alt="Hojas de cálculo">
 </p>
 <p align="center">
-  <img src="capturas/ventanas/ventana_letra_estilos.jpg" width="440" alt="los estilos de la letra flotante">
-  <img src="capturas/ventanas/ventana_vault_seadrive.jpg" width="440" alt="el Vault de skins">
+  <img src="capturas/oficina/presentaciones_torneo.jpg" width="440" alt="Presentaciones">
+  <img src="capturas/skins/panel_asha.jpg" width="440" alt="la skin de Asha">
 </p>
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.4.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.5.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -48,6 +48,7 @@ Cada skin cambia el panel entero: colores, personaje, escena, música, frases e 
 
 <p align="center">
   <img src="capturas/skins/panel_c00lgui.jpg" width="430" alt="c00lgui">
+  <img src="capturas/skins/panel_asha.jpg" width="430" alt="Asha">
   <img src="capturas/skins/panel_tetra.jpg" width="430" alt="Tetra">
   <img src="capturas/skins/panel_angela.jpg" width="430" alt="Angela">
   <img src="capturas/skins/panel_seadrive.jpg" width="430" alt="SeaDrive">
@@ -80,6 +81,10 @@ Todas se abren desde un botón del panel, y se visten con la skin que tengas pue
 
 | | |
 |---|---|
+| **Documentos**: escribe, y abre y guarda archivos de Word.<br><img src="capturas/oficina/documentos_c00lgui.jpg" width="420"> | **Hojas de cálculo**: fórmulas y gráficos, con archivos de Excel.<br><img src="capturas/oficina/hojas_c00lgui.jpg" width="420"> |
+| **Presentaciones**: diapositivas con diseños y animaciones, de PowerPoint.<br><img src="capturas/oficina/presentaciones_c00lgui.jpg" width="420"> | **Calculadora**: científica y con gráficas.<br><img src="capturas/ventanas/ventana_calculadora_c00lgui.jpg" width="420"> |
+| **Buscador**: Ctrl+Alt+Espacio y escribe lo que quieras.<br><img src="capturas/ventanas/ventana_buscador_c00lgui.jpg" width="420"> | **Volumen por app**: baja Discord sin bajar el juego.<br><img src="capturas/ventanas/ventana_volumen_seadrive.jpg" width="420"> |
+| **¿Cuánto juego?**: tus horas de cada juego.<br><img src="capturas/ventanas/ventana_jugado_seadrive.jpg" width="420"> | **Lo que más escuchas**: tus canciones y artistas.<br><img src="capturas/ventanas/ventana_escuchado_c00lgui.jpg" width="420"> |
 | **Torrents**: pega un magnet o suelta un `.torrent` y baja rápido.<br><img src="capturas/ventanas/ventana_torrents_c00lgui.jpg" width="420"> | **Descargar vídeos**: YouTube, TikTok, Twitch… en MP4 o MP3.<br><img src="capturas/ventanas/ventana_descargar_c00lgui.jpg" width="420"> |
 | **Música**: tu biblioteca, con fundido entre canciones y volumen igualado.<br><img src="capturas/ventanas/ventana_musica_seadrive.jpg" width="420"> | **Comandos de voz**: pulsa Ctrl+Alt+V y habla.<br><img src="capturas/ventanas/ventana_voz_seadrive.jpg" width="420"> |
 | **Taller**: comprimir para Discord, convertir, GIF, quitar el fondo, ZIP / 7Z.<br><img src="capturas/ventanas/ventana_taller_kasane_teto.jpg" width="420"> | **Fondos animados**: GIF, imagen o vídeo detrás de los iconos.<br><img src="capturas/ventanas/ventana_fondos_seadrive.jpg" width="420"> |
@@ -109,6 +114,91 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Efectos**: lluvia, nieve, brillitos, fuego, glitch… en un clip o en todo el vídeo.<br><img src="capturas/editor/editor_efectos.jpg" width="420"> | **Letras**: 30 estilos (YouTube, TikTok, neón, cómic…) y animaciones.<br><img src="capturas/editor/editor_texto.jpg" width="420"> |
 | **BAJAR**: busca en YouTube o pega un enlace; lo bajado va directo al proyecto.<br><img src="capturas/editor/editor_bajar.jpg" width="420"> | **Exportar**: MP4 hasta 4K y 60 fps, GIF, MP3 o WAV, con la gráfica.<br><img src="capturas/editor/editor_exportar.jpg" width="420"> |
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
+
+---
+
+## Notas del parche – v9.5
+
+> **Tu propio Office.** Documentos, hojas de cálculo y presentaciones dentro de c00lgui, gratis, y abren tus archivos de Word, Excel y PowerPoint. Además: una skin nueva, karaoke, 19 estilos de letra, un buscador para todo y un editor que hace más cosas solo.
+
+#### 📄 Documentos, Hojas y Presentaciones (nuevo)
+
+<p align="center"><img src="capturas/oficina/documentos_c00lgui.jpg" width="406" alt="Documentos con c00lgui"> <img src="capturas/oficina/hojas_c00lgui.jpg" width="406" alt="Hojas de cálculo con la plantilla de gastos"></p>
+<p align="center"><img src="capturas/oficina/presentaciones_torneo.jpg" width="406" alt="Presentaciones con la plantilla de torneo"> <img src="capturas/oficina/hojas_seadrive.jpg" width="406" alt="Hojas de cálculo con SeaDrive"></p>
+
+- **Abren y guardan archivos de Word, Excel y PowerPoint** (`.docx`, `.xlsx`, `.pptx`). Suelta uno en el panel y listo.
+- Si el archivo tiene algo que c00lgui no entiende, **no lo borra**: sigue ahí al guardar. Y antes de escribir encima hace una copia.
+- **Plantillas** para empezar: trabajo de clase, currículum, guion de vídeo, gastos del mes, tus juegos, un torneo, un concurso…
+- **Documentos**: hojas de verdad, índice, encabezados, tablas, imágenes y PDF.
+- **Hojas**: unas 200 fórmulas (en español o en inglés), gráficos, filtros y colores según el valor.
+- **Presentaciones**: diseños, transiciones, animaciones y gráficos.
+- ¿No encuentras un botón? Escríbelo en **«¿Qué quieres hacer?»**.
+- No hay que instalar nada, no piden cuenta y tus archivos no salen de tu PC.
+
+#### 🔢 Calculadora (nuevo)
+
+<p align="center"><img src="capturas/ventanas/ventana_calculadora_c00lgui.jpg" width="406" alt="la calculadora con c00lgui"> <img src="capturas/ventanas/ventana_calculadora_asha_grafica.jpg" width="406" alt="la calculadora con Asha"></p>
+
+- Científica, y apunta todas tus cuentas al lado.
+- Si escribes una **x**, te dibuja la gráfica.
+
+#### 🐈‍⬛ Skin nueva: Asha
+
+<p align="center"><img src="capturas/skins/panel_asha.jpg" width="640" alt="la skin de Asha"></p>
+
+- La tendera de **Rabbit and Steel**, en su tienda, con su intro y sus frases.
+- *Skin inspirada en Rabbit and Steel, de mino_dev (música y sonido: steelplus). Proyecto de fan, no oficial. Si te gusta, ¡juega al original!*
+- Ya son **30 skins** en el menú. La primera vez que abras c00lgui, eliges la tuya viendo sus fotos.
+
+#### 🎤 Tu música
+
+<p align="center"><img src="capturas/letra/estilos_nuevos.jpg" width="820" alt="los estilos nuevos de la letra flotante"></p>
+<p align="center"><img src="capturas/letra/karaoke.jpg" width="406" alt="el karaoke a pantalla completa"> <img src="capturas/ventanas/ventana_escuchado_asha.jpg" width="406" alt="Lo que más escuchas"></p>
+
+- **19 estilos nuevos** de letra flotante (ya son 39): el cubo de GEOMETRY DASH, DIÁLOGO de videojuego, CHAT, GALAXIA, VHS, recortes de papel… y 7 inspirados en los videoclips de **kennyoung**.
+- **Karaoke a pantalla completa**: Ctrl+Alt+K. Con Ctrl+Alt+L escondes o sacas la letra.
+- **Letra entera** para leerla de un tirón, un **estilo para cada canción** y el **estribillo más grande**.
+- ¿Una canción sin letra? **Pégala tú** y márcala pulsando espacio.
+- **Haz un vídeo con la letra** de tu canción, para subirlo.
+- **Lo que más escuchas**: tus canciones y artistas, con una foto para compartir.
+
+#### 🎬 El editor hace más cosas solo
+
+<p align="center"><img src="capturas/editor/editor_seguir.jpg" width="406" alt="que un texto siga algo solo"> <img src="capturas/editor/editor_letra.jpg" width="406" alt="la letra de una canción con karaoke en el editor"></p>
+
+- **Que siga algo solo**: un texto, una foto o un pixelado persigue a lo que marques.
+- **Que la cámara siga a alguien**, para pasar un vídeo tumbado a vertical.
+- **Tapar una zona**: pixelada o borrosa.
+- **Al ritmo**: corta los clips con los golpes de la canción, o hace zoom con cada uno.
+- **Poner la letra** de una canción, con karaoke.
+- **Curvas de velocidad**, vídeo **al revés**, movimientos de cámara y la música que **baja sola cuando hablas**.
+
+#### 🔎 Para el día a día
+
+<p align="center"><img src="capturas/ventanas/ventana_buscador_seadrive.jpg" width="406" alt="el Buscador"> <img src="capturas/ventanas/ventana_volumen_c00lgui.jpg" width="406" alt="Volumen por app"></p>
+<p align="center"><img src="capturas/ventanas/ventana_jugado_c00lgui.jpg" width="406" alt="¿Cuánto juego?"> <img src="capturas/ventanas/ventana_teclas_c00lgui.jpg" width="406" alt="Ajustes, Teclas"></p>
+
+- **Buscador**: Ctrl+Alt+Espacio desde cualquier sitio. Encuentra programas, juegos y archivos, y hace cuentas («20% de 60», «10 km en millas»).
+- **Volumen por app**: baja Discord sin bajar el juego. O pulsa EL JUEGO, QUE SE OIGA.
+- **¿Cuánto juego?** Tus horas de cada juego. No salen de tu PC, y si quieres te avisa cuando lleves mucho rato.
+- **Ajustes**: ahora tienen buscador. También puedes cambiar las **teclas**, poner **silencio por la noche** y abrir con una **skin al azar**.
+- **Copia de lo tuyo**: guarda tus ajustes en un archivo, por si cambias de PC.
+
+Lo nuevo sale en las pestañas del panel. También puedes escribir su nombre y pulsar Intro.
+
+#### 🩹 Arreglado
+
+- **Token** iba a tirones y podía cerrar c00lgui. Ahora va fluida.
+
+#### ⚠️ Lo que aún falla
+
+- Los archivos viejos de Office (`.doc`, `.xls`, `.ppt`) no se abren, y no hay tablas dinámicas.
+- Es la primera versión de las tres. Si un archivo importante sale raro, no lo guardes encima y cuéntanoslo.
+- Imprimir en papel y los vídeos dentro de una presentación están poco probados.
+- Que algo «siga solo» funciona mejor si se ve claro y no se tapa.
+- No todas las canciones tienen letra, y en algunas el ritmo de cada palabra va a ojo.
+
+**Gracias a:** mino_dev y steelplus por [Rabbit and Steel](https://store.steampowered.com/app/2132850/Rabbit__Steel/), kennyoung por la inspiración, Sora Sagano y los demás autores de las letras libres, y [LRCLIB](https://lrclib.net) por las letras de las canciones.
 
 ---
 

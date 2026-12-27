@@ -1,4 +1,4 @@
-# monta.sh W H nombre : 5 trozos a la vez y luego se pegan con la música
+# monta.sh W H nombre : 7 trozos a la vez y luego se pegan con la música
 cd "$(dirname "$0")"; F=${F:?ruta de ffmpeg}; export EXE_TR="$(cygpath -w $PWD)" EXE_CAPS="${EXE_CAPS:?carpeta capturas/ventanas en formato Windows}"; mkdir -p s_$3; a=0; : > s_$3/l.txt
-for b in 340 640 1000 1350 99999; do echo "file 'p$a.mp4'" >> s_$3/l.txt; (./bin/Monta.exe $1 $2 $a $b | $F -v error -y -f rawvideo -pix_fmt bgra -s $1x$2 -r 30 -i - -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -threads 3 -preset fast -crf 17 -video_track_timescale 30000 s_$3/p$a.mp4) & a=$b; done; wait
+for b in 340 640 1000 1350 1680 1990 99999; do echo "file 'p$a.mp4'" >> s_$3/l.txt; (./bin/Monta.exe $1 $2 $a $b | $F -v error -y -f rawvideo -pix_fmt bgra -s $1x$2 -r 30 -i - -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -threads 2 -preset fast -crf 17 -video_track_timescale 30000 s_$3/p$a.mp4) & a=$b; done; wait
 $F -v error -y -f concat -i s_$3/l.txt -i m.wav -c:v copy -af "volume=-2.5dB" -c:a aac -b:a 256k -shortest -movflags +faststart $3.mp4; ls -la $3.mp4; $F -hide_banner -i $3.mp4 2>&1 | grep -E "Duration|Stream"

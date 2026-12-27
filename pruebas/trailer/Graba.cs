@@ -20,6 +20,8 @@ namespace Exe.Pruebas { public static class Graba {
         p.IrPestana(0); await Task.Delay(500); await Rec("panel", 5);
         var c = new List<(double, Action)>(); double t = .4; foreach (var ch in "editor") { var q = ch.ToString(); c.Add((t, () => Letras(q))); t += .13; } c.Add((2.0, () => p.TeclaPanel(Keys.Escape))); for (int z = 1; z < 5; z++) { int y = z; c.Add((2.0 + z * .43, () => p.IrPestana(y))); }
         await Rec("busca", 4.6, c.ToArray());
+      } else if (parte == "a") {
+        p.AplicarSkin("Asha"); await Esperar(() => p.SkinNombre == "Asha" && !p.Ocupado && !p.IntroActiva, 20000); await Task.Delay(900); await Rec("asha", 5);
       } else {
         int a = int.Parse(parte.Substring(0, 1)); var lista = App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && n != "c00lgui").ToList(); if (a == 0) File.WriteAllLines(Path.Combine(Sal, "lista.txt"), lista);
         for (int i = a; i < lista.Count; i += 3) { p.AplicarSkin(lista[i]); if (!await Esperar(() => p.SkinNombre == lista[i] && !p.Ocupado && !p.IntroActiva, 20000)) L("NO: " + lista[i]); await Task.Delay(900); await Rec("s" + i.ToString("00"), 1.9); }

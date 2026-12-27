@@ -85,6 +85,28 @@ namespace Exe.Pruebas
             App.Aj.PanelAspecto = "nuevo";
         }
 
+        // q = lo de la v9.5 (Office va aparte: PARTES=f1 bash pruebas/oficina.sh). Datos inventados
+        static async Task Nuevas95(VentanaPanel p)
+        {
+            foreach (var n in new[] { "c00lgui", "Asha" }) { await Skin(p, n); Foto(p, "panel_" + Limpio(n)); }
+            await Skin(p, "c00lgui"); var sk = p.Controls.OfType<Button>().First(b => b.Text == "Skins"); sk.PerformClick(); await Task.Delay(600); Foto(p, "menu_skins"); sk.PerformClick(); await Task.Delay(300);
+            var vacia = Path.Combine(Sal, "vacia"); Directory.CreateDirectory(vacia); Indice.PruebaCarpeta = vacia; var hoy = new DateTime(2026, 12, 27, 18, 0, 0); Jugado.PruebaAhora = () => hoy; Escuchado.PruebaAhora = () => hoy; Letra.PruebaFuera = true;
+            Mezclador.Prueba = new List<Mezclador.App_> { new Mezclador.App_ { Nombre = "Discord", Clave = "d", Vol = 40, Suena = true }, new Mezclador.App_ { Nombre = "Minecraft", Clave = "m", Vol = 100, Suena = true }, new Mezclador.App_ { Nombre = "Navegador", Clave = "n", Vol = 60, Mudo = true }, new Mezclador.App_ { Nombre = "Música", Clave = "u", Vol = 75, Suena = true } };
+            var az = new Random(5); for (int d = 29; d >= 0; d--) { var x = new Dictionary<string, int>(); if (az.Next(4) > 0) x["Minecraft"] = az.Next(1200, 9000); if (az.Next(3) == 0) x["Rabbit and Steel"] = az.Next(600, 6000); if (az.Next(3) == 0) x["Roblox"] = az.Next(600, 5000); if (az.Next(5) == 0) x["Geometry Dash"] = az.Next(300, 2000); if (x.Count > 0) Jugado.Dias[hoy.AddDays(-d).ToString("yyyy-MM-dd")] = x; }
+            var mu = new[] { ("YonKaGor", "Top 10 Things To Do Before You Die", 14), ("FLAVOR FOLEY", "static", 11), ("Toby Fox", "MEGALOVANIA", 9), ("Rick Astley", "Never Gonna Give You Up", 7), ("Kenny Young", "BULLET", 6), ("ClascyJitto", "Fire in the Hole", 4) }; int nd = 0; foreach (var (a, t, n) in mu) for (int i = 0; i < n; i++) { var k = hoy.AddDays(-(nd++ % 26)).ToString("yyyy-MM-dd"); if (!Escuchado.Dias.TryGetValue(k, out var dd)) Escuchado.Dias[k] = dd = new Dictionary<string, int[]>(); var c = a + "\t" + t; if (!dd.TryGetValue(c, out var v)) dd[c] = v = new int[2]; v[0] += 195; v[1]++; }
+            foreach (var s in new[] { "c00lgui", "SeaDrive", "Asha" })
+            {
+                await Skin(p, s); var l = Limpio(s);
+                Buscador.Mostrar(); int nb = 0; foreach (var q in new[] { "20% de 60", "10 km en millas", "letra", "calc" }) { Buscador.Caja.Text = q; await Task.Delay(300); Foto(Buscador.Ventana, "ventana_buscador_" + l + (nb++ == 0 ? "" : "_" + nb)); } Buscador.Caja.Text = ""; Buscador.Ventana.Hide();
+                Calculadora.Ventana?.Close(); Calculadora.Hechas.Clear(); Calculadora.Mostrar(); void Hz(string q) { Calculadora.Caja.Text = q; Calculadora.Ventana.Controls.OfType<Button>().First(b => b.Text == "=").PerformClick(); } foreach (var q in new[] { "60−20%", "√(144)+5²", "sen(30)", "2^10" }) Hz(q); await Task.Delay(200); Foto(Calculadora.Ventana, "ventana_calculadora_" + l);
+                Calculadora.Caja.Text = "sen(x)·x"; if (Calculadora.Caja.Text != "") Calculadora.Caja.Text = "x^3−4x"; Calculadora.Ventana.Controls.OfType<Button>().First(b => b.Text == "GRÁFICA").PerformClick(); await Task.Delay(300); Foto(Calculadora.Ventana, "ventana_calculadora_" + l + "_grafica"); Calculadora.Ventana.Controls.OfType<Button>().First(b => b.Text == "GRÁFICA").PerformClick();
+                Mezclador.Mostrar(); await Task.Delay(300); Foto(Mezclador.Ventana, "ventana_volumen_" + l); Mezclador.Ventana.Hide(); Jugado.Mostrar(); await Task.Delay(300); Foto(Jugado.Ventana, "ventana_jugado_" + l); Jugado.Ventana.Hide(); Escuchado.Mostrar(); await Task.Delay(300); Foto(Escuchado.Ventana, "ventana_escuchado_" + l);
+                using (var b = Escuchado.Foto_()) b.Save(Path.Combine(Sal, "tarjeta_" + l + ".png")); Escuchado.Ventana.Hide();
+                Letra.Mostrar(); foreach (var q in new[] { "estilos", "cancion" }) { Letra.IrA(q); await Task.Delay(300); Foto(Letra.Ventana, "ventana_letra_" + q + "_" + l); } Letra.Ventana.Hide();
+                VentanaAjustes.VAj?.Close(); foreach (var a in new[] { "teclas", "sonido", "copia" }) { VentanaAjustes.Mostrar(a); VentanaAjustes.VAj.Left = -5000; await Task.Delay(300); Foto(VentanaAjustes.VAj, "ajustes_" + a + "_" + l); } VentanaAjustes.VAj.Close();
+            }
+        }
+
         static async Task Charlas(VentanaPanel p)
         {
             async Task Abre() { Herramientas.Abrir("hablar", null); Hablar.Ventana.Location = new Point(-5000, 50); await Task.Delay(500); }
@@ -98,14 +120,14 @@ namespace Exe.Pruebas
         public static void Main()
         {
             if (Directory.Exists(Sal)) Directory.Delete(Sal, true); Directory.CreateDirectory(Sal); var errores = Path.Combine(Path.GetTempPath(), "exe_errores.txt"); if (File.Exists(errores)) File.Delete(errores);
-            foreach (var (k, v) in new[] { ("EXE_UNICO", "EXE-fotosn-" + Parte.Replace("/", "")), ("EXE_USUARIO", "jugador"), ("EXE_VOZ_PRUEBA", "1"), ("EXE_SENTADO_PRUEBA", "1"), ("EXE_GRANDE_PRUEBA", "1920x1080"), ("EXE_CLIP_DIR", Path.Combine(Falsa, "Clips c00lgui")), ("EXE_JUE_DIR", Path.Combine(Sal, "jue")), ("EXE_TOR_DATOS", Path.Combine(Sal, "tor")), ("EXE_YT_DIR", Path.Combine(Sal, "yt")), ("EXE_YT_PRUEBA", "1"), ("EXE_YT_MUDO", "1"), ("EXE_HAB_DIR", Path.Combine(Sal, "nombre")) }) Environment.SetEnvironmentVariable(k, v);
+            foreach (var (k, v) in new[] { ("EXE_UNICO", "EXE-fotosn-" + Parte.Replace("/", "")), ("EXE_USUARIO", "jugador"), ("EXE_LAB_DIR", Path.Combine(Sal, "lab")), ("EXE_LET_DIR", Path.Combine(Sal, "let")), ("EXE_DIS_RAIZ", Path.Combine(Sal, "dis")), ("EXE_VOZ_PRUEBA", "1"), ("EXE_SENTADO_PRUEBA", "1"), ("EXE_GRANDE_PRUEBA", "1920x1080"), ("EXE_CLIP_DIR", Path.Combine(Falsa, "Clips c00lgui")), ("EXE_JUE_DIR", Path.Combine(Sal, "jue")), ("EXE_TOR_DATOS", Path.Combine(Sal, "tor")), ("EXE_YT_DIR", Path.Combine(Sal, "yt")), ("EXE_YT_PRUEBA", "1"), ("EXE_YT_MUDO", "1"), ("EXE_HAB_DIR", Path.Combine(Sal, "nombre")) }) Environment.SetEnvironmentVariable(k, v);
             Programa.Iniciar(); App.Aj.Sonido = false; App.Aj.Posicion = false; App.Aj.Intros = false; App.Aj.Guia = true; App.Aj.Invitados = false; App.Aj.Charla = "nunca"; App.Aj.TorCarpeta = Path.Combine(Falsa, "Torrents"); App.Aj.Tamano = 1.2; App.K = (float)(App.DpiBase * 1.2);
             var p = App.Panel = new VentanaPanel { StartPosition = FormStartPosition.Manual, Location = new Point(-5000, 100) }; Bandeja.Crear(false); bool ya = false; var reloj = new Timer { Interval = 300 };
             reloj.Tick += async (s, e) =>
             {
                 var cont = p.Controls.OfType<Control>().SelectMany(c => new[] { c }.Concat(c.Controls.OfType<Control>())).OfType<Button>().FirstOrDefault(b => b.Text.Contains("CONTINUAR")); if (cont != null) { cont.PerformClick(); return; }
                 if (ya || p.Ocupado || p.IntroActiva) return; ya = true; reloj.Stop();
-                try { if (Parte == "n") await Nuevas(p); else if (Parte == "m") await Panel94(p); else if (Parte == "h") await Charlas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
+                try { if (Parte == "n") await Nuevas(p); else if (Parte == "m") await Panel94(p); else if (Parte == "q") await Nuevas95(p); else if (Parte == "h") await Charlas(p); else await Paneles(p); } catch (Exception ex) { L("excepción: " + ex); }
                 L(File.Exists(errores) ? "ERRORES INTERNOS:\r\n" + File.ReadAllText(errores) : "0 errores internos"); L("FIN"); Grande.Cerrar(); p.Close(); Application.ExitThread();
             };
             p.Shown += (s, e) => reloj.Start(); Application.Run(p); Bandeja.Quitar();
