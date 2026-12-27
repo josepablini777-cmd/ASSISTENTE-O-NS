@@ -15,7 +15,7 @@ namespace Exe
     public static class Nuevas
     {
         /// las que el usuario eligió el 26/12/2026; las demás, solo en la versión de pruebas (Lab.Todo)
-        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado", "minecraft" };
+        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado", "minecraft", "fps" };
         public static HerrNueva[] Todas => todas ??= Hechas.Where(h => Lab.Todo || elegidas.Contains(h.Clave)).ToArray(); static HerrNueva[] todas;
         static readonly HerrNueva[] Hechas =
         {
@@ -32,6 +32,7 @@ namespace Exe
             new HerrNueva { Clave = "volumen", Nombre = "Volumen por app", Tema = "MI PC", Que = "baja Discord sin bajar el juego", Frase = "Cada programa con su volumen.", Mostrar = Mezclador.Mostrar, Ventana = () => Mezclador.Ventana, Cerrar = Mezclador.CerrarTodo, Voz = new[] { "volumen de cada app", "abre el mezclador" } },
             new HerrNueva { Clave = "jugado", Nombre = "¿Cuánto juego?", Tema = "JUEGOS", Que = "tus horas de cada juego", Frase = "Lo que has jugado esta semana. Solo lo ves tú.", Mostrar = Jugado.Mostrar, Ventana = () => Jugado.Ventana, Cerrar = Jugado.CerrarTodo, Voz = new[] { "cuánto juego", "cuánto he jugado" } },
             new HerrNueva { Clave = "minecraft", Nombre = "Servidor de Minecraft", Tema = "JUEGOS", Que = "crea uno en tu PC, con mods y para tus amigos", Frase = "Elige versión y mods, y yo lo monto. Tus amigos entran con una dirección.", Mostrar = Minecraft.Mostrar, Ventana = () => Minecraft.Ventana, Cerrar = Minecraft.CerrarTodo, Voz = new[] { "abre el servidor de minecraft", "mi servidor de minecraft", "servidor de minecraft" } },
+            new HerrNueva { Clave = "fps", Nombre = "FPS en pantalla", Tema = "JUEGOS", Que = "los FPS y los tirones mientras juegas", Frase = "Te pongo los FPS en una esquina. Al acabar, un resumen.", Mostrar = Fps.Mostrar, Ventana = () => Fps.V.F, Cerrar = Fps.CerrarTodo, Voz = new[] { "pon los fps", "abre los fps" } },
             new HerrNueva { Clave = "escuchado", Nombre = "Lo que más escuchas", Tema = "VÍDEO", Que = "tus canciones y artistas, como un resumen", Frase = "Esto es lo que más pones. Un clic en una canción y suena.", Mostrar = Escuchado.Mostrar, Ventana = () => Escuchado.Ventana, Cerrar = Escuchado.CerrarTodo, Voz = new[] { "lo que más escucho", "mis canciones más escuchadas" } },
             new HerrNueva { Clave = "ensenalo", Nombre = "Enséñalo", Tema = "VÍDEO", Que = "foto o vídeo de tu panel para TikTok", Frase = "Una foto o un vídeo de mí, listo para enseñar.", Mostrar = Ensenalo.Mostrar, Ventana = () => Ensenalo.Ventana, Cerrar = Ensenalo.CerrarTodo, Voz = new[] { "enseña el panel", "graba el panel" } },
             new HerrNueva { Clave = "ordenar", Nombre = "Ordenar Descargas", Tema = "MI PC", Que = "cada archivo a su carpeta, y se deshace", Frase = "Te enseño qué movería. No toco nada hasta que digas que sí.", Mostrar = Ordenar.Mostrar, Ventana = () => Ordenar.Ventana, Cerrar = Ordenar.CerrarTodo, Voz = new[] { "ordena mis descargas", "ordenar descargas" } },
@@ -39,7 +40,7 @@ namespace Exe
         };
         public static HerrNueva De(string clave) => Todas.FirstOrDefault(h => h.Clave == clave);
         /// lo que tiene que estar en marcha desde que se abre c00lgui
-        public static void AlArrancar() { foreach (var a in Lab.Todo ? new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Teclas.AlArrancar } : new Action[] { Jugado.AlArrancar, Escuchado.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
+        public static void AlArrancar() { foreach (var a in Lab.Todo ? new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Fps.AlArrancar, Teclas.AlArrancar } : new Action[] { Jugado.AlArrancar, Escuchado.AlArrancar, Fps.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
         public static void CerrarTodo() { foreach (var h in Todas) try { h.Cerrar(); } catch (Exception ex) { App.Log("nuevas: cerrar " + h.Clave, ex); } try { Teclas.Quitar(); } catch { } }
     }
 }

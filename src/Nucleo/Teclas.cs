@@ -19,6 +19,7 @@ namespace Exe
             new Tecla { Clave = "portapapeles", Nombre = "Portapapeles", Campo = "TecPortapapeles", Hacer = Portapapeles.ConTecla, Cuando = () => App.Aj.PorActivo },
             new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke, Cuando = () => App.Aj.LetUsada },
+            new Tecla { Clave = "fps", Nombre = "FPS en pantalla sí o no", Campo = "TecFps", Hacer = Fps.Alternar },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };
