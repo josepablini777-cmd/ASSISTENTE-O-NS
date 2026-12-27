@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>PDF</title>
+<style>
+:root{--f:#101014;--a:#4fd;--b:#1c1c24;--c:#34343f}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{background:var(--f);color:#eee;font:14px "Segoe UI",sans-serif;display:flex;flex-direction:column;user-select:none}
+button{background:var(--b);color:#eee;border:1px solid var(--c);border-radius:4px;padding:8px 12px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+button:hover{border-color:var(--a)}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--a);outline-offset:1px}button.si{background:var(--a);color:#000;border-color:var(--a)}button:disabled{opacity:.4;cursor:default}
+.barra{display:flex;gap:8px;padding:6px 4px 10px;flex-wrap:wrap;align-items:center;min-height:52px}.barra .aire{flex:1}
+#rejilla{flex:1;overflow:auto;padding:8px 4px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;align-content:start}
+.hoja{background:var(--b);border:2px solid transparent;border-radius:6px;padding:8px;text-align:center;cursor:grab;position:relative}
+.hoja.el{border-color:var(--a)}.hoja.va{opacity:.35}.hoja.aqui::before{content:"";position:absolute;left:-10px;top:0;bottom:0;width:4px;background:var(--a);border-radius:2px}
+.hoja .mini{height:182px;display:flex;align-items:center;justify-content:center}.hoja canvas{max-width:138px;max-height:180px;background:#fff;box-shadow:0 1px 6px #0008}
+.hoja p{margin:6px 0 4px;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hoja .bs{display:flex;gap:4px;justify-content:center}.hoja .bs button{padding:3px 8px;font-size:13px}
+.hoja .marca{position:absolute;right:12px;top:12px;background:var(--a);color:#000;border-radius:9px;font-size:11px;font-weight:700;padding:1px 7px}
+#vacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border:2px dashed var(--c);border-radius:10px;margin:6px;font-size:16px;line-height:1.5}
+#vacio button{font-size:17px;padding:14px 26px}#vacio small{opacity:.65}
+#editor{flex:1;min-height:0;display:none;flex-direction:column}#papel{flex:1;overflow:auto;text-align:center;padding:6px}#lienzo{position:relative;display:inline-block;box-shadow:0 2px 14px #000a;background:#fff;text-align:left}
+#lienzo>canvas{display:block}#capa{position:absolute;inset:0}.cosa{position:absolute;cursor:move;transform-origin:0 0;border:1px dashed transparent;color:#111}.cosa:hover,.cosa.el{border-color:#07c}
+.cosa textarea{background:none;border:0;outline:0;resize:none;overflow:hidden;font-family:Helvetica,Arial,sans-serif;padding:0;margin:0;color:inherit;white-space:pre;display:block;line-height:1.15}.cosa img{width:100%;height:100%;display:block;pointer-events:none}
+.tira{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#07c;border-radius:50%;cursor:nwse-resize;display:none}.cosa.el .tira{display:block}
+.campo{position:absolute;background:#cfe3ff99;border:1px solid #6aa5ff;font-family:Helvetica,Arial,sans-serif;color:#000;padding:0 2px;margin:0;user-select:text}.campo:focus{outline:2px solid #07c;background:#fff}
+dialog{background:var(--f);color:#eee;border:2px solid var(--a);border-radius:8px;padding:18px;max-width:640px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px;font-size:18px}#pad{background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;display:block}dialog label{display:flex;gap:8px;align-items:center;margin:12px 0}
+#dice{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#000e;border:1px solid var(--a);border-radius:8px;padding:10px 16px;display:none;gap:12px;align-items:center;max-width:90%}#dice.v{display:flex}#dice.mal{border-color:#f87}
+</style></head><body>
+<div class="barra" id="b1"><button id="anade">＋ AÑADIR PDF O FOTOS</button><button id="gira">↻ GIRAR</button><button id="quita">QUITAR</button><button id="deshaz">↶ DESHACER</button><span class="aire"></span><span id="cuenta"></span><button id="saca"></button><button id="cada">CADA PÁGINA APARTE</button><button id="guarda" class="si">GUARDAR</button></div>
+<div id="vacio"><div>Suelta aquí tus PDF o tus fotos</div><button id="anade2" class="si">ELEGIR ARCHIVOS</button><small>Junta varios, cambia el orden, gira, quita páginas, rellena y firma.<br>Con doble clic en una página puedes escribir en ella.</small></div>
+<div id="rejilla" hidden></div>
+<div id="editor"><div class="barra"><button id="vuelve">◀ LISTO</button><button id="txt">T ESCRIBIR</button><button id="firma">✍ FIRMAR</button><button id="ok">✔</button><button id="no">✖</button><button id="borra">BORRAR</button><button id="chica" title="Letra más pequeña">A−</button><button id="gorda" title="Letra más grande">A＋</button><span class="aire"></span><button id="ant" title="Página anterior">◀</button><span id="num"></span><button id="sig" title="Página siguiente">▶</button></div><div id="papel"><div id="lienzo"><canvas id="hoja"></canvas><div id="capa"></div></div></div></div>
+<dialog id="dfirma"><h2>Tu firma</h2><canvas id="pad" width="1160" height="360" style="width:580px;height:180px"></canvas><label><input type="checkbox" id="recuerda"> Recordarla en este PC para la próxima</label><div style="opacity:.65;font-size:12px;margin-bottom:12px">Es tu firma dibujada, como en papel. No es una firma digital con certificado.</div><div style="display:flex;gap:8px"><button id="fpon" class="si">PONERLA</button><button id="flimpia">BORRAR Y REPETIR</button><button id="fimg">USAR UNA FOTO</button><span class="aire" style="flex:1"></span><button id="fno">CANCELAR</button></div></dialog>
+<div id="dice" role="status"><span></span><button id="ver">VERLO</button></div>
+<input type="file" id="arch" multiple accept=".pdf,image/*" hidden><input type="file" id="imgf" accept="image/*" hidden>
+<script src="pdf-lib.min.js"></script><script type="module" src="pdf.js"></script></body></html>

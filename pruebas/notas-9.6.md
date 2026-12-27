@@ -88,7 +88,23 @@ Pestaña nueva: **PLANTILLAS**.
 
 Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeos, entrenos, trabajo en grupo, receta y normas del servidor.
 
+### 🧰 Cosas que suelen ser de pago
+
+- **Mandar archivos** a un amigo, de tu PC al suyo, sin límite de tamaño y sin subirlo a ninguna web. Le pasas un código, lo pega en su c00lgui y le baja. Si se corta, sigue donde estaba.
+- **PDF**: junta, separa, ordena, gira, rellena y firma. Tus archivos no salen del PC.
+- **Separar una canción**: la voz, la batería, el bajo y lo demás, cada cosa en su archivo. También sin voz, para karaoke.
+- **Agrandar fotos**: las pequeñas o borrosas, más grandes y más nítidas.
+- **El móvil como mando**: apuntas con la cámara y desde el móvil cambias de canción, guardas un clip o silencias el micro. No hay que instalar nada.
+- **Brillo**: una barra para cada pantalla, y DÍA o NOCHE con un clic.
+
 ### ⚠️ Lo que aún falla
+
+- Para mandar un archivo, los dos tenéis que tener c00lgui y el PC encendido hasta que acabe. Mándalo solo a gente de confianza: tu amigo podría ver tu dirección de internet.
+- Al mandar archivos y al usar el móvil, Windows puede preguntar la primera vez si deja usar la red. Hay que decirle que sí.
+- Separar una canción va con el procesador: tarda, y es mejor no hacerlo jugando.
+- En las fotos, la IA se inventa detalles. En caras pequeñas y en letras puede equivocarse.
+- Los PDF con contraseña no se pueden cambiar. Y la firma es un dibujo, no una firma digital con certificado.
+- Algunos monitores no dejan cambiar el brillo desde el PC.
 
 - Lo que va encima del juego no se ve en «pantalla completa exclusiva». Pon el juego en **ventana sin bordes**.
 - La voz en directo necesita un micrófono virtual. Si no tienes ninguno, c00lgui te dice cómo ponerlo. Llega con un poquito de retraso.
@@ -96,6 +112,6 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - El servidor de Minecraft funciona mientras tu PC esté encendido y c00lgui abierto. Antes de empezar tienes que aceptar las normas de Minecraft.
 - El cartel del tabulador no va en el servidor «normal», porque Minecraft no deja. c00lgui lo pasa a Paper con un clic, con el mismo mundo.
 
-**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras y [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, y Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
+**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras , [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, [sendme](https://github.com/n0-computer/sendme) (de n0) por mandar los archivos, [pdf-lib](https://github.com/Hopding/pdf-lib) y [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) por los PDF, [Demucs](https://github.com/facebookresearch/demucs) (Meta, preparado por StemSplit) por separar canciones y [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) por las fotos, y a Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
 
 *La skin Asha está inspirada en [Rabbit and Steel](https://store.steampowered.com/app/2132850/Rabbit__Steel/), de mino_dev (música y sonido: steelplus). Proyecto de fan, no oficial. Si te gusta, ¡juega al original!*

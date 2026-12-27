@@ -20,6 +20,7 @@ namespace Exe
             new Tecla { Clave = "letra", Nombre = "Letra flotante sí o no", Campo = "TecLetra", Hacer = Letra.Alternar, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "karaoke", Nombre = "Karaoke en grande", Campo = "TecKaraoke", Hacer = Letra.AbrirKaraoke, Cuando = () => App.Aj.LetUsada },
             new Tecla { Clave = "fps", Nombre = "FPS en pantalla sí o no", Campo = "TecFps", Hacer = Fps.Alternar },
+            new Tecla { Clave = "brillo", Nombre = "Brillo: día o noche", Campo = "TecBrillo", Hacer = Brillo.Alternar },
             new Tecla { Clave = "croPulsa", Corto = "Empezar y pasar de trozo", Nombre = "Cronómetro: empezar", Campo = "TecCroPulsa", Hacer = Crono.Pulsa, Cuando = () => Crono.Viendo },
             new Tecla { Clave = "croDeshaz", Corto = "Deshacer el último trozo", Nombre = "Cronómetro: deshacer", Campo = "TecCroDeshaz", Hacer = Crono.Deshaz, Cuando = () => Crono.Viendo },
             new Tecla { Clave = "croSalta", Corto = "Saltarse un trozo (si se te ha olvidado)", Nombre = "Cronómetro: saltar trozo", Campo = "TecCroSalta", Hacer = Crono.Salta, Cuando = () => Crono.Viendo },

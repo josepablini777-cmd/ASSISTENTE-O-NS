@@ -64,7 +64,7 @@ namespace Exe
         public bool CalGrados = true; public bool JugContar = true; public bool EscContar = true; public int JugAviso = 0; public string RecCarpeta = ""; public string OrdCarpeta = ""; public string SkinAlAbrir = "ultima"; public string SkinDia = ""; public bool LetTraducir = false; public bool LetEstribillo = false; public string TecLetra = "Ctrl+Alt+L"; public string TecKaraoke = "Ctrl+Alt+K"; public int SilencioNoche = 0; public bool LetUsada = false;   // LetUsada: las teclas de la letra no se cogen hasta que la usa alguna vez
 
         // lo del 27/12/2026 (Vista.cs y sus herramientas). FpsActivo, apagado de serie; FpsSitio = ai / ad / bi / bd; FpsQue = solo / mas / todo
-        public bool FpsActivo = false; public bool FpsPedido = false; public string FpsSitio = "ai"; public string FpsQue = "mas"; public string FpsTam = "2"; public string TecFps = ""; public int RadVol = 60; public string TecVozViva = "Ctrl+Alt+B"; public string TecCroPulsa = "NumPad1", TecCroDeshaz = "NumPad8", TecCroSalta = "NumPad2", TecCroPausa = "NumPad5", TecCroReinicia = "NumPad3"; public string SueCuando = "jugar"; public string SueSitio = "ad"; public string SueTam = "2"; public int SueSeg = 7; public bool SueOtros = true;   // el disco de «Ahora está sonando» (Suena.cs)
+        public bool FpsActivo = false; public bool FpsPedido = false; public string FpsSitio = "ai"; public string FpsQue = "mas"; public string FpsTam = "2"; public string TecFps = ""; public string TecBrillo = ""; public int RadVol = 60; public string TecVozViva = "Ctrl+Alt+B"; public string TecCroPulsa = "NumPad1", TecCroDeshaz = "NumPad8", TecCroSalta = "NumPad2", TecCroPausa = "NumPad5", TecCroReinicia = "NumPad3"; public string SueCuando = "jugar"; public string SueSitio = "ad"; public string SueTam = "2"; public int SueSeg = 7; public bool SueOtros = true;   // el disco de «Ahora está sonando» (Suena.cs)
         static string Archivo => App.Ruta("ajustes.txt");
         // el orden de los campos es el del archivo (igual que el [ordered] de c00lgui)
         static IEnumerable<System.Reflection.FieldInfo> Campos => typeof(Ajustes).GetFields().Where(f => !f.IsStatic);
@@ -166,7 +166,7 @@ namespace Exe
         {
             var l0 = CargarArchivo();
             // botones nuevos para quien ya tenía su botones.txt (una sola vez: si lo quita, no vuelve)
-            if (App.Aj != null && App.Aj.BotonesV < 17)
+            if (App.Aj != null && App.Aj.BotonesV < 18)
             {
                 if (File.Exists(Archivo))
                 {
@@ -218,13 +218,13 @@ namespace Exe
                     if (App.Aj.BotonesV < 10) nue.AddRange(new[] { ("Letra flotante", "c00lgui:letra", "c00lgui:musica"), ("Avísame si baja", "c00lgui:precios", "c00lgui:juegos"), ("¿Está caído?", "c00lgui:caido", "c00lgui:traductor") });
                     if (App.Aj.BotonesV < 12) nue.AddRange(new[] { ("Audio a texto", "c00lgui:atexto", "c00lgui:taller"), ("Foto sin ubicación", "c00lgui:fotolimpia", "c00lgui:atexto"), ("¿Contraseña robada?", "c00lgui:clave", "c00lgui:escaner"), ("¿Qué arranca?", "c00lgui:arranque", "c00lgui:drivers") });
                     if (App.Aj.BotonesV < 13) nue.AddRange(Nuevas.Todas.Where(h => !h.SinBoton).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));
-                    else nue.AddRange((App.Aj.BotonesV < 14 ? new[] { "documentos", "hojas", "presentaciones", "calculadora", "minecraft" } : App.Aj.BotonesV < 15 ? new[] { "presentaciones", "minecraft" } : App.Aj.BotonesV < 16 ? new[] { "minecraft" } : new string[0]).Concat(new[] { "fps", "novedades", "gente", "radio", "cancion", "velocidad", "capitulos", "deanime", "crono", "vozviva", "personaje" }).Select(Nuevas.De).Where(h => h != null).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));   // 14 = Documentos, Hojas de cálculo y Calculadora; 15 = Presentaciones; 16 = Servidor de Minecraft; 17 = las de la 9.6
+                    else nue.AddRange((App.Aj.BotonesV < 14 ? new[] { "documentos", "hojas", "presentaciones", "calculadora", "minecraft" } : App.Aj.BotonesV < 15 ? new[] { "presentaciones", "minecraft" } : App.Aj.BotonesV < 16 ? new[] { "minecraft" } : new string[0]).Concat(App.Aj.BotonesV < 17 ? new[] { "fps", "novedades", "gente", "radio", "cancion", "velocidad", "capitulos", "deanime", "crono", "vozviva", "personaje" } : new string[0]).Concat(new[] { "brillo", "mandar", "pdf", "partes", "agrandar", "movil" }).Select(Nuevas.De).Where(h => h != null).Select(h => (h.Nombre, h.Abrir, "c00lgui:voz")));   // 14 = Documentos, Hojas de cálculo y Calculadora; 15 = Presentaciones; 16 = Servidor de Minecraft; 17 y 18 = las de la 9.6
                     foreach (var (n, a, tras) in nue)
                         if (!l0.Any(b => b.Abrir == a)) { int i = l0.FindIndex(b => b.Abrir == tras); l0.Insert(i >= 0 ? i + 1 : l0.Count, new BotonDef(n, a)); }
                     Guardar(l0);
                 }
                 else if (App.Aj.BotonesV < 11) App.Aj.OrdenBotones = "uso";   // 24/12/2026: los más usados primero, de serie. Quien se hizo su propia lista (botones.txt) se queda con su orden
-                App.Aj.BotonesV = 17; App.Aj.Guardar();
+                App.Aj.BotonesV = 18; App.Aj.Guardar();
             }
             return l0;
         }
