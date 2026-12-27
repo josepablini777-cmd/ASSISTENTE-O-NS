@@ -25,6 +25,7 @@ namespace Exe
             new Tecla { Clave = "croSalta", Corto = "Saltarse un trozo (si se te ha olvidado)", Nombre = "Cronómetro: saltar trozo", Campo = "TecCroSalta", Hacer = Crono.Salta, Cuando = () => Crono.Viendo },
             new Tecla { Clave = "croPausa", Corto = "Pausa", Nombre = "Cronómetro: pausa", Campo = "TecCroPausa", Hacer = Crono.Pausa, Cuando = () => Crono.Viendo },
             new Tecla { Clave = "croReinicia", Corto = "Reiniciar", Nombre = "Cronómetro: reiniciar", Campo = "TecCroReinicia", Hacer = Crono.Reiniciar, Cuando = () => Crono.Viendo },
+            new Tecla { Clave = "vozviva", Nombre = "Tu voz en directo: normal o cambiada", Campo = "TecVozViva", Hacer = VozViva.Alternar, Cuando = () => VozViva.Viva },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };

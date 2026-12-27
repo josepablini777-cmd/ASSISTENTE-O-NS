@@ -92,7 +92,7 @@ namespace Exe
         }
         public static bool Mudo => Grande.Prueba == "" && Con(v => v.GetMute(out bool m) >= 0 && m, false);
         [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IAudioEndpointVolume
+        internal interface IAudioEndpointVolume
         {
             [PreserveSig] int A(IntPtr n); [PreserveSig] int B(IntPtr n); [PreserveSig] int GetChannelCount(out int n);
             [PreserveSig] int SetMasterVolumeLevel(float db, ref Guid g); [PreserveSig] int SetMasterVolumeLevelScalar(float n, ref Guid g);

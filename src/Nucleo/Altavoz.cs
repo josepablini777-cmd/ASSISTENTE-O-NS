@@ -32,7 +32,7 @@ namespace Exe
             }
             finally { foreach (var o in new[] { oSal, oCli, dev, enu }) if (o != null) Marshal.ReleaseComObject(o); }
         }
-        static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
+        internal static void Ok(int hr) { if (hr < 0) Marshal.ThrowExceptionForHR(hr); }
         /// los aparatos encendidos: (Id, nombre de Windows)
         public static List<(string id, string nombre)> Lista(bool altavoces)
         {
@@ -43,11 +43,35 @@ namespace Exe
             catch (Exception ex) { App.Log("aparatos de sonido", ex); } return l;
         }
         [DllImport("ole32.dll")] static extern int PropVariantClear(ref Valor v); [StructLayout(LayoutKind.Sequential)] struct Clave { public Guid G; public uint P; } [StructLayout(LayoutKind.Sequential)] struct Valor { public ushort Tipo, A, B, C; public IntPtr Dato, Mas; }
-        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnu2 { [PreserveSig] int EnumAudioEndpoints(int flujo, int estado, out ICol l); [PreserveSig] int GetDefaultAudioEndpoint(int flujo, int papel, out GrabaSonido.IMMDevice d); [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out GrabaSonido.IMMDevice d); }
-        [ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ICol { [PreserveSig] int GetCount(out uint n); [PreserveSig] int Item(uint i, out GrabaSonido.IMMDevice d); }
+        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IEnu2 { [PreserveSig] int EnumAudioEndpoints(int flujo, int estado, out ICol l); [PreserveSig] int GetDefaultAudioEndpoint(int flujo, int papel, out GrabaSonido.IMMDevice d); [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out GrabaSonido.IMMDevice d); }
+        [ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface ICol { [PreserveSig] int GetCount(out uint n); [PreserveSig] int Item(uint i, out GrabaSonido.IMMDevice d); }
         [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IDev2 { [PreserveSig] int Activate(ref Guid iid, int ctx, IntPtr p, out IntPtr o); [PreserveSig] int OpenPropertyStore(int modo, out IProps p); }
         [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IProps { [PreserveSig] int GetCount(out uint n); [PreserveSig] int GetAt(uint i, out Clave k); [PreserveSig] int GetValue(ref Clave k, out Valor v); }
         [ComImport, Guid("F294ACFC-3146-4483-A7BF-ADDCA7C260E2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IAudioRenderClient { [PreserveSig] int GetBuffer(uint n, out IntPtr d); [PreserveSig] int ReleaseBuffer(uint n, uint marcas); }
+    }
+    /// oír un micro en directo (o el de siempre, con ""): llega(muestras estéreo a 48 kHz, cuántas), en su propio hilo
+    public class Oreja
+    {
+        readonly Action<short[], int> llega; readonly string aparato; volatile bool fin; readonly Thread hilo; public volatile string Error = ""; public bool Abierto { get; private set; }
+        public Oreja(Action<short[], int> llega, string aparato = "") { this.llega = llega; this.aparato = aparato ?? ""; hilo = new Thread(Bucle) { IsBackground = true, Name = "oreja", Priority = ThreadPriority.AboveNormal }; hilo.Start(); }
+        public void Parar() { fin = true; if (Thread.CurrentThread != hilo) hilo.Join(600); }
+        void Bucle() { while (!fin) { try { Oir(); Error = ""; } catch (Exception ex) { if (Error == "") App.Log("oreja", ex); Error = ex.Message; } Abierto = false; for (int i = 0; i < 8 && !fin; i++) Thread.Sleep(100); } }
+        void Oir()
+        {
+            var enu = (GrabaSonido.IMMDeviceEnumerator)new GrabaSonido.MMDeviceEnumerator(); GrabaSonido.IMMDevice dev = null; object oCli = null, oCap = null;
+            try
+            {
+                if (aparato == "") Altavoz.Ok(enu.GetDefaultAudioEndpoint(1, 0, out dev)); else Altavoz.Ok(((Altavoz.IEnu2)enu).GetDevice(aparato, out dev)); Altavoz.Ok(dev.GetId(out var id)); var iid = typeof(GrabaSonido.IAudioClient).GUID; Altavoz.Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); var cli = (GrabaSonido.IAudioClient)oCli;
+                var f = new GrabaSonido.Formato { Tag = 1, Canales = 2, Hz = Altavoz.Hz, BytesSeg = Altavoz.Hz * 4, Bloque = 4, Bits = 16 }; Altavoz.Ok(cli.Initialize(0, 0x80000000 | 0x08000000, 1000000, 0, ref f, IntPtr.Zero)); iid = typeof(GrabaSonido.IAudioCaptureClient).GUID; Altavoz.Ok(cli.GetService(ref iid, out oCap)); var cap = (GrabaSonido.IAudioCaptureClient)oCap; Altavoz.Ok(cli.Start()); Abierto = true; int mira = App.Ahora; var b = new short[Altavoz.Hz];
+                while (!fin)
+                {
+                    Altavoz.Ok(cap.GetNextPacketSize(out uint n)); while (n > 0) { Altavoz.Ok(cap.GetBuffer(out var d, out uint m, out uint marcas, out _, out _)); if (b.Length < m * 2) b = new short[m * 2]; if ((marcas & 2) != 0) Array.Clear(b, 0, (int)m * 2); else Marshal.Copy(d, b, 0, (int)m * 2); Altavoz.Ok(cap.ReleaseBuffer(m)); llega(b, (int)m); Altavoz.Ok(cap.GetNextPacketSize(out n)); }
+                    if (aparato == "" && App.Ahora - mira > 2000) { mira = App.Ahora; Altavoz.Ok(enu.GetDefaultAudioEndpoint(1, 0, out var d2)); try { Altavoz.Ok(d2.GetId(out var i2)); if (i2 != id) return; } finally { Marshal.ReleaseComObject(d2); } } Thread.Sleep(5);
+                }
+                cli.Stop();
+            }
+            finally { foreach (var o in new[] { oCap, oCli, dev, enu }) if (o != null) Marshal.ReleaseComObject(o); }
+        }
     }
     /// un tubo de sonido entre dos hilos: uno mete y otro saca. Si se llena, se tira lo más viejo
     public class Tubo
