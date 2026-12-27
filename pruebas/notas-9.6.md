@@ -64,6 +64,8 @@ Pestaña nueva: **PLANTILLAS**.
 - **Barra de progreso** para todo el vídeo.
 - **Varias pantallas a la vez**, y los capítulos listos para copiar en YouTube.
 
+Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeos, entrenos, trabajo en grupo, receta y normas del servidor.
+
 ### ⚠️ Lo que aún falla
 
 - Lo que va encima del juego no se ve en «pantalla completa exclusiva». Pon el juego en **ventana sin bordes**.
