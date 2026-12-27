@@ -61,10 +61,10 @@ namespace Exe
             aviso_ = VentanaHerr.Texto(EstiloPropio ? "Lo que cambies ahora en las otras pestañas se queda solo en esta canción." : $"Teclas: {Teclas.Bonita(App.Aj.TecLetra)} esconde y saca la letra, {Teclas.Bonita(App.Aj.TecKaraoke)} abre el karaoke. Se cambian en Ajustes > Teclas.", 4, 190, 340, 50, 9, VentanaHerr.Gris); hoja.Controls.Add(aviso_);
             if (!Lab.Todo)
             {
-                Rotulo("¿No sale la letra, o no es la buena?", 364, 28, W - 364); hoja.Controls.Add(VentanaHerr.Texto("Cópiala de donde quieras y pégala aquí. Luego pulsas espacio cuando empieza cada frase, y ya se queda guardada.", 364, 50, W - 364, 40, 9, VentanaHerr.Gris)); hoja.Controls.Add(HBoton.Nuevo("PEGAR LA LETRA", 364, 98, 200, 32, MostrarEntera, 9)); return;
+                Rotulo("¿No sale la letra, o no es la buena?", 364, 28, W - 364); hoja.Controls.Add(VentanaHerr.Texto("Cópiala de donde quieras y pégala aquí. Luego pulsas espacio cuando empieza cada frase, y ya se queda guardada.", 364, 50, W - 364, 40, 9, VentanaHerr.Gris)); hoja.Controls.Add(HBoton.Nuevo("PEGAR LA LETRA", 364, 98, 200, 32, MostrarEntera, 9)); BotonOir(364, 146, W - 364, null); return;
             }
             Rotulo("¿No es esta letra, o va mal de tiempo?", 364, 28, W - 364); var dice = VentanaHerr.Texto("A veces hay varias de la misma canción.", 364, 48, W - 364, 20, 9, VentanaHerr.Gris); hoja.Controls.Add(dice);
-            var lb = new ListBox { Location = new Point(364, 108), Size = new Size(W - 364, 132), BorderStyle = BorderStyle.None, BackColor = Tema.Subir(Tema.F, 10), ForeColor = Color.White, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = G.Z(38), IntegralHeight = false, AccessibleName = "letras" };
+            var lb = new ListBox { Location = new Point(364, 108), Size = new Size(W - 364, 100), BorderStyle = BorderStyle.None, BackColor = Tema.Subir(Tema.F, 10), ForeColor = Color.White, DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = G.Z(38), IntegralHeight = false, AccessibleName = "letras" };
             void Llena() { lb.Items.Clear(); if (otras != null && otrasDe == clave) lb.Items.AddRange(otras.Cast<object>().ToArray()); }
             lb.DrawItem += (s, d) =>
             {
@@ -75,10 +75,22 @@ namespace Exe
             Button bu = null; bu = HBoton.Nuevo("BUSCAR OTRAS", 364, 72, 150, 30, async () =>
             {
                 var a = actual; var q = clave; if (a == null) { dice.Text = "Ahora no suena nada."; return; } dice.Text = "Buscando…"; bu.Enabled = false;
-                try { string ti = Limpio(a.Titulo), ar = a.Artista; int i = ti.IndexOf(" - ", StringComparison.Ordinal); if (i > 0) { ar = ti.Substring(0, i); ti = ti.Substring(i + 3); } var l = await Opciones(ti, ar, a.Dura); if (q != clave) return; otras = l; otrasDe = q; if (hoja == null || lb.IsDisposed) return; Llena(); dice.Text = l.Count == 0 ? "No hay ninguna con tiempos. Prueba LETRA ENTERA > PEGAR LETRA." : l.Count == 1 ? "Solo hay esta." : $"Hay {l.Count}. Haz clic en la buena."; }
+                try { var le = Lecturas(a.Titulo, a.Artista); var l = await Opciones(le[0].Ti, le[0].Ar, a.Dura); for (int j = 1; j < Math.Min(3, le.Count) && l.Count == 0; j++) l = await Opciones(le[j].Ti, le[j].Ar, a.Dura); if (q != clave) return; otras = l; otrasDe = q; if (hoja == null || lb.IsDisposed) return; Llena(); dice.Text = l.Count == 0 ? "No hay ninguna con tiempos. Prueba LETRA ENTERA > PEGAR LETRA." : l.Count == 1 ? "Solo hay esta." : $"Hay {l.Count}. Haz clic en la buena."; }
                 catch (Exception ex) { if (!lb.IsDisposed) dice.Text = "No he podido buscar: " + Red.Explicar(ex); } finally { if (!bu.IsDisposed) bu.Enabled = true; }
             }, 8.5); hoja.Controls.Add(bu); HBoton.Marcar(bu, false, actual == null);
-            hoja.Controls.Add(HBoton.Nuevo("PEGARLA YO", 522, 72, W - 522, 30, MostrarEntera, 8.5)); lb.SelectedIndexChanged += (s, e) => { if (lb.SelectedItem is Opcion o) { Elegir(o); dice.Text = "Puesta. Se recuerda para esta canción."; lb.Invalidate(); } }; hoja.Controls.Add(lb); Llena();
+            hoja.Controls.Add(HBoton.Nuevo("PEGARLA YO", 522, 72, W - 522, 30, MostrarEntera, 8.5)); lb.SelectedIndexChanged += (s, e) => { if (lb.SelectedItem is Opcion o) { Elegir(o); dice.Text = "Puesta. Se recuerda para esta canción."; lb.Invalidate(); } }; hoja.Controls.Add(lb); Llena(); BotonOir(364, 214, W - 364, dice);
+        }
+
+        // que la escuche el PC (LetraOido.cs): el botón, el de volver y, si no hay otro sitio donde decirlo, la explicación
+        static Button bOir, bVolver; static Label oirDice;
+        static void BotonOir(int x, int y, int w, Label dice)
+        {
+            oirDice = dice; if (dice == null) { oirDice = VentanaHerr.Texto("La IA de tu PC la escucha y pone cada palabra en su segundo. Si no hay letra, la escribe de oído.", x, y + 38, w, 48, 9, VentanaHerr.Gris); hoja.Controls.Add(oirDice); }
+            bOir = HBoton.Nuevo("", x, y, w - 120, 32, () => _ = Escuchar(), 8.5); bVolver = HBoton.Nuevo("LA DE ANTES", x + w - 112, y, 112, 32, VolverAntes, 8.5); hoja.Controls.Add(bOir); hoja.Controls.Add(bVolver); PonOido();
+        }
+        static void PonOido()
+        {
+            if (bOir != null && !bOir.IsDisposed) { bOir.Text = Oyendo ? "ESCUCHANDO… (CLIC PARA PARAR)" : "QUE LA ESCUCHE Y LA CUADRE MI PC"; HBoton.Marcar(bOir, Oyendo, !Oyendo && actual == null); HBoton.Marcar(bVolver, false, !HayAntes || Oyendo); if (oyeDice != "" && oirDice != null && !oirDice.IsDisposed) oirDice.Text = oyeDice; } if (Entera != null && !Entera.IsDisposed && oyeDice != "" && oyeDice != diceE) Dice_(oyeDice);
         }
 
         // ---------- un vídeo con la letra ----------
@@ -94,7 +106,7 @@ namespace Exe
         public static void AbrirKaraoke() { if (EnKaraoke) { kara.Close(); return; } Usada(); kara = new Karaoke_(); reloj.Interval = 60; reloj.Start(); kara.Show(); if (!PruebaFuera) kara.Activate(); }
         static void KaraokeCerrado() { kara = null; vista = int.MinValue; if (!App.Aj.LetActivo) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
         /// el segundo de la canción, sin saltitos entre una mirada y otra
-        static double Segundo() => va + (actual != null && actual.Suena ? Math.Min(0.5, unchecked(App.Ahora - vaT) / 1000.0) : 0) + Ajuste;
+        static double Segundo() => va + (actual != null && actual.Suena ? Math.Min(0.5, unchecked(App.Ahora - vaT) / 1000.0) : 0) + Ajuste + App.Aj.LetRetraso;
 
         class Karaoke_ : Form
         {

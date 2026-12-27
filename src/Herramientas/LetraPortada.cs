@@ -57,9 +57,9 @@ namespace Exe
         /// cada segundo: ¿ha cambiado la portada?
         static void MirarPortada(Cancion c)
         {
-            if (!ConPortada) return; object de = c == null ? null : PruebaFuente != null ? PruebaPortada : c.Ruta != "" ? (object)Musica.Portada : c.Foto; if (de as string == "") de = null;
+            if (!ConPortada) return; object de = c == null ? null : PruebaFuente != null ? PruebaPortada : c.Ruta != "" ? (object)Musica.Portada : c.Fuera ? c.Imagen : (object)c.Foto; if (de as string == "") de = null;
             if (c == null || Equals(de, fotoDe)) return; fotoDe = de;
-            if (de is Bitmap b) Pon(LetraPaleta.Sacar(b)); else if (de is string s) _ = Bajar(s); else Pon(null);
+            if (de is Bitmap b) lock (b) Pon(LetraPaleta.Sacar(b)); else if (de is string s) _ = Bajar(s); else Pon(null);
         }
         static void Pon(LetraPaleta p) { Paleta = p; quieta = false; vistaPrevia?.Invalidate(); Refrescar(); }
         internal static bool DeGoogle(string u) => Uri.TryCreate(u, UriKind.Absolute, out var x) && x.Scheme == "https" && Regex.IsMatch(x.Host, @"(^|\.)(googleusercontent\.com|ggpht\.com|ytimg\.com)$");

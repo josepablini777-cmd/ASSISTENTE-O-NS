@@ -74,6 +74,10 @@
 
 - Los estilos, **por categorías**: YonKaGor, kennyoung, juegos, bonitas, de noche… y ves cómo es cada uno antes de ponerlo.
 - **5 nuevos**: Minecraft, Arcade, Lo-fi, Nieve y Fuego.
+- **Encuentra más canciones**: versiones, títulos raros de YouTube y nombres en japonés.
+- **También con Spotify** y otros programas de música.
+- **¿Va mal de tiempo o no hay letra?** Pulsa QUE LA ESCUCHE Y LA CUADRE MI PC, en la pestaña CANCIÓN. La IA de tu PC la escucha y la pone en su sitio, o la escribe de oído.
+- ¿Usas **cascos Bluetooth**? Puedes adelantar o atrasar la letra en todas las canciones a la vez.
 
 ### 🎬 El editor
 
@@ -105,6 +109,7 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - En las fotos, la IA se inventa detalles. En caras pequeñas y en letras puede equivocarse.
 - Los PDF con contraseña no se pueden cambiar. Y la firma es un dibujo, no una firma digital con certificado.
 - Algunos monitores no dejan cambiar el brillo desde el PC.
+- Una letra escrita de oído puede llevar fallos, sobre todo con gritos o mucha música. Y con YouTube Music y Spotify, la canción tiene que sonar entera para escucharla.
 
 - Lo que va encima del juego no se ve en «pantalla completa exclusiva». Pon el juego en **ventana sin bordes**.
 - La voz en directo necesita un micrófono virtual. Si no tienes ninguno, c00lgui te dice cómo ponerlo. Llega con un poquito de retraso.

@@ -36,7 +36,9 @@ namespace Exe
             }
         }
         /// escucha un archivo entero. va(fase, 0..1)
-        public static async Task<List<Parrafo>> Escuchar(string ruta, string idioma, Action<string, double> va, CancellationToken ct)
+        public static async Task<List<Parrafo>> Escuchar(string ruta, string idioma, Action<string, double> va, CancellationToken ct) => Parrafos(await Oir(ruta, idioma, va, ct));
+        /// lo mismo, palabra a palabra: [empieza, acaba, "texto"]. Lo usa también la letra flotante (LetraOido.cs)
+        public static async Task<List<object[]>> Oir(string ruta, string idioma, Action<string, double> va, CancellationToken ct)
         {
             var ff = await Task.Run(() => Subs.Ff()); var mo = Subs.Modelos.FirstOrDefault(Subs.HayModelo); if (ff == "" || mo == null) throw new Aviso("Falta la IA que escucha.");
             string id = "texto_" + Guid.NewGuid().ToString("N").Substring(0, 8), raw = Path.Combine(Path.GetTempPath(), id + ".raw"), wav = Path.Combine(Path.GetTempPath(), id + ".wav"), sal = Path.Combine(Subs.Dir, id + ".json");
@@ -48,11 +50,11 @@ namespace Exe
                     if (e.Contains("No space left")) throw new Aviso("No queda sitio en el disco."); App.Log("a texto: sonido", new Exception(e.Split('\n').Last()));
                     throw new Aviso(e.Contains("matches no streams") ? "Ese archivo no tiene sonido." : "No he podido abrir ese archivo. Puede que esté a medias o protegido.");
                 }
-                var (niv, u, tr) = await Task.Run(() => { var n = Subs.Niveles(raw, 16000); double x = Subs.Umbral(n); return (n, x, Subs.Ratos(n, x)); }); if (tr.Count == 0) return new List<Parrafo>(); ct.ThrowIfCancellationRequested();
+                var (niv, u, tr) = await Task.Run(() => { var n = Subs.Niveles(raw, 16000); double x = Subs.Umbral(n); return (n, x, Subs.Ratos(n, x)); }); if (tr.Count == 0) return new List<object[]>(); ct.ThrowIfCancellationRequested();
                 await Task.Run(() => EditorNuevo.EscribirTrozos(raw, wav, tr)); va("Escuchando… (al principio tarda un poco más)", 0);
                 e = await Correr(ff, new List<string> { "-y", "-nostdin", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-i", wav, "-af", $"asetnsamples=n=1600,whisper=model={mo.Archivo}:language={idioma}:queue=30:max_len=1:format=json:destination={id}.json", "-f", "null", "-" }, Subs.Dir, (tr[tr.Count - 1].Q + 1) * 30.0, x => va("Escuchando…", x), ct);
                 if (e != null) { App.Log("a texto: whisper", new Exception(e.Split('\n').Last())); throw new Aviso("La IA que escucha se ha parado. Prueba otra vez."); }
-                return File.Exists(sal) ? await Task.Run(() => Parrafos(EditorNuevo.Palabras(File.ReadAllLines(sal, Encoding.UTF8), tr, niv, u, 0))) : new List<Parrafo>();
+                return File.Exists(sal) ? await Task.Run(() => EditorNuevo.Palabras(File.ReadAllLines(sal, Encoding.UTF8), tr, niv, u, 0)) : new List<object[]>();
             }
             finally { foreach (var f in new[] { raw, wav, sal }) try { File.Delete(f); } catch { } }
         }

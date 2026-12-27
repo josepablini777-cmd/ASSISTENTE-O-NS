@@ -69,7 +69,7 @@ namespace Exe
         }
 
         // ---------- la ventana ----------
-        const int EW = 540, EH = 620; public static Form Entera; static bool saliendoE; static System.Windows.Forms.Panel listaE; static Button eTrad, ePegar, eCopiar, eMarca, eAtras; static readonly Timer relojE = new Timer { Interval = 120 }; static int tocaE = -2, manoE, anchoE; static List<int> altosE = new List<int>();
+        const int EW = 540, EH = 620; public static Form Entera; static bool saliendoE; static System.Windows.Forms.Panel listaE; static Button eTrad, ePegar, eCopiar, eMarca, eAtras, eOir; static readonly Timer relojE = new Timer { Interval = 120 }; static int tocaE = -2, manoE, anchoE; static List<int> altosE = new List<int>();
         static List<string> porMarcar; static readonly List<double> marcas = new List<double>(); static string diceE = ""; public static int Marcadas => marcas.Count; public static bool Marcando => porMarcar != null;
         public static void MostrarEntera()
         {
@@ -77,11 +77,11 @@ namespace Exe
             {
                 saliendoE = false; var f = VentanaHerr.Nueva("Letra entera", EW, EH, PintaE, () => saliendoE);
                 eTrad = HBoton.Nuevo("TRADUCIR", 14, 56, 122, 30, () => PonerTraducir(!App.Aj.LetTraducir), 8.5); eCopiar = HBoton.Nuevo("COPIAR", 142, 56, 100, 30, () => { Listo.Copiar(TextoEntero()); Dice_("Copiada entera."); }, 8.5); ePegar = HBoton.Nuevo("PEGAR LETRA", 248, 56, 130, 30, () => { if (Marcando) { DejarDeMarcar(); Dice_("Dejado como estaba."); } else Pegar(Clipboard.ContainsText() ? Clipboard.GetText() : ""); }, 8.5);
-                eMarca = HBoton.Nuevo("¡AHORA! (ESPACIO)", 14, EH - 82, 250, 40, Marcar, 11); eAtras = HBoton.Nuevo("UNA ATRÁS", 272, EH - 82, 120, 40, Desmarcar, 9); eMarca.TabStop = eAtras.TabStop = false;
+                eMarca = HBoton.Nuevo("¡AHORA! (ESPACIO)", 14, EH - 82, 250, 40, Marcar, 11); eAtras = HBoton.Nuevo("UNA ATRÁS", 272, EH - 82, 120, 40, Desmarcar, 9); eOir = HBoton.Nuevo("QUE LO HAGA MI PC", 400, EH - 82, 126, 40, () => { var t = string.Join("\n", porMarcar ?? new List<string>()); DejarDeMarcar(); if (t != "") _ = Escuchar(t); }, 8); eMarca.TabStop = eAtras.TabStop = eOir.TabStop = false;
                 listaE = VentanaHerr.Zona(12, 94, EW - 24, EH - 94 - 44); listaE.Paint += PintaListaE; listaE.MouseWheel += (s, e) => { manoE = App.Ahora | 1; listaE.Invalidate(); }; listaE.Scroll += (s, e) => { manoE = App.Ahora | 1; listaE.Invalidate(); };
                 listaE.MouseClick += (s, e) => { int y = e.Y - listaE.AutoScrollPosition.Y, i = 0; foreach (var h in altosE) { if (y < h) break; y -= h; i++; } if (!Marcando && i < lineas.Count) IrA(lineas[i].T); };
                 f.KeyPreview = true; f.KeyDown += (s, e) => { if (Marcando && e.KeyCode == Keys.Space) { e.Handled = e.SuppressKeyPress = true; Marcar(); } else if (Marcando && e.KeyCode == Keys.Back) { e.Handled = true; Desmarcar(); } };
-                if (!Lab.Todo) { eTrad.Visible = false; eCopiar.Left = 14; ePegar.Left = 120; } f.Controls.AddRange(new Control[] { eTrad, eCopiar, ePegar, eMarca, eAtras, listaE }); f.VisibleChanged += (s, e) => { if (!f.Visible) { DejarDeMarcar(); relojE.Stop(); } }; f.Disposed += (s, e) => { if (Entera == f) { Entera = null; listaE = null; relojE.Stop(); } }; Entera = f; VentanaHerr.Colocar(f);
+                if (!Lab.Todo) { eTrad.Visible = false; eCopiar.Left = 14; ePegar.Left = 120; } f.Controls.AddRange(new Control[] { eTrad, eCopiar, ePegar, eMarca, eAtras, eOir, listaE }); f.VisibleChanged += (s, e) => { if (!f.Visible) { DejarDeMarcar(); relojE.Stop(); } }; f.Disposed += (s, e) => { if (Entera == f) { Entera = null; listaE = null; relojE.Stop(); } }; Entera = f; VentanaHerr.Colocar(f);
                 if (!relojListo) { relojListo = true; relojE.Tick += (s, e) => { try { PasoE(); } catch (Exception ex) { App.Log("letra entera", ex); } }; }
             }
             RefrescarEntera(); Entera.Show(); VentanaHerr.AlaVista(Entera); Entera.Activate(); relojE.Start();
@@ -90,7 +90,7 @@ namespace Exe
         static string TextoEntero() { var sb = new StringBuilder(); if (actual != null) sb.AppendLine(Nombre(actual)).AppendLine(); foreach (var l in lineas) { sb.AppendLine(l.Texto); var t = App.Aj.LetTraducir ? Traducida(l.Texto) : null; if (t != null) sb.AppendLine("   (" + t + ")"); } return sb.ToString().TrimEnd(); }
         static void RefrescarEntera()
         {
-            if (Entera == null || Entera.IsDisposed || listaE == null) return; bool hay = lineas.Count > 0; HBoton.Marcar(eTrad, App.Aj.LetTraducir); HBoton.Marcar(eCopiar, false, !hay); ePegar.Text = Marcando ? "DEJARLO" : "PEGAR LETRA"; eMarca.Visible = eAtras.Visible = Marcando; int alto = (int)((EH - 94 - (Marcando ? 92 : 44)) * App.K); if (listaE.Height != alto) listaE.Height = alto; anchoE = 0; tocaE = -2; Entera.Invalidate(); listaE.Invalidate();
+            if (Entera == null || Entera.IsDisposed || listaE == null) return; bool hay = lineas.Count > 0; HBoton.Marcar(eTrad, App.Aj.LetTraducir); HBoton.Marcar(eCopiar, false, !hay); ePegar.Text = Marcando ? "DEJARLO" : "PEGAR LETRA"; eMarca.Visible = eAtras.Visible = eOir.Visible = Marcando; int alto = (int)((EH - 94 - (Marcando ? 92 : 44)) * App.K); if (listaE.Height != alto) listaE.Height = alto; anchoE = 0; tocaE = -2; Entera.Invalidate(); listaE.Invalidate();
         }
         static IEnumerable<string> FrasesE => Marcando ? porMarcar : lineas.Select(l => l.Texto == "" ? "♪" : l.Texto);
         static void MedirE()

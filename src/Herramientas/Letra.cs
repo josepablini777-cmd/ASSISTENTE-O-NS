@@ -38,8 +38,8 @@ namespace Exe
                 return (a + (b - a) * Math.Min(1, Math.Max(0, i - i0) / (double)n), a + (b - a) * Math.Min(1, (Math.Max(0, i - i0) + largo) / (double)n), k);
             }
         }
-        public class Cancion { public string Foto = "", Titulo = "", Artista = "", Ruta = ""; public double Dura, Va; public bool Suena; public string Clave => Titulo + "|" + Artista + "|" + Ruta; }
-        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida; }
+        public class Cancion { public string Foto = "", Titulo = "", Artista = "", Ruta = ""; public double Dura, Va; public bool Suena, Fuera; public Bitmap Imagen; public string Clave => Titulo + "|" + Artista + "|" + Ruta; }
+        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida, Oida; public string Texto = "", Antes = ""; public double AjusteAntes; }   // Texto = la letra sin tiempos, si es lo único que hay; Oida = colocada escuchando (LetraOido.cs)
 
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_LET_DIR") ?? "", Web = Environment.GetEnvironmentVariable("EXE_LET_URL") ?? "https://lrclib.net";
         public static string Carpeta => Dir;
@@ -108,6 +108,11 @@ namespace Exe
             if (v.Length >= 2 && v[0] == '\'' && v[v.Length - 1] == '\'') return v.Substring(1, v.Length - 2).Replace("''", "'"); if (v.Length < 2 || v[0] != '"' || v[v.Length - 1] != '"') return v;
             try { return new JavaScriptSerializer().Deserialize<string>(v); } catch { return v.Trim('"'); }
         }
+        /// cuándo empieza cada palabra de una frase, a ojo: por sílabas, sin pasar de lo que se tarda en cantarlas
+        static (double[], double) AOjo(IList<string> w, double t, double sig)
+        {
+            var pe = w.Select(m => 0.35 + (Junta(m[0]) ? m.Length : Math.Max(1, Regex.Matches(Pedido.Plano(m), "[aeiouy]+").Count)) * 0.75 + m.Length * 0.2).ToList(); double suma = pe.Sum(), va = 0, d = (Math.Min(sig, t + 0.4 + suma * 0.25) - t) * 0.8; var r = new double[w.Count]; for (int k = 0; k < r.Length; k++) { r[k] = t + d * va / suma; va += pe[k]; } return (r, t + d);
+        }
         /// lo que se enseña: el título al empezar, ♪ en los huecos cortos, una cuenta atrás ● ● ● en los largos, y las palabras repartidas a ojo si no se saben
         public static List<Linea> Rellenar(List<Linea> l, string titulo)
         {
@@ -118,8 +123,8 @@ namespace Exe
                 var x = l[i]; double sig = i + 1 < l.Count ? l[i + 1].T : x.T + 6;
                 if (x.Texto == "") { double h = sig - x.T; if (i + 1 < l.Count && h > 6) { r.Add(new Linea { T = x.T, Fin = x.T + 0.01, Texto = "♪" }); r.Add(Puntos(sig - 3.6, sig)); } else if (i + 1 < l.Count && h >= 3) r.Add(Puntos(x.T, sig)); else r.Add(new Linea { T = x.T, Fin = x.T + 0.01, Texto = "♪" }); continue; }
                 if (x.Pals.Count == 0)
-                {   // a ojo: más tiempo a las palabras largas, sin pasar de lo que se tarda en cantar algo así
-                    double fin = Math.Min(sig, x.T + 0.6 + x.Texto.Length * 0.13); var w = Regex.Matches(x.Texto, @"\S+").Cast<Match>().ToList(); double suma = w.Sum(m => m.Length + 1.5), va = 0; x.Fin = x.T + (fin - x.T) * 0.95; foreach (var m in w) { x.Pals.Add((x.T + (x.Fin - x.T) * va / suma, m.Index)); va += m.Length + 1.5; }
+                {   // a ojo, por sílabas (medido con 3.500 frases de tiempos conocidos: se equivoca un 20 % menos que por letras)
+                    var w = Regex.Matches(x.Texto, @"\S+").Cast<Match>().ToList(); var (ts, fi) = AOjo(w.Select(m => m.Value).ToList(), x.T, sig); x.Fin = fi; for (int k = 0; k < w.Count; k++) x.Pals.Add((ts[k], w[k].Index));
                 }
                 if (x.Fin <= 0 || x.Fin > sig + 0.5) x.Fin = Math.Max(x.Pals[x.Pals.Count - 1].t + 0.2, sig); r.Add(x);
                 if (x.DeVerdad && i + 1 < l.Count && l[i + 1].Texto != "" && sig - x.Fin > 8) { r.Add(new Linea { T = x.Fin + 1.5, Fin = x.Fin + 1.51, Texto = "♪" }); r.Add(Puntos(sig - 3.6, sig)); }
@@ -148,49 +153,29 @@ namespace Exe
             {
                 vieja = 0; var f = Archivo(c); if (!File.Exists(f)) return null; var g = new JavaScriptSerializer { MaxJsonLength = 4000000 }.Deserialize<Guardada>(File.ReadAllText(f, Encoding.UTF8));
                 if (g != null && g.V < 2 && g.Lrc != "") vieja = g.Ajuste;   // guardada antes de lo de las palabras: se pide otra vez, sin perder el ajuste
-                return g == null || g.V < 2 || string.IsNullOrEmpty(g.Lrc) && (DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 7 ? null : g;   // las que no estaban se vuelven a mirar a la semana
+                return g == null || g.V < 2 || string.IsNullOrEmpty(g.Lrc) && (g.V < 3 || (DateTime.Now - File.GetLastWriteTime(f)).TotalDays > 7) ? null : g;   // las que no estaban se vuelven a mirar a la semana
             }
             catch { return null; }
         }
-        static void Guardar(Cancion c, Guardada g) { try { g.V = 2; Directory.CreateDirectory(Dir); File.WriteAllText(Archivo(c), new JavaScriptSerializer { MaxJsonLength = 4000000 }.Serialize(g), Encoding.UTF8); } catch (Exception ex) { App.Log("letra guardar", ex); } }
+        static void Guardar(Cancion c, Guardada g) { try { g.V = 3; Directory.CreateDirectory(Dir); File.WriteAllText(Archivo(c), new JavaScriptSerializer { MaxJsonLength = 4000000 }.Serialize(g), Encoding.UTF8); } catch (Exception ex) { App.Log("letra guardar", ex); } }
 
         static double Num(object o) { try { return o == null ? 0 : Convert.ToDouble(o, CultureInfo.InvariantCulture); } catch { return 0; } }
+        static readonly System.Threading.SemaphoreSlim turno = new System.Threading.SemaphoreSlim(1, 1); static int pedido = App.Ahora - 5000;
+        /// LRCLIB corta (429) a quien pregunta muy seguido: de una en una, con un respiro, y si lo dice se espera lo que pida
         static async Task<object> Pedir(string que)
         {
-            using (var r = await http.GetAsync(Web + que))
+            await turno.WaitAsync(); try { for (int vez = 0; ; vez++)
             {
+                int falta = (Web.Contains("127.0.0.1") ? 0 : 500) - unchecked(App.Ahora - pedido); if (falta > 0) await Task.Delay(falta);
+                using (var r = await http.GetAsync(Web + que))
+                {
+                pedido = App.Ahora; if ((int)r.StatusCode == 429 && vez < 2) { var es = r.Headers.RetryAfter?.Delta?.TotalSeconds ?? 12; await Task.Delay((int)(Math.Max(3, Math.Min(40, es)) * 1000)); continue; }
                 if (r.StatusCode == System.Net.HttpStatusCode.NotFound) return null; r.EnsureSuccessStatusCode();
                 return new JavaScriptSerializer { MaxJsonLength = 8000000 }.DeserializeObject(await r.Content.ReadAsStringAsync());
             }
+        } } finally { turno.Release(); }
         }
         static bool Parecido(string a, string b) { a = Pedido.Plano(a); b = Pedido.Plano(b); return a != "" && b != "" && (a == b || Math.Min(a.Length, b.Length) >= 4 && ((" " + a + " ").Contains(" " + b + " ") || (" " + b + " ").Contains(" " + a + " "))); }
-        /// de lo que ofrece LRCLIB, la que dura lo mismo. otra = hay letra de esa canción, pero de una versión que dura distinto
-        public static string Elegir(object[] l, string ti, string ar, double dura, out bool otra)
-        {
-            otra = false; string mejor = null; double dif = 4.61;
-            foreach (var o in l ?? new object[0])
-            {
-                var d = D.Dic(o); if (d == null) continue; var s = D.Str(D.Get(d, "syncedLyrics")) ?? ""; if (s == "") continue;
-                if (!Parecido(Limpio(D.Str(D.Get(d, "trackName"))), ti) || ar != "" && !Parecido(D.Str(D.Get(d, "artistName")), ar)) continue;
-                var x = Math.Abs(Num(D.Get(d, "duration")) - dura); bool pa = D.Get(d, "hasWordSync") is bool w && w; x += pa ? 0 : 0.6; if (x < dif) { dif = x; mejor = DePalabras(D.Str(D.Get(d, "lyricsfile"))) ?? s; } else if (mejor == null) otra = true;
-            }
-            if (mejor != null) otra = false; return mejor;
-        }
-        public static async Task<Guardada> Buscar(Cancion c)
-        {
-            string ti = Limpio(c.Titulo), ar = ArtistaLimpio(c.Artista); int i = ti.IndexOf(" - ", StringComparison.Ordinal);
-            // en los vídeos de YouTube el título suele ser «Artista - Canción», y el «artista», el canal
-            if (i > 0) { ar = ArtistaLimpio(ti.Substring(0, i)); ti = Limpio(ti.Substring(i + 3)); }
-            string q = "track_name=" + Uri.EscapeDataString(ti) + (ar != "" ? "&artist_name=" + Uri.EscapeDataString(ar) : ""); bool instrumental = false, otra = false;
-            if (ar != "")
-            {
-                var d = D.Dic(await Pedir("/api/get?" + q + "&duration=" + Math.Round(c.Dura).ToString(CultureInfo.InvariantCulture)));
-                if (d != null) { var s = D.Str(D.Get(d, "syncedLyrics")) ?? ""; if (s != "") return new Guardada { Lrc = DePalabras(D.Str(D.Get(d, "lyricsfile"))) ?? s }; instrumental = D.Get(d, "instrumental") is bool b && b; }
-            }
-            var l = Elegir(await Pedir("/api/search?" + q) as object[], ti, ar, c.Dura, out otra); if (l != null) return new Guardada { Lrc = l };
-            return new Guardada { Estado = instrumental ? "Esta canción no tiene letra: es instrumental." : otra ? "Hay letra, pero de otra versión que dura distinto: iría a destiempo." : "No he encontrado la letra de esta canción." };
-        }
-
         // ---------- elegir otra letra ----------
         public class Opcion { public string Titulo = "", Artista = "", Disco = "", Lrc = "", Muestra = ""; public double Dura; public bool Palabras; }
         /// todas las letras con tiempos que hay para esa canción, la que mejor cuadra la primera (8 como mucho, sin repetidas)
@@ -234,7 +219,7 @@ namespace Exe
         static void Di(string t) { if (estado == t) return; estado = t; Ventana?.Invalidate(); Entera?.Invalidate(); }
         static void Paso()
         {
-            var c = Ahora(); int ya = App.Ahora;
+            var c = Fuente(); int ya = App.Ahora;
             if (c == null) { if (clave != "") { clave = ""; Olvidar(); } Di("Ahora no suena nada. Pon algo en Música."); Esconder(); return; }
             if (c.Clave != clave) { clave = c.Clave; Olvidar(); desde = ya; actual = c; Di("Suena: " + Nombre(c)); }
             actual = c;
@@ -246,7 +231,7 @@ namespace Exe
             if (EnKaraoke) { Esconder(); reloj.Interval = 60; return; }
             if (Moviendo) return;
             if (lineas.Count == 0 || tapada || unchecked(ya - parada) > 2500) { Esconder(); return; }
-            double seg = por + Ajuste + 0.05; int n = Toca(vistas, seg); bool an = n >= 0 && LetraPintor.Anima(Vivo, seg - vistas[n].T, vistas[n].Pals.Count > 0 && seg < vistas[n].Fin + 0.5); reloj.Interval = an ? jugando ? 45 : 25 : 60;   // con un juego, menos cuadros: que no le quite nada
+            double seg = por + Ajuste + App.Aj.LetRetraso + 0.05; int n = Toca(vistas, seg); bool an = n >= 0 && LetraPintor.Anima(Vivo, seg - vistas[n].T, vistas[n].Pals.Count > 0 && seg < vistas[n].Fin + 0.5); reloj.Interval = an ? jugando ? 45 : 25 : 60;   // con un juego, menos cuadros: que no le quite nada
             if (n == vista && SeVe && !an && quieta) return; vista = n; quieta = !an;
             EnPantalla = n >= 0 && n < vistas.Count ? vistas[n].Texto : ""; var e = Vivo; Capa_(); if (!e.Suelta || n < 0) { capa.Pintar(vistas, n, seg); capa.Ver(); if (Ve(capa2)) capa2.Hide(); return; }
             // frases sueltas: una o dos ventanitas en los bordes de la pantalla
@@ -301,7 +286,7 @@ namespace Exe
             }
             catch (Exception ex) { if (k == clave) { Di("No he podido buscar la letra: " + (ex is HttpRequestException && Regex.IsMatch(ex.Message, @"\b(4|5)\d\d\b") ? "la web de letras no contesta bien ahora." : Red.Explicar(ex))); await Task.Delay(60000); if (k == clave) pedida = false; } return; }
             if (k != clave) return;   // ya suena otra
-            guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción."); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
+            oyeDice = ""; guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción."); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
         }
         /// la letra va tarde (+) o se adelanta (-): se recuerda para esa canción
         public static void Ajustar(double seg) { if (guardada == null || lineas.Count == 0 || actual == null) return; guardada.Ajuste = Math.Round(Math.Max(-10, Math.Min(10, guardada.Ajuste + seg)), 2); Guardar(actual, guardada); vista = int.MinValue; Refrescar(); }
