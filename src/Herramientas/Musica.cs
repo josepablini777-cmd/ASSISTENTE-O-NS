@@ -802,6 +802,7 @@ namespace Exe
             // pestañas: tu música / YouTube Music
             bMi = HBoton.Nuevo("♪ MI MÚSICA", 330, 10, 140, 28, () => Modo(false), 8);
             bYt = HBoton.Nuevo("▶ YOUTUBE MUSIC", 476, 10, 136, 28, () => Modo(true), 8);
+            var bSue = HBoton.Nuevo("AHORA SUENA", 640, 10, 110, 28, Suena.Mostrar, 8);   // el disco que sale al cambiar de canción
             // biblioteca
             rutaLbl = new Label
             {
@@ -873,7 +874,7 @@ namespace Exe
             volBox.MouseUp += (s, e) => GuardarAj();
 
             soloMi = new List<Control> { rutaLbl, bCam, bAbr, bAct, mc, bBaj, mb, ml, vis, barra, btnAle, bAnt, btnPlay, bSig, btnRep, btnFun, btnIgu, volBox };
-            f.Controls.AddRange(new Control[] { cerrar, bMi, bYt });
+            f.Controls.AddRange(new Control[] { cerrar, bMi, bYt, bSue });
             f.Controls.AddRange(soloMi.ToArray());
             f.Controls.AddRange(CrearYt());
             f.Paint += (s, e) => { try { PintarVentana(e.Graphics); } catch (Exception ex) { App.Log("Musica.PintarVentana", ex); } };
