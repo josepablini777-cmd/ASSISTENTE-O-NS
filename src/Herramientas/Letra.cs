@@ -286,7 +286,7 @@ namespace Exe
             }
             catch (Exception ex) { if (k == clave) { Di("No he podido buscar la letra: " + (ex is HttpRequestException && Regex.IsMatch(ex.Message, @"\b(4|5)\d\d\b") ? "la web de letras no contesta bien ahora." : Red.Explicar(ex))); await Task.Delay(60000); if (k == clave) pedida = false; } return; }
             if (k != clave) return;   // ya suena otra
-            oyeDice = ""; guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción."); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
+            oyeDice = ""; guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : (g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción.") + (g.Estado.Contains("instrumental") ? "" : " Tu PC puede escucharla: pestaña CANCIÓN.")); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
         }
         /// la letra va tarde (+) o se adelanta (-): se recuerda para esa canción
         public static void Ajustar(double seg) { if (guardada == null || lineas.Count == 0 || actual == null) return; guardada.Ajuste = Math.Round(Math.Max(-10, Math.Min(10, guardada.Ajuste + seg)), 2); Guardar(actual, guardada); vista = int.MinValue; Refrescar(); }
