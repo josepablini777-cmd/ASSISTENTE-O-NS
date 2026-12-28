@@ -21,7 +21,7 @@ namespace Exe
         public class Datos { public List<Son> Sons = new List<Son>(); public bool Hecha, Teclas_; public int Vol = 70; }
         static Datos d; public static Datos D_ { get { if (d == null) { d = Almacen.Leer<Datos>("botonera.json"); if (!d.Hecha) { d.Hecha = true; d.Sons.AddRange(Hechos.Select(h => new Son { Id = h.id, Nombre = h.n, Archivo = "hecho:" + h.id })); } } return d; } } static void Guarda() => Almacen.Guardar("botonera.json", D_);
         static string Dir => Lab.Ruta("botonera"); const int CABEN = 48, LARGO = 90; public static readonly string[] Ext = { ".mp3", ".wav", ".ogg", ".m4a", ".opus", ".flac", ".aac", ".wma", ".mp4", ".webm", ".mkv", ".mov" };
-        public static readonly Vista V = new Vista("Botonera de sonidos", 680, 600, Construir) { Soltar = a => V_Meter(a), Pie = () => Amigos ? "Lo oyen por: " + VozViva.MicroDiscord() + ". ¿Les llega cortado? En Discord, quita la supresión de ruido (Krisp)." : "Ahora solo los oyes tú." }; static void V_Meter(string[] a) => V.Hacer(() => Meter(a));
+        public static readonly Vista V = new Vista("Botonera de sonidos", 680, 600, Construir) { Soltar = a => V_Meter(a), Pie = () => Amigos ? "¿Les llega cortado? En Discord, quita la supresión de ruido (Krisp)." : "Ahora solo los oyes tú." }; static void V_Meter(string[] a) => V.Hacer(() => Meter(a));
 
         // ---------- el sonido: 48 kHz estéreo, ya en la memoria ----------
         class Suena_ { public short[] S; public string Id; public float V; public int Mio, Suyo; public bool Sigue; } static readonly List<Suena_> suenan = new List<Suena_>(); static readonly Dictionary<string, short[]> listos = new Dictionary<string, short[]>(); static readonly object ll = new object(); static Altavoz mios; static int callado;
@@ -121,7 +121,11 @@ namespace Exe
         static void Construir()
         {
             int w = V.Ancho - 24, y = 4; pads.Clear(); bool am = Amigos; V.B(am ? "✔ LO OYEN MIS AMIGOS" : "QUE LO OIGAN MIS AMIGOS", 4, y, 236, 36, () => PonAmigos(!Amigos), 9.5, am); V.B("PARAR TODO", 248, y, 118, 36, Callar, 9.5); V.B("AÑADIR", 374, y, 100, 36, () => { using (var o = new OpenFileDialog { Multiselect = true, Filter = "Sonidos y vídeos|" + string.Join(";", Ext.Select(e => "*" + e)) }) if (!Lab.Prueba && o.ShowDialog(V.F) == DialogResult.OK) V_Meter(o.FileNames); }, 9.5); V.B(cambia ? "YA ESTÁ" : "CAMBIAR", 482, y, 110, 36, () => { cambia = !cambia; elegido = ""; V.Construir(); }, 9.5, cambia); y += 46;
-            if (am) { y = V.Parrafo("En Discord o en el juego elige este micro: " + VozViva.MicroDiscord() + ". Por ahí van tu voz y los sonidos.", 6, y, w, 9.5, Vista.Verde) + 2; }
+            if (am)
+            {   // dos micros distintos y se confundían (28/12): el tuyo, que se elige aquí, y el de mentira que se pone en Discord
+                V.T("TU MICRO DE VERDAD", 6, y + 6, 170, 20, 9, Vista.Gris, true); V.Mete(MiMicro.Boton(180, y, w - 180, 30, 9)); y += 38;
+                y = V.Parrafo("Y en Discord o en el juego elige: " + VozViva.MicroDiscord() + ". No es tu micro: es el cable por donde les llegan juntos tu voz y los sonidos.", 6, y, w, 9.5, Vista.Verde) + 2;
+            }
             else y = V.Parrafo(cambia ? "Haz clic en uno para cambiarle el nombre o el volumen, o para quitarlo." : "Un clic y suena, otro clic y se para. Suelta aquí tus propios sonidos: también valen los vídeos.", 6, y, w, 9.5, Vista.Gris) + 2;
             y = Ultimo_(y, w); var el = cambia ? D_.Sons.FirstOrDefault(s => s.Id == elegido) : null; if (el != null)
             {

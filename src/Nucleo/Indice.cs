@@ -18,6 +18,10 @@ namespace Exe
         static int mirado; static Task en; public static bool Mirando => en != null; public static event Action Listo; public static int Tardo; public static string PruebaCarpeta; const int Tope = 400000;
         static readonly HashSet<string> No = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "node_modules", ".git", "AppData", "__pycache__", "$RECYCLE.BIN", ".venv", "venv", "obj", ".gradle", ".cache" };
 
+        /// las piezas de c00lgui (dibujos de las skins, sonidos, frases…) no son archivos de la persona: buscabas «hablar» y salían (28/12). Vale para cualquier copia que tenga en Descargas. Lo demás que haya guardado ahí sí sale
+        static readonly HashSet<string> Piezas_ = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "skins", "dialogos", "lore", "editor", "oficina", "traductor", "datos", "herramientas", "herramientas_port", "actualizar", "pruebas", "src", "capturas", "imagenes" };
+        static bool EsC00lgui(string d) => Directory.Exists(Path.Combine(d, "skins")) && Directory.Exists(Path.Combine(d, "dialogos")) && Directory.Exists(Path.Combine(d, "lore"));
+
         public static void Mirar(bool ya = false)
         {
             if (en != null || !ya && mirado != 0 && unchecked(App.Ahora - mirado) < 600000) return; var ctx = SynchronizationContext.Current; int t = App.Ahora;
@@ -39,9 +43,10 @@ namespace Exe
                 var (d, n) = cola.Dequeue();
                 try
                 {
+                    bool mia = EsC00lgui(d);
                     foreach (var x in new DirectoryInfo(d).EnumerateFileSystemInfos())
                     {
-                        if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; bool c = (x.Attributes & FileAttributes.Directory) != 0;
+                        if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; bool c = (x.Attributes & FileAttributes.Directory) != 0; if (mia && (!c || Piezas_.Contains(x.Name))) continue;
                         l.Add(new Archivo { Nombre = x.Name, Ruta = x.FullName, Llano = Temas.Llano(x.Name), Carpeta = c }); if (l.Count >= Tope) break;
                         if (c && n < 12 && !No.Contains(x.Name) && ((x.Attributes & FileAttributes.ReparsePoint) == 0 || EsNube(x)) && vistas.Add(x.FullName)) cola.Enqueue((x.FullName, n + 1));
                     }
