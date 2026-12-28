@@ -18,9 +18,9 @@ namespace Exe
         {
             ("panel/ajustes.txt", () => App.Ruta("ajustes.txt")), ("panel/botones.txt", () => App.Ruta("botones.txt")), ("panel/skin.txt", () => App.Ruta("skin.txt")), ("panel/archivadas.txt", () => App.Ruta("archivadas.txt")), ("panel/usos.txt", () => App.Ruta("usos.txt")),
             ("datos/notas.json", () => Lab.Ruta("notas.json")), ("datos/rutinas.json", () => Lab.Ruta("rutinas.json")), ("datos/avisos.json", () => Lab.Ruta("avisos.json")), ("datos/jugado.json", () => Lab.Ruta("jugado.json")), ("datos/escuchado.json", () => Lab.Ruta("escuchado.json")),
-            ("datos/letras/estilo.json", () => Lab.Ruta("letras", "estilo.json")), ("datos/precios/lista.json", () => Lab.Ruta("precios", "lista.json")), ("datos/crono.json", () => Lab.Ruta("crono.json")), ("datos/anime.json", () => Lab.Ruta("anime.json")), ("datos/musica_listas.json", () => Lab.Ruta("musica_listas.json")), ("datos/canciones.json", () => Lab.Ruta("canciones.json")), ("datos/radio.json", () => Lab.Ruta("radio.json")), ("datos/vozviva.json", () => Lab.Ruta("vozviva.json")), ("datos/personaje.json", () => Lab.Ruta("personaje.json")), ("datos/brillo.json", () => Lab.Ruta("brillo.json")),
+            ("datos/letras/estilo.json", () => Lab.Ruta("letras", "estilo.json")), ("datos/precios/lista.json", () => Lab.Ruta("precios", "lista.json")), ("datos/crono.json", () => Lab.Ruta("crono.json")), ("datos/anime.json", () => Lab.Ruta("anime.json")), ("datos/musica_listas.json", () => Lab.Ruta("musica_listas.json")), ("datos/canciones.json", () => Lab.Ruta("canciones.json")), ("datos/radio.json", () => Lab.Ruta("radio.json")), ("datos/vozviva.json", () => Lab.Ruta("vozviva.json")), ("datos/personaje.json", () => Lab.Ruta("personaje.json")), ("datos/brillo.json", () => Lab.Ruta("brillo.json")), ("datos/karaoke.json", () => Lab.Ruta("karaoke.json")), ("datos/botonera.json", () => Lab.Ruta("botonera.json")),
         };
-        const string LETRAS = "datos/letras/mias/";   // las letras oídas, pegadas o elegidas por la persona. Las que se buscan solas no hacen falta
+        const string SONIDOS = "datos/botonera/"; static string DirSon => Lab.Ruta("botonera"); const string LETRAS = "datos/letras/mias/";   // las letras oídas, pegadas o elegidas por la persona. Las que se buscan solas no hacen falta
         const long MAX = 20 << 20; public static string Dir => Lab.Ruta("copias");
         /// las pruebas ponen aquí uno que solo apunta: no se abre otro c00lgui
         public static Action Reabrir = ReabrirDeVerdad;
@@ -41,7 +41,7 @@ namespace Exe
                         if (dentro == "panel/ajustes.txt") b = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(string.Join("\r\n", SinClave(File.ReadAllLines(r, Encoding.UTF8))) + "\r\n")).ToArray();
                         Mete(dentro, b); n++;
                     }
-                    var le = Letra.LasMias(); foreach (var r in le) Mete(LETRAS + Path.GetFileName(r), File.ReadAllBytes(r)); if (le.Count > 0) n++;
+                    var le = Letra.LasMias(); foreach (var r in le) Mete(LETRAS + Path.GetFileName(r), File.ReadAllBytes(r)); if (le.Count > 0) n++; long lleva = 0; if (Directory.Exists(DirSon)) foreach (var f in new DirectoryInfo(DirSon).GetFiles()) if (f.Length < MAX && (lleva += f.Length) < 10 * MAX) Mete(SONIDOS + f.Name, File.ReadAllBytes(f.FullName));
                     Mete("c00lgui.txt", Encoding.UTF8.GetBytes("Copia de c00lgui " + EstaVersion.Num + ", hecha el " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + ".\r\nSe recupera en Ajustes > Copia de lo tuyo.\r\n"));
                 }
                 if (File.Exists(zip)) File.Delete(zip); File.Move(tmp, zip); return n;
@@ -61,6 +61,7 @@ namespace Exe
                     if (z.GetEntry("c00lgui.txt") == null) return "Ese .zip no es una copia de c00lgui.";
                     foreach (var (dentro, donde) in Lista) { var e = z.GetEntry(dentro); if (e == null) continue; if (e.Length > MAX) return "Esa copia está estropeada."; using (var s = e.Open()) using (var m = new MemoryStream()) { s.CopyTo(m); hay.Add((donde(), m.ToArray())); } }
                     foreach (var e in z.Entries.Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.FullName, "^" + LETRAS + "[0-9a-f]{24}\\.json$") && x.Length < 2000000).Take(5000)) using (var s = e.Open()) using (var m = new MemoryStream()) { s.CopyTo(m); hay.Add((Path.Combine(Letra.Carpeta, e.Name), m.ToArray())); }
+                    foreach (var e in z.Entries.Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.FullName, "^" + SONIDOS + "[0-9a-f]{10}\\.[a-z0-9]{2,4}$") && x.Length < MAX).Take(60)) using (var s = e.Open()) using (var m = new MemoryStream()) { s.CopyTo(m); hay.Add((Path.Combine(DirSon, e.Name), m.ToArray())); }
                 }
             }
             catch (InvalidDataException) { return "Ese archivo está estropeado."; } catch (Exception ex) { return Red.Explicar(ex); }

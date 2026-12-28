@@ -36,6 +36,8 @@ namespace Exe
             Normal = false; NuevaVoz(); hp = new VozEfectos(new VozLista.Voz { Pasos = new object[] { new object[] { "hp", 80 } } }); puerta = 0; tSale = tCascos = null; string mi = Micro_; if (mi == "") { mi = micros[0].id; var de = Aparatos(false); if (PruebaAparatos == null && MicroDeSiempreVale()) mi = ""; }
             if (Cable != "") { var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; baja = mc == null ? 1 : Compensa(mc); tSale = new Tubo(9600); sale = new Altavoz((b, n) => Dar(tSale, b, n), Cable, 40); } PonerCascos(); oreja = new Oreja(Llega, mi); reloj ??= Hace(); reloj.Start(); Teclas.Poner();
         }
+        /// solo pasar el micro, con tu voz de siempre (lo usa la botonera). "" = encendida; si no, por qué no
+        public static string EncenderNormal() { if (!Viva) { Mira(); if (micros.Count == 0) return "No encuentro ningún micro enchufado."; if (Cable == "") return "Hace falta un «cable virtual»: ábrelo en Tu voz en directo > PONERLO EN DISCORD."; Encender(); Normal = true; NuevaVoz(); } return ""; }
         /// el micro del cable puede venir con el volumen subidísimo (el de Steam, +30 dB: ×32, y saturaba todo): se lee y se manda más bajo. No se cambia nada de Windows
         public static double Compensa(string microId)
         {
@@ -53,7 +55,7 @@ namespace Exe
         {
             var f = fx; if (f == null || n * 2 > b.Length || n > m.Length) return; double s = 0; for (int i = 0; i < n; i++) m[i] = (b[i * 2] + b[i * 2 + 1]) / 65536f; hp?.Va(m, n); for (int i = 0; i < n; i++) s += m[i] * m[i]; double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.8);
             if (D_.Limpia) { double lim = 0.0015 * Math.Pow(2, D_.Puerta), va = nivel > lim ? 1 : 0; for (int i = 0; i < n; i++) { puerta += (va - puerta) * (va > puerta ? 0.01 : 0.0004); m[i] *= (float)puerta; } }
-            f.Va(m, n); float v = D_.Volumen / 100f; for (int i = 0; i < n; i++) { int q = (int)(Math.Max(-1f, Math.Min(1f, m[i] * v)) * 32767); b[i * 2] = b[i * 2 + 1] = (short)q; } if (tSale != null) { if (baja < 1) { for (int i = 0; i < n * 2; i++) b2[i] = (short)Math.Round(b[i] * baja); tSale?.Meter(b2, n); } else tSale?.Meter(b, n); } tCascos?.Meter(b, n);
+            f.Va(m, n); float v = D_.Volumen / 100f; for (int i = 0; i < n; i++) { int q = (int)(Math.Max(-1f, Math.Min(1f, m[i] * v)) * 32767); b[i * 2] = b[i * 2 + 1] = (short)q; } tCascos?.Meter(b, n); if (tSale != null) { Botonera.Suyos(b, n); if (baja < 1) { for (int i = 0; i < n * 2; i++) b2[i] = (short)Math.Round(b[i] * baja); tSale?.Meter(b2, n); } else tSale?.Meter(b, n); }
         }
         /// la tecla: tu voz de verdad o la elegida
         public static void Alternar() { Normal = !Normal; NuevaVoz(); if (!Lab.Prueba) Avisito.Poner("TU VOZ", Normal ? "La tuya de verdad" : VozLista.De(D_.Voz)?.Nombre ?? "", "", null); if (V.SeVe) V.Construir(); }
