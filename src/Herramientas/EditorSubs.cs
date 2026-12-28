@@ -265,6 +265,12 @@ namespace Exe
                 }
             }
         }
+        // *gruñidos*, *música*: puede venir en una palabra o en varias, con el * suelto. Un * sin pareja se quita él solo
+        static List<(double s, double e, string t)> SinEstrellas(List<(double s, double e, string t)> l)
+        {
+            if (!l.Any(p => p.t.Contains("*"))) return l; var b = new StringBuilder(); var de = new List<int>(); for (int i = 0; i < l.Count; i++) { b.Append(l[i].t).Append(' '); while (de.Count < b.Length) de.Add(i); } var s = b.ToString(); var q = l.Select(_ => new StringBuilder()).ToArray(); int va = 0; void Pon(int a, int z) { for (int k = a; k < z; k++) q[de[k]].Append(s[k]); }
+            foreach (Match m in Regex.Matches(s, @"\*[^*]{1,40}\*|\*")) { Pon(va, m.Index); va = m.Index + m.Length; } Pon(va, s.Length); return l.Select((p, i) => (p.s, p.e, q[i].ToString().Trim())).Where(p => p.Item3 != "").ToList();
+        }
         // lo que dice Whisper, colocado en su sitio y sin lo que se inventa
         internal static List<object[]> Palabras(string[] lineas, List<Subs.Rato> tr, byte[] niv, double u, double desde)
         {
@@ -276,13 +282,16 @@ namespace Exe
                 // [Música], (risas), ♪: no es algo que se diga
                 if (cor != "") { if (t.Contains(cor)) cor = ""; continue; }
                 if (t[0] == '[' || t[0] == '(') { var c = t[0] == '[' ? "]" : ")"; if (!t.Contains(c)) cor = c; continue; }
-                if (t.Trim('♪', '♫', '*', '-', ' ') == "") continue;
+                if (t.Trim('♪', '♫', '-', ' ') == "") continue;
                 double s = ms0 / 1000, e = ms1 / 1000; int q = (int)(s / 30), fs = (int)((s - q * 30) * 50);
                 int c0 = tr.FindLastIndex(o => o.Q == q && o.En <= fs); if (c0 < 0) continue; var x0 = tr[c0]; double va = Math.Min(x0.Z, x0.A + (s - q * 30) * 50 - x0.En), dura = Math.Max(0, e - s);
                 // empieza justo al final de un rato y la frase anterior ya había acabado: es la primera palabra del rato siguiente (Whisper tira a adelantarse)
                 if (c0 + 1 < tr.Count && tr[c0 + 1].Q == q && l.Count > 0 && ".?!…".IndexOf(l[l.Count - 1].t[l[l.Count - 1].t.Length - 1]) >= 0 && x0.Z - va < 28) { double mas = (x0.Z - va) / 50; x0 = tr[c0 + 1]; va = x0.A; dura = Math.Max(0, dura - mas); }
                 s = va / 50; e = Math.Min(x0.Z / 50.0, s + dura); l.Add((s, Math.Max(s, e), t));
             }
+            l = SinEstrellas(l);
+            // cuatro palabras en ruso o en japonés dentro de un texto largo en letras de las nuestras: se las inventa con la música
+            bool Otro(string t) => t.Any(c => c >= '\u0370' && char.IsLetter(c) && !(c >= '\u1E00' && c < '\u2000')); int ot = l.Count(p => Otro(p.t)); if (ot > 0 && l.Count >= 40 && ot * 20 < l.Count) l.RemoveAll(p => Otro(p.t));
             // la firma que Whisper se inventa al final de muchos vídeos
             for (int i = 0; i < l.Count; i++)
             {
