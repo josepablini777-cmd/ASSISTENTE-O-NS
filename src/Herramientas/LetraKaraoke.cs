@@ -181,7 +181,7 @@ namespace Exe
             protected override void OnPaint(PaintEventArgs e) { try { Pinta_(e.Graphics); } catch (Exception ex) { t.Stop(); App.Log("karaoke", ex); BeginInvoke((Action)Close); } }
             void Pinta_(Graphics g)
             {
-                int ya = App.Ahora; double dt = Math.Min(0.2, unchecked(ya - visto) / 1000.0); visto = ya; float W = ClientSize.Width, H = ClientSize.Height; bool pie = H > W; K = (pie ? W * 1.25f : Math.Min(H, W * 0.62f)) / 1080f; float vw = W / K, vh = H / K; bool quieto = App.Aj.Epilepsia; double seg = Segundo();
+                int ya = App.Ahora; double dt = Math.Min(0.2, unchecked(ya - visto) / 1000.0); visto = ya; float W = ClientSize.Width, H = ClientSize.Height; bool pie = H > W * 1.25f; K = (pie ? W * 1.25f : Math.Min(H, W * 0.62f)) / 1080f; float vw = W / K, vh = H / K; bool quieto = App.Aj.Epilepsia; double seg = Segundo();
                 g.CompositingMode = CompositingMode.SourceCopy; float mx = W * 0.06f, my = H * 0.06f; double a = quieto ? 0 : ya / 9000.0; if (fondo != null) g.DrawImageUnscaled(fondo, (int)(-mx + Math.Sin(a) * mx), (int)(-my + Math.Cos(a * 0.83) * my)); else g.Clear(Color.Black); g.CompositingMode = CompositingMode.SourceOver;
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; var es = Vivo; var fa = LetraFuentes.De(es.Fuente); var fe = LetraFuentes.Estilo(fa, true, es.Cursiva);
                 var acento = pal != null ? pal.Vestir(LetraEstilo.Hechos[0]) is LetraEstilo q ? LetraPintor.Hex(q.Color1) : Color.White : Claro();
@@ -222,6 +222,8 @@ namespace Exe
                 }
             }
             /// el botón SIN VOZ: sale al mover el ratón, y se queda mientras está puesto o trabajando
+            /// en las pruebas, más alta que la pantalla (si no, Windows la recorta y lo «vertical» no lo es)
+            protected override void WndProc(ref Message m) { base.WndProc(ref m); if (m.Msg == 0x24 && !PruebaKaraoke.IsEmpty) { System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 32, 4000); System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 36, 4000); } }
             void PintaVoz(Graphics g, float bx, float by, float bw, float vh, bool pie, Color acento, int ya)
             {
                 bool puesto = Musica.SinVoz, va = Musica.QuitandoVoz; var que = Cantar.Dice != "" ? Cantar.Dice : Musica.VozDice; bool dice = que != ""; if (!puesto && !va && !dice && unchecked(ya - raton) > 3500) { bVoz = bPun = RectangleF.Empty; return; } const float w = 250, h = 54; var r = new RectangleF(bx + bw - w, by - h - 22, w, h); bVoz = new RectangleF(r.X * K, r.Y * K, r.Width * K, r.Height * K); bool listo = puesto && !va;
