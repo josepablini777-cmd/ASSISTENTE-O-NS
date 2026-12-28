@@ -29,6 +29,7 @@ namespace Exe
             ("cancion", "Qué canción suena", "La portada, el nombre y por dónde va. Se esconde sola en pausa.", 600, 150),
             ("personaje", "Tu personaje", "Mueve la boca cuando hablas, sin fondo de color.", 500, 500),
             ("subtitulos", "Subtítulos de lo que se oye", "Con «Subtítulos en directo» encendido: lo que dicen, en español.", 1200, 220),
+            ("chat", "El chat", "El de Twitch, con «El chat de tu directo» conectado. Las suscripciones, con tu color.", 500, 700),
             ("cuenta", "Cuenta atrás", "Para el principio: «Empiezo en 5:00».", 700, 260),
         };
         // ---------- el servidor (solo este PC) ----------
@@ -70,12 +71,13 @@ namespace Exe
         static void Cambian() { Letra.Servir = Mira("letra") || Mira("cancion"); Letra.MirarServir(); Personaje.MirarWeb(); V.F?.Invalidate(); }
 
         // ---------- lo que se manda (hilo de la ventana) ----------
-        static string Hx(Color c) => "#" + c.R.ToString("x2") + c.G.ToString("x2") + c.B.ToString("x2"); static string claveL = "", claveC = ""; static int vezS;
+        static string Hx(Color c) => "#" + c.R.ToString("x2") + c.G.ToString("x2") + c.B.ToString("x2"); static string claveL = "", claveC = ""; static int vezS, vezH;
         static void Pon(Dictionary<string, string> d, string q, object o) { var t = Web.Js.Serialize(o); lock (tick) d[q] = t; }
         static void Paso()
         {
             if (Mira("cuenta")) { double q = quedan; Pon(tick, "cuenta", new Dictionary<string, object> { ["t"] = D_.Texto, ["s"] = Math.Ceiling(q), ["c"] = Hx(Tema.TC(255)), ["en"] = cuentaHasta != 0 }); }
             if (Mira("personaje")) { Pon(fijo, "personaje", Personaje.Web_()); var (c, sa) = Personaje.Ahora_; Pon(tick, "personaje", new Dictionary<string, object> { ["c"] = c, ["s"] = Math.Round(sa, 2) }); }
+            if (Mira("chat") && ++vezH % 5 == 0) Pon(tick, "chat", ChatDirecto.ParaObs());
             if (Mira("subtitulos")) { var f = EnVivo.Actual; Pon(tick, "subtitulos", new Dictionary<string, object> { ["t"] = f == null || f.Es == "…" ? "" : f.Sale }); }
             if (!Mira("letra") && !Mira("cancion") || ++vezS % 4 != 1) return; var (ca, ls, seg) = Letra.ParaDirecto(); var e = Letra.Vivo; var pal = Letra.Paleta;
             var ac = pal != null && pal.Vestir(LetraEstilo.Hechos[0]) is LetraEstilo q2 ? LetraPintor.Hex(q2.Color1) : e.Modo == "skin" ? Tema.TC(255) : LetraPintor.Hex(e.Color1);
@@ -128,6 +130,12 @@ function pinta(){const w=k.width=innerWidth,h=k.height=innerHeight,l=im[c]||im.n
             if (q == "subtitulos") return ini + @"
 body{display:flex;align-items:flex-end;justify-content:center;padding:2vh 2vw;text-align:center}#t{font-weight:700;font-size:min(4vw,22vh);line-height:1.3;background:#08080ccc;border-radius:.35em;padding:.15em .6em;transition:opacity .25s;opacity:0}#t.si{opacity:1}</style>
 <body><div id=t></div><script>const c=document.getElementById('t');function fijo(){}function tick(x){if(x.t)c.textContent=x.t;c.classList.toggle('si',!!x.t)}" + fin_;
+            if (q == "chat") return ini + @"
+body{display:flex;flex-direction:column;justify-content:flex-end;padding:14px;font-weight:700;font-size:min(4.6vw,30px);line-height:1.35}
+.m{overflow-wrap:anywhere;margin-top:.35em;paint-order:stroke fill;-webkit-text-stroke:.17em #000c;animation:e .35s cubic-bezier(.2,.9,.3,1) both}.m b{margin-right:.35em}.m img{height:1.4em;vertical-align:middle;margin:0 .1em}.f{background:color-mix(in srgb,var(--c) 70%,transparent);border-radius:.4em;padding:.15em .5em}
+@keyframes e{from{opacity:0;transform:translateX(-30px)}}</style><body><script>const hay=new Map();function fijo(){}
+function tick(x){document.body.style.setProperty('--c',x.c);const v=new Set();for(const m of x.l){v.add(m.i);const k=JSON.stringify(m.t),y=hay.get(m.i);if(y&&y.k===k)continue;const d=y?y.d:document.createElement('div');d.className='m'+(m.f?' f':'');d.textContent='';const b=document.createElement('b');b.style.color=m.f?'#fff':m.c;b.textContent=m.q+(m.f?' '+m.f+(m.t.length?'.':''):':');d.append(b);for(const[t,u]of m.t){if(u){const i=new Image();i.src=u;i.alt=t;d.append(i)}else d.append(t)}if(!y)document.body.append(d);hay.set(m.i,{d,k})}
+for(const[i,y]of hay)if(!v.has(i)){y.d.remove();hay.delete(i)}}" + fin_;
             return ini + @"
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800}#t,#n{paint-order:stroke fill;-webkit-text-stroke:.1em #000c}#t{font-size:min(9vw,22vh)}#n{font-size:min(24vw,56vh);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}</style>
 <body><div id=t></div><div id=n></div><script>const $=i=>document.getElementById(i);function fijo(){}function tick(x){document.body.style.setProperty('--c',x.c);const ya=x.en&&x.s<=0;$('t').textContent=ya?'':x.t;$('n').textContent=ya?'¡Ya!':Math.floor(x.s/60)+':'+String(x.s%60).padStart(2,'0')}" + fin_;
@@ -140,7 +148,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
             foreach (var (id, nom, que, pw, ph) in Paginas)
             {
                 var q = id; V.T(nom, 6, y, 330, 22, 11, Vista.Acento, true); V.T("ancho " + pw + "  ·  alto " + ph, 6, y + 20, 330, 18, 9.5, Vista.Blanco); V.Parrafo(que, 6, y + 38, 330, 9.5, Vista.Gris); V.B("COPIAR ENLACE", 350, y + 4, 130, 32, () => { if (Encender()) { V.Copiar(Enlace(q), "Copiado. Pégalo en OBS."); V.Construir(); } }, 9); V.B("VERLO", 486, y + 4, 76, 32, () => { if (Encender()) { Vista.UltimoAbierto = Enlace(q); if (!Lab.Prueba) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Enlace(q)) { UseShellExecute = true }); V.Construir(); } }, 9);
-                if (id == "cuenta") { V.B(cuentaHasta != 0 ? "PARAR" : "¡EMPIEZA!", 350, y + 42, 130, 28, () => { Empezar(); V.Construir(); }, 9, cuentaHasta != 0); V.B("CAMBIAR", 486, y + 42, 76, 28, () => { int[] m = { 1, 3, 5, 10, 15, 30 }; int i = Array.IndexOf(m, D_.Minutos); D_.Minutos = m[(i + 1) % m.Length]; cuentaHasta = 0; Guarda(); V.Construir(); }, 8.5); V.T(D_.Minutos + (D_.Minutos == 1 ? " minuto" : " minutos"), 350, y + 73, 130, 18, 9.5, Vista.Gris); } else if (id == "personaje") V.B("ELEGIR CUÁL", 350, y + 42, 130, 28, Personaje.Mostrar, 8.5);
+                if (id == "cuenta") { V.B(cuentaHasta != 0 ? "PARAR" : "¡EMPIEZA!", 350, y + 42, 130, 28, () => { Empezar(); V.Construir(); }, 9, cuentaHasta != 0); V.B("CAMBIAR", 486, y + 42, 76, 28, () => { int[] m = { 1, 3, 5, 10, 15, 30 }; int i = Array.IndexOf(m, D_.Minutos); D_.Minutos = m[(i + 1) % m.Length]; cuentaHasta = 0; Guarda(); V.Construir(); }, 8.5); V.T(D_.Minutos + (D_.Minutos == 1 ? " minuto" : " minutos"), 350, y + 73, 130, 18, 9.5, Vista.Gris); } else if (id == "chat") V.B("CONECTARLO", 350, y + 42, 130, 28, ChatDirecto.Mostrar, 8.5); else if (id == "personaje") V.B("ELEGIR CUÁL", 350, y + 42, 130, 28, Personaje.Mostrar, 8.5);
                 y += 88;
             }
             y += 8; V.Caja("texto", D_.Texto, "Lo que pone en la cuenta atrás", 6, y, 330, 40, t => { D_.Texto = t; Guarda(); }); if (Encendido) V.B("APAGAR", 486, y, 76, 28, Apagar, 8.5); y += 38;

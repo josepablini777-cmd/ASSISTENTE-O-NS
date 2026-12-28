@@ -158,10 +158,10 @@ namespace Exe
         }
         static void Otra(Vista V = null) { V ??= Dictar.V; var t = new System.Windows.Forms.Timer { Interval = 700 }; t.Tick += (s, e) => { t.Dispose(); V.Construir(); }; t.Start(); }
         /// si falta el idioma, el botón para bajarlo
-        static int Falta(string id, int y, int w) => Falta(V, id, y, w); public static int Falta(Vista V, string id, int y, int w)
+        static int Falta(string id, int y, int w) => Falta(V, id, y, w); /* a = lo que se baja: del español a ese idioma (serie) o de ese al español */ public static int Falta(Vista V, string id, int y, int w, bool a = true)
         {
-            if (id == "es" || TraductorMotor.Lista(">" + id)) return y; if (TraductorMotor.Instalando != "") { V.T(TraductorMotor.Detalle, 6, y + 5, w - 130, 22, 10, Color.White); V.B("PARAR", w - 106, y, 110, 28, TraductorMotor.Cancelar); Otra(V); }
-            else { V.B("BAJAR " + A.First(x => x.id == id).n + " (" + TraductorMotor.Mb(">" + id) + " MB)", 4, y, 220, 30, () => { V.Hacer(async () => { if (!await TraductorMotor.Instalar(">" + id)) V.Di("No he podido: " + TraductorMotor.UltimoError, true); V.Construir(); }); V.Construir(); }, 9, true); V.T("Una sola vez. Luego va sin internet.", 234, y + 7, w - 236, 20, 9.5, Vista.Gris); } return y + 38;
+            var k = a ? ">" + id : id; if (id == "es" || TraductorMotor.Lista(k)) return y; if (TraductorMotor.Instalando != "") { V.T(TraductorMotor.Detalle, 6, y + 5, w - 130, 22, 10, Color.White); V.B("PARAR", w - 106, y, 110, 28, TraductorMotor.Cancelar); Otra(V); }
+            else { V.B("BAJAR " + A.First(x => x.id == id).n + " (" + TraductorMotor.Mb(k) + " MB)", 4, y, 220, 30, () => { V.Hacer(async () => { if (!await TraductorMotor.Instalar(k)) V.Di("No he podido: " + TraductorMotor.UltimoError, true); V.Construir(); }); V.Construir(); }, 9, true); V.T("Una sola vez. Luego va sin internet.", 234, y + 7, w - 236, 20, 9.5, Vista.Gris); } return y + 38;
         }
     }
 }
