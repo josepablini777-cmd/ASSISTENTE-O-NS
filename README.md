@@ -36,10 +36,19 @@ Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de v
 ## Cómo se usa
 
 1. Baja **`c00lgui-v9.5.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
-2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si Windows dice "Windows protegió tu PC", pulsa **Más información > Ejecutar de todas formas** (sale con cualquier programa nuevo sin firma).
+2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si sale una pantalla azul de Windows, mira aquí abajo.
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
 ---
+
+### ¿Sale una pantalla azul de Windows?
+
+Es normal: «Windows protegió tu PC» sale con programas poco conocidos que no están firmados, y firmar cuesta dinero. No quiere decir que tenga un virus.
+
+1. Pulsa **Más información**.
+2. Pulsa **Ejecutar de todas formas**.
+
+Bájalo solo de esta página. El código está aquí entero para que cualquiera lo mire. Y ojo con el nombre: este c00lgui es un panel para Windows y **no tiene nada que ver con el exploit de Roblox** que se llama igual.
 
 ## Galería
 
@@ -713,5 +722,7 @@ Díselo como te salga:
 ---
 
 **Editor de vídeo:** lee y escribe MP4 con [Mediabunny](https://mediabunny.dev) (licencia MPL-2.0, en `editor/lib`) y mezcla el sonido con ffmpeg. Gracias a [OpenCut](https://github.com/OpenCut-app/OpenCut) (MIT), de cuyo diseño salieron varias ideas. Las 477 transiciones de colección vienen de [gl-transitions](https://github.com/gl-transitions/gl-transitions) (MIT, de muchos autores; licencia en `editor/lib`).
+
+**Licencia:** el código propio de c00lgui es [MIT](LICENSE): puedes usarlo, cambiarlo y compartirlo si mantienes el aviso con el autor. Los personajes, dibujos, vídeos, voces y música **no** entran: son de sus autores ([qué cubre y qué no](LICENCIAS-DE-LO-DEMAS.txt)).
 
 Proyecto de fans sin ánimo de lucro. Los personajes pertenecen a sus autores. La lista completa de créditos de cada skin está en el [c00lgui original](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS-legacy#readme).

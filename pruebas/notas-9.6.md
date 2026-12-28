@@ -1,5 +1,7 @@
 **Descarga:** si ya tienes c00lgui, te avisa solo: pulsa **ACTUALIZAR** y listo. Si no, baja `c00lgui-v9.6.zip` (abajo, en Assets), descomprímelo y abre `EXE.exe`. No hay que instalar nada.
 
+Si Windows saca una pantalla azul, pulsa **Más información > Ejecutar de todas formas**: sale con programas poco conocidos y sin firmar.
+
 <p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/trailer_9_6.jpg" width="640" alt="ver el tráiler de la 9.6"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4">▶ Ver el tráiler</a></b> (1:41, con sonido)</p>
 
 > **Para jugar y para hablar con tu gente.** Los FPS en una esquina, un cronómetro de speedrun, 65 voces para Discord, un personaje que habla contigo y tu propio servidor de Minecraft. Úsalo si te apetece: no hay nada que configurar por obligación.
@@ -179,6 +181,8 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - «¿Qué canción es?» usa un camino que no es oficial. Un día puede dejar de ir.
 - El servidor de Minecraft funciona mientras tu PC esté encendido y c00lgui abierto. Antes de empezar tienes que aceptar las normas de Minecraft.
 - El cartel del tabulador no va en el servidor «normal», porque Minecraft no deja. c00lgui lo pasa a Paper con un clic, con el mismo mundo.
+
+**Desde esta versión, el código es libre** (licencia MIT). Los personajes, dibujos y música siguen siendo de sus autores.
 
 **Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras , [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, [sendme](https://github.com/n0-computer/sendme) (de n0) por mandar los archivos, [pdf-lib](https://github.com/Hopding/pdf-lib) y [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) por los PDF, [Demucs](https://github.com/facebookresearch/demucs) (Meta, preparado por StemSplit) por separar canciones y [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) por las fotos, [RNNoise](https://github.com/xiph/rnnoise) (Jean-Marc Valin, Xiph.Org) por quitar el ruido, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (hexgrad, Apache 2.0) por las voces naturales, [Whisper](https://github.com/openai/whisper) (OpenAI, MIT) por escuchar, [Bergamot](https://browser.mt) y Mozilla por el traductor, y a Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
 

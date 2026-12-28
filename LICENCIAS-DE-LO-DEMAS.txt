@@ -1,0 +1,25 @@
+QUÉ CUBRE LA LICENCIA DE c00lgui
+
+El archivo LICENSE (MIT) cubre SOLO el código propio de c00lgui.
+
+NO cubre lo que es de otras personas:
+- Los personajes, dibujos, vídeos, voces, músicas y sonidos de las skins
+  (carpeta "skins") y de las imágenes de "capturas". Son de sus autores.
+  c00lgui es un proyecto de fans, no oficial y sin ánimo de lucro.
+  Para usarlos, pide permiso a sus autores.
+- Los programas y piezas de otros, que llevan su propia licencia:
+    WebView2 (Microsoft) .............. WebView2-LICENSE.txt
+    Mediabunny (MPL-2.0) .............. editor/lib/mediabunny-LICENSE.txt
+    gl-transitions (MIT) .............. editor/lib/gl-transitions-LICENSE.txt
+    Modelo para quitar el ruido ....... editor/ia/LEEME.txt
+    PDF.js y pdf-lib .................. oficina/pdf-LICENCIAS.txt
+    Bergamot, el traductor (MPL-2.0) .. https://github.com/browsermt/bergamot-translator
+    Letras (fuentes) .................. skins/fuentes/licencias
+
+¿Eres autor de algo que sale aquí y quieres que se quite o que se te nombre?
+Abre un aviso en https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/issues
+
+
+In short: the MIT license covers only c00lgui's own code. Characters, art,
+videos, voices, music and third-party components belong to their authors and
+are not covered by it.
