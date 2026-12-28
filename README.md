@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.6</h1>
+<h1 align="center">c00lgui v9.6.1</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -19,7 +19,7 @@ Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de v
 
 <p align="center">
 <i>Para jugar y para hablar con tu gente.</i><br>
-<b>65 voces para Discord</b>, una <b>botonera</b>, <b>karaoke con puntos</b> y los <b>FPS</b> en una esquina.<br>Además: escribes y lo dice una voz, hablas y se escribe solo, <b>subtítulos en directo</b>, cosas para <b>OBS</b>,<br>tu propio <b>servidor de Minecraft</b>, PDF, mandar archivos y el <b>móvil</b> como mando.
+<b>65 voces para Discord</b>, una <b>botonera</b>, <b>karaoke con puntos</b> y los <b>FPS</b> en una esquina.<br>Además: escribes y lo dice una voz, hablas y se escribe solo, <b>subtítulos en directo</b>, cosas para <b>OBS</b>,<br>tu propio <b>servidor de Minecraft</b>, PDF, mandar archivos y el <b>móvil</b> como mando.<br><b>Parche 9.6.1:</b> eliges tu micro a mano y muchos arreglos.
 </p>
 
 <p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4"><img src="capturas/trailer_9_6.jpg" width="720" alt="ver el tráiler de la 9.6"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4">▶ Tráiler de la 9.6</a></b> (1:41, con sonido; se descarga)</p>
@@ -35,7 +35,7 @@ Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de v
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.6.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.6.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si sale una pantalla azul de Windows, mira aquí abajo.
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -125,6 +125,28 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
 
 ---
+
+## Notas del parche – v9.6.1
+
+> **Un parche de arreglos.** Eliges tu micro a mano, el buscador ya no saca cosas raras y hay muchos fallos menos.
+
+#### 🎙️ Elige tu micro
+
+- En **Ajustes > Sonido > TU MICRO** eliges cuál usar. Vale para todo c00lgui: comandos de voz, dictar, clips, karaoke, tu voz en directo y tu personaje.
+- Botón **PROBAR**: hablas y, si la barra se mueve, te oye.
+- Si lo desenchufas, usa el de Windows. Al volver a enchufarlo, vuelve al tuyo.
+- **Botonera**: ahora enseña tu micro de verdad y se cambia ahí mismo. Antes solo nombraba el micrófono virtual de Discord y liaba.
+
+#### 🩹 Arreglado
+
+- **El buscador** ya no saca las piezas de c00lgui (dibujos de las skins, sonidos…) como si fueran archivos tuyos.
+- **Tus ajustes** y tus listas no se pierden si otro programa tiene el archivo cogido justo al guardar.
+- **Clips**: con algunos altavoces, el sonido iba casi medio segundo tarde. Ya va a la vez que la imagen.
+- **Dictar**: ya no se queda con el micro abierto si la IA se cierra.
+- **Botonera**: gasta menos memoria y no se atasca al cargar un sonido.
+- **Descargas de piezas**: si se corta internet, lo vuelve a intentar.
+- **Gasta menos** cuando las ventanas están tapadas o estás jugando.
+- La lista de órdenes de voz ya no se sale de su ventana.
 
 ## Notas del parche – v9.6
 

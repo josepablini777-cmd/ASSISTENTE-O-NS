@@ -61,17 +61,19 @@ namespace Exe
                 const uint LOOPBACK = 0x00020000, CONVERTIR = 0x80000000, BUENO = 0x08000000;
                 Ok(cli.Initialize(0, CONVERTIR | BUENO | (altavoces ? LOOPBACK : 0), 5000000, 0, ref f, IntPtr.Zero));
                 iid = typeof(IAudioCaptureClient).GUID; Ok(cli.GetService(ref iid, out oCap)); var cap = (IAudioCaptureClient)oCap;
-                Ok(cli.Start()); Abierto = true; int mira = App.Ahora; var tmp = new short[Hz];
+                Ok(cli.Start()); Abierto = true; int mira = App.Ahora; var tmp = new short[Hz]; long futuro = 0;
                 while (!fin)
                 {
                     Ok(cap.GetNextPacketSize(out uint n));
                     while (n > 0)
                     {
-                        Ok(cap.GetBuffer(out var datos, out uint m, out uint marcas, out _, out ulong qpc));
+                        Ok(cap.GetBuffer(out var datos, out uint m, out uint marcas, out _, out ulong qpc)); long hora = (long)qpc;
+                        // hay altavoces (el «Realtek 2nd output» del usuario, 28/12) que marcan el sonido 0,35 s en el futuro, y en el clip se oía tarde. Lo ya grabado no puede ser del futuro: se le quita lo que se adelanta
+                        if ((marcas & 4) == 0) { futuro = Math.Max(futuro, hora - Ahora100()); if (futuro > 1000000) hora -= futuro - 100000; }
                         if (tmp.Length < m * 2) tmp = new short[m * 2];
                         if ((marcas & 2) != 0) Array.Clear(tmp, 0, (int)m * 2); else Marshal.Copy(datos, tmp, 0, (int)m * 2);
                         Ok(cap.ReleaseBuffer(m));
-                        Escribir((marcas & 4) != 0 ? sig : ((long)qpc - q0) * Hz / 10000000, tmp, (int)m);
+                        Escribir((marcas & 4) != 0 ? sig : (hora - q0) * Hz / 10000000, tmp, (int)m);
                         Ok(cap.GetNextPacketSize(out n));
                     }
                     if (pid == 0 && App.Ahora - mira > 2000)
