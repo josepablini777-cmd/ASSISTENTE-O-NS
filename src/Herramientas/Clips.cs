@@ -39,7 +39,7 @@ namespace Exe
         public static string QueGraba => video?.Que.Nombre ?? "";
         public static string ConQue => video?.Con.Nombre ?? "";
         public static double Segundos => video?.Tengo ?? 0;
-        public static long Memoria => video == null ? 0 : video.Bytes + (App.Aj.ClipSeg + Margen) * GrabaSonido.Hz * 4L * (micro != null ? 2 : 1);
+        public static long Memoria => video == null ? 0 : video.Bytes + (App.Aj.ClipSeg + Margen) * GrabaSonido.Hz * 4L * (1 + (micro != null ? 1 : 0) + (amigos != null ? 2 : 0));
         public static GrabaSonido SonidoVivo => sonido;
         const int Margen = 12;
 
@@ -66,7 +66,7 @@ namespace Exe
         public static void Rehacer() { App.Aj.Guardar(); if (video != null && !Guardando) { Apagar(); fallos = 0; Seguro(Mirar); } }
         public static void CerrarTodo()
         {
-            BorrarSesion(sesion); sesion = null; reloj?.Stop(); PonerTecla(false); var v = video; video = null; sonido?.Parar(); micro?.Parar(); sonido = micro = null; v?.Parar();
+            BorrarSesion(sesion); sesion = null; reloj?.Stop(); PonerTecla(false); var v = video; video = null; sonido?.Parar(); micro?.Parar(); PararPistas(); sonido = micro = null; v?.Parar();
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
             Ventana = null;
         }
@@ -107,7 +107,7 @@ namespace Exe
                     if (fallos >= 3) { GrabaVideo.Olvidar(); Problema = "No consigo grabar " + o.Nombre + ". Prueba con SIEMPRE o con el juego en «ventana sin bordes»."; }
                     return;
                 }
-                if (video != null && o.Es(video.Que)) { if (fallos > 0 && App.Ahora - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; Oir(); return; }
+                if (video != null && o.Es(video.Que)) { if (fallos > 0 && App.Ahora - video.Empezo > 15000) fallos = 0; if (video.Tengo > 1 && fallos == 0) Problema = ""; Oir(); MirarAmigos(); return; }
                 if (preparando || Guardando || App.Ahora - noAntesDe < 0) return;
                 Empezar(o);
             }
@@ -125,7 +125,7 @@ namespace Exe
                 if (!App.Aj.ClipActivo) return;
                 Apagar(); var aj = App.Aj; int alto = aj.ClipCalidad == "720" ? 720 : aj.ClipCalidad == "1080" ? 1080 : 0;
                 video = new GrabaVideo(ff, f, o, alto, aj.ClipFps == 30 ? 30 : 60, aj.ClipSeg);
-                sonido = new GrabaSonido(true, video.Q0, aj.ClipSeg + Margen); if (aj.ClipMicro) micro = new GrabaSonido(false, video.Q0, aj.ClipSeg + Margen);
+                sonido = new GrabaSonido(true, video.Q0, aj.ClipSeg + Margen); if (aj.ClipMicro) micro = new GrabaSonido(false, video.Q0, aj.ClipSeg + Margen); mirarAmigos = App.Ahora; MirarAmigos();
             }
             catch (Exception ex) { App.Log("clips empezar", ex); Problema = "No he podido empezar a grabar: " + ex.Message; noAntesDe = App.Ahora + 30000; }
             finally { preparando = false; }
@@ -183,7 +183,7 @@ namespace Exe
         public static async Task<string> Guardar()
         {
             if (Guardando) return null;
-            var v = video; var so = sonido; var mi = micro;
+            var v = video; var so = sonido; var mi = micro; var am = amigos; var re = resto; var otras = new List<(string n, string wav)>();
             if (!App.Aj.ClipActivo) { Decir("Los clips están apagados", "Actívalos en el botón «Clips» del panel.", null, true); return null; }
             if (v == null || !v.Vivo || v.Tengo < 1) { Decir("No hay nada que guardar todavía", Problema != "" ? Problema : v != null ? "Acabo de empezar a grabar: espera un par de segundos." : "Solo grabo cuando estás en un juego. En «Clips» puedes poner SIEMPRE.", null, true); return null; }
             Guardando = true; Ventana?.Invalidate();
@@ -202,16 +202,17 @@ namespace Exe
                 {
                     var tr = v.Escribir(ts, hasta, cuanto) ?? throw new Exception("no había nada grabado.");
                     var a = new int[(int)((tr.b - tr.a) * GrabaSonido.Hz) * 2]; so?.Sumar(a, tr.a); mi?.Sumar(a, tr.a); Wav(wav, a);
-                    var (cod, err) = Unir(ts, wav, parte);
+                    foreach (var (n, s) in Pistas(so, mi, am, re, tr.a, a.Length)) { var w = Path.Combine(Tmp, id + "_" + otras.Count + ".wav"); otras.Add((n, w)); Wav(w, s); }
+                    var (cod, err) = otras.Count > 0 ? UnirPistas(ts, wav, otras, parte) : Unir(ts, wav, parte); if (cod != 0 && otras.Count > 0) { App.Log("clips pistas", new Exception(err)); otras.ForEach(x => File.Delete(x.wav)); otras.Clear(); (cod, err) = Unir(ts, wav, parte); }
                     if (cod != 0 || !File.Exists(parte)) throw new Exception("el motor de vídeos ha fallado. " + err);
                     if (File.Exists(sal)) sal = Path.Combine(Carpeta, nombre + " (2).mp4");
                     File.Move(parte, sal);
-                    Mini(sal);
+                    Mini(sal); if (otras.Count > 0) File.WriteAllLines(FichaPistas(sal), otras.Select(x => x.n));
                 });
                 var du = Medio.Info(sal).Dur; MomentoSuyo(sal, du); Luces.Reaccion(Color.FromArgb(0, 255, 0)); Hecho(sal, du); return sal;
             }
             catch (Exception ex) { App.Log("clips guardar", ex); Decir("No se ha guardado el clip", ex.Message, null, true); return null; }
-            finally { foreach (var f in new[] { ts, wav, parte }) try { if (f != null) File.Delete(f); } catch { } Guardando = false; Lista(); }
+            finally { foreach (var f in new[] { ts, wav, parte }.Concat(otras.Select(x => x.wav))) try { if (f != null) File.Delete(f); } catch { } Guardando = false; Lista(); }
         }
         static void Hecho(string sal, double dur)
         {
@@ -310,7 +311,7 @@ namespace Exe
         public static void Borrar(string clip)
         {
             foreach (var f in new[] { clip, DeDiscord(clip) }) if (File.Exists(f)) Papelera(f);
-            foreach (var f in new[] { MiniDe(clip), Path.ChangeExtension(MiniDe(clip), ".txt") }) try { File.Delete(f); } catch { }
+            foreach (var f in new[] { MiniDe(clip), Path.ChangeExtension(MiniDe(clip), ".txt"), FichaPistas(clip) }) try { File.Delete(f); } catch { }
             Estado(File.Exists(clip) ? "No he podido borrarlo: ¿está abierto en el editor?" : "Borrado (está en la papelera).", File.Exists(clip)); Lista();
         }
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Oper { public IntPtr H; public uint Func; public string De, A; public ushort Marcas; public bool Abortado; public IntPtr M; public string T; }

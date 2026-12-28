@@ -32,7 +32,7 @@ $dlls += @('Microsoft.Web.WebView2.Core', 'Microsoft.Web.WebView2.WinForms') | F
 $dlls += @('Foundation', 'Globalization', 'Graphics', 'Media', 'Storage') | ForEach-Object { "$env:SystemRoot\System32\WinMetadata\Windows.$_.winmd" }
 $fac = $(if (Test-Path "$refDir\Facades") { "$refDir\Facades" } else { $refDir }); $dlls += @('System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime') | ForEach-Object { "$fac\$_.dll" }
 $dlls += "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.WindowsRuntime.dll"
-$fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { (Resolve-Path $_).Path })
+$fuentes = @(Get-ChildItem "$R\src" -Recurse -Filter *.cs | ForEach-Object { $_.FullName }) + @($Extra | ForEach-Object { $_ -split "," } | ForEach-Object { (Resolve-Path $_).Path })
 if ($Version) { $vf = Join-Path $env:TEMP "exe_version_$PID.cs"; [IO.File]::WriteAllText($vf, "namespace Exe { public static class EstaVersion { public const string Num = `"$Version`"; } }"); $fuentes = @($fuentes | Where-Object { $_ -notlike "*\Nucleo\Version.cs" }) + $vf }   # solo pruebas: como si fuera otra versión
 $out = $(if ([IO.Path]::IsPathRooted($Salida)) { $Salida } else { Join-Path $R $Salida })
 [void](New-Item -ItemType Directory -Force (Split-Path $out))

@@ -35,21 +35,22 @@ namespace Exe
             f.MouseWheel += (s, e) => { Mueve(e.Delta > 0 ? -1 : 1); }; Indice.Listo += AlListo; Cuentas.LlegaCambio += AlListo; f.Disposed += (s, e) => { Indice.Listo -= AlListo; Cuentas.LlegaCambio -= AlListo; espera.Dispose(); if (Ventana == f) Ventana = null; }; Ventana = f;
         }
         static void AlListo() { if (Ventana != null && Ventana.Visible) { int q = elegida; Cambia(); elegida = Math.Min(q, Math.Max(0, lista.Count - 1)); } }
+        static bool Vacio => lista.Count == 0;
         static void Mueve(int n) { if (lista.Count == 0) return; elegida = (elegida + n + lista.Count) % lista.Count; Ventana.Invalidate(); }
         /// true = ya está
         public static bool Tecla(Keys k)
         {
-            switch (k) { case Keys.Escape: if (Caja.Text != "") Caja.Text = ""; else Esconder(); return true; case Keys.Down: case Keys.Tab: Mueve(1); return true; case Keys.Up: case Keys.Shift | Keys.Tab: Mueve(-1); return true; case Keys.Enter: Abrir(false); return true; case Keys.Control | Keys.Enter: Abrir(true); return true; } return false;
+            switch (k) { case Keys.Escape: if (Caja.Text != "") Caja.Text = ""; else Esconder(); return true; case Keys.Down: case Keys.Tab: Mueve(1); return true; case Keys.Up: case Keys.Shift | Keys.Tab: Mueve(-1); return true; case Keys.Enter: Abrir(false); return true; case Keys.Delete: if (Caja.Text != "" || elegida >= lista.Count) return false; { int q = elegida; Recientes.Quitar(lista[q].Clave); Cambia(); elegida = Math.Max(0, Math.Min(q, lista.Count - 1)); } return true; case Keys.Control | Keys.Enter: Abrir(true); return true; } return false;
         }
         static void Abrir(bool enseñar)
         {
-            if (espera.Enabled) { espera.Stop(); Cambia(); } if (elegida >= lista.Count) return; var c = lista[elegida]; Esconder();
+            if (espera.Enabled) { espera.Stop(); Cambia(); } if (elegida >= lista.Count) return; var c = lista[elegida]; var escrito = Caja.Text; Esconder(); Recientes.Apuntar(c, escrito);
             try { if (enseñar && c.Ruta != null) Listo.Enseñar(c.Ruta); else c.Hacer?.Invoke(); } catch (Exception ex) { App.Log("buscador: abrir " + c.Tipo, ex); Tarjeta.Poner(new Tarjeta.Datos { Titulo = "No se ha podido abrir", Texto = c.Nombre, Mal = true }); }
         }
         public static void Cambia()
         {
             try { lista = Listo.Todo(Caja.Text, MAX); } catch (Exception ex) { App.Log("buscador", ex); lista = new List<Cosa>(); } elegida = 0;
-            Ventana.ClientSize = new Size(G.Z(BW), G.Z(CAB + (Caja.Text.Trim() == "" ? 34 : lista.Count * FILA + 26))); Ventana.Invalidate();
+            Ventana.ClientSize = new Size(G.Z(BW), G.Z(CAB + (Vacio ? 34 : lista.Count * FILA + 26))); Ventana.Invalidate();
         }
         static readonly Dictionary<string, string> dibujo = new Dictionary<string, string> { ["cuenta"] = "\uE8EF", ["aviso"] = "\uE823", ["orden"] = "\uE945", ["skin"] = "\uE77B", ["juego"] = "\uE7FC", ["programa"] = "\uE71D", ["archivo"] = "\uE8A5", ["carpeta"] = "\uE8B7", ["web"] = "\uE774", ["boton"] = "\uE8FC" };
         static void Pinta(object o, PaintEventArgs e)
@@ -60,7 +61,7 @@ namespace Exe
                 using (var b = new SolidBrush(ac)) using (var f = G.FntP("Segoe MDL2 Assets", 15)) g.DrawString("\uE721", f, b, 14, 18);
                 using (var ft = G.FntP("Segoe UI", 11, FontStyle.Bold)) using (var fp = G.FntP("Segoe UI", 8.5)) using (var fi = G.FntP("Segoe MDL2 Assets", 13)) using (var gr = new SolidBrush(VentanaHerr.Gris)) using (var ba = new SolidBrush(ac)) using (var el = new SolidBrush(Tema.TC(60))) using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisPath, FormatFlags = StringFormatFlags.NoWrap }) using (var sn = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 {
-                    if (Caja.Text.Trim() == "") { g.DrawString("Prueba: 20% de 60  ·  10 km en millas  ·  " + (Lab.Todo ? "pizza en 12 min  ·  " : "yt gatos  ·  ") + "el nombre de un juego o de un archivo", fp, gr, 16, CAB + 6); }
+                    if (Vacio) { g.DrawString("Prueba: 20% de 60  ·  10 km en millas  ·  " + (Lab.Todo ? "pizza en 12 min  ·  " : "yt gatos  ·  ") + "el nombre de un juego o de un archivo", fp, gr, 16, CAB + 6); }
                     else
                     {
                         float y = CAB; for (int i = 0; i < lista.Count; i++)
@@ -69,7 +70,7 @@ namespace Exe
                             if (c.Color != null) { using (var b = new SolidBrush(c.Color.Value)) g.FillRectangle(b, 18, y + 11, 22, 22); g.DrawRectangle(Pens.White, 18, y + 11, 22, 22); } else g.DrawString(dibujo.TryGetValue(c.Tipo, out var d) ? d : "\uE945", fi, ba, 17, y + 12);
                             g.DrawString(c.Nombre, ft, Brushes.White, new RectangleF(52, y + 4, BW - 70, 21), sn); g.DrawString(c.Que, fp, gr, new RectangleF(53, y + 24, BW - 71, 17), c.Ruta != null ? sf : sn); y += FILA;
                         }
-                        g.DrawString("↑ ↓ elegir   ·   Intro abrir" + (elegida < lista.Count && lista[elegida].Ruta != null ? "   ·   Ctrl+Intro ver en su carpeta" : "") + (Indice.Mirando ? "   ·   mirando tus archivos…" : ""), fp, gr, 16, y + 5);
+                        g.DrawString("↑ ↓ elegir   ·   Intro abrir" + (elegida < lista.Count && lista[elegida].Ruta != null ? "   ·   Ctrl+Intro ver en su carpeta" : "") + (Caja.Text.Trim() == "" ? "   ·   Supr quitar de aquí" : "") + (Indice.Mirando ? "   ·   mirando tus archivos…" : ""), fp, gr, 16, y + 5);
                     }
                     using (var pe = new Pen(ac, 2)) g.DrawRectangle(pe, 1, 1, BW - 2, H - 2); using (var pe = new Pen(Tema.TC(80), 1)) g.DrawLine(pe, 12, CAB - 4, BW - 12, CAB - 4);
                 }

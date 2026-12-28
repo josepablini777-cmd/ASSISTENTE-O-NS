@@ -31,6 +31,7 @@ namespace Exe
             var aj = App.Aj; int y = YO, x;
             void Fila(params (string t, int w, Func<bool> si, Action pon, string ayuda)[] l)
             {
+                if (!Lab.Todo) l = l.Where(q => q.t != "AMIGOS APARTE").ToArray();
                 x = 130;
                 foreach (var (t, w, si, pon, ayuda) in l)
                 {
@@ -45,7 +46,8 @@ namespace Exe
             Fila(new[] { ("720", "720p"), ("1080", "1080p"), ("original", "ORIGINAL") }.Select(q => (q.Item2, 90, (Func<bool>)(() => App.Aj.ClipCalidad == q.Item1), (Action)(() => App.Aj.ClipCalidad = q.Item1), (string)null))
                 .Concat(new[] { 30, 60 }.Select(q => (q + " FPS", 80, (Func<bool>)(() => App.Aj.ClipFps == q), (Action)(() => App.Aj.ClipFps = q), (string)null))).ToArray());
             Fila(("TAMBIÉN MI MICRO", 170, () => App.Aj.ClipMicro, () => App.Aj.ClipMicro = !App.Aj.ClipMicro, "Mete tu voz en el clip, con el micro que tengas puesto en Windows."),
-                 ("ABRIR EN EL EDITOR", 180, () => App.Aj.ClipAbrir, () => App.Aj.ClipAbrir = !App.Aj.ClipAbrir, "Al guardar un clip se abre en el editor. Si estás jugando, espera a que cierres el juego."));
+                 ("ABRIR EN EL EDITOR", 180, () => App.Aj.ClipAbrir, () => App.Aj.ClipAbrir = !App.Aj.ClipAbrir, "Al guardar un clip se abre en el editor. Si estás jugando, espera a que cierres el juego."),
+                 ("AMIGOS APARTE", 128, () => App.Aj.ClipPistas, () => App.Aj.ClipPistas = !App.Aj.ClipPistas, "El clip suena igual, pero luego puedes bajar o quitar a tus amigos: botón SONIDO de cada clip. Con Discord o TeamSpeak abiertos."));
             // el resumen de la partida (ClipsResumen.cs): no hace falta empezar a grabar de nuevo
             void Res(string t, int px, int w, Func<bool> si, Action pon, string ayuda) { var b = HBoton.Nuevo(t, px, y, w, 30, () => { pon(); App.Aj.Guardar(); Refrescar(); }, 8.5); marcas.Add((b, si)); f.Controls.Add(b); var tip = new ToolTip(); tip.SetToolTip(b, ayuda); f.Disposed += (s, e) => tip.Dispose(); }
             Res("AL ACABAR DE JUGAR", 130, 170, () => App.Aj.ClipResumen, () => App.Aj.ClipResumen = !App.Aj.ClipResumen, "Mientras juegas guardo los mejores momentos (gritos, tiros, subidones) y, al cerrar el juego, te monto un vídeo.");
@@ -92,7 +94,7 @@ namespace Exe
                 var aj = App.Aj; string a, b; Brush c = cl;
                 if (!aj.ClipActivo) { a = "Apagado"; b = "Actívalo y, mientras juegas, recuerdo siempre lo último. Pulsas la tecla y se guarda."; }
                 else if (Problema != "") { a = "Hay un problema"; b = Problema; c = ro; }
-                else if (Grabando) { a = "● Recordando: " + QueGraba; b = $"Los últimos {Math.Min(aj.ClipSeg, (int)Segundos)} s, en la memoria ({Memoria >> 20} MB). Comprime: {ConQue}."; c = ve; }
+                else if (Grabando) { a = "● Recordando: " + QueGraba; b = $"Los últimos {Math.Min(aj.ClipSeg, (int)Segundos)} s, en la memoria ({Memoria >> 20} MB). Comprime: {ConQue}." + (AmigosAparte ? " Tus amigos van aparte." : ""); c = ve; }
                 else if (preparando || video != null) { a = "Preparándome…"; b = "Un par de segundos."; }
                 else { a = "Esperando a que juegues"; b = "Abre un juego. Si no lo reconozco, ponlo a pantalla completa o elige SIEMPRE."; }
                 if (aj.ClipActivo && aj.ClipResumen && Problema == "") { if (aj.ClipSiempre) b += " El resumen solo va con SOLO JUGANDO."; else if (Grabando) b += $" Momentos buenos: {Momentos}."; }
@@ -119,7 +121,8 @@ namespace Exe
                 var r = c.FullName; var mini = MiniDe(r); double d = 0;
                 try { d = double.Parse(File.ReadAllText(Path.ChangeExtension(mini, ".txt")), CultureInfo.InvariantCulture); } catch { sin.Add(r); }
                 var pb = new PictureBox { Location = new Point(4, y), Size = new Size(120, 68), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Black, Image = Tarjeta.Leer(mini), Cursor = Cursors.Hand }; pb.Click += (s, e) => { if (!Prueba) Process.Start(new ProcessStartInfo(r) { UseShellExecute = true }); };
-                lista.Controls.Add(pb); lista.Controls.Add(VentanaHerr.Texto(Path.GetFileNameWithoutExtension(r), 134, y, 440, 18, 9.5, Color.White, FontStyle.Bold));
+                lista.Controls.Add(pb); lista.Controls.Add(VentanaHerr.Texto(Path.GetFileNameWithoutExtension(r), 134, y, PistasDe(r).Length > 1 ? 300 : 440, 18, 9.5, Color.White, FontStyle.Bold));
+                if (PistasDe(r).Length > 1) { Button bs = null; bs = HBoton.Nuevo("SONIDO", 440, y + 4, 110, 28, () => MenuSonido(r, bs), 8.5); lista.Controls.Add(bs); }
                 lista.Controls.Add(VentanaHerr.Texto((d > 0 ? Util.Reloj(Math.Round(d)) + "  ·  " : "") + Util.Tam(c.Length) + "  ·  " + c.LastWriteTime.ToString("d MMM, HH:mm", new CultureInfo("es-ES")), 134, y + 18, 440, 16, 8.5, Gris));
                 lista.Controls.Add(HBoton.Nuevo("EDITAR", 134, y + 38, 100, 28, () => Editar(r), 8.5));
                 lista.Controls.Add(HBoton.Nuevo("COPIAR PARA DISCORD", 242, y + 38, 190, 28, () => ParaDiscord(r), 8.5));

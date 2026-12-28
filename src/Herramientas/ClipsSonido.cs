@@ -28,6 +28,15 @@ namespace Exe
             this.altavoces = altavoces; this.q0 = q0; largo = segundos * Hz; anillo = new short[largo * 2];
             hilo = new Thread(Bucle) { IsBackground = true, Name = "clips sonido", Priority = ThreadPriority.AboveNormal }; hilo.Start();
         }
+        /// solo lo que suena en un programa y sus hijos (o todo menos él): ClipsPistas.cs
+        public GrabaSonido(int pid, bool menosEl, long q0, int segundos)
+        {
+            altavoces = true; this.pid = pid; this.menosEl = menosEl; this.q0 = q0; largo = segundos * Hz; anillo = new short[largo * 2];
+            hilo = new Thread(Bucle) { IsBackground = true, Name = "clips programa", Priority = ThreadPriority.AboveNormal }; hilo.Start();
+        }
+        readonly int pid; readonly bool menosEl;
+        /// cuándo llegó lo primero (segundos desde la hora base)
+        public double Primera { get; private set; } = double.MaxValue;
         public void Parar() { fin = true; }
 
         void Bucle()
@@ -43,11 +52,11 @@ namespace Exe
 
         void Escuchar()
         {
-            var enu = (IMMDeviceEnumerator)new MMDeviceEnumerator(); IMMDevice dev = null; object oCli = null, oCap = null;
+            var enu = (IMMDeviceEnumerator)new MMDeviceEnumerator(); IMMDevice dev = null; object oCli = null, oCap = null; string id = null; Guid iid;
             try
             {
-                Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out dev)); Ok(dev.GetId(out var id));
-                var iid = typeof(IAudioClient).GUID; Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); var cli = (IAudioClient)oCli;
+                if (pid != 0) oCli = SonidoDe.Abrir(pid, menosEl); else { Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out dev)); Ok(dev.GetId(out id)); iid = typeof(IAudioClient).GUID; Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); }
+                var cli = (IAudioClient)oCli;
                 var f = new Formato { Tag = 1, Canales = 2, Hz = Hz, BytesSeg = Hz * 4, Bloque = 4, Bits = 16 };
                 const uint LOOPBACK = 0x00020000, CONVERTIR = 0x80000000, BUENO = 0x08000000;
                 Ok(cli.Initialize(0, CONVERTIR | BUENO | (altavoces ? LOOPBACK : 0), 5000000, 0, ref f, IntPtr.Zero));
@@ -65,7 +74,7 @@ namespace Exe
                         Escribir((marcas & 4) != 0 ? sig : ((long)qpc - q0) * Hz / 10000000, tmp, (int)m);
                         Ok(cap.GetNextPacketSize(out n));
                     }
-                    if (App.Ahora - mira > 2000)
+                    if (pid == 0 && App.Ahora - mira > 2000)
                     {
                         mira = App.Ahora; Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out var d2));
                         try { Ok(d2.GetId(out var id2)); if (id2 != id) return; } finally { Marshal.ReleaseComObject(d2); }   // otros cascos: se engancha a ellos
@@ -82,7 +91,7 @@ namespace Exe
             lock (anillo)
             {
                 if (Recibidas > 0 && Math.Abs(pos - sig) < Hz / 25) pos = sig;   // seguido (menos de 40 ms de baile no es un hueco)
-                int de = 0;
+                if (Recibidas == 0) Primera = pos / (double)Hz; int de = 0;
                 if (pos < sig) { de = (int)Math.Min(n, sig - pos); pos += de; }
                 if (pos > sig) Hueco(sig, pos);
                 for (int i = de; i < n; i++, pos++) { int k = (int)(pos % largo) * 2; anillo[k] = d[i * 2]; anillo[k + 1] = d[i * 2 + 1]; }

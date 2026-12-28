@@ -45,7 +45,7 @@ namespace Exe
         public bool SentadoAsoma = true;   // si una ventana ocupa su sitio, asoma la cabeza (si no, se esconde del todo)
         public bool SentadoHuye = false;   // asomado, se esconde si acercas el ratón (de serie no: no se podría coger)
         // clips (¡clipéalo!): apagado de serie; ClipSiempre = toda la pantalla, y no solo el juego; ClipCalidad = 720 / 1080 / original
-        public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G"; public bool ClipResumen = false; public bool ClipVertical = true; public string ClipMusica = "";   // ClipMusica: "" = la de c00lgui, "no" = sin música, o un archivo
+        public bool ClipActivo = false; public bool ClipSiempre = false; public int ClipSeg = 30; public string ClipCalidad = "1080"; public int ClipFps = 60; public bool ClipMicro = false; public bool ClipPistas = true; public bool ClipAbrir = true; public string ClipTecla = "Ctrl+Alt+G"; public bool ClipResumen = false; public bool ClipVertical = true; public string ClipMusica = "";   // ClipMusica: "" = la de c00lgui, "no" = sin música, o un archivo
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
         public string RulNo = "";          // ¿a qué juego?: los que no quiere que salgan, separados por |

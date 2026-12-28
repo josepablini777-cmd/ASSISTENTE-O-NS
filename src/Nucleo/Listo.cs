@@ -13,10 +13,14 @@ using System.Windows.Forms;
 namespace Exe
 {
     /// Tipo: el dibujito (cuenta, aviso, orden, skin, juego, programa, archivo, carpeta, web, boton, color)
-    public class Cosa { public string Nombre = "", Que = "", Tipo = "orden", Ruta; public Action Hacer; public Color? Color; }
+    public class Cosa { public string Nombre = "", Que = "", Tipo = "orden", Ruta, Clave; public Action Hacer; public Color? Color; }
 
     public static class Listo
     {
+        public static Cosa DeBoton(BotonDef b) => new Cosa { Tipo = "boton", Clave = "boton:" + b.Nombre, Nombre = b.Nombre, Que = Temas.Que(b), Hacer = () => { Usos.Contar(b); if (b.Abrir.StartsWith("c00lgui:")) Herramientas.Abrir(b.Abrir.Substring(8), null); else App.Panel?.Lanzar(b); } };
+        public static Cosa DeSkin(string n) => new Cosa { Tipo = "skin", Clave = "skin:" + n, Nombre = n, Que = n == App.Panel?.SkinNombre ? "es la que llevas puesta" : "ponerse esta skin", Hacer = () => App.Panel?.SkinDesdeBandeja(n) };
+        public static Cosa DeArchivo(string ruta, string nombre, bool carpeta) => new Cosa { Tipo = carpeta ? "carpeta" : "archivo", Clave = "archivo:" + ruta, Nombre = nombre, Que = Path.GetDirectoryName(ruta), Ruta = ruta, Hacer = () => { if (carpeta || !Peligro(ruta)) Abrir(ruta, null); else Enseñar(ruta); } };
+
         /// las pruebas ponen aquí uno que solo apunta
         public static Action<string, string> Abrir = (que, args) => { using (Process.Start(new ProcessStartInfo(que, args ?? "") { UseShellExecute = true })) { } };
         public static string Copiado = "";
@@ -77,14 +81,14 @@ namespace Exe
         static IEnumerable<Cosa> Skins(string t)
         {
             var q = Temas.Llano(t); q = Regex.Replace(q, @"^(skin|pon a|cambia a|pon)\s+", ""); if (q.Length < 3) yield break;
-            foreach (var n in App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && Temas.Llano(n).Split(' ', '-').Concat(new[] { Temas.Llano(n) }).Any(p => p.StartsWith(q))).Take(3)) { var nn = n; yield return new Cosa { Tipo = "skin", Nombre = n, Que = n == App.Panel?.SkinNombre ? "es la que llevas puesta" : "ponerse esta skin", Hacer = () => App.Panel?.SkinDesdeBandeja(nn) }; }
+            foreach (var n in App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && Temas.Llano(n).Split(' ', '-').Concat(new[] { Temas.Llano(n) }).Any(p => p.StartsWith(q))).Take(3)) yield return DeSkin(n);
         }
         static IEnumerable<Cosa> DelPc(string t, int programas, int archivos)
         {
             var q = Temas.Llano(t); q = Regex.Replace(q, @"^(abre|abrir|juega a|jugar a|jugar)\s+", "").Trim(); if (q.Length < 2) yield break; var ps = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); var js = new HashSet<string>();
-            foreach (var j in Indice.Juegos.Select(j => (j, n: Indice.Nota(Temas.Llano(j.Nombre), ps))).Where(x => x.n < 2).OrderBy(x => x.n).Take(3)) { var jj = j.j; js.Add(Temas.Llano(jj.Nombre)); yield return new Cosa { Tipo = "juego", Nombre = jj.Nombre, Que = "jugar" + (jj.De != "" ? " (" + jj.De + ")" : ""), Hacer = () => Abrir(jj.Jugar, null) }; }
-            foreach (var p in Indice.BuscarProgramas(q, programas)) { if (js.Contains(p.Llano)) continue; var pp = p; yield return new Cosa { Tipo = "programa", Nombre = p.Nombre, Que = "abrir el programa", Hacer = () => Abrir("explorer.exe", "shell:AppsFolder\\" + pp.Id) }; }
-            foreach (var a in Indice.BuscarArchivos(q, archivos)) { var aa = a; yield return new Cosa { Tipo = a.Carpeta ? "carpeta" : "archivo", Nombre = a.Nombre, Que = Path.GetDirectoryName(a.Ruta), Ruta = a.Ruta, Hacer = () => { if (aa.Carpeta || !Peligro(aa.Ruta)) Abrir(aa.Ruta, null); else Enseñar(aa.Ruta); } }; }
+            foreach (var j in Indice.Juegos.Select(j => (j, n: Indice.Nota(Temas.Llano(j.Nombre), ps))).Where(x => x.n < 2).OrderBy(x => x.n).Take(3)) { var jj = j.j; js.Add(Temas.Llano(jj.Nombre)); yield return new Cosa { Tipo = "juego", Clave = "juego:" + jj.Jugar, Nombre = jj.Nombre, Que = "jugar" + (jj.De != "" ? " (" + jj.De + ")" : ""), Hacer = () => Abrir(jj.Jugar, null) }; }
+            foreach (var p in Indice.BuscarProgramas(q, programas)) { if (js.Contains(p.Llano)) continue; var pp = p; yield return new Cosa { Tipo = "programa", Clave = "programa:" + pp.Id, Nombre = p.Nombre, Que = "abrir el programa", Hacer = () => Abrir("explorer.exe", "shell:AppsFolder\\" + pp.Id) }; }
+            foreach (var a in Indice.BuscarArchivos(q, archivos)) yield return DeArchivo(a.Ruta, a.Nombre, a.Carpeta);
         }
         /// un programa suelto en Descargas no se abre por escribir dos letras: se enseña en su carpeta
         static bool Peligro(string r) => Regex.IsMatch(r, @"\.(exe|msi|bat|cmd|ps1|vbs|js|scr|com|reg|hta|jar|lnk|url)$", RegexOptions.IgnoreCase);
@@ -93,8 +97,8 @@ namespace Exe
         /// para la ventana Buscador: todo junto
         public static List<Cosa> Todo(string t, int max)
         {
-            t = (t ?? "").Trim(); if (t == "") return new List<Cosa>(); var l = Pensar(t); bool claro = l.Count > 0;
-            l.AddRange(Temas.Buscar(App.Botones, t).Take(claro ? 2 : 3).Select(b => new Cosa { Tipo = "boton", Nombre = b.Nombre, Que = Temas.Que(b), Hacer = () => { Usos.Contar(b); if (b.Abrir.StartsWith("c00lgui:")) Herramientas.Abrir(b.Abrir.Substring(8), null); else App.Panel?.Lanzar(b); } }));
+            t = (t ?? "").Trim(); if (t == "") return Lab.Todo ? Recientes.Ultimas(6) : new List<Cosa>(); var l = Pensar(t); bool claro = l.Count > 0; if (Lab.Todo && !claro && Recientes.Aprendido(t) is Cosa ya) l.Add(ya);
+            l.AddRange(Temas.Buscar(App.Botones, t).Take(claro ? 2 : 3).Select(DeBoton)); if (Lab.Todo && !claro) l.AddRange(Sinonimos.Buscar(t).Take(2).Select(Sinonimos.DeClave).Where(c => c != null));
             l.AddRange(Skins(t)); l.AddRange(DelPc(t, 4, max)); var vistos = new HashSet<string>(); l = l.Where(c => vistos.Add((c.Tipo == "programa" || c.Tipo == "boton" || c.Tipo == "juego" ? "app" : c.Tipo) + "|" + Temas.Llano(c.Nombre) + "|" + c.Ruta)).Take(max - 1).ToList(); if (!l.Any(c => c.Tipo == "web")) l.Add(Web(t)); return l;
         }
         /// para el buscador del panel: lo que se añade a los botones que ya salen (caben 12)

@@ -1,6 +1,6 @@
 # noche.sh <carpeta nueva> : las herramientas del 27/12/2026, a la vez y en carpetas aisladas. PARTES="fps ..." (cada parte, la clave de la herramienta)
 cd "$(dirname "$0")/.."; R=$PWD; D=$1; [ -z "$D" ] && { echo "falta la carpeta"; exit 1; }
-if [ -z "$SINC" ]; then powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas/bin/PruebaNoche.exe -Extra pruebas/PruebaNoche.cs -Main Exe.Pruebas.PruebaNoche | grep -E " error |FALLO" && exit 1; fi
+if [ -z "$SINC" ]; then powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas/bin/PruebaNoche.exe -Extra pruebas/PruebaNoche.cs,pruebas/PruebaNoche2.cs -Main Exe.Pruebas.PruebaNoche | grep -E " error |FALLO" && exit 1; fi
 for x in ${PARTES:-fps}; do (
   d="$D/$x"; mkdir -p "$d/tmp"; [ -n "$MOTORES" ] && mkdir -p "$d/tmp/lab" && cp -r "$MOTORES/." "$d/tmp/lab/"; cp pruebas/bin/PruebaNoche.exe *.dll icono.ico archivadas.txt "$d/"
   for c in skins datos dialogos lore editor traductor oficina; do cmd //c mklink //J "$(cygpath -w "$d/$c")" "$(cygpath -w "$R/$c")" > /dev/null; done
