@@ -26,7 +26,7 @@ async function modelo(par) {
 }
 async function traducir(de, textos) {
   await arrancar();
-  const l = de === 'en' ? [await modelo('enes')] : [await modelo(de + 'en'), await modelo('enes')];
+  const l = de === '>en' ? [await modelo('esen')] : de[0] === '>' ? [await modelo('esen'), await modelo('en' + de.slice(1))] : de === 'en' ? [await modelo('enes')] : [await modelo(de + 'en'), await modelo('enes')];
   const ms = new motor.VectorString(), op = new motor.VectorResponseOptions(); let r;
   try {
     for (const t of textos) { ms.push_back(t); op.push_back({ qualityScores: false, alignment: false, html: false }); }

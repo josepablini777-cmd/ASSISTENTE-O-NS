@@ -21,16 +21,18 @@ namespace Exe
     /// corta el sonido (16 kHz mono) en frases: empieza al oír algo y acaba en la pausa
     public class Corta
     {
-        const int C = 320; readonly Action<float[]> frase; readonly List<float> b = new List<float>(); readonly Queue<float> antes = new Queue<float>(); readonly float[] q = new float[C]; int n; double piso = 0.003; int voz, calla, total; bool dentro; readonly List<double> niv = new List<double>(); public double Nivel { get; private set; }
-        public Corta(Action<float[]> f) => frase = f;
+        const int C = 320; readonly Action<float[]> frase; readonly List<float> b = new List<float>(); readonly Queue<float> antes = new Queue<float>(); readonly float[] q = new float[C]; int n; double piso = 0.003; int voz, calla, total; bool dentro; readonly int pausa, tope; public bool Dentro => dentro; readonly List<double> niv = new List<double>(); public double Nivel { get; private set; }
+        public Corta(Action<float[]> f, int pausa = 25, int tope = 8) { frase = f; this.pausa = pausa; this.tope = tope; }   // pausa = cuántas veces 20 ms callado; tope = segundos
+        /// lo que lleve a medias, ya
+        public void Acaba() { if (dentro) Echa(b.Count); dentro = false; }
         public void Mete(float[] x, int k) { for (int i = 0; i < k; i++) { q[n++] = x[i]; if (n == C) { n = 0; Cuadro(); } } }
         void Cuadro()
         {
             double s = 0; foreach (var v in q) s += v * v; s = Math.Sqrt(s / C); Nivel = Math.Max(s, Nivel * 0.8); piso = s < piso ? Math.Max(0.0004, piso * 0.7 + s * 0.3) : piso * 1.004; bool suena = s > Math.Min(0.03, Math.Max(0.004, piso * 3));
             if (!dentro) { foreach (var v in q) antes.Enqueue(v); while (antes.Count > 16000 * 3 / 10) antes.Dequeue(); voz = suena ? voz + 1 : Math.Max(0, voz - 1); if (voz >= 3) { dentro = true; b.Clear(); b.AddRange(antes); antes.Clear(); niv.Clear(); total = voz; voz = calla = 0; } return; }
             b.AddRange(q); niv.Add(s); if (suena) { calla = 0; total++; } else calla++;
-            if (calla >= 25) { Echa(b.Count - (calla - 8) * C); dentro = false; return; }
-            if (b.Count < 16000 * 8) return; int m = niv.Count - 1; for (int i = niv.Count - 1; i > niv.Count - 125 && i > 0; i--) if (niv[i] < niv[m]) m = i;   // muy larga: se corta en el momento más flojo de los últimos 2,5 s
+            if (calla >= pausa) { Echa(b.Count - (calla - 8) * C); dentro = false; return; }
+            if (b.Count < 16000 * tope) return; int m = niv.Count - 1; for (int i = niv.Count - 1; i > niv.Count - 125 && i > 0; i--) if (niv[i] < niv[m]) m = i;   // muy larga: se corta en el momento más flojo de los últimos 2,5 s
             int de = b.Count - (niv.Count - m) * C; var resto = b.GetRange(de, b.Count - de); var rn = niv.GetRange(m, niv.Count - m); Echa(de); b.Clear(); b.AddRange(resto); niv.Clear(); niv.AddRange(rn); total = 10;
         }
         void Echa(int k) { if (total >= 12 && k > 4800) frase(b.GetRange(0, Math.Min(k, b.Count)).ToArray()); total = 0; }
@@ -39,13 +41,13 @@ namespace Exe
     /// la IA que escucha, siempre cargada. Oir(frase) contesta por Dicho(número, texto, idioma), en otro hilo
     public class OidoVivo
     {
-        const int T = 160000; Process p; int va; readonly object ll = new object(); public event Action<int, string, string> Dicho; public string Mal = ""; volatile bool fin; public bool Vivo => p != null && !fin && !p.HasExited;
+        public int Dura = 10; public string Idioma = "auto"; public double Hasta { get; private set; }   /* en qué segundo de su trozo acaba lo último que ha dicho */ int T => Dura * 16000; Process p; int va; readonly object ll = new object(); public event Action<int, string, string> Dicho; public string Mal = ""; volatile bool fin; public bool Vivo => p != null && !fin && !p.HasExited;
         public void Abrir(string ff, string modelo)
         {
-            var i = new ProcessStartInfo(ff, Util.Args(new List<string> { "-y", "-hide_banner", "-loglevel", "error", "-f", "s16le", "-ar", "16000", "-ac", "1", "-i", "pipe:0", "-af", $"asetnsamples=n=1600,whisper=model={modelo}:language=auto:queue=10:format=json:destination=pipe\\\\:1", "-f", "null", "-" })) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Subs.Dir, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
+            var i = new ProcessStartInfo(ff, Util.Args(new List<string> { "-y", "-hide_banner", "-loglevel", "error", "-f", "s16le", "-ar", "16000", "-ac", "1", "-i", "pipe:0", "-af", $"asetnsamples=n=1600,whisper=model={modelo}:language={Idioma}:queue={Dura}:format=json:destination=pipe\\\\:1", "-f", "null", "-" })) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Subs.Dir, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
             p = Process.Start(i); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } p.ErrorDataReceived += (s, e) => { if (e.Data != null) Mal = e.Data; }; p.OutputDataReceived += (s, e) => { if (e.Data != null) try { Lee(e.Data); } catch (Exception ex) { App.Log("subtítulos en directo", ex); } }; p.BeginErrorReadLine(); p.BeginOutputReadLine(); Manda(new byte[16000]);
         }
-        void Lee(string l) { if (Subs.Linea(l, out var s, out _, out var t, out var i)) Dicho?.Invoke((int)(s / 10000), Regex.Replace(t.Replace("\"", ""), @"\s+", " ").Trim(), i); }
+        void Lee(string l) { if (Subs.Linea(l, out var s, out var fi, out var t, out var i)) { Hasta = fi / 1000 - (int)(s / (Dura * 1000)) * Dura; Dicho?.Invoke((int)(s / (Dura * 1000)), Regex.Replace(t.Replace("\"", ""), @"\s+", " ").Trim(), i); } }
         /// devuelve el número de la frase
         public int Oir(float[] x)
         {

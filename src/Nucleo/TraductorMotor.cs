@@ -65,10 +65,27 @@ namespace Exe
             new Pieza("zhen.lex", 9220016, "cdcad3592dc2bc4676c34c4d37203f7649ee989195cf083cbb60f1ea011f976b", "translations-models/645c720c-6920-470d-9bb7-3f9a6b0a9cae.bin"),
             new Pieza("zhen.model", 59504955, "3535442962ec8f4a553cc19b206befcac689ee9cddaea44fa91e21527fc30ac2", "translations-models/052699bf-6f88-4c74-bb14-e49a943b4f59.bin"),
             new Pieza("zhen.vocab", 1359697, "dff594318ab7d8b7b60b844ab98ebe6b932ae8045fab15235404c787715965b3", "translations-models/88a4925d-ff4a-4c76-8813-95e2ac600b14.spm"),
+            // del español a otros (Dictar.cs)
+            new Pieza("esen.lex", 4636248, "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa", "translations-models/a55a9cf2-8a8c-4942-a528-91e93d081746.bin"),
+            new Pieza("esen.model", 31561787, "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033", "translations-models/d7256ea9-7731-4f15-866c-62998eef93b9.bin"),
+            new Pieza("esen.vocab", 816054, "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad", "translations-models/8695cc3d-7897-4c29-808b-bc983a93d1cd.spm"),
+            new Pieza("enfr.lex", 4372936, "2585ed98d3af0bc949865aedeb390493d591f56870814376e73e4144c41ed059", "translations-models/293d1823-ff05-48c9-837b-cff8fd33f197.bin"),
+            new Pieza("enfr.model", 31561787, "6322e296d4fecfe395a8d5723da4ec37ecbe6d7613bb1dfcf4b28e2a47498b68", "translations-models/e0d7f3ee-163a-4b0a-8e44-8b208b39477d.bin"),
+            new Pieza("enfr.vocab", 814404, "783abf3abe075afdf8d85d233994bef2c3a064e935ab1bed946820aff6ac002a", "translations-models/c7c1bcf3-71f6-425a-a6ed-403bd9a0a759.spm"),
+            new Pieza("ende.lex", 4347672, "7ed39f1cffbd68a27ddf05bbfe068de2060f1d7e69f1a20e27ae923551dd7393", "translations-models/bc072b1a-7749-43f7-9fe0-34a6dff10c4a.bin"),
+            new Pieza("ende.model", 31561787, "8df29d9494d19f47fd5d97c6a73474c6f657e9f81c1a607c431d02befdf3810f", "translations-models/23db71e7-b6d9-45eb-a47d-0290d7d8ef63.bin"),
+            new Pieza("ende.vocab", 810073, "69f730becafa48e3bb2c244eab66456877c08959a02f2bd5519b5a3088b62f9c", "translations-models/261225ea-5a52-455b-981c-7d09c6e6da3c.spm"),
+            new Pieza("enit.lex", 4133192, "8b21914804625b2777dae7fdb636eb78f02a3eb8b7bceaa50f29ac740961da93", "translations-models/3730ff60-2291-4c87-888d-2dc4593b20db.bin"),
+            new Pieza("enit.model", 31561787, "248f47568788ecc351da7e5e07064d4153b4f71e011364ae2c931ffeec4d1cc2", "translations-models/29ae0d70-5e37-49e8-8da6-3e2c58da61d1.bin"),
+            new Pieza("enit.vocab", 812724, "3ef0211d4ae6db21440892f180f2019fe2bfc110a330ffa9d2eca9665e4f2bc5", "translations-models/d9d5ffa9-b919-4491-9ab6-3dec34459768.spm"),
+            new Pieza("enpt.lex", 3970340, "ccb4c31c9e1899d77a200e71a86958e6ef6c8649627d0bbf3f873b57d9f236bd", "translations-models/c4192576-e76a-4edc-9346-1f90af10f6ae.bin"),
+            new Pieza("enpt.model", 31561787, "07892fd2544ee79dcb643615d8f2debb9793fae16842e87c328e27a3dd26a770", "translations-models/357d1004-e004-4f93-bbb5-b6b90641e9b4.bin"),
+            new Pieza("enpt.vocab", 816726, "d9f46182823d5bbc84201252b2dfcac28f63e561f0ec827ed858f241864c9def", "translations-models/e5688e52-a5c1-458b-9dbb-459fdcec0b7d.spm"),
         };
         public static string Dir => Environment.GetEnvironmentVariable("EXE_TRA_DIR") is string d && d != "" ? d : Path.Combine(Motor.Dir, "traductor");
         static bool Hay(Pieza p) { try { var f = new FileInfo(Path.Combine(Dir, p.A)); return f.Exists && f.Length == p.Tam; } catch { return false; } }
-        static IEnumerable<Pieza> Las(string id) => piezas.Where(p => p.A == "motor.wasm" || p.A.StartsWith("enes.") || id != "en" && p.A.StartsWith(id + "en."));
+        /// «>fr» = del español al francés, pasando por el inglés
+        static IEnumerable<Pieza> Las(string id) => id[0] == '>' ? piezas.Where(p => p.A == "motor.wasm" || p.A.StartsWith("esen.") || id != ">en" && p.A.StartsWith("en" + id.Substring(1) + ".")) : piezas.Where(p => p.A == "motor.wasm" || p.A.StartsWith("enes.") || id != "en" && p.A.StartsWith(id + "en."));
         public static bool Lista(string id) => Las(id).All(Hay);
         public static bool HayAlgo => Directory.Exists(Dir);
         static long Falta(string id) => Las(id).Where(p => !Hay(p)).Sum(p => p.Tam);
@@ -128,7 +145,7 @@ namespace Exe
         static readonly Dictionary<string, string> chuleta = "new game=Nueva partida;continue=Continuar;load game=Cargar partida;load=Cargar;save game=Guardar partida;save=Guardar;save & quit=Guardar y salir;save and quit=Guardar y salir;quit to desktop=Salir al escritorio;exit to desktop=Salir al escritorio;quit to main menu=Salir al menú principal;return to main menu=Volver al menú principal;main menu=Menú principal;quit game=Salir del juego;exit game=Salir del juego;quit=Salir;exit=Salir;options=Opciones;settings=Ajustes;controls=Controles;graphics=Gráficos;audio=Sonido;sound=Sonido;video=Vídeo;gameplay=Juego;display=Pantalla;language=Idioma;subtitles=Subtítulos;resume=Seguir;resume game=Seguir jugando;restart=Reiniciar;retry=Reintentar;back=Atrás;apply=Aplicar;accept=Aceptar;cancel=Cancelar;play=Jugar;start=Empezar;start game=Empezar a jugar;press any key=Pulsa cualquier tecla;press start=Pulsa Start;press any button=Pulsa cualquier botón;multiplayer=Multijugador;singleplayer=Un jugador;single player=Un jugador;credits=Créditos;extras=Extras;achievements=Logros;inventory=Inventario;equipment=Equipo;skills=Habilidades;quests=Misiones;quest log=Diario de misiones;map=Mapa;journal=Diario;crafting=Fabricación;health=Vida;stamina=Aguante;mana=Maná;level up=Subes de nivel;game over=Fin de la partida;you died=Has muerto;loading=Cargando;easy=Fácil;normal=Normal;hard=Difícil;difficulty=Dificultad;host game=Crear partida;join game=Unirse a una partida;friends=Amigos;store=Tienda;shop=Tienda;buy=Comprar;sell=Vender;equip=Equipar;drop=Soltar;use=Usar;yes=Sí;no=No;on=Sí;off=No"
             .Split(';').Select(x => x.Split('=')).ToDictionary(x => x[0], x => x[1]);
         static string Chuleta(string de, string t) => de == "en" && chuleta.TryGetValue(t.Trim().TrimEnd('.', '…', ':').ToLowerInvariant(), out var e) ? e : null;
-        /// al español, en el mismo orden. Se llama siempre desde el hilo de las ventanas
+        /// al español (o, con «>en», del español a otro), en el mismo orden. Se llama siempre desde el hilo de las ventanas
         public static async Task<string[]> Traducir(string de, string[] textos)
         {
             if (textos.Length == 0) return textos; usado = App.Ahora; if (abriendo == null || abriendo.IsFaulted) abriendo = Abrir(); await abriendo;

@@ -11,7 +11,7 @@ namespace Exe
     public static class Teclas
     {
         public class Tecla { public string Corto; public string Clave, Nombre, Campo; public Action Hacer; public Func<bool> Cuando; public Action AlCambiar; public Func<bool> Puesta; }
-        public static Tecla[] Todas => todas ??= Hechas.Where(t => Lab.Todo || t.Clave != "recorte" && t.Clave != "portapapeles" && t.Clave != "decir" && t.Clave != "leer").ToArray(); static Tecla[] todas;
+        public static Tecla[] Todas => todas ??= Hechas.Where(t => Lab.Todo || t.Clave != "recorte" && t.Clave != "portapapeles" && t.Clave != "dictar" && t.Clave != "traduce" && t.Clave != "decir" && t.Clave != "leer").ToArray(); static Tecla[] todas;
         static readonly Tecla[] Hechas =
         {
             new Tecla { Clave = "buscador", Nombre = "Buscador", Campo = "TecBuscador", Hacer = Buscador.Alternar },
@@ -29,6 +29,8 @@ namespace Exe
             new Tecla { Clave = "vozviva", Nombre = "Tu voz en directo: normal o cambiada", Campo = "TecVozViva", Hacer = VozViva.Alternar, Cuando = () => VozViva.Viva },
             new Tecla { Clave = "decir", Nombre = "Que lo diga: escribir jugando", Campo = "TecDecir", Hacer = Decir.Escribir, Cuando = () => Lab.Todo && App.Aj.DecUsada },
             new Tecla { Clave = "leer", Nombre = "Que lo diga: leer lo seleccionado", Campo = "TecLeer", Hacer = Decir.Leer, Cuando = () => Lab.Todo && App.Aj.DecUsada },
+            new Tecla { Clave = "dictar", Nombre = "Dictar: hablar y que se escriba", Campo = "TecDictar", Hacer = Dictar.Alternar, Cuando = () => Lab.Todo && App.Aj.DicUsada },
+            new Tecla { Clave = "traduce", Nombre = "Traducir lo que escribo", Campo = "TecTraduce", Hacer = Dictar.Traduce, Cuando = () => Lab.Todo && App.Aj.DicUsada },
             new Tecla { Clave = "clip", Nombre = "Guardar un clip", Campo = "ClipTecla", AlCambiar = () => Clips.PonerTecla(App.Aj.ClipActivo), Puesta = () => !App.Aj.ClipActivo || Clips.TeclaPuesta },
             new Tecla { Clave = "traductor", Nombre = "Traducir la pantalla", Campo = "TraTecla", AlCambiar = () => Traductor.PonerTecla(true), Puesta = () => !TraductorMotor.Lista("en") || Traductor.TeclaPuesta },
         };
