@@ -31,11 +31,11 @@ namespace Exe
         /// lo que pone en la imagen, junto por frases y con su sitio (en píxeles de la imagen)
         public static Task<List<Trozo>> Leer(Bitmap b, IdiomaT i) => Task.Run(() => Juntar(Lineas(b, i), i.Pegado));
         /// línea a línea, sin juntar (se llama desde otro hilo)
-        public static List<Trozo> Sueltas(Bitmap b, IdiomaT i) => Lineas(b, i);
-        static List<Trozo> Lineas(Bitmap b, IdiomaT i)
+        public static List<Trozo> Sueltas(Bitmap b, IdiomaT i, float amplia = 0) => Lineas(b, i, amplia);
+        static List<Trozo> Lineas(Bitmap b, IdiomaT i, float amplia = 0)
         {
             // el texto pequeño de los juegos se lee mucho mejor ampliado
-            float k = Math.Min(b.Height <= 1500 ? 2f : 1f, Windows.Media.Ocr.OcrEngine.MaxImageDimension / (float)Math.Max(b.Width, b.Height)); int w = Math.Max(40, (int)(b.Width * k)), h = Math.Max(40, (int)(b.Height * k)); byte[] px;
+            float k = Math.Min(amplia > 0 ? amplia : b.Height <= 1500 ? 2f : 1f, Windows.Media.Ocr.OcrEngine.MaxImageDimension / (float)Math.Max(b.Width, b.Height)); int w = Math.Max(40, (int)(b.Width * k)), h = Math.Max(40, (int)(b.Height * k)); byte[] px;
             using (var g2 = new Bitmap(w, h, PixelFormat.Format32bppRgb))
             {
                 using (var g = Graphics.FromImage(g2)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(b, new RectangleF(0, 0, b.Width * k, b.Height * k)); }
