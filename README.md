@@ -501,7 +501,7 @@ Díselo como te salga:
 
 <p align="center"><img src="capturas/editor/editor_que_quepa.jpg" width="820" alt="ventana de exportar con «que quepa en»"></p>
 
-- **QUE QUEPA EN…** 10 MB (Discord), 25, 50, 100 o los que quieras. El tamaño y la calidad se ajustan solos, y te avisa antes si se va a ver regular.
+- **QUE QUEPA EN…** 20 MB (Discord), 10, 50, 100 o los que quieras. El tamaño y la calidad se ajustan solos, y te avisa antes si se va a ver regular.
 - **SOLO UN TROZO:** marca con **I** dónde empieza y con **O** dónde acaba, o escribe los tiempos.
 
 **Imágenes y sonidos, siempre**

@@ -7,7 +7,7 @@
 
 ### 🎙️ Tu voz
 
-- **Haz tu propia voz**: mueves nueve barras (tono, robot, cueva…) o le das a AL AZAR.
+- **Haz tu propia voz**: mueves unas barras (tono, robot, cueva, autotune, susurro…) o le das a AL AZAR.
 - **¿Cómo sueno?** Hablas cuatro segundos y te oyes con la voz puesta, antes de que te oiga nadie.
 - **Quitar el ruido con IA**: el ventilador, el teclado y la calle se van. También con tu voz normal.
 - **Botonera**: nueve sonidos y los que tú pongas, para ti o para tus amigos en Discord. También desde el móvil.

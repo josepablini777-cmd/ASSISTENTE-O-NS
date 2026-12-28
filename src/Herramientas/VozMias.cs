@@ -14,11 +14,11 @@ namespace Exe
     {
         public class Mia { public string Id = "", Nombre = ""; public int[] P = new int[N_]; } public class Datos { public List<Mia> L = new List<Mia>(); }
         static Datos d; public static Datos D_ { get { if (d == null) { d = Almacen.Leer<Datos>("vozmias.json"); d.L.RemoveAll(m => m == null || string.IsNullOrEmpty(m.Id)); foreach (var m in d.L) { var p = m.P ?? new int[0]; Array.Resize(ref p, N_); for (int i = 0; i < N_; i++) p[i] = Math.Max(Barras[i].min, Math.Min(Barras[i].max, p[i])); m.P = p; } } return d; } } static void Guarda() => Almacen.Guardar("vozmias.json", D_); public const int MAX = 40;
-        const int N_ = 9; public static readonly (string n, string izq, string der, int min, int max)[] Barras = { ("TONO", "grave", "aguda", -12, 12), ("TAMAÑO", "gigante", "ratoncito", -10, 10), ("ROBOT", "", "", 0, 100), ("ROTA", "", "", 0, 100), ("8 BITS", "", "", 0, 100), ("POR UN TELÉFONO", "", "", 0, 100), ("CUEVA", "", "", 0, 100), ("TEMBLOR", "", "", 0, 100), ("SOIS VARIOS", "", "", 0, 100) };
+        const int N_ = 11; public static readonly (string n, string izq, string der, int min, int max)[] Barras = { ("TONO", "grave", "aguda", -12, 12), ("TAMAÑO", "gigante", "ratoncito", -10, 10), ("ROBOT", "", "", 0, 100), ("ROTA", "", "", 0, 100), ("8 BITS", "", "", 0, 100), ("POR UN TELÉFONO", "", "", 0, 100), ("CUEVA", "", "", 0, 100), ("TEMBLOR", "", "", 0, 100), ("SOIS VARIOS", "", "", 0, 100), ("AUTOTUNE", "", "", 0, 100), ("SUSURRO", "", "", 0, 100) };
         /// las barras → los pasos de la voz. Lo que está a cero no se pone
         public static object[] Pasos(int[] p)
         {
-            var l = new List<object[]>(); double Q(int i) => p[i] / 100.0; double gan = 1; if (p[0] != 0 || p[1] != 0) l.Add(new object[] { "tono", Math.Pow(2, p[0] / 12.0), Math.Pow(2, p[1] / 14.0) });
+            var l = new List<object[]>(); double Q(int i) => p[i] / 100.0; double gan = 1; if (p[0] != 0 || p[1] != 0 || p[9] > 0) l.Add(new object[] { "tono", Math.Pow(2, p[0] / 12.0), Math.Pow(2, p[1] / 14.0), Q(9) }); if (p[10] > 0) l.Add(new object[] { "susurro", Q(10) });
             if (p[2] > 0) l.Add(new object[] { "anillo", 45 + 60 * Q(2), 0.25 + 0.7 * Q(2) }); if (p[8] > 0) { l.Add(new object[] { "coro", 1.0, 1 - 0.4 * Q(8), new object[] { new object[] { 14.0, 0.75 * Q(8), 0.7, 0.8 }, new object[] { 27.0, 0.65 * Q(8), 1.1, 0.9 }, new object[] { 41.0, 0.5 * Q(8), 0.4, 1.0 } } }); }
             if (p[3] > 0) { double k = 1 + 9 * Q(3); l.Add(new object[] { "dist", k }); gan *= Math.Pow(0.2 * Math.Tanh(k) / Math.Tanh(k * 0.2), 0.9); }   // romperla la sube: se baja lo mismo
             if (p[4] > 0) l.Add(new object[] { "bits", 9 - 5.5 * Q(4), (double)(1 + (int)(7 * Q(4))) }); if (p[5] > 0) { l.Add(new object[] { "hp", 100 + 600 * Q(5) }); l.Add(new object[] { "lp", 9000 * Math.Pow(0.3, Q(5)) }); gan *= 1 + 0.5 * Q(5); }
@@ -39,7 +39,7 @@ namespace Exe
         {
             var m = edita; if (m == null || !D_.L.Contains(m)) { V.Sitio = ""; VozViva.Construir(); return; }
             V.Caja("nombre", m.Nombre, "ponle nombre", 4, y, 260, 22, t => { m.Nombre = t.Trim() == "" ? "Sin nombre" : t.Trim(); Guarda(); }); V.B("AL AZAR", 274, y, 100, 30, () => { Azar(m); VozViva.Pon(m.Id); }, 9); V.B(seguro ? "¿SEGURO?" : "BORRAR", 380, y, 100, 30, () => { if (!seguro) { seguro = true; V.Construir(); return; } D_.L.Remove(m); Guarda(); seguro = false; edita = null; V.Sitio = ""; VozViva.Pon("chica"); }, 9); V.B("LISTO", 486, y, w - 486, 30, () => { V.Sitio = ""; V.Construir(); }, 9, true); y += 42;
-            for (int i = 0; i < N_; i++) { Barra(m, i, y, w); y += 32; } y += 8; Probador(y, w); }
+            for (int i = 0; i < N_; i++) { Barra(m, i, y, w); y += 29; } y += 4; Probador(y, w); }
         public static void Azar(Mia m) { var r = new Random(Guid.NewGuid().GetHashCode()); m.P = new int[N_]; m.P[0] = r.Next(-9, 10); m.P[1] = Math.Max(-10, Math.Min(10, m.P[0] / 2 + r.Next(-4, 5))); foreach (var i in Enumerable.Range(2, N_ - 2).OrderBy(_ => r.Next()).Take(r.Next(1, 4))) m.P[i] = r.Next(20, 85); Guarda(); }
         static void Barra(Mia m, int i, int y, int w)
         {

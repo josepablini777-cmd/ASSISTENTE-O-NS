@@ -21,7 +21,7 @@ namespace Exe
         public class Datos { public List<Son> Sons = new List<Son>(); public bool Hecha, Teclas_; public int Vol = 70; }
         static Datos d; public static Datos D_ { get { if (d == null) { d = Almacen.Leer<Datos>("botonera.json"); if (!d.Hecha) { d.Hecha = true; d.Sons.AddRange(Hechos.Select(h => new Son { Id = h.id, Nombre = h.n, Archivo = "hecho:" + h.id })); } } return d; } } static void Guarda() => Almacen.Guardar("botonera.json", D_);
         static string Dir => Lab.Ruta("botonera"); const int CABEN = 48, LARGO = 90; public static readonly string[] Ext = { ".mp3", ".wav", ".ogg", ".m4a", ".opus", ".flac", ".aac", ".wma", ".mp4", ".webm", ".mkv", ".mov" };
-        public static readonly Vista V = new Vista("Botonera de sonidos", 680, 600, Construir) { Soltar = a => V_Meter(a), Pie = () => Amigos ? "Tus amigos los oyen por: " + VozViva.MicroDiscord() : "Ahora solo los oyes tú." }; static void V_Meter(string[] a) => V.Hacer(() => Meter(a));
+        public static readonly Vista V = new Vista("Botonera de sonidos", 680, 600, Construir) { Soltar = a => V_Meter(a), Pie = () => Amigos ? "Lo oyen por: " + VozViva.MicroDiscord() + ". ¿Les llega cortado? En Discord, quita la supresión de ruido (Krisp)." : "Ahora solo los oyes tú." }; static void V_Meter(string[] a) => V.Hacer(() => Meter(a));
 
         // ---------- el sonido: 48 kHz estéreo, ya en la memoria ----------
         class Suena_ { public short[] S; public string Id; public float V; public int Mio, Suyo; } static readonly List<Suena_> suenan = new List<Suena_>(); static readonly Dictionary<string, short[]> listos = new Dictionary<string, short[]>(); static readonly object ll = new object(); static Altavoz mios; static int callado;
