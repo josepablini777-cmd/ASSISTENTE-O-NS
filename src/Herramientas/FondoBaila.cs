@@ -101,7 +101,7 @@ void main(){vec2 q=gl_FragCoord.xy/R,u=(gl_FragCoord.xy-.5*R)/R.y;vec3 c=fondo(u
 #if S==0
 c+=barras(u,q);
 #elif S==1
-c+=circulo(u);
+c+=circulo(u*max(1.,.98*R.y/R.x));
 #elif S==2
 c+=aurora(u);
 #else

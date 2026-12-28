@@ -45,7 +45,7 @@ namespace Exe
             var i = new ProcessStartInfo(ff, Util.Args(new List<string> { "-y", "-hide_banner", "-loglevel", "error", "-f", "s16le", "-ar", "16000", "-ac", "1", "-i", "pipe:0", "-af", $"asetnsamples=n=1600,whisper=model={modelo}:language=auto:queue=10:format=json:destination=pipe\\\\:1", "-f", "null", "-" })) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Subs.Dir, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
             p = Process.Start(i); try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { } p.ErrorDataReceived += (s, e) => { if (e.Data != null) Mal = e.Data; }; p.OutputDataReceived += (s, e) => { if (e.Data != null) try { Lee(e.Data); } catch (Exception ex) { App.Log("subtítulos en directo", ex); } }; p.BeginErrorReadLine(); p.BeginOutputReadLine(); Manda(new byte[16000]);
         }
-        void Lee(string l) { if (!l.StartsWith("{")) return; var d = Web.Js.DeserializeObject(l) as Dictionary<string, object>; if (d == null) return; Dicho?.Invoke((int)(Convert.ToDouble(d["start"]) / 10000), d["text"] as string ?? "", d.TryGetValue("language", out var i) ? i as string ?? "" : ""); }
+        void Lee(string l) { if (Subs.Linea(l, out var s, out _, out var t, out var i)) Dicho?.Invoke((int)(s / 10000), Regex.Replace(t.Replace("\"", ""), @"\s+", " ").Trim(), i); }
         /// devuelve el número de la frase
         public int Oir(float[] x)
         {
@@ -102,7 +102,7 @@ namespace Exe
         static async void Llega(int n, string t, string id)
         {
             t = Limpia(t); if (t == "" || !Encendido) return; var f = L.LastOrDefault(); if (f != null && f.N == n) f.Texto = (f.Texto + " " + t).Trim(); else { if (f != null && f.Texto == t && t.Length < 14 && unchecked(App.Ahora - f.T) < 4000) return; f = new Frase { N = n, Texto = t, Idioma = id }; L.Add(f); if (L.Count > 200) L.RemoveAt(0); }
-            f.T = App.Ahora; var de = f.Texto; if (D_.Traducir && id != "es" && id != "" && TraductorMotor.Idiomas.Any(i => i.Id == id) && TraductorMotor.Lista(id)) { f.Es = "…"; try { var r = await TraductorMotor.Traducir(id, new[] { de }); if (f.Texto == de) { f.Es = r[0]; f.T = App.Ahora; } } catch (Exception ex) { App.Log("subtítulos en directo: traducir", ex); f.Es = ""; } if (f.Es == "…") f.Es = ""; } if (V.SeVe) V.Construir(); Pinta();
+            f.T = App.Ahora; var de = f.Texto; if (D_.Traducir && id != "es" && id != "" && TraductorMotor.Idiomas.Any(i => i.Id == id) && TraductorMotor.Lista(id)) { f.Es = "…"; try { var r = await TraductorMotor.Traducir(id, new[] { de }); if (f.Texto == de) { f.Es = r[0]; f.T = App.Ahora; } } catch (Exception ex) { App.Log("subtítulos en directo: traducir", ex); if (f.Texto == de) f.Es = ""; } if (f.Es == "…" && f.Texto == de) f.Es = ""; } if (V.SeVe) V.Construir(); Pinta();
         }
         /// lo que se ve abajo: la frase y, si es corta y reciente, la de antes encima
         static void Pinta()

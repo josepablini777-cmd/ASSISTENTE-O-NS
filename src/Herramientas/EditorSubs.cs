@@ -163,6 +163,8 @@ namespace Exe
             return Math.Max(40, Math.Min(bajo + 6, Math.Min(65, alto - 15)));
         }
         /// un rato en que suena algo: cuadros [A, Z) del sonido, que en lo que oye Whisper van en el trozo Q, a partir del cuadro En
+        /// una línea de lo que ha oído la IA (milésimas). ffmpeg no protege las comillas («"text":""Hola"»): su JSON sale roto y con un lector normal esa frase se perdía. Por eso se lee a mano
+        public static bool Linea(string l, out double ini, out double fin, out string texto, out string idioma) { ini = fin = 0; texto = idioma = ""; var m = Regex.Match(l ?? "", @"^\s*\{""start"":(\d+),""end"":(\d+),""text"":""(.*?)""(?:,""language"":""([a-zA-Z-]*)"")?\}\s*$"); if (!m.Success) return false; ini = double.Parse(m.Groups[1].Value); fin = double.Parse(m.Groups[2].Value); texto = m.Groups[3].Value.Replace("\\\"", "\"").Trim(); idioma = m.Groups[4].Value; return true; }
         public class Rato { public int A, Z, Q, En; }
         /// lo que hay que escuchar, repartido en trozos de 29 s como mucho. Las pausas largas se quitan (se dejan 0,4 s): con ellas, Whisper adelanta las palabras
         public static List<Rato> Ratos(byte[] niv, double u)
@@ -269,13 +271,13 @@ namespace Exe
             var l = new List<(double s, double e, string t)>(); string cor = "";
             foreach (var x in lineas)
             {
-                Dictionary<string, object> d; try { d = D.Dic(Js.DeserializeObject(x)); } catch (Exception) { continue; }
-                var t = (D.Str(D.Get(d, "text")) ?? "").Replace("\uFFFD", "").Trim(); if (t == "") continue;
+                if (!Subs.Linea(x, out var ms0, out var ms1, out var t, out _)) continue;
+                t = t.Replace("\uFFFD", "").Trim(); if (t.Trim('"', ' ') == "") continue;
                 // [Música], (risas), ♪: no es algo que se diga
                 if (cor != "") { if (t.Contains(cor)) cor = ""; continue; }
                 if (t[0] == '[' || t[0] == '(') { var c = t[0] == '[' ? "]" : ")"; if (!t.Contains(c)) cor = c; continue; }
                 if (t.Trim('♪', '♫', '*', '-', ' ') == "") continue;
-                double s = D.Num(D.Get(d, "start")) / 1000, e = D.Num(D.Get(d, "end")) / 1000; int q = (int)(s / 30), fs = (int)((s - q * 30) * 50);
+                double s = ms0 / 1000, e = ms1 / 1000; int q = (int)(s / 30), fs = (int)((s - q * 30) * 50);
                 int c0 = tr.FindLastIndex(o => o.Q == q && o.En <= fs); if (c0 < 0) continue; var x0 = tr[c0]; double va = Math.Min(x0.Z, x0.A + (s - q * 30) * 50 - x0.En), dura = Math.Max(0, e - s);
                 // empieza justo al final de un rato y la frase anterior ya había acabado: es la primera palabra del rato siguiente (Whisper tira a adelantarse)
                 if (c0 + 1 < tr.Count && tr[c0 + 1].Q == q && l.Count > 0 && ".?!…".IndexOf(l[l.Count - 1].t[l[l.Count - 1].t.Length - 1]) >= 0 && x0.Z - va < 28) { double mas = (x0.Z - va) / 50; x0 = tr[c0 + 1]; va = x0.A; dura = Math.Max(0, dura - mas); }
