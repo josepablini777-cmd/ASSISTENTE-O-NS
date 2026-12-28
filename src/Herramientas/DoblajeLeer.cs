@@ -84,7 +84,7 @@ namespace Exe
         // ---------- pantallas ----------
         static void Leer_()
         {
-            int w = V.Ancho - 24, y = 4; V.B("‹ VOLVER", 4, y, 100, 28, () => A("guion"), 8.5, false, haciendo != ""); V.T("SACAR EL GUION DE UN CÓMIC", 118, y + 3, w - 120, 24, 13, Vista.Acento, true); y += 46;
+            int w = V.Ancho - 24, y = 4; V.B("‹ VOLVER", 4, y, 100, 28, () => A(o.L.Count == 0 && o.Guion.Trim() == "" ? "" : "guion"), 8.5, false, haciendo != ""); V.T("SACAR EL GUION DE UN CÓMIC", 118, y + 3, w - 120, 24, 13, Vista.Acento, true); y += 46;
             if (haciendo != "") { barra = V.Pinta(4, y, w - 140, 40, g => { using (var b = new SolidBrush(Tema.TC(50))) g.FillRectangle(b, 0, 0, w - 140, 40); using (var b = new SolidBrush(Tema.TC(170))) g.FillRectangle(b, 0, 0, (float)((w - 140) * pct), 40); using (var f = G.FntP("Arial", 11, FontStyle.Bold)) g.DrawString(haciendo, f, Brushes.White, 10, 11); }); V.B("PARAR", w - 126, y, 130, 40, () => parar = true, 10); return; }
             y = V.Parrafo("Leo los bocadillos, los paso al español y le pongo a cada frase su viñeta. Luego me dices quién habla.", 6, y, w, 11, Vista.Blanco) + 12; V.T("¿EN QUÉ IDIOMA ESTÁ?", 6, y, 300, 20, 10, Color.White, true); y += 24; int c = 0, bw = (w - 18) / 4; foreach (var (id, n) in new[] { ("en", "INGLÉS"), ("es", "YA EN ESPAÑOL") }.Concat(TraductorMotor.Idiomas.Where(i => i.Id != "en" && LectorOcr.Hay(i.Ocr)).Select(i => (i.Id, i.Nombre.ToUpper())))) { var i = id; V.B(n, 4 + c % 4 * (bw + 6), y + c / 4 * 36, bw, 30, () => { idioma = i; V.Construir(); }, 9, idioma == id); c++; } y += (c + 3) / 4 * 36 + 14;
             if (!Puede) { PedirTraductor(y, w); return; }
