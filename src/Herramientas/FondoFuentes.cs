@@ -32,7 +32,7 @@ namespace Exe
         public static bool EsVideo(string ruta) => VentanaPanel.ExtVideo.Contains(Path.GetExtension(ruta ?? "").ToLowerInvariant());
 
         /// abre un GIF, una imagen o un vídeo. maxW/maxH: el vídeo se decodifica como mucho a ese tamaño
-        public static FuenteFondo Abrir(string ruta, int maxW, int maxH) => EsVideo(ruta) ? (FuenteFondo)VideoFondo.Abrir(ruta, maxW, maxH) : Animacion.Cargar(ruta);
+        public static FuenteFondo Abrir(string ruta, int maxW, int maxH) => FondoBaila.Es(ruta) ? FondoGpu.NoVan.Contains(ruta) ? throw new FormatException() : new FondoBaila(ruta) : EsVideo(ruta) ? (FuenteFondo)VideoFondo.Abrir(ruta, maxW, maxH) : Animacion.Cargar(ruta);
 
         /// dónde va la imagen dentro de un hueco, según el ajuste: cubrir / ajustar / estirar / centrar
         public static (RectangleF dst, RectangleF src) Encajar(int w, int h, RectangleF hueco, string modo)

@@ -59,7 +59,7 @@ namespace Exe
 
     /// un vídeo de fondo con la gráfica: una ventana por monitor (del tamaño del monitor, que recorta) y dentro otra con la forma del vídeo, donde pinta Windows.
     /// Windows no deforma el vídeo ni sabe recortarlo: por eso la forma la ponemos nosotros, y ESTIRAR sigue yendo con ffmpeg
-    public class FondoGpu : FuenteFondo
+    public class FondoGpu : FondoVentana
     {
         class Hueco { public System.Windows.Forms.Panel Marco, Dentro; public VideoGpu V; }
         readonly System.Collections.Generic.List<Hueco> hs = new System.Collections.Generic.List<Hueco>(); Image mini; bool pausa; double vel = 1; int empezo; public double Duracion;
@@ -67,16 +67,16 @@ namespace Exe
         public static bool Vale(string ruta) => Lab.Todo && EsVideo(ruta) && App.Aj.FonModo != "estirar" && !NoVan.Contains(ruta);
         public FondoGpu(string ruta) { Ruta = ruta; W = 16; H = 9; try { if (Motor.Fp != "") { var i = Medio.Info(ruta); if (i.W > 0) { W = i.W; H = i.H; Duracion = i.Dur; } } mini = VideoFondo.Miniatura(ruta, 640, 360); } catch { } if (mini == null) mini = new Bitmap(16, 9); }
         /// se pone dentro del lienzo del escritorio, con un hueco por monitor
-        public void Meter(System.Windows.Forms.Control lienzo, System.Collections.Generic.IEnumerable<Rectangle> monitores)
+        public override void Meter(System.Windows.Forms.Control lienzo, System.Collections.Generic.IEnumerable<Rectangle> monitores)
         {
             Sacar(); vel = Math.Max(0.25, App.Aj.FonVelocidad / 100.0); empezo = App.Ahora;
             foreach (var r in monitores) { var h = new Hueco { Marco = new System.Windows.Forms.Panel { Bounds = r, BackColor = Color.Black }, Dentro = new System.Windows.Forms.Panel { Bounds = new Rectangle(0, 0, r.Width, r.Height), BackColor = Color.Black } }; h.Marco.Controls.Add(h.Dentro); lienzo.Controls.Add(h.Marco); var w = h.Dentro.Handle; hs.Add(h); h.V = new VideoGpu(w, Ruta, vel); }
             if (pausa) foreach (var h in hs) h.V.Pausar(true);
         }
-        public void Sacar() { foreach (var h in hs) { h.V?.Dispose(); try { h.Marco.Dispose(); } catch { } } hs.Clear(); }
-        public bool Puesto => hs.Count > 0; public bool SeVe => hs.Count > 0 && System.Linq.Enumerable.All(hs, h => h.V.Listo);
+        public override void Sacar() { foreach (var h in hs) { h.V?.Dispose(); try { h.Marco.Dispose(); } catch { } } hs.Clear(); }
+        public override bool Puesto => hs.Count > 0; public override bool SeVe => hs.Count > 0 && System.Linq.Enumerable.All(hs, h => h.V.Listo);
         /// cada poco: la forma, la velocidad y si ha fallado. Devuelve por qué no va ("" = bien)
-        public string Mirar()
+        public override string Mirar()
         {
             double v = Math.Max(0.25, App.Aj.FonVelocidad / 100.0); foreach (var h in hs)
             {

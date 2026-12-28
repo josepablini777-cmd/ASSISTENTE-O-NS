@@ -61,9 +61,11 @@ namespace Exe
             lArchivo = new Label
             {
                 AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = Color.FromArgb(200, 200, 200),
-                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 56), Size = new Size(316, 30), UseMnemonic = false
+                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 56), Size = new Size(Lab.Todo ? 200 : 316, 30), UseMnemonic = false
             };
             var bElegir = HBoton.Nuevo("ELEGIR...", 406, 56, 138, 30, Elegir);
+
+            Button bBaila = null; bBaila = HBoton.Nuevo("♪ QUE BAILE", 290, 56, 110, 30, () => { var m = new ContextMenuStrip(); foreach (var (id, n) in FondoBaila.Estilos) { var i = id; m.Items.Add(n, FondoBaila.Dibujo(i), (s, e) => Seguro(() => Elegir(FondoBaila.Archivo(i)))); } m.ImageScalingSize = new Size(96, 54); m.Closed += (s, e) => m.BeginInvoke((Action)m.Dispose); m.Show(bBaila, new Point(0, bBaila.Height)); }, 9); bBaila.Visible = Lab.Todo;
 
             // vista previa (16:9) con el GIF moviéndose
             var pv = new PictureBox { BackColor = Color.Black, Location = new Point(16, 96), Size = new Size(528, 297), Cursor = Cursors.Hand };
@@ -93,7 +95,7 @@ namespace Exe
                 miniaturas.Add(m);
             }
 
-            var todos = new List<Control> { cerrar, lArchivo, bElegir, pv, bPausa, bGo };
+            var todos = new List<Control> { cerrar, lArchivo, bElegir, bBaila, pv, bPausa, bGo };
             todos.AddRange(bModo); todos.AddRange(bVel); todos.AddRange(miniaturas);
             f.Controls.AddRange(todos.ToArray());
 
@@ -177,7 +179,7 @@ namespace Exe
         {
             var ext = Path.GetExtension(ruta ?? "").ToLowerInvariant();
             if (ext == ".webp") { aviso = "WEBP no vale. Pásalo a GIF o PNG en el Taller y ponlo aquí."; Refrescar(); return; }
-            if (!Animacion.Validas.Contains(ext) && !FuenteFondo.EsVideo(ruta)) { aviso = "Ese formato no vale: usa GIF, PNG, JPG o un vídeo MP4."; Refrescar(); return; }
+            if (!FondoBaila.Es(ruta) && !Animacion.Validas.Contains(ext) && !FuenteFondo.EsVideo(ruta)) { aviso = "Ese formato no vale: usa GIF, PNG, JPG o un vídeo MP4."; Refrescar(); return; }
             if (!File.Exists(ruta)) { aviso = "No encuentro ese archivo."; Refrescar(); return; }
             FuenteFondo nueva;
             var f = Escritorio.Fuente;
@@ -234,6 +236,7 @@ namespace Exe
         {
             if (minis.TryGetValue(ruta, out var b)) return b;
             if (FuenteFondo.EsVideo(ruta)) { try { b = VideoFondo.Miniatura(ruta, 168, 94); } catch { b = null; } minis[ruta] = b; return b; }
+            if (FondoBaila.Es(ruta)) return FondoBaila.Dibujo(FondoBaila.Estilos.FirstOrDefault(e => e.n == Path.GetFileNameWithoutExtension(ruta)).id ?? "barras");
             try
             {
                 using (var ms = new MemoryStream(File.ReadAllBytes(ruta)))
