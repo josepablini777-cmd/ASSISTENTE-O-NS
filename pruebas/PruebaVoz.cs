@@ -188,13 +188,13 @@ namespace Exe.Pruebas
                 Ok(!Micro.Abierto, "al parar la prueba, el micro se cierra");
                 if (micros.Count > 0)
                 {
-                    App.Aj.VozMicro = micros[0];
+                    MiMicro.Poner(MiMicro.Lista()[0].id);
                     VozVentana.Ventana.Hide(); VozVentana.Mostrar(); VozVentana.Ventana.Location = new Point(-5000, 100);
                     VozVentana.Probar(true);
                     await Task.Delay(1000);
                     Ok(Micro.Abierto && Micro.Bytes > 8000, $"eligiendo «{micros[0]}» también llega audio ({Micro.Bytes} bytes)");
                     VozVentana.Probar(false);
-                    App.Aj.VozMicro = "";
+                    MiMicro.Poner("");
                 }
                 VozVentana.Ventana.Hide();
                 Ok(!Micro.Abierto, "con la ventana escondida, el micro está cerrado");

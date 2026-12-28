@@ -106,17 +106,17 @@ export function montarAuto({ h, boton, aviso, cajon, cerrarCajon, trabajo, repin
   }
 
   // ===== grabar tu voz =====
-  let G = null;
+  let G = null, miMicro = '';   // miMicro = el elegido en c00lgui: el que sale si aquí no se ha elegido ninguno
   const MAL = e => e.name === 'NotFoundError' ? 'No encuentro ningún micrófono.' : e.name === 'NotAllowedError' ? 'Windows no deja usar el micrófono.' : e.name === 'NotReadableError' ? 'Otro programa está usando el micrófono.' : e.message;
   async function abrirMicro(oir) {
     const pedir = id => navigator.mediaDevices.getUserMedia({ audio: { ...(id ? { deviceId: { exact: id } } : {}), channelCount: 1, echoCancellation: oir, noiseSuppression: true, autoGainControl: true } });
-    let st = await pedir(); const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'communications'), q = l.find(d => d.label === pref('micro', ''));   // por nombre: los códigos cambian cada vez
+    let st = await pedir(); const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId !== 'communications'), suyo = pref('micro', ''), q = suyo ? l.find(d => d.label === suyo) : miMicro && l.find(d => d.label.startsWith(miMicro));   // por nombre: los códigos cambian cada vez
     if (q && q.label !== st.getAudioTracks()[0].label) { st.getTracks().forEach(t => t.stop()); st = await pedir(q.deviceId); }
     const ac = new AudioContext({ sampleRate: 48000 }); await ac.audioWorklet.addModule(M.VOZ_PROC); const n = new AudioWorkletNode(ac, 'graba-c00l', { numberOfOutputs: 1 }); ac.createMediaStreamSource(st).connect(n); n.connect(ac.destination); await ac.resume(); return { st, ac, n, lista: l };
   }
   const cerrarMicro = x => { try { x?.st.getTracks().forEach(t => t.stop()); x?.ac.close(); } catch { } };
   async function verGrabar() {
-    if (G) return; if (S.toca) ir(S.t, false); G = { mic: null }; await pide('microPermiso', { si: true });
+    if (G) return; if (S.toca) ir(S.t, false); G = { mic: null }; miMicro = await pide('microPermiso', { si: true }) || '';
     const nivel = h('div'), estado = h('p.nota', {}, 'Abriendo el micrófono…'), sel = h('select', { onchange: async () => { ponPref('micro', sel.value); await abre(); } }), oir = h('input', { type: 'checkbox', checked: pref('oir', false), onchange: async () => { ponPref('oir', oir.checked); await abre(); } }), ok = boton('● GRABAR', () => empezar(), 'fuerte'); ok.disabled = true;
     const abre = async () => {
       cerrarMicro(G?.mic); if (!G) return; G.mic = null; ok.disabled = true;

@@ -55,7 +55,7 @@ namespace Exe
             var enu = (IMMDeviceEnumerator)new MMDeviceEnumerator(); IMMDevice dev = null; object oCli = null, oCap = null; string id = null; Guid iid;
             try
             {
-                if (pid != 0) oCli = SonidoDe.Abrir(pid, menosEl); else { Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out dev)); Ok(dev.GetId(out id)); iid = typeof(IAudioClient).GUID; Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); }
+                int era = MiMicro.Cambios; var mio = altavoces ? "" : MiMicro.Vale(); if (pid != 0) oCli = SonidoDe.Abrir(pid, menosEl); else { Ok(mio != "" ? enu.GetDevice(mio, out dev) : enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out dev)); Ok(dev.GetId(out id)); iid = typeof(IAudioClient).GUID; Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); }
                 var cli = (IAudioClient)oCli;
                 var f = new Formato { Tag = 1, Canales = 2, Hz = Hz, BytesSeg = Hz * 4, Bloque = 4, Bits = 16 };
                 const uint LOOPBACK = 0x00020000, CONVERTIR = 0x80000000, BUENO = 0x08000000;
@@ -76,7 +76,7 @@ namespace Exe
                     }
                     if (pid == 0 && App.Ahora - mira > 2000)
                     {
-                        mira = App.Ahora; Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out var d2));
+                        mira = App.Ahora; if (!altavoces && era != MiMicro.Cambios) return; if (mio != "") continue; Ok(enu.GetDefaultAudioEndpoint(altavoces ? 0 : 1, 0, out var d2));
                         try { Ok(d2.GetId(out var id2)); if (id2 != id) return; } finally { Marshal.ReleaseComObject(d2); }   // otros cascos: se engancha a ellos
                     }
                     Thread.Sleep(15);

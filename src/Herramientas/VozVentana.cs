@@ -57,8 +57,7 @@ namespace Exe
             cMicro.DropDown += (s, e) => LlenarMicros();
             cMicro.SelectionChangeCommitted += (s, e) =>
             {
-                App.Aj.VozMicro = cMicro.SelectedIndex <= 0 ? "" : (string)cMicro.SelectedItem; App.Aj.Guardar();
-                picoVisto = 0; Micro.Cambiar(); Refrescar();
+                picoVisto = 0; int i = cMicro.SelectedIndex - 1; MiMicro.Poner(i < 0 || i >= enLista.Count ? "" : enLista[i]); Refrescar();
             };
             bProbar = HBoton.Nuevo("PROBAR MICRO", 366, YM + 22, 218, 30, () => Probar(!Probando), 9);
             bPrivacidad = HBoton.Nuevo("PERMISO DEL MICRO (WINDOWS)", 16, YM + 92, 260, 30, () => AbrirWindows("ms-settings:privacy-microphone"), 8.5);
@@ -86,8 +85,8 @@ namespace Exe
             f.FormClosing += (s, e) => { if (e.CloseReason == CloseReason.UserClosing && !saliendo) { e.Cancel = true; Ventana.Hide(); } };
             f.Disposed += (s, e) => { if (Ventana == f) Ventana = null; };
             Action cambio = () => { try { if (Ventana != null && !Ventana.IsDisposed) Ventana.BeginInvoke((Action)Refrescar); } catch { } };
-            Voz.Cambio += cambio;
-            f.Disposed += (s, e) => Voz.Cambio -= cambio;
+            Voz.Cambio += cambio; Action otro = LlenarMicros; MiMicro.Cambio += otro;
+            f.Disposed += (s, e) => { Voz.Cambio -= cambio; MiMicro.Cambio -= otro; };
             G.Escalar(f);
             var p = App.Panel;
             if (p != null && !p.IsDisposed)
@@ -110,14 +109,15 @@ namespace Exe
             if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } }
             Ventana = null;
         }
+        static List<string> enLista = new List<string>();
         static void LlenarMicros()
         {
-            var l = Micro.Lista();
+            var l = MiMicro.Lista(); enLista = l.Select(m => m.id).ToList();
             cMicro.BeginUpdate();
             cMicro.Items.Clear();
             cMicro.Items.Add(PorDefecto);
-            foreach (var m in l) cMicro.Items.Add(m);
-            int i = string.IsNullOrEmpty(App.Aj.VozMicro) ? 0 : l.IndexOf(App.Aj.VozMicro) + 1;
+            foreach (var m in l) cMicro.Items.Add(m.nombre);
+            int i = enLista.IndexOf(MiMicro.Vale()) + 1;
             cMicro.SelectedIndex = Math.Max(0, i);
             cMicro.EndUpdate();
         }
@@ -205,9 +205,12 @@ namespace Exe
                 var grupos = Voz.Ordenes().Where(o => o.EnLista && o.Ejemplo != null).GroupBy(o => o.Grupo).ToList();
                 float[] colY = { YL + 22, YL + 22 }; float colW = (VW - 48) / 2f;
                 int c = 0;
+                List<string> Ejem(IGrouping<string, Voz.Orden> q, int n) { var l = q.Select(o => "«" + o.Ejemplo + "»").ToList(); return l.Count <= n ? l : l.Take(n).ToList(); }
+                // que quepa encima del pie: si no, menos ejemplos de los grupos largos
+                int tope = 99; for (; tope > 2; tope--) { var al = new float[2]; foreach (var q in grupos) { int k = al[0] <= al[1] ? 0 : 1; al[k] += 26 + 15 * (Ejem(q, tope).Count + (q.Key == "Botones del panel" || q.Key == "Skins" || q.Key == "YouTube" ? 1 : 0)); } if (al.Max() <= VH - 74 - YL - 22) break; }
                 foreach (var gr in grupos)
                 {
-                    var ejemplos = gr.Select(o => "«" + o.Ejemplo + "»").ToList();
+                    var ejemplos = Ejem(gr, tope);
                     if (gr.Key == "Botones del panel") ejemplos.Add("(«abre» + el nombre de cualquier botón)");
                     if (gr.Key == "Skins") ejemplos.Add("(«cambia a» + el nombre de la skin)");
                     if (gr.Key == "YouTube") ejemplos.Add("(abre el Browser integrado con la búsqueda)");

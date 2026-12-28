@@ -35,6 +35,7 @@ namespace Exe
         public bool AhorroMemoria = true;  // YouTube Music y el Browser gastan menos cuando no se ven (Nucleo\Ahorro.cs)
         public bool VozTecla = true;       // comandos de voz: Ctrl+Alt+V escucha una orden
         public bool VozMagica = false;     // comandos de voz: escuchar siempre (solo con "oye cool …")
+        public string MicroId = "", MicroNombre = "";   // el micro elegido, para todo ("" = el de Windows): Nucleo\MiMicro.cs
         public string VozMicro = "";       // comandos de voz: el micro elegido ("" = el de Windows por defecto)
         public bool YtAyuda = false;       // ya vio la ayuda del Browser integrado
         public string Sentado = "escondido"; // personaje en la barra de tareas: "escondido" (con el panel escondido), "siempre" o "nunca"

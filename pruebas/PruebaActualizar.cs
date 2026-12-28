@@ -54,7 +54,7 @@ namespace Exe.Pruebas
         static readonly string[] Suyo = { "skin.txt", "ajustes.txt", "botones.txt", "archivadas.txt", @"herramientas\charla\ia.gguf" };
         static void CopiarDir(string a, string b) { foreach (var f in Directory.GetFiles(a, "*", SearchOption.AllDirectories)) { var d = Path.Combine(b, f.Substring(a.Length + 1)); Directory.CreateDirectory(Path.GetDirectoryName(d)); File.Copy(f, d, true); } }
         static string Sha(byte[] b) { using (var h = SHA256.Create()) return string.Concat(h.ComputeHash(b).Select(x => x.ToString("x2"))); }
-        static Dictionary<string, string> Huellas(string d) => Directory.GetFiles(d, "*", SearchOption.AllDirectories).Select(f => f.Substring(d.Length + 1)).Where(r => !r.StartsWith(@"actualizar\") && !r.StartsWith(@"tmp\") && !Regex.IsMatch(r, @"^(traza|orden|usos|ajustes)\.txt$|^musica\.cache$")).ToDictionary(r => r, r => { using (var f = new FileStream(Path.Combine(d, r), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(f)); });
+        static Dictionary<string, string> Huellas(string d) => Directory.GetFiles(d, "*", SearchOption.AllDirectories).Select(f => f.Substring(d.Length + 1)).Where(r => !r.StartsWith(@"actualizar\") && !r.StartsWith(@"tmp\") && !Regex.IsMatch(r, @"^(traza|orden|usos|ajustes)\.txt$|\.txt\.tmp$|^musica\.cache$")).ToDictionary(r => r, r => { using (var f = new FileStream(Path.Combine(d, r), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(f)); });
 
         static byte[] Zip(string exe, bool raro)
         {

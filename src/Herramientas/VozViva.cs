@@ -29,7 +29,9 @@ namespace Exe
         public static string MicroDiscord() { var n = cables.FirstOrDefault(c => c.id == Cable).nombre; if (n == null) return ""; var q = Cables.FirstOrDefault(c => n.IndexOf(c.altavoz, StringComparison.OrdinalIgnoreCase) >= 0).micro ?? ""; return Oidos().Select(a => a.nombre).FirstOrDefault(x => q != "" && x.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) ?? q; }
         static void NuevaVoz() => fx = new VozEfectos(Normal ? null : VozLista.De(D_.Voz), Normal ? 0 : D_.Semis);
         /// el micro nunca puede ser el propio cable: se oiría a sí mismo sin parar
-        static string Micro_ => micros.Any(x => x.id == D_.Micro) ? D_.Micro : "";
+        static string Micro_ { get { var v = MiMicro.Vale(); return micros.Any(x => x.id == v) ? v : ""; } }
+        /// han elegido otro micro: si está encendida, se engancha a él
+        public static void OtroMicroYa() { if (D_.Micro != "") { D_.Micro = ""; Guarda(); } if (Viva) { bool n = Normal; Apagar(); if (n) EncenderNormal(); else Encender(); } if (V.SeVe) V.Construir(); }
         /// el micro de verdad de la persona, nunca el cable. null = no hay ninguno
         public static string MicroBueno() { Mira(); if (micros.Count == 0) return null; var mi = Micro_; return mi != "" || PruebaAparatos == null && MicroDeSiempreVale() ? mi : micros[0].id; }
         /// otro micro distinto (karaoke de dos). null = solo hay uno
@@ -105,7 +107,7 @@ namespace Exe
         static void Ajusta(int y, int w)
         {
             void Otra() { bool v = Viva; if (v) { Apagar(); Encender(); } Guarda(); V.Construir(); }
-            V.T("TU MICRO", 6, y, 300, 20, 9, Vista.Gris, true); y += 22; foreach (var (id, n) in new[] { (id: "", nombre: "El de siempre de Windows") }.Concat(micros)) { var i = id; V.B(n, 4, y, w - 8, 28, () => { D_.Micro = i; Otra(); }, 9, Micro_ == id); y += 32; } y += 6;
+            V.T("TU MICRO", 6, y, 300, 20, 9, Vista.Gris, true); y += 22; V.Mete(MiMicro.Boton(4, y, w - 8, 30, 9)); y += 40;
             if (cables.Count > 1) { V.T("POR QUÉ CABLE SALE", 6, y, 300, 20, 9, Vista.Gris, true); y += 22; foreach (var (id, n) in cables) { var i = id; V.B(n, 4, y, w - 8, 28, () => { D_.Salida = i; Otra(); }, 9, Cable == id); y += 32; } y += 6; }
             V.T("VOLUMEN", 6, y + 4, 90, 20, 9, Vista.Gris, true); V.Fila(new[] { ("60", "BAJO"), ("100", "NORMAL"), ("150", "ALTO"), ("220", "MUY ALTO") }, D_.Volumen + "", 110, y, 100, v => { D_.Volumen = int.Parse(v); Guarda(); }); y += 40;
             V.Si("Callar el ruido de fondo cuando no hablo", D_.Limpia, 4, y, 400, on => { D_.Limpia = on; Guarda(); V.Construir(); }); y += 36; if (D_.Limpia) { V.T("CUÁNTO", 6, y + 4, 90, 20, 9, Vista.Gris, true); V.Fila(new[] { ("1", "POCO"), ("2", "NORMAL"), ("4", "MUCHO") }, D_.Puerta + "", 110, y, 100, v => { D_.Puerta = int.Parse(v); Guarda(); }); y += 40; }

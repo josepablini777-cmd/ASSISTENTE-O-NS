@@ -166,6 +166,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File compilar.ps1 -Salida pruebas
 - **Versión OG (24/12/2026, lo pidió el usuario):** Ajustes > Panel, `PanelAspecto` = nuevo / og. Con `og` (`Disposicion.Og`) todas las skins llevan las páginas `<` `>` de antes, y c00lgui usa `Estilos\HackerOG.cs`. El nuevo es el de serie. Si tocas la disposición, mira los dos (`pestanas.sh`, parte `o`).
 - **Reloj:** nunca `Environment.TickCount`: se da la vuelta a los 25 días con el PC encendido. Usa `App.Ahora`.
 - **Guardar:** los archivos del usuario, siempre con `App.Escribir` (escribe aparte y cambia al final: un corte de luz no los deja a medias).
+- **El micro (28/12/2026, lo pidió el usuario):** uno para todo, `Nucleo\MiMicro.cs` (Ajustes > Sonido y un botón en cada ventana que lo usa). El aparato a abrir es siempre `MiMicro.Vale()`; nunca otro ajuste aparte. Prueba: parte `micro` de `noche.sh`.
 - **Leer lo guardado (28/12/2026):** siempre con `App.Leer` / `App.Lineas` (o `Almacen.Leer`), nunca `File.ReadAll…`: si otro programa tiene cogido el archivo, esperan medio segundo, y si ni así, `App.Escribir` ya no lo pisa con los valores de serie.
 - **Dibujar sin que se vea:** Windows pinta también las ventanas tapadas. Algo que se dibuje sin parar pregunta cada medio segundo `Ahorro.NoSeVe(ventana)` y afloja. Prueba de todo esto: `PARTES=salud bash pruebas/noche.sh <carpeta nueva>`.
 - **Abrir programas desde el panel:** pasa por `VentanaPanel.Arrancar` (en pruebas se cambia: no abre nada de verdad).

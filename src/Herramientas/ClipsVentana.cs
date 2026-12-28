@@ -44,7 +44,7 @@ namespace Exe
             Fila(new[] { (15, "15 s"), (30, "30 s"), (60, "1 min"), (120, "2 min") }.Select(q => (q.Item2, 80, (Func<bool>)(() => App.Aj.ClipSeg == q.Item1), (Action)(() => App.Aj.ClipSeg = q.Item1), (string)null)).ToArray());
             Fila(new[] { ("720", "720p"), ("1080", "1080p"), ("original", "ORIGINAL") }.Select(q => (q.Item2, 90, (Func<bool>)(() => App.Aj.ClipCalidad == q.Item1), (Action)(() => App.Aj.ClipCalidad = q.Item1), (string)null))
                 .Concat(new[] { 30, 60 }.Select(q => (q + " FPS", 80, (Func<bool>)(() => App.Aj.ClipFps == q), (Action)(() => App.Aj.ClipFps = q), (string)null))).ToArray());
-            Fila(("TAMBIÉN MI MICRO", 170, () => App.Aj.ClipMicro, () => App.Aj.ClipMicro = !App.Aj.ClipMicro, "Mete tu voz en el clip, con el micro que tengas puesto en Windows."),
+            Fila(("TAMBIÉN MI MICRO", 170, () => App.Aj.ClipMicro, () => App.Aj.ClipMicro = !App.Aj.ClipMicro, "Mete tu voz en el clip, con el micro que elijas abajo."),
                  ("ABRIR EN EL EDITOR", 180, () => App.Aj.ClipAbrir, () => App.Aj.ClipAbrir = !App.Aj.ClipAbrir, "Al guardar un clip se abre en el editor. Si estás jugando, espera a que cierres el juego."),
                  ("AMIGOS APARTE", 128, () => App.Aj.ClipPistas, () => App.Aj.ClipPistas = !App.Aj.ClipPistas, "El clip suena igual, pero luego puedes bajar o quitar a tus amigos: botón SONIDO de cada clip. Con Discord o TeamSpeak abiertos."));
             // el resumen de la partida (ClipsResumen.cs): no hace falta empezar a grabar de nuevo
@@ -52,7 +52,7 @@ namespace Exe
             Res("AL ACABAR DE JUGAR", 130, 170, () => App.Aj.ClipResumen, () => App.Aj.ClipResumen = !App.Aj.ClipResumen, "Mientras juegas guardo los mejores momentos (gritos, tiros, subidones) y, al cerrar el juego, te monto un vídeo.");
             Res("TAMBIÉN DE PIE", 308, 130, () => App.Aj.ClipVertical, () => App.Aj.ClipVertical = !App.Aj.ClipVertical, "Otro vídeo igual en vertical, para TikTok, Shorts o Reels.");
             bMusica = HBoton.Nuevo("", 446, y, 178, 30, () => MenuMusica(), 8.5); f.Controls.Add(bMusica); y += 38;
-            bTecla = HBoton.Nuevo("", 130, y, 230, 30, () => { cogiendo = !cogiendo; f.Tag = cogiendo ? "tecla" : null; PonerTecla(!cogiendo && App.Aj.ClipActivo); Refrescar(); }, 8.5); f.Controls.Add(bTecla);
+            bTecla = HBoton.Nuevo("", 130, y, 230, 30, () => { cogiendo = !cogiendo; f.Tag = cogiendo ? "tecla" : null; PonerTecla(!cogiendo && App.Aj.ClipActivo); Refrescar(); }, 8.5); f.Controls.Add(bTecla); f.Controls.Add(MiMicro.Boton(368, y, 256, 30));
             f.KeyDown += (s, e) =>
             {
                 if (!cogiendo) return; e.Handled = e.SuppressKeyPress = true;

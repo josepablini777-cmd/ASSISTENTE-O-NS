@@ -1,6 +1,6 @@
 // =====================================================================
 //  MICRÓFONO para los comandos de voz: lo lee c00lgui mismo (waveIn de Windows, sin descargar nada) para poder
-//  ELEGIR el micro (ajuste VozMicro; "" = el de Windows por defecto) y enseñar el nivel (la barrita que se mueve).
+//  ELEGIR el micro (MiMicro.cs) y enseñar el nivel (la barrita que se mueve).
 //   - Audio: 16 kHz, 16 bits, mono (lo que pide el reconocimiento de voz), en trozos de 50 ms.
 //   - Lo que llega va a Flujo (un Stream que lee System.Speech) y a Nivel (0..1).
 //   - Solo está abierto mientras alguien lo usa (Usar("escucha"/"ventana"/"siempre", true/false)):
@@ -52,14 +52,19 @@ namespace Exe
             catch (Exception ex) { App.Log("micro lista", ex); }
             return l;
         }
-        static IntPtr Dispositivo(string nombre)
+        [DllImport("winmm.dll")] static extern int waveInMessage(IntPtr id, uint msg, ref int tam, IntPtr nada);
+        [DllImport("winmm.dll")] static extern int waveInMessage(IntPtr id, uint msg, IntPtr texto, IntPtr tam);
+        /// qué número tiene aquí el aparato con ese código de Windows (los nombres vienen cortados y pueden repetirse). -1 = no está
+        public static int Numero(string id)
         {
-            if (string.IsNullOrEmpty(nombre)) return WAVE_MAPPER;
-            var l = Lista();
-            int i = l.IndexOf(nombre);
-            return i >= 0 ? new IntPtr(i) : WAVE_MAPPER;   // si ya no está (cascos desenchufados): el de Windows
+            int n = waveInGetNumDevs(); for (int i = 0; i < n; i++)
+            {
+                int tam = 0; if (waveInMessage(new IntPtr(i), 0x812, ref tam, IntPtr.Zero) != 0 || tam < 2 || tam > 4096) continue;
+                var p = Marshal.AllocHGlobal(tam + 2); try { if (waveInMessage(new IntPtr(i), 0x811, p, new IntPtr(tam)) == 0 && string.Equals(Marshal.PtrToStringUni(p), id, StringComparison.OrdinalIgnoreCase)) return i; } finally { Marshal.FreeHGlobal(p); }
+            }
+            return -1;
         }
-        public static string Elegido => string.IsNullOrEmpty(App.Aj.VozMicro) || !Lista().Contains(App.Aj.VozMicro) ? "" : App.Aj.VozMicro;
+        static IntPtr Dispositivo() { var id = MiMicro.Vale(); int i = id == "" ? -1 : Numero(id); return i >= 0 ? new IntPtr(i) : WAVE_MAPPER; }   // si ya no está (cascos desenchufados): el de Windows
 
         // ---------- quién lo usa ----------
         static readonly HashSet<string> usuarios = new HashSet<string>();
@@ -114,7 +119,7 @@ namespace Exe
         {
             Problema = ""; Nivel = 0; Mudo = false; Bytes = 0; ceros = 0;
             var fmt = new WAVEFORMATEX { wFormatTag = 1, nChannels = 1, nSamplesPerSec = Hz, wBitsPerSample = 16, nBlockAlign = 2, nAvgBytesPerSec = Hz * 2, cbSize = 0 };
-            int r = waveInOpen(out h, Dispositivo(App.Aj.VozMicro), ref fmt, IntPtr.Zero, IntPtr.Zero, 0);
+            int r = waveInOpen(out h, Dispositivo(), ref fmt, IntPtr.Zero, IntPtr.Zero, 0);
             if (r != 0)
             {
                 Problema = r == 2 || r == 6 ? "No encuentro ningún micrófono." : r == 4 ? "Otro programa tiene el micrófono para él solo." : "Windows no deja abrir el micrófono (error " + r + ").";

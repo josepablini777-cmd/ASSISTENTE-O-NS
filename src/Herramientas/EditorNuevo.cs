@@ -205,7 +205,7 @@ namespace Exe
                     {
                         var t = S("texto"); var s = Botonera.Igualar(await VozLee.Todo(VozLee.Cual(S("voz")), t, Math.Max(0.5, Math.Min(2, D.Num(D.Get(d, "vel")))))); if (s.Length == 0) throw new Aviso("ahí no hay nada que decir"); var no = Regex.Replace(new string(t.Take(40).Where(c => char.IsLetterOrDigit(c) || c == ' ').ToArray()), " +", " ").Trim(); string ba = Path.Combine(Sub("grabaciones"), no == "" ? "Voz" : no), sa = ba + ".wav"; for (int n = 2; File.Exists(sa); n++) sa = $"{ba} ({n}).wav"; await Task.Run(() => Ultimo.Wav(sa, s)); return Uno(sa);
                     }
-                case "microPermiso": vista?.PedirMicro(D.Get(d, "si") is bool si && si); return null;
+                case "microPermiso": vista?.PedirMicro(D.Get(d, "si") is bool si && si); return MiMicro.Nombre;
                 case "microAjustes": if (!EnPrueba) Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true }); return null;
                 case "prefs": Escribir(Path.Combine(Datos, "prefs.json"), S("json")); return null;
                 case "error": App.Log("editor página", new Exception(S("texto"))); return null;

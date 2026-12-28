@@ -132,6 +132,8 @@ namespace Exe
             });
             leer(); releer.Add(leer); deSerie.Add(() => o.Elegido = 0);
             Elegir("Silencio por la noche (hasta las 8)", "SilencioNoche", new[] { "No", "Desde las 22", "Desde las 23", "Desde las 24" }, new object[] { 0, 22, 23, 24 }, () => NoMolestar.Revisar());
+            Titulo("Tu micro"); var bm = MiMicro.Boton(16, ajY, 288, 32); bm.TabStop = true; pag.Controls.Add(bm); Apuntar("Elegir el micro", "micrófono cascos auriculares hablar", bm);
+            var pr = new MiMicro.Prueba { Size = new Size(PagW - 32, 46), Location = new Point(16, ajY + 40) }; pag.Controls.Add(pr); Button bp = null; bp = HBoton.Nuevo("PROBAR", 312, ajY, 112, 32, () => pr.Poner(!pr.Va)); pag.Controls.Add(bp); pr.Cambia += () => { if (!bp.IsDisposed) { bp.Text = pr.Va ? "PARAR" : "PROBAR"; HBoton.Marcar(bp, pr.Va); } }; ajY += 90; deSerie.Add(() => MiMicro.Poner(""));
         }
         static void PagBarra()
         {

@@ -54,6 +54,7 @@ namespace Exe
         }
         static string Otro(string mi) => Lab.Prueba ? PruebaOtro : VozViva.OtroMicro(mi);
         /// solo → por turnos → dos micros (si los hay) → solo. Se empieza a contar otra vez
+        public static void OtroMicroYa() { if (!Puesto || Lab.Prueba) return; uno.Cerrar(); dos.Cerrar(); Poner(true); }
         public static void Cambiar() { if (!Puesto) return; Modo = Modo == Modos.Solo ? Modos.Turnos : Modo == Modos.Turnos && Otro(Lab.Prueba ? "" : VozViva.MicroBueno()) != null ? Modos.Micros : Modos.Solo; uno.Cerrar(); dos.Cerrar(); Poner(true); }
         static void Olvida() { de = ""; cur = null; notas = new List<(double, double, double)>(); oro.Clear(); total = 0; frase = -1; dado = 0; ultimo = -1; fin = record = false; cortado = "-"; uno.Olvida(); dos.Olvida(); }
 
