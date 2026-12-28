@@ -212,6 +212,8 @@ namespace Exe
             Refrescar();
             Gratis.Avisar("Fondo animado puesto detrás de los iconos. Wallpaper Engine cuesta dinero; este no.");
         }
+        /// el fondo puesto ha cambiado de camino (de la gráfica a ffmpeg o al revés): la vista previa se queda con el nuevo
+        static void MismoFondo() { var f = Escritorio.Fuente; if (prev == null || f == null || prev == f || !Escritorio.Activo || !string.Equals(prev.Ruta, f.Ruta, StringComparison.OrdinalIgnoreCase)) return; var v = prev; prev = f; v.Dispose(); pVersion = -1; }
         public static bool EnPrevia(FuenteFondo a) => a != null && a == prev;
         static bool EsElPuesto => Escritorio.Activo && prev != null && prev == Escritorio.Fuente;
         public static bool EsVideo(string ruta) => FuenteFondo.EsVideo(ruta);
@@ -350,7 +352,7 @@ namespace Exe
         /// pone botones y textos como están ahora
         public static void Refrescar()
         {
-            if (Ventana == null || Ventana.IsDisposed) return;
+            if (Ventana == null || Ventana.IsDisposed) return; MismoFondo();
             lArchivo.Text = prev != null ? " " + Path.GetFileName(prev.Ruta) : " (nada elegido)";
             for (int i = 0; i < Modos.Length; i++) HBoton.Marcar(bModo[i], Modos[i].modo == App.Aj.FonModo);
             for (int i = 0; i < Vels.Length; i++) HBoton.Marcar(bVel[i], Vels[i].vel == App.Aj.FonVelocidad);

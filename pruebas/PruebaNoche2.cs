@@ -58,5 +58,40 @@ namespace Exe.Pruebas
             }
             finally { juego.Parar(); try { if (!amigo.HasExited) amigo.Kill(); } catch { } Clips.Activar(false); fon.Close(); Clips.CerrarTodo(); }
         }
+
+        // ---------- vídeo con la gráfica ----------
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+        static Bitmap FotoGpu(Control f) { var b = new Bitmap(f.Width, f.Height); using (var g = Graphics.FromImage(b)) { var dc = g.GetHdc(); PrintWindow(f.Handle, dc, 2); g.ReleaseHdc(dc); } return b; }
+        static void Haz(string a) { using (var p = Process.Start(new ProcessStartInfo(Motor.Ff, "-v error -y " + a) { UseShellExecute = false, CreateNoWindow = true })) p.WaitForExit(); }
+        static async Task videogpu()
+        {
+            string R(string n) => Path.Combine(Tmp, n); Haz($"-f lavfi -i color=red:s=640x720:r=30:d=3 -f lavfi -i color=blue:s=640x720:r=30:d=3 -f lavfi -i sine=d=3 -filter_complex \"[0][1]hstack\" -map 2:a -c:v libx264 -pix_fmt yuv420p \"{R("rojoazul.mp4")}\""); Haz($"-f lavfi -i testsrc2=s=1920x1080:r=60:d=6 -c:v libx264 -preset ultrafast -pix_fmt yuv420p \"{R("hd.mp4")}\""); Haz($"-f lavfi -i testsrc2=s=640x360:r=30:d=3 -c:v libvpx-vp9 -deadline realtime -cpu-used 8 \"{R("v.webm")}\""); File.WriteAllText(R("roto.mp4"), "esto no es un vídeo");
+            var f = new Falsa { FormBorderStyle = FormBorderStyle.None, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(-5000, 100, 800, 800), BackColor = Color.Black }; f.Show();
+            using (var v = new VideoGpu(f.Handle, R("rojoazul.mp4"), 1)) { Ok(await Esperar(() => v.Listo, 5000) && v.Tam == new Size(1280, 720), "se ve " + v.Tam + " " + v.Fallo); await Task.Delay(300); using (var b = FotoGpu(f)) { b.Save(Path.Combine(Sal, "gpu.png")); Ok(Color_(b, 300, 400) == "rojo" && Color_(b, 500, 400) == "azul", "con sus colores"); } }
+            using (var v = new VideoGpu(f.Handle, R("rojoazul.mp4"), 1)) { double ma = 0; bool vuelta = false; for (int i = 0; i < 50; i++) { await Task.Delay(100); double s = v.Segundo; if (s < ma - 1) vuelta = true; ma = Math.Max(ma, s); } Ok(vuelta, "da la vuelta solo, llegó a " + ma.ToString("0.0")); v.Pausar(true); await Task.Delay(300); double p = v.Segundo; await Task.Delay(400); Ok(v.Parado && Math.Abs(v.Segundo - p) < .05, "se pausa"); v.Pausar(false); await Task.Delay(500); Ok(!v.Parado, "y sigue"); }
+            using (var v = new VideoGpu(f.Handle, R("roto.mp4"), 1)) Ok(await Esperar(() => v.Fallo != "", 5000), "roto: " + v.Fallo); using (var v = new VideoGpu(f.Handle, R("v.webm"), 1)) { await Esperar(() => v.Fallo != "" || v.Listo, 5000); L("      webm: " + (v.Listo ? "vale" : v.Fallo)); }
+            // lo que gasta cada camino
+            var yo = Process.GetCurrentProcess(); double Cpu(Process x) { try { x.Refresh(); return x.TotalProcessorTime.TotalMilliseconds; } catch { return 0; } } f.ClientSize = new Size(1920, 1080); var suyo = Environment.GetEnvironmentVariable("EXE_NOC_VIDEO");
+            foreach (var r in new[] { R("hd.mp4"), suyo }.Where(x => !string.IsNullOrEmpty(x)))
+            {
+                double g; using (var v = new VideoGpu(f.Handle, r, 1)) { await Esperar(() => v.Listo, 4000); double a = Cpu(yo); await Task.Delay(4000); g = (Cpu(yo) - a) / 40; }
+                double me, ex; using (var v = VideoFondo.Abrir(r, 1920, 1080)) { void Pi(object s, PaintEventArgs e) => v.Pintar(e.Graphics, new RectangleF(0, 0, 1920, 1080), "cubrir"); f.Paint += Pi; int w = -1; var t = new Timer { Interval = 15 }; t.Tick += (s, e) => { if (v.Version != w) { w = v.Version; f.Invalidate(); } }; t.Start(); await Task.Delay(1000); var pf = Process.GetProcessById(v.Pid); double a = Cpu(yo), b = Cpu(pf); await Task.Delay(4000); me = (Cpu(yo) - a) / 40; ex = (Cpu(pf) - b) / 40; t.Dispose(); f.Paint -= Pi; }
+                L($"      {(r == suyo ? "el del usuario" : "1080p")}: con la gráfica {g:0.0} % de un núcleo; antes {me:0.0} + {ex:0.0} %"); Ok(g < (me + ex) / 2, "gasta menos de la mitad");
+            }
+            f.Close();
+        }
+        static string Color_(Bitmap b, int x, int y) { var c = b.GetPixel(x, y); return c.R > 150 && c.B < 90 ? "rojo" : c.B > 150 && c.R < 90 ? "azul" : c.R + c.G + c.B < 40 ? "negro" : c.ToString(); }
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr FindWindow(string c, string n);
+        /// el fondo de verdad, enganchado al escritorio, pequeño y fuera de la pantalla (y un segundo en una esquina, detrás de todo, para ver que Windows lo enseña)
+        static async Task fondogpu()
+        {
+            const int EX = 1300, EY = 640; Environment.SetEnvironmentVariable("EXE_FONDO_PRUEBA", EX + "," + EY); string R(string n) => Path.Combine(Tmp, n); Haz($"-f lavfi -i color=red:s=640x720:r=30:d=3 -f lavfi -i color=blue:s=640x720:r=30:d=3 -filter_complex \"[0][1]hstack\" -c:v libx264 -pix_fmt yuv420p \"{R("rojoazul.mp4")}\""); Haz($"-f lavfi -i color=red:s=200x300:r=30:d=2 -f lavfi -i color=blue:s=200x300:r=30:d=2 -filter_complex \"[0][1]vstack\" -c:v libx264 -pix_fmt yuv420p \"{R("alto.mp4")}\""); File.WriteAllText(R("roto.mp4"), "esto no");
+            async Task<string> Mira(params (int x, int y)[] ps) { await Task.Delay(350); var vs = SystemInformation.VirtualScreen; using (var b = new Bitmap(320, 180)) using (var todo = new Bitmap(vs.Width, vs.Height)) { using (var gr = Graphics.FromImage(todo)) { var dc = gr.GetHdc(); PrintWindow(FindWindow("Progman", null), dc, 2); gr.ReleaseHdc(dc); } using (var gr = Graphics.FromImage(b)) gr.DrawImage(todo, new Rectangle(0, 0, 320, 180), new Rectangle(EX - vs.X, EY - vs.Y, 320, 180), GraphicsUnit.Pixel); b.Save(Path.Combine(Sal, "fgpu_" + App.Aj.FonModo + "_" + Path.GetFileNameWithoutExtension(Escritorio.Fuente.Ruta) + ".png")); return string.Join(" ", ps.Select(p => Color_(b, p.x, p.y))); } }
+            App.Aj.FonModo = "cubrir"; Ok(Escritorio.Poner(R("rojoazul.mp4")), "se pone " + Escritorio.Error); var g = Escritorio.Fuente as FondoGpu; Ok(g != null && await Esperar(() => g.SeVe, 6000), "con la gráfica: " + Escritorio.Fuente.Info); string m = await Mira((20, 20), (300, 160), (20, 160), (300, 20)); Ok(m == "rojo azul rojo azul", "cubrir: " + m);
+            Ok(Escritorio.Poner(R("alto.mp4")), "otro vídeo"); g = (FondoGpu)Escritorio.Fuente; Ok(await Esperar(() => g.SeVe, 6000), "se ve: " + g.Info + " " + string.Join(" ", g.Videos.Select(q => q.Listo + q.Fallo + q.Tam + q.Segundo.ToString("0.0"))) + " " + (Escritorio.Fuente == g)); m = await Mira((2, 2), (318, 2), (2, 177), (160, 80), (160, 100)); Ok(m == "rojo rojo azul rojo azul", "uno alto, recortado: " + m); App.Aj.FonModo = "ajustar"; Escritorio.Refrescar(); m = await Mira((10, 90), (160, 20), (160, 170), (310, 90)); Ok(m == "negro rojo azul negro", "ajustar: " + m);
+            App.Aj.FonModo = "estirar"; Escritorio.Refrescar(); Ok(Escritorio.Fuente is VideoFondo, "estirar va por el camino de siempre"); await Task.Delay(700); m = await Mira((10, 20), (310, 160)); Ok(m == "rojo azul", "estirar: " + m); App.Aj.FonModo = "cubrir"; Escritorio.Refrescar(); g = Escritorio.Fuente as FondoGpu; Ok(g != null && await Esperar(() => g.SeVe, 6000), "y al quitarlo vuelve la gráfica");
+            Fondo.Mostrar(); await Task.Delay(400); FotoF(Fondo.Ventana, "fgpu_ventana"); var v = g.Videos.First(); g.Pausar(true); await Task.Delay(300); Ok(v.Parado, "se pausa"); g.Pausar(false); await Task.Delay(300); Ok(!v.Parado, "sigue"); App.Aj.FonVelocidad = 200; Escritorio.Refrescar(); double a = v.Segundo; App.Aj.FonVelocidad = 100;
+            Escritorio.Poner(R("roto.mp4")); await Task.Delay(1500); Ok(!(Escritorio.Fuente is FondoGpu), "uno roto no se queda: " + Escritorio.Error); File.Delete(Path.Combine(Tmp, "exe_errores.txt")); /* ese fallo se apunta, y está bien */ Escritorio.Quitar(); Ok(!Escritorio.Activo, "se quita"); Fondo.CerrarTodo();
+        }
     }
 }

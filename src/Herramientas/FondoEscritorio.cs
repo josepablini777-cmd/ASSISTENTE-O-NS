@@ -133,13 +133,13 @@ namespace Exe
                 if (!video && !Animacion.Validas.Contains(Path.GetExtension(ruta).ToLowerInvariant())) { Error = "Ese formato no vale: usa GIF, PNG, JPG o un vídeo MP4."; return false; }
                 FuenteFondo nueva;
                 var max = TamMax;
-                if (Fuente != null && !Fuente.Liberada && string.Equals(Fuente.Ruta, ruta, StringComparison.OrdinalIgnoreCase)) nueva = Fuente;
+                if (Fuente != null && !Fuente.Liberada && string.Equals(Fuente.Ruta, ruta, StringComparison.OrdinalIgnoreCase) && !(Fuente is VideoFondo && FondoGpu.Vale(ruta))) nueva = Fuente;
                 // la de la vista previa: no se carga dos veces (un vídeo, solo si ya está al tamaño de la pantalla)
                 else if (yaCargada != null && !yaCargada.Liberada && string.Equals(yaCargada.Ruta, ruta, StringComparison.OrdinalIgnoreCase)
                          && (!(yaCargada is VideoFondo vp) || vp.Grande)) nueva = yaCargada;
                 else
                 {
-                    try { nueva = FuenteFondo.Abrir(ruta, max.Width, max.Height); if (nueva is VideoFondo vg) vg.Grande = true; }
+                    try { nueva = FondoGpu.Vale(ruta) ? new FondoGpu(ruta) : FuenteFondo.Abrir(ruta, max.Width, max.Height); if (nueva is VideoFondo vg) vg.Grande = true; }
                     catch (VideoFondo.FaltaMotor) { Error = "Para vídeos hace falta el motor (ffmpeg): instálalo en Ajustes > Descargas."; return false; }
                     catch (FormatException) { Error = "No he podido abrir ese archivo (¿está roto?)."; return false; }
                     catch (Exception ex) { App.Log("fondo cargar", ex); Error = "No he podido abrir ese archivo (¿está roto?)."; return false; }
@@ -147,6 +147,7 @@ namespace Exe
                 if (!Activo && !Enganchar()) { if (nueva != Fuente && nueva != yaCargada) nueva.Dispose(); return false; }
                 if (nueva != Fuente) { var vieja = Fuente; Fuente = nueva; if (vieja != null && !Fondo.EnPrevia(vieja)) vieja.Dispose(); }
                 Fuente.Pausar(false);
+                if (!Gpu(true)) return Poner(ruta);
                 reloj.Restart();
                 if (tAnim == null) { tAnim = new Timer { Interval = 15 }; tAnim.Tick += (s, e) => Avanzar(); }
                 if (tVigilar == null) { tVigilar = new Timer { Interval = 1000 }; tVigilar.Tick += (s, e) => { try { Vigilar(); } catch (Exception ex) { App.Log("fondo vigilar", ex); } }; }
@@ -173,8 +174,19 @@ namespace Exe
         /// al cerrar el programa: se quita pero se recuerda para la próxima vez
         public static void CerrarTodo() { if (Activo) Quitar(false); if (Fuente != null && !Fondo.EnPrevia(Fuente)) Fuente.Dispose(); Fuente = null; }
 
+        static Timer tForma;
+        /// el vídeo de la gráfica: se mete en el lienzo (si no lo está) y se mira que vaya. false = no va, y ya no se vuelve a intentar con ese
+        static bool Gpu(bool meter)
+        {
+            var g = Fuente as FondoGpu; if (g == null || !Activo) return true; string mal;
+            try { if (meter || !g.Puesto) g.Meter(lz, Huecos(lz).ToList()); mal = App.Aj.FonModo == "estirar" ? "estirar" : g.Mirar(); } catch (Exception ex) { mal = ex.Message; }
+            if (mal != "") { if (mal != "estirar") { App.Log("fondo con la gráfica", new Exception(mal)); FondoGpu.NoVan.Add(g.Ruta); } g.Sacar(); Fuente = null; if (!Fondo.EnPrevia(g)) g.Dispose(); return false; }
+            if (!g.SeVe && meter) { if (tForma == null) { tForma = new Timer { Interval = 60 }; tForma.Tick += (s, e) => { var q = Fuente as FondoGpu; if (q == null || !Activo || q.SeVe) tForma.Stop(); if (q != null && Activo && !Gpu(false)) { tForma.Stop(); Poner(q.Ruta); } }; } tForma.Start(); }
+            return true;
+        }
         static void Soltar()
         {
+            (Fuente as FondoGpu)?.Sacar();
             if (lz != null)
             {
                 try { lz.Dispose(); } catch { }
@@ -237,9 +249,9 @@ namespace Exe
             if (!Activo) return;
             var vs = SystemInformation.VirtualScreen;
             var o = new POINT(); MapWindowPoints(padre, IntPtr.Zero, ref o, 1);   // dónde empieza el padre en la pantalla
-            var r = Prueba ? new Rectangle(-5000 - o.X, 100 - o.Y, 320, 180) : new Rectangle(vs.X - o.X, vs.Y - o.Y, vs.Width, vs.Height);
+            var sitio = (Environment.GetEnvironmentVariable("EXE_FONDO_PRUEBA") ?? "").Split(','); var r = Prueba ? new Rectangle((sitio.Length == 2 ? int.Parse(sitio[0]) : -5000) - o.X, (sitio.Length == 2 ? int.Parse(sitio[1]) : 100) - o.Y, 320, 180) : new Rectangle(vs.X - o.X, vs.Y - o.Y, vs.Width, vs.Height);
             SetWindowPos(lz.Handle, Elevado ? defview : IntPtr.Zero, r.X, r.Y, r.Width, r.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            lz.Invalidate();
+            lz.Invalidate(); if ((Fuente as FondoGpu)?.Puesto == true) Gpu(true);
         }
 
         /// los huecos de cada monitor, en coordenadas del lienzo
@@ -271,7 +283,7 @@ namespace Exe
             if (a.Avanzar(ms, Math.Max(0.25, App.Aj.FonVelocidad / 100.0))) lz.Invalidate();
         }
         /// cambio de ajuste (modo, velocidad): repintar ya
-        public static void Refrescar() { if (Activo) lz.Invalidate(); }
+        public static void Refrescar() { if (!Activo) return; var q = Fuente as FondoGpu; if (!Gpu(false)) Poner(q.Ruta); else if (q == null && Fuente is VideoFondo v && FondoGpu.Vale(v.Ruta)) Poner(v.Ruta); lz?.Invalidate(); }
 
         // ===== cada segundo: ¿sigue enganchado? ¿hay que pausar? =====
         static int vueltaZ, sinEscritorio;
@@ -282,7 +294,7 @@ namespace Exe
                 // Explorer se cerró y aún no había vuelto: se sigue probando unos minutos (antes se rendía a la primera y el fondo no volvía)
                 if (Fuente == null || Fuente.Liberada || ++sinEscritorio > 300) { tVigilar.Stop(); return; }
                 if (!Enganchar()) return;
-                sinEscritorio = 0; pausado = false; MotivoPausa = ""; Fuente.Pausar(false); reloj.Restart();
+                sinEscritorio = 0; pausado = false; MotivoPausa = ""; Fuente.Pausar(false); Gpu(true); reloj.Restart();
                 if (Fuente.SeMueve) tAnim.Start();
                 Avisar(); return;
             }
@@ -296,7 +308,7 @@ namespace Exe
             // 24H2: si Explorer ha recolocado las capas y hemos quedado encima de los iconos o debajo de su fondo, se arregla (cada 5 s)
             if (Elevado && ++vueltaZ % 5 == 0 && GetWindow(defview, GW_HWNDNEXT) != lz.Handle && !OtrosFondos().Any())
                 SetWindowPos(lz.Handle, defview, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-            (Fuente as VideoFondo)?.Revivir();
+            (Fuente as VideoFondo)?.Revivir(); { var q = Fuente as FondoGpu; if (!Gpu(false)) { Poner(q.Ruta); return; } }
             // pausa: con un juego a pantalla completa, o si las ventanas tapan todos los monitores (no gasta nada)
             string motivo = App.Aj.FonPausar ? MotivoParaPausar() : "";
             bool p = motivo != "";
