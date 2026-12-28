@@ -493,5 +493,10 @@ namespace Exe.Pruebas
             Es(F(136.5, 137, "It's", 137, 137.3, "fault,", 137.4, 137.7, "you", 139.1, 139.4, "know."), $"{c(136.5)}-{c(139.4)} It's fault, you know."); Es(F(1, 1.3, "Now,", 4, 4.5, "Tom."), $"{c(1)}-{c(1.3)} Now, | {c(4)}-{c(4.5)} Tom."); Es(F(1, 1.3, "Go.", 2.1, 2.5, "Go."), $"{c(1)}-{c(1.3)} Go. | {c(2.1)}-{c(2.5)} Go.");
             Es(F(3, 4, "*", 4, 5, "Spl", 5, 6, "ash", 6, 7, "*", 9, 9.5, "Get", 9.5, 10, "it!"), $"{c(9)}-{c(10)} Get it!"); Es(F(3, 9, "[Music]", 9, 9.5, "Hey."), $"{c(9)}-{c(9.5)} Hey."); Es(F(1, 21, "Music"), ""); Es(F(1, 16, "Thank", 16, 20, "you."), ""); Es(F(1, 1.4, "Come", 1.4, 2, "on!"), $"{c(1)}-{c(2)} Come on!");
         }
+        // ---------- subtítulos en directo con una película de verdad, a su velocidad. EXE_NOC_F32 = sonido 16 kHz mono en float ----------
+        static async Task vivoreal()
+        {
+            var by = File.ReadAllBytes(Environment.GetEnvironmentVariable("EXE_NOC_F32")); var x = new float[by.Length / 4]; Buffer.BlockCopy(by, 0, x, 0, x.Length * 4); foreach (var mu in new[] { 0.0, 1.5, 2, 3 }) { var co = new List<string>(); int en = 0; var c = new Corta(z => co.Add($"{en / 16000.0:0.0}({z.Length / 16000.0:0.0})")) { Musica = mu }; for (; en + 320 <= x.Length; en += 320) { var tr = new float[320]; Array.Copy(x, en, tr, 0, 320); c.Mete(tr, 320); } L($"      música {mu}: {co.Count} trozos: " + string.Join(" ", co)); } if (Environment.GetEnvironmentVariable("EXE_NOC_SOLO") == "cortes") return; EnVivo.Mostrar(); await EnVivo.Encender(); Ok(EnVivo.Encendido, "encendido " + EnVivo.V.Aviso); await Task.Delay(2500); int t0 = App.Ahora, va = 0, van = 0; while (unchecked(App.Ahora - t0) < x.Length / 16 + 4000) { int hasta = Math.Min(x.Length, unchecked(App.Ahora - t0) * 16); if (hasta > va) { var tr = new float[hasta - va]; Array.Copy(x, va, tr, 0, tr.Length); EnVivo.Mete(tr, tr.Length); va = hasta; } while (EnVivo.L.Count > van && EnVivo.L[van].Es != "…") { var f = EnVivo.L[van++]; L($"      {unchecked(App.Ahora - t0) / 1000.0,6:0.0}  {f.Idioma}  {f.Texto}  ->  {f.Es}"); } await Task.Delay(30); } EnVivo.Apagar(); TraductorMotor.Cerrar();
+        }
     }
 }

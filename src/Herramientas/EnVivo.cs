@@ -21,7 +21,7 @@ namespace Exe
     /// corta el sonido (16 kHz mono) en frases: empieza al oír algo y acaba en la pausa
     public class Corta
     {
-        const int C = 320; readonly Action<float[]> frase; readonly List<float> b = new List<float>(); readonly Queue<float> antes = new Queue<float>(); readonly float[] q = new float[C]; int n; double piso = 0.003; int voz, calla, total; bool dentro; readonly int pausa, tope; public bool Dentro => dentro; readonly List<double> niv = new List<double>(); public double Nivel { get; private set; }
+        const int C = 320; readonly Action<float[]> frase; readonly List<float> b = new List<float>(); readonly Queue<float> antes = new Queue<float>(); readonly float[] q = new float[C]; int n; double piso = 0.003; int voz, calla, total; bool dentro; readonly int pausa, tope; /* desde cuántos segundos puede cortar aunque no haya silencio (0 = nunca) */ public double Musica; public bool Dentro => dentro; readonly List<double> niv = new List<double>(); public double Nivel { get; private set; }
         public Corta(Action<float[]> f, int pausa = 25, int tope = 8) { frase = f; this.pausa = pausa; this.tope = tope; }   // pausa = cuántas veces 20 ms callado; tope = segundos
         /// lo que lleve a medias, ya
         public void Acaba() { if (dentro) Echa(b.Count); dentro = false; }
@@ -32,6 +32,8 @@ namespace Exe
             if (!dentro) { foreach (var v in q) antes.Enqueue(v); while (antes.Count > 16000 * 3 / 10) antes.Dequeue(); voz = suena ? voz + 1 : Math.Max(0, voz - 1); if (voz >= 3) { dentro = true; b.Clear(); b.AddRange(antes); antes.Clear(); niv.Clear(); total = voz; voz = calla = 0; } return; }
             b.AddRange(q); niv.Add(s); if (suena) { calla = 0; total++; } else calla++;
             if (calla >= pausa) { Echa(b.Count - (calla - 8) * C); dentro = false; return; }
+            // con música debajo nunca hay silencio: vale con que baje bastante respecto a lo que se venía oyendo
+            if (Musica > 0 && niv.Count >= 50 * Musica && niv.Count % 3 == 0) { double ul = 0; for (int i = niv.Count - 11; i < niv.Count; i++) ul += niv[i]; ul /= 11; var o = niv.OrderBy(v => v).ToList(); if (ul < o[o.Count * 85 / 100] * .33) { Echa(b.Count - 3 * C); var r3 = b.GetRange(b.Count - 3 * C, 3 * C); b.Clear(); b.AddRange(r3); niv.Clear(); total = 0; return; } }
             if (b.Count < 16000 * tope) return; int m = niv.Count - 1; for (int i = niv.Count - 1; i > niv.Count - 125 && i > 0; i--) if (niv[i] < niv[m]) m = i;   // muy larga: se corta en el momento más flojo de los últimos 2,5 s
             int de = b.Count - (niv.Count - m) * C; var resto = b.GetRange(de, b.Count - de); var rn = niv.GetRange(m, niv.Count - m); Echa(de); b.Clear(); b.AddRange(resto); niv.Clear(); niv.AddRange(rn); total = 10;
         }
@@ -71,7 +73,7 @@ namespace Exe
             if (Encendido || abriendo) return; var mo = Subs.Modelos.FirstOrDefault(Subs.HayModelo); if (mo == null) { V.Mostrar(); return; } abriendo = true; try
             {
                 Dice = "Cargando la IA que escucha…"; var ff = await Task.Run(() => Subs.Ff()); if (ff == "") { await Task.Run((Action)Subs.Mirar); V.Construir(); V.Di("Falta el motor que escucha. Pulsa PREPARARLO.", true); return; }
-                var o = new OidoVivo(); o.Dicho += (n, t, i) => App.Panel?.BeginInvoke((Action)(() => { if (oido == o) Llega(n, t, i); })); await Task.Run(() => o.Abrir(ff, mo.Archivo)); oido = o; corta = new Corta(x => { var q = oido; if (q != null) Task.Run(() => q.Oir(x)); }); L.Clear(); Encendido = true; Dice = "Escuchando…"; q0 = GrabaSonido.Ahora100(); leido = 0; pid = 0; busca = App.Ahora - 9999; Fuente();
+                var o = new OidoVivo(); o.Dicho += (n, t, i) => App.Panel?.BeginInvoke((Action)(() => { if (oido == o) Llega(n, t, i); })); await Task.Run(() => o.Abrir(ff, mo.Archivo)); oido = o; corta = new Corta(x => { var q = oido; if (q != null) Task.Run(() => q.Oir(x)); }) { Musica = 3 }; L.Clear(); Encendido = true; Dice = "Escuchando…"; q0 = GrabaSonido.Ahora100(); leido = 0; pid = 0; busca = App.Ahora - 9999; Fuente();
                 if (reloj == null) { reloj = new System.Windows.Forms.Timer { Interval = 100 }; reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("subtítulos en directo", ex); } }; } reloj.Start();
             }
             finally { abriendo = false; V.Construir(); }
@@ -99,6 +101,7 @@ namespace Exe
         {
             t = Regex.Replace(t ?? "", @"\[[^\]]*\]|\([^)]*\)|\*[^*]*\*|[♪♫\uFFFD]", " "); t = Regex.Replace(t, @"\s+", " ").Trim(' ', '-', '>', '*'); if (!t.Any(char.IsLetterOrDigit)) return "";
             var s = t.ToLowerInvariant().Trim('.', '!', '¡', '?', '¿', ' ', '…', '。', '！'); if (Regex.IsMatch(s, @"amara\.org|^subt[ií]tulos (por|realizados)|^gracias( por ver.*)?$|^thank(s| you)( so much)? for watching|^(please )?subscribe|^suscr[ií]bete( al canal)?$|^(you|bye|thank you|so|okay)$|ご視聴ありがとうございました|^music$|^música$")) return "";
+            t = Regex.Replace(t, @"(?<=^|[.!?…] )([^.!?…]{10,}[.!?…]+)( \1)+", "$1"); /* la misma frase dos veces seguidas */
             var w = s.Split(' '); if (w.Length >= 8 && w.Distinct().Count() <= 2) return ""; return t;
         }
         static async void Llega(int n, string t, string id)
