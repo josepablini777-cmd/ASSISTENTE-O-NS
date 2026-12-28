@@ -363,3 +363,12 @@ Lista en `Nuevas.cs` (`elegidas`; `SinBoton` = sin botón en el panel); `Botones
 - Prueba: `PARTES=o bash pruebas/lab.sh <carpeta nueva>` (sin internet, medio minuto). **Sin probar:** Spotify de verdad, y grabar una canción de verdad desde los altavoces (probado con un sonido de mentira).
 
 - **Sin probar:** cualquier cosa encima de un juego de verdad (a pantalla completa exclusiva no se verá), FPS tras reiniciar, cómo suenan las voces en Discord y el retraso, teclas con un juego delante.
+
+## Noche del 28/12/2026 (solo con `Lab.Todo` hasta que el usuario elija)
+- **`Herramientas\LetraCorregir.cs`** (corregir la letra a mano), **`MusicaSinVoz.cs`** (karaoke SIN VOZ, tecla V; IA «voz» del editor, guarda 40 en `karaoke\`), **`Cantar.cs` + `Nucleo\Afinador.cs`** (karaoke PUNTOS, tecla P). Pruebas: `PARTES="q u" bash pruebas/lab.sh <carpeta>`; con una canción de verdad, `EXE_KAR_REAL` y `EXE_KAR_VOZ`.
+- **`Herramientas\Botonera.cs`**: los sonidos se hacen con cuentas (`Hacer`); los del usuario, copiados a `botonera\`. `Suyos` se suma en `VozViva.Llega` justo antes del cable. En el móvil, `son-<id>`. Prueba: `botonera`.
+- **`Nucleo\QuitaRuido.cs`**: RNNoise en C# con `editor\ia\sh.rnnn`. Se comprueba contra el filtro `arnndn` de ffmpeg (27,6 dB de parecido con una voz). Cada camino de sonido lleva el suyo (tiene memoria). Prueba: `ruido`, con `EXE_NOC_VOZ` = un .wav con alguien HABLANDO: la música la quita entera, y es lo correcto.
+- **`Herramientas\VozMias.cs`**: tus voces por barras (`Pasos`) y ¿CÓMO SUENO? (en la memoria, nunca en un archivo). Pruebas: `vozmias`.
+- Todas: `EXE_LAB_TODO=1 EXE_NOC_VOZ=<voz.wav> PARTES="botonera ruido vozmias movil vozviva" bash pruebas/noche.sh <carpeta>`.
+- Karaoke «de pie» = alto > 1,25 × ancho. Windows recorta las ventanas a la pantalla: para probar en vertical de verdad, `MoveWindow` después de abrir.
+- **Tráiler nuevo:** guion `canta` de `Monta96.cs`, y `todo` ampliado. Las tomas: parte `tomascanta` con `EXE_NOC_SOLO=karh|karv|ven` (`EXE_NOC_K=1,7`, con coma) y `EXE_NOC_TOMAS`. Notas: `pruebas\notas-9.6-noche.md`.
