@@ -24,7 +24,7 @@
 - **¿Está en inglés? Lo lee y lo traduce él**: sueltas las páginas, saca los bocadillos en español y tú solo dices quién habla.
 - **Cada personaje, su voz**: la tuya, la tuya con un efecto, o una que lee. Puedes cambiarla sin volver a grabar.
 - **Las páginas dentro**: sueltas las imágenes o un .cbz, encuentra las viñetas solo y pinchas la de cada frase.
-- **Sale el vídeo hecho**, tumbado o de pie, con subtítulos si quieres. También guarda las voces sueltas y un .srt.
+- **Sale el vídeo hecho**, tumbado o de pie, con subtítulos y música de fondo si quieres (baja sola cuando alguien habla). También guarda las voces sueltas y un .srt.
 
 ### 🎧 Con tus amigos
 
