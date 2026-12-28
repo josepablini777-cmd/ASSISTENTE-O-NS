@@ -18,7 +18,7 @@ namespace Exe
         /// las barras → los pasos de la voz. Lo que está a cero no se pone
         public static object[] Pasos(int[] p)
         {
-            var l = new List<object[]>(); double Q(int i) => p[i] / 100.0; double gan = 1; if (p[0] != 0 || p[1] != 0 || p[9] > 0) l.Add(new object[] { "tono", Math.Pow(2, p[0] / 12.0), Math.Pow(2, p[1] / 14.0), Q(9) }); if (p[10] > 0) l.Add(new object[] { "susurro", Q(10) });
+            if (p.Length < N_) Array.Resize(ref p, N_); var l = new List<object[]>(); double Q(int i) => p[i] / 100.0; double gan = 1; if (p[0] != 0 || p[1] != 0 || p[9] > 0) l.Add(new object[] { "tono", Math.Pow(2, p[0] / 12.0), Math.Pow(2, p[1] / 14.0), Q(9) }); if (p[10] > 0) l.Add(new object[] { "susurro", Q(10) });
             if (p[2] > 0) l.Add(new object[] { "anillo", 45 + 60 * Q(2), 0.25 + 0.7 * Q(2) }); if (p[8] > 0) { l.Add(new object[] { "coro", 1.0, 1 - 0.4 * Q(8), new object[] { new object[] { 14.0, 0.75 * Q(8), 0.7, 0.8 }, new object[] { 27.0, 0.65 * Q(8), 1.1, 0.9 }, new object[] { 41.0, 0.5 * Q(8), 0.4, 1.0 } } }); }
             if (p[3] > 0) { double k = 1 + 9 * Q(3); l.Add(new object[] { "dist", k }); gan *= Math.Pow(0.2 * Math.Tanh(k) / Math.Tanh(k * 0.2), 0.9); }   // romperla la sube: se baja lo mismo
             if (p[4] > 0) l.Add(new object[] { "bits", 9 - 5.5 * Q(4), (double)(1 + (int)(7 * Q(4))) }); if (p[5] > 0) { l.Add(new object[] { "hp", 100 + 600 * Q(5) }); l.Add(new object[] { "lp", 9000 * Math.Pow(0.3, Q(5)) }); gan *= 1 + 0.5 * Q(5); }
