@@ -102,13 +102,13 @@ namespace Exe
 
         // ---------- la ventana ----------
         static readonly List<(Button b, string id)> pads = new List<(Button, string)>(); static string elegido = ""; static bool cambia;
-        public static void Mostrar() { VozViva.MicroBueno(); V.Mostrar(); } public static void CerrarTodo() { Callar(); mios?.Parar(); mios = null; reloj.Stop(); foreach (var g in glob) g.Quitar(); glob.Clear(); V.Cerrar(); }
+        public static void Mostrar() { VozViva.MicroBueno(); V.Mostrar(); } public static void CerrarTodo() { Callar(); Ultimo.Poner(false); Ultimo.Soltar(); mios?.Parar(); mios = null; reloj.Stop(); foreach (var g in glob) g.Quitar(); glob.Clear(); V.Cerrar(); }
         static void Construir()
         {
             int w = V.Ancho - 24, y = 4; pads.Clear(); bool am = Amigos; V.B(am ? "✔ LO OYEN MIS AMIGOS" : "QUE LO OIGAN MIS AMIGOS", 4, y, 236, 36, () => PonAmigos(!Amigos), 9.5, am); V.B("PARAR TODO", 248, y, 118, 36, Callar, 9.5); V.B("AÑADIR", 374, y, 100, 36, () => { using (var o = new OpenFileDialog { Multiselect = true, Filter = "Sonidos y vídeos|" + string.Join(";", Ext.Select(e => "*" + e)) }) if (!Lab.Prueba && o.ShowDialog(V.F) == DialogResult.OK) V_Meter(o.FileNames); }, 9.5); V.B(cambia ? "YA ESTÁ" : "CAMBIAR", 482, y, 110, 36, () => { cambia = !cambia; elegido = ""; V.Construir(); }, 9.5, cambia); y += 46;
             if (am) { y = V.Parrafo("En Discord o en el juego elige este micro: " + VozViva.MicroDiscord() + ". Por ahí van tu voz y los sonidos.", 6, y, w, 9.5, Vista.Verde) + 2; }
             else y = V.Parrafo(cambia ? "Haz clic en uno para cambiarle el nombre o el volumen, o para quitarlo." : "Un clic y suena, otro clic y se para. Suelta aquí tus propios sonidos: también valen los vídeos.", 6, y, w, 9.5, Vista.Gris) + 2;
-            var el = cambia ? D_.Sons.FirstOrDefault(s => s.Id == elegido) : null; if (el != null)
+            if (Lab.Todo) y = Ultimo_(y, w); var el = cambia ? D_.Sons.FirstOrDefault(s => s.Id == elegido) : null; if (el != null)
             {
                 V.Caja("nombre", el.Nombre, "Nombre", 4, y, 220, 24, t => { el.Nombre = t; Guarda(); var b = pads.FirstOrDefault(p => p.id == el.Id).b; if (b != null) b.Text = Con(el); }); V.Fila(new[] { ("40", "FLOJO"), ("100", "NORMAL"), ("180", "FUERTE") }, el.Vol + "", 234, y + 1, 80, v => { el.Vol = int.Parse(v); Guarda(); }); V.B(V.Pregunta("quitar") ? "¿SEGURO?" : "QUITAR", 496, y + 1, 96, 28, () => { if (V.Seguro("quitar")) { Quitar(el); elegido = ""; V.Construir(); } }, 8.5); y += 42;
                 int k = D_.Sons.IndexOf(el); V.B("◀ ANTES", 4, y, 108, 28, () => Mueve(el, -1), 8.5, false, k == 0); V.B("DESPUÉS ▶", 118, y, 108, 28, () => Mueve(el, 1), 8.5, false, k == D_.Sons.Count - 1); y += 40;
@@ -116,6 +116,21 @@ namespace Exe
             int an = (w - 24) / 4; for (int i = 0; i < D_.Sons.Count; i++) { var s = D_.Sons[i]; var b = V.B(Con(s), 4 + i % 4 * (an + 6), y + i / 4 * 58, an, 52, () => { if (cambia) { elegido = elegido == s.Id ? "" : s.Id; V.Construir(); } else V.Hacer(() => Tocar(s.Id)); }, 9, cambia ? elegido == s.Id : Suena(s.Id)); pads.Add((b, s.Id)); } y += (D_.Sons.Count + 3) / 4 * 58 + 8;
             V.T("CÓMO DE FUERTE LOS OIGO YO", 6, y + 5, 230, 20, 9, Vista.Gris, true); V.Fila(new[] { ("0", "NADA"), ("35", "BAJO"), ("70", "NORMAL"), ("100", "ALTO") }, D_.Vol + "", 244, y, 80, v => { D_.Vol = int.Parse(v); Guarda(); }); y += 38;
             V.Si("Con teclas: Ctrl + Mayús + 1 … 9 (los nueve primeros, también jugando)", D_.Teclas_, 4, y, w, on => { D_.Teclas_ = on; Guarda(); PonTeclas(); V.Construir(); }); y += 34; if (Movil.Encendido) V.Parrafo("También los tienes en el móvil.", 6, y, w, 9.5, Vista.Gris); else { V.T("También salen en tu móvil, con «El móvil como mando».", 6, y + 5, 400, 20, 9.5, Vista.Gris); V.B("ABRIRLO", 420, y, 100, 28, Movil.Mostrar, 8.5); }
+        }
+        // ---------- lo que acaban de decir (BotoneraUltimo.cs) ----------
+        static string nomU = ""; static int Ultimo_(int y, int w)
+        {
+            if (Ultimo.Cogido == null)
+            {
+                V.Si("Acordarme de los últimos " + Ultimo.SEG + " segundos" + (Ultimo.Recuerda && Ultimo.DeAmigos ? " de mis amigos" : ""), Ultimo.Recuerda, 4, y, 400, on => { Ultimo.Poner(on); V.Construir(); V.Di(on ? "Cuando digan algo bueno, pulsa GUARDAR LO ÚLTIMO." : "Olvidado."); }); V.B("GUARDAR LO ÚLTIMO", w - 190, y, 190, 30, () => { var m = Ultimo.Coger(); if (m != "") { V.Di(m, true); return; } nomU = ""; V.Construir(); }, 9, false, !Ultimo.Recuerda); return y + 40;
+            }
+            V.T("Marca el trozo que quieres:", 6, y, 300, 18, 9.5, Color.White, true); var cu = V.T((Ultimo.B - Ultimo.A).ToString("0.0") + " s", w - 80, y, 80, 18, 9.5, Vista.Gris); y += 20; Ultimo.Dibuja(V, 4, y, w, () => cu.Text = (Ultimo.B - Ultimo.A).ToString("0.0") + " s"); y += 84;
+            V.Caja("ultimo", nomU, "Ponle nombre", 4, y, 220, 24, t => nomU = t, _ => V.Hacer(GuardarUltimo)); V.B("OÍRLO", 232, y, 100, 30, OirUltimo, 9); V.B("GUARDARLO", 338, y, 130, 30, () => V.Hacer(GuardarUltimo), 9.5, true); V.B("NO LO QUIERO", 474, y, 130, 30, () => { Callar(); Ultimo.Soltar(); V.Construir(); }, 8.5); return y + 42;
+        }
+        static void OirUltimo() { lock (ll) { bool ya = suenan.RemoveAll(x => x.Id == "ultimo") > 0; if (ya) return; var a = Nivelar(Ultimo.Trozo()); suenan.Add(new Suena_ { S = a, Id = "ultimo", V = 1, Suyo = a.Length }); callado = App.Ahora; } if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start(); }
+        public static async Task GuardarUltimo()
+        {
+            if (Ultimo.Cogido == null) return; if (D_.Sons.Count >= CABEN) { V.Di("Ya no caben más: " + CABEN + " como mucho.", true); return; } Directory.CreateDirectory(Dir); var id = Guid.NewGuid().ToString("N").Substring(0, 10); var s = new Son { Id = id, Archivo = id + ".wav", Nombre = Corto(nomU.Trim() != "" ? nomU : "Lo de las " + DateTime.Now.ToString("HH:mm")) }; var tr = Ultimo.Trozo(); await Task.Run(() => Ultimo.Wav(Path.Combine(Dir, s.Archivo), tr)); D_.Sons.Insert(0, s); Callar(); Ultimo.Soltar(); Guarda(); PonTeclas(); V.Construir(); V.Di("Guardado: «" + s.Nombre + "».");
         }
         static string Con(Son s) { int i = D_.Sons.IndexOf(s); return D_.Teclas_ && i < 9 ? (i + 1) + " · " + s.Nombre : s.Nombre; }
         static void Mueve(Son s, int k) { int i = D_.Sons.IndexOf(s), j = i + k; if (j < 0 || j >= D_.Sons.Count) return; D_.Sons.RemoveAt(i); D_.Sons.Insert(j, s); Guarda(); PonTeclas(); V.Construir(); }
