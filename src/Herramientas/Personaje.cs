@@ -21,6 +21,8 @@ namespace Exe
         static readonly Dictionary<string, Bitmap[]> dibujos = new Dictionary<string, Bitmap[]>(); static string cargado = ""; static Oreja oreja; static double nivel, alto, salto; static int abre, parpadeo, hastaMira, feliz, golpe, encima; static string lado = ""; static bool boca; static Timer reloj; static Capa capa; static Form ven; static Lienzo previa;
         public static bool EnJuego => capa != null; public static bool EnVentana => ven != null; public static Func<double> PruebaNivel; public static bool Habla => boca; public static Bitmap Prueba => capa?.Ultima; public static string Cara { get; private set; } = "normal";
 
+        // para OBS (Directo.cs): qué dibujos hay, cada uno en png, y cuál toca ahora
+        public static void MirarWeb() => Mirar(); public static (string, double) Ahora_ => (dibujos.ContainsKey(Cara) ? Cara : "normal", salto); public static object Web_() => new Dictionary<string, object> { ["k"] = Math.Abs(cargado.GetHashCode()), ["f"] = D_.Cual == "staticmiku" ? 12 : 6, ["c"] = dibujos.ToDictionary(x => x.Key, x => (object)x.Value.Length) }; public static byte[] Png(string cara, int n) { if (!dibujos.TryGetValue(cara, out var l) || n < 0 || n >= l.Length) return null; using (var m = new MemoryStream()) { l[n].Save(m, System.Drawing.Imaging.ImageFormat.Png); return m.ToArray(); } }
         static void Cargar()
         {
             string c = D_.Cual + "|" + D_.Callado + "|" + D_.Hablando; if (c == cargado) return; cargado = c; foreach (var b in dibujos.Values.SelectMany(x => x)) b.Dispose(); dibujos.Clear();
@@ -34,7 +36,7 @@ namespace Exe
         /// hace falta el micro solo si se ve en algún sitio
         static void Mirar()
         {
-            bool hace = EnJuego || EnVentana || V.SeVe; if (hace) { Cargar(); if (reloj == null) { reloj = new Timer { Interval = 40 }; reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("personaje", ex); } }; } reloj.Start(); if (oreja == null && PruebaNivel == null) oreja = new Oreja(Llega, VozViva.D_.Micro); } else { reloj?.Stop(); oreja?.Parar(); oreja = null; nivel = 0; }
+            bool hace = EnJuego || EnVentana || V.SeVe || Directo.Mira("personaje"); if (hace) { Cargar(); if (reloj == null) { reloj = new Timer { Interval = 40 }; reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("personaje", ex); } }; } reloj.Start(); if (oreja == null && PruebaNivel == null) oreja = new Oreja(Llega, VozViva.D_.Micro); } else { reloj?.Stop(); oreja?.Parar(); oreja = null; nivel = 0; }
         }
         static void Llega(short[] b, int n) { double s = 0; for (int i = 0; i < n; i++) { double v = (b[i * 2] + b[i * 2 + 1]) / 65536.0; s += v * v; } double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.7); }
         static void Paso()

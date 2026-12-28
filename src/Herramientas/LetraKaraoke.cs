@@ -104,7 +104,7 @@ namespace Exe
         // ---------- karaoke ----------
         static Karaoke_ kara; public static Form Karaoke => kara; public static bool EnKaraoke => kara != null && !kara.IsDisposed; public static Size PruebaKaraoke;
         public static void AbrirKaraoke() { if (EnKaraoke) { kara.Close(); return; } Usada(); kara = new Karaoke_(); reloj.Interval = 60; reloj.Start(); kara.Show(); if (!PruebaFuera) kara.Activate(); }
-        static void KaraokeCerrado() { kara = null; Cantar.Poner(false); Musica.PonerSinVoz(false); vista = int.MinValue; if (!App.Aj.LetActivo) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
+        static void KaraokeCerrado() { kara = null; Cantar.Poner(false); Musica.PonerSinVoz(false); vista = int.MinValue; if (!App.Aj.LetActivo && !Servir) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
         /// el segundo de la canción, sin saltitos entre una mirada y otra
         static double Segundo() => va + (actual != null && actual.Suena ? Math.Min(0.5, unchecked(App.Ahora - vaT) / 1000.0) : 0) + Ajuste + App.Aj.LetRetraso;
 

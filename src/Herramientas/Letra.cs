@@ -208,12 +208,15 @@ namespace Exe
         public static string Estado => estado; public static List<Linea> Lineas => lineas; public static double Ajuste => guardada?.Ajuste ?? 0; public static Form Flotante => capa; static bool Ve(Capa c) => c != null && !c.IsDisposed && c.Visible; public static bool SeVe => Ve(capa) || Ve(capa2); public static bool Moviendo => capa != null && capa.Moviendo; public static string EnPantalla { get; private set; } = "";
         static Letra() { reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("letra", ex); reloj.Interval = 2000; } }; }
 
+        /// para OBS (Directo.cs): la letra se sigue aunque no se vea en la pantalla
+        public static bool Servir; public static void MirarServir() { if (Servir) { if (!reloj.Enabled) { reloj.Interval = 60; reloj.Start(); } } else if (!App.Aj.LetActivo && !EnKaraoke && reloj.Enabled) { reloj.Stop(); clave = ""; Olvidar(); } }
+        public static (Cancion c, List<Linea> l, double seg) ParaDirecto() => (actual, vistas, Segundo());
         public static void AlArrancar() { TraerDePruebas(); if (App.Aj.LetActivo) { Usada(); reloj.Start(); } }
         static void Usada() { if (App.Aj.LetUsada) return; App.Aj.LetUsada = true; App.Aj.Guardar(); Teclas.Poner(); }
         public static void Poner(bool si)
         {
             App.Aj.LetActivo = si; App.Aj.Guardar(); if (si) Usada(); clave = ""; estado = ""; reloj.Interval = 60;
-            if (si) reloj.Start(); else { if (!EnKaraoke) { reloj.Stop(); Olvidar(); } Mover(false); capa?.Hide(); capa2?.Hide(); } Refrescar();
+            if (si) reloj.Start(); else { if (!EnKaraoke && !Servir) { reloj.Stop(); Olvidar(); } Mover(false); capa?.Hide(); capa2?.Hide(); } Refrescar();
         }
         static void Olvidar() { if (guarda != null && guarda.Enabled) GuardarEstilo(); if (deCancion != null) { deCancion = null; quieta = false; if (Ventana != null && Ventana.Visible) Ventana.BeginInvoke((Action)Pestana); } estribillo = new HashSet<int>(); trad = new Dictionary<string, string>(); manoE = 0; lineas = new List<Linea>(); vistas = new List<Linea>(); guardada = null; pedida = false; vista = int.MinValue; actual = null; donde.Clear(); }
         static void Di(string t) { if (estado == t) return; estado = t; Ventana?.Invalidate(); Entera?.Invalidate(); }
@@ -228,7 +231,7 @@ namespace Exe
             if (c.Suena) parada = ya;
             if (unchecked(ya - mirado) > 1000) { mirado = ya; var p = Sentado.Completa(); jugando = p != "" || Clips.Jugando; tapada = p == "video" || !App.Aj.LetJuegos && jugando; if (Ve(capa)) capa.Encima(); if (Ve(capa2)) capa2.Encima(); MirarPortada(c); }
             double por = Reloj(c);   // aunque no haya letra: LETRA ENTERA lo necesita para marcar a mano
-            if (EnKaraoke) { Esconder(); reloj.Interval = 60; return; }
+            if (EnKaraoke || !App.Aj.LetActivo) { Esconder(); reloj.Interval = 60; return; }
             if (Moviendo) return;
             if (lineas.Count == 0 || tapada || unchecked(ya - parada) > 2500) { Esconder(); return; }
             double seg = por + Ajuste + App.Aj.LetRetraso + 0.05; int n = Toca(vistas, seg); bool an = n >= 0 && LetraPintor.Anima(Vivo, seg - vistas[n].T, vistas[n].Pals.Count > 0 && seg < vistas[n].Fin + 0.5); reloj.Interval = an ? jugando ? 45 : 25 : 60;   // con un juego, menos cuadros: que no le quite nada
