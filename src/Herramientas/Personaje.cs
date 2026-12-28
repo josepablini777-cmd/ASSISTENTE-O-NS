@@ -41,7 +41,7 @@ namespace Exe
         static void Llega(short[] b, int n) { double s = 0; for (int i = 0; i < n; i++) { double v = (b[i * 2] + b[i * 2 + 1]) / 65536.0; s += v * v; } double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.7); }
         static void Paso()
         {
-            int t = App.Ahora; double r = PruebaNivel?.Invoke() ?? nivel, lim = 0.045 / Math.Pow(2, D_.Sens); alto += (r - alto) * 0.3; bool suena = r > lim; if (suena) { if (!boca) { golpe = t; } abre = t + 160; } boca = unchecked(abre - t) > 0; if (r > lim * 9) feliz = t + 900;
+            int t = App.Ahora; double r = PruebaNivel?.Invoke() ?? nivel, lim = 0.045 / Math.Pow(2, D_.Sens), dice = Botonera.NivelVoz(); if (dice > 0.012) r = Math.Max(r, lim * Math.Min(7, 1.5 + dice * 40)); alto += (r - alto) * 0.3; bool suena = r > lim; if (suena) { if (!boca) { golpe = t; } abre = t + 160; } boca = unchecked(abre - t) > 0; if (r > lim * 9) feliz = t + 900;
             if (parpadeo == 0 || unchecked(t - parpadeo) > 160) parpadeo = t + App.Rnd.Next(2500, 6000);   // parpadeo = cuando empieza el siguiente
             if (unchecked(t - hastaMira) > 0) { lado = lado == "" && App.Rnd.Next(0, 3) == 0 ? App.Rnd.Next(0, 2) == 0 ? "izq" : "der" : ""; hastaMira = t + (lado == "" ? App.Rnd.Next(2500, 6000) : App.Rnd.Next(700, 1500)); }
             string c = unchecked(t - feliz) < 0 && dibujos.ContainsKey("feliz") ? "feliz" : unchecked(t - parpadeo) >= 0 && dibujos.ContainsKey("cerrados") ? "cerrados" : lado != "" && dibujos.ContainsKey(lado) ? lado : "normal"; Cara = c + (boca && dibujos.ContainsKey(c + "-habla") ? "-habla" : "");

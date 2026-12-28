@@ -54,6 +54,8 @@ namespace Exe
             if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start();
         }
         public static short[] Igualar(short[] a) => a.Length == 0 ? a : Nivelar(a); public static void CallarVoz() { lock (ll) suenan.RemoveAll(x => x.Id == "voz"); }
+        /// cuánto suena ahora mismo la voz de «Que lo diga» (0-1): con eso mueve la boca Personaje.cs
+        public static double NivelVoz() { lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); if (s == null) return 0; double e = 0; int a = Math.Max(0, s.Mio - 5760), n = 0; for (int i = a; i < Math.Min(s.S.Length, a + 3840); i += 4) { e += (double)s.S[i] * s.S[i]; n++; } return n == 0 ? 0 : Math.Sqrt(e / n) / 32768; } }
         public static void Callar() { lock (ll) suenan.Clear(); Ve(); }
         public static void Mios(short[] b, int n) { Array.Clear(b, 0, n * 2); lock (ll) foreach (var s in suenan) s.Mio = Suma(b, n, s, s.Mio, D_.Vol / 100f); }
         /// lo que se le suma a tu voz antes del cable (VozViva, en el hilo del micro)

@@ -61,6 +61,9 @@ namespace Exe
         }
         /// abre la IA para que la primera frase no espere
         public static void Calienta() { if (HayNaturales) Task.Run(() => { turno.Wait(); try { usada = App.Ahora; Abrir(); } catch (Exception ex) { App.Log("voces: abrir", ex); } finally { turno.Release(); } }); }
+        public static int Pid { get { try { return ia != null && !ia.HasExited ? ia.Id : 0; } catch { return 0; } } }
+        /// quita lo bajado (la IA «voz» se queda: la usan otras cosas y se borra en Descargas)
+        public static void Borrar() { turno.Wait(); try { Cerrar(); foreach (var p in piezas) { var f = Path.Combine(Dir, p.archivo); for (int i = 0; File.Exists(f); i++) try { File.Delete(f); } catch (IOException) when (i < 10) { Thread.Sleep(100); } } } finally { turno.Release(); } }
         public static void Cerrar() { var p = ia; ia = null; if (p == null) return; try { if (!p.HasExited) p.Kill(); } catch { } p.Dispose(); }
         static short[] ConIA(string voz, string fon, double vel)
         {
