@@ -176,5 +176,11 @@ namespace Exe.Pruebas
             }
             Escritorio.Quitar(); Ok(!Escritorio.Activo, "se quita"); Fondo.CerrarTodo();
         }
+        // ---------- todas las ventanas: botones de menos de 24 px y textos cortados ----------
+        static async Task botones()
+        {
+            int van = 0; var peq = new List<string>(); foreach (var h in Nuevas.Todas) { if (h.Clave == "recorte" || h.Clave == "buscador" || h.Clave == "pdf") continue; try { h.Mostrar(); } catch (Exception ex) { Ok(false, h.Clave + ": " + ex.Message); continue; } await Task.Delay(120); var f = h.Ventana(); if (f == null || f.IsDisposed) continue; van++; f.Location = new Point(-5000, 0); foreach (var b in Todos(f).OfType<Button>().Where(b => b.Visible)) { double w = b.Width / App.K, a = b.Height / App.K; if (w < 23.5 || a < 23.5) peq.Add($"{h.Clave}: «{b.Text}» {w:0}×{a:0}"); } FotoF(f, "bot_" + h.Clave); try { h.Cerrar(); } catch (Exception ex) { Ok(false, h.Clave + " al cerrar: " + ex.Message); } }
+            L("      ventanas: " + van); foreach (var p in peq.Distinct()) L("      " + p); Ok(peq.Count == 0, "ningún botón de menos de 24");
+        }
     }
 }
