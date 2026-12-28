@@ -434,5 +434,14 @@ namespace Exe.Pruebas
             var w = x.ToArray(); var hz = fr.Select(f => Doblaje.Tono(w, f.a, f.b)).ToList(); L("      " + string.Join("  ", hz.Select(h => h.ToString("0")))); var g = Doblaje.Grupos(hz); Ok(g.SequenceEqual(fr.Select(f => f.q)), "cada una con la suya: " + string.Join(", ", g));
             foreach (var h in new[] { 90.0, 140, 220, 350 }) { var s = Enumerable.Range(0, 8000).Select(i => (short)(6000 * Math.Sin(2 * Math.PI * h * i / 8000) + 3000 * Math.Sin(4 * Math.PI * h * i / 8000))).ToArray(); var r = Doblaje.Tono(s, 0, 8000); Ok(Math.Abs(r - h) < h * .02, h + " Hz: mide " + r.ToString("0.0")); } Ok(Doblaje.Tono(new short[8000], 0, 8000) == 0, "el silencio no tiene tono"); Ok(Doblaje.Grupos(new double[] { 0, 0 }) == null, "sin medir, nada"); Ok(Doblaje.Grupos(new[] { 200.0, 210, 0, 230, 190 }).All(q => q == Doblaje.AGUDA), "una persona = una voz"); Ok(string.Join("", Doblaje.Grupos(new[] { 110.0, 0, 220 }).Select(q => q[4])) == "gga", "la que no se sabe, con la de antes");
         }
+        // ---------- el tráiler «solo»: 1) naveen = las tres frases en inglés (EXE_TR\vozn\z0..2.wav)  2) navedobla = el vídeo de la nave por el estudio de verdad ----------
+        static async Task naveen()
+        {
+            var d = Path.Combine(Environment.GetEnvironmentVariable("EXE_TR"), "vozn"); Directory.CreateDirectory(d); var z = VozLee.DeWindows.First(v => v.Ingles); int n = 0; foreach (var t in new[] { "We are completely lost.", "Did you follow the map?", "Wait. There was a map?" }) { var s = await VozLee.Todo(z, t, 1); Ok(s.Length > 20000, t); Ultimo.Wav(Path.Combine(d, "z" + n++ + ".wav"), Botonera.Igualar(s)); }
+        }
+        static async Task navedobla()
+        {
+            var tr = Environment.GetEnvironmentVariable("EXE_TR"); var V = Doblaje.V; void F(string q) { using (var b = new Bitmap(V.F.Width, V.F.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) { V.F.DrawToBitmap(b, new Rectangle(Point.Empty, V.F.Size)); b.Save(Path.Combine(tr, "w", q + ".png")); } } Doblaje.Mostrar(); Clic(V, "NUEVO"); Clic(V, "DE UN VÍDEO"); await Task.Delay(300); F("solo_abre"); V.Soltar(new[] { Path.Combine(tr, "solo", "Lost in space.mp4") }); Ok(await Esperar(() => Doblaje.O.L.Count > 0, 90000), V.Aviso); await Task.Delay(300); var l = Doblaje.O.L; foreach (var f in l) L($"      {f.T0:0.00}-{f.T1:0.00}  {f.Tono:0} Hz  {f.Orig}  ->  {f.Texto}"); V.Di(""); F("solo_quien"); Clic(V, "QUE LO DOBLE"); await Task.Delay(300); V.Di(""); L("      " + string.Join(", ", l.Select(f => f.Quien))); F("solo_video"); var u = Doblaje.UltimoVideo; _ = Doblaje.HacerPeli(); Ok(await Esperar(() => Doblaje.UltimoVideo != u, 100000), V.Aviso); File.Copy(Doblaje.UltimoVideo, Path.Combine(tr, "solo", "es.mp4"), true); Doblaje.CerrarTodo(); TraductorMotor.Cerrar();
+        }
     }
 }
