@@ -63,6 +63,7 @@ namespace Exe
             try { if (File.Exists(ruta) && File.ReadAllText(ruta).Replace("\r\n", "\n") == txt.Replace("\r\n", "\n")) return; } catch { }
             File.WriteAllText(ruta, txt, enc);
         }
+        public static string Guion => TrabajadorTxt;
         const string TrabajadorTxt = @"# c00lgui: trabajador de IA del taller de archivos (lo escribe c00lgui.ps1 cada vez; no lo edites aquí)
 import sys
 

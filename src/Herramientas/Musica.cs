@@ -328,14 +328,14 @@ namespace Exe
                 mpSale = mp; mp = null;
                 FundeT0 = Ahora; FundeMs = Math.Max(500, fundeMs); timer.Interval = 50;
             }
-            if (pre != null) { mp = pre; mpPre = null; }
+            cambioN++; if (pre != null) { mp = pre; mpPre = null; sonidoDe = Sonido(c.Ruta); }
             else
             {
                 var j = Mp();
                 try
                 {
                     if (mpSale == null) j.Stop();
-                    j.Open(MusUri(c.Ruta));
+                    j.Open(MusUri(sonidoDe = Sonido(c.Ruta)));
                     if (j.SpeedRatio != 1.0) j.SpeedRatio = 1.0;   // (Automix pudo dejarla más rápida o más lenta)
                     j.Volume = mpSale != null ? 0.0 : Vol(c); j.Play();
                 }
@@ -516,7 +516,7 @@ namespace Exe
             {
                 try
                 {
-                    var pre = new WMedia.MediaPlayer(); pre.Open(MusUri(px.Ruta)); pre.Volume = 0.0;
+                    var pre = new WMedia.MediaPlayer(); pre.Open(MusUri(Sonido(px.Ruta))); pre.Volume = 0.0;
                     if (Math.Abs(pl.Rate - 1) > 0.0005) pre.SpeedRatio = pl.Rate;
                     pre.Pause(); mpPre = pre;
                 }

@@ -135,7 +135,7 @@ namespace Exe
                 double desde = 0; string de = c.Ruta; if (de == "" || !File.Exists(de)) { (wav, desde) = await (PruebaGrabar != null ? PruebaGrabar(c, ct) : Grabar(c, ct, sola)); de = wav; }
                 Oye("Entendiendo la letra… unos segundos."); var o = PruebaOir != null ? await PruebaOir(de, ct) : await ATexto.Oir(de, "auto", (f, p) => { }, ct); var oi = o.Select(x => (Convert.ToDouble(x[0]) + desde, Convert.ToDouble(x[1]) + desde, (string)x[2])).ToList(); ct.ThrowIfCancellationRequested();
                 var (lrc, dice) = await Task.Run(() => Decide(g, oi, c.Dura, texto != null)); if (lrc == null) { if (texto == null && g.Lrc == "") { g.Sorda = true; Guardar(c, g); } Oye(dice); return; }   // Sorda = ya se ha intentado: no se escucha sola otra vez
-                var n = new Guardada { Lrc = lrc, Antes = g0.Oida ? g0.Antes : g0.Lrc, AjusteAntes = g0.Oida ? g0.AjusteAntes : g0.Ajuste, Texto = g.Texto, Trad = g0.Trad, Estilo = g.Estilo, Oida = true, Elegida = true }; Guardar(c, n); if (k == clave) Ponla(n); Oye(dice);
+                var n = new Guardada { Lrc = lrc, Antes = g0.Oida ? g0.Antes : g0.Lrc, AjusteAntes = g0.Oida ? g0.AjusteAntes : g0.Ajuste, Texto = g.Texto, Trad = g0.Trad, Estilo = g.Estilo, Oida = true, Elegida = true, Corregida = texto == null && g0.Corregida }; Guardar(c, n); if (k == clave) Ponla(n); Oye(dice);
             }
             catch (OperationCanceledException) { Oye("He dejado de escuchar. La letra sigue como estaba."); }
             catch (ATexto.Aviso ex) { Oye(ex.Message); }
@@ -163,7 +163,7 @@ namespace Exe
         /// qué letra queda y qué se le dice a la persona; null = no se toca nada
         static (string, string) Decide(Guardada g, List<(double s, double e, string t)> oi, double dura, bool pegada = false)
         {
-            var base_ = Leer(g.Oida && g.Antes != "" ? g.Antes : g.Oida ? "" : g.Lrc); bool con = base_.Any(x => x.Texto != "");
+            var base_ = Leer(!g.Oida || g.Corregida && g.Antes != "" ? g.Lrc : g.Antes); bool con = base_.Any(x => x.Texto != "");
             if (con)
             {   // solo se toca si va toda corrida: dentro de una frase, la IA no acierta más que el reparto por sílabas (medido)
                 bool deverdad = base_.Any(x => x.DeVerdad); var r = Colocar(base_, oi, true, dura); if (!r.Vale) return (null, "He entendido muy poco (mucha música o voces muy tapadas). La letra sigue como estaba."); string mov = Math.Abs(r.Movida) < 0.05 ? "" : $" Iba {Math.Abs(r.Movida).ToString("0.0", new CultureInfo("es-ES"))} s {(r.Movida > 0 ? "adelantada" : "atrasada")}: corregido.";
@@ -173,7 +173,7 @@ namespace Exe
             }
             var tx = (g.Texto ?? "").Replace("\r", "").Split('\n').Select(x => x.Trim()).Where(x => x != "" && !Regex.IsMatch(x, @"^\[[^\]]*\]$")).Select(x => new Linea { Texto = x }).ToList();
             if (tx.Count > 0) { var r = Colocar(tx, oi, false, dura); if (r.Vale) return (ALrc(r.Lineas), "Hecho: he puesto cada frase donde se canta."); if (pegada) return (null, "Lo que oigo no se parece a esa letra. La dejo como estaba: puedes marcarla tú con el espacio."); }
-            var es = Escribir(oi); if (es.Count < 4) return (null, "No he entendido letra en esta canción."); return (ALrc(es), "Hecho: no había letra y la he escrito de oído. Puede tener fallos.");
+            var es = Escribir(oi); if (es.Count < 4) return (null, "No he entendido letra en esta canción."); return (ALrc(es), "Hecho: no había letra y la he escrito de oído. Si hay fallos, se arreglan en LETRA ENTERA > CORREGIR.");
         }
         static void Ponla(Guardada g) { guardada = g; lineas = Leer(g.Lrc); PonerVistas(); vista = int.MinValue; if (pestana == "cancion" && hoja != null && !hoja.IsDisposed) Pestana(); Refrescar(); RefrescarEntera(); }
         public static bool HayAntes => guardada != null && guardada.Oida;

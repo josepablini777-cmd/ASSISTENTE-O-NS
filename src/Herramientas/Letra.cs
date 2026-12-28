@@ -39,7 +39,7 @@ namespace Exe
             }
         }
         public class Cancion { public string Foto = "", Titulo = "", Artista = "", Ruta = ""; public double Dura, Va; public bool Suena, Fuera; public Bitmap Imagen; public string Clave => Titulo + "|" + Artista + "|" + Ruta; }
-        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida, Oida, Sorda; public string Texto = "", Antes = ""; public double AjusteAntes; }   // Texto = la letra sin tiempos, si es lo único que hay; Oida = colocada escuchando (LetraOido.cs)
+        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida, Oida, Sorda, Corregida; public string Texto = "", Antes = ""; public double AjusteAntes; }   // Texto = la letra sin tiempos, si es lo único que hay; Oida = colocada escuchando (LetraOido.cs)
 
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_LET_DIR") ?? "", Web = Environment.GetEnvironmentVariable("EXE_LET_URL") ?? "https://lrclib.net";
         public static string Carpeta => Dir;

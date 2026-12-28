@@ -104,7 +104,7 @@ namespace Exe
         // ---------- karaoke ----------
         static Karaoke_ kara; public static Form Karaoke => kara; public static bool EnKaraoke => kara != null && !kara.IsDisposed; public static Size PruebaKaraoke;
         public static void AbrirKaraoke() { if (EnKaraoke) { kara.Close(); return; } Usada(); kara = new Karaoke_(); reloj.Interval = 60; reloj.Start(); kara.Show(); if (!PruebaFuera) kara.Activate(); }
-        static void KaraokeCerrado() { kara = null; vista = int.MinValue; if (!App.Aj.LetActivo) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
+        static void KaraokeCerrado() { kara = null; Musica.PonerSinVoz(false); vista = int.MinValue; if (!App.Aj.LetActivo) { reloj.Stop(); clave = ""; Olvidar(); } Refrescar(); }
         /// el segundo de la canción, sin saltitos entre una mirada y otra
         static double Segundo() => va + (actual != null && actual.Suena ? Math.Min(0.5, unchecked(App.Ahora - vaT) / 1000.0) : 0) + Ajuste + App.Aj.LetRetraso;
 
@@ -118,16 +118,18 @@ namespace Exe
             {
                 var sc = App.Panel != null && !App.Panel.IsDisposed ? Screen.FromControl(App.Panel) : Screen.PrimaryScreen; Text = "Karaoke"; FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual; BackColor = Color.Black; KeyPreview = true; ShowInTaskbar = true; Bounds = PruebaFuera ? new Rectangle(new Point(-9000, 0), PruebaKaraoke.IsEmpty ? new Size(1920, 1080) : PruebaKaraoke) : sc.Bounds;
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Opaque, true); visto = App.Ahora;
-                t.Tick += (s, e) => { Mira(); if (!oculto && unchecked(App.Ahora - raton) > 3000 && !PruebaFuera && ContainsFocus) { oculto = true; Cursor.Hide(); } SetThreadExecutionState(2); Invalidate(); }; t.Start();
-                MouseMove += (s, e) => { if (e.Location == rat) return; rat = e.Location; raton = App.Ahora; Cursor_(); Cursor = zonas.Any(z => z.r.Contains(e.Location)) ? Cursors.Hand : Cursors.Default; }; MouseDown += (s, e) => Clic(e.Location); Deactivate += (s, e) => Cursor_();
+                t.Tick += (s, e) => { Mira(); Musica.MirarVoz(); if (!oculto && unchecked(App.Ahora - raton) > 3000 && !PruebaFuera && ContainsFocus) { oculto = true; Cursor.Hide(); } SetThreadExecutionState(2); Invalidate(); }; t.Start();
+                MouseMove += (s, e) => { if (e.Location == rat) return; rat = e.Location; raton = App.Ahora; Cursor_(); Cursor = bVoz.Contains(e.Location) || zonas.Any(z => z.r.Contains(e.Location)) ? Cursors.Hand : Cursors.Default; }; MouseDown += (s, e) => Clic(e.Location); Deactivate += (s, e) => Cursor_();
             }
             protected override bool ShowWithoutActivation => PruebaFuera;
             void Cursor_() { if (oculto) { oculto = false; Cursor.Show(); } }
-            public void Clic(Point p) { foreach (var (r, seg) in zonas) if (r.Contains(p)) { IrA(seg); return; } }
+            RectangleF bVoz; public Rectangle PruebaVoz => Rectangle.Round(bVoz); void ClicVoz() { raton = App.Ahora; Musica.PonerSinVoz(!Musica.SinVoz); }
+            public void Clic(Point p) { if (bVoz.Contains(p)) { ClicVoz(); return; } foreach (var (r, seg) in zonas) if (r.Contains(p)) { IrA(seg); return; } }
             protected override bool ProcessCmdKey(ref Message m, Keys k)
             {
                 raton = App.Ahora; switch (k)
                 {
+                    case Keys.V: ClicVoz(); return true;
                     case Keys.Escape: case Keys.F11: Close(); return true; case Keys.Space: if (actual != null && actual.Suena) Musica.Pausa(); else _ = Musica.Seguir(); return true;
                     case Keys.Left: Ajustar(-0.1); return true; case Keys.Right: Ajustar(0.1); return true;
                     case Keys.Up: case Keys.Down: { int n = Toca(vistas, Segundo()) + (k == Keys.Up ? -1 : 1); if (n >= 0 && n < vistas.Count) IrA(vistas[n].T); return true; }
@@ -193,6 +195,7 @@ namespace Exe
                     else g.DrawString("Pon una canción", f, Brushes.White, new RectangleF(tx, ty, tw, 84), sf);
                     // por dónde va
                     float bx = pie ? 70 : 90, by = vh - 64, bw = vw - bx * 2; using (var b = new SolidBrush(Color.FromArgb(70, 255, 255, 255))) g.FillRectangle(b, bx, by, bw, 5); if (c != null && c.Dura > 0) using (var b = new SolidBrush(acento)) g.FillRectangle(b, bx, by, bw * (float)Math.Max(0, Math.Min(1, (seg - Ajuste) / c.Dura)), 5);
+                    PintaVoz(g, bx, by, bw, vh, pie, acento, ya);
                     if (unchecked(ya - raton) < 3500) g.DrawString("ESPACIO: pausa     ← →: la letra va antes o después" + (Ajuste != 0 ? $" ({Ajuste:+0.0;-0.0} s)" : "") + "     Clic en una frase: saltar     ESC: salir", f2, gr2, new RectangleF(bx, by + 14, bw, 32), sf);
                 }
                 // las frases: la que toca, grande y en el centro
@@ -215,6 +218,17 @@ namespace Exe
                             g.TranslateTransform(-p.X, -p.Y + sube);
                         }
                     g.Transform = m;
+                }
+            }
+            /// el botón SIN VOZ: sale al mover el ratón, y se queda mientras está puesto o trabajando
+            void PintaVoz(Graphics g, float bx, float by, float bw, float vh, bool pie, Color acento, int ya)
+            {
+                bool puesto = Musica.SinVoz, va = Musica.QuitandoVoz, dice = Musica.VozDice != ""; if (!puesto && !va && !dice && unchecked(ya - raton) > 3500) { bVoz = RectangleF.Empty; return; } const float w = 250, h = 54; var r = new RectangleF(bx + bw - w, by - h - 22, w, h); bVoz = new RectangleF(r.X * K, r.Y * K, r.Width * K, r.Height * K); bool listo = puesto && !va;
+                using (var p = new GraphicsPath()) using (var f = new Font("Arial", 25, FontStyle.Bold, GraphicsUnit.Pixel)) using (var f2 = new Font("Arial", 23, GraphicsUnit.Pixel)) using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap }) using (var de = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord })
+                {
+                    p.AddArc(r.X, r.Y, h, h, 90, 180); p.AddArc(r.Right - h, r.Y, h, h, 270, 180); p.CloseFigure(); using (var b = new SolidBrush(listo ? acento : Color.FromArgb(150, 0, 0, 0))) g.FillPath(b, p);
+                    if (va) { var q = g.Save(); g.SetClip(p, CombineMode.Intersect); using (var b = new SolidBrush(Color.FromArgb(150, acento))) g.FillRectangle(b, r.X, r.Y, w * (float)Math.Max(0.02, Math.Min(1, Musica.VozVa)), h); g.Restore(q); } using (var pe = new Pen(Color.FromArgb(listo ? 0 : 150, 255, 255, 255), 2)) g.DrawPath(pe, p);
+                    using (var b = new SolidBrush(listo && acento.GetBrightness() > 0.5f ? Color.FromArgb(20, 20, 26) : Color.White)) g.DrawString(va ? (Math.Max(0, Musica.VozVa) * 100).ToString("0") + " %" : puesto ? "✔ SIN VOZ" : "SIN VOZ  (V)", f, b, r, sf); if (dice) { float dw = pie ? bw : bw * 0.5f; var z = pie ? new RectangleF(bx, r.Y - 74, bw, 64) : new RectangleF(r.X - dw - 20, r.Y - 6, dw, h + 12); using (var so = new SolidBrush(Color.FromArgb(200, 0, 0, 0))) g.DrawString(Musica.VozDice, f2, so, new RectangleF(z.X + 2, z.Y + 2, z.Width, z.Height), de); g.DrawString(Musica.VozDice, f2, Brushes.White, z, de); }
                 }
             }
             [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
