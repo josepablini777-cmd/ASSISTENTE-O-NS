@@ -86,7 +86,7 @@ namespace Exe
         static void BotonOir(int x, int y, int w, Label dice)
         {
             oirDice = dice; if (dice == null) { oirDice = VentanaHerr.Texto("La IA de tu PC la escucha y pone cada palabra en su segundo. Si no hay letra, la escribe de oído.", x, y + 38, w, 48, 9, VentanaHerr.Gris); hoja.Controls.Add(oirDice); }
-            bOir = HBoton.Nuevo("", x, y, w - 120, 32, () => _ = Escuchar(), 8.5); bVolver = HBoton.Nuevo("LA DE ANTES", x + w - 112, y, 112, 32, VolverAntes, 8.5); hoja.Controls.Add(bOir); hoja.Controls.Add(bVolver); PonOido();
+            bOir = HBoton.Nuevo("", x, y, w - 120, 32, () => _ = Escuchar(), 8.5); bVolver = HBoton.Nuevo("LA DE ANTES", x + w - 112, y, 112, 32, VolverAntes, 8.5); hoja.Controls.Add(bOir); hoja.Controls.Add(bVolver); var so = HBoton.Nuevo("", x, y + (dice == null ? 90 : 36), w, 28, null, 8); void So() { so.Text = (App.Aj.LetOirSola ? "✔ " : "") + "SI NO HAY LETRA, ESCUCHARLA SOLO"; HBoton.Marcar(so, App.Aj.LetOirSola); } so.Click += (s, e) => { App.Aj.LetOirSola = !App.Aj.LetOirSola; App.Aj.Guardar(); So(); if (App.Aj.LetOirSola) OirSola(); }; So(); hoja.Controls.Add(so); PonOido();
         }
         static void PonOido()
         {

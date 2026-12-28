@@ -77,6 +77,7 @@
 - **Encuentra más canciones**: versiones, títulos raros de YouTube y nombres en japonés.
 - **También con Spotify** y otros programas de música.
 - **¿Va mal de tiempo o no hay letra?** Pulsa QUE LA ESCUCHE Y LA CUADRE MI PC, en la pestaña CANCIÓN. La IA de tu PC la escucha y la pone en su sitio, o la escribe de oído.
+- Y si quieres, **escucha sola** las que no tienen letra. Viene apagado.
 - ¿Usas **cascos Bluetooth**? Puedes adelantar o atrasar la letra en todas las canciones a la vez.
 
 ### 🎬 El editor

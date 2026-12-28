@@ -97,8 +97,6 @@ namespace Exe
             Elegir("Tamaño", "Tamano", new[] { "Pequeño", "Normal", "Grande", "Enorme" }, Tamanos.Cast<object>().ToArray(), CambiarTamano);
             Elegir("Aspecto del panel", "PanelAspecto", new[] { "Nuevo", "OG (el de antes)" }, new object[] { "nuevo", "og" }, CambiarAspecto);
             Barra("Opacidad", "Opacidad", 40, 100, "Menos = más transparente");
-            Casilla("Siempre encima de las demás ventanas", "Encima", "El panel no se queda detrás de nada");
-            Casilla("Recordar dónde dejé la ventana", "Posicion", "La próxima vez se abre en el mismo sitio");
             Elegir("Orden de los botones", "OrdenBotones", new[] { "A mano", "Los más usados primero" }, new object[] { "mano", "uso" }, () =>
             {
                 if (!App.Panel.ModoSkins && !App.Panel.Ocupado) { App.Panel.Pagina = 0; App.Panel.MostrarPagina(); }
@@ -237,6 +235,8 @@ namespace Exe
         }
         static void PagInicio()
         {
+            Casilla("Siempre encima de las demás ventanas", "Encima", "El panel no se queda detrás de nada");
+            Casilla("Recordar dónde dejé la ventana", "Posicion", "La próxima vez se abre en el mismo sitio");
             Elegir("Al abrir, ponerse esta skin", "SkinAlAbrir", new[] { "La última", "Una al azar", "Una distinta cada día" }, new object[] { "ultima", "azar", "dia" });
             Interruptor ini = null;
             ini = Casilla("Abrir al encender el PC", "Inicio", "Empieza escondido junto al reloj", () =>

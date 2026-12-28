@@ -49,7 +49,7 @@ namespace Exe
         public bool GrandeBola = true;     // pantalla completa: la bolita para volver mientras miras otra ventana
         public bool JuegosAviso = true;    // avisar cuando regalan un juego en Epic, Steam o GOG
         public string RulNo = "";          // ¿a qué juego?: los que no quiere que salgan, separados por |
-        public bool LetActivo = false; public bool LetJuegos = true; public double LetTam = 1; public double LetX = -1; public double LetY = -1; public double LetRetraso = 0; public bool LetFuera = true;   // letra flotante: apagada de serie (manda el título a LRCLIB); también jugando, tamaño y sitio (0..1 de la pantalla; -1 = abajo en medio)
+        public bool LetActivo = false; public bool LetJuegos = true; public double LetTam = 1; public double LetX = -1; public double LetY = -1; public double LetRetraso = 0; public bool LetFuera = true; public bool LetOirSola = false; public bool LetDePruebas = false;   // letra flotante: apagada de serie (manda el título a LRCLIB); también jugando, tamaño y sitio (0..1 de la pantalla; -1 = abajo en medio)
         public string TraTecla = "Ctrl+Alt+T"; public string TraDe = "en";   // traducir la pantalla: la tecla y el idioma del juego
         public bool ActAviso = true; public string ActVisto = "";   // avisar de versiones nuevas de c00lgui, y la última de la que ya se avisó
         // perfil de Discord (Nucleo\PerfilDiscord.cs): apagado de serie. PerfilId = el Application ID (público) de la aplicación que crea la persona

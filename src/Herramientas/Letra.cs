@@ -39,7 +39,7 @@ namespace Exe
             }
         }
         public class Cancion { public string Foto = "", Titulo = "", Artista = "", Ruta = ""; public double Dura, Va; public bool Suena, Fuera; public Bitmap Imagen; public string Clave => Titulo + "|" + Artista + "|" + Ruta; }
-        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida, Oida; public string Texto = "", Antes = ""; public double AjusteAntes; }   // Texto = la letra sin tiempos, si es lo único que hay; Oida = colocada escuchando (LetraOido.cs)
+        public class Guardada { public string Lrc = "", Estado = ""; public double Ajuste; public int V; public Dictionary<string, string> Trad; public LetraEstilo Estilo; public bool Elegida, Oida, Sorda; public string Texto = "", Antes = ""; public double AjusteAntes; }   // Texto = la letra sin tiempos, si es lo único que hay; Oida = colocada escuchando (LetraOido.cs)
 
         static readonly string DirPrueba = Environment.GetEnvironmentVariable("EXE_LET_DIR") ?? "", Web = Environment.GetEnvironmentVariable("EXE_LET_URL") ?? "https://lrclib.net";
         public static string Carpeta => Dir;
@@ -208,7 +208,7 @@ namespace Exe
         public static string Estado => estado; public static List<Linea> Lineas => lineas; public static double Ajuste => guardada?.Ajuste ?? 0; public static Form Flotante => capa; static bool Ve(Capa c) => c != null && !c.IsDisposed && c.Visible; public static bool SeVe => Ve(capa) || Ve(capa2); public static bool Moviendo => capa != null && capa.Moviendo; public static string EnPantalla { get; private set; } = "";
         static Letra() { reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("letra", ex); reloj.Interval = 2000; } }; }
 
-        public static void AlArrancar() { if (App.Aj.LetActivo) { Usada(); reloj.Start(); } }
+        public static void AlArrancar() { TraerDePruebas(); if (App.Aj.LetActivo) { Usada(); reloj.Start(); } }
         static void Usada() { if (App.Aj.LetUsada) return; App.Aj.LetUsada = true; App.Aj.Guardar(); Teclas.Poner(); }
         public static void Poner(bool si)
         {
@@ -286,7 +286,7 @@ namespace Exe
             }
             catch (Exception ex) { if (k == clave) { Di("No he podido buscar la letra: " + (ex is HttpRequestException && Regex.IsMatch(ex.Message, @"\b(4|5)\d\d\b") ? "la web de letras no contesta bien ahora." : Red.Explicar(ex))); await Task.Delay(60000); if (k == clave) pedida = false; } return; }
             if (k != clave) return;   // ya suena otra
-            oyeDice = ""; guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : (g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción.") + (g.Estado.Contains("instrumental") ? "" : " Tu PC puede escucharla: pestaña CANCIÓN.")); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo();
+            oyeDice = ""; guardada = g; lineas = Leer(g.Lrc); PonerVistas(); deCancion = lineas.Count > 0 ? g.Estilo : null; if (deCancion != null) quieta = false; if (pestana == "cancion" || EstiloPropio) Pestana(); vista = int.MinValue; Di(lineas.Count > 0 ? "Letra puesta: " + Nombre(c) : (g.Estado != "" ? g.Estado : "No he encontrado la letra de esta canción.") + (g.Estado.Contains("instrumental") ? "" : " Tu PC puede escucharla: pestaña CANCIÓN.")); Refrescar(); RefrescarEntera(); if (App.Aj.LetTraducir) _ = TraducirTodo(); OirSola();
         }
         /// la letra va tarde (+) o se adelanta (-): se recuerda para esa canción
         public static void Ajustar(double seg) { if (guardada == null || lineas.Count == 0 || actual == null) return; guardada.Ajuste = Math.Round(Math.Max(-10, Math.Min(10, guardada.Ajuste + seg)), 2); Guardar(actual, guardada); vista = int.MinValue; Refrescar(); }

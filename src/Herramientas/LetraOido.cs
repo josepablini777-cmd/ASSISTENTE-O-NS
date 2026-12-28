@@ -125,22 +125,40 @@ namespace Exe
         static void Oye(string t) { oyeDice = t; if (oyeDe == clave || oyeDe == "") Di(t); PonOido(); }
         /// el botón: empieza a escuchar, o para si ya estaba
         /// texto = una letra pegada por la persona: se coloca esa
-        public static async Task Escuchar(string texto = null)
+        public static async Task Escuchar(string texto = null, bool sola = false)
         {
             if (oyendo != null) { oyendo.Cancel(); return; } var c = actual; var k = clave; oyeDe = k; if (c == null || guardada == null) { Oye(c == null ? "Pon antes una canción." : "Espera a que acabe de buscar la letra."); return; }
             if (PruebaOir == null && !Subs.Modelos.Any(Subs.HayModelo)) { Oye("Hace falta la IA de los subtítulos: Ajustes > Descargas. Es gratis y se queda en tu PC."); return; } if (c.Dura > 900) { Oye("Es demasiado larga para escucharla (15 minutos como mucho)."); return; }
             var ct = (oyendo = new CancellationTokenSource()).Token; string wav = null; var g0 = guardada; var g = texto == null ? g0 : new Guardada { Texto = texto, Estilo = g0.Estilo };
             try
             {
-                double desde = 0; string de = c.Ruta; if (de == "" || !File.Exists(de)) { (wav, desde) = await (PruebaGrabar ?? Grabar)(c, ct); de = wav; }
+                double desde = 0; string de = c.Ruta; if (de == "" || !File.Exists(de)) { (wav, desde) = await (PruebaGrabar != null ? PruebaGrabar(c, ct) : Grabar(c, ct, sola)); de = wav; }
                 Oye("Entendiendo la letra… unos segundos."); var o = PruebaOir != null ? await PruebaOir(de, ct) : await ATexto.Oir(de, "auto", (f, p) => { }, ct); var oi = o.Select(x => (Convert.ToDouble(x[0]) + desde, Convert.ToDouble(x[1]) + desde, (string)x[2])).ToList(); ct.ThrowIfCancellationRequested();
-                var (lrc, dice) = await Task.Run(() => Decide(g, oi, c.Dura, texto != null)); if (lrc == null) { Oye(dice); return; }
+                var (lrc, dice) = await Task.Run(() => Decide(g, oi, c.Dura, texto != null)); if (lrc == null) { if (texto == null && g.Lrc == "") { g.Sorda = true; Guardar(c, g); } Oye(dice); return; }   // Sorda = ya se ha intentado: no se escucha sola otra vez
                 var n = new Guardada { Lrc = lrc, Antes = g0.Oida ? g0.Antes : g0.Lrc, AjusteAntes = g0.Oida ? g0.AjusteAntes : g0.Ajuste, Texto = g.Texto, Trad = g0.Trad, Estilo = g.Estilo, Oida = true, Elegida = true }; Guardar(c, n); if (k == clave) Ponla(n); Oye(dice);
             }
             catch (OperationCanceledException) { Oye("He dejado de escuchar. La letra sigue como estaba."); }
             catch (ATexto.Aviso ex) { Oye(ex.Message); }
             catch (Exception ex) { App.Log("letra oir", ex); Oye("No he podido escucharla. La letra sigue como estaba."); }
             finally { if (wav != null) try { File.Delete(wav); } catch { } oyendo = null; PonOido(); }
+        }
+        /// canción sin letra y ajuste puesto (LetOirSola, apagado de serie): se escucha sin pulsar nada. Nunca jugando. Las que solo suenan, si se han pillado desde el principio; si no, la próxima vez
+        static void OirSola()
+        {
+            var c = actual; if (!App.Aj.LetOirSola || !App.Aj.LetActivo || c == null || guardada == null || guardada.Lrc != "" || guardada.Sorda || guardada.Estado.Contains("instrumental") || Oyendo || Clips.Jugando || c.Dura < 30 && PruebaFuente == null) return;
+            if (PruebaOir == null && !Subs.Modelos.Any(Subs.HayModelo)) return; bool archivo = c.Ruta != "" && File.Exists(c.Ruta); if (!archivo && c.Va > 5) { Di("Sin letra. La próxima vez que la pongas desde el principio, la escucho."); return; } _ = Escuchar(null, true);
+        }
+        /// las que son de la persona: oídas, pegadas o elegidas
+        public static List<string> LasMias() => De(Dir); static List<string> De(string dir) => !Directory.Exists(dir) ? new List<string>() : Directory.GetFiles(dir, "*.json").Where(f => { try { if (Path.GetFileNameWithoutExtension(f).Length != 24 || new FileInfo(f).Length > 2000000) return false; var t = File.ReadAllText(f, Encoding.UTF8); return t.Contains("\"Elegida\":true") || t.Contains("\"Oida\":true"); } catch { return false; } }).ToList();
+        public static string PruebaDePruebas;
+        /// la versión normal recoge, una vez, las de la de pruebas. No pisa ninguna que ya tenga letra
+        static void TraerDePruebas()
+        {
+            if (PruebaDePruebas == null && (Lab.Activo || App.Aj.LetDePruebas || DirPrueba != "")) return; try
+            {
+                var de = PruebaDePruebas ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "c00lgui-PRUEBAS", "letras"); foreach (var f in De(de)) { var a = Path.Combine(Dir, Path.GetFileName(f)); if (File.Exists(a) && !File.ReadAllText(a, Encoding.UTF8).Contains("\"Lrc\":\"\"")) continue; Directory.CreateDirectory(Dir); File.Copy(f, a, true); } App.Aj.LetDePruebas = true; App.Aj.Guardar();
+            }
+            catch (Exception ex) { App.Log("letras de pruebas", ex); }
         }
         /// qué letra queda y qué se le dice a la persona; null = no se toca nada
         static (string, string) Decide(Guardada g, List<(double s, double e, string t)> oi, double dura, bool pegada = false)
@@ -157,7 +175,7 @@ namespace Exe
             if (tx.Count > 0) { var r = Colocar(tx, oi, false, dura); if (r.Vale) return (ALrc(r.Lineas), "Hecho: he puesto cada frase donde se canta."); if (pegada) return (null, "Lo que oigo no se parece a esa letra. La dejo como estaba: puedes marcarla tú con el espacio."); }
             var es = Escribir(oi); if (es.Count < 4) return (null, "No he entendido letra en esta canción."); return (ALrc(es), "Hecho: no había letra y la he escrito de oído. Puede tener fallos.");
         }
-        static void Ponla(Guardada g) { guardada = g; lineas = Leer(g.Lrc); PonerVistas(); vista = int.MinValue; Refrescar(); RefrescarEntera(); }
+        static void Ponla(Guardada g) { guardada = g; lineas = Leer(g.Lrc); PonerVistas(); vista = int.MinValue; if (pestana == "cancion" && hoja != null && !hoja.IsDisposed) Pestana(); Refrescar(); RefrescarEntera(); }
         public static bool HayAntes => guardada != null && guardada.Oida;
         /// deja la letra como estaba antes de escucharla
         public static void VolverAntes()
@@ -165,12 +183,12 @@ namespace Exe
             if (!HayAntes || actual == null) return; var g = new Guardada { Lrc = guardada.Antes ?? "", Ajuste = guardada.AjusteAntes, Texto = guardada.Texto, Trad = guardada.Trad, Estilo = guardada.Estilo, Elegida = (guardada.Antes ?? "") != "", Estado = "Sin letra. Puedes pedirle a tu PC que la escuche." }; Guardar(actual, g); Ponla(g); oyeDe = clave; Oye("La letra está como antes de escucharla.");
         }
         /// lo que suena en el PC, desde el principio de la canción hasta el final. Devuelve el .wav y en qué segundo de la canción empieza
-        static async Task<(string, double)> Grabar(Cancion c, CancellationToken ct)
+        static async Task<(string, double)> Grabar(Cancion c, CancellationToken ct, bool sola)
         {
             if (c.Dura <= 0) throw new ATexto.Aviso("Ese programa no dice por dónde va la canción: así no puedo."); var k = clave; string f = Path.Combine(Path.GetTempPath(), "letra_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".wav"); bool bien = false; GrabaSonido g = null;
             try
             {
-                if (c.Va > 4) { if (!c.Fuera) { Musica.SaltarA(0); Oye("Vuelve a empezar: la escucho mientras suena…"); await Task.Delay(1500, ct); } int t0 = App.Ahora; while (clave == k && actual.Va > 4) { Oye("Ponla desde el principio y empiezo a escuchar."); if (unchecked(App.Ahora - t0) > 60000) throw new ATexto.Aviso("No ha vuelto a empezar. Cuando la pongas desde el principio, pulsa otra vez."); await Task.Delay(200, ct); } }
+                if (c.Va > 4 && !sola) { if (!c.Fuera) { Musica.SaltarA(0); Oye("Vuelve a empezar: la escucho mientras suena…"); await Task.Delay(1500, ct); } int t0 = App.Ahora; while (clave == k && actual.Va > 4) { Oye("Ponla desde el principio y empiezo a escuchar."); if (unchecked(App.Ahora - t0) > 60000) throw new ATexto.Aviso("No ha vuelto a empezar. Cuando la pongas desde el principio, pulsa otra vez."); await Task.Delay(200, ct); } }
                 long q0 = GrabaSonido.Ahora100(); int e0 = App.Ahora; g = PruebaTrozo == null ? new GrabaSonido(true, q0, 20) : null; int alto = 0; double Van() => unchecked(App.Ahora - e0) / 1000.0; double hecho = 0; var dif = new List<double>(); bool hubo = false;
                 using (var o = File.Create(f)) using (var w = new BinaryWriter(o))
                 {
@@ -178,8 +196,8 @@ namespace Exe
                     while (true)
                     {
                         await Task.Delay(250, ct); var a = actual; double v = Van(); bool fin = clave != k || a == null || a.Va > c.Dura - 0.8 || dif.Count > 8 && a.Va < 3 && v > c.Dura * 0.8;
-                        if (!fin && a.Suena) { double d = a.Va - v; if (dif.Count > 6 && Math.Abs(d - Medio(dif.ToList())) > 1.5) { await Task.Delay(1200, ct); if (clave == k && actual != null && Math.Abs(actual.Va - Van() - Medio(dif.ToList())) > 1.5 && actual.Va > 3) throw new ATexto.Aviso("La canción ha saltado o se ha parado: tiene que sonar entera. Pulsa otra vez cuando quieras."); } else dif.Add(d); }
-                        if (fin) { if (v + Medio(dif.ToList()) < c.Dura * 0.85) throw new ATexto.Aviso("Ha cambiado de canción antes de acabar: tiene que sonar entera."); await Task.Delay(300); Saca(Math.Min(v + 0.2, c.Dura - Medio(dif.ToList()))); break; }
+                        if (!fin && a.Suena) { double d = a.Va - v; if (dif.Count > 3 && Math.Abs(d - Medio(dif.ToList())) > 1.5) { await Task.Delay(1200, ct); if (clave == k && actual != null && Math.Abs(actual.Va - Van() - Medio(dif.ToList())) > 1.5 && actual.Va > 3) throw new ATexto.Aviso("La canción ha saltado o se ha parado: tiene que sonar entera. Pulsa otra vez cuando quieras."); } else dif.Add(d); }
+                        if (fin) { var me = Medio(dif.ToList()); if (dif.Skip(3).Count(x => Math.Abs(x - me) > 1.5) > 2) throw new ATexto.Aviso("La canción ha saltado: tiene que sonar entera. Pulsa otra vez cuando quieras."); if (v + Medio(dif.ToList()) < c.Dura * 0.85) throw new ATexto.Aviso("Ha cambiado de canción antes de acabar: tiene que sonar entera."); await Task.Delay(300); Saca(Math.Min(v + 0.2, c.Dura - Medio(dif.ToList()))); break; }
                         if (v > c.Dura + 20) throw new ATexto.Aviso("La canción se ha parado: tiene que sonar entera."); if (v - hecho > 5.5) { Saca(hecho + 5); hubo |= alto > 60; } if (v > 25 && !hubo) throw new ATexto.Aviso(g?.Error is string er && er != "" ? "Windows no me deja oír los altavoces." : "No me llega sonido. ¿Está en silencio?");
                         Oye($"Escuchándola mientras suena… {Math.Min(99, (int)(v / c.Dura * 100))} %. No la pares.");
                     }
