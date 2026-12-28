@@ -72,6 +72,18 @@ namespace Exe.Pruebas
             var pp = Environment.GetEnvironmentVariable("EXE_DIS_PAPELERA"); Clic("VACIAR PAPELERA"); Ok(Directory.Exists(pp), "vaciar: el primer clic pregunta"); Clic("¿SEGURO?"); Ok(await Esperar(() => !Directory.Exists(pp), 4000), "el segundo la vacía"); await Task.Delay(300); Ok(!MiDisco.Ventana.Controls.OfType<Button>().Any(b => b.Visible && b.Text.Contains("PAPELERA (")), "y el botón se va");
             Ok(File.Exists(F + @"\Windows\System32\algo.dll") && File.Exists(F + @"\Program Files\Cosa\cosa.dll") && File.Exists(F + @"\Cosas\copia.bak"), "todo lo demás sigue");
         }
+        /// REPETIDOS (28/12/2026)
+        static async Task Rep()
+        {
+            var u = F + @"\Users\jugador\"; void Con(string r, int semilla, int dias, int mb = 2) { var p = u + r; Directory.CreateDirectory(Path.GetDirectoryName(p)); var b = new byte[mb << 20]; new Random(semilla).NextBytes(b); File.WriteAllBytes(p, b); var d = DateTime.Now.AddDays(-dias); File.SetCreationTime(p, d); File.SetLastWriteTime(p, d); }
+            Con(@"Downloads\video.mp4", 1, 50, 6); Con(@"Downloads\video (1).mp4", 1, 60, 6); Con(@"Videos\mi video.mp4", 1, 2, 6); Con(@"Pictures\a.png", 2, 5); Con(@"Pictures\a - copia.png", 2, 9); Con(@"Pictures\b.png", 3, 5);   // b: mismo tamaño, otro contenido
+            var x = new byte[3 << 20]; Con(@"Music\c.wav", 4, 1, 3); var y = File.ReadAllBytes(u + @"Music\c.wav"); y[1500000]++; File.WriteAllBytes(u + @"Music\d.wav", y);   // solo cambia un número en medio
+            Con(@"Documents\Juego\juego.exe", 5, 1); Con(@"Documents\Juego\copia.exe", 5, 1); Con(@"Documents\Juego\a.dll", 5, 1); Con(@"AppData\Local\q.bin", 1, 1, 6);
+            MiDisco.Ir("repetidos"); Ok(Lista.Filas.Any(f => f.Boton == "BUSCAR"), "la pestaña explica y espera"); Foto("rep0"); Fila("lo mismo guardado", true); Ok(await Esperar(() => !MiDisco.BuscandoRep, 20000), "busca"); await Task.Delay(100); foreach (var f in Lista.Filas) L("      " + f.T + "   " + f.Sub.Replace(F, "") + (f.Marcable ? "  [ ]" : ""));
+            var l = Lista.Filas; Ok(l.Count(f => f.Marcable) == 3 && l.Any(f => f.T == "mi video.mp4" && !f.Marcable) && l.Any(f => f.T == "a.png" && !f.Marcable), "se queda el que no parece copia"); Ok(!l.Any(f => f.T.Contains("d.wav") || f.T.Contains("b.png") || f.T.Contains("exe")), "ni parecidos ni programas"); Foto("rep1");
+            Fila("mi video", false); Ok(MiDisco.Elegidos.Count == 0, "el que se queda no se puede marcar"); Clic("MARCAR LAS COPIAS"); Ok(MiDisco.Elegidos.Count == 3 && Bot("BORRAR 3") != null, "marca las tres"); Foto("rep2"); Clic("BORRAR 3"); Clic("¿SEGURO?"); Ok(await Esperar(() => MiDisco.Elegidos.Count == 0 && !File.Exists(u + @"Downloads\video.mp4"), 6000), "a la Papelera"); await Task.Delay(400);
+            Ok(File.Exists(u + @"Videos\mi video.mp4") && File.Exists(u + @"Pictures\a.png") && File.Exists(u + @"Pictures\b.png") && File.Exists(u + @"Documents\Juego\copia.exe"), "queda uno de cada"); Ok(Lista.Filas.Any(f => f.T.StartsWith("No tienes")), "ya no hay: " + Lista.Filas[0].T); Foto("rep3");
+        }
         static readonly string[] pes = { "resumen", "juegos", "grandes", "descargas", "carpetas", "limpiar" };
         static async Task Pasos(VentanaPanel p)
         {
@@ -79,7 +91,7 @@ namespace Exe.Pruebas
             try
             {
                 Ok(Botones.DeSerie.Any(b => b.Abrir == "c00lgui:disco"), "botón de serie"); Ok(Voz.Ordenes().Any(o => o.Frases.Contains("qué llena mi disco")), "orden de voz");
-                File.WriteAllText(App.Ruta("botones.txt"), "Drivers | c00lgui:drivers\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 6; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)) == "Drivers|¿Qué arranca?|Mi disco|Hablar|Mío|¿A qué juego?|Traductor|¿Está caído?|Windows sin anuncios|Letra flotante|Avísame si baja|Audio a texto|Foto sin ubicación|¿Contraseña robada?", "un botones.txt viejo lo recibe tras Drivers");
+                File.WriteAllText(App.Ruta("botones.txt"), "Drivers | c00lgui:drivers\r\nMío | notepad.exe\r\n"); App.Aj.BotonesV = 6; Ok(string.Join("|", Botones.Cargar().Select(b => b.Nombre)).StartsWith("Drivers|¿Qué arranca?|Mi disco|Hablar|Mío|¿A qué juego?|Traductor|¿Está caído?|Windows sin anuncios|Letra flotante|Avísame si baja|Audio a texto|Foto sin ubicación|¿Contraseña robada?"), "un botones.txt viejo lo recibe tras Drivers");
                 if (parte == "f")
                     foreach (var (sk, k) in new[] { ("c00lgui", 1.0), ("Static Miku", 1.2), ("SeaDrive", 1.0), ("Mikaela", 1.8) })
                     {
@@ -91,7 +103,7 @@ namespace Exe.Pruebas
                 {
                     Herramientas.Abrir("disco", null); MiDisco.Ventana.Location = new Point(-5000, 50); if (parte == "r") { await Task.Delay(1500); Foto("r_mirando"); }
                     Ok(await Esperar(() => MiDisco.Res != null && !MiDisco.Mirando, 85000), "mirado"); await Task.Delay(500); var r = MiDisco.Res; if (r == null) return;
-                    if (parte == "a") await Cuentas();
+                    if (parte == "a") await Cuentas(); if (parte == "c") await Rep();
                     else
                     {
                         L($"{r.Segundos:0.0} s · {r.Archivos:N0} archivos · {r.SinPermiso} carpetas sin permiso · visto {Util.Tam(r.Raiz.Tam)} de {Util.Tam(r.Usado)} · memoria {Process.GetCurrentProcess().PrivateMemorySize64 >> 20} MB");
