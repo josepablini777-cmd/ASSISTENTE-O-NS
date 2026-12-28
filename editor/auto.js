@@ -124,7 +124,20 @@ export function montarAuto({ h, boton, aviso, cajon, cerrarCajon, trabajo, repin
       catch (e) { estado.replaceChildren(MAL(e) + ' ', e.name === 'NotAllowedError' ? boton('ABRIR LOS AJUSTES DE WINDOWS', () => pide('microAjustes')) : ''); }
     };
     const cierra = () => { cerrarMicro(G?.mic); G = null; pide('microPermiso', { si: false }); cerrarCajon(); }; G.cierra = cierra;
-    cajon('Grabar tu voz', [h('div.fila', {}, h('label', {}, 'Micrófono'), sel), h('div.barra', {}, nivel), estado, h('label.fila', {}, oir, h('span', {}, 'Oír el vídeo mientras grabo (ponte auriculares, o se colará en la grabación)'))], [boton('CANCELAR', cierra), ok]); await abre();
+    cajon('Grabar tu voz', [h('div.fila', {}, h('label', {}, 'Micrófono'), sel), h('div.barra', {}, nivel), estado, h('label.fila', {}, oir, h('span', {}, 'Oír el vídeo mientras grabo (ponte auriculares, o se colará en la grabación)'))], [S.info.decir && boton('SIN MICRO: QUE LO DIGA UNA VOZ', () => { cierra(); verLeer(); }), boton('CANCELAR', cierra), ok].filter(Boolean)); await abre();
+  }
+  // ===== que lo diga una voz (la hace C#: Nucleo\VozLee.cs) =====
+  // de = el elemento de texto del que sale: la voz empieza con él, y él dura lo que la voz
+  async function verLeer(texto = '', de = null) {
+    const q = await pide('leerVoces'), ta = h('textarea', { rows: 5, value: texto, placeholder: 'Escribe lo que tiene que decir' }); if (!q.voces.length) return aviso('Este Windows no tiene ninguna voz. En c00lgui, abre «Que lo diga» y baja las naturales.', true);
+    const hay = q.voces.map(v => v[0]), va = pref('leerVoz', q.cual), voz = h('select', {}, ...q.voces.map(([v, n]) => h('option', { value: v, selected: v === (hay.includes(va) ? va : hay[0]) }, n))), vel = h('select', {}, ...[['0.85', 'Lenta'], ['1', 'Normal'], ['1.15', 'Rápida'], ['1.35', 'Muy rápida']].map(([v, n]) => h('option', { value: v, selected: v === pref('leerVel', '1') }, n)));
+    const ok = boton('PONERLO', () => leer(ta.value, voz.value, +vel.value, de, ok), 'fuerte');
+    cajon('Que lo diga una voz', [ta, h('div.fila', {}, h('label', {}, 'Voz'), voz), h('div.fila', {}, h('label', {}, 'Velocidad'), vel), h('p.nota', {}, q.faltan ? `Hay voces que suenan a persona (${q.mb} MB): se bajan en c00lgui, en «Que lo diga».` : 'Se hace en tu PC. ' + (de ? 'El texto durará lo que tarde en decirse.' : 'Se pone donde está el cabezal.'))], [boton('CANCELAR', cerrarCajon), ok]); ta.focus();
+  }
+  async function leer(texto, voz, vel, de, ok) {
+    if (!texto.trim()) return aviso('Escribe algo primero.', true); if (ok) { ok.disabled = true; ok.textContent = 'HACIÉNDOLO…'; } ponPref('leerVoz', voz); ponPref('leerVel', vel + '');
+    try { const [m] = entranMedios([await pide('leerVoz', { texto, voz, vel })]); if (!m) return; const t = de ? de.pos : S.t, it = crear('audio', { medio: m.id, dur: m.dur, pos: t }); cambiar(() => { it.pista = buscarPista(it, t); S.p.items.push(it); if (de) de.dur = Math.max(.5, m.dur); }); elegir(it.id); cerrarCajon(); aviso('Ya está en la línea. En la pestaña VOCES puedes cambiarla.'); return it; }
+    catch (e) { aviso(e.message, true); if (ok) { ok.disabled = false; ok.textContent = 'PONERLO'; } }
   }
   const pico = f => { let m = 0; for (const v of f) { const a = v < 0 ? -v : v; if (a > m) m = a; } return m; };
   async function empezar() {
@@ -145,5 +158,5 @@ export function montarAuto({ h, boton, aviso, cajon, cerrarCajon, trabajo, repin
   function wav(trozos, n) { const b = new ArrayBuffer(44 + n * 2), v = new DataView(b), t = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 96000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true); const s = new Int16Array(b, 44); let p = 0; for (const f of trozos) for (const x of f) s[p++] = Math.max(-1, Math.min(1, x)) * 32767; return b; }
   // mientras se graba, el teclado solo sirve para parar
   addEventListener('keydown', e => { if (!G) return; if (G.graba) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key === ' ' || e.key === 'Enter') parar(); else if (e.key === 'Escape') parar(true); } }, true);
-  return { panelSubs, crearSubs, verSilencios, verGrabar, empezar, parar, cerrar: () => { if (G && !G.graba) G.cierra(); }, get grabando() { return !!G?.graba; }, get micro() { return G?.mic; } };
+  return { panelSubs, crearSubs, verSilencios, verGrabar, verLeer, leer, empezar, parar, cerrar: () => { if (G && !G.graba) G.cierra(); }, get grabando() { return !!G?.graba; }, get micro() { return G?.mic; } };
 }

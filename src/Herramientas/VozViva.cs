@@ -38,8 +38,11 @@ namespace Exe
             Normal = false; NuevaVoz(); hp = new VozEfectos(new VozLista.Voz { Pasos = new object[] { new object[] { "hp", 80 } } }); puerta = 0; PonRuido(); tSale = tCascos = null; string mi = Micro_; if (mi == "") { mi = micros[0].id; var de = Aparatos(false); if (PruebaAparatos == null && MicroDeSiempreVale()) mi = ""; }
             if (Cable != "") { var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; baja = mc == null ? 1 : Compensa(mc); tSale = new Tubo(9600); sale = new Altavoz((b, n) => Dar(tSale, b, n), Cable, 40); } PonerCascos(); oreja = new Oreja(Llega, mi); reloj ??= Hace(); reloj.Start(); Teclas.Poner();
         }
+        public const string FaltaCable = "Hace falta un «cable virtual»: ábrelo en Tu voz en directo > PONERLO EN DISCORD.";
+        /// el cable, y cuánto hay que bajarle, para quien no tiene micro
+        public static (string id, double baja) CableSolo() { Mira(); if (Cable == "") return ("", 1); var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; return (Cable, mc == null || Lab.Prueba ? 1 : Compensa(mc)); }
         /// solo pasar el micro, con tu voz de siempre (lo usa la botonera). "" = encendida; si no, por qué no
-        public static string EncenderNormal() { if (!Viva) { Mira(); if (micros.Count == 0) return "No encuentro ningún micro enchufado."; if (Cable == "") return "Hace falta un «cable virtual»: ábrelo en Tu voz en directo > PONERLO EN DISCORD."; Encender(); Normal = true; NuevaVoz(); } return ""; }
+        public static string EncenderNormal() { if (!Viva) { Mira(); if (micros.Count == 0) return "No encuentro ningún micro enchufado."; if (Cable == "") return FaltaCable; Encender(); Normal = true; NuevaVoz(); } return ""; }
         /// el micro del cable puede venir con el volumen subidísimo (el de Steam, +30 dB: ×32, y saturaba todo): se lee y se manda más bajo. No se cambia nada de Windows
         public static double Compensa(string microId)
         {

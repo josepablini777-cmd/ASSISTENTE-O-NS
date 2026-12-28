@@ -442,6 +442,13 @@ namespace Exe.Pruebas
                 var mal = await Js("[...document.querySelectorAll('#pest button')].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const c=r.getBoundingClientRect(),q=b.getBoundingClientRect(),n=document.querySelector('#pest').getBoundingClientRect();return c.width>q.width+.5||q.right>n.right||q.bottom>n.bottom+1||c.height>q.height+1}).map(b=>b.textContent).concat([...document.querySelectorAll('#panel button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)).join(', ')"); Ok(mal == "", sk + ": las 11 pestañas y los botones de SUBTÍTULOS caben enteros " + mal); await Foto("f6_" + sk);
             }
         }
+        /// «Que lo diga una voz» (28/12): desde el texto y desde GRABAR. EXE_LAB_TODO=1 y EXE_DEC_MODELOS para las naturales
+        static async Task DecirVoz()
+        {
+            Habla(); EditorNuevo.Mostrar(C("habla.mp4")); Ok(await Hasta("ED.S.p.medios.some(m=>m.nombre==='habla.mp4')"), "entra el vídeo"); await J("const {S,N}=ED;N.cambiar(()=>{S.p.items=[];});ED.anadirMedio(S.p.medios[0]);const x=N.crear('texto',{texto:'Buenas, esto es una prueba con 3 cosas.',pos:1,dur:1});N.cambiar(()=>{x.pista=N.buscarPista(x,1);S.p.items.push(x);});window.X=x.id;N.elegir(x.id)"); await Task.Delay(400);
+            await J("[...document.querySelectorAll('button')].filter(b=>b.textContent.trim().endsWith('TEXTO')&&b.getBoundingClientRect().left>innerWidth*.7)[0]?.click()"); await Task.Delay(300); await Foto("80_texto"); Ok(await Js("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('QUE LO DIGA'))+''") == "true", "el botón en el texto"); await J("ED.AU.verLeer(ED.N.item(X).texto,ED.N.item(X))"); await Task.Delay(400); await Foto("81_leer"); L("      voces: " + await Js("[...document.querySelectorAll('#caja select')][0].textContent")); await Pulsa("#caja", "PONERLO"); Ok(await Hasta("ED.S.p.items.some(i=>i.tipo==='audio')"), "la voz entra en la línea"); await Task.Delay(300); double pos = await Jn("ED.S.p.items.find(i=>i.tipo==='audio').pos"), dur = await Jn("ED.S.p.items.find(i=>i.tipo==='audio').dur"), dt = await Jn("ED.N.item(X).dur"); Ok(Math.Abs(pos - 1) < 0.02 && dur > 1.5 && dur < 6 && Math.Abs(dt - dur) < 0.02, $"a la vez que el texto: {N(pos)}, voz {N(dur)}, texto {N(dt)}"); await Foto("82_puesta"); var gr = Directory.GetFiles(Environment.GetEnvironmentVariable("EXE_EDI_DIR"), "*.wav", SearchOption.AllDirectories).Where(f => f.Contains("grabaciones")).ToList(); Ok(gr.Count == 1 && Path.GetFileName(gr[0]).StartsWith("Buenas"), "guardada: " + string.Join(", ", gr.Select(Path.GetFileName)));
+            await J("ED.N.elegir(null)"); Ok(await Js("!!ED.S.info.decir+''") == "true", "solo en el laboratorio");
+        }
         static async Task Auto()
         {
             var parte = Environment.GetEnvironmentVariable("EXE_EDI_PARTE") ?? "sge"; Habla();
@@ -666,6 +673,7 @@ namespace Exe.Pruebas
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "extras") { await Extras(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "voces") { await Voces(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "fallos") { await Fallos(); return; }
+                if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "decir") { await DecirVoz(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "auto") { await Auto(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "motor") { await SinMotor(); return; }
                 if (Environment.GetEnvironmentVariable("EXE_EDI_SOLO") == "bajar") { await Bajar(); return; }

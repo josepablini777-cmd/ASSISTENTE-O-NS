@@ -182,7 +182,7 @@ namespace Exe
                         var ult = new DirectoryInfo(Proyectos).GetFiles("*.json").OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
                         return new Dictionary<string, object>
                         {
-                            ["motor"] = HayMotor, ["prueba"] = EnPrueba, ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
+                            ["motor"] = HayMotor, ["prueba"] = EnPrueba, ["decir"] = Lab.Todo, ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
                             ["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }),
                             ["medios"] = p.Length > 0 ? await Registrar(p) : null
                         };
@@ -200,6 +200,11 @@ namespace Exe
                 case "subsHay": await Task.Run((Action)Subs.Mirar); return new Dictionary<string, object> { ["listo"] = Subs.HayModelo(Subs.De(S("modelo"))) && !Subs.FaltaFf, ["mb"] = Subs.Mb(Subs.De(S("modelo"))) };
                 case "subsInstalar": await InstalarSubs(S("modelo")); return true;
                 case "transcribir": return await Transcribir(R(), S("voz"), D.Num(D.Get(d, "a")), D.Num(D.Get(d, "b")), S("idioma"), S("modelo"));
+                case "leerVoces": return new Dictionary<string, object> { ["voces"] = (await Task.Run(() => (VozLee.HayNaturales ? VozLee.Naturales : new VozLee.Lector[0]).Concat(VozLee.DeWindows).ToList())).Select(v => new[] { v.Id, v.Nombre + (v.Natural ? " (natural)" : v.Ingles ? " (inglés)" : "") }).ToArray(), ["faltan"] = !VozLee.HayNaturales, ["mb"] = VozLee.MB, ["cual"] = Decir.Lector?.Id ?? "" };
+                case "leerVoz":   // un texto dicho por una voz (Nucleo\VozLee.cs). Es del usuario: no se borra solo
+                    {
+                        var t = S("texto"); var s = Botonera.Igualar(await VozLee.Todo(VozLee.Cual(S("voz")), t, Math.Max(0.5, Math.Min(2, D.Num(D.Get(d, "vel")))))); if (s.Length == 0) throw new Aviso("ahí no hay nada que decir"); var no = Regex.Replace(new string(t.Take(40).Where(c => char.IsLetterOrDigit(c) || c == ' ').ToArray()), " +", " ").Trim(); string ba = Path.Combine(Sub("grabaciones"), no == "" ? "Voz" : no), sa = ba + ".wav"; for (int n = 2; File.Exists(sa); n++) sa = $"{ba} ({n}).wav"; await Task.Run(() => Ultimo.Wav(sa, s)); return Uno(sa);
+                    }
                 case "microPermiso": vista?.PedirMicro(D.Get(d, "si") is bool si && si); return null;
                 case "microAjustes": if (!EnPrueba) Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true }); return null;
                 case "prefs": Escribir(Path.Combine(Datos, "prefs.json"), S("json")); return null;

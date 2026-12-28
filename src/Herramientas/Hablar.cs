@@ -92,7 +92,7 @@ namespace Exe
         {
             if (Cerebro.Pensando) return; var s = skin; var hora = DateTime.Now; int desde0 = App.Ahora; var l = Cerebro.Charla(s); l.Add(new Cerebro.Linea { Tuya = true, Texto = t }); var tarea = Cerebro.Contestar(s, out var r); if (!l.Contains(r)) l.Add(r); Refrescar(); Abajo();
             r.Cambia = () => { try { if (Viva && s == skin) Ventana.BeginInvoke((Action)(() => { if (!Viva || s != skin) return; bool fin = Ventana.EnElFinal; Ventana.Medir(); if (fin) Abajo(); })); } catch (InvalidOperationException) { } };
-            var res = await tarea; if (res != null) { r.Texto = res; if (r.Dibujo == "patitas" || r.Dibujo == "risa") Ventana?.Alegre(3000); if (P != null && !P.IsDisposed && !P.Escondido && P.SkinNombre == s && !P.Ocupado) P.DecirFijo(res); }
+            var res = await tarea; if (res != null) { r.Texto = res; Exe.Decir.Respuesta(res); if (r.Dibujo == "patitas" || r.Dibujo == "risa") Ventana?.Alegre(3000); if (P != null && !P.IsDisposed && !P.Escondido && P.SkinNombre == s && !P.Ocupado) P.DecirFijo(res); }
             else { if (r.Texto == "") { r.Mal = true; r.Texto = Cerebro.Problema; } }
             Apuntes.Respuesta(s, t, voz, r, hora, App.Ahora - desde0); if (Viva) { Refrescar(); if (s == skin) Abajo(); }
         }

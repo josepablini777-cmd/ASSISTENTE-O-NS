@@ -24,8 +24,8 @@ namespace Exe
         public static readonly Vista V = new Vista("Botonera de sonidos", 680, 600, Construir) { Soltar = a => V_Meter(a), Pie = () => Amigos ? "Lo oyen por: " + VozViva.MicroDiscord() + ". ¿Les llega cortado? En Discord, quita la supresión de ruido (Krisp)." : "Ahora solo los oyes tú." }; static void V_Meter(string[] a) => V.Hacer(() => Meter(a));
 
         // ---------- el sonido: 48 kHz estéreo, ya en la memoria ----------
-        class Suena_ { public short[] S; public string Id; public float V; public int Mio, Suyo; } static readonly List<Suena_> suenan = new List<Suena_>(); static readonly Dictionary<string, short[]> listos = new Dictionary<string, short[]>(); static readonly object ll = new object(); static Altavoz mios; static int callado;
-        public static bool Amigos => VozViva.Viva && VozViva.MicroDiscord() != ""; public static bool Suena(string id) { lock (ll) return suenan.Any(s => s.Id == id); } public static int Cuantos { get { lock (ll) return suenan.Count; } }
+        class Suena_ { public short[] S; public string Id; public float V; public int Mio, Suyo; public bool Sigue; } static readonly List<Suena_> suenan = new List<Suena_>(); static readonly Dictionary<string, short[]> listos = new Dictionary<string, short[]>(); static readonly object ll = new object(); static Altavoz mios; static int callado;
+        static Altavoz sinMicro; static bool alCable; public static bool Amigos => (VozViva.Viva || alCable) && VozViva.MicroDiscord() != ""; public static bool Suena(string id) { lock (ll) return suenan.Any(s => s.Id == id); } public static int Cuantos { get { lock (ll) return suenan.Count; } }
         static async Task<short[]> Cargar(Son s)
         {
             lock (ll) if (listos.TryGetValue(s.Archivo, out var ya)) return ya; short[] r; if (s.Archivo.StartsWith("hecho:")) r = await Task.Run(() => Nivelar(Hacer(s.Archivo.Substring(6))));
@@ -47,13 +47,20 @@ namespace Exe
             var s = D_.Sons.FirstOrDefault(x => x.Id == id); if (s == null) return; bool ya; lock (ll) ya = suenan.RemoveAll(x => x.Id == id) > 0; if (ya) { Ve(); return; }
             var a = await Cargar(s); lock (ll) { if (suenan.Count > 11) suenan.RemoveAt(0); suenan.Add(new Suena_ { S = a, Id = id, V = s.Vol / 100f, Suyo = Amigos ? 0 : a.Length }); callado = App.Ahora; } if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start(); Ve();
         }
+        /// lo que dicen las voces (Decir.cs), que llega a trozos. null = ya no viene más. amigos = que también lo oigan
+        public static void Voz(short[] a, bool amigos)
+        {
+            lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); if (a == null) { if (s != null) s.Sigue = false; return; } if (s == null) suenan.Add(s = new Suena_ { S = new short[0], Id = "voz", V = 1, Sigue = true }); bool si = amigos && Amigos; if (!si) s.Suyo = s.S.Length + a.Length; var j = new short[s.S.Length + a.Length]; s.S.CopyTo(j, 0); a.CopyTo(j, s.S.Length); s.S = j; callado = App.Ahora; }
+            if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start();
+        }
+        public static short[] Igualar(short[] a) => a.Length == 0 ? a : Nivelar(a); public static void CallarVoz() { lock (ll) suenan.RemoveAll(x => x.Id == "voz"); }
         public static void Callar() { lock (ll) suenan.Clear(); Ve(); }
         public static void Mios(short[] b, int n) { Array.Clear(b, 0, n * 2); lock (ll) foreach (var s in suenan) s.Mio = Suma(b, n, s, s.Mio, D_.Vol / 100f); }
         /// lo que se le suma a tu voz antes del cable (VozViva, en el hilo del micro)
         public static void Suyos(short[] b, int n) { lock (ll) foreach (var s in suenan) s.Suyo = Suma(b, n, s, s.Suyo, 1); }
         static int Suma(short[] b, int n, Suena_ s, int p, float v) { int m = Math.Min(n * 2, s.S.Length - p); if (m <= 0) return p; v *= s.V; for (int i = 0; i < m; i++) b[i] = (short)Math.Max(-32000, Math.Min(32000, b[i] + s.S[p + i] * v)); return p + m; }
         static readonly System.Windows.Forms.Timer reloj = Reloj_(); static string pint = "";
-        static System.Windows.Forms.Timer Reloj_() { var t = new System.Windows.Forms.Timer { Interval = 120 }; t.Tick += (s, e) => { bool nada; lock (ll) { suenan.RemoveAll(x => x.Mio >= x.S.Length && (x.Suyo >= x.S.Length || !Amigos)); nada = suenan.Count == 0; if (!nada) callado = App.Ahora; } if (nada && unchecked(App.Ahora - callado) > 4000) { mios?.Parar(); mios = null; t.Stop(); } var q = Quienes(); if (q != pint) Ve(); }; return t; }
+        static System.Windows.Forms.Timer Reloj_() { var t = new System.Windows.Forms.Timer { Interval = 120 }; t.Tick += (s, e) => { bool nada; lock (ll) { suenan.RemoveAll(x => !x.Sigue && x.Mio >= x.S.Length && (x.Suyo >= x.S.Length || !Amigos)); nada = suenan.Count == 0; if (!nada) callado = App.Ahora; } if (nada && unchecked(App.Ahora - callado) > 4000) { mios?.Parar(); mios = null; t.Stop(); } var q = Quienes(); if (q != pint) Ve(); }; return t; }
         static string Quienes() { lock (ll) return string.Join(",", suenan.Select(x => x.Id)); }
         static void Ve() { pint = Quienes(); foreach (var (b, id) in pads) if (!b.IsDisposed) HBoton.Marcar(b, elegido == id || elegido == "" && Suena(id)); }
 
@@ -91,9 +98,12 @@ namespace Exe
         }
         static string Corto(string t) { t = t.Trim(); return t.Length > 22 ? t.Substring(0, 21).TrimEnd() + "…" : t; }
         static void Quitar(Son s) { lock (ll) { suenan.RemoveAll(x => x.Id == s.Id); listos.Remove(s.Archivo); } D_.Sons.Remove(s); if (!s.Archivo.StartsWith("hecho:")) try { File.Delete(Path.Combine(Dir, s.Archivo)); } catch { } Guarda(); PonTeclas(); }
-        static void PonAmigos(bool si)
+        static void PonAmigos(bool si) { var mal = PonerAmigos(si); if (mal != "") V.Di(mal, true); V.Construir(); }
+        /// "" = hecho. Sin micro también vale: los sonidos van solos al cable
+        public static string PonerAmigos(bool si)
         {
-            if (!si) { VozViva.Apagar(); V.Construir(); return; } var mal = VozViva.EncenderNormal(); if (mal != "") V.Di(mal, true); V.Construir();
+            if (!si) { VozViva.Apagar(); sinMicro?.Parar(); sinMicro = null; alCable = false; return ""; } if (Amigos) return ""; if (VozViva.MicroBueno() != null) return VozViva.EncenderNormal();
+            var (cable, baja) = VozViva.CableSolo(); if (cable == "") return VozViva.FaltaCable; alCable = true; if (!Lab.Prueba) sinMicro = new Altavoz((b, n) => { Array.Clear(b, 0, n * 2); Suyos(b, n); if (baja < 1) for (int i = 0; i < n * 2; i++) b[i] = (short)Math.Round(b[i] * baja); }, cable, 60); return "";
         }
 
         // ---------- teclas ----------
@@ -102,7 +112,7 @@ namespace Exe
 
         // ---------- la ventana ----------
         static readonly List<(Button b, string id)> pads = new List<(Button, string)>(); static string elegido = ""; static bool cambia;
-        public static void Mostrar() { VozViva.MicroBueno(); V.Mostrar(); } public static void CerrarTodo() { Callar(); Ultimo.Poner(false); Ultimo.Soltar(); mios?.Parar(); mios = null; reloj.Stop(); foreach (var g in glob) g.Quitar(); glob.Clear(); V.Cerrar(); }
+        public static void Mostrar() { VozViva.MicroBueno(); V.Mostrar(); } public static void CerrarTodo() { Callar(); Ultimo.Poner(false); Ultimo.Soltar(); sinMicro?.Parar(); sinMicro = null; alCable = false; mios?.Parar(); mios = null; reloj.Stop(); foreach (var g in glob) g.Quitar(); glob.Clear(); V.Cerrar(); }
         static void Construir()
         {
             int w = V.Ancho - 24, y = 4; pads.Clear(); bool am = Amigos; V.B(am ? "✔ LO OYEN MIS AMIGOS" : "QUE LO OIGAN MIS AMIGOS", 4, y, 236, 36, () => PonAmigos(!Amigos), 9.5, am); V.B("PARAR TODO", 248, y, 118, 36, Callar, 9.5); V.B("AÑADIR", 374, y, 100, 36, () => { using (var o = new OpenFileDialog { Multiselect = true, Filter = "Sonidos y vídeos|" + string.Join(";", Ext.Select(e => "*" + e)) }) if (!Lab.Prueba && o.ShowDialog(V.F) == DialogResult.OK) V_Meter(o.FileNames); }, 9.5); V.B(cambia ? "YA ESTÁ" : "CAMBIAR", 482, y, 110, 36, () => { cambia = !cambia; elegido = ""; V.Construir(); }, 9.5, cambia); y += 46;
