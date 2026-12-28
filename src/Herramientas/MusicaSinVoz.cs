@@ -21,9 +21,11 @@ namespace Exe
         public static bool SuenaSinVoz => sinVoz && Actual != null && sonidoDe != "" && sonidoDe != Actual.Ruta; static string sonidoDe = "";
         static string DirKar => Lab.Ruta("karaoke"); public static Func<string, string, Action<double>, CancellationToken, Task> PruebaQuitar;
         /// el archivo sin voz de esa canción (exista o no). Si la canción cambia, es otro
-        internal static string KarDe(string ruta)
+        internal static string KarDe(string ruta) => Path.Combine(DirKar, KarClave(ruta) + ".mp3"); internal static string NotasDe(string ruta) => Path.Combine(DirKar, KarClave(ruta) + ".notas"); static string claveDe = "", clave_ = "";
+        internal static string KarClave(string ruta)
         {
-            var f = new FileInfo(ruta); using (var s = System.Security.Cryptography.SHA256.Create()) return Path.Combine(DirKar, BitConverter.ToString(s.ComputeHash(Encoding.UTF8.GetBytes(ruta.ToLowerInvariant() + "|" + f.Length + "|" + f.LastWriteTimeUtc.Ticks))).Replace("-", "").Substring(0, 24).ToLowerInvariant() + ".mp3");
+            if (ruta == claveDe) return clave_;
+            var f = new FileInfo(ruta); using (var s = System.Security.Cryptography.SHA256.Create()) { clave_ = BitConverter.ToString(s.ComputeHash(Encoding.UTF8.GetBytes(ruta.ToLowerInvariant() + "|" + f.Length + "|" + f.LastWriteTimeUtc.Ticks))).Replace("-", "").Substring(0, 24).ToLowerInvariant(); claveDe = ruta; return clave_; }
         }
         static string Sonido(string ruta) { if (sinVoz) try { var k = KarDe(ruta); if (File.Exists(k)) { try { File.SetLastWriteTime(k, DateTime.Now); } catch { }   /* si ya está sonando no deja, y da igual */ return k; } } catch (Exception ex) { App.Log("sin voz", ex); } return ruta; }
 
@@ -56,9 +58,9 @@ namespace Exe
                     }
                     Di("Quitando la voz…", 0); var py = Path.Combine(tmp, "quitar.py"); File.WriteAllText(py, EdiIa.Guion, new UTF8Encoding(false)); string v_ = Path.Combine(tmp, "v.wav"), m_ = Path.Combine(tmp, "m.wav");
                     var (cod, dijo) = await Piezas.Correr(EdiIa.Python, new[] { "-I", "-B", py, "voz", Path.Combine(EdiIa.Dir, "modelos", EdiIa.Modelo), Motor.Ff, ruta, v_, m_ }, tmp, l => { if (l.StartsWith("C00LPCT|")) Di("Quitando la voz…", Util.Num(l.Substring(8)) * 0.95); }, ct); if (cod != 0) throw new Exception(cod + ": " + dijo);
-                    File.Delete(v_); (cod, dijo) = await Piezas.Correr(Motor.Ff, new[] { "-v", "error", "-y", "-i", m_, "-c:a", "libmp3lame", "-b:a", "256k", bien }, tmp, null, ct); if (cod != 0) throw new Exception(cod + ": " + dijo);
+                    await Task.Run(() => Afinador.Guardar(Path.Combine(tmp, "sin.notas"), Afinador.Curva(v_)), ct); File.Delete(v_); (cod, dijo) = await Piezas.Correr(Motor.Ff, new[] { "-v", "error", "-y", "-i", m_, "-c:a", "libmp3lame", "-b:a", "256k", bien }, tmp, null, ct); if (cod != 0) throw new Exception(cod + ": " + dijo);
                 }
-                ct.ThrowIfCancellationRequested(); if (File.Exists(sale)) File.Delete(sale); File.Move(bien, sale); foreach (var v in new DirectoryInfo(DirKar).GetFiles("*.mp3").OrderByDescending(x => x.LastWriteTime).Skip(GUARDA)) try { v.Delete(); } catch { }
+                ct.ThrowIfCancellationRequested(); if (File.Exists(sale)) File.Delete(sale); File.Move(bien, sale); var no = Path.Combine(tmp, "sin.notas"); if (File.Exists(no)) File.Copy(no, NotasDe(ruta), true); foreach (var v in new DirectoryInfo(DirKar).GetFiles("*.mp3").OrderByDescending(x => x.LastWriteTime).Skip(GUARDA)) try { v.Delete(); File.Delete(Path.ChangeExtension(v.FullName, ".notas")); } catch { }
                 Di("", -1); if (sinVoz && Actual != null && Actual.Ruta == ruta) Cambiar_();
             }
             catch (OperationCanceledException) { Di("", -1); }

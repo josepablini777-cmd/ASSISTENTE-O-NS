@@ -28,6 +28,8 @@ namespace Exe
         static void NuevaVoz() => fx = new VozEfectos(Normal ? null : VozLista.De(D_.Voz), Normal ? 0 : D_.Semis);
         /// el micro nunca puede ser el propio cable: se oiría a sí mismo sin parar
         static string Micro_ => micros.Any(x => x.id == D_.Micro) ? D_.Micro : "";
+        /// el micro de verdad de la persona, nunca el cable. null = no hay ninguno
+        public static string MicroBueno() { Mira(); if (micros.Count == 0) return null; var mi = Micro_; return mi != "" || PruebaAparatos == null && MicroDeSiempreVale() ? mi : micros[0].id; }
         public static void Encender()
         {
             if (Viva) return; Mira(); if (micros.Count == 0) { V.Di("No encuentro ningún micro enchufado.", true); return; } if (Cable == "" && !D_.Oirme) { V.Di("No hay cable virtual. Mira el paso 1, o enciende OÍRME para probar.", true); return; }
