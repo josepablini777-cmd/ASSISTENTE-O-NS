@@ -123,7 +123,7 @@ namespace Exe
                 var pb = new PictureBox { Location = new Point(4, y), Size = new Size(120, 68), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Black, Image = Tarjeta.Leer(mini), Cursor = Cursors.Hand }; pb.Click += (s, e) => { if (!Prueba) Process.Start(new ProcessStartInfo(r) { UseShellExecute = true }); };
                 lista.Controls.Add(pb); lista.Controls.Add(VentanaHerr.Texto(Path.GetFileNameWithoutExtension(r), 134, y, PistasDe(r).Length > 1 ? 300 : 440, 18, 9.5, Color.White, FontStyle.Bold));
                 if (PistasDe(r).Length > 1) { Button bs = null; bs = HBoton.Nuevo("SONIDO", 440, y + 4, 110, 28, () => MenuSonido(r, bs), 8.5); lista.Controls.Add(bs); }
-                lista.Controls.Add(VentanaHerr.Texto((d > 0 ? Util.Reloj(Math.Round(d)) + "  ·  " : "") + Util.Tam(c.Length) + "  ·  " + c.LastWriteTime.ToString("d MMM, HH:mm", new CultureInfo("es-ES")), 134, y + 18, 440, 16, 8.5, Gris));
+                lista.Controls.Add(VentanaHerr.Texto((d > 0 ? Util.Reloj(Math.Round(d)) + "  ·  " : "") + Util.Tam(c.Length) + "  ·  " + c.LastWriteTime.ToString("d MMM, HH:mm", new CultureInfo("es-ES")), 134, y + 18, PistasDe(r).Length > 1 ? 300 : 440, 16, 8.5, Gris));
                 lista.Controls.Add(HBoton.Nuevo("EDITAR", 134, y + 38, 100, 28, () => Editar(r), 8.5));
                 lista.Controls.Add(HBoton.Nuevo("COPIAR PARA DISCORD", 242, y + 38, 190, 28, () => ParaDiscord(r), 8.5));
                 Button bb = null; bb = HBoton.Nuevo("BORRAR", 440, y + 38, 110, 28, () =>

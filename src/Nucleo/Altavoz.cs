@@ -52,6 +52,8 @@ namespace Exe
     /// oír un micro en directo (o el de siempre, con ""): llega(muestras estéreo a 48 kHz, cuántas), en su propio hilo
     public class Oreja
     {
+        /// la hora (QPC, en 100 ns) de la primera muestra del trozo que se está dando
+        public long Hora { get; private set; }
         readonly Action<short[], int> llega; readonly string aparato; volatile bool fin; readonly Thread hilo; public volatile string Error = ""; public bool Abierto { get; private set; }
         public Oreja(Action<short[], int> llega, string aparato = "") { this.llega = llega; this.aparato = aparato ?? ""; hilo = new Thread(Bucle) { IsBackground = true, Name = "oreja", Priority = ThreadPriority.AboveNormal }; hilo.Start(); }
         public void Parar() { fin = true; if (Thread.CurrentThread != hilo) hilo.Join(600); }
@@ -65,7 +67,7 @@ namespace Exe
                 var f = new GrabaSonido.Formato { Tag = 1, Canales = 2, Hz = Altavoz.Hz, BytesSeg = Altavoz.Hz * 4, Bloque = 4, Bits = 16 }; Altavoz.Ok(cli.Initialize(0, 0x80000000 | 0x08000000, 1000000, 0, ref f, IntPtr.Zero)); iid = typeof(GrabaSonido.IAudioCaptureClient).GUID; Altavoz.Ok(cli.GetService(ref iid, out oCap)); var cap = (GrabaSonido.IAudioCaptureClient)oCap; Altavoz.Ok(cli.Start()); Abierto = true; int mira = App.Ahora; var b = new short[Altavoz.Hz];
                 while (!fin)
                 {
-                    Altavoz.Ok(cap.GetNextPacketSize(out uint n)); while (n > 0) { Altavoz.Ok(cap.GetBuffer(out var d, out uint m, out uint marcas, out _, out _)); if (b.Length < m * 2) b = new short[m * 2]; if ((marcas & 2) != 0) Array.Clear(b, 0, (int)m * 2); else Marshal.Copy(d, b, 0, (int)m * 2); Altavoz.Ok(cap.ReleaseBuffer(m)); llega(b, (int)m); Altavoz.Ok(cap.GetNextPacketSize(out n)); }
+                    Altavoz.Ok(cap.GetNextPacketSize(out uint n)); while (n > 0) { Altavoz.Ok(cap.GetBuffer(out var d, out uint m, out uint marcas, out _, out ulong qpc)); Hora = (marcas & 4) != 0 ? 0 : (long)qpc; if (b.Length < m * 2) b = new short[m * 2]; if ((marcas & 2) != 0) Array.Clear(b, 0, (int)m * 2); else Marshal.Copy(d, b, 0, (int)m * 2); Altavoz.Ok(cap.ReleaseBuffer(m)); llega(b, (int)m); Altavoz.Ok(cap.GetNextPacketSize(out n)); }
                     if (aparato == "" && App.Ahora - mira > 2000) { mira = App.Ahora; Altavoz.Ok(enu.GetDefaultAudioEndpoint(1, 0, out var d2)); try { Altavoz.Ok(d2.GetId(out var i2)); if (i2 != id) return; } finally { Marshal.ReleaseComObject(d2); } } Thread.Sleep(5);
                 }
                 cli.Stop();

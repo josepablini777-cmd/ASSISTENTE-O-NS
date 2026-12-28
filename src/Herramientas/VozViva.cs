@@ -30,6 +30,8 @@ namespace Exe
         static string Micro_ => micros.Any(x => x.id == D_.Micro) ? D_.Micro : "";
         /// el micro de verdad de la persona, nunca el cable. null = no hay ninguno
         public static string MicroBueno() { Mira(); if (micros.Count == 0) return null; var mi = Micro_; return mi != "" || PruebaAparatos == null && MicroDeSiempreVale() ? mi : micros[0].id; }
+        /// otro micro distinto (karaoke de dos). null = solo hay uno
+        public static string OtroMicro(string mi) { Mira(); if (mi == "") { object enu = null; GrabaSonido.IMMDevice dev = null; try { enu = new GrabaSonido.MMDeviceEnumerator(); if (((GrabaSonido.IMMDeviceEnumerator)enu).GetDefaultAudioEndpoint(1, 0, out dev) >= 0) dev.GetId(out mi); } catch (Exception ex) { App.Log("otro micro", ex); } finally { if (dev != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(dev); if (enu != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(enu); } } return micros.Where(m => m.id != mi).Select(m => m.id).FirstOrDefault(); }
         public static void Encender()
         {
             if (Viva) return; Mira(); if (micros.Count == 0) { V.Di("No encuentro ningún micro enchufado.", true); return; } if (Cable == "" && !D_.Oirme) { V.Di("No hay cable virtual. Mira el paso 1, o enciende OÍRME para probar.", true); return; }
