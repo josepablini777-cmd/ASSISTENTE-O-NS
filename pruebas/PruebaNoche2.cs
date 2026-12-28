@@ -312,5 +312,23 @@ namespace Exe.Pruebas
             }
             await Task.Delay(1800); Clic(V, "APAGAR"); Movil.CerrarTodo();
         }
+        // ---------- tomas para los tráileres «directo» (el chat) y «movil» (la página del móvil). EXE_NOC_TOMAS = carpeta ----------
+        static async Task tomas29()
+        {
+            var raiz = Environment.GetEnvironmentVariable("EXE_NOC_TOMAS"); var inv = System.Globalization.CultureInfo.InvariantCulture; string Ca(string n) { var d = Path.Combine(raiz, n); Directory.CreateDirectory(d); return d; }
+            {
+                var fl = BindingFlags.NonPublic | BindingFlags.Static; var pinta = typeof(ChatDirecto).GetMethod("Pinta", fl); ChatDirecto.D_.Tam = "3"; ChatDirecto.D_.Traducir = false; var d = Ca("chat"); var ts = new List<string>(); var co = new[] { Color.FromArgb(255, 170, 80), Color.FromArgb(120, 200, 255), Color.FromArgb(110, 255, 150), Color.FromArgb(255, 120, 200), Color.FromArgb(200, 160, 255) }; int n = 0;
+                void Toma(double t) { pinta.Invoke(null, null); ChatDirecto.PruebaCapa.Save(Path.Combine(d, ts.Count.ToString("0000") + ".png")); ts.Add(t.ToString("0.000", inv)); } MensajeTw M(double t, string q, string tx, string fi = "") { var m = new MensajeTw { Id = "m" + n, Quien = q, Color = co[n++ % co.Length], Texto = tx, Fiesta = fi, Trozos = tx == "" ? new List<(string, string)>() : new List<(string, string)> { (tx, null) } }; ChatDirecto.Mete(m); Toma(t); return m; }
+                M(.5, "Rayo", "buenaaas"); M(1.2, "Luna", "vaya salto, qué buenoo"); var k = M(2.1, "Kai", "how are you so good at this game?"); await Task.Delay(50); k.Es = "¿cómo eres tan bueno en este juego?"; Toma(3.3); M(4.2, "Sara", "ocho meses ya", "se ha suscrito: 8 meses ya"); M(5.3, "Noa", "cuidado con los pinchos jajaja"); File.WriteAllLines(Path.Combine(d, "t.txt"), ts); Ok(ts.Count == 6, "chat"); ChatDirecto.CerrarTodo();
+            }
+            Movil.D_.Pasar = true; Movil.Encender(); await Task.Delay(300); var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Tmp, "wv")); using (var f = new Form { FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(-5000, 0, 500, 1000), ShowInTaskbar = false }) using (var v = new Microsoft.Web.WebView2.WinForms.WebView2 { Dock = DockStyle.Fill })
+            {
+                f.Controls.Add(v); f.Show(); await v.EnsureCoreWebView2Async(env); await v.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setDeviceMetricsOverride", "{\"width\":390,\"height\":800,\"deviceScaleFactor\":2,\"mobile\":true}"); v.CoreWebView2.Navigate("http://127.0.0.1:" + Movil.Puerto + "/" + Movil.D_.Clave + "/"); await Task.Delay(2500); var w = Path.Combine(raiz, "..", "w");
+                async Task Saca(string n, string js) { await v.ExecuteScriptAsync("clearInterval(1);" + js); await Task.Delay(250); var r = Web.Js.Deserialize<Dictionary<string, object>>(await v.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.captureScreenshot", "{\"format\":\"png\"}")); File.WriteAllBytes(Path.Combine(w, n + ".png"), Convert.FromBase64String((string)r["data"])); }
+                const string q = "pide=()=>{};for(let i=0;i<99;i++)clearInterval(i);$('x').textContent='';$('t').textContent='Canción de prueba';$('a').textContent='Nadie';document.querySelectorAll('.si').forEach(x=>x.classList.remove('si'));";
+                await Saca("tel_mando", q); await Saca("tel_clip", "$('d').textContent='Clip guardado';$('d').style.transition='none';$('d').classList.add('v');document.querySelector('[data-q=clip]').style.borderColor=getComputedStyle(document.querySelector('h1')).color"); await Saca("tel_foto0", "$('d').classList.remove('v');document.querySelector('[data-q=clip]').style.borderColor='';scrollTo(0,9999)"); await Saca("tel_foto1", "$('p').textContent='atardecer.jpg · 64 %'"); await Saca("tel_foto2", "$('p').textContent='Ya está en el PC ✓'"); await Saca("tel_baja", "$('p').textContent='';archivos([['a','clip del salto.mp4','18,4 MB']]);scrollTo(0,9999)"); Ok(File.Exists(Path.Combine(w, "tel_baja.png")), "móvil");
+            }
+            Movil.CerrarTodo();
+        }
     }
 }
