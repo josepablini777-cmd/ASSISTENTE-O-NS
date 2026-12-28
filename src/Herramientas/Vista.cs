@@ -67,7 +67,7 @@ namespace Exe
         static Control Buscar(Control c, Func<Control, bool> vale) { foreach (Control h in c.Controls) { if (vale(h)) return h; var x = Buscar(h, vale); if (x != null) return x; } return null; }
 
         // ---------- piezas (a tamaño base) ----------
-        public T Mete<T>(T c) where T : Control { Z.Controls.Add(c); return c; }
+        /* Teclado: Intro, Espacio y las flechas van a Tecla aunque haya un botón con el foco (si no, Windows se las queda) */ public bool Teclado; public T Mete<T>(T c) where T : Control { Z.Controls.Add(c); if (Teclado && !(c is System.Windows.Forms.Panel)) c.PreviewKeyDown += (s, e) => { if (e.KeyCode is Keys.Enter or Keys.Space or Keys.Left or Keys.Right) e.IsInputKey = true; }; return c; }
         public Label T(string t, int x, int y, int w, int h, double tam, Color c, bool negrita = false) => Mete(VentanaHerr.Texto(t, x, y, w, h, tam, c, negrita ? FontStyle.Bold : FontStyle.Regular));
         /// un párrafo del alto que haga falta. Devuelve la y de lo siguiente
         public int Parrafo(string t, int x, int y, int w, double tam, Color c, bool negrita = false, int hueco = 6) { int h; using (var b = new Bitmap(1, 1)) using (var g = Graphics.FromImage(b)) { var f = G.Fnt("Arial", tam, negrita ? FontStyle.Bold : FontStyle.Regular); h = (int)Math.Ceiling(g.MeasureString(t, f, (int)((w - 8) * App.K)).Height / App.K) + 3; } T(t, x, y, w, h, tam, c, negrita); return y + h + hueco; }
