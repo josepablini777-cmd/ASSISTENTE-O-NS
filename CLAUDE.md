@@ -372,3 +372,15 @@ Lista en `Nuevas.cs` (`elegidas`; `SinBoton` = sin botón en el panel); `Botones
 - Todas: `EXE_LAB_TODO=1 EXE_NOC_VOZ=<voz.wav> PARTES="botonera ruido vozmias movil vozviva" bash pruebas/noche.sh <carpeta>`.
 - Karaoke «de pie» = alto > 1,25 × ancho. Windows recorta las ventanas a la pantalla: para probar en vertical de verdad, `MoveWindow` después de abrir.
 - **Tráiler nuevo:** guion `canta` de `Monta96.cs`, y `todo` ampliado. Las tomas: parte `tomascanta` con `EXE_NOC_SOLO=karh|karv|ven` (`EXE_NOC_K=1,7`, con coma) y `EXE_NOC_TOMAS`. Notas: `pruebas\notas-9.6-noche.md`.
+
+### Segunda tanda de la misma noche (28/12/2026)
+- **Karaoke de dos y con altavoces** (`Cantar.cs`), **buscador con recientes y otras palabras** (`Nucleo\Recientes.cs`: una herramienta nueva lleva su línea en `Sinonimos.Otras`), **clips con los amigos en otra pista** (`ClipsPistas.cs`), **fondos por la gráfica y cuatro que bailan** (`FondoBaila.cs`), **«lo que acaba de decir»** (`BotoneraUltimo.cs`).
+- **`EnVivo.cs`** (`envivo`): subtítulos en directo de lo que suena. `Corta` parte por los silencios y `OidoVivo` tiene Whisper abierto; las dos las usa también `Dictar.cs`.
+- **`Decir.cs`** (`decir`) + `Nucleo\VozLee.cs` (voces de Windows y Kokoro) + `Nucleo\Fonemas.cs` (español a sonidos y números a letras, hecho aquí). `Decir.Di(texto, amigos, mio)` es la entrada para todo lo que hable. `VozLee.Borrar` quita las voces.
+- **`Dictar.cs`** (`dictar`): Ctrl+Alt+H y Ctrl+Alt+I; las teclas solo existen tras abrirla una vez. En pruebas el micro NO se abre nunca (`!Lab.Prueba`). El traductor admite «>en» (desde el español); `Jerga` y `hechas` son frases de jugar: comprueba que una nueva mejora de verdad la traducción.
+- **`ChatDirecto.cs` + `Nucleo\Twitch.cs`** (`chat`): chat de Twitch de solo lectura, sin cuenta (`justinfan`). Se mira con un servidor de mentira (parte `chat`) y con canales públicos (`chatreal`, `EXE_NOC_CANAL=a,#b,#c`). La primera vez el nombre de Twitch puede tardar 11 s en resolverse: por eso espera 25.
+- **`Directo.cs`** (`directo`): páginas para OBS, solo en 127.0.0.1:47840. Página nueva = línea en `Paginas`, datos en `Paso()` y su html en `Html(q)`.
+- **`MovilPasar.cs`**: archivos y texto entre móvil y PC, con su interruptor apagado de serie. Lista cerrada de tipos; nada se abre solo. Parte `movilpasa`.
+- **`Nucleo\Repetidos.cs`** (Mi disco > REPETIDOS): compara por dentro; una copia de cada grupo no se puede marcar. Parte `c` de `pruebas\disco.sh`.
+- **Tráilers:** guiones `amigos`, `directo`, `voz` (la narra una voz de c00lgui; necesita `EXE_TR\voz\0..7.wav`) y `movil`. Tomas: partes `tomas28` y `tomas29`. Si un guion cambia de duración, borra su `m.wav` en `EXE_TR\s_<guion>_<ancho>`.
+- **Sin probar:** micro y altavoces de verdad, escribir en otro programa o juego, Discord, OBS, un móvil de verdad y cómo suena todo al oído.

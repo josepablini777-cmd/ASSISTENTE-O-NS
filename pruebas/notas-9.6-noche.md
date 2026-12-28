@@ -3,6 +3,7 @@
 
 - **Karaoke sin la voz**: botón SIN VOZ. La IA de tu PC quita al cantante y te deja la música. La primera vez tarda unos segundos; luego ya se queda.
 - **Karaoke con puntos**: botón PUNTOS. Ves las notas, cantas y te puntúa hasta 10.000. Da igual si cantas más grave o más agudo. Tu voz no se graba.
+- **De dos**: por turnos con un micro, o a la vez con dos.
 - **Corregir la letra**: en LETRA ENTERA, haces clic en una frase, la escribes bien y ya se queda así.
 
 ### 🎙️ Tu voz
@@ -10,13 +11,43 @@
 - **Haz tu propia voz**: mueves unas barras (tono, robot, cueva, autotune, susurro…) o le das a AL AZAR.
 - **¿Cómo sueno?** Hablas cuatro segundos y te oyes con la voz puesta, antes de que te oiga nadie.
 - **Quitar el ruido con IA**: el ventilador, el teclado y la calle se van. También con tu voz normal.
-- **Botonera**: nueve sonidos y los que tú pongas, para ti o para tus amigos en Discord. También desde el móvil.
+
+### 💬 Sin micro también hablas
+
+- **Que lo diga**: escribes y lo dice una voz, a ti o a tus amigos en Discord. También lee en voz alta el texto que selecciones y narra tus vídeos en el editor.
+- **Dictar y traducir**: pulsas Ctrl+Alt+H, hablas y se escribe donde tengas el cursor. Puede salir en español, inglés, francés, alemán, italiano o portugués.
+- Con Ctrl+Alt+I escribes en español y sale en inglés.
+
+### 🎧 Con tus amigos
+
+- **Botonera**: nueve sonidos y los que tú pongas. También desde el móvil.
+- **Lo que acaba de decir**: ¿alguien ha soltado una frase buenísima? Marcas el trozo y ya es un botón.
+- **Subtítulos en directo** de lo que suena en el PC, traducidos al español.
+- **Clips con las voces aparte**: quitas a tus amigos del clip y el juego se queda.
+
+### 🔴 Si haces directos
+
+- **Para OBS**: la letra, la canción, tu personaje, los subtítulos, el chat y una cuenta atrás. Copias un enlace, lo pegas y ya está.
+- **El chat de Twitch encima del juego**, en español y leído en voz alta. Sin cuenta ni contraseña: solo lo lee.
+
+### 📱 El móvil y el PC
+
+- **Fotos y archivos sin cable**, del móvil al PC y del PC al móvil, por la wifi de tu casa. No hay que instalar nada en el móvil. Viene apagado.
+- **Escribe en el móvil** y lo copias en el PC, o que lo diga una voz.
+
+### 🖥️ Y además
+
+- **Fondos que bailan** con la música: cuatro, hechos por la gráfica.
+- **Archivos repetidos**: en Mi disco. Solo cuenta los que son iguales por dentro, siempre deja una copia y lo demás va a la Papelera.
+- **El buscador** recuerda lo último que usaste y entiende más palabras.
 
 ### ⚠️ Lo que aún falla
 
 - SIN VOZ y PUNTOS van con canciones de tu PC, no con YouTube Music ni Spotify.
-- Para los puntos, mejor con cascos: con altavoces, el micro también oye la canción.
 - Con muchos coros o gritos, las notas pueden no ser las buenas.
-- Para que tus amigos oigan la botonera hace falta el micrófono virtual, igual que con las voces.
+- Para que tus amigos te oigan con otra voz, la botonera o «Que lo diga», hace falta el micrófono virtual.
+- Dictar no puede escribir en un juego abierto como administrador.
+- Lo que sale encima del juego no se ve con pantalla completa exclusiva: usa ventana sin bordes.
+- El traductor a veces se lía con la jerga.
 
-**Gracias a:** [RNNoise](https://github.com/xiph/rnnoise) (Jean-Marc Valin, Xiph.Org) por quitar el ruido.
+**Gracias a:** [RNNoise](https://github.com/xiph/rnnoise) (Jean-Marc Valin, Xiph.Org) por quitar el ruido, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (hexgrad, Apache 2.0) por las voces naturales, [Whisper](https://github.com/openai/whisper) (OpenAI, MIT) por escuchar, y [Bergamot](https://browser.mt) y Mozilla por el traductor.

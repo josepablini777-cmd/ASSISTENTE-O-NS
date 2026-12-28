@@ -97,11 +97,12 @@ namespace Exe
         public static async Task<bool> Escribe(string t, IntPtr h, bool intro)
         {
             for (int i = 0; i < 60 && new[] { 0x10, 0x11, 0x12, 0x5B, 0x5C }.Any(k => GetAsyncKeyState(k) < 0) && !Lab.Prueba; i++) await Task.Delay(25); for (int i = 0; i < 12 && Delante != h; i++) await Task.Delay(50);   // la caja acaba de cerrarse: que vuelva la ventana
-            if (Delante != h || h == IntPtr.Zero) { if (Lab.Prueba) PruebaEscribe?.Invoke("copiado:" + t); else { try { Clipboard.SetText(t); Avisito.Poner("DICTAR Y TRADUCIR", "Has cambiado de ventana: lo tienes copiado", "", null); } catch (ExternalException ex) { App.Log("dictar", ex); } } return false; }
+            if (Delante != h || h == IntPtr.Zero) { if (Lab.Prueba) PruebaEscribe?.Invoke("copiado:" + t); else Copiado(t); return false; }
             t = Regex.Replace(t, @"\s*\n\s*", " ").Trim(); if (intro) t = Regex.Replace(t, @"(?<![.…])\.$", ""); if (Lab.Prueba) { PruebaEscribe?.Invoke(t + (intro ? "⏎" : " ")); return true; }
-            INPUT K(ushort vk, ushort c, uint f) => new INPUT { Tipo = 1, U = new UNO { K = new KEYB { Vk = vk, Scan = c, Flags = f } } }; int cb = Marshal.SizeOf(typeof(INPUT)); foreach (var c in intro ? t : t + " ") { if (Delante != h) return false; SendInput(2, new[] { K(0, c, 4), K(0, c, 6) }, cb); if (c == ' ') await Task.Delay(8); }
+            INPUT K(ushort vk, ushort c, uint f) => new INPUT { Tipo = 1, U = new UNO { K = new KEYB { Vk = vk, Scan = c, Flags = f } } }; int cb = Marshal.SizeOf(typeof(INPUT)); foreach (var c in intro ? t : t + " ") { if (Delante != h) { Copiado(t); return false; } SendInput(2, new[] { K(0, c, 4), K(0, c, 6) }, cb); if (c == ' ') await Task.Delay(8); }
             if (intro) { await Task.Delay(60); SendInput(1, new[] { K(0x0D, 0x1C, 0) }, cb); await Task.Delay(40); SendInput(1, new[] { K(0x0D, 0x1C, 2) }, cb); } return true;
         }
+        static void Copiado(string t) { try { Clipboard.SetText(t); Avisito.Poner("DICTAR Y TRADUCIR", "Has cambiado de ventana: lo tienes copiado", "", null); } catch (ExternalException ex) { App.Log("dictar", ex); } }
         public static int TamInput => Marshal.SizeOf(typeof(INPUT));
 
         // ---------- escribir en español y que salga en otro idioma ----------
