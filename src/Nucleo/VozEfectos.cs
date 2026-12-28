@@ -16,7 +16,7 @@ namespace Exe
     {
         public class Voz { public string Id, Nombre, Cat; public object[] Pasos; }
         static List<Voz> l; public static readonly (string id, string n)[] Cats = { ("personas", "PERSONAS"), ("tono", "TONO"), ("monstruos", "MONSTRUOS"), ("robots", "ROBOTS"), ("aparatos", "APARATOS"), ("lugares", "LUGARES"), ("raros", "RAROS") };
-        public static List<Voz> Todas => l ??= Leer(); public static Voz De(string id) => Todas.FirstOrDefault(v => v.Id == id);
+        public static List<Voz> Todas => l ??= Leer(); public static Voz De(string id) => Todas.FirstOrDefault(v => v.Id == id) ?? VozMias.De(id);
         static List<Voz> Leer() { try { return Regex.Matches(File.ReadAllText(App.Ruta("editor\\voces.js"), Encoding.UTF8), @"^\s*V\('(\w+)', '([^']+)', '[^']+', '(\w+)', (\[.*\])\),", RegexOptions.Multiline).Cast<Match>().Select(m => new Voz { Id = m.Groups[1].Value, Nombre = m.Groups[2].Value, Cat = m.Groups[3].Value, Pasos = D.Arr(Web.Js.DeserializeObject(m.Groups[4].Value.Replace('\'', '"'))) }).ToList(); } catch (Exception ex) { App.Log("voces", ex); return new List<Voz>(); } }
     }
     public class VozEfectos
