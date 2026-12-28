@@ -22,12 +22,13 @@ namespace Exe
     public static class Directo
     {
         public class Datos { public bool Encendido; public string Texto = "Empiezo en"; public int Minutos = 5; } static Datos datos; public static Datos D_ => datos ??= Almacen.Leer<Datos>("directo.json"); static void Guarda() => Almacen.Guardar("directo.json", D_);
-        public static readonly Vista V = new Vista("Para tus directos", 620, 640, Construir);
+        public static readonly Vista V = new Vista("Para tus directos", 620, 720, Construir);
         static readonly (string id, string nombre, string que, int w, int h)[] Paginas =
         {
             ("letra", "La letra de la canción", "Se va rellenando mientras se canta. Con los colores de tu letra flotante.", 1200, 300),
             ("cancion", "Qué canción suena", "La portada, el nombre y por dónde va. Se esconde sola en pausa.", 600, 150),
             ("personaje", "Tu personaje", "Mueve la boca cuando hablas, sin fondo de color.", 500, 500),
+            ("subtitulos", "Subtítulos de lo que se oye", "Con «Subtítulos en directo» encendido: lo que dicen, en español.", 1200, 220),
             ("cuenta", "Cuenta atrás", "Para el principio: «Empiezo en 5:00».", 700, 260),
         };
         // ---------- el servidor (solo este PC) ----------
@@ -75,6 +76,7 @@ namespace Exe
         {
             if (Mira("cuenta")) { double q = quedan; Pon(tick, "cuenta", new Dictionary<string, object> { ["t"] = D_.Texto, ["s"] = Math.Ceiling(q), ["c"] = Hx(Tema.TC(255)), ["en"] = cuentaHasta != 0 }); }
             if (Mira("personaje")) { Pon(fijo, "personaje", Personaje.Web_()); var (c, sa) = Personaje.Ahora_; Pon(tick, "personaje", new Dictionary<string, object> { ["c"] = c, ["s"] = Math.Round(sa, 2) }); }
+            if (Mira("subtitulos")) { var f = EnVivo.Actual; Pon(tick, "subtitulos", new Dictionary<string, object> { ["t"] = f == null || f.Es == "…" ? "" : f.Sale }); }
             if (!Mira("letra") && !Mira("cancion") || ++vezS % 4 != 1) return; var (ca, ls, seg) = Letra.ParaDirecto(); var e = Letra.Vivo; var pal = Letra.Paleta;
             var ac = pal != null && pal.Vestir(LetraEstilo.Hechos[0]) is LetraEstilo q2 ? LetraPintor.Hex(q2.Color1) : e.Modo == "skin" ? Tema.TC(255) : LetraPintor.Hex(e.Color1);
             if (Mira("letra"))
@@ -123,6 +125,9 @@ let im={},f=6,c='normal',s=0,sv=0,ult='';const k=document.getElementById('k'),g=
 function fijo(x){const z=JSON.stringify(x);if(z===ult)return;ult=z;f=x.f;im={};for(const [n,cu] of Object.entries(x.c))im[n]=[...Array(cu)].map((_,i)=>{const a=new Image();a.src='/cara/'+n+'/'+i+'?'+x.k;return a})}
 function tick(x){c=x.c;s=x.s}
 function pinta(){const w=k.width=innerWidth,h=k.height=innerHeight,l=im[c]||im.normal;sv+=(s-sv)*.4;if(l){const b=l[Math.floor(performance.now()*f/1000)%l.length];if(b.naturalWidth){const sube=h*.07,q=Math.min(w/b.naturalWidth,(h-sube)/b.naturalHeight),bw=b.naturalWidth*q,bh=b.naturalHeight*q,e=sv*.03;g.imageSmoothingQuality='high';g.drawImage(b,(w-bw*(1-e))/2,h-bh-sv*sube-bh*e,bw*(1-e),bh*(1+e))}}requestAnimationFrame(pinta)}pinta();" + fin_;
+            if (q == "subtitulos") return ini + @"
+body{display:flex;align-items:flex-end;justify-content:center;padding:2vh 2vw;text-align:center}#t{font-weight:700;font-size:min(4vw,22vh);line-height:1.3;background:#08080ccc;border-radius:.35em;padding:.15em .6em;transition:opacity .25s;opacity:0}#t.si{opacity:1}</style>
+<body><div id=t></div><script>const c=document.getElementById('t');function fijo(){}function tick(x){if(x.t)c.textContent=x.t;c.classList.toggle('si',!!x.t)}" + fin_;
             return ini + @"
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800}#t,#n{paint-order:stroke fill;-webkit-text-stroke:.1em #000c}#t{font-size:min(9vw,22vh)}#n{font-size:min(24vw,56vh);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}</style>
 <body><div id=t></div><div id=n></div><script>const $=i=>document.getElementById(i);function fijo(){}function tick(x){document.body.style.setProperty('--c',x.c);const ya=x.en&&x.s<=0;$('t').textContent=ya?'':x.t;$('n').textContent=ya?'¡Ya!':Math.floor(x.s/60)+':'+String(x.s%60).padStart(2,'0')}" + fin_;
