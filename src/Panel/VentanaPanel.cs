@@ -73,7 +73,7 @@ namespace Exe
         public bool Ocupado => Glitching || Transicion;
 
         readonly Timer twTimer = new Timer { Interval = 30 }, actTimer = new Timer { Interval = 40 }, idleTimer = new Timer { Interval = 18000 }, gTimer = new Timer { Interval = 45 };
-        int ultimoTick = App.Ahora;
+        int ultimoTick = App.Ahora, miraTapado = App.Ahora;
 
         public VentanaPanel()
         {
@@ -120,7 +120,7 @@ namespace Exe
         {
             try { var otra = SkinDeHoy(DateTime.Today); if (otra != null) return otra; } catch (Exception ex) { App.Log("skin al abrir", ex); }
             // la primera vez (sin skin.txt) sale SeaDrive: la skin más tranquila
-            try { var s = System.IO.File.ReadAllText(App.Ruta("skin.txt")).Trim(); if (App.Skins.ContainsKey(s)) return s; } catch { }
+            try { var s = App.Leer(App.Ruta("skin.txt")).Trim(); if (App.Skins.ContainsKey(s)) return s; } catch { }
             return App.Skins.ContainsKey("SeaDrive") ? "SeaDrive" : App.OrdenSkins[0];
         }
 
@@ -564,7 +564,9 @@ namespace Exe
         void ActTick()
         {
             int ahora = App.Ahora, dt = Math.Min(200, ahora - ultimoTick); ultimoTick = ahora;
-            if (Ocupado) return;
+            if (Ocupado) { if (actTimer.Interval != 40) actTimer.Interval = 40; return; }
+            // con el panel tapado o minimizado, 5 veces por segundo en vez de 25: Windows lo pinta aunque no se vea
+            if (unchecked(ahora - miraTapado) > 600) { miraTapado = ahora; int cada = Ahorro.NoSeVe(this) ? 200 : 40; if (actTimer.Interval != cada) actTimer.Interval = cada; }
             bool cambio = false;
             foreach (var a in Actores.Values)
             {

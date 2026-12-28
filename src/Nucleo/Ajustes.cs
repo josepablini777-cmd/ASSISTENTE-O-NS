@@ -74,7 +74,7 @@ namespace Exe
             var a = new Ajustes();
             if (!File.Exists(Archivo)) return a;
             a.PanelBotones = "todos";   // un ajustes.txt de antes no trae esta línea: que no le desaparezcan botones a nadie
-            string[] todo; try { todo = File.ReadAllLines(Archivo, Encoding.UTF8); } catch (Exception ex) { App.Log("ajustes.txt", ex); return a; }
+            string[] todo; try { todo = App.Lineas(Archivo); } catch (Exception ex) { App.Log("ajustes.txt", ex); a.BotonesV = int.MaxValue; return a; }   // sin saber su versión, no se le tocan los botones
             foreach (var l in todo)
             {
                 var m = Regex.Match(l, @"^\s*(\w+)\s*=\s*(.*)$"); if (!m.Success) continue;
@@ -233,7 +233,8 @@ namespace Exe
         {
             if (!File.Exists(Archivo)) return Serie();
             var l = new List<BotonDef>();
-            foreach (var t in File.ReadAllLines(Archivo, Encoding.UTF8))
+            string[] todo; try { todo = App.Lineas(Archivo); } catch (Exception ex) { App.Log("botones.txt", ex); return Serie(); }
+            foreach (var t in todo)
             {
                 if (Regex.IsMatch(t, @"^\s*(#|$)")) continue;
                 var p = t.Split('|').Select(x => x.Trim()).ToArray();

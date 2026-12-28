@@ -110,7 +110,7 @@ namespace Exe
 
         // ---------- los últimos abiertos (oficina\recientes.txt: cuándo|ruta) ----------
         static string Rec => Path.Combine(Dir(""), "recientes.txt");
-        static List<string[]> LeerRecientes() { try { return File.Exists(Rec) ? File.ReadAllLines(Rec).Select(x => x.Split(new[] { '|' }, 2)).Where(x => x.Length == 2 && long.TryParse(x[0], out _)).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
+        static List<string[]> LeerRecientes() { try { return File.Exists(Rec) ? App.Lineas(Rec).Select(x => x.Split(new[] { '|' }, 2)).Where(x => x.Length == 2 && long.TryParse(x[0], out _)).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
         internal static void Apuntar(string ruta) { try { var l = LeerRecientes().Where(x => !string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase)).ToList(); l.Insert(0, new[] { DateTime.Now.Ticks.ToString(), ruta }); App.Escribir(Rec, l.Take(60).Select(x => x[0] + "|" + x[1]).ToArray(), new UTF8Encoding(false)); } catch (Exception ex) { App.Log("oficina recientes", ex); } }
         internal static void Olvidar(string ruta) { try { App.Escribir(Rec, LeerRecientes().Where(x => !string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase)).Select(x => x[0] + "|" + x[1]).ToArray(), new UTF8Encoding(false)); } catch (Exception ex) { App.Log("oficina recientes", ex); } }
         internal static bool EsReciente(string ruta) => LeerRecientes().Any(x => string.Equals(x[1], ruta, StringComparison.OrdinalIgnoreCase));

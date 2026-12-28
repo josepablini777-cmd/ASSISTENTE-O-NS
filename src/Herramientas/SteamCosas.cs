@@ -21,10 +21,10 @@ namespace Exe
     public static class SteamCosas
     {
         public class J { public int Id; public string Nombre = "", Foto = ""; public DateTime? Jugado; }
-        static List<J> mios; public static List<J> PruebaMios;
+        static List<J> mios; static int miosDe; public static List<J> PruebaMios;
         public static async Task<List<J>> Mios()
         {
-            if (PruebaMios != null) return PruebaMios; if (mios != null) return mios; return mios = await Task.Run(() => Disco.BuscarJuegos().Where(j => !j.Programa).Select(j => (j, m: Regex.Match(j.Jugar ?? "", @"^steam://rungameid/(\d+)$"))).Where(x => x.m.Success && !Regex.IsMatch(x.j.Nombre, "Redistributable|Steamworks|Proton|Runtime|Wallpaper Engine|SteamVR", RegexOptions.IgnoreCase))
+            if (PruebaMios != null) return PruebaMios; if (mios != null && unchecked(App.Ahora - miosDe) < 600000) return mios; miosDe = App.Ahora; return mios = await Task.Run(() => Disco.BuscarJuegos().Where(j => !j.Programa).Select(j => (j, m: Regex.Match(j.Jugar ?? "", @"^steam://rungameid/(\d+)$"))).Where(x => x.m.Success && !Regex.IsMatch(x.j.Nombre, "Redistributable|Steamworks|Proton|Runtime|Wallpaper Engine|SteamVR", RegexOptions.IgnoreCase))
                 .Select(x => new J { Id = int.Parse(x.m.Groups[1].Value), Nombre = x.j.Nombre, Foto = Cabecera(int.Parse(x.m.Groups[1].Value)), Jugado = x.j.Jugado }).GroupBy(x => x.Id).Select(g => g.First()).OrderByDescending(x => x.Jugado ?? DateTime.MinValue).ToList());
         }
         public static string Cabecera(int id) => "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + id + "/header.jpg";

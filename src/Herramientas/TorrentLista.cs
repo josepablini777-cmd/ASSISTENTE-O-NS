@@ -95,7 +95,7 @@ namespace Exe
         public static void Leer()
         {
             if (leida) return; leida = true;
-            try { if (File.Exists(Archivo)) Fichas = json.Deserialize<List<FichaTor>>(File.ReadAllText(Archivo)) ?? new List<FichaTor>(); }
+            try { if (File.Exists(Archivo)) Fichas = json.Deserialize<List<FichaTor>>(App.Leer(Archivo)) ?? new List<FichaTor>(); }
             catch (Exception ex) { App.Log("torrents.json", ex); try { File.Copy(Archivo, Archivo + ".mal", true); } catch { } }
             try { DeAntes(); } catch (Exception ex) { App.Log("torrents de antes", ex); }
         }
@@ -103,7 +103,7 @@ namespace Exe
         {
             try
             {
-                Directory.CreateDirectory(Aria2.Datos); var tmp = Archivo + ".tmp"; File.WriteAllText(tmp, json.Serialize(Fichas), new UTF8Encoding(false));
+                if (App.SinLeer(Archivo)) return; Directory.CreateDirectory(Aria2.Datos); var tmp = Archivo + ".tmp"; File.WriteAllText(tmp, json.Serialize(Fichas), new UTF8Encoding(false));
                 if (File.Exists(Archivo)) File.Replace(tmp, Archivo, null); else File.Move(tmp, Archivo);
             }
             catch (Exception ex) { App.Log("torrents guardar", ex); }

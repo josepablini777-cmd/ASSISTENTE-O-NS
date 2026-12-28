@@ -43,12 +43,9 @@ namespace Exe
         /// el programa de hablar que esté abierto (el primero de los suyos: los demás son hijos). 0 = ninguno
         public static int PidAmigos()
         {
-            foreach (var n in DeHablar)
-            {
-                int pid = 0; var antes = DateTime.MaxValue; foreach (var p in Process.GetProcessesByName(n)) using (p) try { if (p.StartTime < antes) { antes = p.StartTime; pid = p.Id; } } catch { }
-                if (pid != 0) return pid;
-            }
-            return 0;
+            // una sola pasada por los procesos: preguntar por cada nombre los recorría todos ocho veces
+            int pid = 0, cual = int.MaxValue; var antes = DateTime.MaxValue; foreach (var p in Process.GetProcesses()) using (p) try { int i = Array.FindIndex(DeHablar, n => n.Equals(p.ProcessName, StringComparison.OrdinalIgnoreCase)); if (i < 0 || i > cual) continue; var de = p.StartTime; if (i < cual || de < antes) { cual = i; antes = de; pid = p.Id; } } catch { }
+            return pid;
         }
         public static bool Vivo(int pid) { try { using (var p = Process.GetProcessById(pid)) return !p.HasExited; } catch { return false; } }
     }

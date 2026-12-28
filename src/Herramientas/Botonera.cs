@@ -32,7 +32,7 @@ namespace Exe
             else
             {
                 var f = Path.Combine(Dir, s.Archivo); if (!File.Exists(f)) throw new Web.Error(0, "ese sonido ya no está."); if (Motor.Ff == "") { Descargador.Mostrar(); throw new Web.Error(0, "falta el motor de vídeo. Te abro el descargador: dale a INSTALAR."); }
-                var t = Path.Combine(Path.GetTempPath(), "son_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".raw"); try { var (c, dijo) = await Piezas.Correr(Motor.Ff, new[] { "-v", "error", "-y", "-i", f, "-vn", "-t", LARGO + "", "-ac", "2", "-ar", "48000", "-f", "s16le", t }, null, null, CancellationToken.None); if (c != 0 || !File.Exists(t) || new FileInfo(t).Length < 400) throw new Web.Error(0, "ese archivo no tiene sonido."); var b = File.ReadAllBytes(t); r = new short[b.Length / 4 * 2]; Buffer.BlockCopy(b, 0, r, 0, r.Length * 2); r = Nivelar(r); } finally { try { File.Delete(t); } catch { } }
+                var t = Path.Combine(Path.GetTempPath(), "son_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".raw"); try { var (c, dijo) = await Piezas.Correr(Motor.Ff, new[] { "-v", "error", "-y", "-i", f, "-vn", "-t", LARGO + "", "-ac", "2", "-ar", "48000", "-f", "s16le", t }, null, null, CancellationToken.None); if (c != 0 || !File.Exists(t) || new FileInfo(t).Length < 400) throw new Web.Error(0, "ese archivo no tiene sonido."); r = await Task.Run(() => { var b = File.ReadAllBytes(t); var x = new short[b.Length / 4 * 2]; Buffer.BlockCopy(b, 0, x, 0, x.Length * 2); return Nivelar(x); }); } finally { try { File.Delete(t); } catch { } }
             }
             lock (ll) { long hay = listos.Values.Sum(x => (long)x.Length * 2); if (hay > 120L << 20) listos.Clear(); listos[s.Archivo] = r; } return r;
         }
@@ -41,22 +41,25 @@ namespace Exe
         {
             var tr = new List<double>(); int pico = 1; for (int i = 0; i < a.Length; i += 9600) { double e = 0; int n = Math.Min(9600, a.Length - i); for (int j = i; j < i + n; j++) { e += a[j] * (double)a[j]; pico = Math.Max(pico, Math.Abs((int)a[j])); } tr.Add(Math.Sqrt(e / n)); } tr.Sort(); double fu = tr.Skip(tr.Count * 3 / 4).DefaultIfEmpty(1).Average(), k = Math.Min(4200 / Math.Max(1, fu), 30000.0 / pico); var r = new short[a.Length]; for (int i = 0; i < a.Length; i++) r[i] = (short)(a[i] * k); return r;
         }
+        static readonly HashSet<string> cargando = new HashSet<string>();   // otro clic mientras se prepara = ya no
         /// un clic: suena; si ya sonaba, se para
         public static async Task Tocar(string id)
         {
-            var s = D_.Sons.FirstOrDefault(x => x.Id == id); if (s == null) return; bool ya; lock (ll) ya = suenan.RemoveAll(x => x.Id == id) > 0; if (ya) { Ve(); return; }
-            var a = await Cargar(s); lock (ll) { if (suenan.Count > 11) suenan.RemoveAt(0); suenan.Add(new Suena_ { S = a, Id = id, V = s.Vol / 100f, Suyo = Amigos ? 0 : a.Length }); callado = App.Ahora; } if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start(); Ve();
+            var s = D_.Sons.FirstOrDefault(x => x.Id == id); if (s == null) return; bool ya; lock (ll) { ya = suenan.RemoveAll(x => x.Id == id) > 0; if (!ya && !cargando.Add(id)) { cargando.Remove(id); return; } } if (ya) { Ve(); return; }
+            short[] a; try { a = await Cargar(s); } catch { lock (ll) cargando.Remove(id); throw; } lock (ll) { if (!cargando.Remove(id)) return; if (suenan.Count > 11) suenan.RemoveAt(0); suenan.Add(new Suena_ { S = a, Id = id, V = s.Vol / 100f, Suyo = Amigos ? 0 : a.Length }); callado = App.Ahora; } if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start(); Ve();
         }
         /// lo que dicen las voces (Decir.cs), que llega a trozos. null = ya no viene más. amigos = que también lo oigan
         public static void Voz(short[] a, bool amigos)
         {
-            lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); if (a == null) { if (s != null) s.Sigue = false; return; } if (s == null) suenan.Add(s = new Suena_ { S = new short[0], Id = "voz", V = 1, Sigue = true }); bool si = amigos && Amigos; if (!si) s.Suyo = s.S.Length + a.Length; var j = new short[s.S.Length + a.Length]; s.S.CopyTo(j, 0); a.CopyTo(j, s.S.Length); s.S = j; callado = App.Ahora; }
+            lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); if (a == null) { if (s != null) s.Sigue = false; return; } if (s == null) suenan.Add(s = new Suena_ { S = new short[0], Id = "voz", V = 1, Sigue = true }); bool si = amigos && Amigos; if (!si) s.Suyo = s.S.Length + a.Length; int ya = Math.Max(0, Math.Min(Math.Min(s.Mio, s.Suyo), s.S.Length) - 9600) & ~1, q = s.S.Length - ya; var j = new short[q + a.Length]; Array.Copy(s.S, ya, j, 0, q); a.CopyTo(j, q); s.S = j; s.Mio -= ya; s.Suyo -= ya; /* lo ya dicho se tira */ callado = App.Ahora; }
             if (mios == null && !Lab.Prueba) mios = new Altavoz((b, n) => Mios(b, n), "", 60); reloj.Start();
         }
+        /// segundos de voz hechos que todavía no han sonado
+        public static double FaltaVoz { get { lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); return s == null ? 0 : (s.S.Length - s.Mio) / 96000.0; } } }
         public static short[] Igualar(short[] a) => a.Length == 0 ? a : Nivelar(a); public static void CallarVoz() { lock (ll) suenan.RemoveAll(x => x.Id == "voz"); }
         /// cuánto suena ahora mismo la voz de «Que lo diga» (0-1): con eso mueve la boca Personaje.cs
         public static double NivelVoz() { lock (ll) { var s = suenan.FirstOrDefault(x => x.Id == "voz"); if (s == null) return 0; double e = 0; int a = Math.Max(0, s.Mio - 5760), n = 0; for (int i = a; i < Math.Min(s.S.Length, a + 3840); i += 4) { e += (double)s.S[i] * s.S[i]; n++; } return n == 0 ? 0 : Math.Sqrt(e / n) / 32768; } }
-        public static void Callar() { lock (ll) suenan.Clear(); Ve(); }
+        public static void Callar() { lock (ll) { suenan.Clear(); cargando.Clear(); } Ve(); }
         public static void Mios(short[] b, int n) { Array.Clear(b, 0, n * 2); lock (ll) foreach (var s in suenan) s.Mio = Suma(b, n, s, s.Mio, D_.Vol / 100f); }
         /// lo que se le suma a tu voz antes del cable (VozViva, en el hilo del micro)
         public static void Suyos(short[] b, int n) { lock (ll) foreach (var s in suenan) s.Suyo = Suma(b, n, s, s.Suyo, 1); }

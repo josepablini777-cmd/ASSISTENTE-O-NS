@@ -132,16 +132,16 @@ namespace Exe
             while (ex is AggregateException && ex.InnerException != null) ex = ex.InnerException; if (ex is Error e) return e.Codigo == 429 ? "esa web pide que esperes un poco. Prueba en un minuto." : e.Codigo == 404 ? "esa web no lo tiene." : e.Codigo == 403 ? "esa web no me deja mirarlo ahora." : e.Codigo >= 500 ? "esa web está fallando ahora. Prueba en un rato." : e.Message; return Red.Explicar(ex);
         }
         // ---- fotos (se guardan en memoria; como mucho 200) ----
-        static readonly Dictionary<string, Image> fotos = new Dictionary<string, Image>(); static readonly HashSet<string> malas = new HashSet<string>(); static readonly Dictionary<string, Task<Image>> llegando = new Dictionary<string, Task<Image>>();
+        static readonly Dictionary<string, Image> fotos = new Dictionary<string, Image>(); static readonly Dictionary<string, int> malas = new Dictionary<string, int>(); /* cuándo falló: al minuto se prueba otra vez */ static readonly Dictionary<string, Task<Image>> llegando = new Dictionary<string, Task<Image>>();
         public static Image FotoYa(string url) { lock (fotos) return url != null && fotos.TryGetValue(url, out var i) ? i : null; }
         public static Task<Image> Foto(string url)
         {
-            lock (fotos) { if (string.IsNullOrEmpty(url) || malas.Contains(url)) return Task.FromResult<Image>(null); if (fotos.TryGetValue(url, out var i)) return Task.FromResult(i); if (llegando.TryGetValue(url, out var t)) return t; return llegando[url] = Traer(url); }
+            lock (fotos) { if (string.IsNullOrEmpty(url) || malas.TryGetValue(url, out var fallo) && unchecked(App.Ahora - fallo) < 60000) return Task.FromResult<Image>(null); if (fotos.TryGetValue(url, out var i)) return Task.FromResult(i); if (llegando.TryGetValue(url, out var t)) return t; t = Traer(url); if (!t.IsCompleted) llegando[url] = t; return t; }
         }
         static async Task<Image> Traer(string url)
         {
             Image r = null; try { var b = url.StartsWith("https:") ? await Bytes(url, null, 6 << 20, 20).ConfigureAwait(false) : File.ReadAllBytes(url); r = await Task.Run(() => Leer(b)).ConfigureAwait(false); } catch { }
-            lock (fotos) { llegando.Remove(url); if (r == null) malas.Add(url); else { if (fotos.Count >= 200) fotos.Clear(); fotos[url] = r; } } return r;   // las de antes las suelta el recolector: puede haber un Lienzo pintándolas
+            lock (fotos) { llegando.Remove(url); if (r == null) malas[url] = App.Ahora; else { malas.Remove(url); if (fotos.Count >= 200) fotos.Clear(); fotos[url] = r; } } return r;   // las de antes las suelta el recolector: puede haber un Lienzo pintándolas
         }
         /// JPG, PNG, WebP…: las lee Windows. Se achican a 480 de ancho como mucho
         public static Image Leer(byte[] b, int tope = 480)
@@ -153,7 +153,7 @@ namespace Exe
     /// guardar y leer una cosa en un .json de los datos del programa. Si no se puede leer, se aparta con .roto y se empieza de cero: no se pierde
     public static class Almacen
     {
-        public static T Leer<T>(string nombre) where T : class, new() { var r = Lab.Ruta(nombre); try { if (File.Exists(r)) return Web.Js.Deserialize<T>(File.ReadAllText(r, Encoding.UTF8)) ?? new T(); } catch (Exception ex) { App.Log(nombre, ex); try { File.Copy(r, r + ".roto", true); } catch { } } return new T(); }
+        public static T Leer<T>(string nombre) where T : class, new() { var r = Lab.Ruta(nombre); try { if (File.Exists(r)) return Web.Js.Deserialize<T>(App.Leer(r)) ?? new T(); } catch (Exception ex) { App.Log(nombre, ex); try { File.Copy(r, r + ".roto", true); } catch { } } return new T(); }
         public static void Guardar(string nombre, object o) { var r = Lab.Ruta(nombre); try { Directory.CreateDirectory(Path.GetDirectoryName(r)); App.Escribir(r, new[] { Web.Js.Serialize(o) }, new UTF8Encoding(false)); } catch (Exception ex) { App.Log(nombre, ex); } }
         public static string Sha256(byte[] b) { using (var s = SHA256.Create()) return BitConverter.ToString(s.ComputeHash(b)).Replace("-", "").ToLowerInvariant(); }
     }

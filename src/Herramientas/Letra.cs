@@ -157,7 +157,7 @@ namespace Exe
             }
             catch { return null; }
         }
-        static void Guardar(Cancion c, Guardada g) { try { g.V = 3; Directory.CreateDirectory(Dir); File.WriteAllText(Archivo(c), new JavaScriptSerializer { MaxJsonLength = 4000000 }.Serialize(g), Encoding.UTF8); } catch (Exception ex) { App.Log("letra guardar", ex); } }
+        static void Guardar(Cancion c, Guardada g) { try { g.V = 3; Directory.CreateDirectory(Dir); App.Escribir(Archivo(c), new[] { new JavaScriptSerializer { MaxJsonLength = 4000000 }.Serialize(g) }, Encoding.UTF8); } catch (Exception ex) { App.Log("letra guardar", ex); } }
 
         static double Num(object o) { try { return o == null ? 0 : Convert.ToDouble(o, CultureInfo.InvariantCulture); } catch { return 0; } }
         static readonly System.Threading.SemaphoreSlim turno = new System.Threading.SemaphoreSlim(1, 1); static int pedido = App.Ahora - 5000;

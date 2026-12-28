@@ -27,7 +27,7 @@ namespace Exe
             try
             {
                 if (!File.Exists(Archivo)) return;
-                foreach (var l in File.ReadAllLines(Archivo, Encoding.UTF8))
+                foreach (var l in App.Lineas(Archivo))
                 {
                     if (l.StartsWith("#")) continue;
                     var i = l.LastIndexOf('|'); if (i <= 0) continue;

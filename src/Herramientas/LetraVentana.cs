@@ -19,7 +19,7 @@ namespace Exe
         static Archivo_ suyo; static string RutaEstilo => Path.Combine(Dir, "estilo.json"); static Timer guarda;
         static LetraEstilo LeerEstilo()
         {
-            try { if (File.Exists(RutaEstilo)) suyo = new JavaScriptSerializer().Deserialize<Archivo_>(File.ReadAllText(RutaEstilo, Encoding.UTF8)); } catch (Exception ex) { App.Log("letra estilo", ex); }
+            try { if (File.Exists(RutaEstilo)) suyo = new JavaScriptSerializer().Deserialize<Archivo_>(App.Leer(RutaEstilo)); } catch (Exception ex) { App.Log("letra estilo", ex); }
             suyo ??= new Archivo_(); if (suyo.Mios == null || suyo.Mios.Length != 3) suyo.Mios = new LetraEstilo[3]; if (suyo.Ahora == null) { suyo.Ahora = LetraEstilo.Hechos[0].Copia(); suyo.Ahora.Tam = (int)(App.Aj.LetTam * 100); }   // el tamaño que tenía antes
             return suyo.Ahora;
         }
@@ -42,7 +42,8 @@ namespace Exe
         class Vista : Control
         {
             readonly LetraPintor p = new LetraPintor(), p2 = new LetraPintor(); readonly Timer t = new Timer { Interval = 33 }; readonly int t0 = App.Ahora;
-            public Vista() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); t.Tick += (s, e) => { if (Visible) Invalidate(); }; t.Start(); }
+            public Vista() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); t.Tick += (s, e) => { if (unchecked(App.Ahora - mira) > 600) { mira = App.Ahora; nada = Ahorro.NoSeVe(FindForm()); int cada = nada ? 200 : Clips.Jugando ? 90 : 33; if (t.Interval != cada) t.Interval = cada; } if (Visible && !nada) Invalidate(); }; t.Start(); }
+            int mira = App.Ahora; bool nada;   // tapada no se dibuja, y jugando se dibuja menos
             protected override void Dispose(bool d) { if (d) { t.Dispose(); p.Dispose(); p2.Dispose(); } base.Dispose(d); }
             protected override void OnPaint(PaintEventArgs e)
             {

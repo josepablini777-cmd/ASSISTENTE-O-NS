@@ -25,7 +25,7 @@ namespace Exe
             new Rutina { Nombre = "A estudiar", Pasos = { new Paso { Que = "molestar", Dato = "60" }, new Paso { Que = "aviso", Dato = "Descanso en 50 min" }, new Paso { Que = "volumen", Dato = "30" } } },
             new Rutina { Nombre = "A dormir", Pasos = { new Paso { Que = "musica", Dato = "no" }, new Paso { Que = "luces", Dato = "negro" }, new Paso { Que = "volumen", Dato = "15" }, new Paso { Que = "apagar", Dato = "30" } } },
         };
-        static List<Rutina> Leer() { try { if (File.Exists(Ruta)) return new JavaScriptSerializer().Deserialize<List<Rutina>>(File.ReadAllText(Ruta, Encoding.UTF8)) ?? DeSerie(); } catch (Exception ex) { App.Log("rutinas", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return DeSerie(); }
+        static List<Rutina> Leer() { try { if (File.Exists(Ruta)) return new JavaScriptSerializer().Deserialize<List<Rutina>>(App.Leer(Ruta)) ?? DeSerie(); } catch (Exception ex) { App.Log("rutinas", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return DeSerie(); }
         public static void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(Ruta)); App.Escribir(Ruta, new[] { new JavaScriptSerializer().Serialize(Lista) }, new UTF8Encoding(false)); } catch (Exception ex) { App.Log("rutinas", ex); } }
         public static void AlArrancar() { }
 

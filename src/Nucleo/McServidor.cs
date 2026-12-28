@@ -61,7 +61,7 @@ namespace Exe
             foreach (var d in Directory.GetDirectories(DirServ))
             {
                 var r = Path.Combine(d, "ficha.json"); if (!File.Exists(r)) continue;   // una instalación que se quedó a medias
-                try { var f = Js.Deserialize<McFicha>(File.ReadAllText(r, Encoding.UTF8)); if (f != null && f.Id == Path.GetFileName(d)) Todos.Add(new McServidor(f, d)); } catch (Exception ex) { App.Log("minecraft ficha " + Path.GetFileName(d), ex); }
+                try { var f = Js.Deserialize<McFicha>(App.Leer(r)); if (f != null && f.Id == Path.GetFileName(d)) Todos.Add(new McServidor(f, d)); } catch (Exception ex) { App.Log("minecraft ficha " + Path.GetFileName(d), ex); }
             }
             Todos.Sort((a, b) => string.CompareOrdinal(b.F.Usado, a.F.Usado));
         }

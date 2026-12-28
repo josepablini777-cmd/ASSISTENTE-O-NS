@@ -40,7 +40,7 @@ namespace Exe
                     }
                     if (File.Exists(destino)) File.Delete(destino); File.Move(parte, destino); return;
                 }
-                catch (Exception ex) { try { File.Delete(parte); } catch { } if (ct.IsCancellationRequested || vez >= 3 || ex is IOException) throw; await Task.Delay(1500 * vez, ct).ConfigureAwait(false); }
+                catch (Exception ex) { try { File.Delete(parte); } catch { } if (ct.IsCancellationRequested || vez >= 3 || ex is IOException && (ex.Message == "not enough space" || ex.HResult == unchecked((int)0x80070070))) throw; await Task.Delay(1500 * vez, ct).ConfigureAwait(false); }
         }
         /// una ruta que no existe todavía: «foto.png», «foto (2).png»…
         public static string Libre(string ruta) { if (!File.Exists(ruta) && !Directory.Exists(ruta)) return ruta; string d = Path.GetDirectoryName(ruta), n = Path.GetFileNameWithoutExtension(ruta), e = Path.GetExtension(ruta); for (int i = 2; ; i++) { var r = Path.Combine(d, n + " (" + i + ")" + e); if (!File.Exists(r) && !Directory.Exists(r)) return r; } }

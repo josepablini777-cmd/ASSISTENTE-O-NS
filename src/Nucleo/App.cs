@@ -49,16 +49,27 @@ namespace Exe
 
         /// guarda un archivo del usuario de una vez: primero en otro y luego se cambia. Si se va la luz a medias, queda el de antes entero
         public static object LlaveEscribir => llaveEscribir; public static bool SinEscribir;   // al recuperar una copia: ya no se guarda nada hasta abrir otra vez
+        /// leer algo del usuario. Si otro programa (antivirus, copia de seguridad) lo tiene cogido, espera medio segundo. Si ni así, da el error y se apunta: Escribir ya no lo pisa con los valores de serie
+        public static string Leer(string ruta) => Cogido(ruta, () => File.ReadAllText(ruta, System.Text.Encoding.UTF8));
+        public static string[] Lineas(string ruta) => Cogido(ruta, () => File.ReadAllLines(ruta, System.Text.Encoding.UTF8));
+        static readonly HashSet<string> sinLeer = new HashSet<string>(StringComparer.OrdinalIgnoreCase); public static bool SinLeer(string ruta) { lock (sinLeer) return sinLeer.Contains(Path.GetFullPath(ruta)); }
+        static T Cogido<T>(string ruta, Func<T> lee)
+        {
+            for (int i = 0; ; i++)
+                try { var r = lee(); lock (sinLeer) sinLeer.Remove(Path.GetFullPath(ruta)); return r; }
+                catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && !(ex is FileNotFoundException) && !(ex is DirectoryNotFoundException))
+                { if (i >= 10) { lock (sinLeer) sinLeer.Add(Path.GetFullPath(ruta)); throw; } System.Threading.Thread.Sleep(50); }
+        }
         public static void Escribir(string ruta, IEnumerable<string> lineas, System.Text.Encoding enc)
         {
             lock (llaveEscribir)
             {
-                if (SinEscribir) return;
+                if (SinEscribir) return; if (SinLeer(ruta)) { Log("no se guarda, porque al abrir no se pudo leer: " + Path.GetFileName(ruta)); return; }
                 var l = lineas.ToList(); var tmp = ruta + ".tmp";
                 try
                 {
                     using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write)) { using (var w = new StreamWriter(fs, enc, 4096, true)) foreach (var x in l) w.WriteLine(x); fs.Flush(true); }
-                    if (File.Exists(ruta)) File.Replace(tmp, ruta, null, true); else File.Move(tmp, ruta);
+                    for (int i = 0; ; i++) try { if (File.Exists(ruta)) File.Replace(tmp, ruta, null, true); else File.Move(tmp, ruta); break; } catch (Exception ex) when (i < 4 && File.Exists(tmp) && (ex is IOException || ex is UnauthorizedAccessException)) { System.Threading.Thread.Sleep(40); }   // cogido un momento por otro programa
                 }
                 catch (Exception) { try { File.Delete(tmp); } catch { } File.WriteAllLines(ruta, l, enc); }   // carpeta rara (red, OneDrive): como siempre
             }

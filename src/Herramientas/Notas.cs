@@ -20,7 +20,7 @@ namespace Exe
         public class Todo_ { public List<Nota> Notas = new List<Nota>(), Quitadas = new List<Nota>(); }
         static readonly string[] Colores = { "FFE27A", "A8E6A1", "9AD4FF", "FFB3C7", "D9C2FF", "FFFFFF", "FFB870" };
         static Todo_ todo; public static Todo_ Todo => todo ??= Leer(); static string Ruta => Lab.Ruta("notas.json"); static Timer guarda; static readonly Dictionary<string, Papel> papeles = new Dictionary<string, Papel>(); public static IEnumerable<Form> Papeles => papeles.Values;
-        static Todo_ Leer() { try { if (File.Exists(Ruta)) { var t = new JavaScriptSerializer { MaxJsonLength = 50000000 }.Deserialize<Todo_>(File.ReadAllText(Ruta, Encoding.UTF8)); if (t?.Notas != null) { t.Quitadas ??= new List<Nota>(); return t; } } } catch (Exception ex) { App.Log("notas", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return new Todo_(); }
+        static Todo_ Leer() { try { if (File.Exists(Ruta)) { var t = new JavaScriptSerializer { MaxJsonLength = 50000000 }.Deserialize<Todo_>(App.Leer(Ruta)); if (t?.Notas != null) { t.Quitadas ??= new List<Nota>(); return t; } } } catch (Exception ex) { App.Log("notas", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return new Todo_(); }
         public static void Guardar() { guarda?.Stop(); try { Directory.CreateDirectory(Path.GetDirectoryName(Ruta)); App.Escribir(Ruta, new[] { new JavaScriptSerializer { MaxJsonLength = 50000000 }.Serialize(Todo) }, new UTF8Encoding(false)); } catch (Exception ex) { App.Log("notas", ex); } }
         static void Luego() { if (guarda == null) { guarda = new Timer { Interval = 700 }; guarda.Tick += (s, e) => { Guardar(); Refrescar(); }; } guarda.Stop(); guarda.Start(); }
 

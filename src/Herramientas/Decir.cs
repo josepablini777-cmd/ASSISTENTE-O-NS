@@ -26,9 +26,10 @@ namespace Exe
         /// lo dice. amigos = también a Discord, si está encendido
         public static async Task Di(string t, bool amigos, bool mio = false)
         {
-            t = (t ?? "").Trim(); if (t == "") return; Callar(); var v = Lector; if (mio && EnIngles) { t = await Dictar.Pasa(t, "en"); v = VozLee.DeWindows.First(x => x.Ingles); } if (v == null) { V.Mostrar(); throw new Web.Error(0, "este Windows no tiene ninguna voz. Baja las naturales."); } var tr = VozLee.Trozos(t); if (tr.Count == 0) return; var c = corta = new CancellationTokenSource(); Ve(); try
+            t = (t ?? "").Trim(); if (t == "") return; Callar(); var c = corta = new CancellationTokenSource(); Ve(); try   // antes de traducir: así, si llega otra, calla a esta
             {
-                for (int i = 0; i < tr.Count; i++) { var s = Botonera.Igualar(await VozLee.Di(v, tr[i].t, Vel)); if (c.IsCancellationRequested) return; if (s.Length == 0) continue; int n = i < tr.Count - 1 ? (int)(48000 * tr[i].calla / Vel) * 2 : 0; if (n > 0) Array.Resize(ref s, s.Length + n); Botonera.Voz(s, amigos); Dicho.Add(tr[i].t); if (Dicho.Count > 40) Dicho.RemoveAt(0); }
+                var v = Lector; if (mio && EnIngles) { t = await Dictar.Pasa(t, "en"); if (c.IsCancellationRequested) return; v = VozLee.DeWindows.First(x => x.Ingles); } if (v == null) { V.Mostrar(); throw new Web.Error(0, "este Windows no tiene ninguna voz. Baja las naturales."); } var tr = VozLee.Trozos(t);
+                for (int i = 0; i < tr.Count; i++) { var s = Botonera.Igualar(await VozLee.Di(v, tr[i].t, Vel)); if (c.IsCancellationRequested) return; if (s.Length == 0) continue; int n = i < tr.Count - 1 ? (int)(48000 * tr[i].calla / Vel) * 2 : 0; if (n > 0) Array.Resize(ref s, s.Length + n); Botonera.Voz(s, amigos); while (Botonera.FaltaVoz > 20 && !c.IsCancellationRequested && !Lab.Prueba) await Task.Delay(200); /* un texto largo no se hace entero de golpe */ Dicho.Add(tr[i].t); if (Dicho.Count > 40) Dicho.RemoveAt(0); }
                 Botonera.Voz(null, amigos); while (Botonera.Suena("voz") && !c.IsCancellationRequested && !Lab.Prueba) await Task.Delay(80);
             }
             finally { if (!c.IsCancellationRequested) Botonera.Voz(null, amigos); if (corta == c) { corta = null; Ve(); } }

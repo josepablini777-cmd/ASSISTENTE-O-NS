@@ -161,7 +161,8 @@ namespace Exe
             App.Archivadas.Clear();
             var f = App.Ruta("archivadas.txt");
             if (!File.Exists(f)) return;
-            foreach (var l in File.ReadAllLines(f, Encoding.UTF8))
+            string[] todo; try { todo = App.Lineas(f); } catch (Exception ex) { App.Log("archivadas.txt", ex); return; }
+            foreach (var l in todo)
             {
                 var n = l.Trim();
                 if (n.Length > 0 && !n.StartsWith("#") && App.Skins.ContainsKey(n)) App.Archivadas.Add(n);

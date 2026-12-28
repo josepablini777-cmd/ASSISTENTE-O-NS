@@ -20,7 +20,7 @@ namespace Exe
         public class Aviso { public string Texto = "", Repite = ""; public long Hora, Desde; public bool Cuenta; [ScriptIgnore] public DateTime Cuando { get => new DateTime(Hora); set => Hora = value.Ticks; } }
         static List<Aviso> lista; public static List<Aviso> Lista => lista ??= Leer(); static string Ruta => Lab.Ruta("avisos.json"); static Timer reloj; public static Func<DateTime> PruebaAhora; public static string UltimoAviso = "";
         static DateTime Ahora => PruebaAhora?.Invoke() ?? DateTime.Now;
-        static List<Aviso> Leer() { try { if (File.Exists(Ruta)) return new JavaScriptSerializer().Deserialize<List<Aviso>>(File.ReadAllText(Ruta, Encoding.UTF8)) ?? new List<Aviso>(); } catch (Exception ex) { App.Log("avisos", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return new List<Aviso>(); }
+        static List<Aviso> Leer() { try { if (File.Exists(Ruta)) return new JavaScriptSerializer().Deserialize<List<Aviso>>(App.Leer(Ruta)) ?? new List<Aviso>(); } catch (Exception ex) { App.Log("avisos", ex); try { File.Copy(Ruta, Ruta + ".roto", true); } catch { } } return new List<Aviso>(); }
         static void Guardar() { try { Directory.CreateDirectory(Path.GetDirectoryName(Ruta)); App.Escribir(Ruta, new[] { new JavaScriptSerializer().Serialize(Lista) }, new UTF8Encoding(false)); } catch (Exception ex) { App.Log("avisos", ex); } }
 
         public static void AlArrancar() { if (Lista.Count > 0) Encender(); }

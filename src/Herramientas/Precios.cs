@@ -39,7 +39,7 @@ namespace Exe
         public static void Cargar()
         {
             if (cargada) return; cargada = true;
-            try { if (File.Exists(Archivo)) { Lista = Js.Deserialize<List<Juego>>(File.ReadAllText(Archivo, Encoding.UTF8)) ?? new List<Juego>(); mirado = File.GetLastWriteTime(Archivo); } }
+            try { if (File.Exists(Archivo)) { Lista = Js.Deserialize<List<Juego>>(App.Leer(Archivo)) ?? new List<Juego>(); mirado = File.GetLastWriteTime(Archivo); } }
             catch (Exception ex) { App.Log("precios leer", ex); estropeada = true; }
         }
         static void Guardar()

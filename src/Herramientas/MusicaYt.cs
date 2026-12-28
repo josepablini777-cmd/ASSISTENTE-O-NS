@@ -74,13 +74,14 @@ namespace Exe
     f: (function () { var m = navigator.mediaSession && navigator.mediaSession.metadata, w = m && m.artwork; return w && w.length ? w[w.length - 1].src : ''; })() });
 } catch (e) { return ''; } })()";
 
+        static int visMira = App.Ahora; static bool visTapado;   // tapada, las barras no se dibujan
         static void EngancharYt()
         {
                 ytTimer.Tick += async (s, e) => { try { await Preguntar(); } catch (Exception ex) { App.Log("Musica.Preguntar", ex); } };
                 visTimer.Tick += (s, e) =>
                 {
                     if (!Vivo || vis == null || !v.Visible || modoYt) { visTimer.Stop(); return; }
-                    vis.Invalidate();
+                    if (unchecked(App.Ahora - visMira) > 600) { visMira = App.Ahora; visTapado = Ahorro.NoSeVe(v); } if (!visTapado) vis.Invalidate();
                     if (!sonando && visAlto.All(x => x < 0.05f)) visTimer.Stop();
                 };
         }

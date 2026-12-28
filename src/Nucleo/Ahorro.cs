@@ -54,6 +54,8 @@ namespace Exe
             if (v.Nivel != 2) { w.DormidaDesde = App.Ahora | 1; await v.Ahorrar(2, true); }
             else if (w.Soltar != null && w.DormidaDesde != 0 && Hace(w.DormidaDesde) > CerrarMs) w.Soltar();
         }
+        /// ¿para qué dibujar? Minimizada, o tapada entera por otras. Fuera de las pantallas (las pruebas) cuenta como que se ve
+        public static bool NoSeVe(Form f) { if (f == null || f.IsDisposed || !f.IsHandleCreated) return false; if (f.WindowState == FormWindowState.Minimized || !f.Visible) return true; if (PruebaTapada != null) return PruebaTapada.Value; return Screen.AllScreens.Any(s => s.Bounds.Contains(f.Bounds)) && Tapada(f); }
         // ¿otras ventanas la tapan entera? (9 puntos)
         static bool Tapada(Form f)
         {

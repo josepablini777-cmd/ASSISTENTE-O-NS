@@ -29,9 +29,11 @@ namespace Exe
         static readonly Dictionary<int, string> trozos = new Dictionary<int, string>(); static readonly System.Collections.Concurrent.ConcurrentDictionary<int, double> duran = new System.Collections.Concurrent.ConcurrentDictionary<int, double>(); static int llegado; static bool entero; static Lienzo barra;
         public static bool Escuchando { get; private set; } public static string Ultimo = ""; public static Action<string> PruebaEscribe; public static Func<IntPtr> PruebaVentana; public static Bitmap PruebaCapa => capa?.Ultima; static IntPtr Delante => PruebaVentana?.Invoke() ?? GetForegroundWindow();
         public static void Alternar() { if (Escuchando) Acabar(); else V.Hacer(() => Empezar(false)); }
-        public static async Task Empezar(bool enLaVentana)
+        static bool empezando; static readonly SemaphoreSlim una = new SemaphoreSlim(1, 1);
+        public static async Task Empezar(bool enLaVentana) { if (Escuchando || empezando) return; empezando = true; try { await Empezar_(enLaVentana); } finally { empezando = false; } }
+        static async Task Empezar_(bool enLaVentana)
         {
-            if (Escuchando) return; Usada(); var mo = Subs.Modelos.FirstOrDefault(Subs.HayModelo); var ff = mo == null ? "" : await Task.Run(() => Subs.Ff()); if (ff == "" || D_.Sale != "es" && !TraductorMotor.Lista(">" + D_.Sale)) { V.Mostrar(); V.Di("Falta bajar una cosa: pulsa el botón de abajo.", true); return; }
+            Usada(); var mo = Subs.Modelos.FirstOrDefault(Subs.HayModelo); var ff = mo == null ? "" : await Task.Run(() => Subs.Ff()); if (ff == "" || D_.Sale != "es" && !TraductorMotor.Lista(">" + D_.Sale)) { V.Mostrar(); V.Di("Falta bajar una cosa: pulsa el botón de abajo.", true); return; }
             donde = Delante; aqui = enLaVentana || EsMia(donde); lock (ll) { corta = new Corta(Frase, 55, DURA - 2); corte = false; } hablo = 0; desde = App.Ahora; Micro.Llega += Llega; if (!Lab.Prueba && !Micro.Usar("dictar", true)) { PararMicro(); V.Mostrar(); V.Di(Micro.Problema == "" ? "No encuentro ningún micro." : Micro.Problema, true); return; }
             Escuchando = true; usado = App.Ahora; if (oido == null || !oido.Vivo) { oido?.Cerrar(); var o = oido = new OidoVivo { Dura = DURA, Idioma = "es" }; trozos.Clear(); pendientes = 0; duran.Clear(); o.Dicho += (n, t, i) => { double h = o.Hasta; App.Panel?.BeginInvoke((Action)(() => { if (oido != o) return; trozos[n] = ((trozos.TryGetValue(n, out var v) ? v : "") + " " + t).Trim(); llegado = App.Ahora; entero = !duran.TryGetValue(n, out var du) || h > du - 0.6; })); }; cola = Task.Run(() => o.Abrir(ff, mo.Archivo)); }
             if (reloj == null) { reloj = new System.Windows.Forms.Timer { Interval = 60 }; reloj.Tick += (s, e) => { try { Paso(); } catch (Exception ex) { App.Log("dictar", ex); } }; } reloj.Start(); V.Construir();
@@ -51,8 +53,8 @@ namespace Exe
             if (pendientes > 0)
             {
                 // la IA suelta seguidas las frases de un trozo. Está entero si ha llegado al final de lo dicho; si no, se le da un segundo más
-                if (trozos.Count > 0 && unchecked(t - llegado) > (entero ? 60 : 1000)) { foreach (var k in trozos.Keys.OrderBy(k => k).ToList()) { var q = trozos[k]; trozos.Remove(k); Interlocked.Decrement(ref pendientes); if (pendientes < 0) pendientes = 0; V.Hacer(() => Hecha(q)); } }
-                else if (oido == null || !oido.Vivo) { var mal = oido?.Mal ?? ""; App.Log("dictar", new Exception(mal)); pendientes = 0; oido?.Cerrar(); oido = null; Dicho("Se ha parado. Prueba otra vez"); }
+                if (trozos.Count > 0 && unchecked(t - llegado) > (entero ? 60 : 1000)) { foreach (var k in trozos.Keys.OrderBy(k => k).ToList()) { var q = trozos[k]; trozos.Remove(k); Interlocked.Decrement(ref pendientes); if (pendientes < 0) pendientes = 0; V.Hacer(async () => { await una.WaitAsync(); try { await Hecha(q); } finally { una.Release(); } }); /* de una en una: si no, se mezclan las letras de dos frases */ } }
+                else if (oido == null || !oido.Vivo) { var mal = oido?.Mal ?? ""; App.Log("dictar", new Exception(mal)); pendientes = 0; oido?.Cerrar(); oido = null; PararMicro(); Dicho("Se ha parado. Prueba otra vez"); V.Construir(); }
                 else if (unchecked(t - mandado) > 20000) { pendientes = 0; Dicho("No te he entendido"); V.Construir(); }
             }
             if (!Escuchando && pendientes == 0 && unchecked(t - usado) > 120000) { oido?.Cerrar(); oido = null; reloj.Stop(); } Pinta(); barra?.Invalidate();

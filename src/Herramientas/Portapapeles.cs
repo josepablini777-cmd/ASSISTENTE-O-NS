@@ -27,7 +27,7 @@ namespace Exe
         static List<Ficha> lista; public static List<Ficha> Lista => lista ??= Leer(); static string Dir => Lab.Ruta("portapapeles"); static string RutaL => Path.Combine(Dir, "fijos.json");
         static List<Ficha> Leer()
         {
-            try { if (File.Exists(RutaL)) { var l = new JavaScriptSerializer { MaxJsonLength = 50000000 }.Deserialize<List<Ficha>>(File.ReadAllText(RutaL, Encoding.UTF8)) ?? new List<Ficha>(); foreach (var f in l.Where(f => f.Tipo == "foto").ToList()) try { f.Png = File.ReadAllBytes(Path.Combine(Dir, f.Huella + ".png")); Achica(f); } catch { l.Remove(f); } return l; } } catch (Exception ex) { App.Log("portapapeles", ex); }
+            try { if (File.Exists(RutaL)) { var l = new JavaScriptSerializer { MaxJsonLength = 50000000 }.Deserialize<List<Ficha>>(App.Leer(RutaL)) ?? new List<Ficha>(); foreach (var f in l.Where(f => f.Tipo == "foto").ToList()) try { f.Png = File.ReadAllBytes(Path.Combine(Dir, f.Huella + ".png")); Achica(f); } catch { l.Remove(f); } return l; } } catch (Exception ex) { App.Log("portapapeles", ex); }
             return new List<Ficha>();
         }
         static void Guardar()
