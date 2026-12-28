@@ -443,5 +443,30 @@ namespace Exe.Pruebas
         {
             var tr = Environment.GetEnvironmentVariable("EXE_TR"); var V = Doblaje.V; void F(string q) { using (var b = new Bitmap(V.F.Width, V.F.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) { V.F.DrawToBitmap(b, new Rectangle(Point.Empty, V.F.Size)); b.Save(Path.Combine(tr, "w", q + ".png")); } } Doblaje.Mostrar(); Clic(V, "NUEVO"); Clic(V, "DE UN VÍDEO"); await Task.Delay(300); F("solo_abre"); V.Soltar(new[] { Path.Combine(tr, "solo", "Lost in space.mp4") }); Ok(await Esperar(() => Doblaje.O.L.Count > 0, 90000), V.Aviso); await Task.Delay(300); var l = Doblaje.O.L; foreach (var f in l) L($"      {f.T0:0.00}-{f.T1:0.00}  {f.Tono:0} Hz  {f.Orig}  ->  {f.Texto}"); V.Di(""); F("solo_quien"); Clic(V, "QUE LO DOBLE"); await Task.Delay(300); V.Di(""); L("      " + string.Join(", ", l.Select(f => f.Quien))); F("solo_video"); var u = Doblaje.UltimoVideo; _ = Doblaje.HacerPeli(); Ok(await Esperar(() => Doblaje.UltimoVideo != u, 100000), V.Aviso); File.Copy(Doblaje.UltimoVideo, Path.Combine(tr, "solo", "es.mp4"), true); Doblaje.CerrarTodo(); TraductorMotor.Cerrar();
         }
+        // ---------- el mono: pulsa al azar en las ventanas nuevas, cambia textos, cierra y abre. EXE_NOC_MONO = la semilla; EXE_NOC_SOLO = una sola ----------
+        static async Task mono()
+        {
+            var az = new Random(int.Parse(Environment.GetEnvironmentVariable("EXE_NOC_MONO") ?? "1")); var no = new System.Text.RegularExpressions.Regex("BAJAR|PREPARAR|INSTAL|DESCARG|COPIAR|PEGAR|HAY OTRAS|CONECTAR|WEB|PROBAR EN EL NAV|ABRIR|VER EL|VERLO|CARPETA|ENTRENAR|HACER EL V|LIVESPLIT|ELEGIR|BUSCAR|FOTO", System.Text.RegularExpressions.RegexOptions.IgnoreCase); Doblaje.PruebaMicro = i => Enumerable.Range(0, 48000).Select(k => (float)Math.Sin(k / 30.0) * .4f).ToArray(); string[] tx = { "", "Ana: hola\r\nLeo (gritando): ¡No!\r\nAna: …", "a", new string('x', 300), "¿¡ñÑ 😀 \"' <b> \\", "12:34", "Marta: sin fin\r\n\r\n\r\n: raro\r\n:::", "-5", "999999999999" };
+            var ven = new (string n, Vista v, Action a)[] { ("doblar", Doblaje.V, Doblaje.Mostrar), ("botonera", Botonera.V, () => Botonera.V.Mostrar()), ("decir", Decir.V, () => Decir.V.Mostrar()), ("directo", Directo.V, Directo.Mostrar), ("dictar", Dictar.V, () => Dictar.V.Mostrar()), ("crono", Crono.V, () => Crono.V.Mostrar()), ("envivo", EnVivo.V, EnVivo.Mostrar), ("agrandar", Agrandar.V, () => Agrandar.V.Mostrar()) }.Where(x => !(Environment.GetEnvironmentVariable("EXE_NOC_SOLO") is string so) || so == "" || so == x.n); var err = Path.Combine(Tmp, "exe_errores.txt"); long Lon() => File.Exists(err) ? new FileInfo(err).Length : 0;
+            foreach (var (n, v, a) in ven)
+            {
+                var ult = new List<string>(); int hechos = 0; long l0 = Lon(); a(); v.F.Location = new Point(-5000, 0); await Task.Delay(200); if (n == "doblar" && Environment.GetEnvironmentVariable("EXE_NOC_PELI") is string pel && pel != "") { Clic(v, "NUEVO"); Clic(v, "DE UN VÍDEO"); v.Soltar(new[] { pel }); await Esperar(() => Doblaje.O.L.Count > 0, 60000); } else if (n == "doblar" && Environment.GetEnvironmentVariable("EXE_NOC_PAGINA") is string pg && pg != "") { Clic(v, "NUEVO"); Todos(v.F).OfType<TextBox>().First(x => x.Multiline).Text = tx[1]; Clic(v, "LISTO"); await Doblaje.Paginas(new[] { pg }); } var sw = Stopwatch.StartNew();
+                while (sw.ElapsedMilliseconds < int.Parse(Environment.GetEnvironmentVariable("EXE_NOC_MS") ?? "9000"))
+                {
+                    try
+                    {
+                        if (v.F == null || v.F.IsDisposed || az.Next(25) == 0) { ult.Add("(cerrar y abrir)"); v.Cerrar(); a(); v.F.Location = new Point(-5000, 0); } var cs = Todos(v.F).Where(c => c.Enabled && c.Visible).ToList(); var bs = cs.OfType<Button>().Where(b => b.Text != "X" && !no.IsMatch(b.Text)).ToList(); var ts = cs.OfType<TextBox>().ToList(); int q = az.Next(10);
+                        if (q < 2 && ts.Count > 0) { var c = ts[az.Next(ts.Count)]; var s = tx[az.Next(tx.Length)]; ult.Add("texto " + c.Name + "=" + s.Split('\r')[0]); c.Text = s; if (az.Next(2) == 0) PostMessage(c.Handle, 0x100, (IntPtr)13, (IntPtr)1); }
+                        else if (q == 2) { var k = new[] { 0x20, 0x0D, 0x25, 0x27, 0x31, 0x1B }[az.Next(5)]; ult.Add("tecla " + k); PostMessage(v.F.Handle, 0x100, (IntPtr)k, (IntPtr)1); }
+                        else if (q == 3) { var ls = cs.Where(c => !(c is Button) && !(c is TextBox) && c.Width < 500).ToList(); if (ls.Count > 0) { var c = ls[az.Next(ls.Count)]; int xy = az.Next(c.Width) | az.Next(c.Height) << 16; ult.Add("ratón en " + c.GetType().Name); PostMessage(c.Handle, 0x201, (IntPtr)1, (IntPtr)xy); PostMessage(c.Handle, 0x202, IntPtr.Zero, (IntPtr)xy); } }
+                        else if (bs.Count > 0) { var b = bs[az.Next(bs.Count)]; ult.Add(b.Text); b.PerformClick(); } hechos++; if (hechos % 100 == 0) L("      " + hechos + ": gdi " + GetGuiResources(Process.GetCurrentProcess().Handle, 0) + ", ventanas " + GetGuiResources(Process.GetCurrentProcess().Handle, 1) + ", MB " + Process.GetCurrentProcess().PrivateMemorySize64 / 1048576 + ", gc " + GC.CollectionCount(2));
+                    }
+                    catch (Exception ex) { Ok(false, n + " al " + ult.Last() + ": " + ex); break; }
+                    await Task.Delay(az.Next(4) == 0 ? 60 : 8); if (Lon() != l0) { L("      " + n + ", antes del error: " + string.Join(" · ", ult.Skip(Math.Max(0, ult.Count - 7)))); foreach (var c in Todos(v.F).OfType<Label>()) using (var g = c.CreateGraphics()) try { g.DrawString(c.Text, c.Font, Brushes.White, new RectangleF(0, 0, c.Width, c.Height)); } catch (Exception ex) { L("      esta: «" + c.Text + "» " + c.Bounds + " " + c.Font + " " + ex.Message); } l0 = Lon(); }
+                }
+                Cortados(v); Foto(v, "mono_" + n); L("      " + n + ": " + hechos + " cosas"); v.Cerrar();
+            }
+            Doblaje.CerrarTodo();
+        }
     }
 }
