@@ -25,6 +25,7 @@
 - **Cada personaje, su voz**: la tuya, la tuya con un efecto, o una que lee. Puedes cambiarla sin volver a grabar.
 - **Las páginas dentro**: sueltas las imágenes o un .cbz, encuentra las viñetas solo y pinchas la de cada frase.
 - **También dobla vídeos**: escucha lo que dicen, lo parte en frases y lo traduce. Una IA quita las voces de antes y deja la música y los ruidos.
+- **O que lo haga todo la IA**: reparte las frases según lo grave o aguda que es cada voz y las lee con voces naturales. De un vídeo en inglés a uno en español sin grabar nada.
 - **Sale el vídeo hecho**, tumbado o de pie, con subtítulos y música de fondo si quieres (baja sola cuando alguien habla). También guarda las voces sueltas y un .srt.
 
 ### 🎧 Con tus amigos
