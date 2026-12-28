@@ -41,6 +41,11 @@ namespace Exe
         {
             var g = Grupos(o.L.Select(f => f.Tono).ToList()); if (g == null) return; for (int i = 0; i < g.Length; i++) o.L[i].Quien = g[i]; foreach (var q in g.Distinct()) { if (!nuevos.Contains(q)) nuevos.Add(q); ultimo = q; } Escribir(); int n = g.Distinct().Count(); V.Di(n == 1 ? "Suena una sola voz. Si hay más, cámbialas una a una." : "Repartidas en dos voces. Repásalas con las flechas."); V.Construir();
         }
+        /// el cómic entero leído por una voz: de las páginas al vídeo sin contestar nada
+        static void Narra()
+        {
+            var v = VozLee.HayNaturales ? VozLee.Naturales[0] : VozLee.DeWindows.FirstOrDefault(x => !x.Ingles); if (v == null) { V.Di("Antes hay que bajar las voces naturales."); Decir.Mostrar(); return; } const string q = "Narración"; foreach (var f in o.L) f.Quien = q; if (!nuevos.Contains(q)) nuevos.Add(q); o.P[q] = new Papel { Lee = v.Id }; o.Va = 0; Escribir(); A("video"); V.Di("Lo lee " + v.Nombre + ". Dale a HACER EL VÍDEO." + (v.Natural ? "" : " Hay voces que suenan mejor en «Que lo diga»."));
+        }
         /// todo con las voces que leen: del vídeo al doblaje sin grabar nada
         static void Solo_()
         {

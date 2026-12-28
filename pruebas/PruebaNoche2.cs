@@ -504,5 +504,10 @@ namespace Exe.Pruebas
             string W(params string[] w) { int i = 0; var ls = w.Select(x => $"{{\"start\":{i * 500},\"end\":{i++ * 500 + 450},\"text\":\"{x}\"}}").ToArray(); return string.Join(" ", EditorNuevo.Palabras(ls, new List<Subs.Rato> { new Subs.Rato { Q = 0, A = 0, Z = 1500, En = 0 } }, Enumerable.Repeat((byte)200, 1500).ToArray(), 10, 0).Select(p => (string)p[2])); } foreach (var (a, b) in new[] { (new[] { "Hey", "*", "Gro", "ans", "*", "you" }, "Hey you"), (new[] { "*Groans*", "*Groans*", "Stop." }, "Stop."), (new[] { "Five", "*", "two" }, "Five two"), (new[] { "[Music]", "Hi" }, "Hi"), (new[] { "Oh,", "no." }, "Oh, no.") }) Ok(W(a) == b, "«" + string.Join(" ", a) + "» → «" + W(a) + "»");
             var p = await ATexto.Escuchar(Environment.GetEnvironmentVariable("EXE_NOC_PELI"), "auto", (t, v) => { }, System.Threading.CancellationToken.None); foreach (var x in p) L($"      {x.Desde,6:0.0}  {x.Texto}"); Ok(!p.Any(x => x.Texto.Contains("*") || x.Texto.Any(c => c >= '\u0400' && c < '\u0500')), "sin ruidos");
         }
+        // ---------- el cómic leído por una voz, de una vez: EXE_NOC_PAGS ----------
+        static async Task doblarnarra()
+        {
+            var V = Doblaje.V; Doblaje.Mostrar(); V.Soltar(Directory.GetFiles(Environment.GetEnvironmentVariable("EXE_NOC_PAGS")).OrderBy(x => x).Take(2).ToArray()); Ok(await Esperar(() => Doblaje.O != null && Doblaje.O.L.Count > 0, 60000), V.Aviso); await Task.Delay(300); Cortados(V); Foto(V, "dn1"); Clic(V, "QUE LO LEA"); await Task.Delay(300); Cortados(V); Foto(V, "dn2"); L("      " + V.Aviso); Ok(Doblaje.O.L.All(f => f.Quien == "Narración"), "todas la misma voz"); var sw = Stopwatch.StartNew(); await Doblaje.Hacer(); Ok(File.Exists(Doblaje.UltimoVideo), V.Aviso + "  " + sw.Elapsed.TotalSeconds.ToString("0") + " s"); File.Copy(Doblaje.UltimoVideo, Path.Combine(Sal, "narra.mp4")); Doblaje.CerrarTodo(); TraductorMotor.Cerrar();
+        }
     }
 }
