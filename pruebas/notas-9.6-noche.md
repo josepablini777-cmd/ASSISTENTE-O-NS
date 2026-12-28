@@ -18,6 +18,13 @@
 - **Dictar y traducir**: pulsas Ctrl+Alt+H, hablas y se escribe donde tengas el cursor. Puede salir en español, inglés, francés, alemán, italiano o portugués.
 - Con Ctrl+Alt+I escribes en español y sale en inglés.
 
+### 🎬 Estudio de doblaje
+
+- **Ponle voz a un cómic**: pegas el guion y te lo va poniendo frase a frase. Espacio graba y para, Intro pasa a la siguiente.
+- **Cada personaje, su voz**: la tuya, la tuya con un efecto, o una que lee. Puedes cambiarla sin volver a grabar.
+- **Las páginas dentro**: sueltas las imágenes o un .cbz, encuentra las viñetas solo y pinchas la de cada frase.
+- **Sale el vídeo hecho**, tumbado o de pie, con subtítulos si quieres. También guarda las voces sueltas y un .srt.
+
 ### 🎧 Con tus amigos
 
 - **Botonera**: nueve sonidos y los que tú pongas. También desde el móvil.

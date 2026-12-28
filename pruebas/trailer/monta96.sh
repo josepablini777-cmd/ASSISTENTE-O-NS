@@ -2,3 +2,5 @@
 X="$(cd "$(dirname "$0")/../bin"; pwd)/Monta96.exe"; F=${F:?ruta de ffmpeg}; N=${5:-6}; d="$(cygpath "$EXE_TR")/s_$1_$2"; mkdir -p "$d"; read T K <<< "$("$X" dura $1)"; : > "$d/l.txt"; [ -s "$d/m.wav" ] || "$X" musica $K "$(cygpath -w "$d/m.wav")" &
 for((i=0;i<N;i++)); do a=$((T*i/N)); b=$((T*(i+1)/N)); echo "file 'p$i.mp4'" >> "$d/l.txt"; ("$X" $1 $2 $3 $a $b | "$F" -v error -y -f rawvideo -pix_fmt bgra -s $2x$3 -r 30 -i - -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -threads 2 -preset fast -crf 17 -video_track_timescale 30000 "$d/p$i.mp4") & done; wait
 "$F" -v error -y -f concat -i "$d/l.txt" -i "$d/m.wav" -c:v copy -af "volume=-2.5dB" -c:a aac -b:a 256k -shortest -movflags +faststart "$4"; ls -la "$4"; "$F" -hide_banner -i "$4" 2>&1 | grep Duration
+# que no falte ningún trozo: si un proceso se rompe a medias, el vídeo sale corto y parece bueno
+n=$("$F" -hide_banner -i "$4" -map 0:v -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9); [ "$n" -ge $((T-3)) ] || { echo "FALLO: $n fotogramas de $T"; exit 1; }

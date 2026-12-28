@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -16,14 +17,14 @@ using System.Windows.Forms;
 
 namespace Exe
 {
-    public static class Doblaje
+    public static partial class Doblaje
     {
-        public class Frase { public string Id = "", Quien = "", Texto = "", Nota = ""; public bool Toma; } public class Papel { public string Voz = "", Lee = ""; public int Semis; }
-        public class Obra { public string Id = "", Nombre = "", Guion = ""; public int Va; public bool Limpia = true; public List<Frase> L = new List<Frase>(); public Dictionary<string, Papel> P = new Dictionary<string, Papel>(); }
-        public static readonly Vista V = new Vista("Estudio de doblaje", 720, 640, Construir) { Pie = () => haciendo != "" ? haciendo : pag == "graba" ? "Espacio: grabar y parar.  Intro: parar y grabar la siguiente.  Flechas: cambiar de frase." : "Tus grabaciones se quedan en este PC.", Tecla = Teclea, Teclado = true, AlEsconder = () => { PararTodo(); } };
+        public class Frase { public string Id = "", Quien = "", Texto = "", Nota = "", Foto = ""; public bool Toma; public double[] R; } public class Papel { public string Voz = "", Lee = ""; public int Semis; }
+        public class Obra { public string Id = "", Nombre = "", Guion = ""; public int Va; public bool Limpia = true, DePie, Subs = true, Mueve = true; public List<string> Fotos = new List<string>(); public List<Frase> L = new List<Frase>(); public Dictionary<string, Papel> P = new Dictionary<string, Papel>(); }
+        public static readonly Vista V = new Vista("Estudio de doblaje", 720, 640, Construir) { Pie = () => haciendo != "" ? haciendo : pag == "graba" ? "Espacio: grabar y parar.  Intro: parar y grabar la siguiente.  Flechas: cambiar de frase." : "Tus grabaciones se quedan en este PC.", Tecla = Teclea, Teclado = true, AlEsconder = () => { PararTodo(); if (haciendo == "") Suelta(); }, Soltar = a => { if (o != null && o.L.Count > 0 && pag != "" && pag != "guion") V.Hacer(() => Paginas(a)); else V.Di("Pega antes el guion y pulsa LISTO. Luego sueltas las páginas.", true); } };
         static Obra o; public static Obra O => o; static string pag = "", quien = "", haciendo = "", cat = "personas"; const int HZ = 48000, MAX = 60;
         static string Raiz => Lab.Ruta("doblaje"); static string Dir(Obra x) => Path.Combine(Raiz, x.Id); static string Toma(Frase f) => Path.Combine(Dir(o), f.Id + ".wav"); static void Guarda() { if (o != null) Almacen.Guardar(Path.Combine("doblaje", o.Id, "guion.json"), o); }
-        static List<Obra> Obras() { try { return !Directory.Exists(Raiz) ? new List<Obra>() : new DirectoryInfo(Raiz).GetDirectories().Where(d => Regex.IsMatch(d.Name, "^[0-9a-f]{8}$") && File.Exists(Path.Combine(d.FullName, "guion.json"))).OrderByDescending(d => File.GetLastWriteTime(Path.Combine(d.FullName, "guion.json"))).Select(d => { var x = Almacen.Leer<Obra>(Path.Combine("doblaje", d.Name, "guion.json")); x.Id = d.Name; x.L.RemoveAll(f => f == null || !Regex.IsMatch(f.Id ?? "", "^[0-9a-f]{8}$")); return x; }).ToList(); } catch (Exception ex) { App.Log("doblaje", ex); return new List<Obra>(); } }
+        static List<Obra> Obras() { try { return !Directory.Exists(Raiz) ? new List<Obra>() : new DirectoryInfo(Raiz).GetDirectories().Where(d => Regex.IsMatch(d.Name, "^[0-9a-f]{8}$") && File.Exists(Path.Combine(d.FullName, "guion.json"))).OrderByDescending(d => File.GetLastWriteTime(Path.Combine(d.FullName, "guion.json"))).Select(d => { var x = Almacen.Leer<Obra>(Path.Combine("doblaje", d.Name, "guion.json")); x.Id = d.Name; x.Fotos = (x.Fotos ?? new List<string>()).Where(n => suya.IsMatch(n ?? "") && File.Exists(Path.Combine(d.FullName, n))).ToList(); x.L.RemoveAll(f => f == null || !Regex.IsMatch(f.Id ?? "", "^[0-9a-f]{8}$")); return x; }).ToList(); } catch (Exception ex) { App.Log("doblaje", ex); return new List<Obra>(); } }
         static string Nuevo() => Guid.NewGuid().ToString("N").Substring(0, 8); static Papel De(string q) { if (!o.P.TryGetValue(q, out var p) || p == null) o.P[q] = p = new Papel(); return p; } static bool Hecha(Frase f) => f.Toma || De(f.Quien).Lee != ""; static List<string> Reparto => o.L.Select(f => f.Quien).Distinct().ToList();
 
         // ---------- entender el guion ----------
@@ -43,7 +44,7 @@ namespace Exe
             return l;
         }
         /// cambiar el guion sin perder lo grabado: las frases que siguen igual se quedan con su toma
-        static void Poner(string t) { o.Guion = t; var viejas = o.L.ToList(); var n = Leer(t); foreach (var f in n) { var v = viejas.FirstOrDefault(x => x.Quien == f.Quien && x.Texto == f.Texto); if (v == null) continue; viejas.Remove(v); f.Id = v.Id; f.Toma = v.Toma; } o.L = n; o.Va = Math.Max(0, Math.Min(o.Va, n.Count - 1)); Guarda(); }
+        static void Poner(string t) { o.Guion = t; var viejas = o.L.ToList(); var n = Leer(t); foreach (var f in n) { var v = viejas.FirstOrDefault(x => x.Quien == f.Quien && x.Texto == f.Texto); if (v == null) continue; viejas.Remove(v); f.Id = v.Id; f.Toma = v.Toma; f.Foto = v.Foto; f.R = v.R; } /* la que cambia de texto pero sigue en su sitio se queda con su viñeta */ if (n.Count == o.L.Count) for (int i = 0; i < n.Count; i++) if (n[i].Foto == "" && n[i].Quien == o.L[i].Quien) { n[i].Foto = o.L[i].Foto; n[i].R = o.L[i].R; } o.L = n; o.Va = Math.Max(0, Math.Min(o.Va, n.Count - 1)); Guarda(); }
 
         // ---------- grabar ----------
         static Oreja oreja; static float[] graba; static volatile int va; static int desde; static Timer reloj; static Lienzo tira; static bool sigue; static readonly float[] ola = new float[60]; static int olaVa; public static Func<int, float[]> PruebaMicro; public static bool Grabando => graba != null;
@@ -116,9 +117,9 @@ namespace Exe
         }
 
         // ---------- la ventana ----------
-        public static void Mostrar() => V.Mostrar(); public static void CerrarTodo() { if (Grabando) Parar(); PararTodo(); reloj?.Stop(); V.Cerrar(); }
-        static void A(string p) { PararTodo(); pag = p; V.Construir(); }
-        static void Construir() { V.Sitio = pag + (pag == "voz" ? quien : ""); if (o == null) pag = ""; tira = null; if (pag == "guion") Guion_(); else if (pag == "graba") Graba_(); else if (pag == "voz") Voz_(); else Inicio(); }
+        public static void Mostrar() => V.Mostrar(); public static void CerrarTodo() { parar = true; if (haciendo == "") Suelta(); if (Grabando) Parar(); PararTodo(); reloj?.Stop(); V.Cerrar(); }
+        static void A(string p) { PararTodo(); if (p == "") Suelta(); if (p == "fotos" && o.Fotos.Count > 0 && Vineta(o.Va) is (string, RectangleF) v) { pagina = Math.Max(0, o.Fotos.IndexOf(v.Item1)); baja = 0; } pag = p; V.Construir(); }
+        static void Construir() { V.Sitio = pag + (pag == "voz" ? quien : ""); if (o == null) pag = ""; tira = null; barra = null; if (pag == "fotos") Fotos_(); else if (pag == "video") Video_(); else if (pag == "guion") Guion_(); else if (pag == "graba") Graba_(); else if (pag == "voz") Voz_(); else Inicio(); }
         static void Inicio()
         {
             int w = V.Ancho - 24, y = 6; V.B("NUEVO DOBLAJE", 4, y, 200, 42, () => { int n = Obras().Count + 1; o = new Obra { Id = Nuevo(), Nombre = "Doblaje " + n }; A("guion"); }, 11, true); V.Parrafo("Para doblar un cómic, un vídeo o lo que quieras: pegas el guion y te lo voy poniendo frase a frase.", 216, y + 4, w - 220, 10, Vista.Gris); y += 60;
@@ -133,14 +134,14 @@ namespace Exe
         }
         static void Graba_()
         {
-            int w = V.Ancho - 24, y = 4, n = o.L.Count; if (n == 0) { pag = "guion"; Guion_(); return; } o.Va = Math.Max(0, Math.Min(n - 1, o.Va)); var f = o.L[o.Va]; int faltan = o.L.Count(x => !Hecha(x)); V.B("‹ MIS DOBLAJES", 4, y, 130, 26, () => A(""), 8.5); V.B("CAMBIAR EL GUION", 140, y, 150, 26, () => A("guion"), 8.5); V.T((o.Va + 1) + " de " + n + (faltan == 0 ? "  ·  ¡están todas!" : "  ·  faltan " + faltan), 304, y + 4, w - 306, 20, 10, faltan == 0 ? Vista.Verde : Vista.Gris, true); y += 34;
+            int w = V.Ancho - 24, y = 4, n = o.L.Count; if (n == 0) { pag = "guion"; Guion_(); return; } o.Va = Math.Max(0, Math.Min(n - 1, o.Va)); var f = o.L[o.Va]; int faltan = o.L.Count(x => !Hecha(x)); V.B("‹ MIS DOBLAJES", 4, y, 130, 26, () => A(""), 8.5); V.B("CAMBIAR EL GUION", 140, y, 140, 26, () => A("guion"), 8.5); V.B(o.Fotos.Count == 0 ? "PONER EL CÓMIC" : "LAS VIÑETAS", 286, y, 130, 26, () => A("fotos"), 8.5); V.T((o.Va + 1) + " de " + n + (faltan == 0 ? "  ·  ¡están todas!" : "  ·  faltan " + faltan), 428, y + 4, w - 430, 20, 10, faltan == 0 ? Vista.Verde : Vista.Gris, true); y += 34;
             // un cuadrito por frase
             int por = Math.Min(60, Math.Max(20, n)), an = w / por, fi = Math.Min(4, (n + por - 1) / por), pri = Math.Max(0, Math.Min(o.Va / por - fi + 1, (n - 1) / por)) * por; { int p0 = pri; var c = V.Pinta(4, y, w, fi * 14, g => { for (int i = p0; i < n && i < p0 + por * fi; i++) using (var b = new SolidBrush(i == o.Va ? Color.White : Hecha(o.L[i]) ? Tema.TC(255) : Tema.TC(70))) g.FillRectangle(b, (i - p0) % por * an, (i - p0) / por * 14, Math.Max(3, an - 3), 9); }); c.Cursor = Cursors.Hand; c.MouseClick += (s, e) => { int i = p0 + (int)(e.X / App.K) / an + (int)(e.Y / App.K) / 14 * por; if (i >= 0 && i < n) Ir(i - o.Va); }; } y += fi * 14 + 10;
-            var pr = o.Va > 0 ? o.L[o.Va - 1] : null; V.T(pr == null ? "" : pr.Quien + ": " + pr.Texto, 6, y, w, 18, 9.5, Vista.Gris); y += 24; V.T(f.Quien.ToUpper(), 6, y, w, 26, 15, Vista.Acento, true); y += 28; if (f.Nota != "") V.T("(" + f.Nota + ")", 6, y, w, 20, 10.5, Vista.Ambar); y += 22; double em = f.Texto.Length > 220 ? 13 : f.Texto.Length > 110 ? 17 : 22; V.Parrafo(f.Texto, 6, y, w, em, Color.White, true); y = 262;
+            int wt = w; if (o.Fotos.Count > 0) { int q = o.Va, mh = 252 - y; wt = w - 282; var mv = V.Pinta(w - 268, y, 272, mh, g => { var im = Mini(q, 272 * 2, mh * 2); if (im == null) return; float k = Math.Min(272f / im.Width, mh / (float)im.Height); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(im, (272 - im.Width * k) / 2, (mh - im.Height * k) / 2, im.Width * k, im.Height * k); }, () => A("fotos")); } var pr = o.Va > 0 ? o.L[o.Va - 1] : null; V.T(pr == null ? "" : pr.Quien + ": " + pr.Texto, 6, y, wt, 18, 9.5, Vista.Gris); y += 24; V.T(f.Quien.ToUpper(), 6, y, wt, 26, 15, Vista.Acento, true); y += 28; if (f.Nota != "") V.T("(" + f.Nota + ")", 6, y, wt, 20, 10.5, Vista.Ambar); y += 22; int le = f.Texto.Length * w / wt; double em = le > 420 ? 10.5 : le > 220 ? 13 : le > 110 ? 17 : 22; V.Parrafo(f.Texto, 6, y, wt, em, Color.White, true); y = 262;
             var pa = De(f.Quien); var on = !Grabando && f.Toma ? Onda(f) : null; if (pa.Lee != "") V.T("Esta la dice " + (VozLee.Cual(pa.Lee)?.Nombre ?? "una voz") + ". No hay que grabarla.", 6, y, w, 20, 10, Vista.Gris); else tira = V.Pinta(4, y, w, 34, g => { float p = w / (float)ola.Length; using (var b = new SolidBrush(Grabando ? Vista.Rojo : f.Toma ? Tema.TC(255) : Tema.TC(70))) for (int i = 0; i < ola.Length; i++) { float v = Grabando ? ola[(olaVa + i) % ola.Length] : on != null ? on[i] : 0; float h = Math.Max(2, (float)Math.Sqrt(Math.Min(1, v)) * 32); g.FillRectangle(b, i * p, 17 - h / 2, p * 0.55f, h); } }); y += 44;
             V.B(Grabando ? "PARAR" : f.Toma ? "REPETIRLA" : "GRABAR", 4, y, 190, 46, () => { if (Grabando) Parar(); else Grabar(); }, 13, pa.Lee == "", pa.Lee != ""); V.B(sonando ? "CALLAR" : "OÍRLA", 202, y, 130, 46, () => { if (sonando) { PararTodo(); V.Construir(); } else V.Hacer(() => Oir(o.L[o.Va])); }, 11, false, !Hecha(f)); V.B("‹ ANTERIOR", 340, y, 150, 46, () => Ir(-1), 10); V.B("SIGUIENTE ›", 498, y, w - 494, 46, () => Ir(1), 10); y += 60;
             V.T("QUIÉN PONE LA VOZ", 6, y, 300, 20, 10, Color.White, true); y += 24; int bw = (w - 12) / 3, k = 0; foreach (var q in Reparto.Take(9)) { var qq = q; var p = De(q); V.B(q + ": " + (p.Lee != "" ? VozLee.Cual(p.Lee)?.Nombre ?? "una voz" : p.Voz == "" ? "tú" : "tú, " + (VozLista.De(p.Voz)?.Nombre ?? "")), 4 + k % 3 * (bw + 6), y + k / 3 * 34, bw, 28, () => { quien = qq; A("voz"); }, 8.5, q == f.Quien); k++; } y += (k + 2) / 3 * 34 + 6;
-            V.Si("Limpiar el ruido de fondo", o.Limpia, 4, y, 280, si => { o.Limpia = si; Guarda(); }); V.B("OÍR DESDE AQUÍ", w - 306, y, 140, 32, () => V.Hacer(OirTodo), 9); V.B("GUARDARLO TODO", w - 156, y, 160, 32, () => V.Hacer(Guardar), 9.5, faltan == 0);
+            V.Si("Limpiar el ruido de fondo", o.Limpia, 4, y, 236, si => { o.Limpia = si; Guarda(); }); bool ví = o.Fotos.Count > 0; V.B("OÍR DESDE AQUÍ", w - (ví ? 408 : 306), y, 130, 32, () => V.Hacer(OirTodo), 8.5); V.B(ví ? "GUARDAR VOCES" : "GUARDARLO TODO", w - (ví ? 272 : 156), y, ví ? 140 : 160, 32, () => V.Hacer(Guardar), ví ? 8.5 : 9.5, !ví && faltan == 0); if (ví) V.B("HACER EL VÍDEO", w - 126, y, 130, 32, () => A("video"), 9, faltan == 0);
         }
         static void Voz_()
         {
