@@ -330,5 +330,16 @@ namespace Exe.Pruebas
             }
             Movil.CerrarTodo();
         }
+        // ---------- las ventanas nuevas en todas las skins: textos cortados y una foto de cada. EXE_NOC_TROZO = 0..3 (un cuarto de las skins) ----------
+        static async Task enskins()
+        {
+            int z = int.Parse(Environment.GetEnvironmentVariable("EXE_NOC_TROZO") ?? "0"); Movil.D_.Pasar = true; Movil.Encender(); foreach (var (q, t, f) in new[] { ("Marta", "hola, buenas tardes a todos", ""), ("Sara", "ocho meses", "se ha suscrito: 8 meses ya") }) ChatDirecto.Mete(new MensajeTw { Id = q, Quien = q, Color = Color.Orange, Texto = t, Fiesta = f, Trozos = new List<(string, string)> { (t, null) } });
+            var ven = new (string n, Vista v, Action a)[] { ("chat", ChatDirecto.V, ChatDirecto.Mostrar), ("dictar", Dictar.V, () => Dictar.V.Mostrar()), ("decir", Decir.V, () => Decir.V.Mostrar()), ("movil", Movil.V, Movil.Mostrar), ("envivo", EnVivo.V, EnVivo.Mostrar), ("directo", Directo.V, Directo.Mostrar) }; var l = App.OrdenSkins.Where((x, i) => i % 4 == z).ToList();
+            foreach (var s in l)
+            {
+                App.Archivadas.Remove(s); App.Panel.AplicarSkin(s); await Task.Delay(900); foreach (var (n, v, a) in ven) { v.Cerrar(); a(); v.F.Location = new Point(-5000, 0); await Task.Delay(120); Cortados(v); foreach (var c in Todos(v.F).OfType<Button>()) { var m = TextRenderer.MeasureText(c.Text, c.Font); if (m.Width > c.Width + 6) L("      no cabe en el botón: " + c.Text); } using (var b = new Bitmap(v.F.Width, v.F.Height)) { v.F.DrawToBitmap(b, new Rectangle(Point.Empty, v.F.Size)); using (var r = new Bitmap(b, 310, 310 * b.Height / b.Width)) r.Save(Path.Combine(Sal, n + "_" + App.OrdenSkins.IndexOf(s).ToString("00") + ".png")); } } L("      ^ " + s);
+            }
+            Movil.CerrarTodo(); Ok(l.Count > 5, l.Count + " skins");
+        }
     }
 }
