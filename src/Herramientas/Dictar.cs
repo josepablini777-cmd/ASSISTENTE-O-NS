@@ -157,7 +157,7 @@ namespace Exe
             x = 4; an = (w - 20) / 5; foreach (var (id, n, _) in A) { var i = id; V.B(n, x, y, an, 28, () => { D_.Caja = i; Guarda(); V.Construir(); }, 8.5, id == D_.Caja); x += an + 5; } y += 36; if (D_.Caja != D_.Sale) y = Falta(D_.Caja, y, w);
             if (Ultimo != "" && !aqui) { V.T("Lo último", 6, y + 6, 80, 20, 9.5, Vista.Gris); V.B("COPIAR", w - 86, y, 90, 28, () => V.Copiar(Ultimo), 8.5); V.Parrafo(Ultimo.Length > 160 ? Ultimo.Substring(0, 159) + "…" : Ultimo, 86, y + 4, w - 180, 10, Color.White); }
         }
-        static void Otra(Vista V = null) { V ??= Dictar.V; var t = new System.Windows.Forms.Timer { Interval = 700 }; t.Tick += (s, e) => { t.Dispose(); V.Construir(); }; t.Start(); }
+        internal static void Otra(Vista V = null) { V ??= Dictar.V; var t = new System.Windows.Forms.Timer { Interval = 700 }; t.Tick += (s, e) => { t.Dispose(); V.Construir(); }; t.Start(); }
         /// si falta el idioma, el botón para bajarlo
         static int Falta(string id, int y, int w) => Falta(V, id, y, w); /* a = lo que se baja: del español a ese idioma (serie) o de ese al español */ public static int Falta(Vista V, string id, int y, int w, bool a = true)
         {

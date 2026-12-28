@@ -30,6 +30,8 @@ namespace Exe
 
         /// lo que pone en la imagen, junto por frases y con su sitio (en píxeles de la imagen)
         public static Task<List<Trozo>> Leer(Bitmap b, IdiomaT i) => Task.Run(() => Juntar(Lineas(b, i), i.Pegado));
+        /// línea a línea, sin juntar (se llama desde otro hilo)
+        public static List<Trozo> Sueltas(Bitmap b, IdiomaT i) => Lineas(b, i);
         static List<Trozo> Lineas(Bitmap b, IdiomaT i)
         {
             // el texto pequeño de los juegos se lee mucho mejor ampliado

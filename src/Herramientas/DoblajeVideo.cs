@@ -39,7 +39,7 @@ namespace Exe
             catch (NotSupportedException) { return false; } /* no es una imagen */ catch (FileFormatException) { return false; } catch (Exception ex) { App.Log("doblaje: página", ex); return false; }
         }
         /// fotos sueltas, o un cómic entero en .cbz (que es un .zip de fotos). Entran por orden de nombre
-        public static async Task Paginas(string[] rutas)
+        public static async Task Paginas(string[] rutas, bool ver = true)
         {
             if (o == null || haciendo != "") return; var ob = o; int mal_ = 0, antes = ob.Fotos.Count; try
             {
@@ -50,7 +50,7 @@ namespace Exe
                     else mal_++;
                 }
             }
-            finally { haciendo = ""; Guarda(); } if (ob.Fotos.Count > antes) { pagina = antes; baja = 0; pag = "fotos"; } V.Di(ob.Fotos.Count == antes ? "Ahí no hay ninguna imagen que pueda abrir." : mal_ > 0 ? "Hay " + mal_ + " que no he podido abrir." : "", ob.Fotos.Count == antes); V.Construir();
+            finally { haciendo = ""; Guarda(); } if (ob.Fotos.Count > antes) { pagina = antes; baja = 0; if (ver) pag = "fotos"; } V.Di(ob.Fotos.Count == antes ? "Ahí no hay ninguna imagen que pueda abrir." : mal_ > 0 ? "Hay " + mal_ + " que no he podido abrir." : "", ob.Fotos.Count == antes); V.Construir();
             async Task Una(Func<byte[]> lee) { if (ob.Fotos.Count >= MAXPAG) return; haciendo = "Abriendo la página " + (ob.Fotos.Count + 1) + "…"; V.F?.Invalidate(); var n = "p-" + Nuevo() + ".jpg"; bool ok = await Task.Run(() => { try { Directory.CreateDirectory(Dir(ob)); return Mete(lee(), Path.Combine(Dir(ob), n)); } catch (Exception e) { App.Log("doblaje: página", e); return false; } }); if (ok) ob.Fotos.Add(n); else mal_++; }
         }
         /// «2.png» antes que «10.png»
@@ -91,7 +91,8 @@ namespace Exe
 
         // ---------- la pantalla de las viñetas ----------
         static void Pon(RectangleF r) { var f = o.L[o.Va]; f.Foto = o.Fotos[pagina]; f.R = new double[] { r.X, r.Y, r.Width, r.Height }; Guarda(); if (o.Va < o.L.Count - 1) o.Va++; else V.Di("Esa era la última frase. Ya puedes hacer el vídeo."); if (Tiene(o.L[o.Va]) && o.L[o.Va].Foto != o.Fotos[pagina]) { pagina = o.Fotos.IndexOf(o.L[o.Va].Foto); baja = 0; } V.Construir(); }
-        static void Elegir() { using (var d = new OpenFileDialog { Multiselect = true, Title = "Las páginas del cómic", Filter = "Imágenes o cómic|*.cbz;" + string.Join(";", EXT.Select(e => "*" + e)) }) if (!Lab.Prueba && d.ShowDialog(V.F) == DialogResult.OK) V.Hacer(() => Paginas(d.FileNames)); }
+        static OpenFileDialog Abrir() => new OpenFileDialog { Multiselect = true, Title = "Las páginas del cómic", Filter = "Imágenes o cómic|*.cbz;" + string.Join(";", EXT.Select(e => "*" + e)) };
+        static void Elegir() { using (var d = Abrir()) if (!Lab.Prueba && d.ShowDialog(V.F) == DialogResult.OK) V.Hacer(() => Paginas(d.FileNames)); }
         static void Fotos_()
         {
             int w = V.Ancho - 24, y = 4; V.B("‹ VOLVER", 4, y, 100, 28, () => A("graba"), 8.5); V.B("AÑADIR PÁGINAS", 110, y, 140, 28, Elegir, 8.5, o.Fotos.Count == 0); if (o.Fotos.Count == 0) { y = V.Parrafo("Suelta aquí las páginas del cómic (o un .cbz entero).\n\nLuego pinchas la viñeta de cada frase: la verás mientras grabas y saldrá en el vídeo.", 6, 60, w, 12, Vista.Blanco); return; }
