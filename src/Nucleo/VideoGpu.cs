@@ -64,7 +64,7 @@ namespace Exe
         class Hueco { public System.Windows.Forms.Panel Marco, Dentro; public VideoGpu V; }
         readonly System.Collections.Generic.List<Hueco> hs = new System.Collections.Generic.List<Hueco>(); Image mini; bool pausa; double vel = 1; int empezo; public double Duracion;
         public static readonly System.Collections.Generic.HashSet<string> NoVan = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        public static bool Vale(string ruta) => Lab.Todo && EsVideo(ruta) && App.Aj.FonModo != "estirar" && !NoVan.Contains(ruta);
+        public static bool Vale(string ruta) => EsVideo(ruta) && App.Aj.FonModo != "estirar" && !NoVan.Contains(ruta);
         public FondoGpu(string ruta) { Ruta = ruta; W = 16; H = 9; try { if (Motor.Fp != "") { var i = Medio.Info(ruta); if (i.W > 0) { W = i.W; H = i.H; Duracion = i.Dur; } } mini = VideoFondo.Miniatura(ruta, 640, 360); } catch { } if (mini == null) mini = new Bitmap(16, 9); }
         /// se pone dentro del lienzo del escritorio, con un hueco por monitor
         public override void Meter(System.Windows.Forms.Control lienzo, System.Collections.Generic.IEnumerable<Rectangle> monitores)

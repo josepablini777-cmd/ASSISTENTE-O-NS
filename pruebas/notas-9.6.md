@@ -1,6 +1,6 @@
 **Descarga:** si ya tienes c00lgui, te avisa solo: pulsa **ACTUALIZAR** y listo. Si no, baja `c00lgui-v9.6.zip` (abajo, en Assets), descomprímelo y abre `EXE.exe`. No hay que instalar nada.
 
-<p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/trailer_9_6.jpg" width="640" alt="ver el tráiler de la 9.6"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4">▶ Ver el tráiler</a></b> (0:53, con sonido)</p>
+<p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/trailer_9_6.jpg" width="640" alt="ver el tráiler de la 9.6"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4">▶ Ver el tráiler</a></b> (1:41, con sonido)</p>
 
 > **Para jugar y para hablar con tu gente.** Los FPS en una esquina, un cronómetro de speedrun, 65 voces para Discord, un personaje que habla contigo y tu propio servidor de Minecraft. Úsalo si te apetece: no hay nada que configurar por obligación.
 
@@ -102,8 +102,70 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - **El móvil como mando**: apuntas con la cámara y desde el móvil cambias de canción, guardas un clip o silencias el micro. No hay que instalar nada.
 - **Brillo**: una barra para cada pantalla, y DÍA o NOCHE con un clic.
 
+### 🎤 Canta tú
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/karaoke_puntos.jpg" width="406" alt="el karaoke con puntos"></p>
+
+- **Karaoke sin la voz**: botón SIN VOZ. La IA de tu PC quita al cantante y te deja la música. La primera vez tarda unos segundos; luego ya se queda.
+- **Karaoke con puntos**: botón PUNTOS. Ves las notas, cantas y te puntúa hasta 10.000. Da igual si cantas más grave o más agudo. Tu voz no se graba.
+- **De dos**: por turnos con un micro, o a la vez con dos.
+- **Corregir la letra**: en LETRA ENTERA, haces clic en una frase, la escribes bien y ya se queda así.
+
+### 🎙️ Tu propia voz
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_voz_propia.jpg" width="406" alt="tu propia voz con barras"></p>
+
+- **Haz tu propia voz**: mueves unas barras (tono, robot, cueva, autotune, susurro…) o le das a AL AZAR.
+- **¿Cómo sueno?** Hablas cuatro segundos y te oyes con la voz puesta, antes de que te oiga nadie.
+- **Quitar el ruido con IA**: el ventilador, el teclado y la calle se van. También con tu voz normal.
+
+### 💬 Sin micro también hablas
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_decir_seadrive.jpg" width="406" alt="Que lo diga"> <img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_dictar.jpg" width="406" alt="Dictar y traducir"></p>
+
+- **Que lo diga**: escribes y lo dice una voz, a ti o a tus amigos en Discord. También lee en voz alta el texto que selecciones y narra tus vídeos en el editor.
+- **Dictar y traducir**: pulsas Ctrl+Alt+H, hablas y se escribe donde tengas el cursor. Puede salir en español, inglés, francés, alemán, italiano o portugués.
+- Con Ctrl+Alt+I escribes en español y sale en inglés.
+
+### 🎧 Con tus amigos
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_botonera_seadrive.jpg" width="406" alt="la botonera de sonidos"></p>
+
+- **Botonera**: nueve sonidos y los que tú pongas. También desde el móvil.
+- **Lo que acaba de decir**: ¿alguien ha soltado una frase buenísima? Marcas el trozo y ya es un botón.
+- **Subtítulos en directo** de lo que suena en el PC, traducidos al español.
+- **Clips con las voces aparte**: quitas a tus amigos del clip y el juego se queda.
+
+### 🔴 Si haces directos
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_directos_seadrive.jpg" width="406" alt="Para tus directos"></p>
+
+- **Para OBS**: la letra, la canción, tu personaje, los subtítulos, el chat y una cuenta atrás. Copias un enlace, lo pegas y ya está.
+- **El chat de Twitch encima del juego**, en español y leído en voz alta. Sin cuenta ni contraseña: solo lo lee.
+
+### 📱 El móvil y el PC
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_movil_pasar_seadrive.jpg" width="406" alt="pasar archivos con el móvil"></p>
+
+- **Fotos y archivos sin cable**, del móvil al PC y del PC al móvil, por la wifi de tu casa. No hay que instalar nada en el móvil. Viene apagado.
+- **Escribe en el móvil** y lo copias en el PC, o que lo diga una voz.
+
+### 🖥️ Y además
+
+<p align="center"><img src="https://raw.githubusercontent.com/josepablini777-cmd/ASSISTENTE-O-NS/v9.6/capturas/ventanas/ventana_repetidos_seadrive.jpg" width="406" alt="los archivos repetidos"></p>
+
+- **Fondos que bailan** con la música: cuatro, hechos por la gráfica.
+- **Archivos repetidos**: en Mi disco. Solo cuenta los que son iguales por dentro, siempre deja una copia y lo demás va a la Papelera.
+- **El buscador** recuerda lo último que usaste y entiende más palabras.
+
 ### ⚠️ Lo que aún falla
 
+- SIN VOZ y PUNTOS van con canciones de tu PC, no con YouTube Music ni Spotify.
+- Con muchos coros o gritos, las notas pueden no ser las buenas.
+- Para que tus amigos te oigan con otra voz, la botonera o «Que lo diga», hace falta el micrófono virtual.
+- Dictar no puede escribir en un juego abierto como administrador.
+- Lo que sale encima del juego no se ve con pantalla completa exclusiva: usa ventana sin bordes.
+- El traductor a veces se lía con la jerga.
 - Para mandar un archivo, los dos tenéis que tener c00lgui y el PC encendido hasta que acabe. Mándalo solo a gente de confianza: tu amigo podría ver tu dirección de internet.
 - Al mandar archivos y al usar el móvil, Windows puede preguntar la primera vez si deja usar la red. Hay que decirle que sí.
 - Separar una canción va con el procesador: tarda, y es mejor no hacerlo jugando.
@@ -118,6 +180,6 @@ Y seis plantillas nuevas en Documentos y Hojas: cuentas entre amigos, tus vídeo
 - El servidor de Minecraft funciona mientras tu PC esté encendido y c00lgui abierto. Antes de empezar tienes que aceptar las normas de Minecraft.
 - El cartel del tabulador no va en el servidor «normal», porque Minecraft no deja. c00lgui lo pasa a Paper con un clic, con el mismo mundo.
 
-**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras , [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, [sendme](https://github.com/n0-computer/sendme) (de n0) por mandar los archivos, [pdf-lib](https://github.com/Hopding/pdf-lib) y [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) por los PDF, [Demucs](https://github.com/facebookresearch/demucs) (Meta, preparado por StemSplit) por separar canciones y [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) por las fotos, y a Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
+**Gracias a:** [AniList](https://anilist.co) y [trace.moe](https://trace.moe) por los animes, [speedrun.com](https://www.speedrun.com) por los récords, [Radio Browser](https://www.radio-browser.info) por las emisoras, [Modrinth](https://modrinth.com) por los mods, [TAB](https://github.com/NEZNAMY/TAB) (de NEZNAMY) por la lista del tabulador, [LRCLIB](https://lrclib.net) por las letras , [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel) por contar los FPS, [sendme](https://github.com/n0-computer/sendme) (de n0) por mandar los archivos, [pdf-lib](https://github.com/Hopding/pdf-lib) y [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) por los PDF, [Demucs](https://github.com/facebookresearch/demucs) (Meta, preparado por StemSplit) por separar canciones y [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) por las fotos, [RNNoise](https://github.com/xiph/rnnoise) (Jean-Marc Valin, Xiph.Org) por quitar el ruido, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (hexgrad, Apache 2.0) por las voces naturales, [Whisper](https://github.com/openai/whisper) (OpenAI, MIT) por escuchar, [Bergamot](https://browser.mt) y Mozilla por el traductor, y a Steam y [Steam Charts](https://steamcharts.com) por los datos de los juegos.
 
 *La skin Asha está inspirada en [Rabbit and Steel](https://store.steampowered.com/app/2132850/Rabbit__Steel/), de mino_dev (música y sonido: steelplus). Proyecto de fan, no oficial. Si te gusta, ¡juega al original!*

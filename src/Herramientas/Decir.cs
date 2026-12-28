@@ -40,7 +40,7 @@ namespace Exe
         static void Usada() { if (App.Aj.DecUsada) return; App.Aj.DecUsada = true; App.Aj.Guardar(); Teclas.Poner(); }
 
         /// lo que contesta un personaje en el chat, sin los gestos entre asteriscos (Hablar.cs)
-        public static async void Respuesta(string t) { if (!Lab.Todo || !File.Exists(Lab.Ruta("decir.json")) || !D_.Chat) return; try { await Di(System.Text.RegularExpressions.Regex.Replace(t, @"\*[^*]*\*", " "), false); } catch (Exception ex) { App.Log("que lo diga: chat", ex); } }
+        public static async void Respuesta(string t) { if (!File.Exists(Lab.Ruta("decir.json")) || !D_.Chat) return; try { await Di(System.Text.RegularExpressions.Regex.Replace(t, @"\*[^*]*\*", " "), false); } catch (Exception ex) { App.Log("que lo diga: chat", ex); } }
 
         // ---------- escribir jugando ----------
         static Form caja; static IntPtr antes; public static Form Caja => caja;

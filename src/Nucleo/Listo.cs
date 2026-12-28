@@ -97,8 +97,8 @@ namespace Exe
         /// para la ventana Buscador: todo junto
         public static List<Cosa> Todo(string t, int max)
         {
-            t = (t ?? "").Trim(); if (t == "") return Lab.Todo ? Recientes.Ultimas(6) : new List<Cosa>(); var l = Pensar(t); bool claro = l.Count > 0; if (Lab.Todo && !claro && Recientes.Aprendido(t) is Cosa ya) l.Add(ya);
-            l.AddRange(Temas.Buscar(App.Botones, t).Take(claro ? 2 : 3).Select(DeBoton)); if (Lab.Todo && !claro) l.AddRange(Sinonimos.Buscar(t).Take(2).Select(Sinonimos.DeClave).Where(c => c != null));
+            t = (t ?? "").Trim(); if (t == "") return Recientes.Ultimas(6); var l = Pensar(t); bool claro = l.Count > 0; if (!claro && Recientes.Aprendido(t) is Cosa ya) l.Add(ya);
+            l.AddRange(Temas.Buscar(App.Botones, t).Take(claro ? 2 : 3).Select(DeBoton)); if (!claro) l.AddRange(Sinonimos.Buscar(t).Take(2).Select(Sinonimos.DeClave).Where(c => c != null));
             l.AddRange(Skins(t)); l.AddRange(DelPc(t, 4, max)); var vistos = new HashSet<string>(); l = l.Where(c => vistos.Add((c.Tipo == "programa" || c.Tipo == "boton" || c.Tipo == "juego" ? "app" : c.Tipo) + "|" + Temas.Llano(c.Nombre) + "|" + c.Ruta)).Take(max - 1).ToList(); if (!l.Any(c => c.Tipo == "web")) l.Add(Web(t)); return l;
         }
         /// para el buscador del panel: lo que se añade a los botones que ya salen (caben 12)

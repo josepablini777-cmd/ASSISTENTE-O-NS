@@ -1,7 +1,7 @@
 // =====================================================================
 //  Mi disco (botón «Mi disco», c00lgui:disco): qué lo llena y qué se puede quitar. Quien mira y borra es Nucleo\Disco.cs.
 //  Pestañas: RESUMEN, JUEGOS (con cuándo jugaste; DESINSTALAR abre su desinstalador), ARCHIVOS GRANDES, DESCARGAS (por antigüedad),
-//  REPETIDOS (28/12/2026, con Lab.Todo), CARPETAS (se entra en ellas) y LIMPIAR (Papelera, temporales, el limpiador de Windows).
+//  REPETIDOS (28/12/2026), CARPETAS (se entra en ellas) y LIMPIAR (Papelera, temporales, el limpiador de Windows).
 //  Regla: no se borra nada sin elegirlo y confirmarlo con otro clic, y va a la Papelera. El sitio se gana al vaciarla: se dice siempre.
 // =====================================================================
 using System;
@@ -38,7 +38,7 @@ namespace Exe
             {
                 saliendo = false; pest.Clear(); filtros.Clear(); DH = Math.Max(500, Math.Min(660, (int)((App.Panel != null ? Screen.FromControl(App.Panel) : Screen.PrimaryScreen).WorkingArea.Height / App.K) - 4)); var f = VentanaHerr.Nueva("Mi disco", DW, DH, Pintar, () => saliendo);
                 bMirar = HBoton.Nuevo("MIRAR OTRA VEZ", DW - 176, 58, 160, 30, () => { if (Mirando) corta?.Cancel(); else _ = Mirar(); }, 8.5); f.Controls.Add(bMirar);
-                int x = 16, hu = Lab.Todo ? 5 : 11; foreach (var (id, t, w) in Lab.Todo ? new[] { ("resumen", "RESUMEN", 92), ("juegos", "JUEGOS", 82), ("grandes", "ARCHIVOS GRANDES", 154), ("descargas", "DESCARGAS", 108), ("repetidos", "REPETIDOS", 104), ("carpetas", "CARPETAS", 98), ("limpiar", "LIMPIAR", 80) } : new[] { ("resumen", "RESUMEN", 104), ("juegos", "JUEGOS", 96), ("grandes", "ARCHIVOS GRANDES", 162), ("descargas", "DESCARGAS", 118), ("carpetas", "CARPETAS", 110), ("limpiar", "LIMPIAR", 100) }) { var i = id; var b = HBoton.Nuevo(t, x, YP, w, 30, () => Ir(i), 8.5); pest[id] = b; f.Controls.Add(b); x += w + hu; }
+                int x = 16, hu = 5; foreach (var (id, t, w) in new[] { ("resumen", "RESUMEN", 92), ("juegos", "JUEGOS", 82), ("grandes", "ARCHIVOS GRANDES", 154), ("descargas", "DESCARGAS", 108), ("repetidos", "REPETIDOS", 104), ("carpetas", "CARPETAS", 98), ("limpiar", "LIMPIAR", 80) }) { var i = id; var b = HBoton.Nuevo(t, x, YP, w, 30, () => Ir(i), 8.5); pest[id] = b; f.Controls.Add(b); x += w + hu; }
                 for (int i = 0; i < 4; i++) { var b = HBoton.Nuevo("", 16 + i * 170, YF, 160, 26, null, 8); b.Visible = false; b.Click += (s, e) => { try { (b.Tag as Action)?.Invoke(); } catch (Exception ex) { App.Log("disco filtro", ex); } }; filtros.Add(b); f.Controls.Add(b); }
                 lista = new ListaDisco { Location = new Point(14, YL), Size = new Size(DW - 28, DH - 290) }; lista.Marca += Marcar; f.Controls.Add(lista);
                 bPapelera = HBoton.Nuevo("", 16, DH - 72, 250, 34, Vaciar, 8.5); bBorrar = HBoton.Nuevo("", DW - 366, DH - 72, 350, 34, () => _ = Borrar(), 9); f.Controls.Add(bPapelera); f.Controls.Add(bBorrar);
@@ -203,7 +203,7 @@ namespace Exe
         // ---------- borrar ----------
         public static async Task Borrar()
         {
-            if (borrando || Mirando || Res == null) return; var s = Sueltos(); if (s.Count == 0) { Decir("Marca primero lo que quieras quitar, en ARCHIVOS GRANDES, DESCARGAS" + (Lab.Todo ? ", REPETIDOS" : "") + " o CARPETAS."); return; }
+            if (borrando || Mirando || Res == null) return; var s = Sueltos(); if (s.Count == 0) { Decir("Marca primero lo que quieras quitar, en ARCHIVOS GRANDES, DESCARGAS, REPETIDOS o CARPETAS."); return; }
             if (confirma == 0) { confirma = App.Ahora + 6000 | 1; Decir("Se va a la Papelera: " + string.Join(", ", s.OrderByDescending(x => x.Value).Take(3).Select(x => Path.GetFileName(x.Key))) + (s.Count > 3 ? $" y {s.Count - 3} más" : ""), false, 6000); Botones_(); return; }
             msg = ""; confirma = 0; borrando = true; Botones_(); int bien = 0; long tam = 0; var mal = new List<string>(); var dueño = Ventana.Handle;
             var fin = new TaskCompletionSource<bool>(); var hechos = new List<KeyValuePair<string, long>>();

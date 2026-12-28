@@ -61,11 +61,11 @@ namespace Exe
             lArchivo = new Label
             {
                 AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, BackColor = Tema.F, ForeColor = Color.FromArgb(200, 200, 200),
-                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 56), Size = new Size(Lab.Todo ? 200 : 316, 30), UseMnemonic = false
+                BorderStyle = BorderStyle.FixedSingle, Font = G.Fnt("Consolas", 9), Location = new Point(84, 56), Size = new Size(200, 30), UseMnemonic = false
             };
             var bElegir = HBoton.Nuevo("ELEGIR...", 406, 56, 138, 30, Elegir);
 
-            Button bBaila = null; bBaila = HBoton.Nuevo("♪ QUE BAILE", 290, 56, 110, 30, () => { var m = new ContextMenuStrip(); foreach (var (id, n) in FondoBaila.Estilos) { var i = id; m.Items.Add(n, FondoBaila.Dibujo(i), (s, e) => Seguro(() => Elegir(FondoBaila.Archivo(i)))); } m.ImageScalingSize = new Size(96, 54); m.Closed += (s, e) => m.BeginInvoke((Action)m.Dispose); m.Show(bBaila, new Point(0, bBaila.Height)); }, 9); bBaila.Visible = Lab.Todo;
+            Button bBaila = null; bBaila = HBoton.Nuevo("♪ QUE BAILE", 290, 56, 110, 30, () => { var m = new ContextMenuStrip(); foreach (var (id, n) in FondoBaila.Estilos) { var i = id; m.Items.Add(n, FondoBaila.Dibujo(i), (s, e) => Seguro(() => Elegir(FondoBaila.Archivo(i)))); } m.ImageScalingSize = new Size(96, 54); m.Closed += (s, e) => m.BeginInvoke((Action)m.Dispose); m.Show(bBaila, new Point(0, bBaila.Height)); }, 9);
 
             // vista previa (16:9) con el GIF moviéndose
             var pv = new PictureBox { BackColor = Color.Black, Location = new Point(16, 96), Size = new Size(528, 297), Cursor = Cursors.Hand };

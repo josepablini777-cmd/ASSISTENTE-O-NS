@@ -1,5 +1,5 @@
 // =====================================================================
-//  Clips: TUS AMIGOS EN OTRA PISTA (28/12/2026; ajuste ClipPistas, solo con Lab.Todo). El clip se oye igual que siempre (pista 1 = todo), pero dentro lleva además
+//  Clips: TUS AMIGOS EN OTRA PISTA (28/12/2026; ajuste ClipPistas). El clip se oye igual que siempre (pista 1 = todo), pero dentro lleva además
 //  «Juego» (todo menos el programa de hablar), «Amigos» (solo ese programa) y «Tu voz» si el micro está puesto. Así después se puede bajar o quitar a los amigos (SONIDO, en la lista).
 //  Cómo: Windows 10 20348 / 11 deja escuchar un solo programa y sus hijos («process loopback»), o todo menos él. Sin instalar nada. Discord dentro del navegador no se puede separar.
 //  Si el programa de hablar no está abierto o Windows no deja, el clip sale como siempre.
@@ -57,7 +57,7 @@ namespace Exe
     {
         static GrabaSonido amigos, resto; static int pidAmigos, mirarAmigos; public static Func<int> PruebaAmigos;
         public static bool AmigosAparte => amigos != null && amigos.Abierto && resto != null && resto.Abierto;
-        static bool QuierePistas => Lab.Todo && App.Aj.ClipPistas && SonidoDe.SePuede;
+        static bool QuierePistas => App.Aj.ClipPistas && SonidoDe.SePuede;
         /// se ha abierto o cerrado Discord mientras se graba. Lo que se busca, fuera del hilo de las ventanas
         static async void MirarAmigos()
         {

@@ -15,8 +15,8 @@ namespace Exe
     }
     public static class Nuevas
     {
-        /// las que el usuario eligió el 26/12/2026; las demás, solo en la versión de pruebas (Lab.Todo)
-        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado", "minecraft", "fps", "novedades", "gente", "radio", "cancion", "velocidad", "capitulos", "deanime", "suena", "crono", "vozviva", "personaje", "brillo", "mandar", "pdf", "partes", "agrandar", "movil" };
+        /// las que ha elegido el usuario; las demás, solo en la versión de pruebas (Lab.Todo)
+        static readonly string[] elegidas = { "documentos", "hojas", "presentaciones", "calculadora", "buscador", "volumen", "jugado", "escuchado", "minecraft", "fps", "novedades", "gente", "radio", "cancion", "velocidad", "capitulos", "deanime", "suena", "crono", "vozviva", "personaje", "brillo", "mandar", "pdf", "partes", "agrandar", "movil", /* 28/12/2026 */ "botonera", "envivo", "dictar", "decir", "chat", "directo" };
         public static HerrNueva[] Todas => todas ??= Hechas.Where(h => Lab.Todo || elegidas.Contains(h.Clave)).ToArray(); static HerrNueva[] todas;
         static readonly HerrNueva[] Hechas =
         {
@@ -55,7 +55,6 @@ namespace Exe
             new HerrNueva { Clave = "envivo", Nombre = "Subtítulos en directo", Tema = "VÍDEO", Que = "escribe lo que se oye y lo pasa a español", Frase = "Enciéndelos y pon algo en otro idioma.", Mostrar = EnVivo.Mostrar, Ventana = () => EnVivo.V.F, Cerrar = EnVivo.CerrarTodo, Voz = new[] { "pon subtítulos en directo", "subtítulos en directo" } },
             new HerrNueva { Clave = "dictar", Nombre = "Dictar y traducir", Tema = "MI PC", Que = "hablas y se escribe solo, también en inglés", Frase = "Tú habla, que yo escribo. Y si quieres, en inglés.", Mostrar = Dictar.Mostrar, Ventana = () => Dictar.V.F, Cerrar = Dictar.CerrarTodo, Voz = new[] { "dictar", "escribe lo que digo" } },
             new HerrNueva { Clave = "decir", Nombre = "Que lo diga", Tema = "JUEGOS", Que = "escribes y lo dice una voz, también a tus amigos", Frase = "Escribe y yo lo digo. O selecciona un texto y te lo leo.", Mostrar = Decir.Mostrar, Ventana = () => Decir.V.F, Cerrar = Decir.CerrarTodo, Voz = new[] { "que lo diga", "léeme esto" } },
-            new HerrNueva { Clave = "doblar", Nombre = "Estudio de doblaje", Tema = "VÍDEO", Que = "pegas un guion y le pones voz, frase a frase", Frase = "Tú pones la voz y yo lo dejo todo cortado y limpio.", Mostrar = Doblaje.Mostrar, Ventana = () => Doblaje.V.F, Cerrar = Doblaje.CerrarTodo, Voz = new[] { "estudio de doblaje", "quiero doblar" } },
             new HerrNueva { Clave = "chat", Nombre = "El chat de tu directo", Tema = "JUEGOS", Que = "el de Twitch, encima del juego y en voz alta", Frase = "Dime tu canal y te leo el chat mientras juegas.", Mostrar = ChatDirecto.Mostrar, Ventana = () => ChatDirecto.V.F, Cerrar = ChatDirecto.CerrarTodo, Voz = new[] { "el chat del directo", "léeme el chat" } },
             new HerrNueva { Clave = "directo", Nombre = "Para tus directos", Tema = "JUEGOS", Que = "la letra, la canción y tu personaje en OBS", Frase = "Copia un enlace, pégalo en OBS y ya está.", Mostrar = Directo.Mostrar, Ventana = () => Directo.V.F, Cerrar = Directo.CerrarTodo, Voz = new[] { "abre los directos", "para mis directos" } },
             new HerrNueva { Clave = "escuchado", Nombre = "Lo que más escuchas", Tema = "VÍDEO", Que = "tus canciones y artistas, como un resumen", Frase = "Esto es lo que más pones. Un clic en una canción y suena.", Mostrar = Escuchado.Mostrar, Ventana = () => Escuchado.Ventana, Cerrar = Escuchado.CerrarTodo, Voz = new[] { "lo que más escucho", "mis canciones más escuchadas" } },
@@ -65,7 +64,7 @@ namespace Exe
         };
         public static HerrNueva De(string clave) => Todas.FirstOrDefault(h => h.Clave == clave);
         /// lo que tiene que estar en marcha desde que se abre c00lgui
-        public static void AlArrancar() { foreach (var a in Lab.Todo ? new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Fps.AlArrancar, Capitulos.AlArrancar, Suena.AlArrancar, Teclas.AlArrancar, Botonera.AlArrancar, Directo.AlArrancar } : new Action[] { Jugado.AlArrancar, Escuchado.AlArrancar, Fps.AlArrancar, Capitulos.AlArrancar, Suena.AlArrancar, Teclas.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
+        public static void AlArrancar() { foreach (var a in Lab.Todo ? new Action[] { Avisos.AlArrancar, Notas.AlArrancar, Portapapeles.AlArrancar, Jugado.AlArrancar, Escuchado.AlArrancar, Rutinas.AlArrancar, Fps.AlArrancar, Capitulos.AlArrancar, Suena.AlArrancar, Teclas.AlArrancar, Botonera.AlArrancar, Directo.AlArrancar } : new Action[] { Jugado.AlArrancar, Escuchado.AlArrancar, Fps.AlArrancar, Capitulos.AlArrancar, Suena.AlArrancar, Teclas.AlArrancar, Botonera.AlArrancar, Directo.AlArrancar }) try { a(); } catch (Exception ex) { App.Log("nuevas: arrancar", ex); } }
         public static void CerrarTodo() { foreach (var h in Todas) try { h.Cerrar(); } catch (Exception ex) { App.Log("nuevas: cerrar " + h.Clave, ex); } try { Teclas.Quitar(); } catch { } }
     }
 }

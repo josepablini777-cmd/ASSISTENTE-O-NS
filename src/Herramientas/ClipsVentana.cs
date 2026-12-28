@@ -31,7 +31,6 @@ namespace Exe
             var aj = App.Aj; int y = YO, x;
             void Fila(params (string t, int w, Func<bool> si, Action pon, string ayuda)[] l)
             {
-                if (!Lab.Todo) l = l.Where(q => q.t != "AMIGOS APARTE").ToArray();
                 x = 130;
                 foreach (var (t, w, si, pon, ayuda) in l)
                 {

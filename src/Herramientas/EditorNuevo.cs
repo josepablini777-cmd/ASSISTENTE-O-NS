@@ -182,7 +182,7 @@ namespace Exe
                         var ult = new DirectoryInfo(Proyectos).GetFiles("*.json").OrderByDescending(f => f.LastWriteTime).FirstOrDefault();
                         return new Dictionary<string, object>
                         {
-                            ["motor"] = HayMotor, ["prueba"] = EnPrueba, ["decir"] = Lab.Todo, ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
+                            ["motor"] = HayMotor, ["prueba"] = EnPrueba, ["decir"] = true, ["tema"] = TemaJs(), ["epilepsia"] = App.Aj.Epilepsia, ["puertas"] = puertas, ["prefs"] = File.Exists(Path.Combine(Datos, "prefs.json")) ? File.ReadAllText(Path.Combine(Datos, "prefs.json")) : "{}", ["carpeta"] = Carpeta, ["ultimo"] = ult == null ? null : Path.GetFileNameWithoutExtension(ult.Name),
                             ["fuentes"] = await Task.Run(() => { using (var f = new System.Drawing.Text.InstalledFontCollection()) return f.Families.Select(x => x.Name).Where(x => x != "").ToArray(); }),
                             ["medios"] = p.Length > 0 ? await Registrar(p) : null
                         };
