@@ -12,7 +12,7 @@ namespace Exe
 {
     public static class VozViva
     {
-        public class Datos { public string Voz = "chica", Micro = "", Salida = "", Cat = "personas"; public int Semis, Volumen = 100, Puerta = 2; public bool Oirme, Limpia = true; public List<string> Favs = new List<string>(); }
+        public class Datos { public string Voz = "chica", Micro = "", Salida = "", Cat = "personas"; public int Semis, Volumen = 100, Puerta = 2; public bool Oirme, Limpia = true, Ruido; public List<string> Favs = new List<string>(); }
         static Datos d; public static Datos D_ => d ??= Almacen.Leer<Datos>("vozviva.json"); static void Guarda() => Almacen.Guardar("vozviva.json", D_);
         public static readonly Vista V = new Vista("Tu voz en directo", 640, 620, Construir) { Pie = () => Viva ? "" : "Está apagada: tu micro va como siempre." };
         // ---- el sonido ----
@@ -33,7 +33,7 @@ namespace Exe
         public static void Encender()
         {
             if (Viva) return; Mira(); if (micros.Count == 0) { V.Di("No encuentro ningún micro enchufado.", true); return; } if (Cable == "" && !D_.Oirme) { V.Di("No hay cable virtual. Mira el paso 1, o enciende OÍRME para probar.", true); return; }
-            Normal = false; NuevaVoz(); hp = new VozEfectos(new VozLista.Voz { Pasos = new object[] { new object[] { "hp", 80 } } }); puerta = 0; tSale = tCascos = null; string mi = Micro_; if (mi == "") { mi = micros[0].id; var de = Aparatos(false); if (PruebaAparatos == null && MicroDeSiempreVale()) mi = ""; }
+            Normal = false; NuevaVoz(); hp = new VozEfectos(new VozLista.Voz { Pasos = new object[] { new object[] { "hp", 80 } } }); puerta = 0; PonRuido(); tSale = tCascos = null; string mi = Micro_; if (mi == "") { mi = micros[0].id; var de = Aparatos(false); if (PruebaAparatos == null && MicroDeSiempreVale()) mi = ""; }
             if (Cable != "") { var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; baja = mc == null ? 1 : Compensa(mc); tSale = new Tubo(9600); sale = new Altavoz((b, n) => Dar(tSale, b, n), Cable, 40); } PonerCascos(); oreja = new Oreja(Llega, mi); reloj ??= Hace(); reloj.Start(); Teclas.Poner();
         }
         /// solo pasar el micro, con tu voz de siempre (lo usa la botonera). "" = encendida; si no, por qué no
@@ -50,10 +50,12 @@ namespace Exe
         static Timer Hace() { var t = new Timer { Interval = 60 }; string antes = ""; t.Tick += (s, e) => { barra?.Invalidate(); var er = oreja?.Error is string a && a != "" ? "No puedo oír tu micro. Mira que esté enchufado y que Windows deje usarlo." : sale?.Error is string b && b != "" ? "No puedo mandar la voz al cable. Prueba a apagar y encender." : ""; if (er != antes) { antes = er; V.Di(er, er != ""); } }; return t; }
         /// da lo que haya; si se acumula (los dos relojes no van exactos), se salta un poco para no ir tarde
         static void Dar(Tubo t, short[] b, int n) { if (t == null) { Array.Clear(b, 0, n * 2); return; } if (t.Hay > n + 2880) { var x = new short[(t.Hay - n - 960) * 2]; t.Sacar(x, x.Length / 2); } t.Sacar(b, n); }
+        /// quitar el ruido con la red (Nucleo\QuitaRuido.cs). Si el modelo no está o está roto, el micro va como siempre
+        static volatile QuitaRuido rui; static void PonRuido() { if (!D_.Ruido || !Lab.Todo) { rui = null; return; } try { rui = new QuitaRuido(System.IO.Path.Combine(App.Ruta("editor"), "ia", "sh.rnnn")); } catch (Exception ex) { App.Log("quitar el ruido", ex); rui = null; V.Di("No encuentro la IA que quita el ruido (carpeta editor).", true); } }
         /// lo que llega del micro. Público para la prueba
         public static void Llega(short[] b, int n)
         {
-            var f = fx; if (f == null || n * 2 > b.Length || n > m.Length) return; double s = 0; for (int i = 0; i < n; i++) m[i] = (b[i * 2] + b[i * 2 + 1]) / 65536f; hp?.Va(m, n); for (int i = 0; i < n; i++) s += m[i] * m[i]; double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.8);
+            var f = fx; if (f == null || n * 2 > b.Length || n > m.Length) return; double s = 0; for (int i = 0; i < n; i++) m[i] = (b[i * 2] + b[i * 2 + 1]) / 65536f; hp?.Va(m, n); rui?.Va(m, n); for (int i = 0; i < n; i++) s += m[i] * m[i]; double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.8);
             if (D_.Limpia) { double lim = 0.0015 * Math.Pow(2, D_.Puerta), va = nivel > lim ? 1 : 0; for (int i = 0; i < n; i++) { puerta += (va - puerta) * (va > puerta ? 0.01 : 0.0004); m[i] *= (float)puerta; } }
             f.Va(m, n); float v = D_.Volumen / 100f; for (int i = 0; i < n; i++) { int q = (int)(Math.Max(-1f, Math.Min(1f, m[i] * v)) * 32767); b[i * 2] = b[i * 2 + 1] = (short)q; } tCascos?.Meter(b, n); if (tSale != null) { Botonera.Suyos(b, n); if (baja < 1) { for (int i = 0; i < n * 2; i++) b2[i] = (short)Math.Round(b[i] * baja); tSale?.Meter(b2, n); } else tSale?.Meter(b, n); }
         }
@@ -75,7 +77,7 @@ namespace Exe
         {
             var cats = new List<(string id, string n)>(VozLista.Cats); if (D_.Favs.Count > 0) cats.Insert(0, ("favs", "♥ MÍAS")); int x = 4; foreach (var (id, n) in cats) { var i = id; int an = 26 + n.Length * 8; if (x + an > w) { x = 4; y += 32; } V.B(n, x, y, an, 26, () => { D_.Cat = i; Guarda(); V.Construir(); }, 8, D_.Cat == i); x += an + 5; } y += 38;
             var l = D_.Cat == "favs" ? D_.Favs.Select(VozLista.De).Where(v => v != null).ToList() : VozLista.Todas.Where(v => v.Cat == D_.Cat).ToList(); int c = 0, bw = (w - 18) / 3; foreach (var v in l) { var q = v; int bx = 4 + c % 3 * (bw + 6), by = y + c / 3 * 40; V.B(v.Nombre, bx, by, bw - 34, 34, () => Pon(q.Id), 9, v.Id == D_.Voz); V.B(D_.Favs.Contains(v.Id) ? "♥" : "♡", bx + bw - 32, by, 30, 34, () => { if (!D_.Favs.Remove(q.Id)) D_.Favs.Add(q.Id); if (D_.Favs.Count == 0 && D_.Cat == "favs") D_.Cat = "personas"; Guarda(); V.Construir(); }, 10, D_.Favs.Contains(v.Id)); c++; } y += (c + 2) / 3 * 40 + 10;
-            V.T("MÁS GRAVE O MÁS AGUDA", 6, y, 220, 20, 9, Vista.Gris, true); V.B("−", 230, y - 4, 36, 28, () => Tono(-1), 12); V.T(D_.Semis == 0 ? "como viene" : (D_.Semis > 0 ? "+" : "") + D_.Semis, 272, y, 100, 20, 10, Vista.Blanco, true); V.B("+", 376, y - 4, 36, 28, () => Tono(1), 12); y += 36; V.Si("Oírme en los cascos (con altavoces pitaría)", D_.Oirme, 4, y, 380, on => { D_.Oirme = on; Guarda(); if (Viva) PonerCascos(); });
+            V.T("MÁS GRAVE O MÁS AGUDA", 6, y, 220, 20, 9, Vista.Gris, true); V.B("−", 230, y - 4, 36, 28, () => Tono(-1), 12); V.T(D_.Semis == 0 ? "como viene" : (D_.Semis > 0 ? "+" : "") + D_.Semis, 272, y, 100, 20, 10, Vista.Blanco, true); V.B("+", 376, y - 4, 36, 28, () => Tono(1), 12); y += 36; V.Si("Oírme en los cascos (con altavoces pitaría)", D_.Oirme, 4, y, 380, on => { D_.Oirme = on; Guarda(); if (Viva) PonerCascos(); }); if (Lab.Todo) V.Si("Quitar el ruido con IA: ventilador, teclado, calle… (vale también con tu voz normal)", D_.Ruido, 4, y + 34, 600, on => { D_.Ruido = on; Guarda(); if (Viva) PonRuido(); });
         }
         static void Tono(int k) { D_.Semis = Math.Max(-12, Math.Min(12, D_.Semis + k)); NuevaVoz(); Guarda(); V.Construir(); }
         static void Como(int y, int w)
