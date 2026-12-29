@@ -42,6 +42,11 @@ namespace Exe.Pruebas
             var u = @"Users\jugador\"; A(u + @"Videos\partida.mp4", 14, 40); A(u + @"Videos\serie\cap1.mkv", 7, 3); A(u + @"Pictures\foto.png", 2); A(u + @"Downloads\viejo.zip", 9, 400); A(u + @"Downloads\nuevo.exe", 4); A(u + @"Downloads\carpeta\dentro.iso", 6, 50); A(u + @"Documents\trabajo.docx", 1.5);
             A(u + @"AppData\Local\Temp\resto\viejo.tmp", 3, 30); A(u + @"AppData\Local\Temp\hoy.tmp", 1); A(u + @"AppData\Roaming\.minecraft\mundo.dat", 3); A(u + @"OneDrive\nube.mp4", 2);
             A(@"Cosas\copia.bak", 5, 500); File.SetAttributes(A("pagefile.sys", 4), FileAttributes.System | FileAttributes.Hidden);
+            if (Environment.GetEnvironmentVariable("EXE_DISCO_PARTE") == "e")
+            {
+                Mundo(@"Castillos\datos\mundo.pak", 60, 1, true); Mundo(@"Castillos\datos\musica.ogg", 5, 2, false); Mundo(@"Castillos\ruido.bin", 6, 3, false); File.WriteAllText(F + "\\" + st + @"common\Castillos\leeme.txt", "hola"); Mundo(@"Apretado\todo.bin", 30, 4, false); Mundo(@"Rayos\a.pak", 8, 5, true); File.WriteAllText(F + "\\" + st + @"common\Rayos\dstorage.dll", "x"); Mundo(@"Tiros\a.pak", 7, 6, true); Directory.CreateDirectory(F + "\\" + st + @"common\Tiros\EasyAntiCheat"); Mundo(@"Medio\a.pak", 6, 7, true);
+                Acf("33", "Castillos", "Castillos", 3); Acf("44", "Apretado", "Apretado", 3); Acf("55", "Rayos", "Rayos", 3); Acf("66", "Tiros", "Tiros", 3); Acf("77", "Medio", "Medio", 3); var am = F + "\\" + st + "appmanifest_77.acf"; File.WriteAllText(am, File.ReadAllText(am).Replace("\"installdir\"", "\"StateFlags\"\t\t\"1026\"\n\t\"installdir\""));
+            }
             Process.Start(new ProcessStartInfo("cmd.exe", "/c mklink /J \"" + F + "\\atajo\" \"" + F + "\\Windows\"") { CreateNoWindow = true, UseShellExecute = false }).WaitForExit();
         }
         static async Task Cuentas()
@@ -84,6 +89,28 @@ namespace Exe.Pruebas
             Fila("mi video", false); Ok(MiDisco.Elegidos.Count == 0, "el que se queda no se puede marcar"); Clic("MARCAR LAS COPIAS"); Ok(MiDisco.Elegidos.Count == 3 && Bot("BORRAR 3") != null, "marca las tres"); Foto("rep2"); Clic("BORRAR 3"); Clic("¿SEGURO?"); Ok(await Esperar(() => MiDisco.Elegidos.Count == 0 && !File.Exists(u + @"Downloads\video.mp4"), 6000), "a la Papelera"); await Task.Delay(400);
             Ok(File.Exists(u + @"Videos\mi video.mp4") && File.Exists(u + @"Pictures\a.png") && File.Exists(u + @"Pictures\b.png") && File.Exists(u + @"Documents\Juego\copia.exe"), "queda uno de cada"); Ok(Lista.Filas.Any(f => f.T.StartsWith("No tienes")), "ya no hay: " + Lista.Filas[0].T); Foto("rep3");
         }
+        /// ENCOGER JUEGOS (29/12/2026), con juegos inventados. EXE_DIS_GORDO = MB de un archivo grande para probar PARAR
+        static string Huella(string d) { using (var s = System.Security.Cryptography.SHA256.Create()) return string.Join("|", Directory.GetFiles(d, "*", SearchOption.AllDirectories).OrderBy(x => x).Select(x => Path.GetFileName(x) + File.GetLastWriteTimeUtc(x).Ticks + BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(x))))); }
+        static void Mundo(string r, int mb, int semilla, bool facil)
+        {
+            var p = F + @"\Program Files (x86)\Steam\steamapps\common\" + r; Directory.CreateDirectory(Path.GetDirectoryName(p)); var az = new Random(semilla); var b = new byte[1 << 20]; using (var f = File.Create(p)) for (int i = 0; i < mb; i++) { az.NextBytes(b); if (facil) for (int k = 0; k < b.Length; k++) if (k % 8 > 2) b[k] = (byte)(k >> 9); f.Write(b, 0, b.Length); }
+        }
+        static async Task Enc()
+        {
+            var com = F + @"\Program Files (x86)\Steam\steamapps\common\"; MiDisco.Ir("juegos"); Foto("enc0"); long antes = MiDisco.Res.De(Disco.Clase.Juegos);
+            Clic("ENCOGER JUEGOS"); Ok(await Esperar(() => !MiDisco.MirandoEnc, 20000), "mira los juegos"); await Task.Delay(100); foreach (var f in Lista.Filas) L("      " + f.T + "   " + f.Sub + "   " + (f.Tam >= 0 ? Util.Tam(f.Tam) : "") + "   [" + f.Boton + "]"); Foto("enc1");
+            string No(string n) => MiDisco.Fichas.First(f => f.J.Nombre == n).No; Encoger.Ficha Fi() => MiDisco.Fichas.First(f => f.J.Nombre == "Castillos");
+            Ok(No("Rayos").Contains("DirectStorage") && No("Tiros").Contains("antitrampas") && No("Medio").Contains("actualizando") && No("Coches").Contains("Xbox") && No("Minecraft") != "", "los que no se tocan, y por qué"); Ok(Lista.Filas.Where(f => f.Boton != null).All(f => f.T == "Castillos" || f.T.StartsWith("Dino") || f.T == "Naves"), "solo hay botón en los que valen"); Ok(!MiDisco.Fichas.First(f => f.J.Nombre == "Apretado").Merece, "uno que ya viene apretado no se ofrece");
+            var h = Huella(com + "Castillos"); long puede = Fi().Puede; Fila("Castillos", true); await Task.Delay(120); Foto("enc2"); Ok(await Esperar(() => MiDisco.Marcha == null, 40000), "encoge"); await Task.Delay(100); Foto("enc3"); long g = Fi().Ganado;
+            Ok(g > 10 << 20 && Math.Abs(g - puede) < puede / 10, $"dijo {Util.Tam(puede)} y ha ganado {Util.Tam(g)}"); Ok(Huella(com + "Castillos") == h, "los archivos son idénticos, con su fecha"); Ok(Cerca(MiDisco.Res.De(Disco.Clase.Juegos), (antes - g) / 1048576.0), "la cuenta del disco baja lo mismo");
+            Ok(Lista.Filas.Any(f => f.T == "Castillos" && f.Boton == "DESHACER") && !Lista.Filas.Any(f => f.T == "Castillos" && f.Boton == "ENCOGER"), "pasa a ENCOGIDOS con DESHACER");
+            await MiDisco.Mirar(); Ok(Cerca(MiDisco.Res.De(Disco.Clase.Juegos), (antes - g) / 1048576.0), "al mirar otra vez lo sigue sabiendo: " + Util.Tam(MiDisco.Res.De(Disco.Clase.Juegos)) + " de " + Util.Tam(antes));
+            Mundo(@"Castillos\parche.pak", 20, 9, true); Clic("ENCOGER JUEGOS"); await Esperar(() => !MiDisco.MirandoEnc, 20000); await Task.Delay(100); Ok(Lista.Filas.Any(f => f.T == "Castillos" && f.Boton == "REPETIR") && Lista.Filas.Any(f => f.T == "Castillos" && f.Boton == "DESHACER"), "tras una actualización: REPETIR y DESHACER"); Foto("enc4"); h = Huella(com + "Castillos");
+            // con el juego abierto no se toca
+            File.Copy(Environment.SystemDirectory + @"\timeout.exe", com + @"Castillos\juego.exe", true); using (var pr = Process.Start(new ProcessStartInfo(com + @"Castillos\juego.exe", "/t 30 /nobreak") { UseShellExecute = false, CreateNoWindow = true })) { await Task.Delay(300); bool vive = !pr.HasExited; Fila("Castillos", true); await Esperar(() => MiDisco.Marcha == null, 8000); Ok(!vive || Fi().Ganado == g, "abierto: no lo toca (¿vivo? " + vive + ")"); Foto("enc5"); if (!pr.HasExited) pr.Kill(); pr.WaitForExit(); }
+            File.Delete(com + @"Castillos\juego.exe"); int i = Lista.Filas.FindIndex(f => f.T == "Castillos" && f.Boton == "DESHACER"); Lista.Filas[i].Hacer(); Ok(await Esperar(() => MiDisco.Marcha == null, 40000), "deshace"); await Task.Delay(100); Ok(Fi().Ganado == 0 && Huella(com + "Castillos") == h, "todo como antes, e idéntico: " + Util.Tam(Fi().Ganado)); Ok(MiDisco.Marcha == null && Lista.Filas.Any(f => f.T == "Castillos" && f.Boton == "ENCOGER"), "se puede volver a encoger"); Foto("enc6");
+            if (int.TryParse(Environment.GetEnvironmentVariable("EXE_DIS_GORDO"), out var mb)) { Mundo(@"Castillos\gordo.pak", mb, 3, true); await MiDisco.Mirar(); Clic("ENCOGER JUEGOS"); await Esperar(() => !MiDisco.MirandoEnc, 20000); await Task.Delay(100); Fila("Castillos", true); await Task.Delay(350); Foto("enc8"); var t0 = Stopwatch.StartNew(); Fila("Encogiendo", true); Ok(await Esperar(() => MiDisco.Marcha == null, 40000), "PARAR tarda " + t0.ElapsedMilliseconds + " ms"); await Task.Delay(100); Foto("enc7"); L("      " + Lista.Filas.First(f => f.T == "Castillos").Sub); }
+        }
         static readonly string[] pes = { "resumen", "juegos", "grandes", "descargas", "carpetas", "limpiar" };
         static async Task Pasos(VentanaPanel p)
         {
@@ -103,12 +130,13 @@ namespace Exe.Pruebas
                 {
                     Herramientas.Abrir("disco", null); MiDisco.Ventana.Location = new Point(-5000, 50); if (parte == "r") { await Task.Delay(1500); Foto("r_mirando"); }
                     Ok(await Esperar(() => MiDisco.Res != null && !MiDisco.Mirando, 85000), "mirado"); await Task.Delay(500); var r = MiDisco.Res; if (r == null) return;
-                    if (parte == "a") await Cuentas(); if (parte == "c") await Rep();
+                    if (parte == "a") await Cuentas(); else if (parte == "c") await Rep(); else if (parte == "e") await Enc();
                     else
                     {
                         L($"{r.Segundos:0.0} s · {r.Archivos:N0} archivos · {r.SinPermiso} carpetas sin permiso · visto {Util.Tam(r.Raiz.Tam)} de {Util.Tam(r.Usado)} · memoria {Process.GetCurrentProcess().PrivateMemorySize64 >> 20} MB");
                         foreach (Disco.Clase c in Enum.GetValues(typeof(Disco.Clase))) L(c + " " + Util.Tam(r.De(c))); L("vídeos " + Util.Tam(r.Raiz.Videos) + " · fotos " + Util.Tam(r.Raiz.Fotos));
                         foreach (var x in pes) { if (x == "limpiar") await Task.Delay(3000); MiDisco.Ir(x); await Task.Delay(300); Foto("r_" + x); L("--- " + x); foreach (var f in Lista.Filas.Take(x == "juegos" ? 80 : 28)) L($"{(f.Marcable ? "[ ]" : "   ")} {(f.Tam >= 0 ? Util.Tam(f.Tam) : ""),9}  {f.T}  ·  {f.Sub}"); }
+                        MiDisco.Ir("juegos"); Clic("ENCOGER JUEGOS"); var te = Stopwatch.StartNew(); await Esperar(() => !MiDisco.MirandoEnc, 60000); L($"--- encoger: {te.Elapsed.TotalSeconds:0} s"); foreach (var f in MiDisco.Fichas) L($"  {f.J.Nombre}: {Util.Tam(f.Tam)}, ganado {Util.Tam(f.Ganado)}, puede {Util.Tam(f.Puede)} {f.No} {(f.Mirado ? "" : "(sin mirar)")}"); Foto("r_encoger");
                         Ok(MiDisco.Elegidos.Count == 0, "no se ha tocado nada");
                     }
                 }

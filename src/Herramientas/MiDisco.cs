@@ -18,7 +18,7 @@ using Timer = System.Windows.Forms.Timer;
 
 namespace Exe
 {
-    public static class MiDisco
+    public static partial class MiDisco
     {
         const int DW = 780, YP = 116, YF = 152, YL = 186; static int DH = 660;   // DH baja si la pantalla no da para tanto (Tamaño muy grande)
         public static Form Ventana; static bool saliendo; static ListaDisco lista; static Button bMirar, bBorrar, bPapelera; static readonly List<Button> filtros = new List<Button>(); static readonly Dictionary<string, Button> pest = new Dictionary<string, Button>(); static Timer reloj;
@@ -47,23 +47,23 @@ namespace Exe
             }
             escondida = 0; if (disco == "") disco = Disco.Discos().FirstOrDefault() ?? @"C:\"; Construir(); Ventana.Show(); VentanaHerr.AlaVista(Ventana); Ventana.Activate(); if (Res == null && !Mirando) _ = Mirar();
         }
-        public static void CerrarTodo() { corta?.Cancel(); if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
+        public static void CerrarTodo() { corta?.Cancel(); marcha?.Corta.Cancel(); OlvidaEnc(); encoger = false; if (Ventana != null && !Ventana.IsDisposed) { saliendo = true; try { Ventana.Close(); Ventana.Dispose(); } catch { } } Ventana = null; }
         static bool Viva => Ventana != null && !Ventana.IsDisposed;
         static void Decir(string t, bool mal = false, int ms = 12000) { msg = t; msgMal = mal; msgHasta = App.Ahora + ms; if (Viva) Ventana.Invalidate(); }
         static bool Pasado(int t) => t == 0 || App.Ahora - t > 0;
         static void Tic()
         {
             if (!Viva) return;
-            if (!Ventana.Visible) { if (Res != null && !borrando && escondida != 0 && App.Ahora - escondida > 600000) { Res = null; aqui = null; Elegidos.Clear(); lista.Poner(new List<Fila>()); GC.Collect(); } return; }   // la lista de un disco entero ocupa: a los 10 min se suelta
+            if (!Ventana.Visible) { if (Res != null && !borrando && marcha == null && escondida != 0 && App.Ahora - escondida > 600000) { OlvidaEnc(); Res = null; aqui = null; Elegidos.Clear(); lista.Poner(new List<Fila>()); GC.Collect(); } return; }   // la lista de un disco entero ocupa: a los 10 min se suelta
             if (Mirando) Ventana.Invalidate(new Rectangle(0, 0, Ventana.Width, G.Z(YP))); if (Mirando && lista.Filas.Count > 0) { lista.Filas[0].Sub = Progreso(); lista.Invalidate(); }
-            if (msg != "" && Pasado(msgHasta)) { msg = ""; Ventana.Invalidate(); }
+            TicEnc(); if (msg != "" && Pasado(msgHasta)) { msg = ""; Ventana.Invalidate(); }
             if (confirma != 0 && Pasado(confirma)) { confirma = 0; Botones_(); } if (confirmaPap != 0 && Pasado(confirmaPap)) { confirmaPap = 0; Botones_(); } if (confirmaTemp != 0 && Pasado(confirmaTemp)) { confirmaTemp = 0; if (Pestana == "limpiar") Construir(); }
         }
         static string Progreso() { long us = 1; try { us = Disco.Prueba ? 200 << 20 : Math.Max(1, new DriveInfo(disco).TotalSize - new DriveInfo(disco).TotalFreeSpace); } catch { } return $"{Math.Min(99, Disco.Visto * 100 / us)} %  ·  {Disco.VistosN:N0} archivos  ·  {Util.Tam(Disco.Visto)}"; }
 
         public static async Task Mirar()
         {
-            if (Mirando || borrando) return; Mirando = true; error = ""; Elegidos.Clear(); confirma = 0; aqui = null; corta = new CancellationTokenSource(); var d = disco; Construir();
+            if (Mirando || borrando) return; if (marcha != null) { Decir("Espera a que acabe de encoger, o páralo."); return; } OlvidaEnc(); encoger = false; Mirando = true; error = ""; Elegidos.Clear(); confirma = 0; aqui = null; corta = new CancellationTokenSource(); var d = disco; Construir();
             try
             {
                 var r = await Disco.Mirar(d, corta.Token); Res = r; pap = await Task.Run(() => Disco.Papelera(d)); temp = (-1, 0);
@@ -102,6 +102,7 @@ namespace Exe
                     foreach (var (n, sub, tam, col, ir) in pa.OrderByDescending(p => p.tam)) if (tam > 0) l.Add(new Fila { T = n, Sub = sub, Tam = tam, Parte = tam / (double)mx, Col = col, Boton = ir != "" ? "VER" : null, Hacer = ir != "" ? () => Ir(ir) : (Action)null });
                     break;
                 case "juegos":
+                    if (encoger) { FilasEnc(l); break; }
                     foreach (bool prog in new[] { false, true })
                     {
                         var js = r.Juegos.Where(j => j.Programa == prog && j.Tam >= (Disco.Prueba ? 0 : prog ? 200L << 20 : 20L << 20)).ToList(); if (js.Count == 0) { if (!prog) l.Add(new Fila { T = "No he encontrado juegos en este disco." }); continue; }
@@ -181,7 +182,8 @@ namespace Exe
             var fs = new List<(string t, bool si, Action a)>(); var ds = Disco.Discos();
             if (Res != null && !Mirando)
             {
-                if (Pestana == "resumen" && ds.Length > 1) foreach (var d in ds.Take(4)) { var dd = d; fs.Add(("DISCO " + d.TrimEnd('\\'), d == disco, () => { if (disco == dd) return; disco = dd; Res = null; _ = Mirar(); })); }
+                if (Pestana == "resumen" && ds.Length > 1) foreach (var d in ds.Take(4)) { var dd = d; fs.Add(("DISCO " + d.TrimEnd('\\'), d == disco, () => { if (disco == dd) return; if (marcha != null) { Decir("Espera a que acabe de encoger, o páralo."); return; } disco = dd; Res = null; _ = Mirar(); })); }
+                if (Pestana == "juegos") { fs.Add(("MIS JUEGOS", !encoger, () => VerEncoger(false))); fs.Add(("ENCOGER JUEGOS", encoger, () => VerEncoger(true))); }
                 if (Pestana == "grandes") { fs.Add(("TODOS", !soloVideos, () => { soloVideos = false; Construir(); })); fs.Add(("SOLO VÍDEOS", soloVideos, () => { soloVideos = true; Construir(); })); }
                 if (Pestana == "descargas") foreach (var (t, m) in new[] { ("TODO", 0), ("MÁS DE 1 MES", 1), ("MÁS DE 6 MESES", 6), ("MÁS DE 1 AÑO", 12) }) { int q = m; fs.Add((t, meses == m, () => { meses = q; Construir(); })); }
                 if (Pestana == "repetidos" && reps != null && buscaRep == null && Filas().Any(f => f.Marcable)) { fs.Add(("MARCAR LAS COPIAS", Filas().Where(f => f.Marcable).All(f => Elegidos.ContainsKey(f.Ruta)), MarcarCopias)); fs.Add(("BUSCAR OTRA VEZ", false, () => _ = BuscarRep())); }
@@ -242,7 +244,7 @@ namespace Exe
                 }
                 else { g.DrawString(Mirando ? "Mirando el disco " + disco.TrimEnd('\\') + "…" : "Qué llena tu disco", fb, cl, 14, 58); if (Mirando) g.DrawString(Progreso(), fp, gr, 14, 80); }
                 g.FillRectangle(fo, 10, DH - 100, DW - 20, 24); g.FillRectangle(fo, 10, DH - 32, DW - 20, 22);
-                var m = msg != "" ? msg : Pestana == "juegos" ? "En amarillo, los que llevas más de 3 meses sin abrir. Pulsa en uno para ver su carpeta." : Pestana == "limpiar" ? "" : "Marca lo que no quieras. Nada se borra sin que lo confirmes."; using (var mb = new SolidBrush(msg == "" ? VentanaHerr.Gris : msgMal ? Rojo : Verde)) g.DrawString(m, msg != "" ? fe : fp, mb, new RectangleF(16, DH - 96, DW - 32, 18), sf);
+                var m = msg != "" ? msg : Pestana == "juegos" && encoger ? "Es algo que ya trae Windows. Si un juego se actualiza, lo nuevo llega sin encoger y podrás repetirlo." : Pestana == "juegos" ? "En amarillo, los que llevas más de 3 meses sin abrir. Pulsa en uno para ver su carpeta." : Pestana == "limpiar" ? "" : "Marca lo que no quieras. Nada se borra sin que lo confirmes."; using (var mb = new SolidBrush(msg == "" ? VentanaHerr.Gris : msgMal ? Rojo : Verde)) g.DrawString(m, msg != "" ? fe : fp, mb, new RectangleF(16, DH - 96, DW - 32, 18), sf);
                 g.DrawString("Lo que borras va a la Papelera. Windows, los programas y los juegos no se pueden borrar desde aquí" + (r != null ? $"  ·  {r.Archivos:N0} archivos en {r.Segundos:0} s" : ""), fp, gr, new RectangleF(16, DH - 28, DW - 32, 16), sf);
             }
         }

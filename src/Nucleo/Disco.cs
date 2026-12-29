@@ -238,7 +238,7 @@ namespace Exe
             var hilos = Enumerable.Range(0, Math.Max(2, Math.Min(6, Environment.ProcessorCount / 2))).Select(_ => { var t = new Thread(Hilo) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "disco" }; t.Start(); return t; }).ToList();
             foreach (var t in hilos) t.Join(); ct.ThrowIfCancellationRequested();
             Sumar(raizN); res.Grandes = grandes.OrderByDescending(a => a.Tam).ToList(); res.SinPermiso = sin; res.Archivos = VistosN;
-            foreach (var j in res.Juegos) j.Tam = j.Rutas.Sum(x => Buscar(raizN, x)?.Tam ?? 0); res.Juegos = res.Juegos.Where(j => j.Tam > 0).OrderByDescending(j => j.Tam).ToList();
+            foreach (var j in res.Juegos) j.Tam = j.Rutas.Sum(x => Buscar(raizN, x)?.Tam ?? 0); Encoger.Cuentas(res); res.Juegos = res.Juegos.Where(j => j.Tam > 0).OrderByDescending(j => j.Tam).ToList();
             res.Segundos = t0.Elapsed.TotalSeconds; return res;
         });
         static void Sumar(Nodo n)
@@ -253,6 +253,13 @@ namespace Exe
             foreach (var p in ruta.TrimEnd('\\').Substring(b.Length).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries)) { n = n.Hijos?.FirstOrDefault(h => h.Nombre.Equals(p, StringComparison.OrdinalIgnoreCase)); if (n == null) return null; }
             return n;
         }
+        /// una carpeta encogida (Encoger.cs) mide lo mismo pero ocupa menos
+        public static void Encogido(Resultado r, string ruta, long menos)
+        {
+            var n = Buscar(r.Raiz, ruta); if (n == null || menos > n.Tam) return; n.Sueltos -= menos; for (var p = n; p != null; p = p.Padre) p.Tam -= menos;
+            var j = r.Juegos.FirstOrDefault(x => x.Rutas.Any(y => y.Equals(ruta, StringComparison.OrdinalIgnoreCase))); if (j != null) j.Tam -= menos;
+        }
+        public static void Ajusta(Resultado r, Juego j, long menos) { if (menos != 0 && j.Rutas.Count > 0) Encogido(r, j.Rutas[0], menos); }
         /// quita de las cuentas algo que ya se ha borrado
         public static void Descontar(Resultado r, string ruta, long tam)
         {
