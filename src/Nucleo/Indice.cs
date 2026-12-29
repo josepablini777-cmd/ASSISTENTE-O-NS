@@ -18,8 +18,17 @@ namespace Exe
         static int mirado; static Task en; public static bool Mirando => en != null; public static event Action Listo; public static int Tardo; public static string PruebaCarpeta; const int Tope = 400000;
         static readonly HashSet<string> No = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "node_modules", ".git", "AppData", "__pycache__", "$RECYCLE.BIN", ".venv", "venv", "obj", ".gradle", ".cache" };
 
-        /// las piezas de c00lgui (dibujos de las skins, sonidos, frases…) no son archivos de la persona: buscabas «hablar» y salían (28/12). Vale para cualquier copia que tenga en Descargas. Lo demás que haya guardado ahí sí sale
-        static readonly HashSet<string> Piezas_ = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "skins", "dialogos", "lore", "editor", "oficina", "traductor", "datos", "herramientas", "herramientas_port", "actualizar", "pruebas", "src", "capturas", "imagenes" };
+        // SOLO LO QUE UNA PERSONA BUSCARÍA (29/12, «siguen saliendo cosas raras»): 1) solo los tipos de archivo de esta lista, 2) no se entra en las tripas de un programa, de un proyecto de código, de una web guardada ni de una copia de c00lgui. La carpeta en sí y su .exe sí salen
+        static readonly HashSet<string> Tipos = new HashSet<string>((".pdf .doc .docx .odt .rtf .txt .xls .xlsx .ods .csv .ppt .pptx .odp .epub .cbz .cbr .jpg .jpeg .png .gif .webp .bmp .heic .svg .psd .kra .xcf .ai .clip .mp4 .mkv .avi .mov .webm .wmv .m4v .mp3 .wav .flac .ogg .m4a .opus .aac .wma .mid .srt .lrc .zip .rar .7z .iso .torrent .exe .msi .lnk .url .html .htm " +
+            ".blend .fbx .obj .stl .vrm .unitypackage .rbxl .rbxlx .rbxm .prproj .aep .flp .als .aup3 .ttf .otf .jar .mrpack .apk").Split(' '), StringComparer.OrdinalIgnoreCase);
+        /// carpeta de un programa o de código: lo de dentro no es de la persona
+        static bool Tripas(string d, FileSystemInfo[] l)
+        {
+            if (EsC00lgui(d)) return true; bool exe = false, dll = false;
+            foreach (var x in l) { var n = x.Name.ToLowerInvariant(); switch (n) { case ".git": case "package.json": case "pyproject.toml": case "setup.py": case "requirements.txt": case "cargo.toml": case "cmakelists.txt": case "_internal": case "unityplayer.dll": return true; } if (n.EndsWith(".sln") || n.EndsWith(".slnx") || n.EndsWith(".csproj") || n.EndsWith(".vcxproj")) return true; exe |= n.EndsWith(".exe"); dll |= n.EndsWith(".dll"); }
+            return exe && dll;
+        }
+        static bool WebGuardada(string n) => n.EndsWith("_files", StringComparison.OrdinalIgnoreCase) || n.EndsWith("_archivos", StringComparison.OrdinalIgnoreCase);
         static bool EsC00lgui(string d) => Directory.Exists(Path.Combine(d, "skins")) && Directory.Exists(Path.Combine(d, "dialogos")) && Directory.Exists(Path.Combine(d, "lore"));
 
         public static void Mirar(bool ya = false)
@@ -43,10 +52,10 @@ namespace Exe
                 var (d, n) = cola.Dequeue();
                 try
                 {
-                    bool mia = EsC00lgui(d);
-                    foreach (var x in new DirectoryInfo(d).EnumerateFileSystemInfos())
+                    var dentro = new DirectoryInfo(d).GetFileSystemInfos(); bool tripas = n > 0 && Tripas(d, dentro);
+                    foreach (var x in dentro)
                     {
-                        if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; bool c = (x.Attributes & FileAttributes.Directory) != 0; if (mia && (!c || Piezas_.Contains(x.Name))) continue;
+                        if ((x.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue; bool c = (x.Attributes & FileAttributes.Directory) != 0; if (x.Name[0] == '.' || c && WebGuardada(x.Name) || tripas && (c || !x.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) || !c && !Tipos.Contains(x.Extension)) continue;
                         l.Add(new Archivo { Nombre = x.Name, Ruta = x.FullName, Llano = Temas.Llano(x.Name), Carpeta = c }); if (l.Count >= Tope) break;
                         if (c && n < 12 && !No.Contains(x.Name) && ((x.Attributes & FileAttributes.ReparsePoint) == 0 || EsNube(x)) && vistas.Add(x.FullName)) cola.Enqueue((x.FullName, n + 1));
                     }
@@ -71,10 +80,10 @@ namespace Exe
             int peor = 0; foreach (var p in ps) { int i = llano.IndexOf(p, StringComparison.Ordinal); if (i < 0) return 9; int n = i == 0 ? 0 : 2; while (n == 2 && i >= 0) { if (!char.IsLetterOrDigit(llano[i - 1])) { n = 1; break; } i = llano.IndexOf(p, i + 1, StringComparison.Ordinal); } if (n > peor) peor = n; } return peor;
         }
         public static List<Programa> BuscarProgramas(string t, int max) { var ps = Partes(t); return ps.Length == 0 ? new List<Programa>() : Programas.Select(p => (p, n: Nota(p.Llano, ps))).Where(x => x.n < (t.Length < 3 ? 2 : 9)).OrderBy(x => x.n).ThenBy(x => x.p.Nombre.Length).Take(max).Select(x => x.p).ToList(); }
-        public static List<Archivo> BuscarArchivos(string t, int max)
+        public static List<Archivo> BuscarArchivos(string t, int max, int peor = 2)
         {
             var ps = Partes(t); if (ps.Length == 0 || ps.All(p => p.Length < 2)) return new List<Archivo>(); var r = new List<(Archivo a, int n)>();
-            foreach (var a in Archivos) { int n = Nota(a.Llano, ps); if (n < 9) r.Add((a, n * 1000 + a.Ruta.Count(c => c == '\\') * 12 + a.Nombre.Length / 4 + (a.Carpeta ? -4 : 0))); }
+            foreach (var a in Archivos) { int n = Nota(a.Llano, ps); if (n <= peor) r.Add((a, n * 1000 + a.Ruta.Count(c => c == '\\') * 12 + a.Nombre.Length / 4 + (a.Carpeta ? -4 : 0))); }
             return r.OrderBy(x => x.n).Take(max).Select(x => x.a).ToList();
         }
         static string[] Partes(string t) => Temas.Llano(t).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);

@@ -83,12 +83,13 @@ namespace Exe
             var q = Temas.Llano(t); q = Regex.Replace(q, @"^(skin|pon a|cambia a|pon)\s+", ""); if (q.Length < 3) yield break;
             foreach (var n in App.OrdenSkins.Where(n => !App.Archivadas.Contains(n) && Temas.Llano(n).Split(' ', '-').Concat(new[] { Temas.Llano(n) }).Any(p => p.StartsWith(q))).Take(3)) yield return DeSkin(n);
         }
-        static IEnumerable<Cosa> DelPc(string t, int programas, int archivos)
+        static IEnumerable<Cosa> DelPc(string t, int programas, int archivos, bool panel = false)
         {
             var q = Temas.Llano(t); q = Regex.Replace(q, @"^(abre|abrir|juega a|jugar a|jugar)\s+", "").Trim(); if (q.Length < 2) yield break; var ps = q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); var js = new HashSet<string>();
             foreach (var j in Indice.Juegos.Select(j => (j, n: Indice.Nota(Temas.Llano(j.Nombre), ps))).Where(x => x.n < 2).OrderBy(x => x.n).Take(3)) { var jj = j.j; js.Add(Temas.Llano(jj.Nombre)); yield return new Cosa { Tipo = "juego", Clave = "juego:" + jj.Jugar, Nombre = jj.Nombre, Que = "jugar" + (jj.De != "" ? " (" + jj.De + ")" : ""), Hacer = () => Abrir(jj.Jugar, null) }; }
-            foreach (var p in Indice.BuscarProgramas(q, programas)) { if (js.Contains(p.Llano)) continue; var pp = p; yield return new Cosa { Tipo = "programa", Clave = "programa:" + pp.Id, Nombre = p.Nombre, Que = "abrir el programa", Hacer = () => Abrir("explorer.exe", "shell:AppsFolder\\" + pp.Id) }; }
-            foreach (var a in Indice.BuscarArchivos(q, archivos)) yield return DeArchivo(a.Ruta, a.Nombre, a.Carpeta);
+            foreach (var p in Indice.BuscarProgramas(q, programas)) { if (!js.Add(p.Llano)) continue; var pp = p; yield return new Cosa { Tipo = "programa", Clave = "programa:" + pp.Id, Nombre = p.Nombre, Que = "abrir el programa", Hacer = () => Abrir("explorer.exe", "shell:AppsFolder\\" + pp.Id) }; }
+            if (panel && q.Length < 3) yield break; foreach (var a in Indice.BuscarArchivos(q, archivos + 4, panel ? 1 : 2).Where(a => !Regex.IsMatch(a.Llano, @"\.(lnk|url)$") || !js.Contains(a.Llano.Substring(0, a.Llano.Length - 4))).Take(archivos))   // el acceso directo del escritorio, si ya sale su programa, sobra
+                yield return DeArchivo(a.Ruta, a.Nombre, a.Carpeta);
         }
         /// un programa suelto en Descargas no se abre por escribir dos letras: se enseña en su carpeta
         static bool Peligro(string r) => Regex.IsMatch(r, @"\.(exe|msi|bat|cmd|ps1|vbs|js|scr|com|reg|hta|jar|lnk|url)$", RegexOptions.IgnoreCase);
@@ -107,6 +108,6 @@ namespace Exe
             BotonDef De(Cosa c) => new BotonDef(Corta(c.Nombre, 34), "listo:" + c.Tipo) { Que = c.Que, Hacer = c.Hacer };
             return Pensar(t).Select(De).ToList();
         }
-        public static List<BotonDef> ParaPanelDetras(string t, int max) => max <= 0 ? new List<BotonDef>() : Skins(t).Concat(DelPc(t, 3, 4)).Take(Math.Max(0, max - 1)).Concat(new[] { Web(t) }).Select(c => new BotonDef(Corta(c.Tipo == "web" ? "Buscar en internet" : c.Nombre, 34), "listo:" + c.Tipo) { Que = c.Tipo == "web" ? "«" + Corta(t, 24) + "» en Google" : c.Que, Hacer = c.Hacer }).ToList();
+        public static List<BotonDef> ParaPanelDetras(string t, int max) => max <= 0 ? new List<BotonDef>() : Skins(t).Concat(DelPc(t, 3, 2, true)).Take(Math.Max(0, max - 1)).Concat(new[] { Web(t) }).Select(c => new BotonDef(Corta(c.Tipo == "web" ? "Buscar en internet" : c.Nombre, 34), "listo:" + c.Tipo) { Que = c.Tipo == "web" ? "«" + Corta(t, 24) + "» en Google" : c.Que, Hacer = c.Hacer }).ToList();
     }
 }
