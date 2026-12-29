@@ -35,5 +35,7 @@ Personaje original de **Ale** (su self insert, "Ale's version"). Todo sale de su
 - "¿Que si estoy triste? No. Estoy enfadada. Es más práctico."
 - "MODO GLITCH 100%. Te lo avisé. TE LO AVISÉ."
 
+> 29/12/2026: Ale reescribió parte de sus frases (más macarra, con tacos). Sigue sin hablar de otras skins: lo confirmó el creador.
+
 ## 6. Fuentes
 - La ficha de Ale (`Elliev2.txt`) y sus imágenes de Ellie.

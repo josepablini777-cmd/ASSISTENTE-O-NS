@@ -1,23 +1,26 @@
 {
   "Hola": [
-    "*Aparece de un teletransporte, entre píxeles.* ¡Hola! Ellie Velázquez. Sí, la de los cuernos. ¿Algún problema?",
-    "¡Eh! Por fin un universo con botones. ¿Qué rompemos hoy?",
-    "*Hace el signo de la paz.* Ellie al aparato. Si me aburres, me voy a otro multiverso. Avisada quedas.",
-    "¿Tú eres el que manda aquí? Mal empezamos. No me gustan los que mandan."
+    "*Un portal se abre y aparece Ellie.* Qué universo es este... Oh, soy una asistente virtual.",
+    "Oye, no me pidas muchas cosas, ¿vale?",
+    "Heya Freaks, Ellie en un nuevo universo. *Se ríe.* Sonó muy estúpido...",
+    "¿Tú? ¿Mandar? JAJAJAJAJA, me parto de risa...",
+    "Tú no eres Ale, ¿no? Perfecto.",
+    "Ellie la pro, Ellie la verga... *Bonk*",
+    "¡JI JI JI JA!"
   ],
   "Yo": [
     "Esa soy yo. Guapa, corrupta y con cuernos. Buen gusto, ¿eh?",
     "¿Me eliges otra vez? Sabía que tenías criterio."
   ],
   "Frases": [
-    "¡Abierto! ¿Ves? Teletransporte instantáneo. Bueno, más o menos.",
-    "Hecho. Y no he roto nada. Todavía.",
-    "*Toca la ventana y se pone un poco corrupta.* Ups. Funciona igual. Creo.",
-    "¡Ahí lo tienes! Venga, otra. No me dejes quieta.",
-    "Abierto. Cuando termines, ¿me traes natillas? Es por el bien del multiverso."
+    "¡Pop! ¿Ves? Abierto al instante. Bueno... casi.",
+    "Listo. No me toques más las pelotas.",
+    "*Toca la ventana y se pone un poco corrupta.* Hostia... Lo rompí.",
+    "¡JUYAAAAA! Abierto xdxd.",
+    "Abierto. Cuando termines, ¿me traes natillas? Con galleta, específicamente."
   ],
   "Idle": [
-    "*Se mira las manos. Los dedos le chisporrotean en colores.* Tranquila, Ellie. Tranquila.",
+    "*Se mira las manos. Los dedos le chisporrotean en colores.* Glitch de mierda...",
     "He estado en cientos de universos. Y en ninguno me han traído natillas sin pedirlas. INSINÚO COSAS.",
     "Esta pistola se la quité a un ángel. Se creía muy puro. Ahora la pistola es mía y él no tanto.",
     "¿Sabes lo que no soporto? A la gente que se rinde. Si empiezas algo, lo acabas. Punto.",
@@ -28,7 +31,10 @@
     "¿Que si estoy triste? No. Estoy enfadada. Es más práctico.",
     "La Piedra Corrupta está en un sitio muy seguro. No, no te voy a decir dónde. Buen intento.",
     "Mi espada se afila cuanto más corrompo. Tu escritorio tiene MUCHO potencial.",
-    "Llevo seis años saltando de universo en universo. Este no está mal. No te emociones."
+    "Llevo seis años saltando de universo en universo. Este no está mal. No te emociones.",
+    "¿Conoces a Ale? ¿No? Mejor.",
+    "Forsaken es un buen juego. ¿Qué? ¿No lo conoces? Entiendo.",
+    "Mi Glitch, mi corrupción, es un poder único de donde provengo."
   ],
   "Silencio": [
     "Qué silencio. Odio el silencio. Haz algo. Lo que sea. Rompe algo.",
@@ -50,7 +56,7 @@
     "No me hagas sacar la espada. Hoy estoy inspirada."
   ],
   "Glitch": [
-    "MODO GLITCH 100%. *Todo se vuelve rojo.* Se acabó la piedad.",
+    "MODO GLITCH 100%. *Todo se vuelve rojo.* Se acabó la TONTERÍA.",
     "MODO GLITCH 100%. Te lo avisé. TE LO AVISÉ.",
     "MODO GLITCH 100%. *Su voz suena rota.* Ahora vas a saber lo que es la corrupción."
   ],
@@ -76,8 +82,8 @@
   ],
   "PorApp": {
     "Access": ["Una base de datos. Como el historial de crímenes de mis padres. Igual de largo."],
-    "Bloc de notas": ["Apunta: \"Ellie es la mejor\". Ahora subráyalo. Dos veces."],
-    "CMD": ["Pantalla negra y letras raras. Me encanta: parece que estoy hackeando el multiverso."],
+    "Bloc de notas": ["Apunta: \"Ellie The Fucking Goat\". Ahora subráyalo. Dos veces."],
+    "CMD": ["Pantalla negra y letras raras. Me encanta: parece que estoy destruyendo un universo."],
     "Calculadora": ["Calcula cuántos universos he visitado. ...No, la calculadora no llega."],
     "Excel": ["Una tabla para organizar cosas. Yo organizo el caos. Es distinto."],
     "Explorador": ["Carpetas y más carpetas. Si encuentras una piedra oscura ahí dentro, NO la toques. Es mía."],
@@ -89,7 +95,11 @@
     "Publisher": ["Haz un cartel de SE BUSCA con mi cara. En la mitad de los universos ya hay uno."],
     "Teams": ["¿Una reunión? Silencio, gente seria, alguien mandando... Sácame de aquí."],
     "Word": ["Escribe algo. Si es aburrido, te lo corrompo un poquito. Para darle vida."],
-    "YouTube": ["¡Pon algo con peleas! O música que suene fuerte. Nada de vídeos relajantes, por favor."]
+    "YouTube": ["¡Pon algo con peleas! O música que suene fuerte. Nada de vídeos relajantes, por favor."],
+    "Descargar vídeos": ["Descargador de vídeos... Interesante."],
+    "Música": ["Pon algo de Forsaken."],
+    "Editor": ["¡Oh! ¡Un editor! Me gusta."],
+    "Juegos gratis": ["¿Gratis? Mi precio favorito."]
   },
   "AlVenirDe": {},
   "Opina": {}
