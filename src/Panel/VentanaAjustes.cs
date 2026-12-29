@@ -115,7 +115,7 @@ namespace Exe
             Casilla("Avisarme cuando regalen un juego", "JuegosAviso", "Epic, Steam y GOG. Lo dice el personaje, con un botón para cogerlo");
             Casilla("Guardar las charlas", "CharlaGuardar", "Lo que hablas con SeaDrive y c00lgui, en un documento. No sale de tu PC", () => Apuntes.Poner(App.Aj.CharlaGuardar));
             Casilla("Modo seguro (epilepsia)", "Epilepsia", "Sin destellos ni temblores. También quita las intros");
-            BVault = Botones2((TextoVault, () => MostrarVault()), ("Elegir skin con fotos", () => { VAj.Close(); PrimeraSkin.Mostrar(() => { }); }))[0];
+            BVault = Botones2((TextoVault, () => MostrarVault()), ("Elegir skin con fotos", () => { VAj.Close(); PrimeraSkin.Mostrar(() => { }); }))[0]; Botones2(("Haz tu propia skin", MiSkin.Mostrar));
         }
         static void PagSonido()
         {

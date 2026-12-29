@@ -45,6 +45,7 @@ namespace Exe
             var torrents = rutas.Where(Aria2.EsTorrent).ToArray();
             if (torrents.Length > 0)
                 m.Items.Add(torrents.Length > 1 ? $"Descargar los {torrents.Length} torrents" : "Descargar el torrent", null, (s, e) => Seguro(() => { Torrent.Mostrar(); foreach (var t in torrents) Torrent.Añadir(t); }));
+            var suya = rutas.FirstOrDefault(MiSkin.EsSkin); if (suya != null) { m.Items.Add("Añadir esta skin", null, (s, e) => Seguro(() => MiSkin.MostrarCon(suya))); MenuSoltar = m; return m; }
             m.Items.Add("Abrir en el Taller", null, (s, e) => Seguro(() => { Taller.Mostrar(r); Decir("Al Taller: " + nombre); }));
             if (!carpeta && Medio.DelEditor.Contains(ext))
                 m.Items.Add("Abrir en el Editor", null, (s, e) => Seguro(() => { EditorNuevo.Mostrar(r); Decir("Al Editor: " + nombre); }));

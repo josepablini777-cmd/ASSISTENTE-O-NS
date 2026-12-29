@@ -30,7 +30,8 @@ namespace Exe
             await Ver(cual); V.Construir();
         }
         static int Giro(WI.BitmapFrame c) { try { var m = c.Metadata as WI.BitmapMetadata; if (m?.GetQuery("System.Photo.Orientation") is ushort o) return o == 6 ? 90 : o == 3 ? 180 : o == 8 ? 270 : 0; } catch { } return 0; }
-        static WI.BitmapSource Derecha(string r) { using (var s = File.OpenRead(r)) { var c = WI.BitmapDecoder.Create(s, WI.BitmapCreateOptions.IgnoreColorProfile, WI.BitmapCacheOption.OnLoad).Frames[0]; int g = Giro(c); WI.BitmapSource b = c; if (g != 0) b = new WI.TransformedBitmap(c, new WM.RotateTransform(g)); b = new WI.FormatConvertedBitmap(b, WM.PixelFormats.Bgra32, null, 0); b.Freeze(); return b; } }
+        static WI.BitmapSource Derecha(string r) { using (var s = File.OpenRead(r)) return Derecha(s); }
+        internal static WI.BitmapSource Derecha(Stream s) { { var c = WI.BitmapDecoder.Create(s, WI.BitmapCreateOptions.IgnoreColorProfile, WI.BitmapCacheOption.OnLoad).Frames[0]; int g = Giro(c); WI.BitmapSource b = c; if (g != 0) b = new WI.TransformedBitmap(c, new WM.RotateTransform(g)); b = new WI.FormatConvertedBitmap(b, WM.PixelFormats.Bgra32, null, 0); b.Freeze(); return b; } }
         static bool Transparente(WI.BitmapSource b) { var p = new byte[b.PixelWidth * 4]; for (int y = 0; y < b.PixelHeight; y++) { b.CopyPixels(new System.Windows.Int32Rect(0, y, b.PixelWidth, 1), p, p.Length, 0); for (int i = 3; i < p.Length; i += 4) if (p[i] < 250) return true; } return false; }
         static void Png(WI.BitmapSource b, string r) { var e = new WI.PngBitmapEncoder(); e.Frames.Add(WI.BitmapFrame.Create(b)); using (var s = File.Create(r)) e.Save(s); }
 

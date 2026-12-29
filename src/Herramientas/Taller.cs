@@ -688,6 +688,11 @@ namespace Exe
             return ult.StartsWith("ERROR: ") ? ult.Substring(7) : ult;
         }
         internal static bool KitListo(string kit) => IaLista(kit);
+        /// quitar el fondo sin abrir el Taller («Haz tu skin»). Con KitListo("fondo")
+        internal static async System.Threading.Tasks.Task<bool> SinFondo(string ent, string sal)
+        {
+            IaEscribir(); string ult = ""; using (var fin = new System.Threading.CancellationTokenSource(180000)) { var (cod, _) = await Piezas.Correr(IaPython(), new[] { "-B", Path.Combine(IaDir, "c00lgui_ia.py"), "fondo", Path.Combine(IaDir, "modelos", IaKits["fondo"].Modelos[0].Archivo), ent, sal }, IaDir, l => ult = l, fin.Token); if (cod != 0) App.Log("sin fondo", new Exception(cod + " " + ult)); return cod == 0 && File.Exists(sal); }
+        }
         internal static string InstalandoKit => tal?.Trabajo != null ? tal.Instalando : null;
         internal static string[] KitModelos(string kit) => IaKits[kit].Modelos.Select(m => m.Archivo).ToArray();
         internal static int KitMb(string kit) => IaKits[kit].Mb + IaKits[kit].Modelos.Sum(m => m.Mb);

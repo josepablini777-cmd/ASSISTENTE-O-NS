@@ -191,6 +191,7 @@ namespace Exe
                     var it = new ToolStripMenuItem(n, null, (s, e) => Seguro(() => App.Panel?.SkinDesdeBandeja(n))) { Checked = n == p.SkinNombre };
                     sub.DropDownItems.Add(it);
                 }
+                if (g.Key == MisSkins.Grupo) sub.DropDownItems.Add("Haz la tuya…", null, (s, e) => Seguro(MiSkin.Mostrar));
                 if (g.SelectMany(x => x.Items).Any(x => x.Nombre == p.SkinNombre)) sub.Font = new Font(sub.Font, FontStyle.Bold);
                 menu.DropDownItems.Add(sub);
             }

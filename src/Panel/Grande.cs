@@ -241,6 +241,7 @@ namespace Exe
         }
         // el dibujo de estas skins no es su actor (es un hueco transparente donde se toca)
         static readonly Dictionary<string, string> foto = new Dictionary<string, string> { ["Tetra"] = @"skins\tetra\tetra.png", ["Kasane Teto"] = @"skins\teto\teto.png", ["Todd Howard"] = @"skins\todd\cabeza.png", ["Triple Baka"] = @"skins\triplebaka\trio.png", ["Pursuer"] = @"skins\pursuer\retrato.png" };
+        internal static void OlvidaFoto(string n) { if (n != null) fotos.Remove(n); }
         internal static Image FotoDe(string n)
         {
             if (fotos.TryGetValue(n, out var f)) return f; var k = App.Skins[n]; Image r = null;

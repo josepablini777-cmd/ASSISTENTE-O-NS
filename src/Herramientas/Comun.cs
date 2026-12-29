@@ -588,7 +588,7 @@ namespace Exe
             if (b < 0) return "?";
             if (b >= 1 << 30) return (b / (1 << 30)).ToString("N2") + " GB";
             if (b >= 1 << 20) return (b / (1 << 20)).ToString("N1") + " MB";
-            return (b / 1024).ToString("N0") + " KB";
+            return (b > 0 && b < 1024 ? 1 : b / 1024).ToString("N0") + " KB";
         }
         public static string Reloj(double s)
         {

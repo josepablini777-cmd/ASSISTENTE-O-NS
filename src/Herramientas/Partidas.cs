@@ -175,7 +175,7 @@ namespace Exe
                 V.B(bajando ? "PREPARÁNDOLO…  " + (pct > 0 ? (int)(pct * 100) + " %" : "") : "ACTIVAR", 6, y, 260, 44, () => V.Hacer(Activar), 13, true, oc); y += 58;
                 y = V.Parrafo("La primera vez baja un programa libre, Ludusavi, y su lista de juegos: unos 35 MB.", 6, y, w, 9.5, Vista.Gris) + 4; V.Parrafo("Hay juegos que guardan la partida en sus servidores, como Fortnite. De esos no hay nada que copiar.", 6, y, w, 9.5, Vista.Gris); return;
             }
-            V.Si("Guardar la partida al cerrar cada juego", D_.Activo, 4, y, 330, on => { if (on && !Hay) { V.Hacer(Activar); return; } D_.Activo = on; Guarda(); if (!Lab.Prueba) { if (on) reloj?.Start(); else reloj?.Stop(); } V.F?.Invalidate(); });
+            V.Si("Guardar la partida al cerrar cada juego", D_.Activo, 4, y, 296, on => { if (on && !Hay) { V.Hacer(Activar); return; } D_.Activo = on; Guarda(); if (!Lab.Prueba) { if (on) reloj?.Start(); else reloj?.Stop(); } V.F?.Invalidate(); });
             V.B("BUSCAR MIS PARTIDAS", w - 306, y, 176, 32, () => V.Hacer(() => Con("Mirando en qué juegos tienes partida… (unos 20 segundos)", Buscar)), 9, false, oc); V.B("LA CARPETA", w - 124, y, 124, 32, () => { Directory.CreateDirectory(Carpeta); Vista.Abrir(Carpeta); }, 9); y += 44;
             if (oc) y = V.Parrafo(haciendo, 6, y, w, 10.5, Vista.Acento, true) + 4;
             var con = D_.Juegos.Where(j => j.Estado == "bien").OrderByDescending(j => j.Cuando, StringComparer.Ordinal).ToList(); if (con.Count == 0 && !oc) y = V.Parrafo("Aún no hay ninguna copia. Juega un rato y cierra el juego, o pulsa BUSCAR MIS PARTIDAS para copiar ya las que tengas.", 6, y, w, 11, Color.White) + 6;

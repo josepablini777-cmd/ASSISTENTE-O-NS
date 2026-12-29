@@ -308,12 +308,12 @@ namespace Exe
         {
             int porPag = (int)D.Num(App.DatosExtra.TryGetValue("SkinsPorPagina", out var v) ? v : 9, 9);
             var puestas = new HashSet<string>(App.Archivadas);
-            var grupos = new List<(string, List<(string, string)>)>();
+            var grupos = new List<(string, List<(string, string)>)>(); bool hueca = false;
             foreach (var gr in App.OrdenGrupos)
             {
                 var l = new List<(string, string)>();
                 foreach (var n in App.OrdenEnGrupo[gr]) if (App.Skins.ContainsKey(n) && puestas.Add(n)) l.Add((n, App.Grupos[gr][n]));
-                if (l.Count > 0) grupos.Add((gr, l));
+                if (l.Count > 0) grupos.Add((gr, l)); else if (gr == MisSkins.Grupo) hueca = true;
             }
             var resto = App.OrdenSkins.Where(n => !puestas.Contains(n)).Select(n => (n, "")).ToList();
             if (resto.Count > 0) grupos.Add(("Otras", resto));
@@ -324,6 +324,7 @@ namespace Exe
                 for (int p = 0; p < partes; p++)
                     pags.Add(new PaginaSkins { Grupo = gr, Parte = p + 1, Partes = partes, Items = l.Skip(p * porPag).Take(porPag).ToList() });
             }
+            if (hueca) pags.Add(new PaginaSkins { Grupo = MisSkins.Grupo, Parte = 1, Partes = 1 });   // sin ninguna suya, la página solo lleva «Haz la tuya»
             return pags;
         }
         public int PaginaDeSkin(string n) { var ps = PaginasSkins(); for (int i = 0; i < ps.Count; i++) if (ps[i].Items.Any(x => x.Nombre == n)) return i; return 0; }
@@ -348,7 +349,7 @@ namespace Exe
                     b.Font = Fnt(EsPrivada(Sk.Fuente) ? "Comic Sans MS" : b.Font.FontFamily.Name, it.Nombre.Length > 12 ? 7 : 7.5, b.Font.Style);
                     var n = it.Nombre;
                     b.Click += (s, e) => AplicarSkin(n);
-                    b.MouseEnter += (s, e) => { if (!Ocupado) Decir(Opinion(n), "abiertos"); };   // al pasar el ratón, opina de esa skin
+                    b.MouseEnter += (s, e) => { if (!Ocupado && Opinion(n) is string op && op != "") Decir(op, "abiertos"); };   // al pasar el ratón, opina de esa skin
                     if (Es.TextoHover) HoverColor(b);
                     Escalar(b); Grid.Controls.Add(b);
                     // de dónde es, si es muy largo, se acorta con «…» antes que hacer la letra diminuta
@@ -363,6 +364,7 @@ namespace Exe
                     }
                     i++;
                 }
+                if (pg.Grupo == MisSkins.Grupo && pg.Parte == pg.Partes) { var b = NuevoBoton("+ Haz la tuya", (i % 3) * dis.PasoX, (i / 3) * dis.PasoY, dis.Boton.Width, dis.Boton.Height); b.Click += (s, e) => Seguro(MiSkin.Mostrar); if (Es.TextoHover) HoverColor(b); Escalar(b); Grid.Controls.Add(b); Encajar(b); }
                 PonerPagina($"{pg.Grupo}{(pg.Partes > 1 ? " " + pg.Parte : "")} ({PagSkins + 1}/{ps.Count})", EsPrivada(Sk.Fuente) ? 10 : 8.5);
                 return;
             }

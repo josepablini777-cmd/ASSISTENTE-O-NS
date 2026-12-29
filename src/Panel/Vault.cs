@@ -29,9 +29,11 @@ namespace Exe
             }
             catch (Exception ex) { App.Log("vault pintar", ex); }
         }
+        /// las que hace la persona llevan la suya en sus datos (MisSkins)
+        public static string Ruta(string skin) => App.Skins.TryGetValue(skin, out var k) && k.S("VaultFoto") is string v ? v : @"skins\vault\" + skin + ".jpg";
         public static Image Foto(string skin)
         {
-            var rel = @"skins\vault\" + skin + ".jpg"; if (!File.Exists(App.Ruta(rel))) return null;
+            var rel = Ruta(skin); if (!File.Exists(App.Ruta(rel))) return null;
             try { return G.Img(rel); } catch (Exception ex) { App.Log("vault foto " + skin, ex); return null; }
         }
         public static string Origen(string skin) => App.OrdenGrupos.Select(g => App.Grupos[g].TryGetValue(skin, out var o) ? o : null).FirstOrDefault(o => !string.IsNullOrEmpty(o)) ?? "";

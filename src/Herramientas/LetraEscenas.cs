@@ -117,7 +117,7 @@ namespace Exe
             var s = SkinPuesta; if (caraDe == s + lado) return cara; caraDe = s + lado; cara?.Dispose(); cara = null; if (s == "" || lado < 4) return null;
             try
             {   // c00lgui: su foto del vault es el panel, así que va la de c00lkidd
-                using (var im = G.Img(s == "c00lgui" ? @"skins\c00lgui\cielo.jpg" : @"skins\vault\" + s + ".jpg"))
+                using (var im = G.Img(s == "c00lgui" ? @"skins\c00lgui\cielo.jpg" : PiezaVault.Ruta(s)))
                 {
                     if (im == null) return null; float k = s == "c00lgui" ? 1 : im.Width / 400f; var (x, y, l) = s == "c00lgui" ? (210, 72, 128) : Caras.TryGetValue(s, out var c) ? c : ((int)(im.Width / k / 2), (int)(im.Height / k / 2), (int)(Math.Min(im.Width, im.Height) / k)); float L = Math.Min(l * k, Math.Min(im.Width, im.Height)), X = Math.Max(0, Math.Min(im.Width - L, x * k - L / 2)), Y = Math.Max(0, Math.Min(im.Height - L, y * k - L / 2));
                     cara = new Bitmap(lado, lado, System.Drawing.Imaging.PixelFormat.Format32bppPArgb); using (var g = Graphics.FromImage(cara)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.DrawImage(im, new Rectangle(0, 0, lado, lado), X, Y, L, L, GraphicsUnit.Pixel); }

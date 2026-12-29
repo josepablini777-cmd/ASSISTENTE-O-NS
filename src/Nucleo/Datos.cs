@@ -131,6 +131,7 @@ namespace Exe
             }
             App.DatosExtra = D.Dic(raiz["Datos"]) ?? new Dictionary<string, object>();
             Dialogos();
+            MisSkins.Cargar();   // las que ha hecho la persona
             Archivadas();
         }
 
