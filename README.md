@@ -1,4 +1,4 @@
-<h1 align="center">c00lgui v9.6.1</h1>
+<h1 align="center">c00lgui v9.7</h1>
 <p align="center"><b>panel lanzador con skins de asistentes · ahora en C#</b></p>
 
 <p align="center">
@@ -15,11 +15,11 @@ Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de v
   <img src="capturas/todas_las_skins.jpg" width="900" alt="las 30 skins del menú de c00lgui">
 </p>
 
-<h3 align="center">✦ lo nuevo de la v9.6 ✦</h3>
+<h3 align="center">✦ lo nuevo de la v9.7 ✦</h3>
 
 <p align="center">
 <i>Para jugar y para hablar con tu gente.</i><br>
-<b>65 voces para Discord</b>, una <b>botonera</b>, <b>karaoke con puntos</b> y los <b>FPS</b> en una esquina.<br>Además: escribes y lo dice una voz, hablas y se escribe solo, <b>subtítulos en directo</b>, cosas para <b>OBS</b>,<br>tu propio <b>servidor de Minecraft</b>, PDF, mandar archivos y el <b>móvil</b> como mando.<br><b>Parche 9.6.1:</b> eliges tu micro a mano y muchos arreglos.
+<b>Ver vídeos a la vez</b> con tus amigos, <b>tu propia skin</b>, <b>copia de tus partidas</b> y <b>juegos que ocupan menos</b>.<br>De la 9.6: <b>65 voces para Discord</b>, una <b>botonera</b>, <b>karaoke con puntos</b> y los <b>FPS</b> en una esquina.<br>Además: escribes y lo dice una voz, hablas y se escribe solo, <b>subtítulos en directo</b>, cosas para <b>OBS</b>,<br>tu propio <b>servidor de Minecraft</b>, PDF, mandar archivos y el <b>móvil</b> como mando.
 </p>
 
 <p align="center"><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4"><img src="capturas/trailer_9_6.jpg" width="720" alt="ver el tráiler de la 9.6"></a><br><b><a href="https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/download/v9.6/trailer-c00lgui.mp4">▶ Tráiler de la 9.6</a></b> (1:41, con sonido; se descarga)</p>
@@ -35,7 +35,7 @@ Trae <b>su propio Office</b>, un editor de vídeo de verdad, un descargador de v
 
 ## Cómo se usa
 
-1. Baja **`c00lgui-v9.6.1.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
+1. Baja **`c00lgui-v9.7.zip`** de [la última versión](https://github.com/josepablini777-cmd/ASSISTENTE-O-NS/releases/latest) y descomprímelo. También vale el botón verde **Code > Download ZIP** de esta página: el `EXE.exe` está en la carpeta principal.
 2. Abre `EXE.exe`. No hay que instalar nada: usa el .NET Framework que ya trae Windows 10 y 11. Si sale una pantalla azul de Windows, mira aquí abajo.
 3. Las herramientas que necesitan algo más (el motor de vídeos, el de torrents, las IA, 7-Zip) se bajan solas la primera vez, o desde **Ajustes > Descargas**.
 
@@ -125,6 +125,45 @@ Hay más en [`capturas/ventanas`](capturas/ventanas).
 | **Con SeaDrive** (Frutiger Aero).<br><img src="capturas/editor/editor_seadrive.jpg" width="420"> | **Con Kasane Teto**.<br><img src="capturas/editor/editor_kasane_teto.jpg" width="420"> |
 
 ---
+
+## Notas del parche – v9.7
+
+> **Cuatro cosas nuevas y arreglos.** Ve vídeos a la vez con tus amigos, haz tu propia skin, que tus juegos ocupen menos y guarda copias de tus partidas.
+
+#### 🍿 Ver juntos
+
+- **Tú y tus amigos, el mismo vídeo a la vez.** Si uno pausa o salta, se pausa o salta para todos.
+- Eliges el vídeo, sale un código y se lo pasas por Discord. Ellos lo pegan en su c00lgui y ponen su copia. No hay que crear cuentas ni configurar nada. Hasta 13 personas.
+- El vídeo no se sube a ningún sitio: cada uno pone el suyo. Si a alguien le falta, se lo mandas desde ahí mismo.
+- Cada uno elige sus **subtítulos**, su **idioma** y su volumen. Y hay caritas que ven todos 😂
+- Está en la pestaña **VÍDEO**. Todos tenéis que tener esta versión.
+
+#### 🎨 Haz tu skin
+
+- Pon **tu foto o tu GIF**, tus colores y tus frases, y el panel entero se vuelve tuyo. Puede quitarle el fondo a la foto.
+- Se guarda en un archivo y **se la pasas a un amigo**: la suelta en su panel y ya la tiene.
+- Está en el menú de skins, en **Mis skins**, o con el botón **Haz tu skin**.
+
+#### 💾 Partidas guardadas
+
+- Al cerrar un juego, **copia tu partida sola**. Si se estropea o la lías, vuelves a la de antes con un clic. Guarda las 10 últimas de cada juego.
+- Conoce miles de juegos. Viene apagado: se enciende en **JUEGOS > Partidas guardadas**.
+
+#### 🗜️ Encoger juegos
+
+- **Tus juegos ocupan menos y se siguen jugando.** Usa algo que ya trae Windows, pero escondido. Te dice cuánto ganarías en cada uno antes de tocar nada, y se puede deshacer.
+- No toca los juegos que podrían ir peor (los que usan DirectStorage) ni los que llevan antitrampas.
+- Está en **Mi disco > JUEGOS > ENCOGER JUEGOS**.
+
+#### 🩹 Arreglado
+
+- **El buscador** solo saca archivos que buscarías tú: nada de piezas de otros programas ni repetidos.
+- **Tu voz en directo** llega más limpia a Discord cuando pasa por el micrófono virtual de Steam.
+- **Ellie** tiene frases nuevas.
+
+La primera vez que uses Ver juntos, Windows puede preguntar si deja usar la red a «dumbpipe». Hay que decirle que sí: es el programa que os conecta. Quien tenga el código puede entrar en la sala y podría ver tu dirección de internet, así que pásalo solo a gente de confianza.
+
+**Gracias a:** [Ludusavi](https://github.com/mtkennerly/ludusavi) (de mtkennerly) y [PCGamingWiki](https://www.pcgamingwiki.com) por saber dónde guarda la partida cada juego, y [dumbpipe](https://github.com/n0-computer/dumbpipe) (de n0) por unir los PC.
 
 ## Notas del parche – v9.6.1
 
