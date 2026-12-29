@@ -108,7 +108,7 @@ namespace Exe
         public static string PonerAmigos(bool si)
         {
             if (!si) { VozViva.Apagar(); sinMicro?.Parar(); sinMicro = null; alCable = false; return ""; } if (Amigos) return ""; if (VozViva.MicroBueno() != null) return VozViva.EncenderNormal();
-            var (cable, baja) = VozViva.CableSolo(); if (cable == "") return VozViva.FaltaCable; alCable = true; if (!Lab.Prueba) sinMicro = new Altavoz((b, n) => { Array.Clear(b, 0, n * 2); Suyos(b, n); if (baja < 1) for (int i = 0; i < n * 2; i++) b[i] = (short)Math.Round(b[i] * baja); }, cable, 60); return "";
+            var (cable, baja) = VozViva.CableSolo(); if (cable == "") return VozViva.FaltaCable; alCable = true; if (!Lab.Prueba) sinMicro = new Altavoz((b, n) => { Array.Clear(b, 0, n * 2); Suyos(b, n); }, cable, 60, baja); return "";
         }
 
         // ---------- teclas ----------

@@ -12,8 +12,9 @@ namespace Exe
 {
     public class Altavoz
     {
-        public const int Hz = 48000; readonly Action<short[], int> dar; readonly string aparato; readonly int ms; volatile bool fin; readonly Thread hilo; public volatile string Error = ""; public bool Abierto { get; private set; }
-        public Altavoz(Action<short[], int> dar, string aparato = "", int ms = 80) { this.dar = dar; this.aparato = aparato ?? ""; this.ms = ms; hilo = new Thread(Bucle) { IsBackground = true, Name = "altavoz", Priority = ThreadPriority.AboveNormal }; hilo.Start(); }
+        public const int Hz = 48000; readonly Action<short[], int> dar; readonly string aparato; readonly int ms; readonly double vol; volatile bool fin; readonly Thread hilo; public volatile string Error = ""; public bool Abierto { get; private set; }
+        /// vol = cuánto se baja. Se hace aquí, con decimales: bajando antes los números enteros, al cable de Steam (×0,03) la voz flojita llegaba rasposa (29/12)
+        public Altavoz(Action<short[], int> dar, string aparato = "", int ms = 80, double vol = 1) { this.dar = dar; this.vol = vol; this.aparato = aparato ?? ""; this.ms = ms; hilo = new Thread(Bucle) { IsBackground = true, Name = "altavoz", Priority = ThreadPriority.AboveNormal }; hilo.Start(); }
         public void Parar() { fin = true; if (Thread.CurrentThread != hilo) hilo.Join(600); }
         void Bucle() { while (!fin) { try { Sacar(); Error = ""; } catch (Exception ex) { if (Error == "") App.Log("altavoz", ex); Error = ex.Message; } Abierto = false; for (int i = 0; i < 8 && !fin; i++) Thread.Sleep(100); } }
         void Sacar()
@@ -22,10 +23,10 @@ namespace Exe
             try
             {
                 if (aparato == "") Ok(enu.GetDefaultAudioEndpoint(0, 0, out dev)); else Ok(((IEnu2)enu).GetDevice(aparato, out dev)); Ok(dev.GetId(out var id)); var iid = typeof(GrabaSonido.IAudioClient).GUID; Ok(dev.Activate(ref iid, 23, IntPtr.Zero, out oCli)); var cli = (GrabaSonido.IAudioClient)oCli;
-                var f = new GrabaSonido.Formato { Tag = 1, Canales = 2, Hz = Hz, BytesSeg = Hz * 4, Bloque = 4, Bits = 16 }; Ok(cli.Initialize(0, 0x80000000 | 0x08000000, ms * 10000L, 0, ref f, IntPtr.Zero)); Ok(cli.GetBufferSize(out uint cabe)); iid = typeof(IAudioRenderClient).GUID; Ok(cli.GetService(ref iid, out oSal)); var sal = (IAudioRenderClient)oSal; var b = new short[cabe * 2]; int mira = App.Ahora; bool en = false;
+                var f = new GrabaSonido.Formato { Tag = 3, Canales = 2, Hz = Hz, BytesSeg = Hz * 8, Bloque = 8, Bits = 32 }; Ok(cli.Initialize(0, 0x80000000 | 0x08000000, ms * 10000L, 0, ref f, IntPtr.Zero)); Ok(cli.GetBufferSize(out uint cabe)); iid = typeof(IAudioRenderClient).GUID; Ok(cli.GetService(ref iid, out oSal)); var sal = (IAudioRenderClient)oSal; var b = new short[cabe * 2]; var fl = new float[cabe * 2]; float por = (float)(vol / 32768); int mira = App.Ahora; bool en = false;
                 while (!fin)
                 {
-                    Ok(cli.GetCurrentPadding(out uint hay)); uint n = cabe - hay; if (n > 0) { dar(b, (int)n); Ok(sal.GetBuffer(n, out var p)); Marshal.Copy(b, 0, p, (int)n * 2); Ok(sal.ReleaseBuffer(n, 0)); } if (!en) { Ok(cli.Start()); en = Abierto = true; }
+                    Ok(cli.GetCurrentPadding(out uint hay)); uint n = cabe - hay; if (n > 0) { dar(b, (int)n); Ok(sal.GetBuffer(n, out var p)); for (int i = 0; i < n * 2; i++) fl[i] = b[i] * por; Marshal.Copy(fl, 0, p, (int)n * 2); Ok(sal.ReleaseBuffer(n, 0)); } if (!en) { Ok(cli.Start()); en = Abierto = true; }
                     if (aparato == "" && App.Ahora - mira > 2000) { mira = App.Ahora; Ok(enu.GetDefaultAudioEndpoint(0, 0, out var d2)); try { Ok(d2.GetId(out var i2)); if (i2 != id) return; } finally { Marshal.ReleaseComObject(d2); } } Thread.Sleep(Math.Max(3, ms / 5));
                 }
                 cli.Stop();

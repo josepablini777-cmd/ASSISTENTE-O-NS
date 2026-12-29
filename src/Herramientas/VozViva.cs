@@ -16,7 +16,7 @@ namespace Exe
         static Datos d; public static Datos D_ => d ??= Almacen.Leer<Datos>("vozviva.json"); static void Guarda() => Almacen.Guardar("vozviva.json", D_);
         public static readonly Vista V = new Vista("Tu voz en directo", 640, 620, Construir) { AlEsconder = VozMias.CerrarTodo, Pie = () => Viva ? "" : "Está apagada: tu micro va como siempre." };
         // ---- el sonido ----
-        static Oreja oreja; static Altavoz sale, cascos; static Tubo tSale, tCascos; static volatile VozEfectos fx; static double baja = 1; static readonly short[] b2 = new short[192000]; static readonly float[] m = new float[96000]; static double nivel, puerta; static VozEfectos hp; public static bool Viva => oreja != null; public static bool Normal { get; private set; } public static double Nivel => nivel; static Timer reloj; static Lienzo barra;
+        static Oreja oreja; static Altavoz sale, cascos; static Tubo tSale, tCascos; static volatile VozEfectos fx; static double baja = 1; static int aguanta; static readonly float[] m = new float[96000]; static double nivel, puerta; static VozEfectos hp; public static bool Viva => oreja != null; public static bool Normal { get; private set; } public static double Nivel => nivel; static Timer reloj; static Lienzo barra;
         /// los cables que se conocen: cómo se llama su altavoz y qué micro hay que elegir en Discord
         static readonly (string altavoz, string micro)[] Cables = { ("CABLE Input", "CABLE Output"), ("VoiceMeeter Input", "Voicemeeter Out"), ("Voicemeeter In", "Voicemeeter Out"), ("Steam Streaming Microphone", "Steam Streaming Microphone"), ("Virtual Audio Cable", "Virtual Audio Cable"), ("Virtual Cable", "Virtual Cable") };
         public static Func<bool, List<(string id, string nombre)>> PruebaAparatos; static List<(string id, string nombre)> Aparatos(bool alt) => PruebaAparatos != null ? PruebaAparatos(alt) : Altavoz.Lista(alt);
@@ -40,7 +40,7 @@ namespace Exe
         {
             if (Viva) return; Mira(); if (micros.Count == 0) { V.Di("No encuentro ningún micro enchufado.", true); return; } if (Cable == "" && !D_.Oirme) { V.Di("No hay cable virtual. Mira el paso 1, o enciende OÍRME para probar.", true); return; }
             Normal = false; NuevaVoz(); hp = new VozEfectos(new VozLista.Voz { Pasos = new object[] { new object[] { "hp", 80 } } }); puerta = 0; PonRuido(); tSale = tCascos = null; string mi = Micro_; if (mi == "") { mi = micros[0].id; var de = Aparatos(false); if (PruebaAparatos == null && MicroDeSiempreVale()) mi = ""; }
-            if (Cable != "") { var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; baja = mc == null ? 1 : Compensa(mc); tSale = new Tubo(9600); sale = new Altavoz((b, n) => Dar(tSale, b, n), Cable, 40); } PonerCascos(); oreja = new Oreja(Llega, mi); reloj ??= Hace(); reloj.Start(); Teclas.Poner();
+            if (Cable != "") { var mc = MicroDiscord(); mc = Aparatos(false).FirstOrDefault(a => a.nombre == mc).id; baja = mc == null ? 1 : Compensa(mc); tSale = new Tubo(9600); sale = new Altavoz((b, n) => Dar(tSale, b, n), Cable, 40, baja); } PonerCascos(); oreja = new Oreja(Llega, mi); reloj ??= Hace(); reloj.Start(); Teclas.Poner();
         }
         public const string FaltaCable = "Hace falta un «cable virtual»: ábrelo en Tu voz en directo > PONERLO EN DISCORD.";
         /// el cable, y cuánto hay que bajarle, para quien no tiene micro
@@ -67,8 +67,9 @@ namespace Exe
         public static void Llega(short[] b, int n)
         {
             var f = fx; if (f == null || n * 2 > b.Length || n > m.Length) return; double s = 0; for (int i = 0; i < n; i++) m[i] = (b[i * 2] + b[i * 2 + 1]) / 65536f; hp?.Va(m, n); rui?.Va(m, n); for (int i = 0; i < n; i++) s += m[i] * m[i]; double r = Math.Sqrt(s / Math.Max(1, n)); nivel = Math.Max(r, nivel * 0.8);
-            if (D_.Limpia) { double lim = 0.0015 * Math.Pow(2, D_.Puerta), va = nivel > lim ? 1 : 0; for (int i = 0; i < n; i++) { puerta += (va - puerta) * (va > puerta ? 0.01 : 0.0004); m[i] *= (float)puerta; } }
-            f.Va(m, n); float v = D_.Volumen / 100f; for (int i = 0; i < n; i++) { int q = (int)(Math.Max(-1f, Math.Min(1f, m[i] * v)) * 32767); b[i * 2] = b[i * 2 + 1] = (short)q; } tCascos?.Meter(b, n); if (tSale != null) { Botonera.Suyos(b, n); if (baja < 1) { for (int i = 0; i < n * 2; i++) b2[i] = (short)Math.Round(b[i] * baja); tSale?.Meter(b2, n); } else tSale?.Meter(b, n); }
+            // con tu voz de siempre (la botonera) no se calla nada: se comía lo flojito y los finales. Con otra voz, aguanta 0,3 s antes de callar (29/12)
+            if (D_.Limpia && !Normal) { double lim = 0.0015 * Math.Pow(2, D_.Puerta); aguanta = nivel > lim ? 14400 : Math.Max(0, aguanta - n); double va = aguanta > 0 ? 1 : 0; for (int i = 0; i < n; i++) { puerta += (va - puerta) * (va > puerta ? 0.01 : 0.0004); m[i] *= (float)puerta; } }
+            f.Va(m, n); float v = D_.Volumen / 100f; for (int i = 0; i < n; i++) { int q = (int)(Math.Max(-1f, Math.Min(1f, m[i] * v)) * 32767); b[i * 2] = b[i * 2 + 1] = (short)q; } tCascos?.Meter(b, n); if (tSale != null) { Botonera.Suyos(b, n); tSale?.Meter(b, n); }
         }
         /// la tecla: tu voz de verdad o la elegida
         public static void Alternar() { Normal = !Normal; NuevaVoz(); if (!Lab.Prueba) Avisito.Poner("TU VOZ", Normal ? "La tuya de verdad" : VozLista.De(D_.Voz)?.Nombre ?? "", "", null); if (V.SeVe) V.Construir(); }
