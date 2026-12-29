@@ -58,6 +58,7 @@ namespace Exe
             if (fotos.Length > 0) m.Items.Add(fotos.Length > 1 ? "Agrandar y mejorar las fotos" : "Agrandar y mejorar la foto", null, (s, e) => Seguro(() => Agrandar.MostrarCon(fotos.Where(x => Agrandar.Ext.Contains(Path.GetExtension(x).ToLowerInvariant())).ToArray())));
             var cancion = rutas.FirstOrDefault(x => Partes.Ext.Contains(Path.GetExtension(x).ToLowerInvariant()) && File.Exists(x)); if (cancion != null) m.Items.Add("Separar la canción por instrumentos", null, (s, e) => Seguro(() => Partes.MostrarCon(cancion)));
             var pdfs = rutas.Where(x => Path.GetExtension(x).Equals(".pdf", StringComparison.OrdinalIgnoreCase) && File.Exists(x)).ToArray(); if (pdfs.Length > 0) m.Items.Add(pdfs.Length > 1 ? "Juntar los PDF" : "Rellenar, firmar o cambiar el PDF", null, (s, e) => Seguro(() => Pdf.MostrarCon(pdfs)));
+            if (rutas.Length == 1 && VerJuntos.EsVideo(r)) m.Items.Add("Verlo con mis amigos a la vez", null, (s, e) => Seguro(() => VerJuntos.MostrarCon(r)));
             m.Items.Add("Mandárselo a un amigo", null, (s, e) => Seguro(() => Mandar.MostrarCon(rutas)));
             if (!carpeta && (Animacion.Validas.Contains(ext) || FuenteFondo.EsVideo(r)))
                 m.Items.Add("Poner de fondo", null, (s, e) => Seguro(() => { Fondo.Mostrar(); Fondo.Elegir(r); }));
